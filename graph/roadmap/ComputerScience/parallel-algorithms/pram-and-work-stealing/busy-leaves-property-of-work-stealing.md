@@ -19,7 +19,7 @@ Blumofe and Leiserson's deque structural lemma (Section 4, Lemma 4) shows by ind
 
 ## Proof depends on
 
-- [The structural lemma for work-stealing deques](the-structural-lemma-for-work-stealing-deques.md)
+- [Structural lemma of the non-blocking work stealer](structural-lemma-of-the-non-blocking-work-stealer.md)
 
 ## Sources
 

@@ -6,22 +6,24 @@ Let $2\mathrm{DCM}(2)$ denote the two-way deterministic finite automata with end
 
 **Theorem (Ibarra and McQuillan).** It is undecidable, given a $2\mathrm{DCM}(2)$ machine $M$, whether $L(M)$ is dense (Corollary 12).
 
-By contrast, density is decidable for unary two-way nondeterministic finite automata with reversal-bounded counters, since these accept regular languages (Proposition 13); for two-way deterministic automata with one unrestricted counter over a unary alphabet it is undecidable again.
-
 ## Depends on
 
 - [Reversal-bounded counter machines](reversal-bounded-counter-machines.md)
 - [Prefix-dense, suffix-dense and infix-dense languages](prefix-suffix-and-infix-dense-languages.md)
+- [Two DCM](../checking-stack-automata-with-counters/two-dcm.md) and [Checking stack automata with reversal-bounded counters](../checking-stack-automata-with-counters/checking-stack-automata-with-reversal-bounded.md), for two-way deterministic counter machines and the bound on reversals
 - [Deterministic two-way automaton](../../../automata-and-formal-languages/regular-languages-and-finite-automata/two-way-finite-automata/two-way-dfa.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-None.
+- [Emptiness is undecidable for two-way deterministic machines with two reversal-bounded counters](emptiness-of-two-way-two-counter-machines-is-undecidable.md)
+- [Marked concatenation turns nonemptiness into density](marked-concatenation-turns-nonemptiness-into-density.md)
 
-## Expansion
+## Remarks
 
-If a family of languages has undecidable emptiness and is closed under right marked concatenation with regular languages, density is undecidable for it: for a new letter $\natural$, the language $L\natural(\Sigma \cup \{\natural\})^*$ is dense exactly when $L$ is nonempty (Proposition 7). The family of $2\mathrm{DCM}(2)$ languages has this closure property, and its emptiness problem is undecidable already for machines accepting letter-bounded languages, a result of Ibarra; a good expansion links it.
+The source's claims beyond the statement above.
+
+- Density is [decidable for unary two-way nondeterministic finite automata with reversal-bounded counters](density-is-decidable-for-unary-two-way-reversal-bounded-counter-machines.md), since these accept regular languages (Proposition 13). For two-way deterministic automata with one unrestricted counter over a unary alphabet it is undecidable again; see [Density is undecidable for unary two-way automata with one counter](density-of-unary-two-way-one-counter-automata.md).
 
 ## Sources
 

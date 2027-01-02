@@ -27,6 +27,10 @@ Let $x_{n+1}=f_r(x_n)=rx_n(1-x_n)$ with $0\le x_0\le1$ and $0\le r\le4$. Since $
 - [Geometric decay of logistic iterates below parameter one](geometric-decay-below-one.md)
 - [One-step error at the positive logistic fixed point](one-step-error-at-the-positive-fixed-point.md)
 - [Two-step error at the positive logistic fixed point](two-step-error-at-the-positive-fixed-point.md)
+- [Convergence of logistic iterates with one-step ratios in $(-1,1)$](convergence-from-one-step-ratios.md)
+- [Points in $[2/r,1]$ are mapped at or below the positive fixed point](upper-interval-maps-below-fixed-point.md)
+- [Orbits below the positive fixed point reach $[1/r,p]$](lower-orbits-reach-reciprocal-interval.md)
+- [Convergence of logistic iterates starting in $(1/r,p)$](convergence-from-reciprocal-interval.md)
 - [Limits of logistic iterates for $1<r\le 3$](limits-above-one-through-three.md)
 
 **At $r=2.8=14/5$**, $p_r=9/14$ and its multiplier is $-4/5$. Sufficiently near iterates alternate sides and converge (unless they land on the point). In a cobweb diagram, move vertically from $y=x$ to $y=f_r(x)$, then horizontally back to $y=x$. The cobweb suggests the alternating approach; the slope bound proves local convergence.
@@ -34,6 +38,7 @@ Let $x_{n+1}=f_r(x_n)=rx_n(1-x_n)$ with $0\le x_0\le1$ and $0\le r\le4$. Since $
 **At $r=3.2=16/5$**, $p_r=11/16$ still exists, now with multiplier $-6/5$. Find what *does* attract: remove the fixed-point factor from $f_r^2(x)-x$. The remaining quadratic is $r^2x^2-r(r+1)x+(r+1)$. At $r=16/5$ its roots are $(21-\sqrt{21})/32$ and $(21+\sqrt{21})/32$. Neither is fixed; each maps to the other. The product of their one-step slopes is $4+2r-r^2=4/25$. Thus the **second** iterate contracts locally about each member of the pair, even though the original fixed point repels. Starting exactly at $11/16$ still gives a constant orbit.
 
 - [The first period doubling of the logistic map](first-period-doubling.md)
+- [Feigenbaum renormalization](feigenbaum-renormalization/README.md)
 
 **Diagnostic.** Iterate from $x_0=0.4$ and plot the last 20 of 80 steps at each parameter. Label the axes and the transient you discarded. A bifurcation diagram stacks such sampled values against the parameter; unlike a phase portrait it does not keep the arrows or time order. Neither a finite cloud nor a few separating trajectories proves a limit, dense periodic points or chaos. Indeed $f_{3.2}([0,1])\subset[0,0.8]$: starts in $(0.1,0.2)$ can never reach $(0.9,1)$. The map is not even transitive on **the whole interval**. This is a mathematical obstruction, not a resolution issue in the plot.
 
@@ -62,3 +67,4 @@ Iterating gives $f_4^n(h(\theta))=h(2^n\theta)$. This is a **semiconjugacy from 
 - [An explicit logistic three-cycle at four](an-explicit-logistic-three-cycle-at-four.md)
 - [First three-cycle of the logistic family](first-three-cycle-of-the-logistic-family.md)
 - [All least periods from the logistic three-cycle threshold](all-least-periods-above-the-logistic-threshold.md)
+- [No logistic three-cycle through parameter three](no-logistic-three-cycle-through-parameter-three.md)

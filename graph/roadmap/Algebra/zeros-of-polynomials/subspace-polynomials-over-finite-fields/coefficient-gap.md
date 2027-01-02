@@ -9,7 +9,7 @@ The **coefficient gap** of $V$ is $k-i$. It measures the difference between the 
 ## Depends on
 
 - [The monic polynomial attached to a finite-field subspace](root-product.md)
-- [The coefficient of the linear term tests simplicity](linear-coefficient.md)
+- [The coefficient of the linear term tests simplicity](linear-coefficient-criterion.md)
 - [Finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 
 ## Proof depends on
@@ -18,7 +18,7 @@ None; this is a definition.
 
 ## Expansion
 
-Identify the largest index below the leading one whose coefficient does not vanish.
+[Subfield linearity restricts the possible indices](subfield-linearity-gap.md), and [the two gaps bound the intersection of subspaces of unequal dimensions](unequal-dimension-gap-bound.md). For a general subspace, one still has to determine which nonleading coefficients of its root polynomial vanish to identify the largest index with a nonzero coefficient.
 
 ## Sources
 

@@ -13,3 +13,5 @@
 - [Characterization of run-length multiplicity encoding](run-length-multiplicity-encoding-eq-iff.md)
 - [Keys and counts in a multiplicity encoding](mem-run-length-multiplicity-encoding-iff.md)
 - [The merge-sort comparison budget](merge-sort-comparison-bound.md)
+- [Han–Thorup: integer sorting in $O(n\sqrt{\log\log n})$ expected time](han-thorup-integer-sorting.md)
+- [Andersson–Hagerup–Nilsson–Raman: sorting in linear time with signature sort](signature-sort-linear-time.md)

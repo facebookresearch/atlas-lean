@@ -10,17 +10,14 @@ module
 
 public import Mathlib.Order.Filter.AtTopBot.Basic
 public import MathlibExt.NumberTheory.LcmDenseSets
-import Mathlib.Analysis.SpecificLimits.Normed
+import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.Order.Floor.Semifield
-import Mathlib.Analysis.SpecialFunctions.Stirling
-import Mathlib.Analysis.Real.Pi.Bounds
-import Mathlib.NumberTheory.Chebyshev
-import Mathlib.NumberTheory.LSeries.PrimesInAP
-import Mathlib.NumberTheory.ArithmeticFunction.Misc
+import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import MathlibExt.NumberTheory.PrimeCounting.MertensSecondTheorem
 
 /-!
 # Dense sets with controlled gcd defect
@@ -38,216 +35,16 @@ open Filter
 section Helpers
 
 open Finset Real Topology
-open ArithmeticFunction (vonMangoldt vonMangoldt_apply_prime vonMangoldt_nonneg)
-
--- Convolution with the constant function counts each prime power once per multiple.
-private lemma weighted (n : ℕ) (hn : 1 ≤ n) :
-    |(∑ d ∈ Ioc 0 n, vonMangoldt d / (d : ℝ)) - log n| ≤ log 4 + 6 := by
-  have hn' : (0 : ℝ) < n := by exact_mod_cast hn
-  have he : (∑ d ∈ Ioc 0 n, vonMangoldt d * (n / d : ℕ)) = log n.factorial := by
-    rw [← ArithmeticFunction.sum_Ioc_mul_zeta_eq_sum, ArithmeticFunction.vonMangoldt_mul_zeta]
-    simp only [ArithmeticFunction.log_apply]
-    have heq : Ioc 0 n = Ico 1 (n + 1) := by ext; simp; omega
-    rw [heq, ← prod_Ico_id_eq_factorial, Nat.cast_prod, log_prod]
-    exact fun d hd => Nat.cast_ne_zero.mpr (by have := (mem_Ico.mp hd).1; omega)
-  have hpsi : (∑ d ∈ Ioc 0 n, vonMangoldt d) ≤ (log 4 + 4) * n := by
-    have h := Chebyshev.psi_le_const_mul_self hn'.le
-    rw [Chebyshev.psi_eq_sum_Icc, Nat.floor_natCast] at h
-    exact le_trans (sum_le_sum_of_subset_of_nonneg
-      (fun d hd => mem_Icc.mpr ⟨Nat.zero_le _, (mem_Ioc.mp hd).2⟩) (by intros; positivity)) h
-  let A := ∑ d ∈ Ioc 0 n, vonMangoldt d / (d : ℝ)
-  have hl : log n.factorial ≤ n * A := by
-    unfold A
-    rw [← he, mul_sum]
-    refine sum_le_sum fun d _ => ?_
-    rw [mul_div_left_comm]
-    exact mul_le_mul_of_nonneg_left Nat.cast_div_le vonMangoldt_nonneg
-  have hu : n * A ≤ log n.factorial + (log 4 + 4) * n := by
-    refine le_trans ?_ (add_le_add le_rfl hpsi)
-    unfold A
-    rw [← he, mul_sum, ← sum_add_distrib]
-    refine sum_le_sum fun d _ => ?_
-    have h := Nat.lt_floor_add_one ((n : ℝ) / d)
-    rw [Nat.floor_div_eq_div] at h
-    rw [mul_div_left_comm]
-    nlinarith [mul_le_mul_of_nonneg_left h.le (vonMangoldt_nonneg (n := d))]
-  have hlo : n * log (n : ℝ) - n ≤ log n.factorial := by
-    have hp := log_nonneg (by linarith [pi_gt_three] : 1 ≤ 2 * π)
-    linarith [Stirling.le_log_factorial_stirling (n := n) (by omega),
-      log_nonneg (show (1 : ℝ) ≤ n by exact_mod_cast hn)]
-  have hhi : log n.factorial ≤ n * log (n : ℝ) := by
-    rw [← log_pow]
-    exact log_le_log (by positivity) (by exact_mod_cast Nat.factorial_le_pow n)
-  change |A - log n| ≤ _
-  have hp := mul_nonneg hn'.le (log_nonneg (by norm_num : (1 : ℝ) ≤ 4))
-  rw [abs_le]
-  constructor <;> apply le_of_mul_le_mul_left _ hn' <;> linarith
-
--- The following partial summation argument is adapted from CalzadoTotientsFifthToHalf.
-private lemma exists_abs_sum_log_prime_div_sub_log_le :
-    ∃ C : ℝ, ∀ n : ℕ, 1 ≤ n →
-      |(∑ p ∈ n.primesLE, log p / (p : ℝ)) - log n| ≤ C := by
-  let K := log 4 + 6
-  have hS := vonMangoldt.summable_residueClass_non_primes_div (1 : ZMod 1)
-  simp only [vonMangoldt.residueClass, Set.indicator_apply, Set.mem_ofPred_eq,
-    Subsingleton.elim (_ : ZMod 1) 1, ite_true] at hS
-  let r (n : ℕ) := (if n.Prime then 0 else vonMangoldt n) / (n : ℝ)
-  have hr (n : ℕ) : 0 ≤ r n := by
-    apply div_nonneg _ (Nat.cast_nonneg n)
-    split_ifs <;> simp [vonMangoldt_nonneg]
-  refine ⟨K + ∑' n, r n, fun n hn ↦ ?_⟩
-  have h := weighted n hn
-  have hsum : (∑ p ∈ n.primesLE, log p / (p : ℝ)) =
-      (∑ p ∈ Ioc 0 n, vonMangoldt p / (p : ℝ)) - ∑ p ∈ Ioc 0 n, r p := by
-    rw [Nat.primesLE_eq_filter_Ioc_zero, sum_filter, ← sum_sub_distrib]
-    apply sum_congr rfl
-    intro p _
-    by_cases hp : p.Prime <;> simp [r, hp, vonMangoldt_apply_prime]
-  rw [hsum, sub_right_comm]
-  exact (abs_sub _ _).trans (add_le_add h
-    (by rw [abs_of_nonneg (sum_nonneg fun p _ ↦ hr p)]; exact hS.sum_le_tsum _ fun p _ ↦ hr p))
-
-/-- Bounds for a logarithmic increment by its two endpoint slopes. -/
-private lemma log_sub_bounds {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
-    (y - x) * y⁻¹ ≤ log y - log x ∧ log y - log x ≤ (y - x) * x⁻¹ := by
-  have hlo := one_sub_inv_le_log_of_pos (div_pos hy hx)
-  have hhi := log_le_sub_one_of_pos (div_pos hy hx)
-  rw [log_div hy.ne' hx.ne', inv_div] at hlo
-  rw [log_div hy.ne' hx.ne'] at hhi
-  simpa only [← div_eq_mul_inv, sub_div, div_self hx.ne', div_self hy.ne'] using ⟨hlo, hhi⟩
-
-/-- Discrete partial summation gives the convergent remainder in Mertens' second theorem. -/
-private lemma exists_tendsto_sum_prime_recip_sub_loglog :
-    ∃ C : ℝ, Tendsto (fun n : ℕ ↦ (∑ p ∈ n.primesLE, 1 / (p : ℝ)) - log (log n))
-      atTop (𝓝 C) := by
-  obtain ⟨K, hK⟩ := exists_abs_sum_log_prime_div_sub_log_le
-  -- Clip the logarithm below two so that all inverse-log weights are defined and positive.
-  let L (n : ℕ) := log (max (n : ℝ) 2)
-  let w (n : ℕ) := (L n)⁻¹
-  let a (n : ℕ) := if n.Prime then log n / (n : ℝ) else 0
-  have hL (n : ℕ) : 0 < L n := log_pos (one_lt_two.trans_le (le_max_right _ _))
-  have hLmono : Monotone L := fun m n hmn ↦ log_le_log (by positivity)
-    (max_le_max (Nat.cast_le.mpr hmn) le_rfl)
-  have hw : Antitone w := fun m n hmn ↦ inv_anti₀ (hL m) (hLmono hmn)
-  have hw₀ : Tendsto (fun n : ℕ ↦ w (n + 1)) atTop (𝓝 0) := by
-    apply Tendsto.inv_tendsto_atTop
-    apply tendsto_log_atTop.comp
-    exact tendsto_atTop_mono (fun n ↦ (Nat.cast_le.mpr (Nat.le_succ n)).trans (le_max_left _ _))
-      tendsto_natCast_atTop_atTop
-  have hsum (f : ℕ → ℝ) (hf : f 0 = 0) (n : ℕ) :
-      (∑ i ∈ range n, f (i + 1)) = ∑ i ∈ range (n + 1), f i := by
-    rw [sum_range_succ', hf, add_zero]
-  have hdiff (n : ℕ) :
-      ‖∑ i ∈ range n, (a (i + 1) - (L (i + 1) - L i))‖ ≤ max K 0 + L 0 := by
-    rw [norm_eq_abs, sum_sub_distrib, sum_range_sub, hsum a (by simp [a])]
-    rw [show (∑ i ∈ range (n + 1), a i) = ∑ p ∈ n.primesLE, log p / (p : ℝ) by
-      rw [Nat.primesLE_eq_filter_range, sum_filter]]
-    by_cases hn : 2 ≤ n
-    · rw [show L n = log n from congrArg log (max_eq_left (by exact_mod_cast hn))]
-      have heq : (∑ p ∈ n.primesLE, log p / (p : ℝ)) - (log n - L 0) =
-          ((∑ p ∈ n.primesLE, log p / (p : ℝ)) - log n) + L 0 := by ring
-      rw [heq]
-      exact (abs_add_le _ _).trans (add_le_add ((hK n (by omega)).trans (le_max_left _ _))
-        (by rw [abs_of_pos (hL 0)]))
-    · have hempty : n.primesLE = ∅ := by
-        apply eq_empty_iff_forall_notMem.mpr
-        intro p hp
-        exact hn ((Nat.two_le_of_mem_primesLE hp).trans (Nat.le_of_mem_primesLE hp))
-      have hLn : L n = L 0 := by
-        have hn₂ : (n : ℝ) ≤ 2 := by exact_mod_cast (by omega : n ≤ 2)
-        simp [L, max_eq_right hn₂]
-      rw [hempty, sum_empty, hLn, sub_self, sub_zero, abs_zero]
-      exact add_nonneg (le_max_right _ _) (hL 0).le
-  have hw' : Antitone (fun i : ℕ ↦ w (i + 1)) :=
-    hw.comp_monotone fun _ _ h ↦ Nat.succ_le_succ h
-  obtain ⟨c, hc⟩ := cauchySeq_tendsto_of_complete
-    (hw'.cauchySeq_series_mul_of_tendsto_zero_of_bounded hw₀ hdiff)
-  -- The inverse-log weighted increments differ from log-log increments by a summable series.
-  let d (i : ℕ) := log (L (i + 1)) - log (L i) - w (i + 1) * (L (i + 1) - L i)
-  have hd (i : ℕ) : 0 ≤ d i ∧ d i ≤ log 2 * (w i - w (i + 1)) := by
-    have h := log_sub_bounds (hL i) (hL (i + 1))
-    have hstep : L (i + 1) - L i ≤ log 2 := by
-      have hle : max ((↑(i + 1) : ℝ)) 2 ≤ 2 * max (i : ℝ) 2 := by
-        have h1 := le_max_left (i : ℝ) 2
-        have h2 := le_max_right (i : ℝ) 2
-        rw [Nat.cast_add, Nat.cast_one, max_le_iff]
-        constructor <;> linarith
-      have hlog := log_le_log (by positivity) hle
-      rw [log_mul two_ne_zero (by positivity : max (i : ℝ) 2 ≠ 0)] at hlog
-      dsimp [L]
-      linarith
-    refine ⟨sub_nonneg.mpr (by simpa only [w, mul_comm] using h.1), ?_⟩
-    calc
-      d i ≤ (L (i + 1) - L i) * (w i - w (i + 1)) := by
-        rw [mul_sub, mul_comm _ (w (i + 1))]
-        exact sub_le_sub_right h.2 _
-      _ ≤ _ := mul_le_mul_of_nonneg_right hstep (sub_nonneg.mpr (hw (Nat.le_succ i)))
-  have hd_sum : Summable d := by
-    refine summable_of_sum_range_le (fun i ↦ (hd i).1) (c := log 2 * w 0) fun n ↦ ?_
-    calc
-      (∑ i ∈ range n, d i) ≤ ∑ i ∈ range n, log 2 * (w i - w (i + 1)) :=
-        sum_le_sum fun i _ ↦ (hd i).2
-      _ = log 2 * (w 0 - w n) := by rw [← mul_sum, sum_range_sub']
-      _ ≤ _ := by
-        apply mul_le_mul_of_nonneg_left _ (log_nonneg one_le_two)
-        exact sub_le_self _ (inv_nonneg.mpr (hL n).le)
-  have hterm (i : ℕ) :
-      w i • (a i) = if i.Prime then 1 / (i : ℝ) else 0 := by
-    by_cases hi : i.Prime
-    · have h₂ : (2 : ℝ) ≤ i := by exact_mod_cast hi.two_le
-      simp only [w, L, max_eq_left h₂, a, hi, ite_true, smul_eq_mul, ← mul_div_assoc,
-        inv_mul_cancel₀ (log_pos (one_lt_two.trans_le h₂)).ne']
-    · simp [a, hi]
-  refine ⟨c - (∑' i, d i) - log (L 0),
-    ((hc.sub hd_sum.hasSum.tendsto_sum_nat).sub_const _).congr' ?_⟩
-  filter_upwards [eventually_ge_atTop (2 : ℕ)] with n hn
-  rw [← sum_sub_distrib]
-  have htel : (∑ i ∈ range n, (log (L (i + 1)) - log (L i))) = log (L n) - log (L 0) :=
-    sum_range_sub (log ∘ L) n
-  have hstep (i : ℕ) : w (i + 1) • (a (i + 1) - (L (i + 1) - L i)) - d i =
-      w (i + 1) • a (i + 1) - (log (L (i + 1)) - log (L i)) := by
-    simp only [d, smul_eq_mul]
-    ring
-  simp_rw [hstep]
-  rw [sum_sub_distrib, htel]
-  simp_rw [hterm]
-  rw [hsum (fun p : ℕ ↦ if p.Prime then (1 : ℝ) / p else 0) (by simp) n,
-    ← sum_filter, ← Nat.primesLE_eq_filter_range]
-  rw [show L n = log n from congrArg log (max_eq_left (by exact_mod_cast hn))]
-  ring
-
-/-- Rounding a real cutoff down changes its log-log term by an error tending to zero. -/
-private lemma tendsto_loglog_sub_loglog_floor :
-    Tendsto (fun x : ℝ ↦ log (log x) - log (log (⌊x⌋₊ : ℝ))) atTop (𝓝 0) := by
-  have hcast : Tendsto (fun x : ℝ ↦ (⌊x⌋₊ : ℝ)) atTop atTop :=
-    tendsto_natCast_atTop_atTop.comp tendsto_nat_floor_atTop
-  have hi : Tendsto (fun x : ℝ ↦ (log (⌊x⌋₊ : ℝ))⁻¹) atTop (𝓝 0) :=
-    (tendsto_log_atTop.comp hcast).inv_tendsto_atTop
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
-    (by simpa using hi.const_mul (log 2)) ?_ ?_
-  · filter_upwards [eventually_ge_atTop (2 : ℝ)] with x hx
-    have hn : (2 : ℝ) ≤ ⌊x⌋₊ := by exact_mod_cast Nat.le_floor (n := 2) (by simpa using hx)
-    have h := log_le_log (by linarith : (0 : ℝ) < ⌊x⌋₊) (Nat.floor_le (by linarith : 0 ≤ x))
-    exact sub_nonneg.mpr (log_le_log (log_pos (by linarith)) h)
-  · filter_upwards [eventually_ge_atTop (2 : ℝ)] with x hx
-    have hn : (2 : ℝ) ≤ ⌊x⌋₊ := by exact_mod_cast Nat.le_floor (n := 2) (by simpa using hx)
-    have hn₀ : (0 : ℝ) < ⌊x⌋₊ := by linarith
-    have hle : x ≤ 2 * (⌊x⌋₊ : ℝ) := by linarith [Nat.lt_floor_add_one x]
-    have hb := log_le_log (by linarith : 0 < x) hle
-    rw [log_mul two_ne_zero hn₀.ne'] at hb
-    have hlog : 0 < log (⌊x⌋₊ : ℝ) := log_pos (by linarith)
-    exact (log_sub_bounds hlog (log_pos (by linarith))).2.trans
-      (mul_le_mul_of_nonneg_right (by linarith) (inv_nonneg.mpr hlog.le))
 
 private noncomputable def primes : Set ℕ := {p | p.Prime}
 
 private lemma mertens :
     ∃ M : ℝ, 2 ≤ M ∧ ∀ᶠ y : ℝ in atTop,
       |recipSumUpTo primes y - log (log y)| ≤ M := by
-  obtain ⟨C, hC⟩ := exists_tendsto_sum_prime_recip_sub_loglog
-  have h := (hC.comp (tendsto_nat_floor_atTop (α := ℝ))).sub tendsto_loglog_sub_loglog_floor
+  have hC := tendsto_sum_primesLE_floor_one_div_sub_log_log
+  generalize meisselMertensConstant = C at hC
   refine ⟨|C| + 2, by linarith [abs_nonneg C], ?_⟩
-  filter_upwards [h.abs.eventually (gt_mem_nhds (show |C - 0| < |C| + 2 by simp))] with y hy
+  filter_upwards [hC.abs.eventually (gt_mem_nhds (show |C| < |C| + 2 by linarith))] with y hy
   have he : naturalsInSetUpTo primes y = ⌊y⌋₊.primesLE := by
     classical
     apply Finset.ext
@@ -255,8 +52,6 @@ private lemma mertens :
     rw [naturalsInSetUpTo, Finset.mem_filter, Finset.mem_Icc, Nat.mem_primesLE]
     exact ⟨fun h => ⟨h.1.2, h.2⟩, fun h => ⟨⟨h.2.one_le, h.1⟩, h.2⟩⟩
   rw [recipSumUpTo, he]
-  dsimp only [Function.comp_apply] at hy
-  rw [show ∀ a b c : ℝ, a - b - (c - b) = a - c by intros; ring] at hy
   exact hy.le
 
 private lemma memCut {A : Set ℕ} {x : ℝ} {n : ℕ} (hx : 0 ≤ x) :
@@ -809,12 +604,6 @@ private lemma E_pos (ha : 0 < a) : 0 < E a :=
 
 private noncomputable def charge (a : ℝ) (n m : ℕ) :=
   1 / (m : ℝ) + (if n ≤ m then fee n m else 0) / E a
-
-private lemma charge_nn (ha : 0 < a) (n m : ℕ) (hm : 0 < m) : 0 ≤ charge a n m := by
-  have := fee_pos n m hm
-  have := E_pos ha
-  unfold charge
-  split <;> positivity
 
 private noncomputable def U (B : ℝ) := 8 * B ^ 2 * exp 1
 

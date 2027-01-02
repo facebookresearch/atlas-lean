@@ -342,28 +342,18 @@ private theorem mem_chart_convexHull {G : Set V3} (hmass : ∀ v ∈ G, ∑ i, v
     rw [hz0, hz2]
     field_simp [hT.ne']
 
+private lemma convexHull_zero_pos {G : Set V3} (hpos : ∀ v ∈ G, 0 < v 0)
+    {z : V3} (hz : z ∈ convexHull ℝ G) : 0 < z 0 := by
+  let coord : V3 →ₗ[ℝ] ℝ := LinearMap.proj 0
+  exact convexHull_min (fun v hv => hpos v hv) (convex_halfSpace_gt coord.isLinear 0) hz
+
 private theorem chart_convexHull {G : Set V3} (hmass : ∀ v ∈ G, ∑ i, v i = 1)
     (hpos : ∀ v ∈ G, 0 < v 0) :
     chart '' convexHull ℝ G = convexHull ℝ (chart '' G) := by
   ext q
   constructor
   · rintro ⟨z, hz, rfl⟩
-    have hz0 : 0 < z 0 := by
-      let H : Set V3 := {v | 0 < v 0}
-      have hH : Convex ℝ H := by
-        intro x hx y hy a b ha hb hab
-        change 0 < x 0 at hx
-        change 0 < y 0 at hy
-        change 0 < (a • x + b • y) 0
-        simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-        by_cases ha0 : a = 0
-        · subst a
-          have hb1 : b = 1 := by linarith
-          simpa [hb1] using hy
-        · exact add_pos_of_pos_of_nonneg (mul_pos (lt_of_le_of_ne ha (Ne.symm ha0)) hx)
-            (mul_nonneg hb hy.le)
-      exact convexHull_min (fun v hv => hpos v hv) hH hz
-    exact chart_mem_convexHull hpos hz hz0
+    exact chart_mem_convexHull hpos hz (convexHull_zero_pos hpos hz)
   · exact mem_chart_convexHull hmass hpos
 
 private def momentCurveOne (t : ℝ) : ℝ × ℝ := (t ^ 2, t ^ 5)
@@ -430,9 +420,9 @@ private lemma isOpen_momentRegionOne : IsOpen momentRegionOne := by
       (isOpen_lt continuous_snd continuous_fst)).inter
       (isOpen_lt (continuous_fst.pow 5) (continuous_snd.pow 2))
 
-private theorem momentRegionOne_subset_convexHull :
-    momentRegionOne ⊆ convexHull ℝ (momentCurveOne '' Set.Icc 0 1) := by
-  intro p hp
+private theorem momentRegionOne_fan {p : ℝ × ℝ} (hp : p ∈ momentRegionOne) :
+    ∃ t ∈ Set.Ioo (0 : ℝ) 1, ∃ a b : ℝ, 0 < a ∧ 0 < b ∧ a + b = 1 ∧
+      p = a • (1, 1) + b • momentCurveOne t := by
   rcases hp with ⟨hx0, hx1, hy0, hyx, hpow⟩
   let s := Real.sqrt p.1
   have hs0 : 0 < s := Real.sqrt_pos.2 hx0
@@ -447,18 +437,14 @@ private theorem momentRegionOne_subset_convexHull :
   let h (t : ℝ) := (1 - t ^ 5) / (1 - t ^ 2)
   let R := (1 - p.2) / (1 - p.1)
   have hden (t : ℝ) (ht : t ∈ Set.Icc 0 s) : 1 - t ^ 2 ≠ 0 := by
-    have ht1 : t < 1 := ht.2.trans_lt hs1
-    have ht0 : 0 ≤ t := ht.1
-    exact (sub_pos.mpr (pow_lt_one₀ ht0 ht1 (by norm_num))).ne'
+    exact (sub_pos.mpr (pow_lt_one₀ ht.1 (ht.2.trans_lt hs1) (by norm_num))).ne'
   have hcont : ContinuousOn h (Set.Icc 0 s) := by
-    change ContinuousOn (fun t : ℝ => (1 - t ^ 5) / (1 - t ^ 2)) (Set.Icc 0 s)
     exact (continuous_const.sub (continuous_id.pow 5)).continuousOn.div
       (continuous_const.sub (continuous_id.pow 2)).continuousOn hden
   have h0R : h 0 < R := by
-    have hzero : h 0 = 1 := by norm_num [h]
-    rw [hzero]
-    dsimp [R]
+    dsimp [h, R]
     rw [lt_div_iff₀ (sub_pos.mpr hx1)]
+    norm_num
     linarith
   have hRs : R < h s := by
     dsimp [h, R]
@@ -486,30 +472,33 @@ private theorem momentRegionOne_subset_convexHull :
     dsimp [a, b]
     field_simp [hden'.ne']
     ring
-  have hratio : (1 - t ^ 5) / (1 - t ^ 2) = (1 - p.2) / (1 - p.1) := by
-    exact hRt
   have hy : a * 1 + b * t ^ 5 = p.2 := by
+    have hratio : (1 - t ^ 5) / (1 - t ^ 2) = (1 - p.2) / (1 - p.1) := hRt
     dsimp [a, b]
     field_simp [hden'.ne', (sub_pos.mpr hx1).ne'] at hratio ⊢
     nlinarith
-  have hOne : momentCurveOne 1 ∈ convexHull ℝ (momentCurveOne '' Set.Icc 0 1) :=
-    subset_convexHull ℝ _ ⟨1, by norm_num, rfl⟩
-  have hT : momentCurveOne t ∈ convexHull ℝ (momentCurveOne '' Set.Icc 0 1) :=
-    subset_convexHull ℝ _ ⟨t, ⟨ht0.le, ht1.le⟩, rfl⟩
-  have hcombo := (convex_convexHull ℝ _ hOne hT ha.le hb.le hab)
-  convert hcombo using 1
+  refine ⟨t, ⟨ht0, ht1⟩, a, b, ha, hb, hab, ?_⟩
   apply Prod.ext
-  · simpa [momentCurveOne] using hx.symm
-  · simpa [momentCurveOne] using hy.symm
+  · change p.1 = a * 1 + b * t ^ 2
+    exact hx.symm
+  · change p.2 = a * 1 + b * t ^ 5
+    exact hy.symm
 
-private theorem momentCurveOne_open_interior_nonempty :
-    (interior (convexHull ℝ (momentCurveOne '' Set.Ioo 0 1))).Nonempty := by
-  let pts : Fin 3 → ℝ × ℝ :=
-    ![momentCurveOne (1 / 4), momentCurveOne (1 / 2), momentCurveOne (3 / 4)]
-  have hne : pts 0 ≠ pts 1 := by
-    intro h
-    have := congrArg Prod.fst h
-    norm_num [pts, momentCurveOne] at this
+private theorem momentRegionOne_subset_convexHull :
+    momentRegionOne ⊆ convexHull ℝ (momentCurveOne '' Set.Icc 0 1) := by
+  intro p hp
+  obtain ⟨t, ht, a, b, ha, hb, hab, rfl⟩ := momentRegionOne_fan hp
+  have hOne : ((1, 1) : ℝ × ℝ) ∈ convexHull ℝ (momentCurveOne '' Set.Icc 0 1) :=
+    subset_convexHull ℝ _ ⟨1, by norm_num, by norm_num [momentCurveOne]⟩
+  have hT : momentCurveOne t ∈ convexHull ℝ (momentCurveOne '' Set.Icc 0 1) :=
+    subset_convexHull ℝ _ ⟨t, Set.Ioo_subset_Icc_self ht, rfl⟩
+  exact convex_convexHull ℝ _ hOne hT ha.le hb.le hab
+
+private lemma curveHull_interior_nonempty (c : ℝ → ℝ × ℝ)
+    (hne : c (1 / 4) ≠ c (1 / 2))
+    (hoff : ∀ r : ℝ, AffineMap.lineMap (c (1 / 4)) (c (1 / 2)) r ≠ c (3 / 4)) :
+    (interior (convexHull ℝ (c '' Set.Ioo 0 1))).Nonempty := by
+  let pts : Fin 3 → ℝ × ℝ := ![c (1 / 4), c (1 / 2), c (3 / 4)]
   have hind : AffineIndependent ℝ pts := by
     rw [affineIndependent_iff_not_collinear]
     intro hc
@@ -518,13 +507,10 @@ private theorem momentCurveOne_open_interior_nonempty :
       (Set.mem_range_self (2 : Fin 3)) hne
     rw [mem_affineSpan_pair_iff_exists_lineMap_eq] at hline
     obtain ⟨r, hr⟩ := hline
-    have hr1 := congrArg Prod.fst hr
-    have hr2 := congrArg Prod.snd hr
-    norm_num [pts, momentCurveOne, AffineMap.lineMap_apply] at hr1 hr2
-    nlinarith
+    exact hoff r hr
   have hspanpts : affineSpan ℝ (Set.range pts) = ⊤ :=
     (hind.affineSpan_eq_top_iff_card_eq_finrank_add_one).2 (by norm_num)
-  have hsub : Set.range pts ⊆ momentCurveOne '' Set.Ioo (0 : ℝ) 1 := by
+  have hsub : Set.range pts ⊆ c '' Set.Ioo (0 : ℝ) 1 := by
     intro p hp
     obtain ⟨i, rfl⟩ := hp
     fin_cases i
@@ -535,6 +521,18 @@ private theorem momentCurveOne_open_interior_nonempty :
   apply top_unique
   rw [← hspanpts]
   exact affineSpan_mono ℝ hsub
+
+private theorem momentCurveOne_open_interior_nonempty :
+    (interior (convexHull ℝ (momentCurveOne '' Set.Ioo 0 1))).Nonempty := by
+  apply curveHull_interior_nonempty momentCurveOne
+  · intro h
+    have := congrArg Prod.fst h
+    norm_num [momentCurveOne] at this
+  · intro r hr
+    have hr1 := congrArg Prod.fst hr
+    have hr2 := congrArg Prod.snd hr
+    norm_num [momentCurveOne, AffineMap.lineMap_apply] at hr1 hr2
+    nlinarith
 
 private theorem interior_convexHull_momentCurveOne_subset :
     interior (convexHull ℝ (momentCurveOne '' Set.Icc 0 1)) ⊆ momentRegionOne := by
@@ -857,38 +855,16 @@ private theorem momentRegionTwo_subset_convexHull :
 
 private theorem momentCurveTwo_open_interior_nonempty :
     (interior (convexHull ℝ (momentCurveTwo '' Set.Ioo 0 1))).Nonempty := by
-  let pts : Fin 3 → ℝ × ℝ :=
-    ![momentCurveTwo (1 / 4), momentCurveTwo (1 / 2), momentCurveTwo (3 / 4)]
-  have hne : pts 0 ≠ pts 1 := by
-    intro h
+  apply curveHull_interior_nonempty momentCurveTwo
+  · intro h
     have := congrArg Prod.fst h
-    norm_num [pts, momentCurveTwo, momentCurveTwoX] at this
-  have hind : AffineIndependent ℝ pts := by
-    rw [affineIndependent_iff_not_collinear]
-    intro hc
-    have hline := hc.mem_affineSpan_of_mem_of_ne
-      (Set.mem_range_self (0 : Fin 3)) (Set.mem_range_self (1 : Fin 3))
-      (Set.mem_range_self (2 : Fin 3)) hne
-    rw [mem_affineSpan_pair_iff_exists_lineMap_eq] at hline
-    obtain ⟨r, hr⟩ := hline
+    norm_num [momentCurveTwo, momentCurveTwoX] at this
+  · intro r hr
     have hr1 := congrArg Prod.fst hr
     have hr2 := congrArg Prod.snd hr
-    norm_num [pts, momentCurveTwo, momentCurveTwoX, momentCurveTwoY,
+    norm_num [momentCurveTwo, momentCurveTwoX, momentCurveTwoY,
       Finset.sum_range_succ, AffineMap.lineMap_apply] at hr1 hr2
     nlinarith
-  have hspanpts : affineSpan ℝ (Set.range pts) = ⊤ :=
-    (hind.affineSpan_eq_top_iff_card_eq_finrank_add_one).2 (by norm_num)
-  have hsub : Set.range pts ⊆ momentCurveTwo '' Set.Ioo (0 : ℝ) 1 := by
-    intro p hp
-    obtain ⟨i, rfl⟩ := hp
-    fin_cases i
-    · exact ⟨1 / 4, by norm_num, rfl⟩
-    · exact ⟨1 / 2, by norm_num, rfl⟩
-    · exact ⟨3 / 4, by norm_num, rfl⟩
-  rw [interior_convexHull_nonempty_iff_affineSpan_eq_top]
-  apply top_unique
-  rw [← hspanpts]
-  exact affineSpan_mono ℝ hsub
 
 private theorem interior_convexHull_momentCurveTwo_subset :
     interior (convexHull ℝ (momentCurveTwo '' Set.Icc 0 1)) ⊆ momentRegionTwo := by
@@ -1162,70 +1138,6 @@ private theorem affineSpan_normalizedCurveTwo :
     · exact ⟨1 / 4, by norm_num, rfl⟩
     · exact ⟨1 / 2, by norm_num, rfl⟩
     · exact ⟨3 / 4, by norm_num, rfl⟩
-
-private theorem momentRegionOne_fan {p : ℝ × ℝ} (hp : p ∈ momentRegionOne) :
-    ∃ t ∈ Set.Ioo (0 : ℝ) 1, ∃ a b : ℝ, 0 < a ∧ 0 < b ∧ a + b = 1 ∧
-      p = a • (1, 1) + b • momentCurveOne t := by
-  rcases hp with ⟨hx0, hx1, hy0, hyx, hpow⟩
-  let s := Real.sqrt p.1
-  have hs0 : 0 < s := Real.sqrt_pos.2 hx0
-  have hs2 : s ^ 2 = p.1 := Real.sq_sqrt hx0.le
-  have hs1 : s < 1 := (Real.sqrt_lt' (by norm_num)).2 (by simpa using hx1)
-  have hs5_nonneg : 0 ≤ s ^ 5 := pow_nonneg hs0.le 5
-  have hs5_sq : (s ^ 5) ^ 2 = p.1 ^ 5 := by
-    calc
-      (s ^ 5) ^ 2 = (s ^ 2) ^ 5 := by ring
-      _ = p.1 ^ 5 := by rw [hs2]
-  have hs5y : s ^ 5 < p.2 := (sq_lt_sq₀ hs5_nonneg hy0.le).mp (by simpa [hs5_sq] using hpow)
-  let h (t : ℝ) := (1 - t ^ 5) / (1 - t ^ 2)
-  let R := (1 - p.2) / (1 - p.1)
-  have hden (t : ℝ) (ht : t ∈ Set.Icc 0 s) : 1 - t ^ 2 ≠ 0 := by
-    exact (sub_pos.mpr (pow_lt_one₀ ht.1 (ht.2.trans_lt hs1) (by norm_num))).ne'
-  have hcont : ContinuousOn h (Set.Icc 0 s) := by
-    exact (continuous_const.sub (continuous_id.pow 5)).continuousOn.div
-      (continuous_const.sub (continuous_id.pow 2)).continuousOn hden
-  have h0R : h 0 < R := by
-    dsimp [h, R]
-    rw [lt_div_iff₀ (sub_pos.mpr hx1)]
-    norm_num
-    linarith
-  have hRs : R < h s := by
-    dsimp [h, R]
-    rw [hs2]
-    exact (div_lt_div_iff_of_pos_right (sub_pos.mpr hx1)).2 (by linarith)
-  obtain ⟨t, ht, hRt⟩ := intermediate_value_Icc hs0.le hcont ⟨h0R.le, hRs.le⟩
-  have ht0 : 0 < t := by
-    rcases ht.1.eq_or_lt with rfl | ht0
-    · exact (h0R.ne hRt).elim
-    · exact ht0
-  have hts : t < s := by
-    rcases ht.2.eq_or_lt with rfl | hts
-    · exact (hRs.ne hRt.symm).elim
-    · exact hts
-  have ht1 : t < 1 := hts.trans hs1
-  have ht2x : t ^ 2 < p.1 := by rw [← hs2]; exact pow_lt_pow_left₀ hts ht0.le (by norm_num)
-  let a := (p.1 - t ^ 2) / (1 - t ^ 2)
-  let b := 1 - a
-  have hden' : 0 < 1 - t ^ 2 := sub_pos.mpr (pow_lt_one₀ ht0.le ht1 (by norm_num))
-  have ha : 0 < a := div_pos (sub_pos.mpr ht2x) hden'
-  have ha1 : a < 1 := (div_lt_one hden').2 (by linarith)
-  have hb : 0 < b := sub_pos.mpr ha1
-  have hab : a + b = 1 := by simp [b]
-  have hx : a * 1 + b * t ^ 2 = p.1 := by
-    dsimp [a, b]
-    field_simp [hden'.ne']
-    ring
-  have hy : a * 1 + b * t ^ 5 = p.2 := by
-    have hratio : (1 - t ^ 5) / (1 - t ^ 2) = (1 - p.2) / (1 - p.1) := hRt
-    dsimp [a, b]
-    field_simp [hden'.ne', (sub_pos.mpr hx1).ne'] at hratio ⊢
-    nlinarith
-  refine ⟨t, ⟨ht0, ht1⟩, a, b, ha, hb, hab, ?_⟩
-  apply Prod.ext
-  · change p.1 = a * 1 + b * t ^ 2
-    exact hx.symm
-  · change p.2 = a * 1 + b * t ^ 5
-    exact hy.symm
 
 private theorem momentRegionTwo_fan {p : ℝ × ℝ} (hp : p ∈ momentRegionTwo) :
     ∃ t ∈ Set.Ioo (0 : ℝ) 1, ∃ a b : ℝ, 0 < a ∧ 0 < b ∧ a + b = 1 ∧
@@ -1609,23 +1521,6 @@ private theorem intrinsicInterior_chart (C : Set V3)
   rw [intrinsicInterior, hspan]
   change chart '' (((↑) : massPlane → V3) '' interior S) = _
   rw [Set.image_image, chart_image_interior S hSpos, himage]
-
-private lemma convexHull_zero_pos {G : Set V3} (hpos : ∀ v ∈ G, 0 < v 0)
-    {z : V3} (hz : z ∈ convexHull ℝ G) : 0 < z 0 := by
-  let H : Set V3 := {v | 0 < v 0}
-  have hH : Convex ℝ H := by
-    intro x hx y hy a b ha hb hab
-    change 0 < x 0 at hx
-    change 0 < y 0 at hy
-    change 0 < (a • x + b • y) 0
-    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-    by_cases ha0 : a = 0
-    · subst a
-      have hb1 : b = 1 := by linarith
-      simpa [hb1] using hy
-    · exact add_pos_of_pos_of_nonneg (mul_pos (lt_of_le_of_ne ha (Ne.symm ha0)) hx)
-        (mul_nonneg hb hy.le)
-  exact convexHull_min (fun v hv => hpos v hv) hH hz
 
 private theorem chart_normalizedCoal :
     chart '' (normalize '' coalSet 4 2) = {(1, 1)} ∪ momentRegionOne ∪ momentRegionTwo := by

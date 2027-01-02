@@ -9,15 +9,12 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.DominatingSetBipartiteMaxDegreeThreeDefs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
 import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
-import CSLibExt.Computability.Complexity.Karp.SubsetSumComplete
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
+import CSLibExt.Computability.Complexity.FramedCNF.Normalize
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -32,11 +29,11 @@ checks the edge format and a two-colouring.
 
 namespace MetaMathlibExt.Complexity.NPComplete.DominatingSetBipartiteMaxDegreeThree
 
-open DominatingSet MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding FrameLoop FrameCount StreamScan
-open Cslib.Complexity.FramedCNF Cslib.Complexity.Karp
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
+open DominatingSet MetaMathlibExt BitstringEncoding Computability
+open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
+open Cslib.Complexity.FramedCNF
+open Cslib.Complexity.PolyTimeKit (length_bitEncode_prod)
+open DecodedInputTests
 
 private abbrev Edges := List (ℕ × ℕ)
 private abbrev Bits := List Bool
@@ -151,248 +148,83 @@ private theorem complement_complete {i : DominatingSetInstance} (hk : i.2.2 ≤ 
   · rw [List.length_map, Finset.length_toList, hcard]
     omega
 
-/-! ## Tests on framed lists -/
-
--- FrameCount compares payloads literally. Re-emit each numeral with its implicit high bit,
--- if any, before counting, so different encodings of the same vertex count together.
-private def reframe : Bits → Bits :=
-  blocks [] (fun b => [true, b]) (fun last => if last = some false then [true, true, false]
-    else [false])
-
-private theorem reframe_eq {x : Bits} {l : List ℕ} (hx : bitDecode x = some l) :
-    reframe x = bitEncode l := by
-  rw [decode_list_nat] at hx
-  obtain ⟨ps, hp, rfl⟩ := Option.map_eq_some_iff.mp hx
-  rw [blocks_decode_sound hp, encode_decoded_nat_blocks]
-  clear hp hx
-  induction ps with
-  | nil => simp [reframe]
-  | cons p ps ih =>
-    have step : ∀ r : Bits, p.flatMap (fun b => [true, b]) ++ delimit r = delimit (p ++ r) := by
-      intro r
-      induction p with
-      | nil => rfl
-      | cons b p h => simp [delimit, h]
-    unfold reframe at ih ⊢
-    simp only [List.map_cons, List.flatten_cons, blocks_frame, List.nil_append, ih]
-    congr 1
-    unfold normalizeNat
-    split
-    · exact step [true]
-    · simpa only [List.append_nil, delimit] using step []
-
-private theorem count_bound (l : List ℕ) (m : ℕ) :
-    countCheck false (bitEncode l) (List.replicate (m + 1) false) = true ↔
-      ∀ a, l.count a ≤ m := by
-  change countCheck false ((l.map encodeNat).map delimit).flatten _ = true ↔ _
-  have hi : Function.Injective encodeNat := Function.LeftInverse.injective decode_encodeNat
-  simp only [countCheck, undelimitBlocks_flatten_delimit, List.all_eq_true, List.mem_map,
-    List.length_replicate, beq_iff_eq, decide_eq_false_iff_not, forall_exists_index, and_imp]
-  constructor
-  · intro h a
-    by_cases ha : a ∈ l
-    · have hb := h _ a ha rfl
-      rw [List.count_map_of_injective l _ hi] at hb
-      omega
-    · simp [List.count_eq_zero_of_not_mem ha]
-  · rintro h _ a _ rfl
-    rw [List.count_map_of_injective l _ hi]
-    exact not_le.mpr (Nat.lt_succ_of_le (h a))
-
--- Verify both endpoint columns position by position against the original edge list.
-private def column (field : Bits → Bits) (_ e a : Bits) : Bool :=
-  decide (decodeNat (field e) = decodeNat a)
-
-private theorem column_iff {e u : Bits} {es : Edges} {us : List ℕ}
-    (he : bitDecode e = some es) (hu : bitDecode u = some us)
-    (field : Bits → Bits) (f : ℕ × ℕ → ℕ)
-    (hf : ∀ p a, bitDecode p = some a → decodeNat (field p) = f a) :
-    all2 (column field) [] e u = true ↔ us = es.map f := by
-  rw [all2_decode (Q := fun a b => decide (f a = b)) he hu (by
-    intro p q a b hp hq
-    simp only [column, hf p a hp, Option.some.inj hq])]
-  clear he hu
-  induction es generalizing us with
-  | nil => cases us <;> simp
-  | cons a es ih =>
-    cases us with
-    | nil => simp
-    | cons b us =>
-      simp only [Bool.and_eq_true, decide_eq_true_eq] at ih ⊢
-      rw [List.length_cons, List.length_cons, Nat.succ.injEq, List.zip_cons_cons,
-        List.all_cons, Bool.and_eq_true, decide_eq_true_eq, List.map_cons, List.cons.injEq,
-        ← ih]
-      tauto
-
--- For each excluded vertex, find one edge with its other endpoint outside the list.
-private def sameVertex (v a : Bits) : Bool := decide (decodeNat v = decodeNat a)
-
-private def exitsAt (c e : Bits) : Bool :=
-  sameVertex (firstFrame c) (firstFrame e) && !anyF sameVertex (afterFrame e) (afterFrame c) ||
-  sameVertex (firstFrame c) (afterFrame e) && !anyF sameVertex (firstFrame e) (afterFrame c)
-
-private def hasExit (c a : Bits) : Bool :=
-  anyF exitsAt (delimit a ++ afterFrame c) (firstFrame c)
-
-private theorem exits_iff {e d : Bits} {es : Edges} {ds : List ℕ}
-    (he : bitDecode e = some es) (hd : bitDecode d = some ds) :
-    allF hasExit (delimit e ++ d) d = true ↔ Crosses es ds := by
-  have mem (v : Bits) : anyF sameVertex v d = decide (decodeNat v ∈ ds) := by
-    rw [anyF_decode (Q := fun a => decide (decodeNat v = a)) hd (by
-      intro b a hb
-      simp only [sameVertex, Option.some.inj hb])]
-    rw [Bool.eq_iff_iff]
-    simp
-  let test (a : ℕ) (p : ℕ × ℕ) :=
-    decide (a = p.1) && !decide (p.2 ∈ ds) || decide (a = p.2) && !decide (p.1 ∈ ds)
-  rw [allF_decode (Q := fun a => es.any (test a)) hd (by
-    intro b a hb
-    rw [hasExit, afterFrame_delimit, firstFrame_delimit]
-    refine anyF_decode he fun p q hp => ?_
-    obtain ⟨h₁, h₂⟩ := decode_pair_fields hp
-    simp only [exitsAt, firstFrame_delimit, afterFrame_delimit, mem, sameVertex,
-      Option.some.inj hb, Option.some.inj h₁, Option.some.inj h₂, test])]
-  simp only [List.all_eq_true, List.any_eq_true, test, Bool.or_eq_true, Bool.and_eq_true,
-    decide_eq_true_eq, Bool.not_eq_true', decide_eq_false_iff_not, Crosses, mem_arcs]
-  refine forall_congr' fun a => forall_congr' fun _ => ?_
-  constructor
-  · rintro ⟨⟨u, v⟩, h, ⟨rfl, hv⟩ | ⟨rfl, hu⟩⟩
-    · exact ⟨v, hv, Or.inl h⟩
-    · exact ⟨u, hu, Or.inr h⟩
-  · rintro ⟨b, hb, h | h⟩
-    · exact ⟨(a, b), h, Or.inl ⟨rfl, hb⟩⟩
-    · exact ⟨(b, a), h, Or.inr ⟨rfl, hb⟩⟩
-
--- Compare K + |d| with n without writing either n or K in unary. Each frame contributes
--- one unit to the SUBSET-SUM input and one selection bit to its mask.
-private def budget (n k d : Bits) : Bool :=
-  SSVerify.ssCheck (delimit (normalizeNat n) ++ (delimit (normalizeNat k) ++
-    marks (delimit (encodeNat 1)) d)) ([true] ++ marks [true] d)
-
-private theorem budget_iff (n k : Bits) {d : Bits} {ds : List ℕ} (hd : bitDecode d = some ds) :
-    budget n k d = true ↔ decodeNat k + ds.length = decodeNat n := by
-  rw [decode_list_nat] at hd
-  obtain ⟨ps, hp, rfl⟩ := Option.map_eq_some_iff.mp hd
-  rw [budget, blocks_decode_sound hp, marks_frames, marks_frames, List.length_map,
-    List.flatten_replicate_singleton, normalizeNat_eq_encode_decode, normalizeNat_eq_encode_decode]
-  have h := SSVerify.ssCheck_encode (decodeNat k :: List.replicate ps.length 1) (decodeNat n)
-    (true :: List.replicate ps.length true)
-  have pick (m : ℕ) :
-      (SSVerify.pick (List.replicate m 1) (List.replicate m true)).sum = m := by
-    induction m with
-    | zero => rfl
-    | succ m ih => simp [List.replicate_succ, SSVerify.pick, ih, Nat.add_comm]
-  simpa only [encodeSS, List.flatMap_cons, List.flatMap_replicate, SSVerify.pick,
-    List.headD_cons, ↓reduceIte, List.tail_cons, List.sum_cons, pick, List.cons_append,
-    List.nil_append] using h
-
-/-! ## The verifier -/
+/-! ## Tests on decoded inputs -/
 
 private abbrev Certificate := Edges × List ℕ × List ℕ × List ℕ
 
-private def checkFields (n e k c u v d : Bits) : Bool :=
-  GraphColoring.Verification.gcCheck (delimit n ++ (delimit e ++ encodeNat 2)) c &&
-    decide (decodeNat [] < decodeNat k) &&
-    all2 (column firstFrame) [] e u && all2 (column afterFrame) [] e v &&
-    countCheck false (reframe u ++ reframe v) (List.replicate 4 false) &&
-    countCheck false (reframe d) (List.replicate 2 false) &&
-    allF hasExit (delimit e ++ d) d && budget n k d
+private def Valid (i : DominatingSetInstance) (c : Certificate) : Prop :=
+  GraphColoring.Verification.ok i.1 2 i.2.1 c.1 = true ∧ 0 < i.2.2 ∧
+    c.2.1 = i.2.1.map Prod.fst ∧ c.2.2.1 = i.2.1.map Prod.snd ∧
+    (∀ a, (c.2.1 ++ c.2.2.1).count a ≤ 3) ∧ c.2.2.2.Nodup ∧
+    Crosses i.2.1 c.2.2.2 ∧ i.2.2 + c.2.2.2.length = i.1
+
+-- Count only vertices in the endpoint lists: all other counts are zero.
+private def checkFields (z : DominatingSetInstance × Certificate) : Bool :=
+  let es := z.1.2.1
+  let us := z.2.2.1
+  let vs := z.2.2.2.1
+  let ds := z.2.2.2.2
+  decide (0 < z.1.2.2) && decide (us = es.map Prod.fst) && decide (vs = es.map Prod.snd) &&
+    (us ++ vs).all (fun a => decide ((us ++ vs).count a < 4)) && decide (ds.dedup = ds) &&
+    ds.all (fun a => (arcs es).any fun e => decide (e.1 = a) && !decide (e.2 ∈ ds)) &&
+    decide (z.1.2.2 + ds.length = z.1.1)
 
 private def verify (q : Bits × Bits) : Bool :=
-  let x := q.1
-  let w := q.2
-  (bitDecode (α := DominatingSetInstance) x).isSome &&
-    (bitDecode (α := Certificate) w).isSome &&
-    checkFields (firstFrame x) (firstFrame (afterFrame x)) (afterFrame (afterFrame x))
-      (firstFrame w) (firstFrame (afterFrame w)) (firstFrame (afterFrame (afterFrame w)))
-      (afterFrame (afterFrame (afterFrame w)))
+  match bitDecode (α := DominatingSetInstance) q.1, bitDecode (α := Certificate) q.2 with
+  | some i, some c => GraphColoring.Verification.ok i.1 2 i.2.1 c.1 && checkFields (i, c)
+  | _, _ => false
 
 private theorem verify_iff {x w : Bits} {n k : ℕ} {es cs : Edges} {us vs ds : List ℕ}
     (hx : bitDecode x = some (n, es, k)) (hw : bitDecode w = some (cs, us, vs, ds)) :
-    verify (x, w) = true ↔
-      GraphColoring.Verification.ok n 2 es cs = true ∧ 0 < k ∧
-      us = es.map Prod.fst ∧ vs = es.map Prod.snd ∧
-      (∀ a, (us ++ vs).count a ≤ 3) ∧ ds.Nodup ∧ Crosses es ds ∧ k + ds.length = n := by
-  obtain ⟨hn, hek⟩ := decode_pair_fields hx
-  obtain ⟨he, hk⟩ := decode_pair_fields hek
-  obtain ⟨hc, huvd⟩ := decode_pair_fields hw
-  obtain ⟨hu, hvd⟩ := decode_pair_fields huvd
-  obtain ⟨hv, hd⟩ := decode_pair_fields hvd
-  have hgc : bitDecode (α := GraphColoring.GraphColoringInstance)
-      (delimit (firstFrame x) ++ (delimit (firstFrame (afterFrame x)) ++ encodeNat 2)) =
-      some (n, es, 2) := by
-    simp only [ManipulationInstance.bitDecode_prod_eq, undelimit_delimit, Option.bind_some,
-      hn, he, show bitDecode (encodeNat 2) = some (2 : ℕ) from bitDecode_bitEncode (2 : ℕ),
-      Option.map_some]
-  have hcols : reframe (firstFrame (afterFrame w)) ++
-      reframe (firstFrame (afterFrame (afterFrame w))) = bitEncode (us ++ vs) := by
-    rw [reframe_eq hu, reframe_eq hv]
-    change ((us.map bitEncode).map delimit).flatten ++ ((vs.map bitEncode).map delimit).flatten =
-      (((us ++ vs).map bitEncode).map delimit).flatten
-    simp
-  have hleft := column_iff he hu firstFrame Prod.fst fun _ _ h =>
-    Option.some.inj (decode_pair_fields h).1
-  have hright := column_iff he hv afterFrame Prod.snd fun _ _ h =>
-    Option.some.inj (decode_pair_fields h).2
-  simp only [verify, hx, hw, Option.isSome_some, Bool.true_and, checkFields,
-    GraphColoring.Verification.gcCheck, hgc, hc, Bool.and_eq_true, decide_eq_true_eq,
-    Option.some.inj hk, hleft, hright, hcols, reframe_eq hd, count_bound (us ++ vs) 3,
-    count_bound ds 1, ← List.nodup_iff_count_le_one, exits_iff he hd, budget_iff _ _ hd,
-    Option.some.inj hn, and_assoc]
-  rfl
+    verify (x, w) = true ↔ Valid (n, es, k) (cs, us, vs, ds) := by
+  have degree : (∀ a ∈ us ++ vs, (us ++ vs).count a < 4) ↔ ∀ a, (us ++ vs).count a ≤ 3 := by
+    refine ⟨fun h a => ?_, fun h a _ => Nat.lt_succ_of_le (h a)⟩
+    by_cases ha : a ∈ us ++ vs
+    · exact Nat.le_of_lt_succ (h _ ha)
+    · simp [List.count_eq_zero_of_not_mem ha]
+  have exits : (∀ a ∈ ds, ∃ e ∈ arcs es, e.1 = a ∧ e.2 ∉ ds) ↔ Crosses es ds := by
+    constructor
+    · intro h a ha
+      obtain ⟨⟨u, v⟩, he, rfl, hv⟩ := h a ha
+      exact ⟨v, hv, he⟩
+    · intro h a ha
+      obtain ⟨b, hb, he⟩ := h a ha
+      exact ⟨(a, b), he, rfl, hb⟩
+  simp only [verify, hx, hw, checkFields, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true,
+    List.any_eq_true, Bool.not_eq_true', decide_eq_false_iff_not, degree, List.dedup_eq_self,
+    exits, Valid, and_assoc]
 
-private theorem polyFields {n e k c u v d : Bits → Bits} (hn : IsPolyTime n) (he : IsPolyTime e)
-    (hk : IsPolyTime k) (hc : IsPolyTime c) (hu : IsPolyTime u) (hv : IsPolyTime v)
-    (hd : IsPolyTime d) : IsPolyTime fun s => checkFields (n s) (e s) (k s) (c s) (u s) (v s)
-      (d s) := by
-  have hgc := (polyPair (polyPack hn (polyPack he (polyConst (encodeNat 2)))) hc).comp
-    GraphColoring.Verification.isPolyTime_gcCheck
-  have f := polyFirstFrame
-  have a := polyAfterFrame
-  have hleft := polyAll2 (P := column firstFrame)
-    (polyNatEq ((a.comp f).comp f) (a.comp a)) (polyConst []) he hu
-  have hright := polyAll2 (P := column afterFrame)
-    (polyNatEq ((a.comp f).comp a) (a.comp a)) (polyConst []) he hv
-  have hr : IsPolyTime reframe := polyBlocks _ _ _
-  have deg := (polyPair (polyAppend (hu.comp hr) (hv.comp hr))
-    (polyConst (List.replicate 4 false))).comp (isPolyTime_countCheck false)
-  have nd := (polyPair (hd.comp hr) (polyConst (List.replicate 2 false))).comp
-    (isPolyTime_countCheck false)
-  have hit := polyNatEq f a
-  have exits := combine Bool.or
-    (combine Bool.and (polyNatEq (f.comp f) (a.comp f))
-      (polyNotB (polyAnyF (P := sameVertex) hit (a.comp a) (f.comp a))))
-    (combine Bool.and (polyNatEq (f.comp f) (a.comp a))
-      (polyNotB (polyAnyF (P := sameVertex) hit (a.comp f) (f.comp a))))
-  have cross := polyAllF (P := hasExit)
-    (polyAnyF (P := exitsAt) exits (polyPack a (f.comp a)) (f.comp f)) (polyPack he hd) hd
-  have norm := NormalizeMachine.isPolyTime_normalizeNat
-  have units (b : Bits) : IsPolyTime (marks b) := polyBlocks _ _ _
-  have size := (polyPair (polyPack (hn.comp norm) (polyPack (hk.comp norm)
-      (hd.comp (units (delimit (encodeNat 1))))))
-    (polyAppend (polyConst [true]) (hd.comp (units [true])))).comp isPolyTime_ssCheck
-  exact combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-    (combine Bool.and (combine Bool.and (combine Bool.and hgc (polyNatLt (polyConst []) hk))
-      hleft) hright) deg) nd) cross) size
-
-private theorem poly_verify : IsPolyTime verify := by
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  have x := polyFirstFrame.comp hu
-  have w := polyAfterFrame.comp hu
-  have a := polyAfterFrame
-  have f := polyFirstFrame
-  have edges := polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
-  have l := polyDecodable_list polyDecodable_nat
-  have validX := polyDecodable_prod polyDecodable_nat (polyDecodable_prod edges polyDecodable_nat)
-  have validW := polyDecodable_prod edges (polyDecodable_prod l (polyDecodable_prod l l))
-  have fields := polyFields (x.comp f) ((x.comp a).comp f) ((x.comp a).comp a) (w.comp f)
-    ((w.comp a).comp f) (((w.comp a).comp a).comp f) (((w.comp a).comp a).comp a)
-  have raw := combine Bool.and (combine Bool.and (validX _ x) (validW _ w)) fields
-  apply polyEncoded (raw.comp isPolyTime_singleton)
-  rintro ⟨s, t⟩
-  change [verify (unframeBits (firstFrame (delimit (bitEncode s) ++ bitEncode t)),
-    unframeBits (afterFrame (delimit (bitEncode s) ++ bitEncode t)))] = [verify (s, t)]
-  rw [firstFrame_delimit, afterFrame_delimit, unframeBits_encode, unframeBits_encode]
+private theorem checkPoly (hi : PolyDecodable DominatingSetInstance)
+    (hc : PolyDecodable Certificate) :
+    Checks (fun z : DominatingSetInstance × Certificate => Valid z.1 z.2) := by
+  have h : Reads (fun z : DominatingSetInstance × Certificate => z) := Reads.self
+  have hgc : Checks (fun z : DominatingSetInstance × Certificate =>
+      GraphColoring.Verification.ok z.1.1 2 z.1.2.1 z.2.1 = true) := by
+    obtain ⟨I, hp, hi⟩ := h.fst.fst.pair (h.fst.snd.fst.pair (Reads.const 2))
+    obtain ⟨C, hq, hc⟩ := h.snd.fst
+    refine ⟨_, (polyPair hp hq).comp GraphColoring.Verification.isPolyTime_gcCheck, ?_⟩
+    intro s z hs
+    simp only [Function.comp_apply, GraphColoring.Verification.gcCheck, hi hs, hc hs]
+  have raw : PolyRaw checkFields := by
+    unfold checkFields arcs
+    rw [show (Prod.swap : ℕ × ℕ → ℕ × ℕ) = fun p => (p.2, p.1) from rfl]
+    simp only [List.count_eq_length_filter, beq_eq_decide]
+    fun_prop
+  have fields : Checks (fun z => checkFields z = true) := by
+    have n := polyCanonical_nat
+    have es := polyCanonical_list (polyCanonical_prod n n)
+    have l := polyCanonical_list n
+    have input := polyCanonical_prod n (polyCanonical_prod es n)
+    have cert := polyCanonical_prod es (polyCanonical_prod l (polyCanonical_prod l l))
+    refine ⟨_, raw.decodeElim (polyCanonical_prod input cert) (polyDecodable_prod hi hc) false,
+      fun hs => ?_⟩
+    simp only [hs, Option.elim_some]
+  obtain ⟨test, hp, he⟩ := hgc.and fields
+  refine ⟨test, hp, ?_⟩
+  rintro s ⟨⟨n, es, k⟩, cs, us, vs, ds⟩ hs
+  rw [he hs]
+  simpa only [verify, bitDecode_bitEncode, Bool.and_eq_true] using
+    verify_iff (bitDecode_bitEncode (n, es, k)) (bitDecode_bitEncode (cs, us, vs, ds))
 
 /-! ## The quadratic certificate bound -/
 
@@ -425,9 +257,7 @@ private theorem certificate_length {x : Bits} {n k : ℕ} {es cs : Edges} {ds : 
   have hg := list_nat_encode_length_le (es.map Prod.snd) (x.length + 1)
     fun a ha => hb a (List.mem_append_right _ ha)
   have hcol := GraphColoring.Verification.witness_length_le cs _ hc
-  change (delimit (bitEncode cs) ++ (delimit (bitEncode (es.map Prod.fst)) ++
-    (delimit (bitEncode (es.map Prod.snd)) ++ bitEncode ds))).length ≤ _
-  simp only [List.length_map, List.length_append, length_delimit, hcs] at hf hg hcol ⊢
+  simp only [length_bitEncode_prod, List.length_map, hcs] at hf hg hcol ⊢
   nlinarith [Nat.mul_le_mul_right (2 * (x.length + 1) + 1) hl,
     Nat.mul_le_mul_right (x.length + 1) hm, Nat.mul_le_mul hm hm]
 
@@ -435,32 +265,30 @@ private theorem certificate_length {x : Bits} {n k : ℕ} {es cs : Edges} {ds : 
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem dominatingSetBipartiteMaxDegreeThree_mem_NP :
     dominatingSetBipartiteMaxDegreeThreeDec ∈ Cslib.Complexity.NP := by
-  classical
-  refine ⟨Polynomial.C 64 * (Polynomial.X + 1) ^ 2, verify, poly_verify, fun x => ?_⟩
-  unfold dominatingSetBipartiteMaxDegreeThreeDec
-  cases hx : bitDecode (α := DominatingSetInstance) x with
-  | none => simp [verify, hx]
-  | some i =>
-    obtain ⟨n, es, k⟩ := i
-    simp only [decide_eq_true_eq]
-    constructor
-    · rintro ⟨⟨hw, hpos, hle, hbip, hdeg⟩, hf⟩
-      obtain ⟨cs, hc, hlen, hsmall⟩ := GraphColoring.Verification.complete
-        (n := n) (es := es) (K := 2) hw hbip
-      obtain ⟨ds, hd, hcross, hsize⟩ := complement_complete hle hf
-      refine ⟨bitEncode (cs, es.map Prod.fst, es.map Prod.snd, ds), ?_, ?_⟩
-      · simpa using certificate_length hx hw hlen hsmall hd hcross
-      · exact (verify_iff hx (bitDecode_bitEncode _)).mpr
-          ⟨hc, hpos, rfl, rfl, (degree_iff hw).mp hdeg, hd, hcross, hsize⟩
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := Certificate) w with
-      | none => simp [verify, hw] at hv
-      | some cert =>
-        obtain ⟨cs, us, vs, ds⟩ := cert
-        obtain ⟨hc, hp, rfl, rfl, hdeg, hd, hcross, hsize⟩ := (verify_iff hx hw).mp hv
-        obtain ⟨hgood, hbip⟩ := GraphColoring.Verification.sound hc
-        have hg : DominatingSet.WellFormed (n, es, k) := hgood
-        exact ⟨⟨hg, hp, Nat.le.intro hsize, hbip, (degree_iff hg).mpr hdeg⟩,
-          complement_sound hg hd hcross hsize⟩
+  have nat := polyDecodable_nat
+  have edges := polyDecodable_list (polyDecodable_prod nat nat)
+  have l := polyDecodable_list nat
+  have hi := polyDecodable_prod nat (polyDecodable_prod edges nat)
+  have hc := polyDecodable_prod edges (polyDecodable_prod l (polyDecodable_prod l l))
+  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ DominatingSetFeasible i)
+    hi hc (Polynomial.C 64 * (Polynomial.X + 1) ^ 2) (fun x => ?_) (checkPoly hi hc)
+    (fun i c h => ?_) (fun x i hx h => ?_)
+  · cases hx : bitDecode (α := DominatingSetInstance) x <;>
+      simp [dominatingSetBipartiteMaxDegreeThreeDec, hx]
+  · obtain ⟨n, es, k⟩ := i
+    obtain ⟨cs, us, vs, ds⟩ := c
+    obtain ⟨hc, hp, rfl, rfl, hdeg, hd, hcross, hsize⟩ := h
+    obtain ⟨hgood, hbip⟩ := GraphColoring.Verification.sound hc
+    have hg : DominatingSet.WellFormed (n, es, k) := hgood
+    exact ⟨⟨hg, hp, Nat.le.intro hsize, hbip, (degree_iff hg).mpr hdeg⟩,
+      complement_sound hg hd hcross hsize⟩
+  · obtain ⟨n, es, k⟩ := i
+    obtain ⟨⟨hw, hpos, hle, hbip, hdeg⟩, hf⟩ := h
+    obtain ⟨cs, hc, hlen, hsmall⟩ := GraphColoring.Verification.complete
+      (n := n) (es := es) (K := 2) hw hbip
+    obtain ⟨ds, hd, hcross, hsize⟩ := complement_complete hle hf
+    exact ⟨(cs, es.map Prod.fst, es.map Prod.snd, ds),
+      ⟨hc, hpos, rfl, rfl, (degree_iff hw).mp hdeg, hd, hcross, hsize⟩,
+      by simpa using certificate_length hx hw hlen hsmall hd hcross⟩
 
 end MetaMathlibExt.Complexity.NPComplete.DominatingSetBipartiteMaxDegreeThree

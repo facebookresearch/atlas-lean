@@ -77,13 +77,21 @@ inductive Level
 -- `c(a)` and the weights `q(a)` and `p(a)` of the high values `Q_H` and `P_H` (probabilities in
 -- the source).
 structure Model (Act : Type*) where
+  /-- The low value `Q_L` of the good to the downstream party. -/
   QL : ℝ
+  /-- The high value `Q_H` of the good to the downstream party. -/
   QH : ℝ
+  /-- The low value `P_L` of the good in its alternative use. -/
   PL : ℝ
+  /-- The high value `P_H` of the good in its alternative use. -/
   PH : ℝ
+  /-- The interest rate `r`. -/
   r : ℝ
+  /-- The cost `c(a)` of the upstream party's actions `a`. -/
   c : Act → ℝ
+  /-- The weight `q(a)` of the high value `Q_H` under the upstream party's actions `a`. -/
   q : Act → ℝ
+  /-- The weight `p(a)` of the high value `P_H` under the upstream party's actions `a`. -/
   p : Act → ℝ
 
 namespace Model

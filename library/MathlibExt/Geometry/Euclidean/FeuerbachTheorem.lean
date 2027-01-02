@@ -13,8 +13,8 @@ public import Mathlib.Geometry.Euclidean.Incenter.Basic
 public import Mathlib.Geometry.Euclidean.Triangle
 import Mathlib.Analysis.Convex.StrictConvexBetween
 import Mathlib.Geometry.Euclidean.Angle.Sphere
+import Mathlib.Geometry.Euclidean.Volume.Triangle
 import Mathlib.LinearAlgebra.Dimension.Finite
-import Mathlib.Tactic.Abel
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
@@ -35,153 +35,20 @@ section WantedAux
 variable {V P : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [MetricSpace P]
   [NormedAddTorsor V P]
 
-private lemma compl_eq_pair (i j k : Fin 3) (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) :
-    ({i}ᶜ : Set (Fin 3)) = {j, k} := by
-  ext x
-  fin_cases x <;> fin_cases i <;> fin_cases j <;> fin_cases k <;> simp_all
-
-private lemma altitudeFoot_mem_line (s : Triangle ℝ P) (i j k : Fin 3)
-    (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) :
-    s.altitudeFoot i ∈ line[ℝ, s.points j, s.points k] := by
-  have h := s.altitudeFoot_mem_affineSpan_faceOpposite i
-  rw [Affine.Simplex.range_faceOpposite_points] at h
-  have hc : ({i}ᶜ : Set (Fin 3)) = {j, k} := compl_eq_pair i j k hij hik hjk
-  rw [hc, Set.image_pair] at h
-  exact h
-
-private lemma height_mul_side_sq (s : Triangle ℝ P) (i j k : Fin 3)
-    (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) :
-    4 * (s.height i) ^ 2 * (dist (s.points j) (s.points k)) ^ 2 =
-    2 * (dist (s.points i) (s.points j)) ^ 2 * (dist (s.points i) (s.points k)) ^ 2 +
-    2 * (dist (s.points i) (s.points k)) ^ 2 * (dist (s.points j) (s.points k)) ^ 2 +
-    2 * (dist (s.points j) (s.points k)) ^ 2 * (dist (s.points i) (s.points j)) ^ 2 -
-    (dist (s.points i) (s.points j)) ^ 4 - (dist (s.points i) (s.points k)) ^ 4 -
-    (dist (s.points j) (s.points k)) ^ 4 := by
-  have hmem := altitudeFoot_mem_line s i j k hij hik hjk
-  rw [mem_affineSpan_pair_iff_exists_lineMap_eq] at hmem
-  obtain ⟨t, ht⟩ := hmem
-  set Ai := s.points i with hAi
-  set Aj := s.points j with hAj
-  set Ak := s.points k with hAk
-  set F := s.altitudeFoot i with hF
-  have htF : AffineMap.lineMap Aj Ak t = F := ht
-  have hline : F = t • (Ak -ᵥ Aj) +ᵥ Aj := by
-    rw [← htF, AffineMap.lineMap_apply]
-  set n : V := Ai -ᵥ F with hn
-  set w : V := Ak -ᵥ Aj with hw
-  set u : V := Ai -ᵥ Aj with hu
-  have hj0 : ⟪Aj -ᵥ F, Ai -ᵥ F⟫_ℝ = 0 :=
-    s.inner_vsub_altitudeFoot_vsub_altitudeFoot_eq_zero hij
-  have hk0 : ⟪Ak -ᵥ F, Ai -ᵥ F⟫_ℝ = 0 :=
-    s.inner_vsub_altitudeFoot_vsub_altitudeFoot_eq_zero hik
-  have hsub : (Aj -ᵥ F) - (Ak -ᵥ F) = Aj -ᵥ Ak := vsub_sub_vsub_cancel_right Aj Ak F
-  have hinner_sub : ⟪(Aj -ᵥ F) - (Ak -ᵥ F), Ai -ᵥ F⟫_ℝ = 0 := by
-    rw [inner_sub_left, hj0, hk0, sub_self]
-  rw [hsub] at hinner_sub
-  have hjk_eq : Aj -ᵥ Ak = -w := by
-    rw [hw, ← neg_vsub_eq_vsub_rev]
-  rw [hjk_eq] at hinner_sub
-  have hnw : ⟪n, w⟫_ℝ = 0 := by
-    have h1 : ⟪-w, n⟫_ℝ = 0 := by simpa [hn] using hinner_sub
-    rw [inner_neg_left] at h1
-    have h2 : ⟪w, n⟫_ℝ = 0 := by linarith
-    rw [real_inner_comm] at h2
-    exact h2
-  have hnv : n = u - t • w := by
-    rw [hn, hu, hw, hline, vsub_vadd_eq_vsub_sub]
-  have hu_eq : u = n + t • w := by
-    rw [hnv]
-    abel
-  have hH : (s.height i) = ‖n‖ := by
-    rw [hn, hAi, hF]
-    simp [Affine.Simplex.height, dist_eq_norm_vsub]
-  have hW : dist Aj Ak = ‖w‖ := by
-    rw [hw, hAj, hAk, dist_eq_norm_vsub']
-  have hU : dist Ai Aj = ‖u‖ := by
-    rw [hu, hAi, hAj, dist_eq_norm_vsub]
-  have hV : dist Ai Ak = ‖u - w‖ := by
-    have huv : u - w = Ai -ᵥ Ak := by
-      rw [hu, hw, vsub_sub_vsub_cancel_right]
-    rw [huv, hAi, hAk, dist_eq_norm_vsub]
-  have hU2 : ‖u‖ ^ 2 = ‖n‖ ^ 2 + t ^ 2 * ‖w‖ ^ 2 := by
-    conv_lhs => rw [hu_eq]
-    rw [norm_add_sq_real, inner_smul_right, hnw, mul_zero, mul_zero, add_zero,
-      norm_smul, Real.norm_eq_abs, mul_pow, sq_abs]
-  have hC : ⟪u, w⟫_ℝ = t * ‖w‖ ^ 2 := by
-    rw [hu_eq, inner_add_left, hnw, zero_add, inner_smul_left, real_inner_self_eq_norm_sq]
-    simp only [starRingEnd_apply, star_trivial]
-  have hHW : ‖n‖ ^ 2 * ‖w‖ ^ 2 = ‖u‖ ^ 2 * ‖w‖ ^ 2 - ⟪u, w⟫_ℝ ^ 2 := by
-    rw [hU2, hC]
-    ring
-  have h2C : 2 * ⟪u, w⟫_ℝ = ‖u‖ ^ 2 + ‖w‖ ^ 2 - ‖u - w‖ ^ 2 := by
-    have h := norm_sub_sq_real u w
-    linarith
-  have hH2 : ‖n‖ ^ 2 = (s.height i) ^ 2 := by rw [hH]
-  have hW2 : ‖w‖ ^ 2 = (dist Aj Ak) ^ 2 := by rw [hW]
-  have hU2' : ‖u‖ ^ 2 = (dist Ai Aj) ^ 2 := by rw [hU]
-  have hV2 : ‖u - w‖ ^ 2 = (dist Ai Ak) ^ 2 := by rw [hV]
-  have hmain : 4 * (‖n‖ ^ 2 * ‖w‖ ^ 2) =
-      2 * (‖u‖ ^ 2 * ‖u - w‖ ^ 2) + 2 * (‖u - w‖ ^ 2 * ‖w‖ ^ 2) +
-      2 * (‖w‖ ^ 2 * ‖u‖ ^ 2) - (‖u‖ ^ 2) ^ 2 - (‖u - w‖ ^ 2) ^ 2 - (‖w‖ ^ 2) ^ 2 := by
-    have hC2 : ⟪u, w⟫_ℝ ^ 2 = ((‖u‖ ^ 2 + ‖w‖ ^ 2 - ‖u - w‖ ^ 2) / 2) ^ 2 := by
-      rw [← h2C]
-      ring
-    rw [hHW, hC2]
-    ring
-  rw [hH2, hW2, hU2', hV2] at hmain
-  simp only [hAj, hAk, hAi] at hmain ⊢
-  linear_combination hmain
-
-private lemma circumradius_mul_K (s : Triangle ℝ P)
-    (a b c K D R : ℝ)
-    (ha : a = dist (s.points 1) (s.points 2))
-    (hb : b = dist (s.points 0) (s.points 2))
-    (hc : c = dist (s.points 0) (s.points 1))
-    (hD : D = 2 * a ^ 2 * b ^ 2 + 2 * b ^ 2 * c ^ 2 + 2 * c ^ 2 * a ^ 2 - a ^ 4 - b ^ 4 - c ^ 4)
-    (hR : R = s.circumradius)
-    (ha_pos : 0 < a) (hb_pos : 0 < b) (hc_pos : 0 < c)
-    (hK_pos : 0 < K)
-    (h4K2 : 4 * K ^ 2 = D) :
-    2 * R * K = a * b * c := by
-  have hR_pos : 0 < R := by rw [hR]; exact s.circumradius_pos
-  have h2R_pos : 0 < 2 * R := by linarith
-  have h2R_ne : (2 * R) ≠ 0 := ne_of_gt h2R_pos
-  set A : ℝ := ∠ (s.points 1) (s.points 0) (s.points 2) with hA
-  have hsine := Affine.Triangle.dist_div_sin_angle_eq_two_mul_circumradius s (i₁ := 1) (i₂ := 0)
+private lemma circumradius_mul_K (s : Triangle ℝ P) :
+    2 * s.circumradius * (dist (s.points 1) (s.points 2) * s.height 0) =
+      dist (s.points 1) (s.points 2) * dist (s.points 0) (s.points 2) *
+        dist (s.points 0) (s.points 1) := by
+  have hsine := Affine.Triangle.dist_div_sin_angle_eq_two_mul_circumradius s (i₁ := 0) (i₂ := 1)
     (i₃ := 2) (by decide) (by decide) (by decide)
-  rw [← hR, ← ha, ← hA] at hsine
-  have hsin_ne : Real.sin A ≠ 0 := by
+  have hsin_ne : Real.sin (∠ (s.points 0) (s.points 1) (s.points 2)) ≠ 0 := by
     intro h0
     rw [h0, div_zero] at hsine
-    linarith
-  have hsin : a = 2 * R * Real.sin A := by
-    rw [div_eq_iff hsin_ne] at hsine
-    linarith [hsine]
-  have hcos_full := EuclideanGeometry.law_cos (s.points 1) (s.points 0) (s.points 2)
-  rw [← hA] at hcos_full
-  have h10 : dist (s.points 1) (s.points 0) = c := by rw [hc, dist_comm]
-  have h20 : dist (s.points 2) (s.points 0) = b := by rw [hb, dist_comm]
-  rw [← ha, h10, h20] at hcos_full
-  have hcos_lin : 2 * b * c * Real.cos A = b ^ 2 + c ^ 2 - a ^ 2 := by
-    linear_combination hcos_full
-  have htrig := Real.sin_sq_add_cos_sq A
-  have hsin_sq : (2 * R * Real.sin A) ^ 2 = a ^ 2 := by rw [← hsin]
-  have hcos_sq : (2 * b * c * Real.cos A) ^ 2 = (b ^ 2 + c ^ 2 - a ^ 2) ^ 2 := by
-    rw [hcos_lin]
-  have h1 : 4 * R ^ 2 * (Real.sin A) ^ 2 = a ^ 2 := by linear_combination hsin_sq
-  have h2 : 4 * b ^ 2 * c ^ 2 * (Real.cos A) ^ 2 = (b ^ 2 + c ^ 2 - a ^ 2) ^ 2 := by
-    linear_combination hcos_sq
-  have hR2D : R ^ 2 * D = a ^ 2 * b ^ 2 * c ^ 2 := by
-    rw [hD]
-    linear_combination b ^ 2 * c ^ 2 * h1 + R ^ 2 * h2 - 4 * R ^ 2 * b ^ 2 * c ^ 2 * htrig
-  have hsq : (2 * R * K) ^ 2 = (a * b * c) ^ 2 := by
-    have h4 : (2 * R * K) ^ 2 = 4 * R ^ 2 * K ^ 2 := by ring
-    have habc : (a * b * c) ^ 2 = a ^ 2 * b ^ 2 * c ^ 2 := by ring
-    rw [h4, habc]
-    linear_combination R ^ 2 * h4K2 + hR2D
-  have hpos1 : 0 ≤ 2 * R * K := by positivity
-  have hpos2 : 0 ≤ a * b * c := by positivity
-  exact (sq_eq_sq₀ hpos1 hpos2).mp hsq
+    linarith [s.circumradius_pos]
+  rw [div_eq_iff hsin_ne] at hsine
+  rw [s.height_eq_sin_mul_dist (i₁ := 0) (i₂ := 1) (i₃ := 2) (by decide) (by decide) (by decide),
+    hsine]
+  ring
 
 private lemma ninePoint_vsub (s : Triangle ℝ P) :
     s.ninePointCircle.center -ᵥ s.circumcenter =
@@ -209,32 +76,6 @@ private lemma ninePoint_sub_affine (s : Triangle ℝ P) (w : Fin 3 → ℝ) (hw 
   apply Finset.sum_congr rfl
   intro j _
   rw [sub_smul]
-
-private lemma v_inner_self (s : Triangle ℝ P) (j : Fin 3) :
-    ⟪s.points j -ᵥ s.circumcenter, s.points j -ᵥ s.circumcenter⟫_ℝ = s.circumradius ^ 2 := by
-  rw [real_inner_self_eq_norm_sq]
-  have h : ‖s.points j -ᵥ s.circumcenter‖ = s.circumradius := by
-    rw [← dist_eq_norm_vsub]
-    exact s.dist_circumcenter_eq_circumradius j
-  rw [h]
-
-private lemma v_inner_pair (s : Triangle ℝ P) (j k : Fin 3) :
-    ⟪s.points j -ᵥ s.circumcenter, s.points k -ᵥ s.circumcenter⟫_ℝ =
-    s.circumradius ^ 2 - (dist (s.points j) (s.points k)) ^ 2 / 2 := by
-  have hnorm_j : ‖s.points j -ᵥ s.circumcenter‖ = s.circumradius := by
-    rw [← dist_eq_norm_vsub]
-    exact s.dist_circumcenter_eq_circumradius j
-  have hnorm_k : ‖s.points k -ᵥ s.circumcenter‖ = s.circumradius := by
-    rw [← dist_eq_norm_vsub]
-    exact s.dist_circumcenter_eq_circumradius k
-  have hsub : (s.points j -ᵥ s.circumcenter) - (s.points k -ᵥ s.circumcenter) =
-      s.points j -ᵥ s.points k := vsub_sub_vsub_cancel_right _ _ _
-  have hnorm_sub : ‖(s.points j -ᵥ s.circumcenter) - (s.points k -ᵥ s.circumcenter)‖ =
-      dist (s.points j) (s.points k) := by
-    rw [hsub, dist_eq_norm_vsub]
-  have h := norm_sub_sq_real (s.points j -ᵥ s.circumcenter) (s.points k -ᵥ s.circumcenter)
-  rw [hnorm_j, hnorm_k, hnorm_sub] at h
-  linarith
 
 private lemma ninePoint_dist_sq (s : Triangle ℝ P) (w : Fin 3 → ℝ) (hw : ∑ i, w i = 1) :
     (dist s.ninePointCircle.center (Finset.univ.affineCombination ℝ s.points w)) ^ 2 =
@@ -269,31 +110,11 @@ private lemma ninePoint_dist_sq (s : Triangle ℝ P) (w : Fin 3 → ℝ) (hw : �
       starRingEnd_apply, star_trivial]
     ring
   rw [hexpand]
-  have h00 : ⟪v 0, v 0⟫_ℝ = R ^ 2 := by simp only [hv, hR]; exact v_inner_self s 0
-  have h11 : ⟪v 1, v 1⟫_ℝ = R ^ 2 := by simp only [hv, hR]; exact v_inner_self s 1
-  have h22 : ⟪v 2, v 2⟫_ℝ = R ^ 2 := by simp only [hv, hR]; exact v_inner_self s 2
-  have h01 : ⟪v 0, v 1⟫_ℝ = R ^ 2 - (dist (s.points 0) (s.points 1)) ^ 2 / 2 := by
-    simp only [hv, hR]; exact v_inner_pair s 0 1
-  have h02 : ⟪v 0, v 2⟫_ℝ = R ^ 2 - (dist (s.points 0) (s.points 2)) ^ 2 / 2 := by
-    simp only [hv, hR]; exact v_inner_pair s 0 2
-  have h12 : ⟪v 1, v 2⟫_ℝ = R ^ 2 - (dist (s.points 1) (s.points 2)) ^ 2 / 2 := by
-    simp only [hv, hR]; exact v_inner_pair s 1 2
-  have h10 : ⟪v 1, v 0⟫_ℝ = R ^ 2 - (dist (s.points 0) (s.points 1)) ^ 2 / 2 := by
-    have h := v_inner_pair s 1 0
-    simp only [hv, hR] at h ⊢
-    rw [dist_comm (s.points 1) (s.points 0)] at h
-    exact h
-  have h20 : ⟪v 2, v 0⟫_ℝ = R ^ 2 - (dist (s.points 0) (s.points 2)) ^ 2 / 2 := by
-    have h := v_inner_pair s 2 0
-    simp only [hv, hR] at h ⊢
-    rw [dist_comm (s.points 2) (s.points 0)] at h
-    exact h
-  have h21 : ⟪v 2, v 1⟫_ℝ = R ^ 2 - (dist (s.points 1) (s.points 2)) ^ 2 / 2 := by
-    have h := v_inner_pair s 2 1
-    simp only [hv, hR] at h ⊢
-    rw [dist_comm (s.points 2) (s.points 1)] at h
-    exact h
-  rw [h00, h11, h22, h01, h02, h12, h10, h20, h21]
+  have hv_inner (j k : Fin 3) :
+      ⟪v j, v k⟫_ℝ = R ^ 2 - (dist (s.points j) (s.points k)) ^ 2 / 2 :=
+    s.inner_vsub_circumcenter_vsub_circumcenter j k
+  simp only [hv_inner, dist_self, dist_comm (s.points 1) (s.points 0),
+    dist_comm (s.points 2) (s.points 0), dist_comm (s.points 2) (s.points 1)]
   simp only [hc]
   linear_combination R ^ 2 * (c 0 + c 1 + c 2 + 1 / 2) * hsum
 
@@ -455,44 +276,30 @@ theorem Feuerbach_theorem {V P : Type*} [NormedAddCommGroup V]
   have hb_pos : 0 < b := dist_pos.mpr (hinj.ne (by decide : (0 : Fin 3) ≠ 2))
   have hc_pos : 0 < c := dist_pos.mpr (hinj.ne (by decide : (0 : Fin 3) ≠ 1))
   have hh0 : 0 < s.height 0 := s.height_pos 0
-  have hh1 : 0 < s.height 1 := s.height_pos 1
-  have hh2 : 0 < s.height 2 := s.height_pos 2
   have hK_pos : 0 < K := mul_pos ha_pos hh0
   have hR_pos : 0 < R := by rw [hR]; exact s.circumradius_pos
-  have h0 := height_mul_side_sq s 0 1 2 (by decide) (by decide) (by decide)
-  have h1 := height_mul_side_sq s 1 0 2 (by decide) (by decide) (by decide)
-  have h2 := height_mul_side_sq s 2 0 1 (by decide) (by decide) (by decide)
-  rw [dist_comm (s.points 1) (s.points 0)] at h1
-  rw [dist_comm (s.points 2) (s.points 0), dist_comm (s.points 2) (s.points 1)] at h2
-  have h0' : 4 * (a * s.height 0) ^ 2 = D := by
-    rw [hD]
-    rw [← ha, ← hb, ← hc] at h0
-    linear_combination h0
-  have h1' : 4 * (b * s.height 1) ^ 2 = D := by
-    rw [hD]
-    rw [← ha, ← hb, ← hc] at h1
-    linear_combination h1
-  have h2' : 4 * (c * s.height 2) ^ 2 = D := by
-    rw [hD]
-    rw [← ha, ← hb, ← hc] at h2
-    linear_combination h2
+  have h0 := s.volume_eq_height_mul (i₁ := 0) (i₂ := 1) (i₃ := 2)
+    (by decide) (by decide) (by decide)
+  have h1 := s.volume_eq_height_mul (i₁ := 1) (i₂ := 0) (i₃ := 2)
+    (by decide) (by decide) (by decide)
+  have h2 := s.volume_eq_height_mul (i₁ := 2) (i₂ := 0) (i₃ := 1)
+    (by decide) (by decide) (by decide)
+  have hHeron := s.volume_sq_eq_mul_sub_mul_sub_mul_sub (i₁ := 0) (i₂ := 1) (i₃ := 2)
+    (by decide) (by decide) (by decide)
+  rw [← ha] at h0
+  rw [← hb] at h1
+  rw [← hc] at h2
+  rw [← ha, ← hb, ← hc, h0] at hHeron
   have h4K2 : 4 * K ^ 2 = D := by
-    rw [hK]
-    exact h0'
+    rw [hK, hD]
+    linear_combination 16 * hHeron
   have heq1 : b * s.height 1 = K := by
-    have hsq1 : (b * s.height 1) ^ 2 = (a * s.height 0) ^ 2 := by linarith [h0', h1']
-    have hsq : (b * s.height 1) ^ 2 = K ^ 2 := by rw [hK]; exact hsq1
-    have hbK : 0 ≤ b * s.height 1 := by positivity
-    have hKK : 0 ≤ K := le_of_lt hK_pos
-    exact (sq_eq_sq₀ hbK hKK).mp hsq
+    rw [hK]
+    linear_combination 2 * (h0 - h1)
   have heq2 : c * s.height 2 = K := by
-    have hsq2 : (c * s.height 2) ^ 2 = (a * s.height 0) ^ 2 := by linarith [h0', h2']
-    have hsq : (c * s.height 2) ^ 2 = K ^ 2 := by rw [hK]; exact hsq2
-    have hcK : 0 ≤ c * s.height 2 := by positivity
-    have hKK : 0 ≤ K := le_of_lt hK_pos
-    exact (sq_eq_sq₀ hcK hKK).mp hsq
-  have hRK : 2 * R * K = a * b * c :=
-    circumradius_mul_K s a b c K D R ha hb hc hD hR ha_pos hb_pos hc_pos hK_pos h4K2
+    rw [hK]
+    linear_combination 2 * (h0 - h2)
+  have hRK : 2 * R * K = a * b * c := circumradius_mul_K s
   obtain ⟨hw_in0, hw_in1, hw_in2, hr_in, hss_pos⟩ :=
     incenter_weights s a b c K ss hK hss ha_pos hb_pos hc_pos hK_pos heq1 heq2
   obtain ⟨hw_ex00, hw_ex01, hw_ex02, hr_ex0, hbca_pos⟩ :=

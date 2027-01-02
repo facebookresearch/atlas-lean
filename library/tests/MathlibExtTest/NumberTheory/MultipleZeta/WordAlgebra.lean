@@ -71,7 +71,7 @@ example : hZero ≤ hOne := hZero_le_hOne
 
 /-- Every Hoffman word belongs to `H^1`. -/
 example (idx : Index) : zWord idx ∈ wordSubmonoidHOne :=
-  zWord_mem_hOne idx
+  zWordPNat_mem_hOne idx.pnatEntries
 
 /-- Every empty or admissible Hoffman word belongs to `H^0`. -/
 example (idx : Index) (h : IsHZeroIndex idx) :

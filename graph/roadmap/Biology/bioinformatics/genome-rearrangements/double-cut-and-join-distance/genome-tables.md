@@ -15,10 +15,6 @@ A two-table representation of $G$ consists of:
 
 For $N=0$ both tables have zero columns.
 
-## Depends on
-
-- [Genomes on extremities](../../../../TheoryOfComputation/np-completeness/strings-and-puzzles/string-sequence-and-phylogeny-problems/rearrangement-and-tree-distances/is-genome.md)
-
 ## Sources
 
 - A. Bergeron, J. Mixtacki and J. Stoye, [A Unifying View of Genome Rearrangements](https://gi.cebitec.uni-bielefeld.de/_media/teaching/2018winter/cg/bergeron_dcj.pdf),

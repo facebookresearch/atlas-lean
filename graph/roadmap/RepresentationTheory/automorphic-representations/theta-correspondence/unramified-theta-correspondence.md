@@ -47,17 +47,21 @@ maximal compact subgroups $K$ and $K'$ fixing the vacuum vector $\varphi_0$ of t
 
 ## Expansion
 
-A good expansion has pages for the lattice model and the vacuum vector, for the one-sided generation
-theorem in the stated range (and separately, with sources, for other parities and the dyadic case), for
-the correspondence of unramified representations among corresponding pairs, for the explicit matching of
-Satake parameters with its normalization, and for the split case, each with a precise statement and the
-sources below, with the Satake isomorphism for hyperspecial subgroups as a prerequisite.
+The self-dual lattice model supplies the induced Heisenberg realization. The remaining lattice-model steps are to specify the compatible unitary Weil action, define and normalize its vacuum vector, and establish that the two hyperspecial subgroups fix it.
+
+Separate results are needed for one-sided generation in both directions for even hyperbolic pairs of odd residue cardinality, and for the ranges of any extensions to other parities or dyadic fields. Spherical matching is a statement about pairs that occur in the correspondence, not a claim that a spherical representation lifts to every prescribed smaller space.
+
+Using the existing Satake isomorphism prerequisite for hyperspecial subgroups, specify the spherical Hecke homomorphism and its annihilator relation, the absolute-value normalization, and the padding formula up to Weyl action in the stated even hyperbolic range with trivial splitting characters. Distinguish the necessary parameter condition from equal-rank nonvanishing and from the converse for padded parameters, including the parameter of the irreducible quotient of the lift.
+
+At split places, specify the unramified type II correspondence in Mínguez’s untwisted normalization, including the contragredient and the trivial-representation block in unequal ranks. Account separately for determinant twists and the equal-rank twisted formula.
 
 ## Depends on
+
 
 - [Splitting characters and the Weil representation of unitary dual pairs](weil-representation-of-unitary-dual-pairs.md), for the Weil representation of a unitary dual pair
 - [Howe duality for unitary dual pairs over p-adic fields](howe-duality-over-p-adic-fields.md), for the local theta correspondence and the split case
 - [Cartan decomposition and Satake isomorphism for special maximal compact subgroups](../../reductive-groups-over-local-fields/representations-of-p-adic-reductive-groups/cartan-decomposition-and-satake-isomorphism.md), for the Satake isomorphism for the spherical Hecke algebras of the unramified unitary groups and their hyperspecial subgroups, in whose coordinates the Satake parameters of the statements are written (Liu, Appendix)
+- [The self-dual lattice model of the Heisenberg representation](self-dual-lattice-heisenberg-model.md)
 
 ## Proof depends on
 

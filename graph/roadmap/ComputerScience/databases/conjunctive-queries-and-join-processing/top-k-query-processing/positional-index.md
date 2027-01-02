@@ -5,13 +5,13 @@ $(w_{d,1}, \dots, w_{d,L_d})$ of terms, $L_d \ge 0$; the index $p$ of the token 
 term $t$ and a document $d$, let $P_d(t)$ be the strictly increasing list of the positions $p$ with $w_{d,p} = t$. The
 positional postings of $t$ is the list of the pairs $(d, P_d(t))$ over the documents $d$ in which $t$ occurs, that is
 with $P_d(t)$ nonempty, in increasing order of $d$; its document list is the list of these $d$. The positional index of
-the corpus maps each term to its positional postings. The length $\lvert \mathrm{postings}(t) \rvert$ of the positional
-postings of $t$ is its number of positions, $\sum_{d=1}^{N} \lvert P_d(t) \rvert$, the number of occurrences of $t$ in
-the corpus.
+the corpus maps each term to its positional postings. The list has one entry per matching document. The number of
+positions of $t$, or equivalently the number of occurrences of $t$ in the corpus, is the sum of the lengths of the
+position lists, $\sum_{d=1}^{N} \lvert P_d(t) \rvert$.
 
-## Depends on
-
-- [Term List Collection](../../information-retrieval-and-ranking/term-list-collection/term-list-collection.md): documents as term lists with order and repetition; positions here count from 1, one more than the list index there.
+The index uses decidable equality on terms. Document numbers and token positions are one more than their
+zero-based indices in the term-list collection. A term absent from the corpus has empty postings and length zero,
+including when $N = 0$.
 
 ## Sources
 

@@ -8,7 +8,8 @@ This is the Limaye-Srinivasan-Tavenas lower bound for constant-depth circuits co
 
 ## Depends on
 
-- [Arithmetic AC0: constant-depth arithmetic circuits with division and piecewise computation](constant-depth-arithmetic-formula.md)
+- [Arithmetic AC0: constant-depth arithmetic circuits with division and piecewise computation](symbolic-arithmetic-ac0.md)
+- [Piecewise arithmetic AC0](piecewise-arithmetic-ac0.md)
 
 ## Proof depends on
 

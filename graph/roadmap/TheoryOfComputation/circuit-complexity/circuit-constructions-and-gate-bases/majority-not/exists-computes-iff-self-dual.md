@@ -6,4 +6,4 @@ equals its dual. This also covers empty tuples: for $n=0$ only $m=0$ is possible
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The self-duality characterization, including empty input and output tuples, is proved here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. The self-duality characterization, including empty input and output tuples, is proved here.

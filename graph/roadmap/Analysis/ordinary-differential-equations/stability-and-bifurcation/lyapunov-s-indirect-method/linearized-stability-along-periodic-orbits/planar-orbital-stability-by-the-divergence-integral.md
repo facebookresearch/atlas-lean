@@ -21,10 +21,17 @@ If $I<0$, the orbit traced by $\gamma$ is asymptotically stable. If $I>0$, it is
 
 - [Neutral direction of the time-period map](neutral-direction-of-the-time-period-map.md)
 - [One-period determinant from divergence along the orbit](one-period-determinant-from-divergence.md)
+- [Fixed-time and section-return linearizations](../../../../../Dynamics/smooth-dynamics/transverse-multipliers-of-a-periodic-orbit/fixed-time-and-section-return-linearizations.md): the local return map with return time near $T$.
+- [Local invertibility of the section return map](../../../../../Dynamics/smooth-dynamics/transverse-multipliers-of-a-periodic-orbit/local-invertibility-of-the-section-return-map.md): the determinants of the two linearizations agree.
 
 ## Expansion
 
-Attach the equivalence with stability of the section return map and the identification of its single planar derivative with the time-period determinant, using Lemma 12.2, Theorem 12.4 and Corollary 12.5 in §12.2, pp. 317–318, and the fixed-point test of Theorem 10.1.
+Write $\Phi(t,y)=\Phi_t(y)$ for the solution of $\dot x=f(x)$ at time $t$ that starts at $y$. In all four steps $\Sigma$ is a small transversal arc through $\gamma(0)$ that meets the orbit of $\gamma$ only there, and the return is the one after about one period: for $y\in\Sigma$ near $\gamma(0)$ let $\tau(y)$ be the $C^1$ solution of $\Phi(\tau(y),y)\in\Sigma$ with $\tau(\gamma(0))=T$, and put $P_\Sigma(y)=\Phi(\tau(y),y)$. A longer section can meet the orbit earlier, at another point.
+
+- Prove that the orbit of $\gamma$ is (asymptotically) stable if and only if $\gamma(0)$ is an (asymptotically) stable fixed point of the local Poincaré map $P_\Sigma$ (Teschl, 2012, §12.2, Lemma 12.2, p. 317).
+- Prove that for a planar vector field the derivative of $P_\Sigma$ at $\gamma(0)$ is the number $\det D\Phi_T(\gamma(0))$, since the flow direction contributes the eigenvalue $1$ of $D\Phi_T(\gamma(0))$ (Teschl, 2012, §12.2, Theorem 12.4 and Corollary 12.5, (12.10), pp. 317–318).
+- Prove that if all eigenvalues of $dP_\Sigma(\gamma(0))$ lie inside the unit circle, then the orbit of $\gamma$ is asymptotically stable (Teschl, 2012, §12.2, Corollary 12.3, p. 317).
+- Prove that if all eigenvalues of $dP_\Sigma(\gamma(0))$ lie outside the unit circle, then the orbit of $\gamma$ is not stable (used without proof in Teschl, 2012, §12.2, before Lemma 12.6, pp. 318–319).
 
 ## Sources
 

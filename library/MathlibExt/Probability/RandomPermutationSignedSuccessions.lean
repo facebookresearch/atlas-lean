@@ -23,6 +23,7 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import MathlibExt.Probability.OccupancyAsymptotics
 
 /-!
 # Signed successions in a uniform permutation
@@ -52,6 +53,8 @@ here. The zero event uses the existing `MetaMathlibExt.IsKingPerm` predicate.
 
 noncomputable section
 open Finset Function Equiv Filter Topology
+open MathlibExt.Probability.OccupancyAsymptotics (abs_binomInvCoeff_le binomInvCoeff expTerm
+  hasSum_expTerm_mul_binomInvCoeff poissonWeight sum_choose_mul_binomInvCoeff)
 namespace MathlibExt.Probability.RandomPermutationSignedSuccessions
 
 private abbrev Word (n : ℕ) := Perm (Fin (n + 1))
@@ -981,71 +984,23 @@ private lemma run_quadratic (j : ℕ) :
     rw [pow_succ]
     ring
 
-private lemma bin_transform (a : ℕ) (f : ℕ → ℝ) (v : ℕ) :
-    (∑ i ∈ range (v + 1), (v.choose i : ℝ) * ((i.choose a : ℝ) * f (i - a))) = (v.choose a : ℝ) *
-    ∑ i ∈ range (v - a + 1), ((v - a).choose i : ℝ) * f i := by
-  by_cases le : a ≤ v
-  · rw [show v + 1 = a + (v - a + 1) by omega, sum_range_add]
-    have lo : (∑ i ∈ range a, (v.choose i : ℝ) * ((i.choose a : ℝ) * f (i - a))) = 0 := by
-      apply sum_eq_zero
-      intro i hi
-      rw [Nat.choose_eq_zero_of_lt (mem_range.mp hi)]
-      simp
-    rw [lo, zero_add, mul_sum]
-    apply sum_congr rfl
-    intro i _
-    rw [Nat.add_sub_cancel_left]
-    have e := Nat.choose_mul (n := v) (k := a + i) (s := a) (by omega)
-    rw [Nat.add_sub_cancel_left] at e
-    exact_mod_cast (show (v.choose (a + i) : ℝ) * ((a + i).choose a * f i) = (v.choose a : ℝ) *
-        ((v - a).choose i * f i) by rw [← mul_assoc, ← Nat.cast_mul, e, Nat.cast_mul, mul_assoc])
-  · rw [Nat.choose_eq_zero_of_lt (by omega : v < a), Nat.cast_zero, zero_mul]
-    apply sum_eq_zero
-    intro i hi
-    rw [Nat.choose_eq_zero_of_lt (by have l := mem_range.mp hi; omega : i < a)]
-    simp
-
-private def invC (a i : ℕ) : ℝ := (i.choose a : ℝ) * (-1 : ℝ) ^ (i - a)
-
-private lemma inversion (a v : ℕ) : (∑ i ∈ range (v + 1), (v.choose i : ℝ) * invC a i) = if v =
-    a then 1 else 0 := by
-  rw [show (∑ i ∈ range (v + 1), (v.choose i : ℝ) * invC a i) = _ from bin_transform a (fun i ↦
-    (-1 : ℝ) ^ i) v]
-  have sum (k : ℕ) : (∑ i ∈ range (k + 1), (k.choose i : ℝ) * (-1 : ℝ) ^ i) = (1 +
-      (-1 : ℝ)) ^ k := by
-    rw [add_comm (1 : ℝ), add_pow]
-    apply sum_congr rfl
-    intro i _
-    simp
-    ring
-  rw [sum]
-  by_cases eq : v = a
-  · subst v
-    simp
-  · rw [ite_eq_right eq]
-    rcases lt_or_gt_of_ne eq with h | h
-    · simp [Nat.choose_eq_zero_of_lt h]
-    · simp [zero_pow (show v - a ≠ 0 by omega)]
-
 private lemma atom_sum {n} (a b : ℕ) :
     mean (fun p : Word n ↦ if (posMarks p true).card = a ∧ (posMarks p false).card =
     b then 1 else 0) = ∑ j ∈ range (n + 1), ∑ s : Fin j → Bool, ratio (n + 1) j (parts s) /
-    j.factorial * (invC a (plus s) * invC b (minus s)) := by
+    j.factorial * (binomInvCoeff a (plus s) * binomInvCoeff b (minus s)) := by
   unfold parts plus minus
-  rw [← weighted (n := n) (fun i j ↦ invC a i * invC b j)]
+  rw [← weighted (n := n) (fun i j ↦ binomInvCoeff a i * binomInvCoeff b j)]
   congr 1
   funext p
   have e (i j : ℕ) : (((posMarks p true).card.choose i : ℝ) *
-      ((posMarks p false).card.choose j : ℝ)) * (invC a i * invC b j) =
-      (((posMarks p true).card.choose i : ℝ) * invC a i) * (((posMarks p false).card.choose j : ℝ) *
-      invC b j) := by
+      ((posMarks p false).card.choose j : ℝ)) * (binomInvCoeff a i * binomInvCoeff b j) =
+      (((posMarks p true).card.choose i : ℝ) * binomInvCoeff a i) *
+      (((posMarks p false).card.choose j : ℝ) * binomInvCoeff b j) := by
     ring
-  simp_rw [e, ← mul_sum, inversion, ← sum_mul, inversion]
+  simp_rw [e, ← mul_sum, sum_choose_mul_binomInvCoeff, ← sum_mul, sum_choose_mul_binomInvCoeff]
   split_ifs <;> simp_all
 
-private def series (x : ℝ) (j : ℕ) := x ^ j / j.factorial
-
-private lemma has_exp (x : ℝ) : HasSum (series x) (Real.exp x) := by
+private lemma has_exp (x : ℝ) : HasSum (expTerm x) (Real.exp x) := by
   change HasSum (fun j : ℕ ↦ x ^ j / j.factorial) _
   rw [Real.exp_eq_exp_ℝ]
   exact NormedSpace.expSeries_div_hasSum_exp x
@@ -1061,16 +1016,12 @@ private lemma cutoff {F : ℕ → ℝ} (n : ℕ) :
   intro i hi
   simp [f, mem_range.mp hi]
 
-private lemma norm_inv (a j : ℕ) : |invC a j| ≤ 2 ^ j := by
-  rw [invC, abs_mul, abs_pow, abs_neg, abs_one, one_pow, mul_one, abs_of_nonneg (Nat.cast_nonneg _)]
-  exact_mod_cast Nat.choose_le_two_pow j a
-
 private def atomTerm (n a b j : ℕ) := ∑ s :
     Fin j → Bool, (if j < n + 1 then ratio (n + 1) j (parts s) else 0) / j.factorial *
-    (invC a (plus s) * invC b (minus s))
+    (binomInvCoeff a (plus s) * binomInvCoeff b (minus s))
 
 private def limitTerm (a b j : ℕ) := ∑ s :
-    Fin j → Bool, (1 : ℝ) / j.factorial * (invC a (plus s) * invC b (minus s))
+    Fin j → Bool, (1 : ℝ) / j.factorial * (binomInvCoeff a (plus s) * binomInvCoeff b (minus s))
 
 private lemma atom_series (n a b : ℕ) :
     HasSum (atomTerm n a b) (mean (fun p : Word n ↦ if (posMarks p true).card = a ∧
@@ -1080,20 +1031,20 @@ private lemma atom_series (n a b : ℕ) :
   intro j
   by_cases h : j < n + 1 <;> simp [atomTerm, h]
 
-private lemma atom_bound (n a b j : ℕ) : ‖atomTerm n a b j‖ ≤ series 4 j := by
+private lemma atom_bound (n a b j : ℕ) : ‖atomTerm n a b j‖ ≤ expTerm 4 j := by
   unfold atomTerm
   rw [Real.norm_eq_abs]
   apply (abs_sum_le_sum_abs ..).trans
   have bound (s : Fin j → Bool) (_ : s ∈ univ) :
-      |(if j < n + 1 then ratio (n + 1) j (parts s) else 0) / (j.factorial : ℝ) * (invC a (plus s) *
-      invC b (minus s))| ≤ 2 ^ j / j.factorial := by
+      |(if j < n + 1 then ratio (n + 1) j (parts s) else 0) / (j.factorial : ℝ) *
+      (binomInvCoeff a (plus s) * binomInvCoeff b (minus s))| ≤ 2 ^ j / j.factorial := by
     by_cases h : j < n + 1
     · rw [ite_eq_left h, abs_mul, abs_div, abs_mul, abs_of_nonneg (rat_le ..).1,
           abs_of_nonneg (Nat.cast_nonneg _)]
       have eq : (2 : ℝ) ^ plus s * 2 ^ minus s = 2 ^ j := by
         rw [← pow_add, counts_add]
-      have z := mul_le_mul (norm_inv a (plus s)) (norm_inv b (minus s)) (abs_nonneg _)
-          (by positivity)
+      have z := mul_le_mul (abs_binomInvCoeff_le a (plus s)) (abs_binomInvCoeff_le b (minus s))
+          (abs_nonneg _) (by positivity)
       rw [eq] at z
       have a := mul_le_mul (div_le_div_of_nonneg_right (rat_le (n +
           1) j (parts s)).2 (Nat.cast_nonneg (α :=
@@ -1105,29 +1056,16 @@ private lemma atom_bound (n a b j : ℕ) : ‖atomTerm n a b j‖ ≤ series 4 j
   apply (sum_le_sum bound).trans_eq
   rw [sum_const, card_univ, Fintype.card_fun, Fintype.card_bool, Fintype.card_fin, nsmul_eq_mul,
     Nat.cast_pow, Nat.cast_ofNat]
-  unfold series
+  unfold expTerm
   rw [show (4 : ℝ) = 2 * 2 by norm_num, mul_pow]
   ring
 
-private lemma inverse_exp (a : ℕ) : HasSum (fun j ↦ invC a j / j.factorial) (Real.exp (-1) /
-    a.factorial) := by
-  let f (j : ℕ) := invC a j / j.factorial
-  have zero : (∑ i ∈ range a, f i) = 0 :=
-      sum_eq_zero (fun i hi ↦ by simp [f, invC, Nat.choose_eq_zero_of_lt (mem_range.mp hi)])
-  have base := (has_exp (-1)).mul_left (1 / (a.factorial : ℝ))
-  have tail : HasSum (fun j ↦ f (j + a)) (Real.exp (-1) / a.factorial) := by
-    convert base using 1
-    · funext j
-      have h := Nat.choose_mul_factorial_mul_factorial (n := j + a) (k := a) (by omega)
-      rw [Nat.add_sub_cancel_right] at h
-      unfold f invC series
-      rw [Nat.add_sub_cancel_right]
-      field_simp
-      exact_mod_cast h
-    · ring
-  have z := (hasSum_nat_add_iff a).mp tail
-  rw [zero, add_zero] at z
-  exact z
+private lemma inverse_exp (a : ℕ) :
+    HasSum (fun j ↦ binomInvCoeff a j / j.factorial) (Real.exp (-1) / a.factorial) := by
+  convert hasSum_expTerm_mul_binomInvCoeff 1 a using 1
+  · funext j
+    simp [expTerm, div_eq_inv_mul]
+  · simp [poissonWeight, expTerm, div_eq_mul_inv]
 
 private lemma joint_lim (a b : ℕ) : Tendsto (fun n ↦ mean (fun p : Word n ↦
     if (posMarks p true).card = a ∧ (posMarks p false).card = b then 1 else 0)) atTop (𝓝 (Real.exp
@@ -1141,17 +1079,17 @@ private lemma joint_lim (a b : ℕ) : Tendsto (fun n ↦ mean (fun p : Word n �
     rw [ite_eq_left (by omega : j < n + 1)]
   have h := tendsto_tsum_of_dominated_convergence (has_exp 4).summable point (Eventually.of_forall
       (fun n j ↦ atom_bound n a b j))
-  have norm (u : ℕ) : Summable (fun j ↦ ‖invC u j / (j.factorial : ℝ)‖) := by
+  have norm (u : ℕ) : Summable (fun j ↦ ‖binomInvCoeff u j / (j.factorial : ℝ)‖) := by
     apply (has_exp 2).summable.of_nonneg_of_le (fun _ ↦ norm_nonneg _)
     intro j
     rw [Real.norm_eq_abs, abs_div, abs_of_nonneg (Nat.cast_nonneg (α := ℝ) j.factorial)]
-    exact div_le_div_of_nonneg_right (norm_inv u j) (Nat.cast_nonneg _)
+    exact div_le_div_of_nonneg_right (abs_binomInvCoeff_le u j) (Nat.cast_nonneg _)
   have mult := tsum_mul_tsum_eq_tsum_sum_range_of_summable_norm (norm a) (norm b)
   rw [(inverse_exp a).tsum_eq, (inverse_exp b).tsum_eq] at mult
-  have row (j) : limitTerm a b j = ∑ k ∈ range (j + 1), (invC a k / k.factorial) * (invC b (j - k) /
-      (j - k).factorial) := by
+  have row (j) : limitTerm a b j = ∑ k ∈ range (j + 1), (binomInvCoeff a k / k.factorial) *
+      (binomInvCoeff b (j - k) / (j - k).factorial) := by
     unfold limitTerm
-    rw [color_moment j (fun i k ↦ 1 / (j.factorial : ℝ) * (invC a i * invC b k))]
+    rw [color_moment j (fun i k ↦ 1 / (j.factorial : ℝ) * (binomInvCoeff a i * binomInvCoeff b k))]
     apply sum_congr rfl
     intro k hk
     have e := Nat.choose_mul_factorial_mul_factorial (n := j) (k := k)
@@ -1159,7 +1097,7 @@ private lemma joint_lim (a b : ℕ) : Tendsto (fun n ↦ mean (fun p : Word n �
     have fact : (j.choose k : ℝ) * k.factorial * (j - k).factorial = j.factorial := by
       exact_mod_cast e
     field_simp
-    linear_combination invC a k * invC b (j - k) * fact
+    linear_combination binomInvCoeff a k * binomInvCoeff b (j - k) * fact
   have val : (∑' j, limitTerm a b j) = Real.exp (-2) / (a.factorial * b.factorial) := by
     simp_rw [row]
     rw [← mult, div_mul_div_comm, ← Real.exp_add]
@@ -1172,8 +1110,8 @@ private lemma joint_lim (a b : ℕ) : Tendsto (fun n ↦ mean (fun p : Word n �
 private def fall (j t : ℕ) : ℝ := j.descFactorial t
 
 private lemma exp_fall (t : ℕ) (x : ℝ) :
-    HasSum (fun j ↦ series x j * fall j t) (x ^ t * Real.exp x) := by
-  let f (j : ℕ) := series x j * fall j t
+    HasSum (fun j ↦ expTerm x j * fall j t) (x ^ t * Real.exp x) := by
+  let f (j : ℕ) := expTerm x j * fall j t
   have z : (∑ i ∈ range t, f i) = 0 :=
       sum_eq_zero (fun i hi ↦ by simp [f, fall, Nat.descFactorial_eq_zero_iff_lt.mpr
       (mem_range.mp hi)])
@@ -1181,7 +1119,7 @@ private lemma exp_fall (t : ℕ) (x : ℝ) :
   have tail : HasSum (fun j ↦ f (j + t)) (x ^ t * Real.exp x) := by
     apply h.congr_fun
     intro j
-    unfold f series fall
+    unfold f expTerm fall
     have e := Nat.factorial_mul_descFactorial (n := j + t) (k := t) (by omega)
     rw [Nat.add_sub_cancel_right] at e
     have fact : (j.factorial : ℝ) * (j + t).descFactorial t = (j + t).factorial := by
@@ -1211,7 +1149,7 @@ private lemma second_poly (j : ℕ) : (j : ℝ) * (j - 1 : ℝ) ^ 2 * (j + 2) / 
       · simp [fall, Nat.descFactorial_succ]
         ring
 
-private lemma first_cancel : HasSum (fun j ↦ series (-2) j * ((j : ℝ) * (j + 1) / 2)) 0 := by
+private lemma first_cancel : HasSum (fun j ↦ expTerm (-2) j * ((j : ℝ) * (j + 1) / 2)) 0 := by
   have h := ((exp_fall 2 (-2)).add ((exp_fall 1 (-2)).mul_left 2)).mul_left (1 / 2)
   convert h using 1
   · funext j
@@ -1219,7 +1157,7 @@ private lemma first_cancel : HasSum (fun j ↦ series (-2) j * ((j : ℝ) * (j +
     ring
   · ring
 
-private lemma second_value : HasSum (fun j ↦ series (-2) j * ((j : ℝ) * (j - 1 : ℝ) ^ 2 * (j + 2) /
+private lemma second_value : HasSum (fun j ↦ expTerm (-2) j * ((j : ℝ) * (j - 1 : ℝ) ^ 2 * (j + 2) /
     8)) (-2 * Real.exp (-2)) := by
   have h := (((exp_fall 4 (-2)).add ((exp_fall 3 (-2)).mul_left 6)).add ((exp_fall 2
       (-2)).mul_left 4)).mul_left (1 / 8)
@@ -1236,16 +1174,16 @@ private def corr (n j : ℕ) := (-1 : ℝ) ^ j / j.factorial * ∑ s :
     Fin j → Bool, residual (n + 1) j (parts s)
 
 private lemma signweight {j : ℕ} (s : Fin j → Bool) :
-    invC 0 (plus s) * invC 0 (minus s) = (-1 : ℝ) ^ j := by
-  simp [invC, ← pow_add, counts_add]
+    binomInvCoeff 0 (plus s) * binomInvCoeff 0 (minus s) = (-1 : ℝ) ^ j := by
+  simp [binomInvCoeff, ← pow_add, counts_add]
 
 private lemma center_row (n j : ℕ) :
-    corr n j = (n + 1 : ℝ) ^ 2 * (atomTerm n 0 0 j - series (-2) j + series (-2) j * ((j : ℝ) * (j +
-    1) / 2) / (n + 1)) := by
+    corr n j = (n + 1 : ℝ) ^ 2 * (atomTerm n 0 0 j - expTerm (-2) j + expTerm (-2) j *
+      ((j : ℝ) * (j + 1) / 2) / (n + 1)) := by
   have id : (-1 : ℝ) ^ j * 2 ^ j = (-2 : ℝ) ^ j := by
     rw [← mul_pow]
     norm_num
-  unfold corr residual atomTerm series
+  unfold corr residual atomTerm expTerm
   simp_rw [signweight]
   rw [← sum_mul, ← sum_div, ← mul_sum, sum_add_distrib, sum_sub_distrib, ← sum_div, run_linear,
     sum_const, card_univ, Fintype.card_fun, Fintype.card_bool, Fintype.card_fin, nsmul_eq_mul]
@@ -1263,19 +1201,19 @@ private lemma king_limit : Tendsto (fun n : ℕ ↦ (n + 1 : ℝ) ^ 2 * (K n - R
     intro j
     rw [center_row]
     ring
-  have point (j : ℕ) : Tendsto (fun n ↦ corr n j) atTop (𝓝 (series (-2) j * ((j : ℝ) *
+  have point (j : ℕ) : Tendsto (fun n ↦ corr n j) atTop (𝓝 (expTerm (-2) j * ((j : ℝ) *
       (j - 1 : ℝ) ^ 2 * (j + 2) / 8))) := by
     have h := (tendsto_finsetSum (s := univ) (fun s (_ : s ∈ (univ : Finset (Fin j → Bool))) ↦
         residual_lim j (parts s))).const_mul ((-1 : ℝ) ^ j / j.factorial)
     rw [run_quadratic] at h
-    have val : series (-2) j * ((j : ℝ) * (j - 1) ^ 2 * (j + 2) / 8) =
+    have val : expTerm (-2) j * ((j : ℝ) * (j - 1) ^ 2 * (j + 2) / 8) =
         (-1 : ℝ) ^ j / j.factorial * (2 ^ j * ((j : ℝ) * (j - 1) ^ 2 * (j + 2) / 8)) := by
-      unfold series
+      unfold expTerm
       rw [show (-2 : ℝ) = (-1) * 2 by norm_num, mul_pow]
       ring
     rw [val]
     exact h
-  have bd (n j : ℕ) : ‖corr n j‖ ≤ 4 * series 32 j := by
+  have bd (n j : ℕ) : ‖corr n j‖ ≤ 4 * expTerm 32 j := by
     unfold corr
     rw [Real.norm_eq_abs, abs_mul, abs_div, abs_pow, abs_neg, abs_one, one_pow,
       abs_of_nonneg (Nat.cast_nonneg _)]
@@ -1296,7 +1234,7 @@ private lemma king_limit : Tendsto (fun n : ℕ ↦ (n + 1 : ℝ) ^ 2 * (K n - R
         omega
     have up : (j + 1 : ℝ) ^ 4 ≤ (2 ^ j : ℝ) ^ 4 :=
         pow_le_pow_left₀ (by positivity) (by exact_mod_cast base j) _
-    unfold series
+    unfold expTerm
     push_cast
     have eq : (32 : ℝ) ^ j = 2 ^ j * ((2 : ℝ) ^ j) ^ 4 := by
       rw [pow_right_comm, ← mul_pow]

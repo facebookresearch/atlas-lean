@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Combinatorics.Enumerative.Partition.Basic
 public import Mathlib.Data.Int.ModEq
+public import MathlibExt.Combinatorics.Enumerative.Partition.QEulerProduct
 public import MathlibExt.NumberTheory.GeneralizedTau
 import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Combinatorics.Enumerative.Partition.Glaisher
@@ -18,6 +19,7 @@ import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
 import Mathlib.Tactic.LinearCombination
 import MathlibExt.Combinatorics.Enumerative.Partition.Counting
 import MathlibExt.Combinatorics.Enumerative.Partition.ReciprocalEulerDissection
+import MathlibExt.Combinatorics.Enumerative.Partition.SignedEulerProduct
 
 /-!
 # Iterated congruences for 9-regular partitions
@@ -57,60 +59,16 @@ private theorem eulerProduct_expand (k : ℕ) (hk : k ≠ 0) :
     𝔣 k = expand k hk (𝔣 1) := by
   rw [qEulerProduct_one, qEulerProduct_eq_expand k hk]
 
-private theorem multipliable_factors (e : ℕ → ℕ) (he : ∀ i, i < e i) :
-    Multipliable (fun i ↦ (1 : ℤ⟦X⟧) - X ^ e i) := by
-  simp_rw [sub_eq_add_neg]
-  apply WithPiTopology.multipliable_one_add_of_tendsto_order_atTop_nhds_top
-  apply ENat.tendsto_nhds_top_iff_natCast_lt.mpr
-  intro n
-  filter_upwards [Filter.eventually_ge_atTop n] with i hi
-  rw [order_neg, order_X_pow, Nat.cast_lt]
-  exact hi.trans_lt (he i)
-
-private theorem rescale_even (k : ℕ) (hk : k ≠ 0) (he : Even k) : σ (𝔣 k) = 𝔣 k := by
+/-- For every positive even integer $k$, the Euler product
+$f_k(q) = \prod_{m \ge 1} (1 - q^{km})$ satisfies $f_k(-q) = f_k(q)$ as a formal power series
+with integer coefficients. -/
+public theorem rescale_even (k : ℕ) (hk : k ≠ 0) (he : Even k) : σ (𝔣 k) = 𝔣 k := by
   rw [eulerProduct_expand k hk]
   ext n
   rw [coeff_rescale, coeff_expand]
   split_ifs with h
   · rw [(he.trans_dvd h).neg_one_pow, one_mul]
   · simp
-
--- Pair the factors at X and -X. Odd exponents give a difference of squares,
--- while at an even exponent the two factors coincide.
-private theorem reflected_product : 𝔣 1 * σ (𝔣 1) * 𝔣 4 = 𝔣 2 ^ 3 := by
-  have cont : Continuous (σ : ℤ⟦X⟧ → ℤ⟦X⟧) := by
-    rw [continuous_iff_continuousAt]
-    intro F
-    rw [ContinuousAt, WithPiTopology.tendsto_iff_coeff_tendsto]
-    intro n
-    simpa using ((WithPiTopology.continuous_coeff ℤ n).const_mul ((-1 : ℤ) ^ n)).tendsto F
-  have h := hasProd_qEulerProduct 1 one_ne_zero
-  simp only [one_mul] at h
-  have hg := h.map σ cont
-  simp only [Function.comp_def, map_sub, map_one, map_pow, rescale_neg_one_X] at hg
-  let H : ℤ⟦X⟧ := ∏' i : ℕ, (1 - X ^ (2 * (2 * i + 1)))
-  have hH : HasProd (fun i : ℕ ↦ 1 - X ^ (2 * (2 * i + 1))) H :=
-    (multipliable_factors (fun i ↦ 2 * (2 * i + 1)) (fun i ↦ by omega)).hasProd
-  have he := hasProd_qEulerProduct 2 two_ne_zero
-  have hf := hasProd_qEulerProduct 4 (by decide)
-  have hsplit : H * 𝔣 4 = 𝔣 2 := by
-    apply HasProd.unique _ he
-    apply HasProd.even_mul_odd hH
-    convert hf using 2 with i
-    congr 2
-    omega
-  have hpair : H * 𝔣 2 ^ 2 = 𝔣 1 * σ (𝔣 1) := by
-    apply HasProd.unique _ (h.mul hg)
-    apply HasProd.even_mul_odd
-    · convert hH using 2 with i
-      rw [(show Odd (2 * i + 1) from ⟨i, rfl⟩).neg_pow]
-      rw [mul_comm 2 (2 * i + 1), pow_mul]
-      ring
-    · convert he.pow 2 using 2 with i
-      rw [show 2 * i + 1 + 1 = 2 * (i + 1) by omega, Even.neg_pow (even_two_mul _)]
-      ring
-  rw [← hpair, mul_right_comm, hsplit]
-  ring
 
 -- Subtract the reciprocal eighth-power dissection at X and at -X, after
 -- clearing both denominators with the reflected product.
@@ -127,9 +85,9 @@ private theorem odd_part :
   apply mul_left_cancel₀ (mul_ne_zero (pow_ne_zero 28 (hne 2 (by decide)))
     (pow_ne_zero 8 (hne 8 (by decide))))
   calc
-    _ = -(16 * X * (𝔣 1 * σ (𝔣 1) * 𝔣 4) ^ 8 * 𝔣 2 ^ 4 * 𝔣 4 ^ 8 * 𝔣 8 ^ 8) := by
+    _ = -(16 * X * (σ (𝔣 1) * 𝔣 1 * 𝔣 4) ^ 8 * 𝔣 2 ^ 4 * 𝔣 4 ^ 8 * 𝔣 8 ^ 8) := by
       linear_combination (norm := ring) 𝔣 1 ^ 8 * hneg - σ (𝔣 1) ^ 8 * h
-    _ = _ := by rw [reflected_product]; ring
+    _ = _ := by rw [rescale_neg_one_qEulerProduct_identity]; ring
 
 private theorem coeff_four_mul_add_one (n : ℕ) :
     coeff (4 * n + 1) (𝔣 1 ^ 8) = -8 * coeff n (𝔣 1 ^ 8) := by

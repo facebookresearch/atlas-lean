@@ -182,7 +182,7 @@ See James B. Rawlings and John G. Ekerdt, *Chemical Reactor Analysis and Design 
 2nd ed., §10.5, Eq. (10.18), p. 596 (the model), and Hal L. Smith and Paul Waltman,
 *The Theory of the Chemostat: Dynamics of Microbial Competition*, Chapter 1, pp. 1–27. -/
 theorem exists_forward_monod_solution {D y μm Ks Sf : ℝ} (hD : 0 < D) (hy : 0 < y)
-    (_hμm : 0 < μm) (hKs : 0 < Ks) (hSf : 0 ≤ Sf) {x₀ : Fin 2 → ℝ} (h₀ : 0 ≤ x₀) :
+    (hKs : 0 < Ks) (hSf : 0 ≤ Sf) {x₀ : Fin 2 → ℝ} (h₀ : 0 ≤ x₀) :
     (∃ x : ℝ → Fin 2 → ℝ, x 0 = x₀ ∧
       IsIntegralCurveOn x (fun _ ↦ vectorField (mmRate μm Ks) D Sf y) (Ici 0) ∧
       ∀ t ≥ 0, 0 ≤ x t ∧ substrateEquivalent y (x t) ≤ max (substrateEquivalent y x₀) Sf) ∧

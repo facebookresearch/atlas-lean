@@ -31,12 +31,13 @@ Here $dS$ is surface measure and both normal derivatives are in the integration 
 - [The logarithm of the norm is harmonic on the punctured plane](../fundamental-solutions-of-the-laplacian/harmonic-on-nhd-log-norm-euclidean-space.md)
 - [The Newtonian kernel is harmonic away from the origin](../fundamental-solutions-of-the-laplacian/harmonic-on-nhd-one-div-norm-pow-sub-two.md)
 - [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
+- [Spherical averages converge to the center value](shrinking-sphere-average-limit.md)
 
 ## Expansion
 
-Attach the remaining one-dimensional case of radial harmonicity off the pole (Driver, Proposition 43.2 and Notation 43.3, pp. 897–898), polar integration, and the shrinking-sphere boundary limits used in Theorem 43.5, pp. 899–902.
+In dimensions $n\ge 2$, use the shrinking-sphere average limit for the inner boundary term containing the normal derivative of the kernel. Attach the vanishing limit for the term containing the normal derivative of $u$ and the polar integration step used in Driver’s proof of Theorem 43.5, pp. 899–902. In dimension one, the inner boundary limits and harmonicity off the pole still need separate treatment (Driver, Theorem 43.5, pp. 899–902; Proposition 43.2 and Notation 43.3, pp. 897–898).
 
 ## Sources
 
 - Bruce K. Driver, [*Analysis Tools with Applications*, part 2](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde2.pdf), UC San Diego, June 9, 2003, Chapter 43, Proposition 43.2 and Notation 43.3, pp. 897–898; Chapter 43, Theorem 43.5, equation (43.8), p. 899, with the punctured-region proof on pp. 899–902.
-- John K. Hunter, [*Notes on Partial Differential Equations*](https://www.math.ucdavis.edu/~hunter/pdes/pde_notes.pdf), UC Davis, June 18, 2014, §1.10.3, p. 16 (outward unit normal in boundary graph coordinates).
+- John K. Hunter, *Notes on Partial Differential Equations*, UC Davis, June 18, 2014, §1.10.3, p. 16 (outward unit normal in boundary graph coordinates).

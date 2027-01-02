@@ -22,53 +22,35 @@ namespace MetaMathlibExt
 
 open scoped BigOperators
 
-private theorem descartes_sq_dist (p q : EuclideanSpace ℝ (Fin 2)) :
-    dist p q ^ 2 = (p.ofLp 0 - q.ofLp 0) ^ 2 + (p.ofLp 1 - q.ofLp 1) ^ 2 := by
-  rw [dist_eq_norm, EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two]
-  rfl
-
-private theorem descartes_planar_relation (c : Fin 4 → EuclideanSpace ℝ (Fin 2)) :
-    4 * dist (c 0) (c 1) ^ 2 * dist (c 0) (c 2) ^ 2 * dist (c 0) (c 3) ^ 2 +
-          (dist (c 0) (c 1) ^ 2 + dist (c 0) (c 2) ^ 2 - dist (c 1) (c 2) ^ 2) *
-            (dist (c 0) (c 1) ^ 2 + dist (c 0) (c 3) ^ 2 - dist (c 1) (c 3) ^ 2) *
-            (dist (c 0) (c 2) ^ 2 + dist (c 0) (c 3) ^ 2 - dist (c 2) (c 3) ^ 2) -
-          dist (c 0) (c 1) ^ 2 *
-            (dist (c 0) (c 2) ^ 2 + dist (c 0) (c 3) ^ 2 - dist (c 2) (c 3) ^ 2) ^ 2 -
-          dist (c 0) (c 2) ^ 2 *
-            (dist (c 0) (c 1) ^ 2 + dist (c 0) (c 3) ^ 2 - dist (c 1) (c 3) ^ 2) ^ 2 -
-          dist (c 0) (c 3) ^ 2 *
-            (dist (c 0) (c 1) ^ 2 + dist (c 0) (c 2) ^ 2 - dist (c 1) (c 2) ^ 2) ^ 2 = 0 := by
-  rw [descartes_sq_dist (c 0) (c 1), descartes_sq_dist (c 0) (c 2),
-    descartes_sq_dist (c 0) (c 3), descartes_sq_dist (c 1) (c 2),
-    descartes_sq_dist (c 1) (c 3), descartes_sq_dist (c 2) (c 3)]
+/-- Let $c_0, c_1, c_2, c_3$ be points of the Euclidean plane and let $D_{ij}$ be the squared
+distance of $c_i$ and $c_j$ for $i \ne j$. Then the Gram determinant of $c_1 - c_0$, $c_2 - c_0$ and
+$c_3 - c_0$ vanishes. The left side is four times this determinant, written in the $D_{ij}$. -/
+private theorem planar_gram_det_eq_zero (c : Fin 4 → EuclideanSpace ℝ (Fin 2))
+    (D : Fin 4 → Fin 4 → ℝ) (hD : ∀ i j, i ≠ j → dist (c i) (c j) ^ 2 = D i j) :
+    4 * D 0 1 * D 0 2 * D 0 3 +
+      (D 0 1 + D 0 2 - D 1 2) * (D 0 1 + D 0 3 - D 1 3) * (D 0 2 + D 0 3 - D 2 3) -
+      D 0 1 * (D 0 2 + D 0 3 - D 2 3) ^ 2 - D 0 2 * (D 0 1 + D 0 3 - D 1 3) ^ 2 -
+      D 0 3 * (D 0 1 + D 0 2 - D 1 2) ^ 2 = 0 := by
+  simp_rw [EuclideanSpace.dist_sq_eq, Fin.sum_univ_two, Real.dist_eq, sq_abs] at hD
+  rw [← hD 0 1 (by decide), ← hD 0 2 (by decide), ← hD 0 3 (by decide), ← hD 1 2 (by decide),
+    ← hD 1 3 (by decide), ← hD 2 3 (by decide)]
   ring
 
-private theorem descartes_signed_algebra (s : Fin 4 → ℝ) (hs : ∀ i, s i ≠ 0)
-    (hpoly :
-      4 * (s 0 + s 1) ^ 2 * (s 0 + s 2) ^ 2 * (s 0 + s 3) ^ 2 +
-          ((s 0 + s 1) ^ 2 + (s 0 + s 2) ^ 2 - (s 1 + s 2) ^ 2) *
-            ((s 0 + s 1) ^ 2 + (s 0 + s 3) ^ 2 - (s 1 + s 3) ^ 2) *
-            ((s 0 + s 2) ^ 2 + (s 0 + s 3) ^ 2 - (s 2 + s 3) ^ 2) -
-          (s 0 + s 1) ^ 2 *
-            ((s 0 + s 2) ^ 2 + (s 0 + s 3) ^ 2 - (s 2 + s 3) ^ 2) ^ 2 -
-          (s 0 + s 2) ^ 2 *
-            ((s 0 + s 1) ^ 2 + (s 0 + s 3) ^ 2 - (s 1 + s 3) ^ 2) ^ 2 -
-          (s 0 + s 3) ^ 2 *
-            ((s 0 + s 1) ^ 2 + (s 0 + s 2) ^ 2 - (s 1 + s 2) ^ 2) ^ 2 = 0) :
-    (∑ i : Fin 4, 1 / s i) ^ 2 = 2 * ∑ i : Fin 4, (1 / s i) ^ 2 := by
-  simp only [Fin.sum_univ_four]
-  field_simp [hs 0, hs 1, hs 2, hs 3]
-  ring_nf at hpoly ⊢
-  nlinarith [hpoly]
-
+/-- Let $c_0, c_1, c_2, c_3$ be points of the Euclidean plane, let $s_i$ be nonzero real numbers
+(signed radii) and let $k_i = 1/s_i$. If the squared distance of $c_i$ and $c_j$ is $(s_i + s_j)^2$
+for all $i \ne j$, then $(\sum_i k_i)^2 = 2 \sum_i k_i^2$. -/
 private theorem descartes_of_signed (c : Fin 4 → EuclideanSpace ℝ (Fin 2))
     (s k : Fin 4 → ℝ) (hs : ∀ i, s i ≠ 0) (hk : ∀ i, k i = 1 / s i)
     (hdist : ∀ i j, i ≠ j → dist (c i) (c j) ^ 2 = (s i + s j) ^ 2) :
     (∑ i : Fin 4, k i) ^ 2 = 2 * ∑ i : Fin 4, k i ^ 2 := by
-  have hplanar := descartes_planar_relation c
-  rw [hdist 0 1 (by decide), hdist 0 2 (by decide), hdist 0 3 (by decide),
-    hdist 1 2 (by decide), hdist 1 3 (by decide), hdist 2 3 (by decide)] at hplanar
-  simpa only [hk] using descartes_signed_algebra s hs hplanar
+  have hgram := planar_gram_det_eq_zero c (fun i j ↦ (s i + s j) ^ 2) hdist
+  have h0 := hs 0
+  have h1 := hs 1
+  have h2 := hs 2
+  have h3 := hs 3
+  simp only [Fin.sum_univ_four, hk]
+  field_simp
+  linear_combination (1 / 16) * hgram
 
 /-- **Descartes' circle theorem.** Let four circles in the Euclidean plane have centers $c_i$ and
 radii $r_i > 0$ for $i = 1, 2, 3, 4$, let $d$ be the Euclidean distance, and let
@@ -99,43 +81,18 @@ theorem descartes_circle_theorem (c : Fin 4 → EuclideanSpace ℝ (Fin 2))
     (∑ i : Fin 4, k i) ^ 2 = 2 * ∑ i : Fin 4, k i ^ 2 := by
   intro hr htan
   rcases htan with ⟨hdist, hk⟩ | ⟨e, hke, hk, hdist_e, hdist⟩
-  · apply descartes_of_signed c r k
-    · exact fun i ↦ ne_of_gt (hr i)
-    · exact hk
-    · intro i j hij
-      rw [hdist i j hij]
-  · let s : Fin 4 → ℝ := fun i ↦ if i = e then -r i else r i
-    apply descartes_of_signed c s k
-    · intro i
-      dsimp [s]
-      split_ifs
-      · exact neg_ne_zero.mpr (ne_of_gt (hr i))
-      · exact ne_of_gt (hr i)
-    · intro i
-      by_cases hi : i = e
-      · subst i
-        have hse : s e = -r e := by simp [s]
-        rw [hse, hke]
-        field_simp [ne_of_gt (hr e)]
-      · have hsi : s i = r i := by simp [s, hi]
-        rw [hsi]
-        exact hk i hi
-    · intro i j hij
-      by_cases hi : i = e
-      · subst i
-        have hj : j ≠ e := Ne.symm hij
-        have hse : s e = -r e := by simp [s]
-        have hsj : s j = r j := by simp [s, hj]
-        rw [hse, hsj, hdist_e j hj]
+  · exact descartes_of_signed c r k (fun i ↦ (hr i).ne') hk fun i j hij ↦ by rw [hdist i j hij]
+  -- The enclosing circle `e` gets the negative radius `-r e`.
+  · refine descartes_of_signed c (Function.update r e (-r e)) k (fun i ↦ ?_) (fun i ↦ ?_)
+      fun i j hij ↦ ?_
+    · rcases eq_or_ne i e with rfl | hi <;> simp [*, (hr i).ne']
+    · rcases eq_or_ne i e with rfl | hi <;> simp [*, neg_div]
+    · rcases eq_or_ne i e with rfl | hi
+      · rw [hdist_e j hij.symm, Function.update_self, Function.update_of_ne hij.symm]
         ring
-      · by_cases hj : j = e
-        · subst j
-          have hsi : s i = r i := by simp [s, hi]
-          have hse : s e = -r e := by simp [s]
-          rw [hsi, hse, dist_comm, hdist_e i hi]
-          ring
-        · have hsi : s i = r i := by simp [s, hi]
-          have hsj : s j = r j := by simp [s, hj]
-          rw [hsi, hsj, hdist i j hi hj hij]
+      rcases eq_or_ne j e with rfl | hj
+      · rw [dist_comm, hdist_e i hi, Function.update_self, Function.update_of_ne hi]
+        ring
+      · rw [hdist i j hi hj hij, Function.update_of_ne hi, Function.update_of_ne hj]
 
 end MetaMathlibExt

@@ -10,12 +10,19 @@ By contrast, for **average-hard (saturated) attention** (AHAT), which distribute
 
 ## Depends on
 
-- [Unique-hard and bounded-Lipschitz transformer language recognizers](hard-attention-transformer-language-recognizer.md)
+- [Generalized transformer](../transformer-recognizers/generalized-and-unique-hard-attention/generalized-transformer.md)
+- [Unique hard attention function](../transformer-recognizers/generalized-and-unique-hard-attention/unique-hard-pool.md)
+- [Generalized unique hard attention transformer (GUHAT)](../transformer-recognizers/generalized-and-unique-hard-attention/is-guhat.md)
+- [Restricted transformer of dimension $d$](../transformer-recognizers/generalized-and-unique-hard-attention/is-restricted.md)
+- [Unique hard attention transformer (UHAT)](../transformer-recognizers/generalized-and-unique-hard-attention/is-uhat.md)
+- [Acceptance by a generalized transformer](../transformer-recognizers/generalized-and-unique-hard-attention/accepts-2.md)
+- [Language recognized by a generalized transformer](../transformer-recognizers/generalized-and-unique-hard-attention/language-2.md)
 - [The class $\mathsf{AC}^0$](../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/ac0.md)
 
 ## Proof depends on
 
-- [Unique-hard and bounded-Lipschitz transformer language recognizers](hard-attention-transformer-language-recognizer.md)
+- [End-marked input](../transformer-recognizers/end-marked.md)
+- [Activation values of a generalized transformer](../transformer-recognizers/generalized-and-unique-hard-attention/activations-2.md)
 - [The class $\mathsf{AC}^0$](../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/ac0.md)
 
 ## Background

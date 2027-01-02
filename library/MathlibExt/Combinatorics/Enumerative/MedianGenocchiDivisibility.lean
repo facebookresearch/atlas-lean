@@ -12,7 +12,6 @@ public import MathlibExt.Combinatorics.Enumerative.MedianGenocchiNumber
 import MathlibExt.Combinatorics.Enumerative.EulerSeidelMatrix
 import MathlibExt.NumberTheory.GenocchiBernoulli
 import MathlibExt.RingTheory.PowerSeries.BinomialProduct
-import Mathlib.Algebra.BigOperators.ModEq
 import Mathlib.Algebra.Ring.Parity
 import Mathlib.Data.Int.ModEq
 import Mathlib.Tactic.FieldSimp
@@ -245,43 +244,15 @@ private theorem mgenLS_sum_succ (n : ℕ) (b : ℕ → ℚ) :
     (∑ k ∈ Finset.range (n + 1), (mgenLS n k : ℚ) *
       (b (k + 1) + (k : ℚ) * (k + 1) * b k)) =
       ∑ k ∈ Finset.range (n + 2), (mgenLS (n + 1) k : ℚ) * b k := by
-  have hshift : (∑ k ∈ Finset.range (n + 1), (mgenLS n k : ℚ) *
-        ((k : ℚ) * (k + 1) * b k)) =
-      ∑ k ∈ Finset.range (n + 1),
-        (((k + 1) * (k + 2) * mgenLS n (k + 1) : ℕ) : ℚ) * b (k + 1) := by
-    rw [Finset.sum_range_succ', Finset.sum_range_succ,
-      mgenLS_eq_zero_of_lt n (n + 1) (by omega)]
-    simp only [Nat.cast_zero, zero_mul, mul_zero, Nat.cast_mul, Nat.cast_add, Nat.cast_one,
-      zero_add, add_zero]
-    apply Finset.sum_congr rfl
-    intro k _
-    push_cast
-    ring
-  calc
-    (∑ k ∈ Finset.range (n + 1), (mgenLS n k : ℚ) *
-        (b (k + 1) + (k : ℚ) * (k + 1) * b k)) =
-        (∑ k ∈ Finset.range (n + 1), (mgenLS n k : ℚ) * b (k + 1)) +
-          ∑ k ∈ Finset.range (n + 1), (mgenLS n k : ℚ) *
-            ((k : ℚ) * (k + 1) * b k) := by
-          rw [← Finset.sum_add_distrib]
-          apply Finset.sum_congr rfl
-          intro k _
-          ring
-    _ = (∑ k ∈ Finset.range (n + 1), (mgenLS n k : ℚ) * b (k + 1)) +
-          ∑ k ∈ Finset.range (n + 1),
-            (((k + 1) * (k + 2) * mgenLS n (k + 1) : ℕ) : ℚ) * b (k + 1) := by
-          rw [hshift]
-    _ = _ := by
-          have hrec (k : ℕ) : (mgenLS (n + 1) (k + 1) : ℚ) =
-              (mgenLS n k : ℚ) +
-                (((k + 1) * (k + 2) * mgenLS n (k + 1) : ℕ) : ℚ) := by
-            rw [mgenLS]
-            push_cast
-            ring
-          conv_rhs => rw [Finset.sum_range_succ']
-          rw [show (mgenLS (n + 1) 0 : ℚ) * b 0 = 0 by simp [mgenLS], add_zero]
-          simp_rw [hrec, add_mul]
-          rw [Finset.sum_add_distrib]
+  let g : ℕ → ℚ := fun k => mgenLS n k * (k * (k + 1) * b k)
+  have hg : ∑ k ∈ Finset.range (n + 1), (g (k + 1) - g k) = 0 :=
+    (Finset.sum_range_sub g _).trans (by simp [g, mgenLS_eq_zero_of_lt])
+  rw [Finset.sum_range_succ' _ (n + 1), ← add_zero (Finset.sum _ _), ← hg,
+    ← Finset.sum_add_distrib]
+  simp only [mgenLS, Nat.cast_zero, zero_mul, add_zero]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  push_cast [g]
+  ring
 
 private def mgenLIter : ℕ → ℕ → ℚ
   | 0 => genocchiNumberViaBernoulli
@@ -337,64 +308,28 @@ private theorem mgenLIter_eq_seidel : ∀ n m : ℕ,
 private theorem mgen_median_eq_full (m : ℕ) (hm : 1 ≤ m) :
     medianGenocchiOdd m = ∑ i ∈ Finset.range (m + 1),
       (m.choose i : ℚ) * genocchiNumberViaBernoulli (m + 1 + i) := by
-  let f : ℕ → ℚ := fun j =>
-    (m.choose j : ℚ) * genocchiNumberViaBernoulli (2 * m + 1 - j)
-  have hodd : (∑ k ∈ Finset.range ((m - 1) / 2 + 1), f (2 * k + 1)) =
-      ∑ j ∈ (Finset.range (m + 1)).filter (fun j => j % 2 = 1), f j := by
-    apply Finset.sum_bij (fun k _ => 2 * k + 1)
-    · intro k hk
-      simp only [Finset.mem_filter, Finset.mem_range] at hk ⊢
-      constructor <;> omega
-    · intro k₁ hk₁ k₂ hk₂ heq
-      omega
-    · intro j hj
-      simp only [Finset.mem_filter, Finset.mem_range] at hj
-      refine ⟨j / 2, ?_, ?_⟩
-      · simp only [Finset.mem_range]
-        omega
-      · omega
-    · intro k hk
-      rfl
-  have hfilter : (∑ j ∈ (Finset.range (m + 1)).filter (fun j => j % 2 = 1), f j) =
-      ∑ j ∈ Finset.range (m + 1), f j := by
-    rw [Finset.sum_filter]
-    apply Finset.sum_congr rfl
-    intro j hj
-    rw [Finset.mem_range] at hj
-    by_cases hjodd : j % 2 = 1
-    · rw [ite_eq_left hjodd]
-    · rw [ite_eq_right hjodd]
-      have hjeven : j % 2 = 0 := by omega
-      obtain ⟨q, hq⟩ : Even j := Nat.even_iff.mpr hjeven
-      have hqle : q ≤ m := by omega
-      have hindexOdd : Odd (2 * m + 1 - j) :=
-        ⟨m - q, by omega⟩
-      have hindexLarge : 1 < 2 * m + 1 - j := by omega
-      have hg : genocchiNumberViaBernoulli (2 * m + 1 - j) = 0 := by
-        rw [genocchiNumberViaBernoulli,
-          bernoulli_eq_zero_of_odd hindexOdd hindexLarge, mul_zero]
-      simp [f, hg]
-  have hreflect : (∑ i ∈ Finset.range (m + 1), f i) =
-      ∑ i ∈ Finset.range (m + 1),
-        (m.choose i : ℚ) * genocchiNumberViaBernoulli (m + 1 + i) := by
-    rw [← Finset.sum_range_reflect]
-    apply Finset.sum_congr rfl
-    intro i hi
-    rw [Finset.mem_range] at hi
-    simp only [f]
-    rw [show m + 1 - 1 - i = m - i by omega, Nat.choose_symm (by omega),
-      show 2 * m + 1 - (m - i) = m + 1 + i by omega]
   rw [medianGenocchiOdd, ite_eq_right (by omega : m ≠ 0)]
-  have hdefsum : (∑ k ∈ Finset.range ((m - 1) / 2 + 1),
-      (m.choose (2 * k + 1) : ℚ) * genocchiNumberViaBernoulli (2 * m - 2 * k)) =
-      ∑ k ∈ Finset.range ((m - 1) / 2 + 1), f (2 * k + 1) := by
-    apply Finset.sum_congr rfl
-    intro k hk
-    simp only [f]
-    rw [show 2 * m + 1 - (2 * k + 1) = 2 * m - 2 * k by
-      rw [Finset.mem_range] at hk
-      omega]
-  rw [hdefsum, hodd, hfilter, hreflect]
+  refine Finset.sum_of_injOn (fun k => m - (2 * k + 1)) ?_ ?_ ?_ ?_
+  · intro a ha b hb hab
+    simp only [Finset.coe_range, Set.mem_Iio] at ha hb hab
+    omega
+  · intro k _
+    simp only [Finset.coe_range, Set.mem_Iio]
+    omega
+  · intro i hi himage
+    have hodd : Odd (m + 1 + i) := by
+      by_contra heven
+      rw [Nat.not_odd_iff] at heven
+      rw [Finset.mem_range] at hi
+      refine himage ⟨(m - i) / 2, ?_, ?_⟩
+      · simp only [Finset.coe_range, Set.mem_Iio]
+        omega
+      · dsimp only
+        omega
+    rw [genocchiNumberViaBernoulli, bernoulli_eq_zero_of_odd hodd (by omega), mul_zero, mul_zero]
+  · intro k hk
+    rw [Finset.mem_range] at hk
+    rw [Nat.choose_symm (by omega), show m + 1 + (m - (2 * k + 1)) = 2 * m - 2 * k by omega]
 
 private theorem mgen_median_eq_LIter (m : ℕ) (hm : 1 ≤ m) :
     medianGenocchiOdd m = mgenLIter m 1 := by
@@ -434,67 +369,19 @@ private def mgenNormalizedLS : ℕ → ℕ → ℕ
   | n + 1, k + 1 =>
       mgenNormalizedLS n k + ((k + 1) * (k + 2) / 2) * mgenNormalizedLS n (k + 1)
 
-private theorem mgenNormalizedLS_eq_zero_of_lt : ∀ n k : ℕ,
-    n < k → mgenNormalizedLS n k = 0 := by
-  intro n
-  induction n with
-  | zero =>
-      intro k hk
-      cases k with
-      | zero => omega
-      | succ k => rfl
-  | succ n ih =>
-      intro k hk
-      cases k with
-      | zero => omega
-      | succ k =>
-          rw [mgenNormalizedLS, ih k (by omega), ih (k + 1) (by omega)]
-          simp
-
-private theorem mgenLS_eq_pow_mul_normalized : ∀ n k : ℕ, k ≤ n →
-    mgenLS n k = 2 ^ (n - k) * mgenNormalizedLS n k := by
-  intro n
-  induction n with
-  | zero =>
-      intro k hk
-      have hk0 : k = 0 := by omega
-      subst k
-      rfl
-  | succ n ih =>
-      intro k hk
-      cases k with
-      | zero => simp [mgenLS, mgenNormalizedLS]
-      | succ k =>
-          have hkn : k ≤ n := by omega
-          by_cases htop : k = n
-          · subst k
-            rw [mgenLS, mgenNormalizedLS,
-              mgenLS_eq_zero_of_lt n (n + 1) (by omega),
-              mgenNormalizedLS_eq_zero_of_lt n (n + 1) (by omega), ih n le_rfl]
-            simp
-          · have hklt : k < n := by omega
-            have hk1n : k + 1 ≤ n := by omega
-            rw [mgenLS, mgenNormalizedLS, ih k hkn, ih (k + 1) hk1n]
-            have htwo : 2 * (((k + 1) * (k + 2)) / 2) = (k + 1) * (k + 2) :=
-              Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self (k + 1))
-            have hpow : 2 ^ (n - k) = 2 * 2 ^ (n - (k + 1)) := by
-              rw [show n - k = (n - (k + 1)) + 1 by omega, pow_succ]
-              ring
-            rw [show n + 1 - (k + 1) = n - k by omega, hpow]
-            have hfactor : (k + 1) * (k + 2) *
-                (2 ^ (n - (k + 1)) * mgenNormalizedLS n (k + 1)) =
-                2 * 2 ^ (n - (k + 1)) *
-                  (((k + 1) * (k + 2) / 2) * mgenNormalizedLS n (k + 1)) := by
-              calc
-                _ = (2 * (((k + 1) * (k + 2)) / 2)) *
-                    (2 ^ (n - (k + 1)) * mgenNormalizedLS n (k + 1)) := by
-                      exact congrArg
-                        (fun x => x *
-                          (2 ^ (n - (k + 1)) * mgenNormalizedLS n (k + 1)))
-                        htwo.symm
-                _ = _ := by ac_rfl
-            rw [hfactor]
-            ring
+/-- For all natural numbers `n` and `k`, `2 ^ k` times the Legendre–Stirling number `mgenLS n k`
+is `2 ^ n` times its normalization `mgenNormalizedLS n k`. -/
+private theorem mgen_two_pow_mul_LS : ∀ n k : ℕ,
+    2 ^ k * mgenLS n k = 2 ^ n * mgenNormalizedLS n k
+  | 0, 0 => rfl
+  | 0, _ + 1 => rfl
+  | _ + 1, 0 => rfl
+  | n + 1, k + 1 => by
+      obtain ⟨t, ht⟩ : 2 ∣ (k + 1) * (k + 2) := (Nat.even_mul_succ_self (k + 1)).two_dvd
+      rw [mgenLS, mgenNormalizedLS, ht, Nat.mul_div_cancel_left t two_pos]
+      calc
+        _ = 2 * (2 ^ k * mgenLS n k) + 2 * t * (2 ^ (k + 1) * mgenLS n (k + 1)) := by ring
+        _ = _ := by rw [mgen_two_pow_mul_LS n k, mgen_two_pow_mul_LS n (k + 1)]; ring
 
 private def mgenFactor : ℕ → ℕ
   | 0 => 1
@@ -505,121 +392,44 @@ private theorem mgen_factorial_mul_factorial (k : ℕ) :
   induction k with
   | zero => rfl
   | succ k ih =>
-      have htwo : 2 * (((k + 1) * (k + 2)) / 2) = (k + 1) * (k + 2) :=
-        Nat.two_mul_div_two_of_even (Nat.even_mul_succ_self (k + 1))
+      obtain ⟨t, ht⟩ : 2 ∣ (k + 1) * (k + 2) := (Nat.even_mul_succ_self (k + 1)).two_dvd
+      rw [mgenFactor, ht, Nat.mul_div_cancel_left t two_pos]
       calc
-        (k + 1).factorial * (k + 1 + 1).factorial =
-            (k.factorial * (k + 1).factorial) * ((k + 1) * (k + 2)) := by
-              change ((k + 1) * k.factorial) *
-                  ((k + 2) * (k + 1).factorial) = _
-              ac_rfl
-        _ = (2 ^ k * mgenFactor k) *
-            (2 * (((k + 1) * (k + 2)) / 2)) := by rw [ih, htwo]
-        _ = 2 ^ (k + 1) *
-            (mgenFactor k * (((k + 1) * (k + 2)) / 2)) := by
-              rw [pow_succ]
-              ring
-        _ = _ := by rw [mgenFactor]
+        _ = (k.factorial * (k + 1).factorial) * ((k + 1) * (k + 2)) := by
+          rw [Nat.factorial_succ (k + 1), Nat.factorial_succ k]; ring
+        _ = _ := by rw [ih, ht]; ring
 
+/-- For a natural number `n`, the integer
+`-∑ k ∈ range (n + 1), (-1) ^ k * mgenNormalizedLS n k * mgenFactor k`. By
+`mgen_median_eq_pow_mul_quotient` it is the median Genocchi number `H_{2n+3}` divided by `2 ^ n`. -/
 private def mgenQuotient (n : ℕ) : ℤ :=
-  ∑ k ∈ Finset.range (n + 1),
-    (-1 : ℤ) ^ (n + k) * (mgenNormalizedLS n k : ℤ) * (mgenFactor k : ℤ)
+  -∑ k ∈ Finset.range (n + 1), (-1 : ℤ) ^ k * (mgenNormalizedLS n k : ℤ) * (mgenFactor k : ℤ)
 
-private theorem mgen_gandhi_sum_eq_pow_mul_quotient (n : ℕ) :
-    (∑ k ∈ Finset.range (n + 1),
-      (-1 : ℤ) ^ (n + k) * (mgenLS n k : ℤ) *
-        (k.factorial : ℤ) * ((k + 1).factorial : ℤ)) =
-      (2 : ℤ) ^ n * mgenQuotient n := by
-  rw [mgenQuotient, Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro k hk
-  rw [Finset.mem_range] at hk
-  have hkn : k ≤ n := by omega
-  have hls : (mgenLS n k : ℤ) =
-      (2 : ℤ) ^ (n - k) * (mgenNormalizedLS n k : ℤ) := by
-    exact_mod_cast mgenLS_eq_pow_mul_normalized n k hkn
-  have hfact : (k.factorial : ℤ) * ((k + 1).factorial : ℤ) =
-      (2 : ℤ) ^ k * (mgenFactor k : ℤ) := by
-    exact_mod_cast mgen_factorial_mul_factorial k
-  calc
-    (-1 : ℤ) ^ (n + k) * (mgenLS n k : ℤ) *
-        (k.factorial : ℤ) * ((k + 1).factorial : ℤ) =
-        (-1 : ℤ) ^ (n + k) * (mgenLS n k : ℤ) *
-          ((k.factorial : ℤ) * ((k + 1).factorial : ℤ)) := by ring
-    _ = (-1 : ℤ) ^ (n + k) *
-        ((2 : ℤ) ^ (n - k) * (mgenNormalizedLS n k : ℤ)) *
-          ((2 : ℤ) ^ k * (mgenFactor k : ℤ)) := by rw [hls, hfact]
-    _ = _ := by
-      calc
-        _ = ((-1 : ℤ) ^ (n + k) * (mgenNormalizedLS n k : ℤ) *
-              (mgenFactor k : ℤ)) *
-            ((2 : ℤ) ^ (n - k) * (2 : ℤ) ^ k) := by ring
-        _ = _ := by rw [← pow_add, Nat.sub_add_cancel hkn]; ring
+/-- For every natural number `n`, the median Genocchi number `H_{2n+3}` is `2 ^ n` times the
+integer `mgenQuotient n`. -/
+private theorem mgen_median_eq_pow_mul_quotient (n : ℕ) :
+    medianGenocchiOdd (n + 1) = (2 : ℚ) ^ n * mgenQuotient n := by
+  rw [mgen_median_eq_basis (n + 1) (by omega), mgen_basis_row_succ, mgenQuotient]
+  push_cast
+  rw [mul_neg, Finset.mul_sum]
+  refine congrArg Neg.neg (Finset.sum_congr rfl fun k _ => ?_)
+  have hls : (2 : ℚ) ^ k * mgenLS n k = 2 ^ n * mgenNormalizedLS n k :=
+    mod_cast mgen_two_pow_mul_LS n k
+  have hfact : (k.factorial : ℚ) * (k + 1).factorial = 2 ^ k * mgenFactor k :=
+    mod_cast mgen_factorial_mul_factorial k
+  linear_combination (-1 : ℚ) ^ k * mgenLS n k * hfact + (-1 : ℚ) ^ k * mgenFactor k * hls
 
-private theorem mgen_median_eq_signed_quotient (n : ℕ) :
-    medianGenocchiOdd (n + 1) =
-      (2 : ℚ) ^ n * (((-1 : ℤ) ^ (n + 1) * mgenQuotient n : ℤ) : ℚ) := by
-  rw [mgen_median_eq_basis (n + 1) (by omega), mgen_basis_row_succ]
-  have hsum := mgen_gandhi_sum_eq_pow_mul_quotient n
-  have hcast := congrArg (fun z : ℤ => (z : ℚ)) hsum
-  push_cast at hcast
-  have hsign : -(∑ k ∈ Finset.range (n + 1),
-        (-1 : ℚ) ^ k * (mgenLS n k : ℚ) *
-          (k.factorial : ℚ) * ((k + 1).factorial : ℚ)) =
-      (-1 : ℚ) ^ (n + 1) *
-        (∑ k ∈ Finset.range (n + 1),
-          (-1 : ℚ) ^ (n + k) * (mgenLS n k : ℚ) *
-            (k.factorial : ℚ) * ((k + 1).factorial : ℚ)) := by
-    rw [Finset.mul_sum, ← Finset.sum_neg_distrib]
-    apply Finset.sum_congr rfl
-    intro k _
-    have hp : (-1 : ℚ) ^ (n + 1) * (-1 : ℚ) ^ (n + k) =
-        -((-1 : ℚ) ^ k) := by
-      rw [← pow_add, show n + 1 + (n + k) = (n + n) + (k + 1) by omega,
-        pow_add, Even.neg_one_pow (⟨n, by omega⟩ : Even (n + n)), one_mul,
-        pow_succ]
-      ring
-    calc
-      -((-1 : ℚ) ^ k * (mgenLS n k : ℚ) *
-          (k.factorial : ℚ) * ((k + 1).factorial : ℚ)) =
-          -((-1 : ℚ) ^ k) * (mgenLS n k : ℚ) *
-            (k.factorial : ℚ) * ((k + 1).factorial : ℚ) := by ring
-      _ = _ := by rw [← hp]; ring
-  calc
-    -(∑ k ∈ Finset.range (n + 1),
-        (-1 : ℚ) ^ k * (mgenLS n k : ℚ) *
-          (k.factorial : ℚ) * ((k + 1).factorial : ℚ)) = _ := hsign
-    _ = (-1 : ℚ) ^ (n + 1) * ((2 : ℚ) ^ n * (mgenQuotient n : ℚ)) := by
-      rw [hcast]
-    _ = _ := by
-      push_cast
-      ring
-
-private theorem mgen_factor_six_dvd : ∀ k : ℕ, 3 ≤ k → 6 ∣ mgenFactor k := by
-  intro k hk
+/-- For every natural number `k`, six divides `mgenFactor (k + 3)`. -/
+private theorem mgen_six_dvd_factor_add_three (k : ℕ) : 6 ∣ mgenFactor (k + 3) := by
   induction k with
-  | zero => omega
-  | succ k ih =>
-      by_cases hk2 : k = 2
-      · subst k
-        norm_num [mgenFactor]
-      · have hk3 : 3 ≤ k := by omega
-        rw [mgenFactor]
-        exact dvd_mul_of_dvd_left (ih hk3) _
-
-private theorem mgenNormalizedLS_zero (n : ℕ) (hn : 0 < n) :
-    mgenNormalizedLS n 0 = 0 := by
-  cases n with
-  | zero => omega
-  | succ n => rfl
+  | zero => decide
+  | succ k ih => exact dvd_mul_of_dvd_left ih _
 
 private theorem mgenNormalizedLS_one (n : ℕ) :
     mgenNormalizedLS (n + 1) 1 = 1 := by
   induction n with
   | zero => norm_num [mgenNormalizedLS]
-  | succ n ih =>
-      rw [mgenNormalizedLS]
-      rw [mgenNormalizedLS_zero (n + 1) (by omega), ih]
+  | succ n ih => rw [mgenNormalizedLS, ih]; rfl
 
 private theorem mgenNormalizedLS_two_mod_two (n : ℕ) :
     mgenNormalizedLS (n + 1) 2 % 2 = n % 2 := by
@@ -630,92 +440,26 @@ private theorem mgenNormalizedLS_two_mod_two (n : ℕ) :
       change (1 + 3 * mgenNormalizedLS (n + 1) 2) % 2 = (n + 1) % 2
       omega
 
-private theorem mgen_sum_range_add_three {R : Type*} [AddCommMonoid R]
-    (f : ℕ → R) (r : ℕ) :
-    ∑ k ∈ Finset.range (r + 3), f k =
-      f 0 + f 1 + f 2 + ∑ k ∈ Finset.range r, f (k + 3) := by
-  rw [show r + 3 = (r + 2) + 1 by omega, Finset.sum_range_succ']
-  rw [show r + 2 = (r + 1) + 1 by omega, Finset.sum_range_succ']
-  rw [Finset.sum_range_succ']
-  simp only [zero_add, Nat.reduceAdd]
-  ac_rfl
-
-private theorem mgenQuotient_modEq_first_columns (n : ℕ) (hn : 2 ≤ n) :
-    mgenQuotient n ≡
-      (-1 : ℤ) ^ (n + 1) +
-        (-1 : ℤ) ^ (n + 2) * (mgenNormalizedLS n 2 : ℤ) * 3 [ZMOD 6] := by
-  let f : ℕ → ℤ := fun k =>
-    (-1 : ℤ) ^ (n + k) * (mgenNormalizedLS n k : ℤ) * (mgenFactor k : ℤ)
-  have hlen : n + 1 = (n - 2) + 3 := by omega
-  have hsplit : mgenQuotient n =
-      f 0 + f 1 + f 2 + ∑ k ∈ Finset.range (n - 2), f (k + 3) := by
-    rw [mgenQuotient, hlen, mgen_sum_range_add_three]
-  have htail : (∑ k ∈ Finset.range (n - 2), f (k + 3)) ≡ 0 [ZMOD 6] := by
-    apply Int.ModEq.sum_zero
-    intro k _
-    rw [Int.modEq_zero_iff_dvd]
-    have hdNat : 6 ∣ mgenFactor (k + 3) := mgen_factor_six_dvd (k + 3) (by omega)
-    have hd : (6 : ℤ) ∣ (mgenFactor (k + 3) : ℤ) := by exact_mod_cast hdNat
-    obtain ⟨q, hq⟩ := hd
-    refine ⟨((-1 : ℤ) ^ (n + (k + 3)) *
-      (mgenNormalizedLS n (k + 3) : ℤ) * q), ?_⟩
-    simp only [f]
-    rw [hq]
-    ring
-  have hzero : mgenNormalizedLS n 0 = 0 := mgenNormalizedLS_zero n (by omega)
-  have hone : mgenNormalizedLS n 1 = 1 := by
-    have hn1 : 1 ≤ n := by omega
-    simpa [Nat.sub_add_cancel hn1] using mgenNormalizedLS_one (n - 1)
-  rw [hsplit]
-  calc
-    f 0 + f 1 + f 2 + ∑ k ∈ Finset.range (n - 2), f (k + 3) ≡
-        f 0 + f 1 + f 2 + 0 [ZMOD 6] := (Int.ModEq.refl _).add htail
-    _ = (-1 : ℤ) ^ (n + 1) +
-        (-1 : ℤ) ^ (n + 2) * (mgenNormalizedLS n 2 : ℤ) * 3 := by
-      simp [f, hzero, hone, mgenFactor]
-
+/-- For every natural number `n` with `1 ≤ n`, the integer `mgenQuotient n` is congruent modulo
+six to `1` if `n` is odd and to `4` if `n` is even. -/
 private theorem mgenQuotient_mod_six (n : ℕ) (hn : 1 ≤ n) :
-    mgenQuotient n ≡ if Odd n then 1 else 2 [ZMOD 6] := by
-  by_cases hn2 : 2 ≤ n
-  · have hfirst := mgenQuotient_modEq_first_columns n hn2
-    have hn1 : 1 ≤ n := by omega
-    have hcolmod : mgenNormalizedLS n 2 % 2 = (n - 1) % 2 := by
-      simpa [Nat.sub_add_cancel hn1] using mgenNormalizedLS_two_mod_two (n - 1)
-    by_cases hodd : Odd n
-    · simp only [hodd, ↓reduceIte]
-      apply hfirst.trans
-      obtain ⟨r, hr⟩ := hodd
-      have he1 : Even (n + 1) := by
-        use r + 1
-        omega
-      have ho2 : Odd (n + 2) := by
-        use r + 1
-        omega
-      have hAeven : Even (mgenNormalizedLS n 2) :=
-        Nat.not_odd_iff_even.mp (Nat.not_odd_iff.mpr (by omega))
-      obtain ⟨a, ha⟩ := hAeven
-      rw [he1.neg_one_pow, ho2.neg_one_pow, ha, Int.modEq_iff_dvd]
-      push_cast
-      refine ⟨(a : ℤ), by ring⟩
-    · simp only [hodd, ↓reduceIte]
-      apply hfirst.trans
-      have heven : Even n := Nat.not_odd_iff_even.mp hodd
-      obtain ⟨r, hr⟩ := heven
-      have ho1 : Odd (n + 1) := by
-        use r
-        omega
-      have he2 : Even (n + 2) := by
-        use r + 1
-        omega
-      have hAodd : Odd (mgenNormalizedLS n 2) := Nat.odd_iff.mpr (by omega)
-      obtain ⟨a, ha⟩ := hAodd
-      rw [ho1.neg_one_pow, he2.neg_one_pow, ha, Int.modEq_iff_dvd]
-      push_cast
-      refine ⟨-(a : ℤ), by ring⟩
-  · have hn_eq : n = 1 := by omega
-    subst n
-    norm_num [mgenQuotient, mgenNormalizedLS, mgenFactor,
-      Finset.sum_range_succ, Int.ModEq]
+    mgenQuotient n ≡ if Odd n then 1 else 4 [ZMOD 6] := by
+  obtain _ | _ | m := n
+  · omega
+  · decide
+  · obtain ⟨c, hc⟩ : (6 : ℤ) ∣ ∑ k ∈ Finset.range m, (-1 : ℤ) ^ (k + 3) *
+        (mgenNormalizedLS (m + 2) (k + 3) : ℤ) * (mgenFactor (k + 3) : ℤ) :=
+      Finset.dvd_sum fun k _ =>
+        dvd_mul_of_dvd_right (mod_cast mgen_six_dvd_factor_add_three k) _
+    have hzero : mgenNormalizedLS (m + 2) 0 = 0 := rfl
+    have htwo : mgenNormalizedLS (m + 2) 2 % 2 = (m + 1) % 2 := mgenNormalizedLS_two_mod_two (m + 1)
+    have hquot : mgenQuotient (m + 2) = 1 - 3 * mgenNormalizedLS (m + 2) 2 - 6 * c := by
+      rw [mgenQuotient, Finset.sum_range_succ', Finset.sum_range_succ', Finset.sum_range_succ', hc]
+      simp [hzero, mgenNormalizedLS_one, mgenFactor]
+      ring
+    rw [hquot, Int.ModEq]
+    simp only [Nat.odd_iff]
+    split_ifs <;> omega
 
 /-- **Divisibility of the median Genocchi numbers.** Let $H_{2m+1}$ denote the odd-indexed median
 Genocchi values, with the signs given by their defining sum, so that $H_5 = 2$, $H_7 = -8$ and
@@ -734,26 +478,8 @@ Proves `Wanted` entry `medianGenocchiOdd_divisibility`.
 -/
 theorem medianGenocchiOdd_divisibility (n : ℕ) (hn : 1 ≤ n) :
     ∃ z : ℤ, medianGenocchiOdd (n + 1) = (2 : ℚ) ^ n * z ∧
-      Int.ModEq 6 z (if Odd n then 1 else 4) := by
-  refine ⟨(-1 : ℤ) ^ (n + 1) * mgenQuotient n,
-    mgen_median_eq_signed_quotient n, ?_⟩
-  have hquot := mgenQuotient_mod_six n hn
-  by_cases hodd : Odd n
-  · simp only [hodd, ↓reduceIte] at hquot ⊢
-    obtain ⟨r, hr⟩ := hodd
-    have he : Even (n + 1) := by
-      use r + 1
-      omega
-    rw [he.neg_one_pow, one_mul]
-    exact hquot
-  · simp only [hodd, ↓reduceIte] at hquot ⊢
-    have heven : Even n := Nat.not_odd_iff_even.mp hodd
-    obtain ⟨r, hr⟩ := heven
-    have ho : Odd (n + 1) := by
-      use r
-      omega
-    rw [ho.neg_one_pow, neg_one_mul]
-    exact hquot.neg.trans (by norm_num [Int.ModEq])
+      Int.ModEq 6 z (if Odd n then 1 else 4) :=
+  ⟨mgenQuotient n, mgen_median_eq_pow_mul_quotient n, mgenQuotient_mod_six n hn⟩
 
 end
 

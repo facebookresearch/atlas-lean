@@ -19,7 +19,7 @@ For a nonzero polynomial $F$, $\operatorname{ord}_0(F)$ denotes the largest nonn
 
 ## Proof depends on
 
-- [The ordinary Wronskian criterion for polynomials in characteristic zero](ordinary-wronskian-criterion-in-characteristic-zero.md)
+- [The ordinary Wronskian criterion for polynomials in characteristic zero](ordinary-wronskian-test.md)
 - [Factoring the Wronskian of shifted powers](factoring-the-shifted-power-wronskian.md)
 - For nonzero polynomials, order at zero is additive under multiplication and at most the degree. A nonzero constant term gives order zero.
 

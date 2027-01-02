@@ -13,6 +13,8 @@ so the sign of the induced association, that is, whether $P(A \mid B, H)$ is les
 3. Explicit monotone admission probabilities giving a negative, a zero and a positive induced association.
 4. The historical debate and the causal reading of Berkson's examples, kept separate from the mathematics.
 
+[Independence outside the hospital under separate admission mechanisms](independence-outside-hospital.md) explains why the two diseases remain independent among nonadmitted people in the separate-mechanism model.
+
 ## Sources
 
 - J. D. Snoep, A. Morabia, S. Hernández-Díaz, M. A. Hernán and J. P. Vandenbroucke, Commentary: A structural approach to Berkson's fallacy and a guide to a history of opinions about it, Int. J. Epidemiol. 43 (2014), 515–521. <https://doi.org/10.1093/ije/dyu026>

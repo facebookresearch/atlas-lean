@@ -34,7 +34,9 @@ universe u
 
 namespace MathlibExt.AlgebraicGeometry.CoherentCurveLinearSeries
 
-private lemma tensorDomain_of_affineOpen {k R : Type u} [Field k] [CommRing R] [Algebra k R]
+/-- For an open immersion over a field `k` of the spectrum of a domain `R` into a geometrically
+integral scheme, the tensor product `L ⊗[k] R` is a domain for every field `L` over `k`. -/
+lemma tensorDomain_of_affineOpen {k R : Type u} [Field k] [CommRing R] [Algebra k R]
     [IsDomain R] {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [GeometricallyIntegral f]
     (j : Spec (.of R) ⟶ X) [IsOpenImmersion j]
     (hj : Spec.map (CommRingCat.ofHom (algebraMap k R)) = j ≫ f)
@@ -52,7 +54,10 @@ private lemma tensorDomain_of_affineOpen {k R : Type u} [Field k] [CommRing R] [
   have : IsIntegral (pullback g r) := isIntegral_of_isOpenImmersion m
   exact (affine_isIntegral_iff _).1 (IsIntegral.of_isIso e.hom)
 
-private lemma bijective_of_integral_tensor {k A R L : Type u} [Field k] [CommRing A]
+/-- An integral algebra `A` over a field `k` that embeds in an algebra `R` with `L ⊗[k] R` a domain,
+for an algebraically closed field `L` over `k`, is `k` itself: the map from `k` to `A` is
+bijective. -/
+lemma bijective_of_integral_tensor {k A R L : Type u} [Field k] [CommRing A]
     [CommRing R] [Field L] [Algebra k A] [Algebra k R] [Algebra k L] [Algebra.IsIntegral k A]
     [IsAlgClosed L] [IsDomain (L ⊗[k] R)] (i : A →ₐ[k] R) (hi : Function.Injective i) :
     Function.Bijective (algebraMap k A) := by

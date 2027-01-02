@@ -12,6 +12,11 @@ Katok and Thouvenot (1997, Introduction) asked whether a measure-preserving tran
 
 - [Kolmogorov–Sinai entropy](kolmogorov-sinai-entropy/ks-entropy.md)
 - [Isomorphism modulo null sets](kolmogorov-sinai-entropy/is-isomorphic-mod0.md)
+- [Smooth Borel model of a transformation](smooth-borel-model-of-a-transformation.md)
+
+## Expansion
+
+The [smooth torus realization with a full-support invariant measure](smooth-torus-realization-with-full-support.md) imposes no density condition, while the [positive-density realization by a torus homeomorphism](positive-density-realization-by-a-torus-homeomorphism.md) does not require a smooth map. What remains is to construct an ergodic finite-entropy transformation on a nonatomic Lebesgue probability space and rule out smooth positive-density models on every compact manifold allowed by the statement.
 
 ## Sources
 
@@ -20,3 +25,4 @@ Katok and Thouvenot (1997, Introduction) asked whether a measure-preserving tran
 - A. Katok and J.-P. Thouvenot, *Slow entropy type invariants and smooth realization of commuting measure-preserving transformations*, Annales de l'Institut Henri Poincaré, Probabilités et Statistiques 33 (1997), 323–338: Introduction, pp. 324–325; read in the Numdam copy, <http://www.numdam.org/item/AIHPB_1997__33_3_323_0.pdf>.
 - M. Gerber and P. Kunde, *Anticlassification Results in Ergodic Theory*, Proceedings of the International Congress of Mathematicians 2026, Volume 3, 57–75, <https://doi.org/10.1137/25M1806004>: Section 1.
 - OpenAI, *A zero-entropy system without a smooth positive-volume model* (25 September 2026, released in the openai/math repository), Theorem 1.1, [paper](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-finite-entropy-system-without-a-smooth-positive-volume-model-September-25-2026/paper.pdf). The source is a preprint; no published version is listed.
+- One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read, so we have not checked the statement against it.

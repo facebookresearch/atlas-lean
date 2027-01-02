@@ -143,10 +143,6 @@ lemma bdcLongRectangleEvent_measurableSet (alpha n : ℕ)
     MeasurableSet (bdcLongRectangleEvent alpha n k) := by
   exact StatMech.RSW.Box.measurableSet_verticalCrossingEvent _ _ _ _
 
-lemma bdcLongRectangleBaseEvent_measurableSet (alpha n : ℕ) :
-    MeasurableSet (bdcLongRectangleBaseEvent alpha n) := by
-  exact StatMech.RSW.Box.measurableSet_verticalCrossingEvent _ _ _ _
-
 lemma bdcLongRectangleEvent_probability_eq
     (mu : Measure (ConfigSpace (Sym2 (Site 2))))
     (hshift : ∀ t : Site 2, MeasurePreserving (translateConfig t) mu mu)
@@ -155,7 +151,7 @@ lemma bdcLongRectangleEvent_probability_eq
       mu.real (bdcLongRectangleBaseEvent alpha n) := by
   rw [bdcLongRectangleEvent_eq_preimage]
   exact (hshift (bdcLongRectangleShift n k)).measureReal_preimage
-    (bdcLongRectangleBaseEvent_measurableSet alpha n).nullMeasurableSet
+    (StatMech.RSW.Box.measurableSet_verticalCrossingEvent _ _ _ _).nullMeasurableSet
 
 lemma bdcLongRectangleEvent_pairwise_probability_eq
     (mu : Measure (ConfigSpace (Sym2 (Site 2))))

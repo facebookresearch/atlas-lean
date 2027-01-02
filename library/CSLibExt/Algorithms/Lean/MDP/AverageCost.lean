@@ -72,7 +72,7 @@ variable {available : S → Set A} (M : MDP S A ℝ) (hM : M.Stochastic)
   (π : HistoryPolicy available) (s₀ : S)
 
 /-- The expectation of `f` at the state reached after `t` transitions. -/
-private noncomputable def stateMean (f : S → ℝ) (t : ℕ) : ℝ :=
+noncomputable def stateMean (f : S → ℝ) (t : ℕ) : ℝ :=
   ∑ x : History S A t, (law M hM π s₀ t x).toReal * f (History.last t x)
 
 /-- The expectation of `F` at the state and action of stage `t`. -/
@@ -80,7 +80,14 @@ private noncomputable def stepMean (F : S → A → ℝ) (t : ℕ) : ℝ :=
   ∑ x : History S A t, (law M hM π s₀ t x).toReal *
     ∑ a, (π.actionLaw t x a).toReal * F (History.last t x) a
 
-private theorem stateMean_zero (f : S → ℝ) : stateMean M hM π s₀ f 0 = f s₀ := by
+/-- **Before any transition, the mean of a function of the state is its value at the initial
+state.** Let a Markov decision process have finitely many states and actions, rewards and
+transition probabilities $P(s, a, s')$, nonnegative and summing to $1$ over $s'$, let a policy
+choose the law of each action from the history, and let $f$ be a real function of the states. The
+mean of $f$ at the state reached after $0$ transitions from the initial state $s_0$ is $f(s_0)$.
+
+Source: derived here. -/
+theorem stateMean_zero (f : S → ℝ) : stateMean M hM π s₀ f 0 = f s₀ := by
   have hlaw (s : S) : (law M hM π s₀ 0 s).toReal = if s = s₀ then 1 else 0 := by
     rw [law_toReal_apply]
     by_cases hs : s = s₀ <;> simp [weight, factors, History.origin, hs]
@@ -154,10 +161,14 @@ private theorem expectedReward_le (t : ℕ) :
     (Finset.mem_univ a)).trans <| Finset.single_le_sum (f := fun s => ∑ a, |M.reward s a|)
       (fun s _ => Finset.sum_nonneg fun a _ => abs_nonneg _) (Finset.mem_univ s)
 
-/-- Summing the inequality along the trajectory: in expectation,
+/-- Summing the inequality along the trajectory: if after every history the inequality holds on
+average over the policy's action law, then in expectation
 `N g + h(s₀) ≤ E[∑_{t < N} c(S_t, A_t)] + E[h(S_N)]`. -/
 private theorem mul_add_le_sum {g : ℝ} {h : S → ℝ}
-    (hgh : ∀ s a, g + h s ≤ M.reward s a + ∑ s', M.prob s a s' * h s') (N : ℕ) :
+    (hgh : ∀ t (x : History S A t), g + h (History.last t x) ≤
+      ∑ a, (π.actionLaw t x a).toReal *
+        (M.reward (History.last t x) a + ∑ s', M.prob (History.last t x) a s' * h s'))
+    (N : ℕ) :
     N * g + h s₀ ≤
       ∑ t ∈ Finset.range N, π.expectedReward M hM s₀ t + stateMean M hM π s₀ h N := by
   induction N with
@@ -166,10 +177,37 @@ private theorem mul_add_le_sum {g : ℝ} {h : S → ℝ}
     have hstep : g + stateMean M hM π s₀ h N ≤
         π.expectedReward M hM s₀ N + stateMean M hM π s₀ h (N + 1) := by
       rw [add_stateMean, expectedReward_eq_stepMean, stateMean_succ, ← stepMean_add]
-      exact stepMean_mono M hM π s₀ hgh N
+      refine Finset.sum_le_sum fun x _ => mul_le_mul_of_nonneg_left ?_ ENNReal.toReal_nonneg
+      rw [← Finset.sum_mul, sum_toReal_pmf, one_mul]
+      exact hgh N x
     rw [Finset.sum_range_succ]
     push_cast
     linarith
+
+/-- **The one-step inequality of a policy summed along its trajectories.** Let $S$ and $A$ be finite
+sets, with real rewards $r(s, a)$ and transition probabilities $p(s, a, y)$ that are nonnegative and
+sum to $1$ over $y$, let $\pi$ be a policy that chooses after every history (the states and actions
+so far, ending at a current state) a probability law on the actions, and let $s_0$ be a state. Let
+$g$ be a real number and $h : S \to \mathbb{R}$ such that, after every history ending at a state
+$s$, $g + h(s) \le \sum_a \pi(a) \bigl(r(s, a) + \sum_y p(s, a, y)\, h(y)\bigr)$, where $\pi(a)$ is
+the probability of $a$ after that history. Then for every natural number $N$ there is a state $y$
+with $N g + h(s_0) \le \sum_{t < N} \mathbb{E}[r(S_t, A_t)] + h(y)$, the expectation being along the
+process that starts at $s_0$ and follows $\pi$.
+
+Source: derived here. -/
+theorem exists_mul_add_le_sum_add {g : ℝ} {h : S → ℝ}
+    (hgh : ∀ t (x : History S A t), g + h (History.last t x) ≤
+      ∑ a, (π.actionLaw t x a).toReal *
+        (M.reward (History.last t x) a + ∑ s', M.prob (History.last t x) a s' * h s'))
+    (N : ℕ) :
+    ∃ y, N * g + h s₀ ≤ ∑ t ∈ Finset.range N, π.expectedReward M hM s₀ t + h y := by
+  obtain ⟨y, -, hy⟩ := Finset.exists_max_image Finset.univ h ⟨s₀, Finset.mem_univ _⟩
+  refine ⟨y, (mul_add_le_sum M hM π s₀ hgh N).trans (add_le_add_right ?_ _)⟩
+  calc stateMean M hM π s₀ h N
+      ≤ ∑ x : History S A N, (law M hM π s₀ N x).toReal * h y :=
+        Finset.sum_le_sum fun x _ => mul_le_mul_of_nonneg_left (hy _ (Finset.mem_univ _))
+          ENNReal.toReal_nonneg
+    _ = h y := by rw [← Finset.sum_mul, sum_toReal_pmf, one_mul]
 
 /-- Under the policy that plays `σ`, where `σ` attains equality, the inequality of
 `mul_add_le_sum` is an equality. -/
@@ -247,7 +285,12 @@ theorem average_cost_verification {M : MDP S A ℝ} (hM : M.Stochastic) {g : ℝ
   have hlower (π : HistoryPolicy (fun _ : S => (Set.univ : Set A))) (s₀ : S) {N : ℕ}
       (hN : 1 ≤ N) :
       g - 2 * B / N ≤ (∑ t ∈ Finset.range N, π.expectedReward M hM s₀ t) / N := by
-    have key := mul_add_le_sum M hM π s₀ hgh N
+    have key := mul_add_le_sum M hM π s₀ (fun t x => by
+      rw [← mul_one (g + h (History.last t x)), ← sum_toReal_pmf (π.actionLaw t x),
+        Finset.mul_sum]
+      exact Finset.sum_le_sum fun a _ => by
+        rw [mul_comm]
+        exact mul_le_mul_of_nonneg_left (hgh _ a) ENNReal.toReal_nonneg) N
     rw [le_div_iff₀ (hpos hN), sub_mul, div_mul_cancel₀ _ (hpos hN).ne']
     linarith [abs_le.1 (hB π s₀ N)]
   have ht : Tendsto (fun N : ℕ => 2 * B / N) atTop (𝓝 0) :=

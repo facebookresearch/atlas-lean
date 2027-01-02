@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/temporal-logics-with-atoms/classical-kripke-models-as-atomic-kripke-models.md"}], "id": "af_32a392c30fadbd419f53a58f", "object": [{"location": {"declaration": "Cslib.Modal.Atomic.AtomicKripkeModel.ofClassical"}}]}

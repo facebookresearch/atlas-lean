@@ -41,7 +41,7 @@ divisible group, such an element lies in its maximal divisible subgroup.
 - [Elements of the Shafarevich–Tate group divisible by m over G_S](elements-divisible-by-m-over-g-s.md), for the top row
 - [The key lemma: divisibility by m in the Shafarevich–Tate group](key-lemma-on-divisibility-by-m.md), for the injectivity of the left arrow
 - [The Cassels–Tate pairing on a class divisible by m](cassels-tate-pairing-on-classes-divisible-by-m.md), for the left arrow
-- [The Cassels–Tate pairing and the Poitou–Tate pairing](cassels-tate-and-poitou-tate-pairings.md), for the right square
+- [The Cassels–Tate pairing and the Poitou–Tate pairing](cassels-tate-comparison-with-the-poitou-tate-pairing.md), for the right square
 - [Poitou–Tate duality](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-number-fields/poitou-tate-duality.md), for the right arrow
 - [The m-primary Shafarevich–Tate and Selmer groups do not depend on S](../selmer-and-shafarevich-tate-groups/shafarevich-tate-group-does-not-depend-on-s.md), for $\text{Ш}(K, A)(m) = \text{Ш}_S(K, A)(m)$
 - [Finiteness of the Selmer groups](../selmer-and-shafarevich-tate-groups/finiteness-of-selmer-groups.md), for the structure of $\text{Ш}(K, A)(m)$ (its item 3)

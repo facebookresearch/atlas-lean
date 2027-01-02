@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/sequence-alignment/supergenome-coordinate-systems/between-of-adjacent.md"}], "id": "af_98f3e7a957782dc6c458996d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.ComputationalBiology.SupergenomeGraph.betweenOfAdjacent"}}]}

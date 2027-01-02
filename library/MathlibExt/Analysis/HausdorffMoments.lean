@@ -272,16 +272,28 @@ private theorem kernel_expand {R : Type*} [CommRing R] [Algebra ℝ R] (x : Fin 
 
 set_option linter.dupNamespace false in
 /-- For the monomial sequence of a point, the binomial-weighted backward difference at
-`k ≤ n` is the product of the coordinate Bernstein weights at complementary indices. -/
-public theorem weighted_diff_prod_pow (x : Fin d → ℝ) {k n : Fin d → ℕ} (h : k ≤ n) :
+`k` and `n` is the product of the coordinate Bernstein weights at complementary indices.
+No relation between `k` and `n` is assumed: if `k i > n i` for some coordinate `i`, then both
+sides vanish because of the factor `(n i).choose (k i) = 0`. The case `k ≤ n` is the usual
+Bernstein-weight identity. -/
+public theorem weighted_diff_prod_pow (x : Fin d → ℝ) {k n : Fin d → ℕ} :
     (multiChoose n k : ℝ) * diff (fun m => ∏ i, x i ^ m i) k n =
       ∏ i, ((n i).choose (k i) : ℝ) * x i ^ (n i - k i) * (1 - x i) ^ k i := by
+  by_cases h : k ≤ n
+  swap
+  · obtain ⟨i, hi⟩ : ∃ i, n i < k i := by simpa [Pi.le_def] using h
+    have h0 : (multiChoose n k : ℝ) = 0 := by
+      rw [multiChoose, Nat.cast_prod]
+      exact Finset.prod_eq_zero (Finset.mem_univ i) (by simp [Nat.choose_eq_zero_of_lt hi])
+    rw [h0, zero_mul]
+    exact (Finset.prod_eq_zero (Finset.mem_univ i) (by simp [Nat.choose_eq_zero_of_lt hi])).symm
   have hd : diff (fun m => ∏ i, x i ^ m i) k n =
       ∏ i, x i ^ (n i - k i) * (1 - x i) ^ k i := by
     simpa only [diff, Pi.sub_apply, smul_eq_mul] using (kernel_expand x h).symm
   simp only [hd, multiChoose, Nat.cast_prod, ← Finset.prod_mul_distrib, mul_assoc]
 
-private theorem diff_moment_nonneg {μ : Measure (EuclideanSpace ℝ (Fin d))} [IsFiniteMeasure μ]
+private theorem diff_moment_nonneg {μ : Measure (EuclideanSpace ℝ (Fin d))}
+    [IsFiniteMeasure (μ.restrict (cube d))]
     {k n : Fin d → ℕ} (h : k ≤ n) : 0 ≤ diff (momentOf μ) k n := by
   let c (j : Fin d → ℕ) := (-1 : ℝ) ^ (∑ i, (k i - j i)) * (multiChoose k j : ℝ)
   change 0 ≤ ∑ j ∈ Iic k, c j * ∫ x in cube d, monomial (n - j) x ∂μ
@@ -293,8 +305,11 @@ private theorem diff_moment_nonneg {μ : Measure (EuclideanSpace ℝ (Fin d))} [
     rw [← kernel_expand (fun i => x i) h]
     exact prod_nonneg fun i _ => mul_nonneg (pow_nonneg (hx i).1 _)
       (pow_nonneg (sub_nonneg.mpr (hx i).2) _)
-  · exact fun j _ => ((continuous_monomial (n - j)).continuousOn.integrableOn_compact
-      isCompact_cube).const_mul _
+  · intro j _
+    have h := (continuous_monomial (n - j)).continuousOn.integrableOn_compact
+      (μ := μ.restrict (cube d)) isCompact_cube
+    rw [IntegrableOn, Measure.restrict_restrict_of_subset subset_rfl] at h
+    exact h.const_mul _
 
 private abbrev Poly (d : ℕ) := MvPolynomial (Fin d) ℝ
 
@@ -311,9 +326,18 @@ private theorem functional_monomial (a : (Fin d → ℕ) → ℝ) (n : Fin d →
   ext
   simp
 
-private theorem functional_bernstein (a : (Fin d → ℕ) → ℝ) {k n : Fin d → ℕ} (h : k ≤ n) :
+private theorem functional_bernstein (a : (Fin d → ℕ) → ℝ) {k n : Fin d → ℕ} :
     functional a (MvPolynomial.bernstein n k) = (multiChoose n k : ℝ) * diff a (n - k) n := by
   classical
+  by_cases h : k ≤ n
+  swap
+  · obtain ⟨i, hi⟩ : ∃ i, n i < k i := by simpa [Pi.le_def] using h
+    have hb : MvPolynomial.bernstein n k = 0 :=
+      Finset.prod_eq_zero (Finset.mem_univ i) (by simp [Nat.choose_eq_zero_of_lt hi])
+    have h0 : (multiChoose n k : ℝ) = 0 := by
+      rw [multiChoose, Nat.cast_prod]
+      exact Finset.prod_eq_zero (Finset.mem_univ i) (by simp [Nat.choose_eq_zero_of_lt hi])
+    rw [hb, map_zero, h0, zero_mul]
   have hk : n - k ≤ n := fun i => Nat.sub_le _ _
   have he (i : Fin d) : n i - (n i - k i) = k i := Nat.sub_sub_self (h i)
   have hb : MvPolynomial.bernstein n k = (multiChoose n k : ℝ) •
@@ -397,7 +421,7 @@ private theorem functional_nonneg {a : (Fin d → ℕ) → ℝ}
     rw [functional_eq_sum_bernstein a hN]
     apply sum_nonneg
     intro k _
-    rw [functional_bernstein a (fun i => Nat.le_of_lt_succ (k i).isLt)]
+    rw [functional_bernstein a]
     exact mul_nonneg (hcoeff k).le (mul_nonneg (Nat.cast_nonneg _) (ha _ _
       (fun i => Nat.sub_le _ _)))
   simpa using ContinuousWithinAt.closure_le (s := Set.Ioi 0) (x := 0) (f := fun _ => 0)
@@ -514,7 +538,7 @@ private theorem sum_abs_bernstein_weights (a : (Fin d → ℕ) → ℝ) (n : Fin
   rw [← sum_attach (Iic n)]
   refine Fintype.sum_equiv e _ (fun k => |(multiChoose n k : ℝ) * diff a k n|) fun k => ?_
   have hk : (fun i => (k i : ℕ)) ≤ n := fun i => Nat.le_of_lt_succ (k i).isLt
-  rw [functional_bernstein a hk]
+  rw [functional_bernstein a]
   have hchoose : multiChoose n (e k) = multiChoose n (fun i => (k i : ℕ)) :=
     prod_congr rfl fun i _ => Nat.choose_symm (hk i)
   rw [hchoose]
@@ -534,7 +558,7 @@ private theorem hausdorffBounded_of_moments {a : (Fin d → ℕ) → ℝ}
       apply sum_le_sum
       intro k _
       have hk : (fun i => (k i : ℕ)) ≤ n := fun i => Nat.le_of_lt_succ (k i).isLt
-      simp only [functional_bernstein _ hk]
+      simp only [functional_bernstein _]
       have hkn : n - (fun i => (k i : ℕ)) ≤ n := fun i => Nat.sub_le _ _
       have hdiff : a = fun m => momentOf μ m - momentOf ν m := funext ha
       have hμk : 0 ≤ (multiChoose n (fun i => (k i : ℕ)) : ℝ) * diff (momentOf μ) _ n :=
@@ -578,11 +602,18 @@ private theorem abs_functional_le {a : (Fin d → ℕ) → ℝ} {C : ℝ}
 
 -- On pairs `(t + p, t - p)`, positivity means `‖p‖ ≤ t`. Extend the functional
 -- `C * t + functional a p` to the whole product and take its restrictions to the two axes.
-private theorem exists_positive_pair {a : (Fin d → ℕ) → ℝ} {C : ℝ} (hC : 0 ≤ C)
+private theorem exists_positive_pair {a : (Fin d → ℕ) → ℝ} {C : ℝ}
     (ha : ∀ p : Poly d, |functional a p| ≤ C * ‖restrictPoly p‖) :
     ∃ L₁ L₂ : C(Box d, ℝ) →ₗ[ℝ] ℝ, (∀ f, 0 ≤ f → 0 ≤ L₁ f) ∧
       (∀ f, 0 ≤ f → 0 ≤ L₂ f) ∧
       ∀ p, L₁ (restrictPoly p) - L₂ (restrictPoly p) = functional a p := by
+  have hC : 0 ≤ C := by
+    have hN : 1 ≤ ‖restrictPoly (d := d) 1‖ := by
+      have h := (restrictPoly (d := d) 1).norm_coe_le_norm (fun _ => ⟨0, by simp⟩)
+      have h1 : restrictPoly (d := d) 1 (fun _ => ⟨0, by simp⟩) = 1 := by simp [restrictPoly]
+      rwa [h1, norm_one] at h
+    have h0 := (abs_nonneg _).trans (ha 1)
+    nlinarith
   let c := (LinearMap.fst ℝ ℝ (Poly d)).smulRight (1 : C(Box d, ℝ))
   let r := (restrictPoly (d := d)).comp (LinearMap.snd ℝ ℝ (Poly d))
   let J := (c + r).prod (c - r)
@@ -660,8 +691,7 @@ public theorem hausdorff_hildebrandt_schoenberg {d : ℕ} (a : (Fin d → ℕ) �
     IsMomentConfiguration a ↔ HausdorffBounded a := by
   refine ⟨hausdorffBounded_of_moments, ?_⟩
   rintro ⟨C, hC⟩
-  have hC₀ : 0 ≤ C := (sum_nonneg fun _ _ => abs_nonneg _).trans (hC 0)
-  obtain ⟨L₁, L₂, h₁, h₂, h⟩ := exists_positive_pair hC₀ (abs_functional_le hC)
+  obtain ⟨L₁, L₂, h₁, h₂, h⟩ := exists_positive_pair (abs_functional_le hC)
   obtain ⟨μ, hμ, hμn⟩ := positive_functional_moments L₁ h₁
   obtain ⟨ν, hν, hνn⟩ := positive_functional_moments L₂ h₂
   refine ⟨μ, ν, hμ, hν, fun n => ?_⟩

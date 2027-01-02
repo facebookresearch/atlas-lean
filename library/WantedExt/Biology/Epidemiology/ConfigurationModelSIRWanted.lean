@@ -50,6 +50,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Epidemiology.ConfigurationModelSIR
+public import Domains.Biology.Epidemiology.ConfigurationModelSIRLimitEquations
 
 @[expose] public section
 
@@ -59,28 +60,6 @@ open MeasureTheory ProbabilityTheory Finset Filter Topology
 open scoped NNReal ENNReal
 
 /-! ### The theorems -/
-
-/-- **The limit equations** (Janson, Luczak and Windridge 2014, Theorem 2.6(a)–(b)). Assume the
-degree conditions (D1)–(D6) (`Conditions`, with limits `α_S, α_I, α_R`, degree law `p` of mean
-`λ`, and degree-sum limits `μ, μ_S, μ_I, μ_R`), `β > 0`, `ρ ≥ 0` and `μ_I > 0`. Then (a) there
-is a unique `θ_∞ ∈ (0, 1)` with `h_I(θ_∞) = 0`; moreover `h_I > 0` on `(θ_∞, 1]` and `h_I < 0`
-on `(0, θ_∞)`; and (b) there is a solution `θ` of `θ' = -β θ p_I(θ)`, `θ_0 = 1` on `[0, ∞)`, any
-two such solutions agree on `[0, ∞)`, and it takes values in `(θ_∞, 1]`, is antitone on
-`[0, ∞)` and tends to `θ_∞`.
-
-Source: Janson, Luczak and Windridge (2014), Theorem 2.6. -/
-theorem_wanted limit_equations (d : (n : ℕ) → Fin n → ℕ) (x₀ : (n : ℕ) → Fin n → Fin 3)
-    (p : ℕ → ℝ) (αS αI αR lam μ μS μI μR β ρ : ℝ)
-    (hcond : Conditions d x₀ p αS αI αR lam μ μS μI μR ρ) (hβ : 0 < β) (hρ : 0 ≤ ρ)
-    (hμI : 0 < μI) :
-    ∃ θinf : ℝ, θinf ∈ Set.Ioo 0 1 ∧ hI αS μ μR β ρ p θinf = 0 ∧
-      (∀ θ ∈ Set.Ioc θinf 1, 0 < hI αS μ μR β ρ p θ) ∧
-      (∀ θ ∈ Set.Ioo 0 θinf, hI αS μ μR β ρ p θ < 0) ∧
-      (∀ θ' ∈ Set.Ioo (0 : ℝ) 1, hI αS μ μR β ρ p θ' = 0 → θ' = θinf) ∧
-      ∃ θ : ℝ → ℝ, IsThetaSolution αS μ μR β ρ p θ ∧
-        (∀ θ' : ℝ → ℝ, IsThetaSolution αS μ μR β ρ p θ' → Set.EqOn θ' θ (Set.Ici 0)) ∧
-        (∀ t, 0 ≤ t → θ t ∈ Set.Ioc θinf 1) ∧ AntitoneOn θ (Set.Ici 0) ∧
-        Tendsto θ atTop (𝓝 θinf)
 
 /-- **Law of large numbers for the epidemic** (Janson, Luczak and Windridge 2014,
 Theorems 2.6(c)–(d) and 2.7). Assume the degree conditions (D1)–(D6) (`Conditions`), `β > 0`,
@@ -130,32 +109,5 @@ theorem_wanted tendsto_epidemicProb_large_of_R0_le_one (d : (n : ℕ) → Fin n 
     (hR0 : R0 αS μ β ρ p ≤ 1) (ε : ℝ) (hε : 0 < ε) :
     Tendsto (fun n : ℕ => epidemicProb (d n) simple β ρ (hQ n) (x₀ n) fun path =>
       ε * n < (count 0 (x₀ n) : ℝ) - finalSusceptible path) atTop (𝓝 0)
-
-/-- **Large outbreaks above threshold** (Janson, Luczak and Windridge 2014, Theorems 2.9(ii)(a),
-(ii)(c) and 2.10). Assume the degree conditions (D1)–(D6) (`Conditions`), `β > 0`, `ρ ≥ 0`,
-`α_I = μ_I = 0`, that for every `n ≥ 1` some initially infective vertex has nonzero degree, and
-for the simple graph (`simple = true`) also (G1) (`SquareSumBound`). If `R₀ > 1` in `[0, ∞]`
-(including `R₀ = ∞`, when `(p_k)` has no second moment), then there is
-a unique `θ_∞ ∈ (0, 1)` with `h_I(θ_∞) = 0`, `h_I > 0` on `(θ_∞, 1)` and `h_I < 0` on
-`(0, θ_∞)`; and for every `s₀ ∈ (v_S(θ_∞), v_S(1))` there are `c > 0` and, for all large `n`,
-probability at least `c` that the number of susceptibles falls to at most `n s₀` at some time
-`t > 0` (a large outbreak), on the configuration multigraph (`simple = false`) or on the uniform
-simple graph (`simple = true`). (`hQ` records that each epidemic rate matrix is a rate matrix.)
-
-Source: Janson, Luczak and Windridge (2014), Theorems 2.9 and 2.10. -/
-theorem_wanted eventually_epidemicProb_large_of_one_lt_R0 (d : (n : ℕ) → Fin n → ℕ)
-    (x₀ : (n : ℕ) → Fin n → Fin 3) (p : ℕ → ℝ) (αS αR lam μ μS μR β ρ : ℝ)
-    (hcond : Conditions d x₀ p αS 0 αR lam μ μS 0 μR ρ)
-    (hβ : 0 < β) (hρ : 0 ≤ ρ) (hinf : ∀ n, 0 < n → ∃ i, x₀ n i = 1 ∧ 0 < d n i)
-    (simple : Bool) (hG1 : simple = true → SquareSumBound d)
-    (hQ : ∀ n (σ : Matching (d n)), IsRateMatrix (sirRateMatrix (mult σ) β ρ))
-    (hR0 : 1 < R0 αS μ β ρ p) :
-    ∃ θinf : ℝ, θinf ∈ Set.Ioo 0 1 ∧ hI αS μ μR β ρ p θinf = 0 ∧
-      (∀ θ ∈ Set.Ioo θinf 1, 0 < hI αS μ μR β ρ p θ) ∧
-      (∀ θ ∈ Set.Ioo 0 θinf, hI αS μ μR β ρ p θ < 0) ∧
-      (∀ θ' ∈ Set.Ioo (0 : ℝ) 1, hI αS μ μR β ρ p θ' = 0 → θ' = θinf) ∧
-      ∀ s₀ ∈ Set.Ioo (vS αS p θinf) (vS αS p 1), ∃ c > 0, ∀ᶠ n : ℕ in atTop,
-        c ≤ epidemicProb (d n) simple β ρ (hQ n) (x₀ n) fun path =>
-          ∃ t : ℝ≥0, 0 < t ∧ (count 0 (path t) : ℝ) ≤ n * s₀
 
 end WantedExt.Biology.Epidemiology.ConfigurationModelSIRWanted

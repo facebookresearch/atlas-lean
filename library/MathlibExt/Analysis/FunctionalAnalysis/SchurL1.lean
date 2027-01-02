@@ -66,10 +66,12 @@ namespace MathlibExt.Analysis.FunctionalAnalysis.SchurL1
 
 variable {𝕜 : Type*} [RCLike 𝕜]
 
-/-- **The $\ell^1$ norm is the sum of the coordinate norms.** Let $\mathbb{K}$ be $\mathbb{R}$ or
-$\mathbb{C}$. Every $x \in \ell^1(\mathbb{N}, \mathbb{K})$ satisfies
-$\|x\| = \sum_{i=0}^{\infty} |x_i|$. -/
-theorem l1_norm_eq_tsum (x : lp (fun _ : ℕ => 𝕜) 1) : ‖x‖ = ∑' i, ‖x i‖ := by
+/-- **The $\ell^1$ norm is the sum of the coordinate norms.** Let $E$ be a normed additive
+commutative group. Every $x \in \ell^1(\mathbb{N}, E)$ satisfies
+$\|x\| = \sum_{i=0}^{\infty} \|x_i\|$. The scalar case $E = \mathbb{K}$, with $\mathbb{K}$ equal to
+$\mathbb{R}$ or $\mathbb{C}$, is a special case. -/
+theorem l1_norm_eq_tsum {E : Type*} [NormedAddCommGroup E] (x : lp (fun _ : ℕ => E) 1) :
+    ‖x‖ = ∑' i, ‖x i‖ := by
   have h1 : (1 : ℝ≥0∞).toReal = 1 := ENNReal.toReal_one
   rw [lp.norm_eq_tsum_rpow (by rw [h1]; norm_num : (0 : ℝ) < (1 : ℝ≥0∞).toReal) x, h1]
   simp [Real.rpow_one]
@@ -82,9 +84,15 @@ theorem summable_bounded_mul_l1 (y : ℕ → 𝕜) (hy : ∀ i, ‖y i‖ ≤ 1)
     (x : lp (fun _ : ℕ => 𝕜) 1) : Summable fun i => y i * x i := by
   apply Summable.of_norm_bounded (summable_norm_lp_one x)
   intro i
-  rw [norm_mul]
-  calc ‖y i‖ * ‖x i‖ ≤ 1 * ‖x i‖ := by gcongr; exact hy i
-    _ = ‖x i‖ := one_mul _
+  simpa only [one_mul] using norm_mul_le_of_le (a₂ := x i) (hy i) le_rfl
+
+/-- Let $\mathbb{K}$ be $\mathbb{R}$ or $\mathbb{C}$, let $y, f : \mathbb{N} \to \mathbb{K}$ with
+$|y_i| \le 1$ for every $i$, and suppose $\sum_i |f_i|$ is summable. Then
+$\left|\sum_{i=0}^{\infty} y_i f_i\right| \le \sum_{i=0}^{\infty} |f_i|$. -/
+private theorem norm_tsum_mul_le_tsum_norm (y f : ℕ → 𝕜) (hy : ∀ i, ‖y i‖ ≤ 1)
+    (hf : Summable fun i => ‖f i‖) : ‖∑' i, y i * f i‖ ≤ ∑' i, ‖f i‖ :=
+  tsum_of_norm_bounded hf.hasSum fun i => by
+    simpa only [one_mul] using norm_mul_le_of_le (a₂ := f i) (hy i) le_rfl
 
 /-- **Pairing $\ell^1$ with a sequence bounded by one.** Let $\mathbb{K}$ be $\mathbb{R}$ or
 $\mathbb{C}$, and let $(y_i)_{i \in \mathbb{N}}$ be a sequence in $\mathbb{K}$ with
@@ -102,16 +110,8 @@ noncomputable def l1DualOfBounded (y : ℕ → 𝕜) (hy : ∀ i, ‖y i‖ ≤ 
         exact tsum_congr fun i => by simp [smul_eq_mul, mul_left_comm] }
     1
     (fun x => by
-      rw [one_mul]
-      calc ‖∑' i, y i * x i‖ ≤ ∑' i, ‖y i * x i‖ :=
-            norm_tsum_le_tsum_norm (summable_bounded_mul_l1 y hy x).norm
-        _ ≤ ∑' i, ‖x i‖ :=
-            Summable.tsum_le_tsum (fun i => by
-              rw [norm_mul]
-              calc ‖y i‖ * ‖x i‖ ≤ 1 * ‖x i‖ := by gcongr; exact hy i
-                _ = ‖x i‖ := one_mul _)
-              (summable_bounded_mul_l1 y hy x).norm (summable_norm_lp_one x)
-        _ = ‖x‖ := (l1_norm_eq_tsum x).symm)
+      rw [one_mul, l1_norm_eq_tsum x]
+      exact norm_tsum_mul_le_tsum_norm y x hy (summable_norm_lp_one x))
 
 @[simp]
 theorem l1DualOfBounded_apply (y : ℕ → 𝕜) (hy : ∀ i, ‖y i‖ ≤ 1)
@@ -126,42 +126,43 @@ most $1$. -/
 theorem norm_l1DualOfBounded_le (y : ℕ → 𝕜) (hy : ∀ i, ‖y i‖ ≤ 1) :
     ‖l1DualOfBounded y hy‖ ≤ 1 :=
   ContinuousLinearMap.opNorm_le_bound _ zero_le_one (fun x => by
-    rw [l1DualOfBounded_apply, one_mul]
-    calc ‖∑' i, y i * x i‖ ≤ ∑' i, ‖y i * x i‖ :=
-          norm_tsum_le_tsum_norm (summable_bounded_mul_l1 y hy x).norm
-      _ ≤ ∑' i, ‖x i‖ :=
-          Summable.tsum_le_tsum (fun i => by
-            rw [norm_mul]
-            calc ‖y i‖ * ‖x i‖ ≤ 1 * ‖x i‖ := by gcongr; exact hy i
-              _ = ‖x i‖ := one_mul _)
-            (summable_bounded_mul_l1 y hy x).norm (summable_norm_lp_one x)
-      _ = ‖x‖ := (l1_norm_eq_tsum x).symm)
+    rw [l1DualOfBounded_apply, one_mul, l1_norm_eq_tsum x]
+    exact norm_tsum_mul_le_tsum_norm y x hy (summable_norm_lp_one x))
 
-/-- **Splitting a series into a head, a middle block and a tail.** Let $\mathbb{K}$ be $\mathbb{R}$
-or $\mathbb{C}$, let $h : \mathbb{N} \to \mathbb{K}$ be summable and let $a \le b$ be natural
+/-- **Splitting a series into a head, a middle block and a tail.** Let $E$ be a normed additive
+commutative group, let $h : \mathbb{N} \to E$ be summable and let $a \le b$ be natural
 numbers. Then $\sum_{i=0}^{\infty} h(i)$ equals
-$\sum_{i < a} h(i) + \sum_{a \le i < b} h(i) + \sum_{j=0}^{\infty} h(j + b)$. -/
-theorem tsum_split3 {h : ℕ → 𝕜} (hs : Summable h) {a b : ℕ} (hab : a ≤ b) :
+$\sum_{i < a} h(i) + \sum_{a \le i < b} h(i) + \sum_{j=0}^{\infty} h(j + b)$. The scalar case
+$E = \mathbb{K}$, with $\mathbb{K}$ equal to $\mathbb{R}$ or $\mathbb{C}$, is a special case. -/
+theorem tsum_split3 {E : Type*} [NormedAddCommGroup E] {h : ℕ → E} (hs : Summable h)
+    {a b : ℕ} (hab : a ≤ b) :
     ∑' i, h i = (∑ i ∈ Finset.range a, h i) + (∑ i ∈ Finset.Ico a b, h i) +
       ∑' j, h (j + b) := by
   have h1 := hs.sum_add_tsum_nat_add b
   have h2 := Finset.sum_range_add_sum_Ico h hab
   rw [← h1, ← h2]
 
-/-- **Tails of an $\ell^1$ sequence are absolutely summable.** Let $\mathbb{K}$ be $\mathbb{R}$ or
-$\mathbb{C}$. For every $x \in \ell^1(\mathbb{N}, \mathbb{K})$ and every $b \in \mathbb{N}$, the
-series $\sum_{j=0}^{\infty} \|x_{j+b}\|$ is summable. -/
-theorem summable_norm_shift (x : lp (fun _ : ℕ => 𝕜) 1) (b : ℕ) :
+/-- **Tails of an $\ell^1$ sequence are absolutely summable.** Let $E$ be a normed additive
+commutative group. For every $x \in \ell^1(\mathbb{N}, E)$ and every $b \in \mathbb{N}$, the
+series $\sum_{j=0}^{\infty} \|x_{j+b}\|$ is summable. The scalar case $E = \mathbb{K}$, with
+$\mathbb{K}$ equal to $\mathbb{R}$ or $\mathbb{C}$, is a special case. -/
+theorem summable_norm_shift {E : Type*} [NormedAddCommGroup E] (x : lp (fun _ : ℕ => E) 1) (b : ℕ) :
     Summable fun j => ‖x (j + b)‖ :=
-  (summable_nat_add_iff (f := fun i => ‖x i‖) b).mpr (summable_norm_lp_one x)
+  (summable_nat_add_iff (f := fun i => ‖x i‖) b).mpr (by
+    have h := (memℓp_gen_iff (p := (1 : ℝ≥0∞)) (E := fun _ : ℕ => E) (by simp)).mp x.2
+    simpa using h)
 
-/-- **Tail of the norm series of an $\ell^1$ sequence.** Let $\mathbb{K}$ be $\mathbb{R}$ or
-$\mathbb{C}$. For every $x \in \ell^1(\mathbb{N}, \mathbb{K})$ and every $b \in \mathbb{N}$,
+/-- **Tail of the norm series of an $\ell^1$ sequence.** Let $E$ be a normed additive commutative
+group. For every $x \in \ell^1(\mathbb{N}, E)$ and every $b \in \mathbb{N}$,
 $\sum_{j=0}^{\infty} \|x_{j+b}\| = \|x\| - \sum_{i < b} \|x_i\|$, where $\|x\|$ is the $\ell^1$
-norm of $x$. -/
-theorem tail_tsum_norm (x : lp (fun _ : ℕ => 𝕜) 1) (b : ℕ) :
+norm of $x$. The scalar case $E = \mathbb{K}$, with $\mathbb{K}$ equal to $\mathbb{R}$ or
+$\mathbb{C}$, is a special case. -/
+theorem tail_tsum_norm {E : Type*} [NormedAddCommGroup E] (x : lp (fun _ : ℕ => E) 1) (b : ℕ) :
     ∑' j, ‖x (j + b)‖ = ‖x‖ - ∑ i ∈ Finset.range b, ‖x i‖ := by
-  have h1 := (summable_norm_lp_one x).sum_add_tsum_nat_add b
+  have hs : Summable fun i => ‖x i‖ := by
+    have h := (memℓp_gen_iff (p := (1 : ℝ≥0∞)) (E := fun _ : ℕ => E) (by simp)).mp x.2
+    simpa using h
+  have h1 := hs.sum_add_tsum_nat_add b
   have h2 := (l1_norm_eq_tsum x).symm
   linarith
 
@@ -422,13 +423,9 @@ private theorem tendsto_norm_zero_of_weak {x : ℕ → lp (fun _ : ℕ => 𝕜) 
       (x (n' k))) (hM'_strict.monotone (Nat.le_succ k))
     have hhead_norm : ‖∑ i ∈ Finset.range (M' k),
         schurSignSeq x n' M' hex i * x (n' k) i‖ ≤ δ := by
-      calc _ ≤ ∑ i ∈ Finset.range (M' k),
-            ‖schurSignSeq x n' M' hex i * x (n' k) i‖ := norm_sum_le _ _
-        _ ≤ ∑ i ∈ Finset.range (M' k), ‖x (n' k) i‖ := Finset.sum_le_sum fun i _ => by
-              rw [norm_mul]
-              calc ‖schurSignSeq x n' M' hex i‖ * ‖x (n' k) i‖ ≤
-                    1 * ‖x (n' k) i‖ := by gcongr; exact hy i
-                _ = ‖x (n' k) i‖ := one_mul _
+      calc _ ≤ ∑ i ∈ Finset.range (M' k), ‖x (n' k) i‖ :=
+            norm_sum_le_of_le _ fun i _ => by
+              simpa only [one_mul] using norm_mul_le_of_le (a₂ := x (n' k) i) (hy i) le_rfl
         _ ≤ δ := (hhead k).le
     have hblock_norm : ε - 2 * δ ≤ ‖∑ i ∈ Finset.Ico (M' k) (M' (k + 1)),
         schurSignSeq x n' M' hex i * x (n' k) i‖ := by
@@ -446,28 +443,9 @@ private theorem tendsto_norm_zero_of_weak {x : ℕ → lp (fun _ : ℕ => 𝕜) 
             schurSignSeq x n' M' hex i * x (n' k) i‖ := RCLike.re_le_norm _
     have htail_norm : ‖∑' j, schurSignSeq x n' M' hex (j + M' (k + 1)) *
         x (n' k) (j + M' (k + 1))‖ ≤ δ := by
-      have htail_summ0 : Summable fun j =>
-          schurSignSeq x n' M' hex (j + M' (k + 1)) * x (n' k) (j + M' (k + 1)) := by
-        apply Summable.of_norm_bounded (summable_norm_shift (x (n' k)) (M' (k + 1)))
-        intro j
-        rw [norm_mul]
-        calc ‖schurSignSeq x n' M' hex (j + M' (k + 1))‖ * ‖x (n' k) (j + M' (k + 1))‖ ≤
-              1 * ‖x (n' k) (j + M' (k + 1))‖ := by gcongr; exact hy _
-          _ = ‖x (n' k) (j + M' (k + 1))‖ := one_mul _
-      have htail_summ : Summable fun j =>
-          ‖schurSignSeq x n' M' hex (j + M' (k + 1)) * x (n' k) (j + M' (k + 1))‖ :=
-        htail_summ0.norm
-      calc _ ≤ ∑' j, ‖schurSignSeq x n' M' hex (j + M' (k + 1)) *
-            x (n' k) (j + M' (k + 1))‖ :=
-            norm_tsum_le_tsum_norm htail_summ
-        _ ≤ ∑' j, ‖x (n' k) (j + M' (k + 1))‖ :=
-            Summable.tsum_le_tsum (fun j => by
-              rw [norm_mul]
-              calc ‖schurSignSeq x n' M' hex (j + M' (k + 1))‖ *
-                    ‖x (n' k) (j + M' (k + 1))‖ ≤
-                    1 * ‖x (n' k) (j + M' (k + 1))‖ := by gcongr; exact hy _
-                _ = ‖x (n' k) (j + M' (k + 1))‖ := one_mul _)
-              htail_summ
+      calc _ ≤ ∑' j, ‖x (n' k) (j + M' (k + 1))‖ :=
+            norm_tsum_mul_le_tsum_norm (fun j => schurSignSeq x n' M' hex (j + M' (k + 1)))
+              (fun j => x (n' k) (j + M' (k + 1))) (fun j => hy (j + M' (k + 1)))
               (summable_norm_shift (x (n' k)) (M' (k + 1)))
         _ = ‖x (n' k)‖ - ∑ i ∈ Finset.range (M' (k + 1)), ‖x (n' k) i‖ :=
             tail_tsum_norm (x (n' k)) (M' (k + 1))

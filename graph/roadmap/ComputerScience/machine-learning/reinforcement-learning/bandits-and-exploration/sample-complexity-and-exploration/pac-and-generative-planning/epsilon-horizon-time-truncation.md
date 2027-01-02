@@ -1,30 +1,24 @@
 # Epsilon-horizon time truncation
 
-In a discounted MDP with payoffs in $[0, R_{\max}]$, the expected discounted return of any policy over the first $T \ge (1/(1-\gamma))\log(R_{\max}/(\varepsilon(1-\gamma)))$ steps is within $\varepsilon$ below its infinite-horizon return. This $T$ is the $\varepsilon$-horizon time.
+Let $M$ be a stochastic Markov decision process with
+finitely many states and actions whose reward at each state $i$ is $R(i)$ whatever the action, with
+$0 \le R(i) \le R_{\max}$; let $0 \le \gamma < 1$ and $\varepsilon > 0$, and let $\pi$ be any
+history-dependent randomized policy, which may be restricted to given sets of available actions at
+each state. For a state $i$ and $T \in \mathbb{N}$ let $V^\pi(i, T)$ be the $T$-step discounted
+return of $\pi$ from $i$: the expectation of $R(i_1) + \gamma R(i_2) + \dots + \gamma^{T-1} R(i_T)$
+over the paths $i_1 = i, i_2, i_3, \dots$ of $\pi$ started at $i$, which is $0$ for $T = 0$. Then,
+with no condition on $T$, for every state $i$ the limit $V^\pi(i) = \lim_{T \to \infty} V^\pi(i, T)$
+exists and is the discounted value $\sum_{t \ge 0} \gamma^t \, \mathbb{E}[R(i_{t+1})]$ of $\pi$ from
+$i$. Moreover, for every $T \in \mathbb{N}$ such that $R_{\max} \le \varepsilon(1-\gamma)$ or
 
-**Lemma.** Let $M$ be a Markov decision process whose payoff at each state $i$ has mean $R_M(i)$ with $0 \le R_M(i) \le R_{\max}$, let $0 \le \gamma < 1$ and $\varepsilon > 0$, and let $\pi$ be any policy in $M$. When $R_{\max} \le \varepsilon(1-\gamma)$ the condition below is read as $T \ge 0$. For a path visiting states $i_1, i_2, \dots$ write $V_M(p) = R_M(i_1) + \gamma R_M(i_2) + \dots + \gamma^{T-1} R_M(i_T)$ for the discounted return of its first $T$ steps, $V^\pi_M(i, T)$ for the expectation of this quantity over the paths of $\pi$ started at $i$, and $V^\pi_M(i) = \lim_{T \to \infty} V^\pi_M(i, T)$. If
+$$T \ge \frac{1}{1-\gamma}\,\log\frac{R_{\max}}{\varepsilon(1-\gamma)},$$
 
-$$T \ge \frac{1}{1-\gamma}\log\Big(\frac{R_{\max}}{\varepsilon(1-\gamma)}\Big),$$
+the $\varepsilon$-horizon time with $\log$ the natural logarithm, every state $i$ satisfies
 
-then for every state $i$
+$$V^\pi(i, T) \le V^\pi(i) \le V^\pi(i, T) + \varepsilon.$$
 
-$$V^\pi_M(i, T) \le V^\pi_M(i) \le V^\pi_M(i, T) + \varepsilon.$$
-
-The right-hand side of the condition on $T$ is called the $\varepsilon$-horizon time of $M$.
-
-## Depends on
-
-- [Markov decision process](../../../../../heuristic-search-and-planning/value-iteration/mdp.md)
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-The lower bound holds because the payoff means are nonnegative. For the upper bound, fix an infinite path with expected payoffs $R_1, R_2, \dots$; the discounted tail after step $T$ is at most $R_{\max}\gamma^T \sum_{k \ge 0}\gamma^k = R_{\max}\gamma^T/(1-\gamma)$. Reading $\log$ as the natural logarithm, $\gamma^T \le e^{-(1-\gamma)T}$ shows that the stated $T$ makes this at most $\varepsilon$, and averaging the pathwise bound over the path distribution of $\pi$ gives the claim. When $R_{\max} \le \varepsilon(1-\gamma)$ the bound on $T$ is vacuous and every $T \ge 0$ works. The PAC-MDP analyses use the same truncation with $R_{\max} = 1$, that is $H = (1/(1-\gamma))\ln(1/(\varepsilon(1-\gamma)))$.
+With no states, both conclusions hold vacuously.
 
 ## Sources
 
-- M. Kearns and S. Singh, "Near-Optimal Reinforcement Learning in Polynomial Time", *Machine Learning* 49 (2002), 209–232, doi:10.1023/A:1017984413808: Lemma 2 and equations (9)–(14) (Section 4, pp. 215–216).
-- A. L. Strehl, L. Li and M. L. Littman, "Reinforcement Learning in Finite MDPs: PAC Analysis", *Journal of Machine Learning Research* 10 (2009), 2413–2444, [jmlr.org](https://jmlr.org/papers/volume10/strehl09a/strehl09a.pdf): proof of Theorem 10 (p. 2428), which applies this lemma with unit payoff bound.
+- [M. Kearns and S. Singh, *Near-Optimal Reinforcement Learning in Polynomial Time* (Section 4, Lemma 2 and its proof, equations (9)–(14), pp. 215–216)](<https://www.cis.upenn.edu/~mkearns/papers/KearnsSinghE3.pdf>), for any policy of their model, whose policies map states to actions (Definition 2, p. 212) and whose payoffs are random, attached to states, with means $R(i)$ between $0$ and $R_{\max}$ through which the returns are defined (Definitions 1 and 4, pp. 211–212); the rewards here are those means. The source defines $V^\pi(i)$ as the limit of the $T$-step returns (p. 213); that this limit exists is derived here. For $R_{\max} = 0$ the source's logarithm is undefined; that case, and the statement for history-dependent randomized policies, restricted to available actions or not, are derived here.

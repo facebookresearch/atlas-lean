@@ -32,11 +32,11 @@ example : ∃ p ∈ (6 : ℕ).primeFactors, ((p ^ ((6 : ℕ).factorization p + 1
     rw [max_eq_left (by norm_num)]
     norm_num
   simpa only [hcard, Nat.cast_ofNat, hB] using
-    exists_pow_factorization_add_one_lt_max 6 2 hn hp hmin (by simp) (1 / 2)
-      (by norm_num) (by norm_num) hH
+    exists_pow_factorization_add_one_lt_max 6 2 hn hp hmin (1 / 2)
+      (by norm_num) hH
 
 -- The common fixture has prime factors 2, 5, 11, and 13, and supremum 143 / 48.
-private theorem puchta1430 (α : ℚ) (hα0 : 0 < α) (hα1 : α < 1) (hH : 2 + α ≤ 143 / 48) :
+private theorem puchta1430 (α : ℚ) (hα0 : 0 < α) (hH : 2 + α ≤ 143 / 48) :
     ∃ p ∈ (1430 : ℕ).primeFactors,
       ((p ^ ((1430 : ℕ).factorization p + 1) : ℕ) : ℚ) < max (16 / α) 20 := by
   have hn : IsPrimitiveNondeficient 1430 := by
@@ -53,7 +53,7 @@ private theorem puchta1430 (α : ℚ) (hα0 : 0 < α) (hα1 : α < 1) (hH : 2 + 
   have hfirst : 2 * (4 + 2 + 2) = (16 : ℚ) := by norm_num
   have hsecond : 4 * (4 + 1) = (20 : ℚ) := by norm_num
   simpa only [hcard, Nat.cast_ofNat, hfirst, hsecond] using
-    exists_pow_factorization_add_one_lt_max 1430 2 hn hp hmin (by simp) α hα0 hα1
+    exists_pow_factorization_add_one_lt_max 1430 2 hn hp hmin α hα0
       (hsup ▸ hH)
 
 -- At α = 9 / 10, the cardinality term strictly dominates 160 / 9.
@@ -61,11 +61,11 @@ example : ∃ p ∈ (1430 : ℕ).primeFactors,
     ((p ^ ((1430 : ℕ).factorization p + 1) : ℕ) : ℚ) < 20 := by
   have hdom : (16 : ℚ) / (9 / 10) < 20 := by norm_num
   simpa only [max_eq_right hdom.le] using
-    puchta1430 (9 / 10) (by norm_num) (by norm_num) (by norm_num)
+    puchta1430 (9 / 10) (by norm_num) (by norm_num)
 
 -- At α = 4 / 5, both terms tie, and the conclusion is still strict.
 example : ∃ p ∈ (1430 : ℕ).primeFactors,
     ((p ^ ((1430 : ℕ).factorization p + 1) : ℕ) : ℚ) < 20 := by
   have htie : (16 : ℚ) / (4 / 5) = 20 := by norm_num
   simpa only [htie, max_self] using
-    puchta1430 (4 / 5) (by norm_num) (by norm_num) (by norm_num)
+    puchta1430 (4 / 5) (by norm_num) (by norm_num)

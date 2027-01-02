@@ -18,7 +18,7 @@ open MetaMathlibExt.BitstringEncoding (bitEncode)
 open UniformMachinesWeightedLateJobs (UniformMachinesWeightedLateJobsInstance)
 
 example : parallelMachinesWeightedLateJobsDec 2 ∈ Cslib.Complexity.NP :=
-  parallelMachinesWeightedLateJobs_mem_NP 2 (by decide +kernel)
+  parallelMachinesWeightedLateJobs_mem_NP 2
 
 -- Two jobs due at one. Only the second one fits in the late-weight budget.
 private def input : List Bool :=

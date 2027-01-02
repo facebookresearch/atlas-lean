@@ -298,12 +298,19 @@ private lemma tendsto_cosPowArea_moment (m : ℕ) :
     field_simp [pi_ne_zero, hd]
     linear_combination 8 * hc
 
-private lemma tendsto_cosPowArea_binomial (m b : ℕ) (hp : 0 < m) (hb : b ≤ 1)
+private lemma tendsto_cosPowArea_binomial (m b : ℕ) (hb : b ≤ 1)
     (hm : (m + b) % 2 = 1) :
     Tendsto (cosPowArea (2 * m)) atTop
       (𝓝 (16 / ((2 : ℝ) ^ (2 * m) * π) *
         ∑ j ∈ Finset.range ((m + 1 - b) / 2),
           ((2 * m).choose (2 * j + b) : ℝ) / ((m : ℝ) - (2 * j + b)) ^ 2)) := by
+  rcases Nat.eq_zero_or_pos m with rfl | hp
+  · obtain rfl : b = 1 := by omega
+    have h0 : cosPowArea (2 * 0) = fun _ => 0 := by
+      funext k
+      simp [cosPowArea]
+    rw [h0]
+    simp
   have hl := tendsto_cosPowArea_moment (m - 1)
   rw [show 2 * (m - 1) + 2 = 2 * m by omega] at hl
   have hc := cosineMoment_sum m
@@ -347,10 +354,9 @@ public theorem tendsto_cosPowArea_of_even (n : ℕ) :
         (n.choose (2 * j + 1) : ℝ) / ((n : ℝ) / 2 - (2 * j + 1)) ^ 2))) := by
   constructor
   · intro hn
-    have hm : 0 < n / 2 := by omega
     have he : n = 2 * (n / 2) := by omega
     have hp : (n / 2 + 0) % 2 = 1 := by omega
-    have hl := tendsto_cosPowArea_binomial (n / 2) 0 hm (by decide) hp
+    have hl := tendsto_cosPowArea_binomial (n / 2) 0 (by decide) hp
     rw [← he] at hl
     have hr : (n / 2 + 1 - 0) / 2 = (n - 2) / 4 + 1 := by omega
     rw [hr] at hl
@@ -363,10 +369,9 @@ public theorem tendsto_cosPowArea_of_even (n : ℕ) :
   · intro hn
     rcases eq_or_ne n 0 with rfl | hn₀
     · simp [cosPowArea]
-    · have hm : 0 < n / 2 := by omega
-      have he : n = 2 * (n / 2) := by omega
+    · have he : n = 2 * (n / 2) := by omega
       have hp : (n / 2 + 1) % 2 = 1 := by omega
-      have hl := tendsto_cosPowArea_binomial (n / 2) 1 hm (by decide) hp
+      have hl := tendsto_cosPowArea_binomial (n / 2) 1 (by decide) hp
       rw [← he] at hl
       have hr : (n / 2 + 1 - 1) / 2 = (n - 4) / 4 + 1 := by omega
       rw [hr] at hl

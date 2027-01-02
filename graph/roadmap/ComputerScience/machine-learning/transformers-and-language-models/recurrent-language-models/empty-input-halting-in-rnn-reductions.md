@@ -2,19 +2,21 @@
 
 Given the finite transition table of a deterministic single-tape Turing machine $M$, with its start state and blank symbol specified, it is undecidable whether $M$ halts on the empty word. The machine is the input; the word on the tape is always empty.
 
+Here a table is a [code for a single-tape machine](../../../../TheoryOfComputation/turing-machines/universal-machines/codes-for-single-tape-turing-machines/code.md): states and tape symbols are natural numbers, the start state is $0$, the blank is $0$, and a pair of a state and a symbol without an entry halts the machine. Undecidable means that the set of codes whose [machine](../../../../TheoryOfComputation/turing-machines/universal-machines/codes-for-single-tape-turing-machines/machine.md) [halts](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-for-single-tape-turing-machines/tm0-halts-on.md) on the empty word is not [decidable by a multi-stack machine](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md), where codes are encoded through their tables.
+
 ## Depends on
 
+- [Codes for single-tape machines](../../../../TheoryOfComputation/turing-machines/universal-machines/codes-for-single-tape-turing-machines/code.md)
+- [Single-tape codes as tables](../../../../TheoryOfComputation/turing-machines/universal-machines/codes-for-single-tape-turing-machines/equiv-table.md): the encoding of codes.
+- [The machine of a single-tape code](../../../../TheoryOfComputation/turing-machines/universal-machines/codes-for-single-tape-turing-machines/machine.md)
 - [Halting of a single-tape machine](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-for-single-tape-turing-machines/tm0-halts-on.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Halting is undecidable](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
-- [The halting problem for single-tape machines is undecidable](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
-
-## Expansion
-
-Spell out the effective translation from a fixed machine and a variable input word to a machine started on the empty word. Compile the word into a finite sequence of states that writes it, restores the head to the original input position and enters the simulated start state. Include the empty word and verify preservation of halting. Relate the encodings in the linked undecidability theorems to the transition table used by the simulation. Chen et al. take empty-input halting as their starting problem.
+- [The halting problem for single-tape machines is undecidable](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md): one fixed machine, with the word as the input.
+- [Universality of codes](../../../../TheoryOfComputation/turing-machines/universal-machines/codes-for-single-tape-turing-machines/exists-code.md): a code for that machine.
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 

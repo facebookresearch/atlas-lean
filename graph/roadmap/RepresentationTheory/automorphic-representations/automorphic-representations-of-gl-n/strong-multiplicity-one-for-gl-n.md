@@ -21,7 +21,7 @@ equal as spaces of cusp forms.
 
 - J. W. Cogdell, "Lectures on L-functions, converse theorems, and functoriality for GL_n", in
   *Lectures on Automorphic L-functions*, Fields Institute Monographs 20, American Mathematical Society,
-  2004; author's version <https://people.math.osu.edu/cogdell.1/fields-www.pdf>: Lecture 4, §4,
+  2004; author's version: Lecture 4, §4,
   Theorem 4.3 (Strong Multiplicity One, "originally due to Piatetski-Shapiro", with his proof through the
   Kirillov model, which needed $S$ to consist of finite places; the theorem itself holds for any finite
   $S$); Lecture 9, §7, Theorem 9.3 and the proof of Jacquet and Shalika through $L(s, \pi_1 \times \tilde\pi_2)$

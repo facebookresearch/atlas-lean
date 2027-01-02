@@ -387,6 +387,33 @@ lemma PeriodicPlaneEmbedding.exists_uniform_kingOffset_mergeError_tendsto_zero
 
 /-! ## D. Crossing limits -/
 
+omit [Countable V] in
+private lemma PeriodicGraph.shifted_orbitBox_subset_buffered (P : PeriodicGraph V)
+    (z : Site 2) {n r : Nat} (hn : n ≤ r) :
+    ((P.orbitBox n).image (P.shift z) : Set V) ⊆
+      P.shift z '' (P.orbitBox (P.bufferedRadius r) : Set V) := by
+  rw [Finset.coe_image]
+  exact Set.image_mono (Finset.coe_subset.mpr
+    (P.orbitBox_mono (hn.trans (P.id_le_bufferedRadius r))))
+
+private lemma crossing_max_tendsto_one_of_fourthRoot_branches
+    {H A Mv Mh Cv Ch : Nat → Real}
+    (hH : Tendsto H atTop (nhds 1))
+    (hMv : Tendsto Mv atTop (nhds 0)) (hMh : Tendsto Mh atTop (nhds 0))
+    (hbranch : ∀ n, 1 - Real.sqrt (Real.sqrt (1 - H n)) ≤ A n ∧
+      (A n * (H n * A n - Mv n) - Mv n ≤ Cv n ∨
+        A n * (H n * A n - Mh n) - Mh n ≤ Ch n))
+    (hA : ∀ n, A n ≤ 1) (hCv : ∀ n, Cv n ≤ 1) (hCh : ∀ n, Ch n ≤ 1) :
+    Tendsto (fun n => max (Cv n) (Ch n)) atTop (nhds 1) := by
+  have hmiss : Tendsto (fun n => 1 - H n) atTop (nhds 0) := by
+    simpa using (tendsto_const_nhds (x := (1 : Real))).sub hH
+  have hlower : Tendsto (fun n => 1 - Real.sqrt (Real.sqrt (1 - H n))) atTop (nhds 1) := by
+    simpa using tendsto_const_nhds.sub hmiss.sqrt.sqrt
+  have hA₁ := tendsto_of_tendsto_of_tendsto_of_le_of_le hlower tendsto_const_nhds
+    (fun n => (hbranch n).1) hA
+  exact crossing_max_tendsto_one_of_preferredSide_branches A H H Mv Mh Cv Ch
+    hA₁ hH hH hMv hMh (fun n => (hbranch n).2) hCv hCh
+
 /-- Under FKG, translation invariance and a.s. existence and uniqueness of the infinite cluster, for
 given witness sites there is a radius sequence such that, in rectangles containing the buffered
 balls and satisfying the preference-witness inequalities, the larger crossing probability tends to
@@ -461,99 +488,19 @@ lemma PeriodicPlaneEmbedding.exists_connectorRadius_crossing_max_tendsto_one
     E.exists_translated_pairMergeErrors_tendsto_zero
       mu hTI hunique x L RV RH
   refine ⟨radius, fun a b c d hrect hBT hLR hVOpp hHOpp => ?_⟩
-  obtain ⟨hMv0, hMh0⟩ := herrors a b c d hrect
-  have hMv : Tendsto (fun n => mu.real
-      (E.rectanglePairMergeErrorUnion (a n) (b n) (c n) (d n)
-        ((P.orbitBox n).image (P.shift (x n)))
-        ((P.orbitBox n).image (P.shift (xVertical n)))))
-      atTop (nhds 0) := by
-    simpa only [L, hRV] using hMv0
-  have hMh : Tendsto (fun n => mu.real
-      (E.rectanglePairMergeErrorUnion (a n) (b n) (c n) (d n)
-        ((P.orbitBox n).image (P.shift (x n)))
-        ((P.orbitBox n).image (P.shift (xHorizontal n)))))
-      atTop (nhds 0) := by
-    simpa only [L, hRH] using hMh0
-  let Ab : Nat -> Real := fun n => mu.real
-    (E.rectSideConnectionEvent (a n) (b n) (c n) (d n)
-      ((P.orbitBox n).image (P.shift (x n)) : Set V)
-      (E.rectBottomBoundaryVertices (a n) (b n) (c n) (d n)))
-  let Al : Nat -> Real := fun n => mu.real
-    (E.rectSideConnectionEvent (a n) (b n) (c n) (d n)
-      ((P.orbitBox n).image (P.shift (x n)) : Set V)
-      (E.rectLeftBoundaryVertices (a n) (b n) (c n) (d n)))
-  let A : Nat -> Real := fun n => max (Ab n) (Al n)
-  let Hv : Nat -> Real := fun n => mu.real
-    (P.setHitsInfinite
-      ((P.orbitBox n).image (P.shift (xVertical n)) : Set V))
-  let Hh : Nat -> Real := fun n => mu.real
-    (P.setHitsInfinite
-      ((P.orbitBox n).image (P.shift (xHorizontal n)) : Set V))
-  let Mv : Nat -> Real := fun n => mu.real
-    (E.rectanglePairMergeErrorUnion (a n) (b n) (c n) (d n)
-      ((P.orbitBox n).image (P.shift (x n)))
-      ((P.orbitBox n).image (P.shift (xVertical n))))
-  let Mh : Nat -> Real := fun n => mu.real
-    (E.rectanglePairMergeErrorUnion (a n) (b n) (c n) (d n)
-      ((P.orbitBox n).image (P.shift (x n)))
-      ((P.orbitBox n).image (P.shift (xHorizontal n))))
-  let Cv : Nat -> Real := fun n =>
-    mu.real (E.verticalCrossingEvent (a n) (b n) (c n) (d n))
-  let Ch : Nat -> Real := fun n =>
-    mu.real (E.horizontalCrossingEvent (a n) (b n) (c n) (d n))
-  have hexists := P.hasInfiniteCluster_measure_eq_one_of_unique mu hunique
-  have hhit := P.orbitBoxHitsInfinite_real_tendsto_one mu hexists
-  have hmiss : Tendsto (fun n =>
-      1 - mu.real (P.orbitBoxHitsInfinite n)) atTop (nhds 0) := by
-    simpa using (tendsto_const_nhds (x := (1 : Real))).sub hhit
-  have hlower : Tendsto (fun n => 1 - Real.sqrt (Real.sqrt
-      (1 - mu.real (P.orbitBoxHitsInfinite n)))) atTop (nhds 1) := by
-    simpa using tendsto_const_nhds.sub hmiss.sqrt.sqrt
-  have hsource (n : Nat) :
-      ((P.orbitBox n).image (P.shift (x n)) : Set V) ⊆
-        E.rectVertices (a n) (b n) (c n) (d n) := by
-    intro v hv
-    simp only [Finset.mem_coe, Finset.mem_image] at hv
-    obtain ⟨u, hu, rfl⟩ := hv
-    apply hrect n
-    refine ⟨u, P.orbitBox_mono ?_ hu, rfl⟩
-    exact (hradius n).trans (P.id_le_bufferedRadius (radius n))
-  have hbranch (n : Nat) :
-      1 - Real.sqrt (Real.sqrt
-          (1 - mu.real (P.orbitBoxHitsInfinite n))) ≤ A n ∧
-        (A n * (Hv n * A n - Mv n) - Mv n ≤ Cv n ∨
-          A n * (Hh n * A n - Mh n) - Mh n ≤ Ch n) := by
-    simpa [A, Ab, Al, Hv, Hh, Mv, Mh, Cv, Ch] using
-      E.crossing_branch_of_preference_witness mu hFKG hTI n
-        (a n) (b n) (c n) (d n) (x n) (xVertical n) (xHorizontal n)
-        (hsource n) (hBT n) (hLR n) (hVOpp n) (hHOpp n)
-  have hA : Tendsto A atTop (nhds 1) := by
-    apply tendsto_of_tendsto_of_tendsto_of_le_of_le hlower tendsto_const_nhds
-    · exact fun n => (hbranch n).1
-    · intro n
-      exact max_le measureReal_le_one measureReal_le_one
-  have htranslatedHit (z : Nat -> Site 2) : Tendsto (fun n =>
-      mu.real (P.setHitsInfinite
-        ((P.orbitBox n).image (P.shift (z n)) : Set V)))
-      atTop (nhds 1) := by
-    apply hhit.congr'
-    filter_upwards with n
-    have hset : (((P.orbitBox n).image (P.shift (z n)) : Finset V) : Set V) =
-        P.shift (z n) '' (P.orbitBox n : Set V) := by
-      ext v
-      simp
-    rw [hset, P.setHitsInfinite_translate_measureReal_eq mu hTI,
-      P.setHitsInfinite_orbitBox]
-  have hHv : Tendsto Hv atTop (nhds 1) := by
-    simpa [Hv] using htranslatedHit xVertical
-  have hHh : Tendsto Hh atTop (nhds 1) := by
-    simpa [Hh] using htranslatedHit xHorizontal
-  have hMv' : Tendsto Mv atTop (nhds 0) := by simpa [Mv] using hMv
-  have hMh' : Tendsto Mh atTop (nhds 0) := by simpa [Mh] using hMh
-  simpa [Cv, Ch] using crossing_max_tendsto_one_of_preferredSide_branches
-    A Hv Hh Mv Mh Cv Ch hA hHv hHh hMv' hMh'
-      (fun n => (hbranch n).2) (fun _ => measureReal_le_one)
-      (fun _ => measureReal_le_one)
+  obtain ⟨hMv, hMh⟩ := herrors a b c d hrect
+  simp only [L, hRV, hRH] at hMv hMh
+  have hbranch (n : Nat) := E.crossing_branch_of_preference_witness mu hFKG hTI n
+    (a n) (b n) (c n) (d n) (x n) (xVertical n) (xHorizontal n)
+    ((P.shifted_orbitBox_subset_buffered (x n) (hradius n)).trans (hrect n))
+    (hBT n) (hLR n) (hVOpp n) (hHOpp n)
+  simp only [Finset.coe_image, P.setHitsInfinite_translate_measureReal_eq mu hTI,
+    P.setHitsInfinite_orbitBox] at hbranch
+  have hhit := P.orbitBoxHitsInfinite_real_tendsto_one mu
+    (P.hasInfiniteCluster_measure_eq_one_of_unique mu hunique)
+  exact crossing_max_tendsto_one_of_fourthRoot_branches hhit hMv hMh hbranch
+    (fun _ => max_le measureReal_le_one measureReal_le_one)
+    (fun _ => measureReal_le_one) (fun _ => measureReal_le_one)
 
 /-- Uniform version of `exists_connectorRadius_crossing_max_tendsto_one`: one radius sequence works
 for all witness sites and all king-neighbour choices. Assumes positive association (FKG),
@@ -609,99 +556,18 @@ lemma PeriodicPlaneEmbedding.exists_uniform_connectorRadius_crossing_max_tendsto
   obtain ⟨radius, hradius, hmerge⟩ :=
     E.exists_uniform_kingOffset_mergeError_tendsto_zero mu hTI hunique
   refine ⟨radius, fun x ijV ijH a b c d hrect hBT hLR hVOpp hHOpp => ?_⟩
-  let xV : Nat -> Site 2 := fun n =>
-    x n + preferenceKingOffset (ijV n)
-  let xH : Nat -> Site 2 := fun n =>
-    x n + preferenceKingOffset (ijH n)
-  have hMv : Tendsto (fun n => mu.real
-      (E.rectanglePairMergeErrorUnion (a n) (b n) (c n) (d n)
-        ((P.orbitBox n).image (P.shift (x n)))
-        ((P.orbitBox n).image (P.shift (xV n)))))
-      atTop (nhds 0) := by
-    simpa only [xV] using hmerge x ijV a b c d hrect
-  have hMh : Tendsto (fun n => mu.real
-      (E.rectanglePairMergeErrorUnion (a n) (b n) (c n) (d n)
-        ((P.orbitBox n).image (P.shift (x n)))
-        ((P.orbitBox n).image (P.shift (xH n)))))
-      atTop (nhds 0) := by
-    simpa only [xH] using hmerge x ijH a b c d hrect
-  let Ab : Nat -> Real := fun n => mu.real
-    (E.rectSideConnectionEvent (a n) (b n) (c n) (d n)
-      ((P.orbitBox n).image (P.shift (x n)) : Set V)
-      (E.rectBottomBoundaryVertices (a n) (b n) (c n) (d n)))
-  let Al : Nat -> Real := fun n => mu.real
-    (E.rectSideConnectionEvent (a n) (b n) (c n) (d n)
-      ((P.orbitBox n).image (P.shift (x n)) : Set V)
-      (E.rectLeftBoundaryVertices (a n) (b n) (c n) (d n)))
-  let A : Nat -> Real := fun n => max (Ab n) (Al n)
-  let Hv : Nat -> Real := fun n => mu.real
-    (P.setHitsInfinite ((P.orbitBox n).image (P.shift (xV n)) : Set V))
-  let Hh : Nat -> Real := fun n => mu.real
-    (P.setHitsInfinite ((P.orbitBox n).image (P.shift (xH n)) : Set V))
-  let Mv : Nat -> Real := fun n => mu.real
-    (E.rectanglePairMergeErrorUnion (a n) (b n) (c n) (d n)
-      ((P.orbitBox n).image (P.shift (x n)))
-      ((P.orbitBox n).image (P.shift (xV n))))
-  let Mh : Nat -> Real := fun n => mu.real
-    (E.rectanglePairMergeErrorUnion (a n) (b n) (c n) (d n)
-      ((P.orbitBox n).image (P.shift (x n)))
-      ((P.orbitBox n).image (P.shift (xH n))))
-  let Cv : Nat -> Real := fun n =>
-    mu.real (E.verticalCrossingEvent (a n) (b n) (c n) (d n))
-  let Ch : Nat -> Real := fun n =>
-    mu.real (E.horizontalCrossingEvent (a n) (b n) (c n) (d n))
-  have hexists := P.hasInfiniteCluster_measure_eq_one_of_unique mu hunique
-  have hhit := P.orbitBoxHitsInfinite_real_tendsto_one mu hexists
-  have hmiss : Tendsto (fun n =>
-      1 - mu.real (P.orbitBoxHitsInfinite n)) atTop (nhds 0) := by
-    simpa using (tendsto_const_nhds (x := (1 : Real))).sub hhit
-  have hlower : Tendsto (fun n => 1 - Real.sqrt (Real.sqrt
-      (1 - mu.real (P.orbitBoxHitsInfinite n)))) atTop (nhds 1) := by
-    simpa using tendsto_const_nhds.sub hmiss.sqrt.sqrt
-  have hsource (n : Nat) :
-      ((P.orbitBox n).image (P.shift (x n)) : Set V) ⊆
-        E.rectVertices (a n) (b n) (c n) (d n) := by
-    intro v hv
-    simp only [Finset.mem_coe, Finset.mem_image] at hv
-    obtain ⟨u, hu, rfl⟩ := hv
-    apply hrect n
-    refine ⟨u, P.orbitBox_mono ?_ hu, rfl⟩
-    exact (hradius n).trans (P.id_le_bufferedRadius (radius n))
-  have hbranch (n : Nat) :
-      1 - Real.sqrt (Real.sqrt
-          (1 - mu.real (P.orbitBoxHitsInfinite n))) ≤ A n ∧
-        (A n * (Hv n * A n - Mv n) - Mv n ≤ Cv n ∨
-          A n * (Hh n * A n - Mh n) - Mh n ≤ Ch n) := by
-    simpa [A, Ab, Al, Hv, Hh, Mv, Mh, Cv, Ch, xV, xH] using
-      E.crossing_branch_of_preference_witness mu hFKG hTI n
-        (a n) (b n) (c n) (d n) (x n) (xV n) (xH n)
-        (hsource n) (hBT n) (hLR n) (hVOpp n) (hHOpp n)
-  have hA : Tendsto A atTop (nhds 1) := by
-    apply tendsto_of_tendsto_of_tendsto_of_le_of_le hlower tendsto_const_nhds
-    · exact fun n => (hbranch n).1
-    · intro n
-      exact max_le measureReal_le_one measureReal_le_one
-  have htranslatedHit (z : Nat -> Site 2) : Tendsto (fun n =>
-      mu.real (P.setHitsInfinite
-        ((P.orbitBox n).image (P.shift (z n)) : Set V)))
-      atTop (nhds 1) := by
-    apply hhit.congr'
-    filter_upwards with n
-    have hset : (((P.orbitBox n).image (P.shift (z n)) : Finset V) : Set V) =
-        P.shift (z n) '' (P.orbitBox n : Set V) := by
-      ext v
-      simp
-    rw [hset, P.setHitsInfinite_translate_measureReal_eq mu hTI,
-      P.setHitsInfinite_orbitBox]
-  have hHv : Tendsto Hv atTop (nhds 1) := by
-    simpa [Hv] using htranslatedHit xV
-  have hHh : Tendsto Hh atTop (nhds 1) := by
-    simpa [Hh] using htranslatedHit xH
-  have hMv' : Tendsto Mv atTop (nhds 0) := by simpa [Mv] using hMv
-  have hMh' : Tendsto Mh atTop (nhds 0) := by simpa [Mh] using hMh
-  simpa [Cv, Ch] using crossing_max_tendsto_one_of_preferredSide_branches
-    A Hv Hh Mv Mh Cv Ch hA hHv hHh hMv' hMh'
-      (fun n => (hbranch n).2) (fun _ => measureReal_le_one)
-      (fun _ => measureReal_le_one)
+  have hbranch (n : Nat) := E.crossing_branch_of_preference_witness mu hFKG hTI n
+    (a n) (b n) (c n) (d n) (x n)
+    (x n + preferenceKingOffset (ijV n)) (x n + preferenceKingOffset (ijH n))
+    ((P.shifted_orbitBox_subset_buffered (x n) (hradius n)).trans (hrect n))
+    (hBT n) (hLR n) (hVOpp n) (hHOpp n)
+  simp only [Finset.coe_image, P.setHitsInfinite_translate_measureReal_eq mu hTI,
+    P.setHitsInfinite_orbitBox] at hbranch
+  have hhit := P.orbitBoxHitsInfinite_real_tendsto_one mu
+    (P.hasInfiniteCluster_measure_eq_one_of_unique mu hunique)
+  exact crossing_max_tendsto_one_of_fourthRoot_branches hhit
+    (hmerge x ijV a b c d hrect) (hmerge x ijH a b c d hrect) hbranch
+    (fun _ => max_le measureReal_le_one measureReal_le_one)
+    (fun _ => measureReal_le_one) (fun _ => measureReal_le_one)
 
 end StatMech.FK.PeriodicPlanar

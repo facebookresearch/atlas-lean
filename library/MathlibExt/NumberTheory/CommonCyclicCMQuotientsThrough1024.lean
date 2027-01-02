@@ -334,7 +334,6 @@ private def count2 (n : ℕ) : ℕ := ((#[count2Part0,count2Part1,count2Part2,co
 private def tab (j : Fin 3) (a : Level) := (![count0,count1,count2]: Fin 3 → ℕ → ℕ) j a.val
 private def part (j : Fin 3) (n u : ℕ) := ((List.range 32).filter fun i => let r:=32*u+i; decide
     (r<n ∧ (r^2+k j)%n=(t j*r)%n)).length
-private def coverN (j : Fin 3) (n : ℕ) := ∑ u:Fin 32,part j n u.val
 private lemma c0at0 : ∀ i:Fin 32,let a:=Fin.ofNat 1024 (0+i.val)
     (solutions 0 (modN a)).card=tab 0 a := by decide +kernel
 private lemma c0at32 : ∀ i:Fin 32,let a:=Fin.ofNat 1024 (32+i.val)

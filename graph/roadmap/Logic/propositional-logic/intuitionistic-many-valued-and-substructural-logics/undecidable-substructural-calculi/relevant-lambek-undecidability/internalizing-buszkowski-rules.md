@@ -19,16 +19,16 @@ The right-division case used in §4 has $\Pi\to A$ in the $/$-only language, and
 
 ## Proof depends on
 
-
 - [Cut is admissible for Buszkowski rule extensions](cut-admissibility.md)
 - [Marked-code simulation of the first Buszkowski rule](simulate-first-buszkowski-rule.md)
 - [Marked-code simulation of the second Buszkowski rule](simulate-second-buszkowski-rule.md)
 - [Right-division calculus with a set of marked antecedent formulas](right-division-marked-set-calculus.md)
 - [Normal form for right-division derivations with marked rule codes](normalize-marked-rule-code-derivations.md)
+- [Decoding normalized marked derivations into Buszkowski rule extensions](decode-normalized-marked-derivations.md)
 
 ## Expansion
 
-For the right-division converse, isolate the cut-based decoding of the two normalized configurations: the first uses $p\to r/q$ derived from the first Buszkowski rule, and the second uses $p/q\to r$ derived from the second Buszkowski rule. In each case admissible cuts recover the conclusion with the marked prefix removed (§4, p. 13). For sequents containing left division, account for both left-division rules in the forward simulation, extend the set-based calculus and its normalization to those rules, and handle them in the converse induction.
+In the right-division case the forward direction combines the two marked-code simulations, and the converse passes from ${!}\mathbf L^*_{/}$ to the set-based calculus, normalizes the derivation and decodes it by admissible cuts into a derivation in $\mathbf{L}^*+\mathcal R$. To state that case with $\mathbf{L}^*_{/}+\mathcal R$, add a page showing that a sequent of the $/$-only language derivable in $\mathbf{L}^*+\mathcal R$ is derivable in $\mathbf{L}^*_{/}+\mathcal R$. For sequents containing left division, account for both left-division rules in the forward simulation, extend the set-based calculus, its normalization and the cut-based decoding to those rules, and handle them in the converse induction.
 
 ## Sources
 

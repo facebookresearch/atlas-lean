@@ -14,10 +14,6 @@ absent, and $(1, 1)$, where $A_2$ is absent, are unstable when
 
 $$\frac{s_f}{1 + s_f} < s_m < \frac{s_f}{1 - s_f}.$$
 
-## Depends on
-
-- [Stability of the monomorphic states under differential viability selection in the two sexes](stability-of-the-monomorphic-states-under-differential-viability-in-the-two-sexes.md)
-
 ## Proof sketch
 
 Derived here. With these viabilities,

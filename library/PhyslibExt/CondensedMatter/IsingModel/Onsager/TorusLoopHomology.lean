@@ -95,109 +95,57 @@ lemma ons_zmod_val_neg_one (L : ℕ) [NeZero L] :
   rw [ZMod.val_neg_one]
   omega
 
+/-- For a residue `a` modulo `L > 0`, adding one changes its least nonnegative representative
+by `1 - L` if `a = -1` and by `1` otherwise. -/
+private lemma ons_one_eq_val_add_one_sub {L : ℕ} [NeZero L] (a : ZMod L) :
+    (1 : ℤ) = ((a + 1).val : ℤ) - (a.val : ℤ) + (L : ℤ) * if a = -1 then 1 else 0 := by
+  have hlt := ZMod.val_lt a
+  by_cases ha : a = -1
+  · rw [ite_eq_left ha, ha, neg_add_cancel, ZMod.val_zero, ons_zmod_val_neg_one, mul_one]
+    omega
+  · have hne : a.val ≠ L - 1 := fun h =>
+      ha (ZMod.val_injective L (h.trans (ons_zmod_val_neg_one L).symm))
+    have hv : a.val + 1 < L := by omega
+    rw [ite_eq_right ha, ZMod.val_add, ZMod.val_one_eq_one_mod, Nat.add_mod_mod,
+      Nat.mod_eq_of_lt hv, mul_zero]
+    omega
+
+/-- For a residue `a` modulo `L > 0`, subtracting one changes its least nonnegative representative
+by `L - 1` if `a = 0` and by `-1` otherwise. -/
+private lemma ons_neg_one_eq_val_sub_one_sub {L : ℕ} [NeZero L] (a : ZMod L) :
+    (-1 : ℤ) = ((a - 1).val : ℤ) - (a.val : ℤ) + (L : ℤ) * if a = 0 then -1 else 0 := by
+  have h := ons_one_eq_val_add_one_sub (a - 1)
+  simp only [sub_add_cancel, sub_eq_neg_self] at h
+  split_ifs at h ⊢ <;> linear_combination -h
+
 lemma ons_dirExponentX_eq_val_diff_add_wrap
     {L : ℕ} [Fact (2 < L)] (d : ons_Dart L) :
     ons_dirExponentX d.2 =
       (((ons_dirStep L d.2 d.1).1.val : ℕ) : ℤ) -
         ((d.1.1.val : ℕ) : ℤ) + (L : ℤ) * ons_xWrapSign d := by
-  let : Fact (1 < L) := ⟨by have := (Fact.out : 2 < L); omega⟩
-  have hL : 1 ≤ L := by have := (Fact.out : 2 < L); omega
   rcases d with ⟨p, mu⟩
-  fin_cases mu
-  · change (1 : ℤ) = (((p.1 + 1).val : ℕ) : ℤ) -
-      ((p.1.val : ℕ) : ℤ) + (L : ℤ) * ons_xWrapSign (p, 0)
-    by_cases hp : p.1 = -1
-    · have hv : p.1.val = L - 1 := by rw [hp, ons_zmod_val_neg_one]
-      have hh : (p.1 + 1).val = 0 := by rw [hp]; simp
-      rw [hv, hh]
-      simp [ons_xWrapSign, hp]
-      rw [Nat.cast_sub hL]
-      push_cast
-      ring
-    · have hv : p.1.val + 1 < L := by
-        have hlt := ZMod.val_lt p.1
-        have hne : p.1.val ≠ L - 1 := by
-          intro h
-          apply hp
-          apply ZMod.val_injective
-          rw [h, ons_zmod_val_neg_one]
-        omega
-      rw [ZMod.val_add, ZMod.val_one, Nat.mod_eq_of_lt hv]
-      simp [ons_xWrapSign, hp]
-  · simp [ons_dirExponentX, ons_dirStep, ons_xWrapSign]
-  · change (-1 : ℤ) = (((p.1 - 1).val : ℕ) : ℤ) -
-      ((p.1.val : ℕ) : ℤ) + (L : ℤ) * ons_xWrapSign (p, 2)
-    by_cases hp : p.1 = 0
-    · have hv : p.1.val = 0 := by rw [hp]; exact ZMod.val_zero
-      have hh : (p.1 - 1).val = L - 1 := by
-        rw [hp, zero_sub, ons_zmod_val_neg_one]
-      rw [hv, hh]
-      simp [ons_xWrapSign, hp]
-      rw [Nat.cast_sub hL]
-      push_cast
-      ring
-    · have hpval : p.1.val ≠ 0 := by
-        intro h
-        apply hp
-        exact (ZMod.val_eq_zero p.1).mp h
-      have hone : (1 : ZMod L).val ≤ p.1.val := by
-        rw [ZMod.val_one]
-        omega
-      rw [ZMod.val_sub hone, ZMod.val_one]
-      simp [ons_xWrapSign, hp]
-  · simp [ons_dirExponentX, ons_dirStep, ons_xWrapSign]
+  fin_cases mu <;> simp [ons_dirExponentX, ons_dirStep, ons_xWrapSign]
+  · simpa using ons_one_eq_val_add_one_sub p.1
+  · simpa using ons_neg_one_eq_val_sub_one_sub p.1
 
 lemma ons_dirExponentY_eq_val_diff_add_wrap
     {L : ℕ} [Fact (2 < L)] (d : ons_Dart L) :
     ons_dirExponentY d.2 =
       (((ons_dirStep L d.2 d.1).2.val : ℕ) : ℤ) -
         ((d.1.2.val : ℕ) : ℤ) + (L : ℤ) * ons_yWrapSign d := by
-  let : Fact (1 < L) := ⟨by have := (Fact.out : 2 < L); omega⟩
-  have hL : 1 ≤ L := by have := (Fact.out : 2 < L); omega
   rcases d with ⟨p, mu⟩
-  fin_cases mu
-  · simp [ons_dirExponentY, ons_dirStep, ons_yWrapSign]
-  · change (1 : ℤ) = (((p.2 + 1).val : ℕ) : ℤ) -
-      ((p.2.val : ℕ) : ℤ) + (L : ℤ) * ons_yWrapSign (p, 1)
-    by_cases hp : p.2 = -1
-    · have hv : p.2.val = L - 1 := by rw [hp, ons_zmod_val_neg_one]
-      have hh : (p.2 + 1).val = 0 := by rw [hp]; simp
-      rw [hv, hh]
-      simp [ons_yWrapSign, hp]
-      rw [Nat.cast_sub hL]
-      push_cast
-      ring
-    · have hv : p.2.val + 1 < L := by
-        have hlt := ZMod.val_lt p.2
-        have hne : p.2.val ≠ L - 1 := by
-          intro h
-          apply hp
-          apply ZMod.val_injective
-          rw [h, ons_zmod_val_neg_one]
-        omega
-      rw [ZMod.val_add, ZMod.val_one, Nat.mod_eq_of_lt hv]
-      simp [ons_yWrapSign, hp]
-  · simp [ons_dirExponentY, ons_dirStep, ons_yWrapSign]
-  · change (-1 : ℤ) = (((p.2 - 1).val : ℕ) : ℤ) -
-      ((p.2.val : ℕ) : ℤ) + (L : ℤ) * ons_yWrapSign (p, 3)
-    by_cases hp : p.2 = 0
-    · have hv : p.2.val = 0 := by rw [hp]; exact ZMod.val_zero
-      have hh : (p.2 - 1).val = L - 1 := by
-        rw [hp, zero_sub, ons_zmod_val_neg_one]
-      rw [hv, hh]
-      simp [ons_yWrapSign, hp]
-      rw [Nat.cast_sub hL]
-      push_cast
-      ring
-    · have hpval : p.2.val ≠ 0 := by
-        intro h
-        apply hp
-        exact (ZMod.val_eq_zero p.2).mp h
-      have hone : (1 : ZMod L).val ≤ p.2.val := by
-        rw [ZMod.val_one]
-        omega
-      rw [ZMod.val_sub hone, ZMod.val_one]
-      simp [ons_yWrapSign, hp]
+  fin_cases mu <;> simp [ons_dirExponentY, ons_dirStep, ons_yWrapSign]
+  · simpa using ons_one_eq_val_add_one_sub p.2
+  · simpa using ons_neg_one_eq_val_sub_one_sub p.2
+
+/-- For a nonempty cyclic sequence of torus darts in which each dart starts where the next ends,
+the changes of any integer-valued site function sum to zero. -/
+private lemma ons_sum_step_sub_eq_zero {L n : ℕ} [NeZero n] (g : ons_V L → ℤ)
+    (d : Fin n → ons_Dart L)
+    (hvalid : ∀ k : Fin n, (d k).1 = ons_dirStep L (d (k + 1)).2 (d (k + 1)).1) :
+    ∑ k, (g (ons_dirStep L (d k).2 (d k).1) - g (d k).1) = 0 := by
+  rw [Finset.sum_sub_distrib, sub_eq_zero, eq_comm]
+  exact Fintype.sum_equiv (Equiv.addRight 1) _ _ fun k => congrArg g (hvalid k)
 
 lemma ons_sum_dirExponentX_eq_wrap
     {L n : ℕ} [Fact (2 < L)] [NeZero n]
@@ -206,35 +154,8 @@ lemma ons_sum_dirExponentX_eq_wrap
       (d k).1 = ons_dirStep L (d (k + 1)).2 (d (k + 1)).1) :
     (∑ k, ons_dirExponentX (d k).2) =
       (L : ℤ) * ∑ k, ons_xWrapSign (d k) := by
-  have hhead :
-      (∑ k, ((((ons_dirStep L (d k).2 (d k).1).1.val : ℕ) : ℤ))) =
-        ∑ k, (((d k).1.1.val : ℕ) : ℤ) := by
-    calc
-      (∑ k, ((((ons_dirStep L (d k).2 (d k).1).1.val : ℕ) : ℤ))) =
-          ∑ k, (((d (k - 1)).1.1.val : ℕ) : ℤ) := by
-        apply Finset.sum_congr rfl
-        intro k _
-        have hk : k - 1 + 1 = k := by abel
-        have h := hvalid (k - 1)
-        rw [hk] at h
-        rw [h]
-      _ = ∑ k, (((d k).1.1.val : ℕ) : ℤ) :=
-        by simpa [sub_eq_add_neg] using
-          (Equiv.sum_comp (Equiv.addRight (-1 : Fin n))
-            (fun k => (((d k).1.1.val : ℕ) : ℤ)))
-  calc
-    (∑ k, ons_dirExponentX (d k).2) =
-        ∑ k, ((((ons_dirStep L (d k).2 (d k).1).1.val : ℕ) : ℤ) -
-          (((d k).1.1.val : ℕ) : ℤ) + (L : ℤ) * ons_xWrapSign (d k)) := by
-      apply Finset.sum_congr rfl
-      intro k _
-      exact ons_dirExponentX_eq_val_diff_add_wrap (d k)
-    _ = ((∑ k, (((ons_dirStep L (d k).2 (d k).1).1.val : ℕ) : ℤ)) -
-          ∑ k, (((d k).1.1.val : ℕ) : ℤ)) +
-        ∑ k, (L : ℤ) * ons_xWrapSign (d k) := by
-      rw [Finset.sum_add_distrib, Finset.sum_sub_distrib]
-    _ = (L : ℤ) * ∑ k, ons_xWrapSign (d k) := by
-      rw [hhead, sub_self, zero_add, Finset.mul_sum]
+  simp only [ons_dirExponentX_eq_val_diff_add_wrap, Finset.sum_add_distrib, Finset.mul_sum]
+  rw [ons_sum_step_sub_eq_zero (fun p => (p.1.val : ℤ)) d hvalid, zero_add]
 
 lemma ons_sum_dirExponentY_eq_wrap
     {L n : ℕ} [Fact (2 < L)] [NeZero n]
@@ -243,35 +164,8 @@ lemma ons_sum_dirExponentY_eq_wrap
       (d k).1 = ons_dirStep L (d (k + 1)).2 (d (k + 1)).1) :
     (∑ k, ons_dirExponentY (d k).2) =
       (L : ℤ) * ∑ k, ons_yWrapSign (d k) := by
-  have hhead :
-      (∑ k, ((((ons_dirStep L (d k).2 (d k).1).2.val : ℕ) : ℤ))) =
-        ∑ k, (((d k).1.2.val : ℕ) : ℤ) := by
-    calc
-      (∑ k, ((((ons_dirStep L (d k).2 (d k).1).2.val : ℕ) : ℤ))) =
-          ∑ k, (((d (k - 1)).1.2.val : ℕ) : ℤ) := by
-        apply Finset.sum_congr rfl
-        intro k _
-        have hk : k - 1 + 1 = k := by abel
-        have h := hvalid (k - 1)
-        rw [hk] at h
-        rw [h]
-      _ = ∑ k, (((d k).1.2.val : ℕ) : ℤ) :=
-        by simpa [sub_eq_add_neg] using
-          (Equiv.sum_comp (Equiv.addRight (-1 : Fin n))
-            (fun k => (((d k).1.2.val : ℕ) : ℤ)))
-  calc
-    (∑ k, ons_dirExponentY (d k).2) =
-        ∑ k, ((((ons_dirStep L (d k).2 (d k).1).2.val : ℕ) : ℤ) -
-          (((d k).1.2.val : ℕ) : ℤ) + (L : ℤ) * ons_yWrapSign (d k)) := by
-      apply Finset.sum_congr rfl
-      intro k _
-      exact ons_dirExponentY_eq_val_diff_add_wrap (d k)
-    _ = ((∑ k, (((ons_dirStep L (d k).2 (d k).1).2.val : ℕ) : ℤ)) -
-          ∑ k, (((d k).1.2.val : ℕ) : ℤ)) +
-        ∑ k, (L : ℤ) * ons_yWrapSign (d k) := by
-      rw [Finset.sum_add_distrib, Finset.sum_sub_distrib]
-    _ = (L : ℤ) * ∑ k, ons_yWrapSign (d k) := by
-      rw [hhead, sub_self, zero_add, Finset.mul_sum]
+  simp only [ons_dirExponentY_eq_val_diff_add_wrap, Finset.sum_add_distrib, Finset.mul_sum]
+  rw [ons_sum_step_sub_eq_zero (fun p => (p.2.val : ℤ)) d hvalid, zero_add]
 
 private lemma ons_two_ne_zero {L : ℕ} [Fact (2 < L)] :
     (2 : ZMod L) ≠ 0 := by
@@ -282,6 +176,16 @@ private lemma ons_two_ne_zero {L : ℕ} [Fact (2 < L)] :
   omega
 
 /-! ## C. Edge sets of loops -/
+
+private lemma ons_portEdge_ne_seam_of_coord_eq {L : ℕ} [hL : Fact (2 < L)]
+    (coord : ZMod L × ZMod L → ZMod L) {d : ons_Dart L} {e : Sym2 (ZMod L × ZMod L)}
+    (hstep : coord d.1 = coord (ons_dirStep L d.2 d.1))
+    (hseam : e.map coord = s(0, -1)) : ons_portEdge L d ≠ e := by
+  have : Fact (1 < L) := ⟨lt_trans (by decide : 1 < 2) hL.out⟩
+  intro heq
+  have hdiag : ((ons_portEdge L d).map coord).IsDiag := hstep
+  rw [heq, hseam, Sym2.mk_isDiag_iff] at hdiag
+  exact one_ne_zero (neg_eq_zero.mp hdiag.symm)
 
 lemma ons_xSeamEdge_portEdge_iff {L : ℕ} [Fact (2 < L)]
     (d : ons_Dart L) :
@@ -305,18 +209,7 @@ lemma ons_xSeamEdge_portEdge_iff {L : ℕ} [Fact (2 < L)]
         simp
   · exact show ¬ons_xSeamEdge L (ons_portEdge L (p, 1)) from by
       rintro ⟨y, heq⟩
-      simp only [ons_portEdge, ons_dirStep, Sym2.eq_iff, Prod.mk.injEq] at heq
-      rcases heq with (⟨hp, hm, -⟩ | ⟨hp, h0, -⟩)
-      · have h0' : p.1 = 0 := congrArg Prod.fst hp
-        rw [h0'] at hm
-        have h1 : (1 : ZMod L) = 0 := neg_eq_zero.mp hm.symm
-        apply ons_two_ne_zero (L := L)
-        linear_combination 2 * h1
-      · have hm' : p.1 = -1 := congrArg Prod.fst hp
-        rw [h0] at hm'
-        have h1 : (1 : ZMod L) = 0 := neg_eq_zero.mp hm'.symm
-        apply ons_two_ne_zero (L := L)
-        linear_combination 2 * h1
+      exact ons_portEdge_ne_seam_of_coord_eq Prod.fst rfl rfl heq
   · exact show ons_xSeamEdge L (ons_portEdge L (p, 2)) ↔ p.1 = 0 from by
       simp only [ons_xSeamEdge, ons_portEdge, ons_dirStep, Sym2.eq_iff,
         Prod.mk.injEq]
@@ -334,18 +227,7 @@ lemma ons_xSeamEdge_portEdge_iff {L : ℕ} [Fact (2 < L)]
         simp
   · exact show ¬ons_xSeamEdge L (ons_portEdge L (p, 3)) from by
       rintro ⟨y, heq⟩
-      simp only [ons_portEdge, ons_dirStep, Sym2.eq_iff, Prod.mk.injEq] at heq
-      rcases heq with (⟨hp, hm, -⟩ | ⟨hp, h0, -⟩)
-      · have h0' : p.1 = 0 := congrArg Prod.fst hp
-        rw [h0'] at hm
-        have h1 : (1 : ZMod L) = 0 := neg_eq_zero.mp hm.symm
-        apply ons_two_ne_zero (L := L)
-        linear_combination 2 * h1
-      · have hm' : p.1 = -1 := congrArg Prod.fst hp
-        rw [h0] at hm'
-        have h1 : (1 : ZMod L) = 0 := neg_eq_zero.mp hm'.symm
-        apply ons_two_ne_zero (L := L)
-        linear_combination 2 * h1
+      exact ons_portEdge_ne_seam_of_coord_eq Prod.fst rfl rfl heq
 
 lemma ons_ySeamEdge_portEdge_iff {L : ℕ} [Fact (2 < L)]
     (d : ons_Dart L) :
@@ -354,18 +236,7 @@ lemma ons_ySeamEdge_portEdge_iff {L : ℕ} [Fact (2 < L)]
   fin_cases mu <;> simp only [ons_yWrap] <;> norm_num
   · exact show ¬ons_ySeamEdge L (ons_portEdge L (p, 0)) from by
       rintro ⟨x, heq⟩
-      simp only [ons_portEdge, ons_dirStep, Sym2.eq_iff, Prod.mk.injEq] at heq
-      rcases heq with (⟨hp, -, hm⟩ | ⟨hp, -, h0⟩)
-      · have h0' : p.2 = 0 := congrArg Prod.snd hp
-        rw [h0'] at hm
-        have h1 : (1 : ZMod L) = 0 := neg_eq_zero.mp hm.symm
-        apply ons_two_ne_zero (L := L)
-        linear_combination 2 * h1
-      · have hm' : p.2 = -1 := congrArg Prod.snd hp
-        rw [h0] at hm'
-        have h1 : (1 : ZMod L) = 0 := neg_eq_zero.mp hm'.symm
-        apply ons_two_ne_zero (L := L)
-        linear_combination 2 * h1
+      exact ons_portEdge_ne_seam_of_coord_eq Prod.snd rfl rfl heq
   · exact show ons_ySeamEdge L (ons_portEdge L (p, 1)) ↔ p.2 = -1 from by
       simp only [ons_ySeamEdge, ons_portEdge, ons_dirStep, Sym2.eq_iff,
         Prod.mk.injEq]
@@ -383,18 +254,7 @@ lemma ons_ySeamEdge_portEdge_iff {L : ℕ} [Fact (2 < L)]
         simp
   · exact show ¬ons_ySeamEdge L (ons_portEdge L (p, 2)) from by
       rintro ⟨x, heq⟩
-      simp only [ons_portEdge, ons_dirStep, Sym2.eq_iff, Prod.mk.injEq] at heq
-      rcases heq with (⟨hp, -, hm⟩ | ⟨hp, -, h0⟩)
-      · have h0' : p.2 = 0 := congrArg Prod.snd hp
-        rw [h0'] at hm
-        have h1 : (1 : ZMod L) = 0 := neg_eq_zero.mp hm.symm
-        apply ons_two_ne_zero (L := L)
-        linear_combination 2 * h1
-      · have hm' : p.2 = -1 := congrArg Prod.snd hp
-        rw [h0] at hm'
-        have h1 : (1 : ZMod L) = 0 := neg_eq_zero.mp hm'.symm
-        apply ons_two_ne_zero (L := L)
-        linear_combination 2 * h1
+      exact ons_portEdge_ne_seam_of_coord_eq Prod.snd rfl rfl heq
   · exact show ons_ySeamEdge L (ons_portEdge L (p, 3)) ↔ p.2 = 0 from by
       simp only [ons_ySeamEdge, ons_portEdge, ons_dirStep, Sym2.eq_iff,
         Prod.mk.injEq]
@@ -460,38 +320,16 @@ lemma ons_dartEdgeSet_filter_x {L n : ℕ} [Fact (2 < L)]
     (ons_dartEdgeSet d).filter (ons_xSeamEdge L) =
       (Finset.univ.filter (fun k => ons_xWrap (d k))).image
         (fun k => ons_portEdge L (d k)) := by
-  classical
-  ext edge
-  simp only [ons_dartEdgeSet, Finset.mem_filter, Finset.mem_image,
-    Finset.mem_univ, true_and]
-  constructor
-  · rintro ⟨⟨k, hk⟩, hseam⟩
-    refine ⟨k, ?_, hk⟩
-    rw [← hk] at hseam
-    exact (ons_xSeamEdge_portEdge_iff (d k)).mp hseam
-  · rintro ⟨k, hwrap, hk⟩
-    refine ⟨⟨k, hk⟩, ?_⟩
-    rw [← hk]
-    exact (ons_xSeamEdge_portEdge_iff (d k)).mpr hwrap
+  rw [ons_dartEdgeSet, Finset.filter_image]
+  simp only [ons_xSeamEdge_portEdge_iff]
 
 lemma ons_dartEdgeSet_filter_y {L n : ℕ} [Fact (2 < L)]
     (d : Fin n → ons_Dart L) :
     (ons_dartEdgeSet d).filter (ons_ySeamEdge L) =
       (Finset.univ.filter (fun k => ons_yWrap (d k))).image
         (fun k => ons_portEdge L (d k)) := by
-  classical
-  ext edge
-  simp only [ons_dartEdgeSet, Finset.mem_filter, Finset.mem_image,
-    Finset.mem_univ, true_and]
-  constructor
-  · rintro ⟨⟨k, hk⟩, hseam⟩
-    refine ⟨k, ?_, hk⟩
-    rw [← hk] at hseam
-    exact (ons_ySeamEdge_portEdge_iff (d k)).mp hseam
-  · rintro ⟨k, hwrap, hk⟩
-    refine ⟨⟨k, hk⟩, ?_⟩
-    rw [← hk]
-    exact (ons_ySeamEdge_portEdge_iff (d k)).mpr hwrap
+  rw [ons_dartEdgeSet, Finset.filter_image]
+  simp only [ons_ySeamEdge_portEdge_iff]
 
 lemma ons_dartEdgeSet_xSeam_card {L n : ℕ}
     [Fact (2 < L)] [NeZero n]
@@ -553,31 +391,28 @@ lemma ons_yWrapSign_cast {L : ℕ} (d : ons_Dart L) :
   rcases d with ⟨p, mu⟩
   fin_cases mu <;> simp [ons_yWrapSign, ons_yWrap]
 
+/-- If the terms of a finite integer sequence reduce modulo two to the indicator of a decidable
+predicate, the parity of their sum is the number of matching indices modulo two. -/
+private lemma ons_intParity_sum {n : ℕ} (s : Fin n → ℤ) (P : Fin n → Prop) [DecidablePred P]
+    (h : ∀ k, (s k : ZMod 2) = if P k then 1 else 0) :
+    ons_intParity (∑ k, s k) =
+      ⟨(Finset.univ.filter P).card % 2, Nat.mod_lt _ (by decide)⟩ := by
+  simp only [ons_intParity_eq_zmod, Int.cast_sum, h, Finset.sum_boole]
+  exact Fin.ext (ZMod.val_natCast 2 _)
+
 lemma ons_intParity_sum_xWrapSign {L n : ℕ}
     (d : Fin n → ons_Dart L) :
     ons_intParity (∑ k, ons_xWrapSign (d k)) =
       ⟨(Finset.univ.filter (fun k => ons_xWrap (d k))).card % 2,
-        Nat.mod_lt _ (by decide)⟩ := by
-  rw [ons_intParity_eq_zmod]
-  apply Fin.ext
-  rw [Int.cast_sum]
-  simp_rw [ons_xWrapSign_cast]
-  rw [← Finset.sum_filter]
-  simp only [Finset.sum_const, nsmul_eq_mul, mul_one]
-  exact ZMod.val_natCast 2 _
+        Nat.mod_lt _ (by decide)⟩ :=
+  ons_intParity_sum _ _ fun k => ons_xWrapSign_cast (d k)
 
 lemma ons_intParity_sum_yWrapSign {L n : ℕ}
     (d : Fin n → ons_Dart L) :
     ons_intParity (∑ k, ons_yWrapSign (d k)) =
       ⟨(Finset.univ.filter (fun k => ons_yWrap (d k))).card % 2,
-        Nat.mod_lt _ (by decide)⟩ := by
-  rw [ons_intParity_eq_zmod]
-  apply Fin.ext
-  rw [Int.cast_sum]
-  simp_rw [ons_yWrapSign_cast]
-  rw [← Finset.sum_filter]
-  simp only [Finset.sum_const, nsmul_eq_mul, mul_one]
-  exact ZMod.val_natCast 2 _
+        Nat.mod_lt _ (by decide)⟩ :=
+  ons_intParity_sum _ _ fun k => ons_yWrapSign_cast (d k)
 
 lemma ons_evenHomology_dartEdgeSet_eq_windingParity
     {L n : ℕ} [Fact (2 < L)] [NeZero n]

@@ -45,7 +45,7 @@ recovered components stay strictly positive exactly when
 
 - KAUST, [Straight Ray Tomography Example](https://csim.kaust.edu.sa/files/SeismicInversion/Chapter.Tomo/lab.tomo1/lab1.html),
   Objective and Background; [Geophysics for Practicing Geoscientists, Travel times](https://gpg.geosci.xyz/content/seismic/traveltimes.html).
-- Driscoll and Braun, [Fundamentals of Numerical Computation, §2.8](https://tobydriscoll.net/fnc-julia/linsys/condition-number.html),
+- Driscoll and Braun, Fundamentals of Numerical Computation, §2.8,
   the fixed-matrix perturbation calculation preceding Definition 2.8.1.
 
 ## A. Nearly redundant recovery
@@ -107,7 +107,7 @@ interval for these two rays.
 
 Sources: KAUST, [Straight Ray Tomography Example](https://csim.kaust.edu.sa/files/SeismicInversion/Chapter.Tomo/lab.tomo1/lab1.html),
 Objective and Background; [Geophysics for Practicing Geoscientists, Travel times](https://gpg.geosci.xyz/content/seismic/traveltimes.html);
-Driscoll and Braun, [Fundamentals of Numerical Computation, §2.8](https://tobydriscoll.net/fnc-julia/linsys/condition-number.html),
+Driscoll and Braun, Fundamentals of Numerical Computation, §2.8,
 the fixed-matrix perturbation calculation preceding Definition 2.8.1. -/
 public theorem nearly_redundant_travel_time_recovery
     (s₁ s₂ ε : ℝ) (hs₁ : 0 < s₁) (hs₂ : 0 < s₂) (hε : 0 < ε) :

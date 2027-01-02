@@ -132,14 +132,6 @@ theorem one_sub_dropoutProb (γ₀ γ₁ : ℝ) (x : ℕ) :
   field_simp
   ring
 
-/-- **Dropout probability is positive.** For all real `γ₀`, `γ₁` and every count `x`,
-`0 < σ(γ₀ + γ₁ x)`. -/
-theorem dropoutProb_pos (γ₀ γ₁ : ℝ) (x : ℕ) : 0 < dropoutProb γ₀ γ₁ x := Real.sigmoid_pos _
-
-/-- **Dropout probability is below one.** For all real `γ₀`, `γ₁` and every count `x`,
-`σ(γ₀ + γ₁ x) < 1`. -/
-theorem dropoutProb_lt_one (γ₀ γ₁ : ℝ) (x : ℕ) : dropoutProb γ₀ γ₁ x < 1 := Real.sigmoid_lt_one _
-
 /-- **Logit of the dropout probability.** For all real `γ₀`, `γ₁` and every count `x`, the log-odds
 of a dropout are linear in the count: `log (p(x) / (1 - p(x))) = γ₀ + γ₁ x` with
 `p(x) = σ(γ₀ + γ₁ x)`. -/
@@ -291,14 +283,14 @@ private lemma summable_moment (hφ : 0 < φ) (hμ : 0 ≤ μ) {c g : ℕ → ℝ
 /-- The dropout weights are summable against the negative binomial masses. -/
 private lemma summable_dropout (hφ : 0 < φ) (hμ : 0 ≤ μ) (γ₀ γ₁ : ℝ) :
     Summable fun x => dropoutProb γ₀ γ₁ x * negBinomialReal φ μ x :=
-  summable_mul_negBinomialReal hφ hμ (fun x => (dropoutProb_pos γ₀ γ₁ x).le)
-    (fun x => (dropoutProb_lt_one γ₀ γ₁ x).le)
+  summable_mul_negBinomialReal hφ hμ (fun _ => (Real.sigmoid_pos _).le)
+    (fun _ => (Real.sigmoid_lt_one _).le)
 
 /-- The retention weights are summable against the negative binomial masses. -/
 private lemma summable_retain (hφ : 0 < φ) (hμ : 0 ≤ μ) (γ₀ γ₁ : ℝ) :
     Summable fun x => (1 - dropoutProb γ₀ γ₁ x) * negBinomialReal φ μ x :=
-  summable_mul_negBinomialReal hφ hμ (fun x => sub_nonneg.2 (dropoutProb_lt_one γ₀ γ₁ x).le)
-    (fun x => sub_le_self _ (dropoutProb_pos γ₀ γ₁ x).le)
+  summable_mul_negBinomialReal hφ hμ (fun _ => sub_nonneg.2 (Real.sigmoid_lt_one _).le)
+    (fun _ => sub_le_self _ (Real.sigmoid_pos _).le)
 
 /-- Retained and dropped masses add up to the negative binomial total mass one. -/
 private lemma retain_add_dropout (hφ : 0 < φ) (hμ : 0 ≤ μ) (γ₀ γ₁ : ℝ) :
@@ -316,8 +308,8 @@ theorem latentMass_nonneg (hφ : 0 < φ) (hμ : 0 ≤ μ) (γ₀ γ₁ : ℝ) (x
     0 ≤ latentMass φ μ γ₀ γ₁ xz := by
   refine mul_nonneg (negBinomialReal_nonneg hφ hμ _) ?_
   split
-  · exact (dropoutProb_pos _ _ _).le
-  · exact sub_nonneg.2 (dropoutProb_lt_one _ _ _).le
+  · exact (Real.sigmoid_pos _).le
+  · exact sub_nonneg.2 (Real.sigmoid_lt_one _).le
 
 /-- **Normalization of the joint law.** For `φ > 0` and `μ ≥ 0` the joint masses of the true count
 and the dropout indicator sum to one over all pairs `(x, z)`. -/
@@ -351,10 +343,10 @@ nonnegative mass. -/
 theorem observedMass_nonneg (hφ : 0 < φ) (hμ : 0 ≤ μ) (γ₀ γ₁ : ℝ) (y : ℕ) :
     0 ≤ observedMass φ μ γ₀ γ₁ y := by
   rw [observedMass_eq hφ hμ]
-  refine add_nonneg (mul_nonneg (sub_nonneg.2 (dropoutProb_lt_one _ _ _).le)
+  refine add_nonneg (mul_nonneg (sub_nonneg.2 (Real.sigmoid_lt_one _).le)
     (negBinomialReal_nonneg hφ hμ _)) ?_
   split
-  · exact tsum_nonneg fun x => mul_nonneg (dropoutProb_pos _ _ _).le
+  · exact tsum_nonneg fun x => mul_nonneg (Real.sigmoid_pos _).le
       (negBinomialReal_nonneg hφ hμ x)
   · exact le_rfl
 
@@ -451,8 +443,8 @@ theorem observedMass_mean_zero (hφ : 0 < φ) (γ₀ γ₁ : ℝ) (y : ℕ) :
 expressed gene is recorded as zero, `∑_{x ≥ 1} σ(γ₀ + γ₁ x) f_NB(x; μ, φ)`, is positive. -/
 theorem dropoutMass_pos (hφ : 0 < φ) (hμ : 0 < μ) (γ₀ γ₁ : ℝ) : 0 < dropoutMass φ μ γ₀ γ₁ :=
   ((summable_nat_add_iff 1).2 (summable_dropout hφ hμ.le γ₀ γ₁)).tsum_pos
-    (fun _ => mul_nonneg (dropoutProb_pos _ _ _).le (negBinomialReal_nonneg hφ hμ.le _)) 0
-    (mul_pos (dropoutProb_pos _ _ _) (negBinomialReal_pos hφ hμ _))
+    (fun _ => mul_nonneg (Real.sigmoid_pos _).le (negBinomialReal_nonneg hφ hμ.le _)) 0
+    (mul_pos (Real.sigmoid_pos _) (negBinomialReal_pos hφ hμ _))
 
 /-- **Dropout inflates the zero mass.** For `φ > 0` and `μ > 0`, the observed zero mass `P(Y = 0)`
 exceeds the negative binomial zero mass `P(X = 0) = (φ / (μ + φ)) ^ φ`. -/
@@ -476,7 +468,7 @@ theorem observedMass_pos (hφ : 0 < φ) (hμ : 0 < μ) (γ₀ γ₁ : ℝ) (y : 
   · exact (negBinomialReal_pos hφ hμ 0).trans
       (negBinomialReal_zero_lt_observedMass_zero hφ hμ γ₀ γ₁)
   · rw [observedMass_of_ne_zero γ₀ γ₁ hy]
-    exact mul_pos (sub_pos.2 (dropoutProb_lt_one _ _ _)) (negBinomialReal_pos hφ hμ _)
+    exact mul_pos (sub_pos.2 (Real.sigmoid_lt_one _)) (negBinomialReal_pos hφ hμ _)
 
 /-- **Not every observation is zero.** For `φ > 0` and `μ > 0` the observed zero mass is below
 one. -/
@@ -517,8 +509,8 @@ theorem hasSum_mul_observedMass (hφ : 0 < φ) (hμ : 0 ≤ μ) (γ₀ γ₁ : �
     HasSum (fun y : ℕ => (y : ℝ) * observedMass φ μ γ₀ γ₁ y)
       (∑' x : ℕ, (x : ℝ) * (1 - dropoutProb γ₀ γ₁ x) * negBinomialReal φ μ x) := by
   rw [funext (mul_observedMass hφ hμ γ₀ γ₁ (g := fun y : ℕ => (y : ℝ)) Nat.cast_zero)]
-  exact (summable_moment hφ hμ (fun x => sub_nonneg.2 (dropoutProb_lt_one γ₀ γ₁ x).le)
-    (fun x => sub_le_self _ (dropoutProb_pos γ₀ γ₁ x).le) (fun x => Nat.cast_nonneg x)
+  exact (summable_moment hφ hμ (fun _ => sub_nonneg.2 (Real.sigmoid_lt_one _).le)
+    (fun _ => sub_le_self _ (Real.sigmoid_pos _).le) (fun x => Nat.cast_nonneg x)
     (hasSum_mul_negBinomialReal hφ hμ).summable).hasSum
 
 /-- **Observed second moment.** For `φ > 0`, `μ ≥ 0` and all real `γ₀`, `γ₁`, the observed count
@@ -527,8 +519,8 @@ theorem hasSum_sq_mul_observedMass (hφ : 0 < φ) (hμ : 0 ≤ μ) (γ₀ γ₁ 
     HasSum (fun y : ℕ => (y : ℝ) ^ 2 * observedMass φ μ γ₀ γ₁ y)
       (∑' x : ℕ, (x : ℝ) ^ 2 * (1 - dropoutProb γ₀ γ₁ x) * negBinomialReal φ μ x) := by
   rw [funext (mul_observedMass hφ hμ γ₀ γ₁ (g := fun y : ℕ => (y : ℝ) ^ 2) (by simp))]
-  exact (summable_moment hφ hμ (fun x => sub_nonneg.2 (dropoutProb_lt_one γ₀ γ₁ x).le)
-    (fun x => sub_le_self _ (dropoutProb_pos γ₀ γ₁ x).le) (fun x => sq_nonneg (x : ℝ))
+  exact (summable_moment hφ hμ (fun _ => sub_nonneg.2 (Real.sigmoid_lt_one _).le)
+    (fun _ => sub_le_self _ (Real.sigmoid_pos _).le) (fun x => sq_nonneg (x : ℝ))
     (hasSum_sq_negBinomialReal hφ hμ).summable).hasSum
 
 /-- **Mean lost to dropout.** For `φ > 0`, `μ ≥ 0` and all real `γ₀`, `γ₁`, the observed mean and
@@ -537,10 +529,12 @@ theorem observedMean_add_droppedMean (hφ : 0 < φ) (hμ : 0 ≤ μ) (γ₀ γ�
     ∑' x : ℕ, (x : ℝ) * (1 - dropoutProb γ₀ γ₁ x) * negBinomialReal φ μ x +
       ∑' x : ℕ, (x : ℝ) * dropoutProb γ₀ γ₁ x * negBinomialReal φ μ x = μ := by
   have hs := (hasSum_mul_negBinomialReal hφ hμ).summable
-  have h₁ := summable_moment hφ hμ (fun x => sub_nonneg.2 (dropoutProb_lt_one γ₀ γ₁ x).le)
-    (fun x => sub_le_self _ (dropoutProb_pos γ₀ γ₁ x).le) (fun x => Nat.cast_nonneg x) hs
-  have h₂ := summable_moment hφ hμ (fun x => (dropoutProb_pos γ₀ γ₁ x).le)
-    (fun x => (dropoutProb_lt_one γ₀ γ₁ x).le) (fun x => Nat.cast_nonneg x) hs
+  have h₁ := summable_moment hφ hμ (c := fun x => 1 - dropoutProb γ₀ γ₁ x)
+    (fun _ => sub_nonneg.2 (Real.sigmoid_lt_one _).le)
+    (fun _ => sub_le_self _ (Real.sigmoid_pos _).le) (fun x => Nat.cast_nonneg x) hs
+  have h₂ := summable_moment hφ hμ (c := dropoutProb γ₀ γ₁)
+    (fun _ => (Real.sigmoid_pos _).le)
+    (fun _ => (Real.sigmoid_lt_one _).le) (fun x => Nat.cast_nonneg x) hs
   rw [← h₁.tsum_add h₂]
   calc ∑' x : ℕ, ((x : ℝ) * (1 - dropoutProb γ₀ γ₁ x) * negBinomialReal φ μ x +
         (x : ℝ) * dropoutProb γ₀ γ₁ x * negBinomialReal φ μ x)
@@ -551,13 +545,15 @@ theorem observedMean_add_droppedMean (hφ : 0 < φ) (hμ : 0 ≤ μ) (γ₀ γ�
 `∑_x x (1 - σ(γ₀ + γ₁ x)) f_NB(x; μ, φ)` is strictly below the true mean `μ`. -/
 theorem observedMean_lt (hφ : 0 < φ) (hμ : 0 < μ) (γ₀ γ₁ : ℝ) :
     ∑' x : ℕ, (x : ℝ) * (1 - dropoutProb γ₀ γ₁ x) * negBinomialReal φ μ x < μ := by
-  have h₂ := summable_moment hφ hμ.le (fun x => (dropoutProb_pos γ₀ γ₁ x).le)
-    (fun x => (dropoutProb_lt_one γ₀ γ₁ x).le) (fun x => Nat.cast_nonneg x)
+  have h₂ := summable_moment hφ hμ.le (c := dropoutProb γ₀ γ₁)
+    (fun _ => (Real.sigmoid_pos _).le)
+    (fun _ => (Real.sigmoid_lt_one _).le) (fun x => Nat.cast_nonneg x)
     (hasSum_mul_negBinomialReal hφ hμ.le).summable
   have hpos : 0 < ∑' x : ℕ, (x : ℝ) * dropoutProb γ₀ γ₁ x * negBinomialReal φ μ x :=
-    h₂.tsum_pos (fun x => mul_nonneg (mul_nonneg (Nat.cast_nonneg x) (dropoutProb_pos _ _ _).le)
+    h₂.tsum_pos (fun x => mul_nonneg (mul_nonneg (Nat.cast_nonneg x) (Real.sigmoid_pos _).le)
       (negBinomialReal_nonneg hφ hμ.le x)) 1
-      (by simpa using mul_pos (dropoutProb_pos γ₀ γ₁ 1) (negBinomialReal_pos hφ hμ 1))
+      (by simpa [dropoutProb] using
+        mul_pos (Real.sigmoid_pos (γ₀ + γ₁ * 1)) (negBinomialReal_pos hφ hμ 1))
   linarith [observedMean_add_droppedMean hφ hμ.le γ₀ γ₁]
 
 /-- A nonnegative moment whose mass-weighted values sum to `m` is integrable against the observed

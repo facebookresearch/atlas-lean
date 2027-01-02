@@ -18,12 +18,16 @@ Approximation and interpolation of functions: Chebyshev equioscillation, best ap
 - [Sparse recovery by orthogonal matching pursuit](sparse-recovery-by-orthogonal-matching-pursuit/README.md)
 - [Sparse recovery under the restricted isometry property](sparse-recovery-under-the-restricted-isometry-pr/README.md)
 - [Uniform approximation by partial sums of one power series](uniform-approximation-by-partial-sums-of-one-pow/README.md)
+- [Polynomials in the decaying exponential are dense in L¹ of the half-line](polynomials-in-e-minus-t-are-dense-in-l1-of-the-half-line.md)
+- [Jackson's theorem for $k$ times continuously differentiable functions](jackson-theorem-for-differentiable-functions.md)
 - [Runge's theorem](runge.md)
+- [Diagonal Padé approximants of the exponential function](diagonal-pade-approximants-of-the-exponential.md)
+- [Uniqueness of Padé approximants](uniqueness-of-pade-approximants.md)
 - [Universal approximation theorem](universal-approximation.md)
 
 ## Related topics
 
 - [Two-layer neural networks and Barron space](../../ComputerScience/machine-learning/supervised-learning/two-layer-neural-networks-and-barron-space/README.md): the quantitative counterpart of the universal approximation theorem; on the Barron space two-layer ReLU networks of width $m$ approximate at the dimension-free rate $m^{-1/2}$ in $L^2$, with controlled path norm.
-- [Müntz–Szász theorem in $L^1[0,1]$: non-density for a convergent reciprocal series](polynomial-approximation-and-interpolation/muntz-szasz-non-density-in-l1.md)
+- [Non-density of positive powers in $L^1[0,1]$](polynomial-approximation-and-interpolation/non-density-of-positive-powers-in-l1.md)
 
 - [Sparse Energy Bound](norm-to-euclidean-lin-le-of-sparse.md)

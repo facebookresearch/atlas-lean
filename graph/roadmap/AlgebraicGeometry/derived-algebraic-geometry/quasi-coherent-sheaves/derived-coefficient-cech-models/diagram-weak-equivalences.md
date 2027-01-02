@@ -1,3 +1,3 @@
 # Diagram Weak Equivalences
 
-The actual localization of whole cochain diagrams at objectwise quasi-isomorphisms.
+The class of maps of whole cochain diagrams that are quasi-isomorphisms at every object.

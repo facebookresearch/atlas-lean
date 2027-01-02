@@ -4,7 +4,8 @@ Let $\Sigma$ be a finite alphabet of even size $n\ge 2$ with distinct symbols $0
 
 ## Depends on
 
-- [Groups of reversible Turing machines](groups-of-reversible-turing-machines.md)
+- [Reversible Machines](reversible-turing-machine-group.md)
+- [Local Permutations](local-permutations.md)
 
 ## Proof depends on
 

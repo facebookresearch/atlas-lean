@@ -41,11 +41,21 @@ noncomputable def sales (x : ℝ) (r : List ℝ) : ℝ :=
   ∫ y : ℝ, if y ∈ Icc (0 : ℝ) 1 ∧ ∀ b ∈ r, |y - x| ≤ |y - b| then
     ((r.countP (fun b => decide (|y - x| = |y - b|)) : ℝ) + 1)⁻¹ else 0
 
-private noncomputable def lo (x : ℝ) : List ℝ → ℝ
+/-- **The left end of the customers of a vendor.** For a vendor at $x$ and a list of rivals, this is
+the largest midpoint between $x$ and a rival on its left, and $0$ if that midpoint is negative or
+there is no such rival.
+
+Source: introduced here, as notation. -/
+noncomputable def lo (x : ℝ) : List ℝ → ℝ
   | [] => 0
   | b :: r => if b < x then max ((x + b) / 2) (lo x r) else lo x r
 
-private noncomputable def hi (x : ℝ) : List ℝ → ℝ
+/-- **The right end of the customers of a vendor.** For a vendor at $x$ and a list of rivals, this
+is the smallest midpoint between $x$ and a rival on its right, and $1$ if that midpoint exceeds $1$
+or there is no such rival.
+
+Source: introduced here, as notation. -/
+noncomputable def hi (x : ℝ) : List ℝ → ℝ
   | [] => 1
   | b :: r => if x < b then min ((x + b) / 2) (hi x r) else hi x r
 
@@ -79,7 +89,13 @@ private theorem cell (x y : ℝ) (r : List ℝ) :
     · simp only [hb, not_lt.mpr hb.le, ite_true, ite_false, true_implies, false_implies,
         true_and, le_min_iff]; tauto
 
-private theorem calc_sales (x : ℝ) (r : List ℝ) : sales x r =
+/-- **Sales in closed form.** A vendor at $x$ against a finite list $r$ of rivals sells the length
+of the interval of its customers, between the two ends above, or $0$ if that interval is empty,
+divided by the number of vendors at $x$, itself included.
+
+Source: derived here, for the sales of S. Hayashi and N. Tsuge,
+[arXiv:1907.06200v1](https://arxiv.org/pdf/1907.06200), 14 July 2019, §1, (1.1), p. 1. -/
+theorem calc_sales (x : ℝ) (r : List ℝ) : sales x r =
     max (hi x r - lo x r) 0 / ((r.count x : ℝ) + 1) := by
   classical
   let bad := (r.map fun b => (x + b) / 2).toFinset

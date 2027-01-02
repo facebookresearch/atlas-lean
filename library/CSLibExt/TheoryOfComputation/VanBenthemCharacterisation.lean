@@ -14,8 +14,8 @@ public import Mathlib.ModelTheory.Semantics
 import Mathlib.ModelTheory.Satisfiability
 import Mathlib.ModelTheory.ElementaryMaps
 import Mathlib.ModelTheory.Ultraproducts
-import Mathlib.ModelTheory.DirectLimit
 import Mathlib.Order.Filter.AtTopBot.Basic
+import MathlibExt.ModelTheory.Morley.ElementaryChain
 
 /-!
 # Van Benthem's characterization theorem
@@ -448,65 +448,6 @@ private theorem ultrapower_realizes_types {Atom W : Type} (M : KripkeModel W Ato
     refine ⟨{φ}, fun s hs => hsat s φ ?_⟩
     exact Finset.mem_filter.mpr ⟨hs (Finset.mem_singleton_self _), hφ⟩
 
-private def chainElementary {L : FirstOrder.Language} {G : ℕ → Type}
-    [∀ n, L.Structure (G n)] (e : ∀ n, G n ↪ₑ[L] G (n + 1))
-    (i j : ℕ) (h : i ≤ j) : G i ↪ₑ[L] G j :=
-  Nat.leRecOn h (@fun k f => (e k).comp f) (ElementaryEmbedding.refl L _)
-
-private theorem chainElementary_embedding {L : FirstOrder.Language} {G : ℕ → Type}
-    [∀ n, L.Structure (G n)] (e : ∀ n, G n ↪ₑ[L] G (n + 1))
-    (i j : ℕ) (h : i ≤ j) :
-    (chainElementary e i j h).toEmbedding =
-      DirectedSystem.natLERec (fun n => (e n).toEmbedding) i j h := by
-  induction h with
-  | refl => simp only [chainElementary, DirectedSystem.natLERec, Nat.leRecOn_self]; rfl
-  | @step j h ih =>
-    simp only [chainElementary, DirectedSystem.natLERec, Nat.leRecOn_succ h]
-    simp only [chainElementary, DirectedSystem.natLERec] at ih
-    exact congrArg (fun f => (e j).toEmbedding.comp f) ih
-
-private theorem directLimit_realize {L : FirstOrder.Language} {G : ℕ → Type}
-    [∀ n, L.Structure (G n)] (e : ∀ n, G n ↪ₑ[L] G (n + 1))
-    {α : Type} {n : ℕ} (φ : L.BoundedFormula α n) (i : ℕ) (v : α → G i) (xs : Fin n → G i) :
-    let f := DirectedSystem.natLERec (fun k => (e k).toEmbedding)
-    φ.Realize (DirectLimit.of L ℕ G f i ∘ v) (DirectLimit.of L ℕ G f i ∘ xs) ↔
-      φ.Realize v xs := by
-  let f := DirectedSystem.natLERec (fun k => (e k).toEmbedding)
-  let of (i : ℕ) := DirectLimit.of L ℕ G f i
-  change φ.Realize (of i ∘ v) (of i ∘ xs) ↔ φ.Realize v xs
-  induction φ generalizing i with
-  | falsum => rfl
-  | equal =>
-    simp only [BoundedFormula.Realize, ← Sum.comp_elim, HomClass.realize_term,
-      EmbeddingLike.apply_eq_iff_eq]
-  | rel =>
-    simp only [BoundedFormula.Realize, ← Sum.comp_elim, HomClass.realize_term]
-    exact StrongHomClass.map_rel (of i) _ _
-  | imp φ ψ ihφ ihψ =>
-    rw [BoundedFormula.Realize, ihφ, ihψ, BoundedFormula.Realize]
-  | @all n φ ih =>
-    rw [BoundedFormula.Realize, BoundedFormula.Realize]
-    constructor
-    · intro h y
-      have h' := h (of i y)
-      rw [← Fin.comp_snoc, ih] at h'
-      exact h'
-    · intro h y
-      obtain ⟨j, z, rfl⟩ := DirectLimit.exists_of y
-      let k := max i j
-      let ei := chainElementary e i k (Nat.le_max_left _ _)
-      let ej := chainElementary e j k (Nat.le_max_right _ _)
-      have hi : of k ∘ ei = of i := by
-        funext x
-        rw [← ElementaryEmbedding.coe_toEmbedding, chainElementary_embedding]
-        exact DirectLimit.of_f
-      have hj : of k (ej z) = of j z := by
-        rw [← ElementaryEmbedding.coe_toEmbedding, chainElementary_embedding]
-        exact DirectLimit.of_f
-      have h' := (ei.map_boundedFormula φ.all v xs).mpr h (ej z)
-      have h'' := (ih k (ei ∘ v) (Fin.snoc (ei ∘ xs) (ej z))).mpr h'
-      simpa only [Fin.comp_snoc, ← Function.comp_assoc, hi, hj] using h''
-
 private theorem embedding_holds {Atom W V : Type}
     (M : KripkeModel W Atom) (N : KripkeModel V Atom)
     (e : @ElementaryEmbedding (modalLanguage Atom) W V (kripkeStructure M) (kripkeStructure N))
@@ -526,21 +467,6 @@ private theorem embedding_modal {Atom W V : Type}
   (realize_standardTranslation N 1 (.var (Sum.inr 0)) φ Empty.elim (fun _ => e w)).symm.trans
     ((embedding_holds M N e (standardTranslation 1 (.var (Sum.inr 0)) φ) w).trans
       (realize_standardTranslation M 1 (.var (Sum.inr 0)) φ Empty.elim (fun _ => w)))
-
-private noncomputable def directLimitEmbedding {L : FirstOrder.Language} {G : ℕ → Type}
-    [∀ n, L.Structure (G n)] (e : ∀ n, G n ↪ₑ[L] G (n + 1)) (i : ℕ) :
-    let f := DirectedSystem.natLERec (fun k => (e k).toEmbedding)
-    G i ↪ₑ[L] FirstOrder.Language.DirectLimit G f := by
-  let f := DirectedSystem.natLERec (fun k => (e k).toEmbedding)
-  let of := DirectLimit.of L ℕ G f i
-  refine ⟨of, ?_⟩
-  intro n φ xs
-  have h := directLimit_realize e φ i xs (default : Fin 0 → G i)
-  change BoundedFormula.Realize φ (of ∘ xs) (of ∘ (default : Fin 0 → G i)) ↔
-    BoundedFormula.Realize φ xs (default : Fin 0 → G i) at h
-  have hx : of ∘ (default : Fin 0 → G i) = default := Subsingleton.elim _ _
-  rw [hx] at h
-  exact h
 
 private structure ExtensionStage (Atom : Type) where
   World : Type
@@ -570,7 +496,8 @@ private theorem exists_modally_saturated_extension {Atom W : Type}
   let e (n : ℕ) : G n ↪ₑ[modalLanguage Atom] G (n + 1) := extensionStep M n
   let f := DirectedSystem.natLERec (fun n => (e n).toEmbedding)
   let D := FirstOrder.Language.DirectLimit G f
-  let of (i : ℕ) := directLimitEmbedding e i
+  let B (n : ℕ) : CategoryTheory.Bundled (modalLanguage Atom).Structure := .of (G n)
+  let of := DirectLimit.ofElementary f (ElementaryChain.realize_natLERec B e)
   let : Nonempty D := (m 0).nonempty_world.map (of 0)
   let N := modelOfStructure (Atom := Atom) D
   have hstr := structureOfModel (Atom := Atom) D

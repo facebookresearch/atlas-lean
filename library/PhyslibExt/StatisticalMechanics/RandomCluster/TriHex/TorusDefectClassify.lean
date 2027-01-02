@@ -352,60 +352,23 @@ lemma triHexTorusCutDualGraph_degree_even
     ext w
     simp [triHexTorusCutDualGraph_adj]
   rw [← SimpleGraph.card_neighborFinset_eq_degree, hfilter]
+  have h1 := zmod_one_ne_zero L
   rcases v with ⟨z, b⟩
   cases b with
   | false =>
       rw [hexagonalTorusGraph_neighborFinset_black]
-      have h1 : (1 : ZMod L) ≠ 0 := zmod_one_ne_zero L
-      have h01 : (z + (1, 0), true) ≠ (z + (0, 1), true) := by
-        intro h
-        apply h1
-        have hf : z.1 + 1 = z.1 + 0 := by
-          simpa using congrArg (fun x => x.1.1) h
-        exact add_left_cancel hf
-      have h02 : (z + (1, 0), true) ≠ (z + (1, 1), true) := by
-        intro h
-        apply h1
-        have hs : z.2 + 0 = z.2 + 1 := by
-          simpa using congrArg (fun x => x.1.2) h
-        exact (add_left_cancel hs).symm
-      have h12 : (z + (0, 1), true) ≠ (z + (1, 1), true) := by
-        intro h
-        apply h1
-        have hf : z.1 + 0 = z.1 + 1 := by
-          simpa using congrArg (fun x => x.1.1) h
-        exact (add_left_cancel hf).symm
       by_cases hz : z ∈ S <;>
       by_cases hx : z + (1, 0) ∈ S <;>
       by_cases hy : z + (0, 1) ∈ S <;>
         simp [Finset.filter_insert, Finset.filter_singleton,
-          triHexTorusEdgeStraddles_mk, hz, hx, hy, h01, h02, h12]
+          triHexTorusEdgeStraddles_mk, hz, hx, hy, h1, h1.symm]
   | true =>
       rw [hexagonalTorusGraph_neighborFinset_white]
-      have h1 : (1 : ZMod L) ≠ 0 := zmod_one_ne_zero L
-      have h01 : (z - (1, 0), false) ≠ (z - (0, 1), false) := by
-        intro h
-        apply h1
-        have hf : z.1 - 1 = z.1 - 0 := by
-          simpa using congrArg (fun x => x.1.1) h
-        exact sub_right_inj.mp hf
-      have h02 : (z - (1, 0), false) ≠ (z - (1, 1), false) := by
-        intro h
-        apply h1
-        have hs : z.2 - 0 = z.2 - 1 := by
-          simpa using congrArg (fun x => x.1.2) h
-        exact (sub_right_inj.mp hs).symm
-      have h12 : (z - (0, 1), false) ≠ (z - (1, 1), false) := by
-        intro h
-        apply h1
-        have hf : z.1 - 0 = z.1 - 1 := by
-          simpa using congrArg (fun x => x.1.1) h
-        exact (sub_right_inj.mp hf).symm
       by_cases hz : z ∈ S <;>
       by_cases hx : z - (1, 0) ∈ S <;>
       by_cases hy : z - (0, 1) ∈ S <;>
         simp [Finset.filter_insert, Finset.filter_singleton,
-          triHexTorusEdgeStraddles_mk, hz, hx, hy, h01, h02, h12]
+          triHexTorusEdgeStraddles_mk, hz, hx, hy, h1, h1.symm]
 
 /-! ## D. Adding one primal edge -/
 
@@ -447,38 +410,18 @@ lemma triHexTorusDualCutGraph_sup_edge
     triHexTorusDualCutGraph L (K ⊔ edge p q) =
       (triHexTorusDualCutGraph L K).deleteEdges
         {triHexTorusDualOfPrimalEdge L s(p, q)} := by
-  have hep : s(p, q) ∈ (triangularTorusGraph L).edgeSet := by
-    simpa only [SimpleGraph.mem_edgeSet] using hpq
-  let ep : (triangularTorusGraph L).edgeSet := ⟨s(p, q), hep⟩
-  let ed : (hexagonalTorusGraph L).edgeSet :=
-    triHexTorusDualEdgeEquiv L ep
-  have hed : triHexTorusDualOfPrimalEdge L s(p, q) =
-      (ed : Sym2 (HexTorusVertex L)) := by
-    simpa [ed, ep] using triHexTorusDualOfPrimalEdge_of_mem L hep
+  have hep : s(p, q) ∈ (triangularTorusGraph L).edgeSet := hpq
   ext f g
   by_cases hfg : (hexagonalTorusGraph L).Adj f g
-  · have hefg : s(f, g) ∈ (hexagonalTorusGraph L).edgeSet := by
-      simpa only [SimpleGraph.mem_edgeSet] using hfg
+  · have hefg : s(f, g) ∈ (hexagonalTorusGraph L).edgeSet := hfg
     have hcross : triHexTorusPrimalOfDualEdge L s(f, g) = s(p, q) ↔
-        s(f, g) = (ed : Sym2 (HexTorusVertex L)) := by
+        s(f, g) = triHexTorusDualOfPrimalEdge L s(p, q) := by
+      rw [triHexTorusDualOfPrimalEdge_of_mem L hep]
       simp only [triHexTorusPrimalOfDualEdge, dite_eq_left hefg]
-      constructor
-      · intro h
-        have hs : (triHexTorusDualEdgeEquiv L).symm
-            (⟨s(f, g), hefg⟩ : (hexagonalTorusGraph L).edgeSet) = ep :=
-          Subtype.ext h
-        have := congrArg (triHexTorusDualEdgeEquiv L) hs
-        simpa [ed] using congrArg Subtype.val this
-      · intro h
-        have hs : (⟨s(f, g), hefg⟩ :
-            (hexagonalTorusGraph L).edgeSet) = ed := Subtype.ext h
-        have := congrArg (triHexTorusDualEdgeEquiv L).symm hs
-        simpa [ep, ed] using congrArg Subtype.val this
+      simpa only [Subtype.ext_iff] using (triHexTorusDualEdgeEquiv L).symm_apply_eq
+        (x := ⟨s(f, g), hefg⟩) (y := ⟨s(p, q), hep⟩)
     simp only [triHexTorusDualCutGraph_adj, deleteEdges_adj, hfg, true_and,
-      Set.mem_singleton_iff]
-    rw [hed, edgeSet_sup, edgeSet_edge_of_ne hpq.ne]
-    simp only [Set.mem_union, Set.mem_singleton_iff, not_or]
-    exact and_congr_right (fun _ => not_congr hcross)
+      edgeSet_sup, edgeSet_edge_of_ne hpq.ne, Set.mem_union, Set.mem_singleton_iff, not_or, hcross]
   · simp [triHexTorusDualCutGraph_adj, deleteEdges_adj, hfg]
 
 lemma triHexTorusCutDualGraph_le_dualCutGraph
@@ -535,12 +478,7 @@ lemma triHexTorusDualCutGraph_crossed_reachable_of_primal_not_reachable
   have hle : B ≤ triHexTorusDualCutGraph L K :=
     triHexTorusCutDualGraph_le_dualCutGraph L K S hclosed
   obtain ⟨hfg, hprimal⟩ := triHexTorusDualOfPrimalEdge_spec L hpq hdual
-  have hpS : p ∈ S := SimpleGraph.Reachable.refl p
-  have hqS : q ∉ S := hmerge
-  have hBadj : B.Adj f g := by
-    refine ⟨hfg, ?_⟩
-    rw [hprimal, triHexTorusEdgeStraddles_mk]
-    exact iff_of_true hpS hqS
+  have hBadj : B.Adj f g := by simp [B, hfg, hprimal, S, hmerge]
   have hEven : ∀ z, Even (B.degree z) :=
     triHexTorusCutDualGraph_degree_even L S
   obtain ⟨u, c, hcyc, hedge⟩ :=
@@ -660,33 +598,17 @@ lemma triangularTorusGraph_connected (L : ℕ) [Fact (2 < L)] :
 lemma hexagonalTorusGraph_black_reachable_add_fst
     (L : ℕ) [Fact (2 < L)] (z : TorusSite L) :
     (hexagonalTorusGraph L).Reachable (z, false) (z + (1, 0), false) := by
-  have h1 : (hexagonalTorusGraph L).Adj
-      (z, false) (z + (1, 1), true) := by
-    exact ⟨(z, 2), by
-      rw [hexagonalTorusIndexedEdge]
-      congr 1⟩
-  have h2 : (hexagonalTorusGraph L).Adj
-      (z + (1, 0), false) (z + (1, 1), true) := by
-    exact ⟨(z + (1, 0), 1), by
-      rw [hexagonalTorusIndexedEdge]
-      congr 1
-      ext <;> simp [hexagonalTorusStep]⟩
+  have h1 : (hexagonalTorusGraph L).Adj (z, false) (z + (1, 1), true) := ⟨(z, 2), rfl⟩
+  have h2 : (hexagonalTorusGraph L).Adj (z + (1, 0), false) (z + (1, 1), true) :=
+    (hexagonalTorusGraph_adj_black_iff L _ _).2 ⟨1, by ext <;> simp [hexagonalTorusStep]⟩
   exact h1.reachable.trans h2.symm.reachable
 
 lemma hexagonalTorusGraph_black_reachable_add_snd
     (L : ℕ) [Fact (2 < L)] (z : TorusSite L) :
     (hexagonalTorusGraph L).Reachable (z, false) (z + (0, 1), false) := by
-  have h1 : (hexagonalTorusGraph L).Adj
-      (z, false) (z + (1, 1), true) := by
-    exact ⟨(z, 2), by
-      rw [hexagonalTorusIndexedEdge]
-      congr 1⟩
-  have h2 : (hexagonalTorusGraph L).Adj
-      (z + (0, 1), false) (z + (1, 1), true) := by
-    exact ⟨(z + (0, 1), 0), by
-      rw [hexagonalTorusIndexedEdge]
-      congr 1
-      ext <;> simp [hexagonalTorusStep]⟩
+  have h1 : (hexagonalTorusGraph L).Adj (z, false) (z + (1, 1), true) := ⟨(z, 2), rfl⟩
+  have h2 : (hexagonalTorusGraph L).Adj (z + (0, 1), false) (z + (1, 1), true) :=
+    (hexagonalTorusGraph_adj_black_iff L _ _).2 ⟨0, by ext <;> simp [hexagonalTorusStep]⟩
   exact h1.reachable.trans h2.symm.reachable
 
 lemma hexagonalTorusGraph_black_reachable_of_ons_adj
@@ -858,14 +780,7 @@ lemma triHexTorusDefect_le_two
       · subst hz
         have hMempty : M = ∅ :=
           (Set.ncard_eq_zero (Set.toFinite M)).mp hn
-        have hAK : A ≤ K := by
-          intro p q hpq
-          by_contra hnot
-          have he : s(p, q) ∈ M := by
-            exact ⟨by simpa only [SimpleGraph.mem_edgeSet] using hpq,
-              by simpa only [SimpleGraph.mem_edgeSet] using hnot⟩
-          rw [hMempty] at he
-          exact he
+        have hAK : A ≤ K := edgeSet_subset_edgeSet.mp (Set.sdiff_eq_empty.mp hMempty)
         have hKA : K = A := le_antisymm hK hAK
         subst K
         exact (triHexTorusDefect_full L).le
@@ -874,18 +789,12 @@ lemma triHexTorusDefect_le_two
           exact hpos
         obtain ⟨e, heA, heK⟩ := hMne
         obtain ⟨p, q⟩ := e
-        have hpq : A.Adj p q := by
-          simpa only [SimpleGraph.mem_edgeSet] using heA
-        have hnew : ¬ K.Adj p q := by
-          simpa only [SimpleGraph.mem_edgeSet] using heK
+        have hpq : A.Adj p q := heA
+        have hnew : ¬ K.Adj p q := heK
         let K' := K ⊔ edge p q
-        have hK' : K' ≤ A := by
-          exact sup_le hK ((edge_le_iff (G := A)).2 (Or.inr hpq))
+        have hK' : K' ≤ A := sup_le hK ((edge_le_iff A).mpr (Or.inr hpq))
         have hMset : A.edgeSet \ K'.edgeSet = M \ {s(p, q)} := by
-          ext e'
-          simp only [K', M, edgeSet_sup, edgeSet_edge_of_ne hpq.ne,
-            Set.mem_sdiff, Set.mem_union, Set.mem_singleton_iff]
-          tauto
+          simp only [K', M, edgeSet_sup, edgeSet_edge_of_ne hpq.ne, Set.sdiff_sdiff]
         have hdrop : (M \ {s(p, q)}).ncard + 1 = M.ncard :=
           Set.ncard_sdiff_singleton_add_one ⟨heA, heK⟩ (Set.toFinite M)
         have hn' : (A.edgeSet \ K'.edgeSet).ncard = n - 1 := by

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/matching-markets/probabilistic-serial-with-quotas/surplus.md"}], "id": "af_14db9e8df2b608ee123860b0", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MathlibExt.GameTheory.Matching.RandomAssignment.surplus"}}]}

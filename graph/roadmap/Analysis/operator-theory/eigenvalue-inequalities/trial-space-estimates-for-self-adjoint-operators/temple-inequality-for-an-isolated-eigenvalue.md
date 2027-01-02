@@ -16,10 +16,7 @@ $$s-\frac{\|r\|^2}{b-s}\;\le\;e\;\le\;s+\frac{\|r\|^2}{s-a}.$$
 
 - [Arbitrary-Hilbert spectral resolution and measurable calculus](../../spectral-theory/spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md)
 - [Spectral integration against a projection-valued measure](../../spectral-theory/spectral-measures-and-integrals/spectral-integration-against-a-pvm.md)
-
-## Expansion
-
-Attach the concentration of the spectral measure on the spectrum (Teschl, §3.1, Corollary 3.8, (3.56), p. 110) used in the positivity argument of Theorem 4.16.
+- [The spectrum of a self-adjoint operator from its interval projections](../../spectral-theory/spectrum-of-self-adjoint-operators/the-spectrum-from-projections-of-open-intervals.md)
 
 ## Related topics
 

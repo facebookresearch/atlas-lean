@@ -34,9 +34,7 @@ example {f : ℝ → ℂ} (hf : Integrable f) :
     simp only [k, integral_indicator measurableSet_Icc, setIntegral_const, smul_eq_mul, mul_one,
       Real.volume_real_Icc_of_le hab]
   have hK : K = fun x => 2 * k 0 1 x - k 1 2 x := rfl
-  apply tendsto_eLpNorm_convolution_rescale_sub (K := K) _ _ hf
-  · rw [hK]
-    exact ((hk 0 1).const_mul 2).sub (hk 1 2)
-  · rw [hK, integral_sub ((hk 0 1).const_mul 2) (hk 1 2), integral_const_mul,
-      hm 0 1 (by norm_num), hm 1 2 (by norm_num)]
-    norm_num
+  apply tendsto_eLpNorm_convolution_rescale_sub (K := K) _ hf
+  rw [hK, integral_sub ((hk 0 1).const_mul 2) (hk 1 2), integral_const_mul,
+    hm 0 1 (by norm_num), hm 1 2 (by norm_num)]
+  norm_num

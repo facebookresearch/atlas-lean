@@ -11,8 +11,8 @@ module
 public import CSLibExt.Complexity.NPComplete.MinimumTestSetDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Complexity.NPComplete.KAnonymityMemNP
 import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
@@ -61,7 +61,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.MinimumTestSet
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.PolynomialEncoding.StreamScan (scan polyPair)
+open Cslib.Complexity.PolynomialEncoding.StreamScan (polyPair)
 open Cslib.Complexity.PolynomialEncoding.FrameMap (frameMap frameMap_frames polyFrameMap)
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 
@@ -162,27 +162,7 @@ private theorem check_complete {i : MinimumTestSetInstance} (hw : WellFormed i)
 
 /-! ### The check on raw bit strings -/
 
--- The scan that writes a binary entry canonically: it copies the entry and appends `true` when
--- the last bit is `false`.
-private def natStep (_ : Option Bool) (b : Bool) : Option Bool × List Bool := (some b, [b])
-
-private def natFinish (q : Option Bool) : List Bool := if q = some false then [true] else []
-
-private theorem scan_nat_aux (p : List Bool) (q : Option Bool) :
-    scan natStep natFinish q p = p ++ natFinish (p.getLast?.or q) := by
-  induction p generalizing q with
-  | nil => rfl
-  | cons b p ih =>
-    simp only [scan, natStep, ih, List.cons_append]
-    cases p <;> simp [List.getLast?_cons]
-
-private theorem scan_nat (p : List Bool) :
-    scan natStep natFinish none p = Cslib.Complexity.FramedCNF.normalizeNat p := by
-  rw [scan_nat_aux, Cslib.Complexity.FramedCNF.normalizeNat]
-  cases h : p.getLast? with
-  | none => simp [natFinish]
-  | some b => cases b <;> simp [natFinish]
-
+open KAnonymity (natStep natFinish) in
 /-- The frames of a bit string, with each payload written as a canonical binary number. -/
 private def canonFrames : List Bool → List Bool := frameMap natStep natFinish none
 
@@ -192,7 +172,7 @@ private theorem canonFrames_eq {t : List Bool} {s : List ℕ} (h : bitDecode t =
   rw [decode_list_nat] at h
   obtain ⟨bs, hb, rfl⟩ := Option.map_eq_some_iff.mp h
   rw [blocks_decode_sound hb, canonFrames, frameMap_frames, encode_decoded_nat_blocks]
-  simp only [scan_nat]
+  simp only [KAnonymity.scan_nat]
 
 /-- The entries of a raw payload of a list of natural numbers are pairwise distinct: no
 canonical frame occurs twice. -/
@@ -337,7 +317,7 @@ private theorem verify_of_decode_none_right {w : List Bool}
 
 private theorem polyNodupRaw {t : List Bool → List Bool} (ht : IsPolyTime t) :
     IsPolyTime fun s => nodupRaw (t s) :=
-  (polyPair (ht.comp (polyFrameMap natStep natFinish none))
+  (polyPair (ht.comp (polyFrameMap KAnonymity.natStep KAnonymity.natFinish none))
     (MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst [true, true])).comp
     (FrameCount.isPolyTime_countCheck false)
 

@@ -11,6 +11,9 @@ Undergraduate molecular biology and biochemistry. Electrophoresis is where the a
 ## Depends on
 
 - [Isoelectric point](../amino-acid-acid-base-chemistry/isoelectric-point.md)
+- [Electrophoretic mobility](electrophoretic-mobility.md)
+- [Sign of the electrophoretic mobility of an ion](sign-of-the-electrophoretic-mobility-of-an-ion.md)
+- [Size separation of linear DNA in agarose gels](size-separation-of-linear-dna-in-agarose-gels.md)
 
 ## Proof depends on
 
@@ -18,14 +21,14 @@ None.
 
 ## Expansion
 
-A faithful expansion would add, each on its own page and each resting on a settling source:
+The [electrophoretic mobility](electrophoretic-mobility.md), the [sign of the mobility of an ion](sign-of-the-electrophoretic-mobility-of-an-ion.md) in the dilute Nernst–Planck model, and the qualitative [size separation of linear DNA in agarose gels](size-separation-of-linear-dna-in-agarose-gels.md) have their own pages. A faithful expansion still needs, each on its own page and each resting on a settling source:
 
-1. *Electrophoretic mobility* (definition): for a particle with steady drift velocity $\mathbf v$ in a uniform field $\mathbf E$ (V m$^{-1}$), the mobility $\mu$ with $\mathbf v=\mu\mathbf E$ (m$^2$ V$^{-1}$ s$^{-1}$); $\mu<0$ means motion toward the positive electrode (the anode).
-2. *Direction from charge* (lemma, in an explicit model): if the steady drift balances the electric force $Ze\mathbf E$ against a friction $-f\mathbf v$ with $f>0$, then $\mu=Ze/f$, so the sign of $\mu$ is the sign of the mean charge $Z$ and $\mu=0$ exactly at $\mathrm{pH}=pI$. This is a model hypothesis; screening by the buffer's ions and the gel matrix change the magnitude, and the sign rule is the part used in practice.
-3. *Size calibration* (empirical, not a theorem): within a stated window of sizes, gel concentration and field, the migration distance $d$ of linear double-stranded DNA is approximately a decreasing affine function of $\log(\text{length})$; a size is estimated by interpolation between ladder bands, never by extrapolation, and the relation fails for supercoiled or very long molecules. Its interface would be a monotone calibration map fitted to the ladder of one gel, with the window as a hypothesis.
-4. *SDS–PAGE* (empirical): denatured proteins coated with dodecyl sulfate move with relative mobility approximately affine in $\log(\text{mass})$ over a range; the same interface applies.
+1. *Direction from mean charge*: for a molecule whose protonation states interconvert, the sign of its mean drift velocity at the buffer pH in terms of its mean charge $Z$, with the hypotheses (for example a common mobility per unit force for all its protonation states) under which it is the sign of $Z$, and so zero drift at the [isoelectric point](../amino-acid-acid-base-chemistry/isoelectric-point.md).
+2. *Size calibration* (empirical, not a theorem): within a stated window of sizes, gel concentration and field, the migration distance $d$ of linear double-stranded DNA is approximately a decreasing affine function of $\log(\text{length})$; a size is estimated by interpolation between ladder bands, never by extrapolation, and the relation fails for supercoiled or very long molecules. Its interface would be a monotone calibration map fitted to the ladder of one gel, with the window as a hypothesis.
+3. *SDS–PAGE* (empirical): denatured proteins coated with dodecyl sulfate move with relative mobility approximately affine in $\log(\text{mass})$ over a range; the same interface applies.
+4. *Blotting*: the use in blotting named in the scope above.
 
-Each quantitative clause of items 3 and 4 needs a settling source that states the window in which it holds.
+Each quantitative clause of items 2 and 3 needs a settling source that states the window in which it holds.
 
 ## Sources
 

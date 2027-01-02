@@ -9,18 +9,6 @@ $$
 
 Then $S_N f(x_0)\to f(x_0)$ as $N\to\infty$.
 
-## Depends on
-
-- [Symmetric Fourier partial sums](../fourier-partial-sum.md)
-- [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md)
-- [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
-- [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
-
-## Proof depends on
-
-- [A periodic function agrees with its lift to the circle at every real point](../lift-periodic-continuous-map-coe-two-pi.md): identifies the periodic function with its lift on the circle.
-- [Symmetric partial sums of a periodic function are the partial sums of its lift](../fourier-partial-sum-eq-partial-fourier-s.md): identifies the finite partial sums in the local Lipschitz criterion.
-
 ## Sources
 
 - Juha Kinnunen, *Partial Differential Equations*, Aalto University, 2025, [§2.10, Theorem 2.49 and proof, pp. 34–35](https://math.aalto.fi/~jkkinnun/files/pde.pdf#page=37).

@@ -16,6 +16,7 @@
 
 - [Sharp backward Euler error for heat semigroups](sharp-backward-euler-error-for-heat-semigroups.md)
 - [Numeric error bound for explicit Euler on exponential decay](decay-euler-numeric-bound.md)
+- [Sharp Cayley errors on nonuniform time meshes](sharp-cayley-errors-on-nonuniform-time-meshes.md)
 - [A finite Euler iterate at the blowup time of a quadratic ODE](euler-approximations-before-and-at-quadratic-blowup.md)
 
 ## E. Defects through the ten-step decay recurrence

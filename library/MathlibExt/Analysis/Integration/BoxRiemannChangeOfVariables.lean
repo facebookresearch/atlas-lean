@@ -11,6 +11,8 @@ public import Mathlib.Analysis.BoxIntegral.Integrability
 public import Mathlib.MeasureTheory.Function.Jacobian
 public import Mathlib.Analysis.Calculus.ContDiff.Comp
 import Mathlib.Analysis.Normed.Module.FiniteDimension
+import MathlibExt.Analysis.Integration.BoxIndicatorIntegral
+import MathlibExt.Analysis.Integration.BoxRiemannLebesgueCriterion
 
 /-!
 # Pulling back Riemann integrands under a regular substitution
@@ -59,23 +61,6 @@ private theorem ae_cont_indicator_of_closed {K : Set E} (hK : IsClosed K)
   · apply (continuousAt_const (y := (0 : ℝ))).congr_of_eventuallyEq
     filter_upwards [hK.isOpen_compl.mem_nhds hxK] with y hy using indicator_of_notMem hy f
 
-private theorem indicator_box_integral {K : Set E} (hK : MeasurableSet K) {I : Box (Fin n)}
-    (hsub : K ⊆ Box.Icc I) {f : E → ℝ} (hbd : ∃ C : ℝ, ∀ x ∈ K, ‖f x‖ ≤ C)
-    (hae : ∀ᵐ x ∂volume, ContinuousAt (K.indicator f) x) :
-    HasIntegral I IntegrationParams.Riemann (K.indicator f) BoxAdditiveMap.volume
-      (∫ x in K, f x) := by
-  obtain ⟨C, hC⟩ := hbd
-  have hi := AEContinuous.hasBoxIntegral (I := I) (volume : Measure E) (f := K.indicator f)
-    (show ∃ C' : ℝ, ∀ x ∈ Box.Icc I, ‖K.indicator f x‖ ≤ C' from ⟨max 0 C, by
-      intro x _; by_cases hx : x ∈ K
-      · simpa only [indicator_of_mem hx] using (hC x hx).trans (le_max_right 0 C)
-      · simp [indicator_of_notMem hx]⟩) hae IntegrationParams.Riemann
-  have eq_int : (∫ x in I, K.indicator f x) = ∫ x in K, f x := by
-    rw [setIntegral_congr_set I.coe_ae_eq_Icc, integral_indicator hK,
-      Measure.restrict_restrict_of_subset hsub]
-  rw [← eq_int]
-  exact hi
-
 private theorem pullback_ae_continuous {K : Set E} (hK : IsCompact K)
     {g : E → E} {A : E → E →L[ℝ] E} (hA : ∀ x ∈ K, HasFDerivWithinAt g (A x) K x)
     (hi : InjOn g K) (hn : ∀ x ∈ K, (A x).det ≠ 0) {f : E → ℝ}
@@ -109,7 +94,8 @@ theorem hasIntegral_riemann_pullback_of_regular {K : Set E} (hK : IsCompact K)
     HasIntegral I IntegrationParams.Riemann (K.indicator (fun x => f (g x))) BoxAdditiveMap.volume
       (∫ x in K, f (g x)) := by
   obtain ⟨C, hC⟩ := hb
-  exact indicator_box_integral hK.measurableSet hsub ⟨C, fun x hx => hC _ ⟨x, hx, rfl⟩⟩
+  exact hasIntegral_indicator_of_aeContinuous hK.measurableSet hsub
+    ⟨C, fun x hx => hC _ ⟨x, hx, rfl⟩⟩
     (ae_cont_indicator_of_closed hK.isClosed hfr (pullback_ae_continuous hK hA hi hn hc))
 
 /-- **Change of variables for tagged Riemann integrals.**
@@ -137,11 +123,11 @@ theorem hasIntegral_riemann_substitution_of_regular {K : Set E} (hK : IsCompact 
       BoxAdditiveMap.volume (integral J IntegrationParams.Riemann ((g '' K).indicator f)
         BoxAdditiveMap.volume) := by
   have hT := hK.image_of_continuousOn (fun x hx => (hA x hx).continuousWithinAt)
-  rw [(indicator_box_integral hT.measurableSet hJ hb hc).integral_eq,
+  rw [(hasIntegral_indicator_of_aeContinuous hT.measurableSet hJ hb hc).integral_eq,
     integral_image_eq_integral_abs_det_fderiv_smul volume hK.measurableSet hA hi]
   obtain ⟨C, hC⟩ := hb
   obtain ⟨D, hD⟩ := hK.exists_bound_of_continuousOn hcont.abs
-  apply indicator_box_integral hK.measurableSet hI
+  apply hasIntegral_indicator_of_aeContinuous hK.measurableSet hI
   · exact ⟨D * max C 0, fun x hx => by
       rw [norm_mul]
       exact mul_le_mul (hD x hx) ((hC _ ⟨x, hx, rfl⟩).trans (le_max_left ..)) (norm_nonneg _) (by
@@ -182,5 +168,80 @@ theorem riemann_substitution_of_contDiffOn {U K : Set E} (hU : IsOpen U) (hKU : 
   exact ⟨(hasIntegral_riemann_pullback_of_regular hK hfr hI hA (hi.mono hKU) hn hb hc).integrable,
     (hasIntegral_riemann_substitution_of_regular hK hfr hI hA (hi.mono hKU) hn hJ hD hb hc
       ).integral_eq⟩
+
+/-- **Tagged substitution for a compactly supported function on one injective neighborhood.**
+Let $g$ be $C^1$ and injective on an open neighborhood $U$ of a compact set $S$, with
+nonzero Jacobian determinant on $S$. Let $f$ be tagged Riemann integrable on a box whose
+interior contains its topological support $g(S)$. On any box whose closure contains $S$,
+the weighted pullback $|\det Dg|\,(f\circ g)$ on $U$, extended by zero off $U$, has tagged
+Riemann integral equal to the target integral of $f$. No null-boundary assumption on $S$ is needed.
+
+Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
+§10.7, Exercise 10.7.5, p. 138. The Jacobian weight is taken to vanish off $U$. -/
+theorem hasIntegral_localized_compact_support {g : E → E} {f : E → ℝ} {S U : Set E}
+    {I J : Box (Fin n)}
+    (hS : IsCompact S) (hU : IsOpen U) (hSU : S ⊆ U) (hi : InjOn g U)
+    (hg : ContDiffOn ℝ 1 g U) (hdet : ∀ x ∈ S, (fderiv ℝ g x).det ≠ 0)
+    (hK : g '' S = tsupport f) (hI : S ⊆ Box.Icc I) (hJ : tsupport f ⊆ Box.Ioo J)
+    (hf : BoxIntegral.Integrable J IntegrationParams.Riemann f BoxAdditiveMap.volume) :
+    HasIntegral I IntegrationParams.Riemann (U.indicator (fun x ↦ |(fderiv ℝ g x).det| * f (g x)))
+      BoxAdditiveMap.volume (integral J IntegrationParams.Riemann f BoxAdditiveMap.volume) := by
+  have hd (x : E) (hx : x ∈ S) :=
+    ((hg x (hSU hx)).contDiffAt (hU.mem_nhds (hSU hx))).differentiableAt one_ne_zero
+  have hdS (x : E) (hx : x ∈ S) : HasFDerivWithinAt g (fderiv ℝ g x) S x :=
+    (hd x hx).hasFDerivAt.hasFDerivWithinAt
+  have hDc : ContinuousOn (fun x ↦ (fderiv ℝ g x).det) U :=
+    ContinuousLinearMap.continuous_det.comp_continuousOn
+      (hg.continuousOn_fderiv_of_isOpen hU le_rfl)
+  obtain ⟨C, hC⟩ := exists_forall_abs_le_of_integrable_riemann hf
+  have hc : ∀ᵐ y ∂volume, ContinuousAt f y := by
+    have hn := volume_setOf_not_continuousWithinAt_eq_zero_of_integrable_riemann hf
+    filter_upwards [compl_mem_ae_iff.mpr hn] with y hy
+    by_cases h : y ∈ tsupport f
+    · have ho : IsOpen (Box.Ioo J) := isOpen_set_pi finite_univ (fun _ _ ↦ isOpen_Ioo)
+      have hN : Box.Icc J ∈ 𝓝 y := mem_of_superset (ho.mem_nhds (hJ h)) J.Ioo_subset_Icc
+      have hc' : ContinuousWithinAt f (Box.Icc J) y := by
+        by_contra H; exact hy ⟨mem_of_mem_nhds hN, H⟩
+      exact hc'.continuousAt hN
+    · exact (HasFDerivAt.of_notMem_tsupport (𝕜 := ℝ) h).continuousAt
+  have hf0 : Function.support f ⊆ g '' S := hK ▸ subset_tsupport f
+  let w (x : E) := |(fderiv ℝ g x).det| * f (g x)
+  have hzero {x : E} (hxU : x ∈ U) (hx : x ∉ S) : w x = 0 := by
+    apply mul_eq_zero_of_right; apply Function.notMem_support.mp; intro h
+    obtain ⟨s, hs, he⟩ := hf0 h
+    exact hx (hi (hSU hs) hxU he ▸ hs)
+  have heq : U.indicator w = S.indicator w := by
+    funext x; by_cases h : x ∈ S
+    · simp [h, hSU h]
+    · by_cases hu : x ∈ U <;> simp [h, hu, hzero]
+  have hcw : ∀ᵐ x ∂volume, ContinuousAt (S.indicator w) x := by
+    have hp := ae_pullback_of_regular hS.measurableSet hdS (hi.mono hSU) hdet (ae_restrict_of_ae hc)
+    filter_upwards [(ae_restrict_iff' hS.measurableSet).mp hp] with x hx
+    by_cases h : x ∈ S
+    · have hN := hU.mem_nhds (hSU h)
+      have hfC : ContinuousAt w x :=
+        ((hDc x (hSU h)).continuousAt hN).abs.mul ((hx h).comp (hd x h).continuousAt)
+      apply hfC.congr_of_eventuallyEq
+      filter_upwards [hN] with z hz
+      by_cases hs : z ∈ S <;> simp [hs, hzero, hz]
+    · apply continuousAt_const.congr_of_eventuallyEq (f := fun _ ↦ (0 : ℝ))
+      filter_upwards [hS.isClosed.isOpen_compl.mem_nhds h] with z hz using indicator_of_notMem hz w
+  obtain ⟨D, hD⟩ := hS.exists_bound_of_continuousOn (hDc.abs.mono hSU)
+  have hb : ∃ B, ∀ x ∈ S, ‖w x‖ ≤ B := by
+    refine ⟨D * max C 0, fun x hx ↦ ?_⟩
+    rw [show w x = _ from rfl, norm_mul]
+    apply mul_le_mul (hD x hx) _ (norm_nonneg _) ((norm_nonneg _).trans (hD x hx))
+    exact (hC _ (J.Ioo_subset_Icc (hJ (hK ▸ mem_image_of_mem g hx)))).trans (le_max_left ..)
+  have hff : (tsupport f).indicator f = f := by
+    funext y; by_cases hy : y ∈ tsupport f
+    · exact indicator_of_mem hy f
+    · rw [indicator_of_notMem hy, image_eq_zero_of_notMem_tsupport hy]
+  have htag := hasIntegral_indicator_of_aeContinuous (isClosed_tsupport f).measurableSet
+    (hJ.trans J.Ioo_subset_Icc)
+    (f := f) ⟨C, fun y hy ↦ hC y (J.Ioo_subset_Icc (hJ hy))⟩ (hff.symm ▸ hc)
+  rw [hff] at htag
+  rw [heq, htag.integral_eq, ← hK,
+    integral_image_eq_integral_abs_det_fderiv_smul volume hS.measurableSet hdS (hi.mono hSU)]
+  exact hasIntegral_indicator_of_aeContinuous hS.measurableSet hI hb hcw
 
 end BoxIntegral

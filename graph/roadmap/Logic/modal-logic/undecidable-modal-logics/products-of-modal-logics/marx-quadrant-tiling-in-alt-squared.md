@@ -8,10 +8,13 @@ Let $T$ be a finite Wang tile set and $\varphi_T$ Marx’s tiling formula. There
 - [Alt² product models](alt-squared-product-models.md)
 - [Global satisfiability over bimodal product frames](global-satisfiability-over-product-frames.md)
 - [Wang tiles and valid tilings](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/wang-tiles-and-valid-tilings.md)
+- [The quadrant tiling problem](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/quadrant-tiling/quadrant-tiling-problem.md)
 
-## Expansion
+## Proof depends on
 
-Marx uses the grid with its two successor functions for the tiling-to-model direction. The converse needs the step that reads a quadrant tiling from a model satisfying the clauses; the proof in the source states the equivalence without spelling out this extraction. A good expansion records the grid construction and the extraction as proof prerequisites, using only product models and not assuming that the original model has the grid as an induced submodel.
+- [Product frame](../frame-2.md)
+- [Accessibility in a product coordinate](../step.md)
+- [Commuting squares for steps in distinct coordinates](../step-church-rosser.md)
 
 ## Sources
 

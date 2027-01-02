@@ -44,8 +44,12 @@ uniformly for $x\in[0,1]$. The diffusion convention is $L_\sigma f=\tfrac12x(1-x
 
 - [Selection duality for every solution of the Wright–Fisher martingale problem](process-level-selection-duality-with-the-asg-lin.md)
 - [Positive recurrence and convergence of the ancestral selection graph line count](asg-line-count-positive-recurrence-and-convergen.md)
+- [Total-variation convergence to equilibrium for countable continuous-time chains](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/total-variation-convergence-for-countable-ctmcs.md)
 - [Absorption in finite time](../fixation-and-absorption-in-the-wright-fisher-dif/ae-exists-absorbed.md)
+- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
+- [Expectations of bounded test functions differ by at most twice the total variation](../../../../Probability/convergence-of-measures/distances-between-probability-measures/integral-sub-integral-le-two-mul-total-v.md)
 - [Loss probability from the stationary ancestral selection graph](has-sum-asg-stationary-mul-one-sub-pow.md)
+- [Kimura's fixation probability](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/kimura-fixation.md)
 
 ## Related
 
@@ -53,7 +57,7 @@ uniformly for $x\in[0,1]$. The diffusion convention is $L_\sigma f=\tfrac12x(1-x
 
 ## Scope
 
-A proof page must still supply the process-level duality with the ancestral selection graph and the convergence theorem for countable-state chains. The fixation formula itself does not establish this genealogical route, and no construction of the full labeled ancestral graph is claimed.
+The fixation formula itself does not establish this genealogical route, and no construction of the full labeled ancestral graph is claimed.
 
 ## Sources
 

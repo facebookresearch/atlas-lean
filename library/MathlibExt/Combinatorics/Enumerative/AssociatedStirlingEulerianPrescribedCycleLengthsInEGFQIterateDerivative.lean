@@ -51,77 +51,6 @@ private theorem splice_sameCycle_mem_right {N a b : ℕ} (s : Finset (Fin N))
   obtain ⟨v, _, rfl⟩ := Finset.mem_map.mp hy
   exact sᶜ.orderEmbOfFin_mem hb v
 
-private theorem eq_of_linear_derivative {R : Type*} [CommRing R] [Algebra ℚ R]
-    (a f g : PowerSeries R) (hf : PowerSeries.derivative f = a * f)
-    (hg : PowerSeries.derivative g = a * g)
-    (h0 : PowerSeries.constantCoeff f = PowerSeries.constantCoeff g) : f = g := by
-  classical
-  apply PowerSeries.ext
-  intro n
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-    cases n with
-    | zero => simpa only [PowerSeries.coeff_zero_eq_constantCoeff] using h0
-    | succ n =>
-      have hp : PowerSeries.coeff n (a * f) = PowerSeries.coeff n (a * g) := by
-        rw [PowerSeries.coeff_mul, PowerSeries.coeff_mul]
-        apply Finset.sum_congr rfl
-        intro p hp
-        have hpn := Finset.mem_antidiagonal.mp hp
-        rw [ih p.2 (by omega)]
-      have h := congrArg (PowerSeries.coeff n) hf
-      have h' := congrArg (PowerSeries.coeff n) hg
-      rw [PowerSeries.coeff_derivative] at h h'
-      have he : PowerSeries.coeff (n + 1) f * (n + 1) =
-          PowerSeries.coeff (n + 1) g * (n + 1) := h.trans (hp.trans h'.symm)
-      have hu : IsUnit (n + 1 : R) := by
-        have hq : IsUnit (n + 1 : ℚ) := isUnit_iff_ne_zero.mpr (by positivity)
-        simpa only [map_add, map_natCast, map_one] using hq.map (algebraMap ℚ R)
-      exact hu.mul_right_cancel he
-
-private theorem eq_subst_exp_of_derivative {R : Type*} [CommRing R] [Algebra ℚ R]
-    (F A : PowerSeries R) (hF : PowerSeries.constantCoeff F = 0)
-    (hA : PowerSeries.constantCoeff A = 1)
-    (hd : PowerSeries.derivative A = PowerSeries.derivative F * A) :
-    A = PowerSeries.subst F (PowerSeries.exp R) := by
-  apply eq_of_linear_derivative (PowerSeries.derivative F) A _ hd
-  · rw [PowerSeries.derivative_subst (PowerSeries.HasSubst.of_constantCoeff_zero' hF),
-      PowerSeries.derivative_exp, mul_comm]
-  · rw [hA]
-    symm
-    exact (PowerSeries.constantCoeff_subst_of_constantCoeff_zero hF
-      (PowerSeries.exp R)).trans (by simp)
-
-private theorem factorial_succ_weight {R : Type*} [CommRing R] [Algebra ℚ R]
-    (n : ℕ) (a : R) :
-    (((n + 1).factorial : ℚ)⁻¹) • a * (n + 1) = ((n.factorial : ℚ)⁻¹) • a := by
-  have h := congrArg (PowerSeries.coeff n) (PowerSeries.derivative_exp R)
-  simp only [PowerSeries.coeff_derivative, PowerSeries.coeff_exp] at h
-  simpa only [Algebra.smul_def, one_div, mul_assoc, mul_left_comm, mul_comm] using
-    congrArg (fun c => c * a) h
-
-private theorem factorial_choose_weight {R : Type*} [CommRing R] [Algebra ℚ R]
-    (n j : ℕ) (hj : j ≤ n) (a b : R) :
-    (((j.factorial : ℚ)⁻¹) • a) * ((((n - j).factorial : ℚ)⁻¹) • b) =
-      ((n.factorial : ℚ)⁻¹) • ((n.choose j : R) * a * b) := by
-  have hc : (n.choose j : ℚ) * (j.factorial : ℚ) * ((n - j).factorial : ℚ) =
-      (n.factorial : ℚ) := by
-    exact_mod_cast Nat.choose_mul_factorial_mul_factorial hj
-  have hn : (n.factorial : ℚ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero n
-  have hjf : (j.factorial : ℚ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero j
-  have hnj : ((n - j).factorial : ℚ) ≠ 0 := by
-    exact_mod_cast Nat.factorial_ne_zero (n - j)
-  have hq : (j.factorial : ℚ)⁻¹ * ((n - j).factorial : ℚ)⁻¹ =
-      (n.factorial : ℚ)⁻¹ * (n.choose j : ℚ) := by
-    field_simp
-    nlinarith [hc]
-  simp only [Algebra.smul_def]
-  calc
-    _ = algebraMap ℚ R ((j.factorial : ℚ)⁻¹ * ((n - j).factorial : ℚ)⁻¹) * (a * b) := by
-      rw [map_mul]
-      ring
-    _ = _ := by rw [hq, map_mul, map_natCast]; ring
-
 open Equiv (Perm)
 
 /-- The allowed lengths of marked and unmarked cycles, with all marks in distinct cycles. -/
@@ -553,7 +482,7 @@ private theorem iterate_derivative_eq_series {R : Type*} [CommRing R] [Algebra �
         coeff_egf_allowed x q s A U n
     | succ k ih =>
       rw [Function.iterate_succ_apply', PowerSeries.coeff_derivative, ih,
-        factorial_succ_weight, show k + (n + 1) = k + 1 + n by omega]
+        inv_factorial_succ_smul_mul_succ, show k + (n + 1) = k + 1 + n by omega]
   ext n
   rw [series, coeff_mk, h]
 
@@ -569,7 +498,8 @@ private theorem series_succ {R : Type*} [CommRing R] [Algebra ℚ R]
   have hq : q * ((j.factorial : ℚ)⁻¹ • circleWeight x (A s) j) =
       (j.factorial : ℚ)⁻¹ • (q * circleWeight x (A s) j) := by
     simp only [Algebra.smul_def, mul_left_comm]
-  rw [hq, factorial_choose_weight n j (Nat.le_of_lt_succ (Finset.mem_range.mp hj))]
+  rw [hq, inv_factorial_smul_mul_inv_factorial_sub_smul n j
+    (Nat.le_of_lt_succ (Finset.mem_range.mp hj))]
   simp only [mul_assoc]
 
 private theorem allowed_zero_iff {n : ℕ} (A : ℕ → Finset ℕ) (U : Finset ℕ)
@@ -619,7 +549,7 @@ private theorem derivative_unmarked {R : Type*} [CommRing R] [Algebra ℚ R]
   ext n
   rw [PowerSeries.coeff_derivative]
   simp only [series, coeff_mk, Nat.zero_add]
-  rw [factorial_succ_weight, Nat.add_comm 1 n]
+  rw [inv_factorial_succ_smul_mul_succ, Nat.add_comm 1 n]
   rw [weight_congr x q 0 1 (fun _ => U) (fun _ => U) U _
     (fun σ => (allowed_zero_iff _ U σ).trans (allowed_one_iff U σ).symm)]
 
@@ -672,7 +602,7 @@ private theorem unmarked_eq_exp {R : Type*} [CommRing R] [Algebra ℚ R]
     rw [PowerSeries.isUnit_iff_constantCoeff, unmarked_constantCoeff]
     exact isUnit_one
   have hD := hunit.mul_right_cancel (h₂.symm.trans h₁)
-  apply eq_subst_exp_of_derivative (C q * L)
+  apply eq_subst_exp_of_derivative_eq_derivative_mul (C q * L)
   · simp [hL0]
   · exact unmarked_constantCoeff _ _ _ _
   · rw [Derivation.leibniz, PowerSeries.derivative_C, smul_eq_mul, smul_eq_mul,
@@ -693,9 +623,9 @@ private theorem circleSeries_singleton {R : Type*} [CommRing R] [Algebra ℚ R]
     have hrn : r - 1 + 1 = r := by omega
     have h' := congrArg (coeff (r - 1)) (congrArg (PowerSeries.derivative (R := R)) h)
     rw [PowerSeries.coeff_derivative, PowerSeries.coeff_derivative, coeff_permExcedanceCycleEGF,
-      coeff_C_mul_X_pow, ite_eq_left hrn, factorial_succ_weight] at h'
+      coeff_C_mul_X_pow, ite_eq_left hrn, inv_factorial_succ_smul_mul_succ] at h'
     rw [show (r.factorial : ℚ) = ((r - 1 + 1).factorial : ℚ) by rw [hrn],
-      factorial_succ_weight] at h'
+      inv_factorial_succ_smul_mul_succ] at h'
     simp only [one_pow, mul_one] at h'
     simp only [ite_true, mul_one, mul_smul_comm]
     rw [← h']

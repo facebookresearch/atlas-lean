@@ -7,7 +7,9 @@ Discretizations of steady problems, where boundary conditions are imposed at mor
 - [Discrete maximum principle for the five-point Laplacian](discrete-maximum-principle-for-the-five-point-laplacian.md)
 - [Maximum-norm stability of the five-point Laplacian](max-norm-stability-of-the-five-point-laplacian.md)
 - [Convergence of the five-point Laplacian](convergence-of-the-five-point-laplacian.md)
+- [Discrete stability estimate](norm-discrete-error-le.md)
 - [Consistency and stability imply convergence](consistency-and-stability-imply-convergence.md)
+- [Error order under uniform inverse stability](discrete-error-is-big-o-of-consistency.md)
 - [Eigenvectors of the one-dimensional discrete Dirichlet Laplacian](eigenvectors-of-the-one-dimensional-discrete-dirichlet-laplacian.md)
 - [Shooting method for two-point boundary value problems](shooting-method-for-two-point-boundary-value-problems.md)
 
@@ -26,7 +28,7 @@ Discretizations of steady problems, where boundary conditions are imposed at mor
 
 - D. N. Arnold, *Lecture notes on Numerical Analysis of Partial Differential Equations*, version prepared for 2017–2018 (last modified 22 March 2018), University of Minnesota, MATH 8445–8446, Chapter 2, Sections 1–5. <https://www-users.cse.umn.edu/~arnold/8445-8446.17-18/notes.pdf>
 - E. Süli, *Numerical Solution of Ordinary Differential Equations*, lecture notes, Mathematical Institute, University of Oxford, version of 2 March 2022, Section 6, "Boundary value problems". <https://people.maths.ox.ac.uk/suli/nsodes.pdf>
-- T. A. Driscoll and R. J. Braun, *Fundamentals of Numerical Computation*, online edition, Chapter 10, Sections 10.1 "Two-point BVP", 10.2 "Shooting" and 10.3 "Differentiation matrices". <https://fncbook.com/tpbvp>, <https://fncbook.com/shooting>, <https://fncbook.com/diffmats>
+- T. A. Driscoll and R. J. Braun, *Fundamentals of Numerical Computation*, online edition, Chapter 10, Sections 10.1 "Two-point BVP", 10.2 "Shooting" and 10.3 "Differentiation matrices".
 
 - [Five Point Laplacian apply](five-point-laplacian-apply.md)
 

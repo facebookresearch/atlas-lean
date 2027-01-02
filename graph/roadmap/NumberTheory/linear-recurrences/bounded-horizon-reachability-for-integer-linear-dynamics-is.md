@@ -16,16 +16,14 @@ when $M$ or $s$ is zero). Then:
    $s = e = (1)$, $u_N = 2^N$ has $N + 1$ bits. Deciding whether $u_n = 0$ for some $n \le N$ is not
    claimed to be polynomial in $\log N$.
 
-## Expansion
-
-This node states a precise result. A good expansion adds a page for
-the pending prerequisite below, linked under the dependency sections.
-
-- Statement prerequisite: the bit-cost and arithmetic-operation cost models, stated separately.
-
 ## Depends on
 
-- [Skolem, positivity and bounded reachability problems for LRS](skolem-positivity-and-bounded-reachability-problems-for-lrs.md)
+- [Matrix presentations of integer linear recurrence sequences](lrs-matrix-presentation.md)
+- [The bounded Skolem problem](bounded-skolem-problem.md)
+
+- [Bit Length](../../TheoryOfComputation/complexity-classes/tfnp-hierarchies-and-avoidance/continuous-local-search-and-gradient-descent/bit-length.md)
+- [Polynomial-time computability under given encodings](../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/is-poly-time-with-encoding.md)
+- [Arithmetic circuit](../../TheoryOfComputation/algebraic-complexity/arithmetic-circuits/arithmetic-circuit.md)
 
 ## Sources
 

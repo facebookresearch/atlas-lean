@@ -4,7 +4,8 @@ Every strong Nash equilibrium $s$ of a cost-minimization game with costs $c_i$ i
 
 ## Depends on
 
-- [Strong equilibrium, strong Nash equilibrium and k-resilience](strong-equilibrium-strong-nash-equilibrium-and-k-resilience.md)
+- [Strong Nash equilibrium](strong-nash-equilibrium.md)
+- [Pure Nash equilibrium](../is-pure-nash.md)
 
 ## Sources
 

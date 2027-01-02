@@ -55,17 +55,6 @@ variable {R : Type u} [CommRing R] [IsDomain R]
   {K : Type v} [Field K] [Algebra R K] [IsFractionRing R K]
   {S : Type w} [CommRing S] [Algebra R S]
 
-omit [IsDomain R] in
-private theorem includeRight_injective [Module.Flat R S] :
-    Function.Injective (Algebra.TensorProduct.includeRight : S →ₐ[R] K ⊗[R] S) := by
-  have h1 : Function.Injective ((Algebra.linearMap R K).rTensor S) :=
-    Module.Flat.rTensor_preserves_injective_linearMap _ (IsFractionRing.injective R K)
-  intro a b hab
-  have h : (Algebra.linearMap R K).rTensor S ((TensorProduct.lid R S).symm a) =
-      (Algebra.linearMap R K).rTensor S ((TensorProduct.lid R S).symm b) := by
-    simpa [LinearMap.rTensor_tmul] using hab
-  exact (TensorProduct.lid R S).symm.injective (h1 h)
-
 private theorem exists_ne_zero_aeval_eq_zero [Module.Flat R S]
     [Module.Finite K (K ⊗[R] S)] (s : S) :
     ∃ f : R[X], f ≠ 0 ∧ aeval s f = 0 := by
@@ -81,7 +70,7 @@ private theorem exists_ne_zero_aeval_eq_zero [Module.Flat R S]
     apply hb0
     rw [Algebra.algebraMap_eq_smul_one]
     exact hc.symm
-  · apply includeRight_injective (R := R) (K := K)
+  · apply Algebra.TensorProduct.includeRight_injective (IsFractionRing.injective R K)
     rw [map_zero, ← Polynomial.aeval_algHom_apply, Algebra.TensorProduct.includeRight_apply]
     exact IsLocalization.integerNormalization_aeval_eq_zero R⁰ g hg
 
@@ -98,7 +87,7 @@ private theorem exists_aeval_eq_zero_not_forall_coeff_mem [IsPrincipalIdealRing 
       rw [← hfs]
       conv_rhs => rw [Polynomial.eq_C_content_mul_primPart f]
       rw [map_mul, Polynomial.aeval_C, Algebra.smul_def]
-    apply includeRight_injective (R := R) (K := K)
+    apply Algebra.TensorProduct.includeRight_injective (IsFractionRing.injective R K)
     rw [map_zero]
     have h2 := congrArg (Algebra.TensorProduct.includeRight : S →ₐ[R] K ⊗[R] S) h1
     rw [map_smul, map_zero, ← IsScalarTower.algebraMap_smul K, smul_eq_zero] at h2

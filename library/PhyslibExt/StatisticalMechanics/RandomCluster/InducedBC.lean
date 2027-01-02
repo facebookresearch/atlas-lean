@@ -608,12 +608,9 @@ lemma condBcProb_psiExt_eq_bcProb (d n : ℕ) {p q : ℝ}
 ## F. The induced wiring lives on the boundary
 -/
 
--- `hx` is consumed by `omega`, which the unused-variables linter does not see.
-set_option linter.unusedVariables false in
 lemma notMem_box_pred_of_adj_outer {d n : ℕ} (hn : 1 ≤ n) {x y : Site d}
-    (hx : x ∈ StatMech.Lattice.box d n) (hadj : StatMech.Lattice.NearestNeighbour d x y)
+    (hadj : StatMech.Lattice.NearestNeighbour d x y)
     (hy : y ∉ StatMech.Lattice.box d n) : x ∉ StatMech.Lattice.box d (n - 1) := by
-  rw [StatMech.Lattice.mem_box] at hx
   rw [StatMech.Lattice.mem_box] at hy
   simp only [not_forall, not_le] at hy
   obtain ⟨i, hyi⟩ := hy
@@ -646,7 +643,7 @@ lemma boxBoundary_of_outsideGraph_adj (d n : ℕ) (hn : 1 ≤ n)
       exact hrange ⟨s(x, z'), by rw [innerEdge, Sym2.map_mk]⟩
     have hnn : StatMech.Lattice.NearestNeighbour d (x : Site d) (z : Site d) := by
       have hcp := hadj; rw [boxGraph, SimpleGraph.comap_adj] at hcp; exact hcp
-    exact ⟨x.2, notMem_box_pred_of_adj_outer hn x.2 hnn hznot⟩
+    exact ⟨x.2, notMem_box_pred_of_adj_outer hn hnn hznot⟩
   · exact absurd hb1 hnotbdry
 
 /-- For `1 ≤ n`, if two distinct vertices `x ≠ y` of `Λ_n` are connected in the outer graph, then

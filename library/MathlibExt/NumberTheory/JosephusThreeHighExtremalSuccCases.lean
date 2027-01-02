@@ -42,7 +42,7 @@ public theorem josephusThree_highExtremal_succ_cases (i : ℕ) :
   have hbound (n : ℕ) : josephus 3 n ≤ n := by
     cases n with
     | zero => simp [josephus]
-    | succ n => exact (josephus_range 3 (n + 1) (by decide) (Nat.succ_pos n)).2
+    | succ n => exact (josephus_range 3 (n + 1) (Nat.succ_pos n)).2
   have hnext : 2 * (b : ℤ) = 3 * a + 1 + (1 - (a : ℤ) % 2) *
       (2 * ((a : ℤ) - josephus 3 a) - 1) := (josephusThree_highExtremal_recurrences i).1
   have hdefect : (b : ℤ) - josephus 3 b =

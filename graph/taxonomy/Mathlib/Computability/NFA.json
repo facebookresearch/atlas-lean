@@ -1,1 +1,1 @@
-{"module": "Mathlib/Computability/NFA", "title": "Nondeterministic finite automata", "to": "TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata"}
+{"module": "Mathlib/Computability/NFA", "title": "Regular languages and finite automata", "to": "TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata"}

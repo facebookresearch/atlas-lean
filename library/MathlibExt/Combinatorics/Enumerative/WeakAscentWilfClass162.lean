@@ -24,6 +24,7 @@ namespace MetaMathlibExt
 namespace weakAscent_wilf_class162
 
 open List
+open weakAscent_wilf_class93 (contains_triple triple_append)
 
 private def patterns : Bool → Finset (List ℕ)
   | false => {[0, 1, 0], [1, 0, 0], [1, 0, 1], [1, 2, 0]}
@@ -33,42 +34,11 @@ private def Bad (side : Bool) (a b c : ℕ) : Prop :=
   (c ≤ a ∧ a < b) ∨ (b = c ∧ b < a) ∨
     (if side then a = b ∧ c < a else a = c ∧ b < a)
 
-private def Avoid (side : Bool) (w : List ℕ) : Prop :=
-  ∀ ⦃a b c⦄, [a, b, c] <+ w → ¬ Bad side a b c
-
-private theorem contains_triple {w : List ℕ} {x y z : ℕ} :
-    ContainsPattern w [x, y, z] ↔ ∃ a b c, [a, b, c] <+ w ∧
-      ((a < b ↔ x < y) ∧ (b < a ↔ y < x) ∧ (a < c ↔ x < z) ∧ (c < a ↔ z < x) ∧
-        (b < c ↔ y < z) ∧ (c < b ↔ z < y)) := by
-  constructor
-  · rintro ⟨s, hs, hl, ho⟩
-    obtain ⟨a, b, c, rfl⟩ : ∃ a b c, s = [a, b, c] := by
-      exact List.length_eq_three.mp hl
-    refine ⟨a, b, c, hs, ?_⟩
-    simp only [length_cons, length_nil, Nat.forall_lt_succ_left] at ho
-    simpa [List.getD, and_assoc, and_left_comm, and_comm] using ho
-  · rintro ⟨a, b, c, hs, ho⟩
-    refine ⟨[a, b, c], hs, rfl, ?_⟩
-    simp only [length_cons, length_nil, Nat.forall_lt_succ_left]
-    simpa [List.getD, and_assoc, and_left_comm, and_comm] using ho
+private abbrev Avoid (s : Bool) := AvoidsWordTriples (Bad s)
 
 private theorem avoid_iff (s : Bool) (w : List ℕ) :
     (∀ p ∈ patterns s, ¬ ContainsPattern w p) ↔ Avoid s w := by
-  cases s <;> simp [patterns, contains_triple, Avoid, Bad] <;> grind
-
-private theorem Avoid.sub {s : Bool} {u w : List ℕ} (h : Avoid s w) (hs : u <+ w) :
-    Avoid s u := fun _ _ _ ht => h (ht.trans hs)
-
-private theorem triple_append {a b c : ℕ} {u v : List ℕ} :
-    [a, b, c] <+ u ++ v ↔ [a, b, c] <+ u ∨ ([a, b] <+ u ∧ c ∈ v) ∨
-      (a ∈ u ∧ [b, c] <+ v) ∨ [a, b, c] <+ v := by
-  rw [sublist_append_iff]
-  simp [cons_eq_append_iff, or_and_right, exists_or, and_assoc, or_comm, or_left_comm, or_assoc]
-
-private theorem pair_append {a b : ℕ} {u v : List ℕ} :
-    [a, b] <+ u ++ v ↔ [a, b] <+ u ∨ (a ∈ u ∧ b ∈ v) ∨ [a, b] <+ v := by
-  rw [sublist_append_iff]
-  simp [cons_eq_append_iff, or_and_right, exists_or, and_assoc, or_comm, or_left_comm]
+  cases s <;> simp [patterns, contains_triple, Avoid, AvoidsWordTriples, Bad] <;> grind
 
 /-- Avoiding 101 puts the extra maxima first. Avoiding 110 puts them last. -/
 private def tailBlock (side : Bool) (H k : ℕ) (v : List ℕ) : List ℕ :=
@@ -124,7 +94,7 @@ private theorem tail_eq {s : Bool} {H : ℕ} {t : List ℕ}
 private theorem separated_append {s : Bool} {u v : List ℕ} (hu : Avoid s u) (hv : Avoid s v)
     (hsep : ∀ a ∈ u, ∀ c ∈ v, a < c) : Avoid s (u ++ v) := by
   intro a b c ht
-  rcases triple_append.mp ht with h | ⟨hab, hc⟩ | ⟨ha, hbc⟩ | h
+  rcases (triple_append ..).mp ht with h | ⟨hab, hc⟩ | ⟨ha, hbc⟩ | h
   · exact hu h
   · have := hsep _ (hab.subset (by simp : a ∈ [a, b])) _ hc
     cases s <;> simp [Bad] <;> omega
@@ -155,7 +125,7 @@ private theorem avoid_block {s : Bool} {H k : ℕ} {v : List ℕ}
   | false =>
     change Avoid false (replicate (k + 1) H ++ v)
     intro a b c h
-    rcases triple_append.mp h with h | ⟨hab, hc⟩ | ⟨ha, hbc⟩ | h
+    rcases (triple_append ..).mp h with h | ⟨hab, hc⟩ | ⟨ha, hbc⟩ | h
     · obtain ⟨rfl, rfl, rfl⟩ := ht h
       simp [Bad]
     · obtain ⟨rfl, rfl⟩ := hp hab
@@ -181,7 +151,7 @@ private theorem avoid_block {s : Bool} {H k : ℕ} {v : List ℕ}
       · exact (hl _ ha).le
     change Avoid true ((H :: v) ++ replicate k H)
     intro a b c h
-    rcases triple_append.mp h with h | ⟨hab, hc⟩ | ⟨ha, hbc⟩ | h
+    rcases (triple_append ..).mp h with h | ⟨hab, hc⟩ | ⟨ha, hbc⟩ | h
     · exact hfirst h
     · have := eq_of_mem_replicate hc
       have := hle a (hab.subset (by simp))
@@ -242,13 +212,6 @@ private theorem ascents_block (s : Bool) (H k : ℕ) (v : List ℕ) (hl : ∀ x 
       simp only [reduceCtorEq, ite_false]
       omega
 
-private theorem ascents_le_append (p t : List ℕ) :
-    wordWeakAscents p ≤ wordWeakAscents (p ++ t) := by
-  induction p using wordWeakAscents.induct with
-  | case1 => exact Nat.zero_le _
-  | case2 => exact Nat.zero_le _
-  | case3 a b p ih => simpa only [cons_append, wordWeakAscents, Nat.add_le_add_iff_left] using ih
-
 /-- After a permitted maximum, every smaller letter satisfies the weak-ascent bound. -/
 private theorem weak_append_max {H : ℕ} {p t : List ℕ} (ht : ∀ x ∈ t, x ≤ H) :
     IsWeakAscentSeq (p ++ H :: t) ↔
@@ -289,7 +252,7 @@ private theorem weak_append_max {H : ℕ} {p t : List ℕ} (ht : ∀ x ∈ t, x 
           prefix_take_iff.mpr ⟨prefix_append .., hp'⟩
         obtain ⟨r, hr⟩ := hpre
         rw [← hr]
-        have := ascents_le_append p r
+        have := wordWeakAscents_le_append p r
         omega
 
 /-- Split an avoider at its first maximum. The smaller letters after it are distinct
@@ -314,13 +277,13 @@ private theorem split_max {s : Bool} {w : List ℕ} (hw : Avoid s w) (hn : w ≠
   have hl (a) (ha : a ∈ v) : a < H := by
     have := mem_filter.mp ha
     exact lt_of_le_of_ne (ht _ this.1) (by simpa using this.2)
-  have hb := hw.sub (sublist_append_right ..)
+  have hb := hw.sublist (sublist_append_right ..)
   refine ⟨p, H, t.count H, v, ?_, hp, hl, ?_, pairwise_of_forall_sublist ?_,
-    hw.sub (sublist_append_left ..), hb.sub (hsub.cons H)⟩
+    hw.sublist (sublist_append_left ..), hb.sublist (hsub.cons H)⟩
   · rw [← tail_eq ht hb]
   · intro a ha b hbb
     have hab : [H, b] <+ H :: t := (singleton_sublist.mpr (hsub.subset hbb)).cons_cons H
-    have h := hw (triple_append.mpr (.inr (.inr (.inl ⟨ha, hab⟩))))
+    have h := hw ((triple_append ..).mpr (.inr (.inr (.inl ⟨ha, hab⟩))))
     have := hp _ ha
     dsimp [Bad] at h
     omega
@@ -373,7 +336,7 @@ private theorem turn_spec (s : Bool) (fuel : ℕ) (w : List ℕ) (hf : w.length 
   | succ fuel ih =>
     by_cases hn : w = []
     · subst w
-      simp [turn_nil, hs, Avoid]
+      simp [turn_nil, hs, Avoid, AvoidsWordTriples]
     obtain ⟨p, H, k, v, rfl, hp, hv, hsep, hd, hap, hav⟩ := split_max hw hn
     have hbound (side : Bool) (a) (ha : a ∈ tailBlock side H k v) : a ≤ H := by
       rcases mem_tailBlock.mp ha with ha | ⟨_, rfl⟩

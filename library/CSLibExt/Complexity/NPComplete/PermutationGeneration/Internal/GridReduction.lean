@@ -645,50 +645,49 @@ def colPreds (n : ℕ) (es : List (ℕ × ℕ)) (x : ℕ) : List ℕ :=
 def colInst (n : ℕ) (es : List (ℕ × ℕ)) : PermutationGenerationInstance :=
   gjmpInst (colK n es.length) (colBSink n es.length) (colPreds n es)
 
+private theorem edge_getD_mem {es : List (ℕ × ℕ)} {k : ℕ} (hk : k < es.length) :
+    es.getD k (0, 0) ∈ es := by
+  rw [List.getD_eq_getElem _ _ hk]
+  exact List.getElem_mem hk
+
 private theorem edge_getD_lt {n : ℕ} {es : List (ℕ × ℕ)}
     (hb : ∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2) {k : ℕ} (hk : k < es.length) :
     (es.getD k (0, 0)).1 < n ∧ (es.getD k (0, 0)).2 < n ∧
       (es.getD k (0, 0)).1 ≠ (es.getD k (0, 0)).2 := by
-  have hmem : es.getD k (0, 0) ∈ es := by
-    rw [List.getD_eq_getElem _ _ hk]
-    exact List.getElem_mem hk
-  exact hb _ hmem
+  exact hb _ (edge_getD_mem hk)
 
 private theorem layerBase_succ (n m k : ℕ) :
     layerBase n m (k + 1) = layerBase n m k + layerSz n := by
   simp [layerBase, Nat.succ_mul, Nat.add_assoc]
 
+private theorem div_mod_block {n v : ℕ} (r : ℕ) (hv : v < n) :
+    (r * n + v) / n = r ∧ (r * n + v) % n = v := by
+  refine ⟨?_, Nat.mul_add_mod_of_lt hv⟩
+  rw [Nat.mul_comm, Nat.mul_add_div (by omega), Nat.div_eq_of_lt hv, Nat.add_zero]
+
 private theorem div_mod_layer {n m k off : ℕ} (hoff : off < layerSz n) :
     (layerBase n m k + off - colK n m) / layerSz n = k ∧
     (layerBase n m k + off - colK n m) % layerSz n = off := by
-  have hsub : layerBase n m k + off - colK n m = off + layerSz n * k := by
-    simp only [layerBase]; rw [Nat.mul_comm]; omega
-  rw [hsub, Nat.add_mul_div_left _ _ (by unfold layerSz; omega),
-    Nat.add_mul_mod_self_left, Nat.div_eq_of_lt hoff, Nat.mod_eq_of_lt hoff]
-  simp
+  rw [layerBase, Nat.add_assoc, Nat.add_sub_cancel_left]
+  exact div_mod_block k hoff
 
 private theorem mul_add_lt_three {n r v : ℕ} (hr : r < 3) (hv : v < n) :
     r * n + v < 3 * n := by
   rcases r with _ | _ | _ | _ <;> omega
 
+private theorem block_eq_of_eq {n r₁ r₂ v₁ v₂ : ℕ} (hv₁ : v₁ < n) (hv₂ : v₂ < n)
+    (heq : r₁ * n + v₁ = r₂ * n + v₂) : r₁ = r₂ ∧ v₁ = v₂ := by
+  have hd1 := div_mod_block r₁ hv₁
+  have hd2 := div_mod_block r₂ hv₂
+  rw [heq] at hd1
+  exact ⟨hd1.1.symm.trans hd2.1, hd1.2.symm.trans hd2.2⟩
+
 private theorem layer_eq_of_eq {n m k₁ k₂ off₁ off₂ : ℕ}
     (h1 : off₁ < layerSz n) (h2 : off₂ < layerSz n)
     (heq : layerBase n m k₁ + off₁ = layerBase n m k₂ + off₂) :
     k₁ = k₂ ∧ off₁ = off₂ := by
-  have hd1 := div_mod_layer (n := n) (m := m) (k := k₁) h1
-  have hd2 := div_mod_layer (n := n) (m := m) (k := k₂) h2
-  rw [heq] at hd1
-  exact ⟨hd1.1.symm.trans hd2.1, hd1.2.symm.trans hd2.2⟩
-
-private theorem block_eq_of_eq {n r₁ r₂ v₁ v₂ : ℕ} (hv₁ : v₁ < n) (hv₂ : v₂ < n)
-    (heq : r₁ * n + v₁ = r₂ * n + v₂) : r₁ = r₂ ∧ v₁ = v₂ := by
-  have hn : 0 < n := by omega
-  have hdiv : (r₁ * n + v₁) / n = (r₂ * n + v₂) / n := congrArg (· / n) heq
-  have hmod : (r₁ * n + v₁) % n = (r₂ * n + v₂) % n := congrArg (· % n) heq
-  rw [Nat.mul_comm r₁, Nat.mul_comm r₂, Nat.mul_add_div hn, Nat.mul_add_div hn,
-    Nat.div_eq_of_lt hv₁, Nat.div_eq_of_lt hv₂, Nat.add_zero, Nat.add_zero] at hdiv
-  rw [Nat.mul_add_mod_of_lt hv₁, Nat.mul_add_mod_of_lt hv₂] at hmod
-  exact ⟨hdiv, hmod⟩
+  simp only [layerBase, Nat.add_assoc] at heq
+  exact block_eq_of_eq h1 h2 (Nat.add_left_cancel heq)
 
 private theorem layerBase_mono {n m a b : ℕ} (h : a ≤ b) :
     layerBase n m a ≤ layerBase n m b :=
@@ -704,49 +703,94 @@ private theorem layer_in_range {n m k off : ℕ} (hk : k < m) (hoff : off < laye
   rw [layerBase_succ] at h1
   exact ⟨by simp [layerBase]; omega, by omega⟩
 
+-- The predecessor list, active predecessor and vertex kind all decode the same addresses.
+-- Keep the range tests and recovered coordinates together so `simp` can use them in each.
+private abbrev LayerIndex (n m x k off : ℕ) : Prop :=
+  ¬ x < n ∧ ¬ x < colK n m ∧ x < colBEnd n m ∧
+    (x - colK n m) / layerSz n = k ∧ (x - colK n m) % layerSz n = off
+
+private theorem layerIndex_of_offset {n m x k off : ℕ} (hk : k < m) (hoff : off < layerSz n)
+    (hx : x = layerBase n m k + off) : LayerIndex n m x k off := by
+  subst x
+  obtain ⟨hge, hlt⟩ := layer_in_range hk hoff
+  exact ⟨by unfold colK at hge; omega, not_lt_of_ge hge, hlt, div_mod_layer hoff⟩
+
+private theorem decode_vA {n m k r v : ℕ} (hk : k < m) (hr : r < 3) (hv : v < n) :
+    LayerIndex n m (vA n m k r v) k (r * n + v) ∧ r * n + v < 3 * n := by
+  have hoff := mul_add_lt_three hr hv
+  exact ⟨layerIndex_of_offset hk (by unfold layerSz; omega) (by simp [vA, Nat.add_assoc]), hoff⟩
+
+private theorem decode_vB1 {n m k r : ℕ} (hk : k < m) (hr : r < 3) :
+    let off := 3 * n + r
+    LayerIndex n m (vB1 n m k r) k off ∧ ¬ off < 3 * n ∧ off < 3 * n + 3 := by
+  refine ⟨layerIndex_of_offset hk (by unfold layerSz; omega) (by simp [vB1, Nat.add_assoc]), ?_⟩
+  omega
+
+private theorem decode_vB2 {n m k r : ℕ} (hk : k < m) (hr : r < 3) :
+    let off := 3 * n + 3 + r
+    LayerIndex n m (vB2 n m k r) k off ∧
+      ¬ off < 3 * n ∧ ¬ off < 3 * n + 3 ∧ off < 3 * n + 6 := by
+  refine ⟨layerIndex_of_offset hk (by unfold layerSz; omega) (by simp [vB2, Nat.add_assoc]), ?_⟩
+  omega
+
+private theorem decode_vG {n m k r v : ℕ} (hk : k < m) (hr : r < 3) (hv : v < n) :
+    let off := 3 * n + 6 + (r * n + v)
+    LayerIndex n m (vG n m k r v) k off ∧ ¬ off < 3 * n ∧ ¬ off < 3 * n + 3 ∧
+      ¬ off < 3 * n + 6 ∧ off < 6 * n + 6 := by
+  have := mul_add_lt_three hr hv
+  refine ⟨layerIndex_of_offset hk (by unfold layerSz; omega) (by simp [vG, Nat.add_assoc]), ?_⟩
+  omega
+
+private theorem decode_vD1 {n m k r : ℕ} (hk : k < m) (hr : r < 3) :
+    let off := 6 * n + 6 + r
+    LayerIndex n m (vD1 n m k r) k off ∧ ¬ off < 3 * n ∧ ¬ off < 3 * n + 3 ∧
+      ¬ off < 3 * n + 6 ∧ ¬ off < 6 * n + 6 ∧ off < 6 * n + 9 := by
+  refine ⟨layerIndex_of_offset hk (by unfold layerSz; omega) (by simp [vD1, Nat.add_assoc]), ?_⟩
+  omega
+
+private theorem decode_vD2 {n m k r : ℕ} (hk : k < m) (hr : r < 3) :
+    let off := 6 * n + 9 + r
+    LayerIndex n m (vD2 n m k r) k off ∧ ¬ off < 3 * n ∧ ¬ off < 3 * n + 3 ∧
+      ¬ off < 3 * n + 6 ∧ ¬ off < 6 * n + 6 ∧ ¬ off < 6 * n + 9 := by
+  refine ⟨layerIndex_of_offset hk (by unfold layerSz; omega) (by simp [vD2, Nat.add_assoc]), ?_⟩
+  omega
+
+private theorem decode_vE {n m r v : ℕ} (hr : r < 3) (hv : v < n) :
+    let x := vE n m r v
+    ¬ x < n ∧ ¬ x < colK n m ∧ ¬ x < colBEnd n m ∧ x < colBSink n m ∧
+      x - colBEnd n m = r * n + v := by
+  have := mul_add_lt_three hr hv
+  simp only [vE, colBSink, colBEnd, colK]; omega
+
+private theorem decode_tVtx {n m v : ℕ} (hv : v < n) :
+    let x := tVtx n m v
+    ¬ x < colK n m ∧ ¬ x < colBEnd n m ∧ ¬ x < colBSink n m ∧
+      x < colBSink n m + n ∧ x - colBSink n m = v := by
+  simp only [tVtx, colBSink, colBEnd]; omega
+
+private theorem decode_tEdge {n m r k : ℕ} (hr : r < 3) (hk : k < m) :
+    let x := tEdge n m r k
+    ¬ x < colK n m ∧ ¬ x < colBEnd n m ∧ ¬ x < colBSink n m ∧
+      ¬ x < colBSink n m + n ∧ x < colBSink n m + colK n m ∧
+      x - (colBSink n m + n) = r * m + k := by
+  have := mul_add_lt_three hr hk
+  simp only [tEdge, colBSink, colBEnd, colK]; omega
+
 theorem colPreds_vA {n : ℕ} {es : List (ℕ × ℕ)} {k r v : ℕ}
     (hk : k < es.length) (hr : r < 3) (hv : v < n) :
     colPreds n es (vA n es.length k r v) =
       if k = 0 then [sVtx v] else [vG n es.length (k - 1) r v] := by
-  have hoff : r * n + v < 3 * n := mul_add_lt_three hr hv
-  have hL : r * n + v < layerSz n := by unfold layerSz; omega
-  have ⟨hge, hlt⟩ := layer_in_range (n := n) (m := es.length) hk hL
-  have hdm := div_mod_layer (n := n) (m := es.length) (k := k) hL
-  have hdiv : (r * n + v) / n = r := by
-    rw [Nat.mul_comm, Nat.mul_add_div (by omega), Nat.div_eq_of_lt hv, Nat.add_zero]
-  have hmod : (r * n + v) % n = v := Nat.mul_add_mod_of_lt hv
-  have heq : vA n es.length k r v = layerBase n es.length k + (r * n + v) := by
-    simp [vA, Nat.add_assoc]
-  unfold colPreds
-  simp only [heq, show ¬ layerBase n es.length k + (r * n + v) < colK n es.length by omega,
-    hlt, ite_false, ite_true, hdm.1, hdm.2, hoff, hdiv, hmod]
+  simp only [colPreds, decode_vA hk hr hv, ite_false, ite_true, div_mod_block r hv]
 
 theorem colPreds_vB1 {n : ℕ} {es : List (ℕ × ℕ)} {k r : ℕ}
     (hk : k < es.length) (hr : r < 3) :
     colPreds n es (vB1 n es.length k r) = [sEdge n es.length r k] := by
-  have hL : 3 * n + r < layerSz n := by unfold layerSz; omega
-  have ⟨hge, hlt⟩ := layer_in_range (n := n) (m := es.length) hk hL
-  have hdm := div_mod_layer (n := n) (m := es.length) (k := k) hL
-  have heq : vB1 n es.length k r = layerBase n es.length k + (3 * n + r) := by
-    simp [vB1, Nat.add_assoc]
-  unfold colPreds
-  simp only [heq, show ¬ layerBase n es.length k + (3 * n + r) < colK n es.length by omega,
-    hlt, hdm.1, hdm.2, show ¬ 3 * n + r < 3 * n by omega,
-    show 3 * n + r < 3 * n + 3 by omega, ite_false, ite_true, Nat.add_sub_cancel_left]
+  simp only [colPreds, decode_vB1 (n := n) hk hr, ite_false, ite_true, Nat.add_sub_cancel_left]
 
 theorem colPreds_vB2 {n : ℕ} {es : List (ℕ × ℕ)} {k r : ℕ}
     (hk : k < es.length) (hr : r < 3) :
     colPreds n es (vB2 n es.length k r) = [sEdge n es.length r k] := by
-  have hL : 3 * n + 3 + r < layerSz n := by unfold layerSz; omega
-  have ⟨hge, hlt⟩ := layer_in_range (n := n) (m := es.length) hk hL
-  have hdm := div_mod_layer (n := n) (m := es.length) (k := k) hL
-  have heq : vB2 n es.length k r = layerBase n es.length k + (3 * n + 3 + r) := by
-    simp [vB2, Nat.add_assoc]
-  unfold colPreds
-  simp only [heq, show ¬ layerBase n es.length k + (3 * n + 3 + r) < colK n es.length by omega,
-    hlt, hdm.1, hdm.2, show ¬ 3 * n + 3 + r < 3 * n by omega,
-    show ¬ 3 * n + 3 + r < 3 * n + 3 by omega, show 3 * n + 3 + r < 3 * n + 6 by omega,
-    ite_false, ite_true, Nat.add_sub_cancel_left]
+  simp only [colPreds, decode_vB2 (n := n) hk hr, ite_false, ite_true, Nat.add_sub_cancel_left]
 
 theorem colPreds_vG {n : ℕ} {es : List (ℕ × ℕ)} {k r v : ℕ}
     (hk : k < es.length) (hr : r < 3) (hv : v < n) :
@@ -754,102 +798,33 @@ theorem colPreds_vG {n : ℕ} {es : List (ℕ × ℕ)} {k r v : ℕ}
       if v = (es.getD k (0, 0)).1 then [vA n es.length k r v, vB1 n es.length k r]
       else if v = (es.getD k (0, 0)).2 then [vA n es.length k r v, vB2 n es.length k r]
       else [vA n es.length k r v] := by
-  have hrn : r * n + v < 3 * n := mul_add_lt_three hr hv
-  have hL : 3 * n + 6 + (r * n + v) < layerSz n := by unfold layerSz; omega
-  have ⟨hge, hlt⟩ := layer_in_range (n := n) (m := es.length) hk hL
-  have hdm := div_mod_layer (n := n) (m := es.length) (k := k) hL
-  have hdiv : (r * n + v) / n = r := by
-    rw [Nat.mul_comm, Nat.mul_add_div (by omega), Nat.div_eq_of_lt hv, Nat.add_zero]
-  have hmod : (r * n + v) % n = v := Nat.mul_add_mod_of_lt hv
-  have heq : vG n es.length k r v = layerBase n es.length k + (3 * n + 6 + (r * n + v)) := by
-    simp [vG, Nat.add_assoc]
-  unfold colPreds
-  simp only [heq,
-    show ¬ layerBase n es.length k + (3 * n + 6 + (r * n + v)) < colK n es.length by omega,
-    hlt, hdm.1, hdm.2, show ¬ 3 * n + 6 + (r * n + v) < 3 * n by omega,
-    show ¬ 3 * n + 6 + (r * n + v) < 3 * n + 3 by omega,
-    show ¬ 3 * n + 6 + (r * n + v) < 3 * n + 6 by omega,
-    show 3 * n + 6 + (r * n + v) < 6 * n + 6 by omega,
-    ite_false, ite_true, Nat.add_sub_cancel_left, hdiv, hmod]
+  simp only [colPreds, decode_vG hk hr hv, ite_false, ite_true,
+    Nat.add_sub_cancel_left, div_mod_block r hv]
 
 theorem colPreds_vD1 {n : ℕ} {es : List (ℕ × ℕ)} {k r : ℕ}
     (hk : k < es.length) (hr : r < 3) :
     colPreds n es (vD1 n es.length k r) = [vG n es.length k r (es.getD k (0, 0)).1] := by
-  have hL : 6 * n + 6 + r < layerSz n := by unfold layerSz; omega
-  have ⟨hge, hlt⟩ := layer_in_range (n := n) (m := es.length) hk hL
-  have hdm := div_mod_layer (n := n) (m := es.length) (k := k) hL
-  have heq : vD1 n es.length k r = layerBase n es.length k + (6 * n + 6 + r) := by
-    simp [vD1, Nat.add_assoc]
-  unfold colPreds
-  simp only [heq, show ¬ layerBase n es.length k + (6 * n + 6 + r) < colK n es.length by omega,
-    hlt, hdm.1, hdm.2, show ¬ 6 * n + 6 + r < 3 * n by omega,
-    show ¬ 6 * n + 6 + r < 3 * n + 3 by omega, show ¬ 6 * n + 6 + r < 3 * n + 6 by omega,
-    show ¬ 6 * n + 6 + r < 6 * n + 6 by omega, show 6 * n + 6 + r < 6 * n + 9 by omega,
-    ite_false, ite_true, Nat.add_sub_cancel_left]
+  simp only [colPreds, decode_vD1 (n := n) hk hr, ite_false, ite_true, Nat.add_sub_cancel_left]
 
 theorem colPreds_vD2 {n : ℕ} {es : List (ℕ × ℕ)} {k r : ℕ}
     (hk : k < es.length) (hr : r < 3) :
     colPreds n es (vD2 n es.length k r) = [vG n es.length k r (es.getD k (0, 0)).2] := by
-  have hL : 6 * n + 9 + r < layerSz n := by unfold layerSz; omega
-  have ⟨hge, hlt⟩ := layer_in_range (n := n) (m := es.length) hk hL
-  have hdm := div_mod_layer (n := n) (m := es.length) (k := k) hL
-  have heq : vD2 n es.length k r = layerBase n es.length k + (6 * n + 9 + r) := by
-    simp [vD2, Nat.add_assoc]
-  unfold colPreds
-  simp only [heq, show ¬ layerBase n es.length k + (6 * n + 9 + r) < colK n es.length by omega,
-    hlt, hdm.1, hdm.2, show ¬ 6 * n + 9 + r < 3 * n by omega,
-    show ¬ 6 * n + 9 + r < 3 * n + 3 by omega, show ¬ 6 * n + 9 + r < 3 * n + 6 by omega,
-    show ¬ 6 * n + 9 + r < 6 * n + 6 by omega, show ¬ 6 * n + 9 + r < 6 * n + 9 by omega,
-    ite_false, ite_true, Nat.add_sub_cancel_left]
+  simp only [colPreds, decode_vD2 (n := n) hk hr, ite_false, ite_true, Nat.add_sub_cancel_left]
 
 theorem colPreds_vE {n : ℕ} {es : List (ℕ × ℕ)} {r v : ℕ}
     (hr : r < 3) (hv : v < n) :
     colPreds n es (vE n es.length r v) = [vG n es.length (es.length - 1) r v] := by
-  have hrn : r * n + v < 3 * n := mul_add_lt_three hr hv
-  have hdiv : (r * n + v) / n = r := by
-    rw [Nat.mul_comm, Nat.mul_add_div (by omega), Nat.div_eq_of_lt hv, Nat.add_zero]
-  have hmod : (r * n + v) % n = v := Nat.mul_add_mod_of_lt hv
-  unfold colPreds
-  simp only [vE, show ¬ colBEnd n es.length + r * n + v < colK n es.length by
-      simp [colBEnd]; omega,
-    show ¬ colBEnd n es.length + r * n + v < colBEnd n es.length by omega,
-    show colBEnd n es.length + r * n + v < colBSink n es.length by simp [colBSink]; omega,
-    ite_false, ite_true,
-    show colBEnd n es.length + r * n + v - colBEnd n es.length = r * n + v by omega,
-    hdiv, hmod]
+  simp only [colPreds, decode_vE (m := es.length) hr hv, ite_false, ite_true, div_mod_block r hv]
 
 theorem colPreds_tVtx {n : ℕ} {es : List (ℕ × ℕ)} {v : ℕ} (hv : v < n) :
     colPreds n es (tVtx n es.length v) =
       [vE n es.length 0 v, vE n es.length 1 v, vE n es.length 2 v] := by
-  unfold colPreds
-  simp only [tVtx,
-    show ¬ colBSink n es.length + v < colK n es.length by simp [colBSink, colBEnd]; omega,
-    show ¬ colBSink n es.length + v < colBEnd n es.length by simp [colBSink]; omega,
-    show ¬ colBSink n es.length + v < colBSink n es.length by omega,
-    show colBSink n es.length + v < colBSink n es.length + n by omega,
-    ite_false, ite_true, Nat.add_sub_cancel_left]
+  simp only [colPreds, decode_tVtx (m := es.length) hv, ite_false, ite_true]
 
 theorem colPreds_tEdge {n : ℕ} {es : List (ℕ × ℕ)} {r k : ℕ}
     (hr : r < 3) (hk : k < es.length) :
     colPreds n es (tEdge n es.length r k) = [vD1 n es.length k r, vD2 n es.length k r] := by
-  have hrm : r * es.length + k < 3 * es.length := mul_add_lt_three hr hk
-  have hdiv : (r * es.length + k) / es.length = r := by
-    rw [Nat.mul_comm, Nat.mul_add_div (by omega), Nat.div_eq_of_lt hk, Nat.add_zero]
-  have hmod : (r * es.length + k) % es.length = k := Nat.mul_add_mod_of_lt hk
-  unfold colPreds
-  simp only [tEdge,
-    show ¬ colBSink n es.length + n + r * es.length + k < colK n es.length by
-      simp [colBSink, colBEnd]; omega,
-    show ¬ colBSink n es.length + n + r * es.length + k < colBEnd n es.length by
-      simp [colBSink]; omega,
-    show ¬ colBSink n es.length + n + r * es.length + k < colBSink n es.length by omega,
-    show ¬ colBSink n es.length + n + r * es.length + k < colBSink n es.length + n by omega,
-    show colBSink n es.length + n + r * es.length + k < colBSink n es.length + colK n es.length by
-      simp [colK]; omega,
-    ite_false, ite_true,
-    show colBSink n es.length + n + r * es.length + k - (colBSink n es.length + n) =
-      r * es.length + k by omega,
-    hdiv, hmod]
+  simp only [colPreds, decode_tEdge (n := n) hr hk, ite_false, ite_true, div_mod_block r hk]
 
 private def vertKind (n m x : ℕ) : Fin 11 :=
   if x < n then 0
@@ -878,89 +853,31 @@ private theorem vertKind_sEdge {n m r k : ℕ} (hr : r < 3) (hk : k < m) :
 
 private theorem vertKind_vA {n m k r v : ℕ} (hk : k < m) (hr : r < 3) (hv : v < n) :
     vertKind n m (vA n m k r v) = 2 := by
-  have hoff := mul_add_lt_three hr hv
-  have hL : r * n + v < layerSz n := by unfold layerSz; omega
-  have ⟨hge, hlt⟩ := layer_in_range (n := n) (m := m) hk hL
-  have hdm := (div_mod_layer (n := n) (m := m) (k := k) hL).2
-  have heq : vA n m k r v = layerBase n m k + (r * n + v) := by simp [vA, Nat.add_assoc]
-  unfold vertKind
-  simp only [heq, show ¬ layerBase n m k + (r * n + v) < n by simp [colK] at hge; omega,
-    show ¬ layerBase n m k + (r * n + v) < colK n m by omega, hlt, hdm, hoff, ite_false, ite_true]
+  simp only [vertKind, decode_vA hk hr hv, ite_false, ite_true]
 
 private theorem vertKind_vB1 {n m k r : ℕ} (hk : k < m) (hr : r < 3) :
     vertKind n m (vB1 n m k r) = 3 := by
-  have hL : 3 * n + r < layerSz n := by unfold layerSz; omega
-  have ⟨hge, hlt⟩ := layer_in_range (n := n) (m := m) hk hL
-  have hdm := (div_mod_layer (n := n) (m := m) (k := k) hL).2
-  have heq : vB1 n m k r = layerBase n m k + (3 * n + r) := by simp [vB1, Nat.add_assoc]
-  unfold vertKind
-  simp only [heq, show ¬ layerBase n m k + (3 * n + r) < n by simp [colK] at hge; omega,
-    show ¬ layerBase n m k + (3 * n + r) < colK n m by omega, hlt, hdm,
-    show ¬ 3 * n + r < 3 * n by omega, show 3 * n + r < 3 * n + 3 by omega, ite_false, ite_true]
+  simp only [vertKind, decode_vB1 (n := n) hk hr, ite_false, ite_true]
 
 private theorem vertKind_vB2 {n m k r : ℕ} (hk : k < m) (hr : r < 3) :
     vertKind n m (vB2 n m k r) = 4 := by
-  have hL : 3 * n + 3 + r < layerSz n := by unfold layerSz; omega
-  have ⟨hge, hlt⟩ := layer_in_range (n := n) (m := m) hk hL
-  have hdm := (div_mod_layer (n := n) (m := m) (k := k) hL).2
-  have heq : vB2 n m k r = layerBase n m k + (3 * n + 3 + r) := by simp [vB2, Nat.add_assoc]
-  unfold vertKind
-  simp only [heq, show ¬ layerBase n m k + (3 * n + 3 + r) < n by simp [colK] at hge; omega,
-    show ¬ layerBase n m k + (3 * n + 3 + r) < colK n m by omega, hlt, hdm,
-    show ¬ 3 * n + 3 + r < 3 * n by omega, show ¬ 3 * n + 3 + r < 3 * n + 3 by omega,
-    show 3 * n + 3 + r < 3 * n + 6 by omega, ite_false, ite_true]
+  simp only [vertKind, decode_vB2 (n := n) hk hr, ite_false, ite_true]
 
 private theorem vertKind_vG {n m k r v : ℕ} (hk : k < m) (hr : r < 3) (hv : v < n) :
     vertKind n m (vG n m k r v) = 5 := by
-  have hrn := mul_add_lt_three hr hv
-  have hL : 3 * n + 6 + (r * n + v) < layerSz n := by unfold layerSz; omega
-  have ⟨hge, hlt⟩ := layer_in_range (n := n) (m := m) hk hL
-  have hdm := (div_mod_layer (n := n) (m := m) (k := k) hL).2
-  have heq : vG n m k r v = layerBase n m k + (3 * n + 6 + (r * n + v)) := by
-    simp [vG, Nat.add_assoc]
-  unfold vertKind
-  simp only [heq,
-    show ¬ layerBase n m k + (3 * n + 6 + (r * n + v)) < n by simp [colK] at hge; omega,
-    show ¬ layerBase n m k + (3 * n + 6 + (r * n + v)) < colK n m by omega, hlt, hdm,
-    show ¬ 3 * n + 6 + (r * n + v) < 3 * n by omega,
-    show ¬ 3 * n + 6 + (r * n + v) < 3 * n + 3 by omega,
-    show ¬ 3 * n + 6 + (r * n + v) < 3 * n + 6 by omega,
-    show 3 * n + 6 + (r * n + v) < 6 * n + 6 by omega, ite_false, ite_true]
+  simp only [vertKind, decode_vG hk hr hv, ite_false, ite_true]
 
 private theorem vertKind_vD1 {n m k r : ℕ} (hk : k < m) (hr : r < 3) :
     vertKind n m (vD1 n m k r) = 6 := by
-  have hL : 6 * n + 6 + r < layerSz n := by unfold layerSz; omega
-  have ⟨hge, hlt⟩ := layer_in_range (n := n) (m := m) hk hL
-  have hdm := (div_mod_layer (n := n) (m := m) (k := k) hL).2
-  have heq : vD1 n m k r = layerBase n m k + (6 * n + 6 + r) := by simp [vD1, Nat.add_assoc]
-  unfold vertKind
-  simp only [heq, show ¬ layerBase n m k + (6 * n + 6 + r) < n by simp [colK] at hge; omega,
-    show ¬ layerBase n m k + (6 * n + 6 + r) < colK n m by omega, hlt, hdm,
-    show ¬ 6 * n + 6 + r < 3 * n by omega, show ¬ 6 * n + 6 + r < 3 * n + 3 by omega,
-    show ¬ 6 * n + 6 + r < 3 * n + 6 by omega, show ¬ 6 * n + 6 + r < 6 * n + 6 by omega,
-    show 6 * n + 6 + r < 6 * n + 9 by omega, ite_false, ite_true]
+  simp only [vertKind, decode_vD1 (n := n) hk hr, ite_false, ite_true]
 
 private theorem vertKind_vD2 {n m k r : ℕ} (hk : k < m) (hr : r < 3) :
     vertKind n m (vD2 n m k r) = 7 := by
-  have hL : 6 * n + 9 + r < layerSz n := by unfold layerSz; omega
-  have ⟨hge, hlt⟩ := layer_in_range (n := n) (m := m) hk hL
-  have hdm := (div_mod_layer (n := n) (m := m) (k := k) hL).2
-  have heq : vD2 n m k r = layerBase n m k + (6 * n + 9 + r) := by simp [vD2, Nat.add_assoc]
-  unfold vertKind
-  simp only [heq, show ¬ layerBase n m k + (6 * n + 9 + r) < n by simp [colK] at hge; omega,
-    show ¬ layerBase n m k + (6 * n + 9 + r) < colK n m by omega, hlt, hdm,
-    show ¬ 6 * n + 9 + r < 3 * n by omega, show ¬ 6 * n + 9 + r < 3 * n + 3 by omega,
-    show ¬ 6 * n + 9 + r < 3 * n + 6 by omega, show ¬ 6 * n + 9 + r < 6 * n + 6 by omega,
-    show ¬ 6 * n + 9 + r < 6 * n + 9 by omega, ite_false, ite_true]
+  simp only [vertKind, decode_vD2 (n := n) hk hr, ite_false, ite_true]
 
 private theorem vertKind_vE {n m r v : ℕ} (hr : r < 3) (hv : v < n) :
     vertKind n m (vE n m r v) = 8 := by
-  have hrn := mul_add_lt_three hr hv
-  unfold vertKind
-  simp only [show ¬ vE n m r v < n by simp [vE, colBEnd, colK]; omega,
-    show ¬ vE n m r v < colK n m by simp [vE, colBEnd]; omega,
-    show ¬ vE n m r v < colBEnd n m by simp [vE]; omega,
-    show vE n m r v < colBSink n m by simp [vE, colBSink]; omega, ite_false, ite_true]
+  simp only [vertKind, decode_vE (m := m) hr hv, ite_false, ite_true]
 
 private theorem vA_inj {n m k₁ k₂ r₁ r₂ v₁ v₂ : ℕ} (hr₁ : r₁ < 3) (hr₂ : r₂ < 3)
     (hv₁ : v₁ < n) (hv₂ : v₂ < n) (h : vA n m k₁ r₁ v₁ = vA n m k₂ r₂ v₂) :
@@ -1728,121 +1645,60 @@ private theorem colActive_eval {n : ℕ} {es : List (ℕ × ℕ)} {c : ℕ → F
               else vD2 n es.length k r)) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro k r v hk hr hv
-    have hoff := mul_add_lt_three hr hv
-    have hL : r * n + v < layerSz n := by unfold layerSz; omega
-    have ⟨hge, hlt⟩ := layer_in_range (n := n) (m := es.length) hk hL
-    have hdm := div_mod_layer (n := n) (m := es.length) (k := k) hL
-    have hdiv : (r * n + v) / n = r := by
-      rw [Nat.mul_comm, Nat.mul_add_div (by omega), Nat.div_eq_of_lt hv, Nat.add_zero]
-    have hmod : (r * n + v) % n = v := Nat.mul_add_mod_of_lt hv
-    have heq : vA n es.length k r v = layerBase n es.length k + (r * n + v) := by
-      simp [vA, Nat.add_assoc]
-    unfold colActive
-    simp only [heq, show ¬ layerBase n es.length k + (r * n + v) < colK n es.length by omega,
-      hlt, ite_false, ite_true, hdm.1, hdm.2, hoff, hdiv, hmod]
+    simp only [colActive, decode_vA hk hr hv, ite_false, ite_true, div_mod_block r hv]
   · intro k r hk hr
-    have hL : 3 * n + r < layerSz n := by unfold layerSz; omega
-    have ⟨hge, hlt⟩ := layer_in_range (n := n) (m := es.length) hk hL
-    have hdm := div_mod_layer (n := n) (m := es.length) (k := k) hL
-    have heq : vB1 n es.length k r = layerBase n es.length k + (3 * n + r) := by
-      simp [vB1, Nat.add_assoc]
-    unfold colActive
-    simp only [heq, show ¬ layerBase n es.length k + (3 * n + r) < colK n es.length by omega,
-      hlt, hdm.1, hdm.2, show ¬ 3 * n + r < 3 * n by omega,
-      show 3 * n + r < 3 * n + 3 by omega, ite_false, ite_true, Nat.add_sub_cancel_left]
+    simp only [colActive, decode_vB1 (n := n) hk hr, ite_false, ite_true, Nat.add_sub_cancel_left]
   · intro k r hk hr
-    have hL : 3 * n + 3 + r < layerSz n := by unfold layerSz; omega
-    have ⟨hge, hlt⟩ := layer_in_range (n := n) (m := es.length) hk hL
-    have hdm := div_mod_layer (n := n) (m := es.length) (k := k) hL
-    have heq : vB2 n es.length k r = layerBase n es.length k + (3 * n + 3 + r) := by
-      simp [vB2, Nat.add_assoc]
-    unfold colActive
-    simp only [heq, show ¬ layerBase n es.length k + (3 * n + 3 + r) < colK n es.length by omega,
-      hlt, hdm.1, hdm.2, show ¬ 3 * n + 3 + r < 3 * n by omega,
-      show ¬ 3 * n + 3 + r < 3 * n + 3 by omega, show 3 * n + 3 + r < 3 * n + 6 by omega,
-      ite_false, ite_true, Nat.add_sub_cancel_left]
+    simp only [colActive, decode_vB2 (n := n) hk hr, ite_false, ite_true, Nat.add_sub_cancel_left]
   · intro k r v hk hr hv
-    have hrn := mul_add_lt_three hr hv
-    have hL : 3 * n + 6 + (r * n + v) < layerSz n := by unfold layerSz; omega
-    have ⟨hge, hlt⟩ := layer_in_range (n := n) (m := es.length) hk hL
-    have hdm := div_mod_layer (n := n) (m := es.length) (k := k) hL
-    have hdiv : (r * n + v) / n = r := by
-      rw [Nat.mul_comm, Nat.mul_add_div (by omega), Nat.div_eq_of_lt hv, Nat.add_zero]
-    have hmod : (r * n + v) % n = v := Nat.mul_add_mod_of_lt hv
-    have heq : vG n es.length k r v = layerBase n es.length k + (3 * n + 6 + (r * n + v)) := by
-      simp [vG, Nat.add_assoc]
-    unfold colActive
-    simp only [heq,
-      show ¬ layerBase n es.length k + (3 * n + 6 + (r * n + v)) < colK n es.length by omega,
-      hlt, hdm.1, hdm.2, show ¬ 3 * n + 6 + (r * n + v) < 3 * n by omega,
-      show ¬ 3 * n + 6 + (r * n + v) < 3 * n + 3 by omega,
-      show ¬ 3 * n + 6 + (r * n + v) < 3 * n + 6 by omega,
-      show 3 * n + 6 + (r * n + v) < 6 * n + 6 by omega,
-      ite_false, ite_true, Nat.add_sub_cancel_left, hdiv, hmod]
+    simp only [colActive, decode_vG hk hr hv, ite_false, ite_true,
+      Nat.add_sub_cancel_left, div_mod_block r hv]
   · intro k r hk hr
-    have hL : 6 * n + 6 + r < layerSz n := by unfold layerSz; omega
-    have ⟨hge, hlt⟩ := layer_in_range (n := n) (m := es.length) hk hL
-    have hdm := div_mod_layer (n := n) (m := es.length) (k := k) hL
-    have heq : vD1 n es.length k r = layerBase n es.length k + (6 * n + 6 + r) := by
-      simp [vD1, Nat.add_assoc]
-    unfold colActive
-    simp only [heq, show ¬ layerBase n es.length k + (6 * n + 6 + r) < colK n es.length by omega,
-      hlt, hdm.1, hdm.2, show ¬ 6 * n + 6 + r < 3 * n by omega,
-      show ¬ 6 * n + 6 + r < 3 * n + 3 by omega, show ¬ 6 * n + 6 + r < 3 * n + 6 by omega,
-      show ¬ 6 * n + 6 + r < 6 * n + 6 by omega, show 6 * n + 6 + r < 6 * n + 9 by omega,
-      ite_false, ite_true, Nat.add_sub_cancel_left]
+    simp only [colActive, decode_vD1 (n := n) hk hr, ite_false, ite_true, Nat.add_sub_cancel_left]
   · intro k r hk hr
-    have hL : 6 * n + 9 + r < layerSz n := by unfold layerSz; omega
-    have ⟨hge, hlt⟩ := layer_in_range (n := n) (m := es.length) hk hL
-    have hdm := div_mod_layer (n := n) (m := es.length) (k := k) hL
-    have heq : vD2 n es.length k r = layerBase n es.length k + (6 * n + 9 + r) := by
-      simp [vD2, Nat.add_assoc]
-    unfold colActive
-    simp only [heq, show ¬ layerBase n es.length k + (6 * n + 9 + r) < colK n es.length by omega,
-      hlt, hdm.1, hdm.2, show ¬ 6 * n + 9 + r < 3 * n by omega,
-      show ¬ 6 * n + 9 + r < 3 * n + 3 by omega, show ¬ 6 * n + 9 + r < 3 * n + 6 by omega,
-      show ¬ 6 * n + 9 + r < 6 * n + 6 by omega, show ¬ 6 * n + 9 + r < 6 * n + 9 by omega,
-      ite_false, ite_true, Nat.add_sub_cancel_left]
+    simp only [colActive, decode_vD2 (n := n) hk hr, ite_false, ite_true, Nat.add_sub_cancel_left]
   · intro r v hr hv
-    have hrn := mul_add_lt_three hr hv
-    have hdiv : (r * n + v) / n = r := by
-      rw [Nat.mul_comm, Nat.mul_add_div (by omega), Nat.div_eq_of_lt hv, Nat.add_zero]
-    have hmod : (r * n + v) % n = v := Nat.mul_add_mod_of_lt hv
-    unfold colActive
-    simp only [vE, show ¬ colBEnd n es.length + r * n + v < colK n es.length by
-        simp [colBEnd]; omega,
-      show ¬ colBEnd n es.length + r * n + v < colBEnd n es.length by omega,
-      show colBEnd n es.length + r * n + v < colBSink n es.length by simp [colBSink]; omega,
-      ite_false, ite_true,
-      show colBEnd n es.length + r * n + v - colBEnd n es.length = r * n + v by omega,
-      hdiv, hmod]
+    simp only [colActive, decode_vE (m := es.length) hr hv, ite_false, ite_true, div_mod_block r hv]
   · intro v hv
-    unfold colActive
-    simp only [tVtx,
-      show ¬ colBSink n es.length + v < colK n es.length by simp [colBSink, colBEnd]; omega,
-      show ¬ colBSink n es.length + v < colBEnd n es.length by simp [colBSink]; omega,
-      show ¬ colBSink n es.length + v < colBSink n es.length by omega,
-      show colBSink n es.length + v < colBSink n es.length + n by omega,
-      ite_false, ite_true, Nat.add_sub_cancel_left]
+    simp only [colActive, decode_tVtx (m := es.length) hv, ite_false, ite_true]
   · intro r k hr hk
-    have hrm := mul_add_lt_three hr hk
-    have hdiv : (r * es.length + k) / es.length = r := by
-      rw [Nat.mul_comm, Nat.mul_add_div (by omega), Nat.div_eq_of_lt hk, Nat.add_zero]
-    have hmod : (r * es.length + k) % es.length = k := Nat.mul_add_mod_of_lt hk
-    unfold colActive
-    simp only [tEdge,
-      show ¬ colBSink n es.length + n + r * es.length + k < colK n es.length by
-        simp [colBSink, colBEnd]; omega,
-      show ¬ colBSink n es.length + n + r * es.length + k < colBEnd n es.length by
-        simp [colBSink]; omega,
-      show ¬ colBSink n es.length + n + r * es.length + k < colBSink n es.length by omega,
-      show ¬ colBSink n es.length + n + r * es.length + k < colBSink n es.length + n by omega,
-      show colBSink n es.length + n + r * es.length + k <
-        colBSink n es.length + colK n es.length by simp [colK]; omega,
-      ite_false, ite_true,
-      show colBSink n es.length + n + r * es.length + k - (colBSink n es.length + n) =
-        r * es.length + k by omega,
-      hdiv, hmod]
+    simp only [colActive, decode_tEdge (n := n) hr hk, ite_false, ite_true, div_mod_block r hk]
+
+-- The endpoint chosen by the coloring changes the three interior vertices, but both
+-- routes have the same order and active predecessor conditions.
+private theorem edge_path_steps {n : ℕ} {es : List (ℕ × ℕ)} {c : ℕ → Fin 3} {r k : ℕ}
+    (hb : ∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2) (hc : ∀ e ∈ es, c e.1 ≠ c e.2)
+    (hr : r < 3) (hk : k < es.length) :
+    ∃ b g d, colK n es.length ≤ b ∧ b < g ∧ g < d ∧ d < tEdge n es.length r k ∧
+      colActive n es c b = some (sEdge n es.length r k) ∧ colActive n es c g = some b ∧
+      colActive n es c d = some g ∧ colActive n es c (tEdge n es.length r k) = some d := by
+  obtain ⟨hu, hv, huv⟩ := edge_getD_lt hb hk
+  obtain ⟨_, hb₁, hb₂, hg, hd₁, hd₂, _, _, ht⟩ := colActive_eval (n := n) (es := es) (c := c)
+  have hbound : layerBase n es.length (k + 1) ≤ colBEnd n es.length := layerBase_le_colBEnd hk
+  rw [layerBase_succ, layerSz] at hbound
+  by_cases hcr : r = (c (es.getD k (0, 0)).1).val
+  · have hne : r ≠ (c (es.getD k (0, 0)).2).val :=
+      fun h => hc _ (edge_getD_mem hk) (Fin.ext (hcr.symm.trans h))
+    refine ⟨vB2 n es.length k r, vG n es.length k r (es.getD k (0, 0)).2,
+      vD2 n es.length k r, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+    · simp only [vB2, layerBase]; omega
+    · simp only [vB2, vG]; omega
+    · have := mul_add_lt_three hr hv; simp only [vG, vD2]; omega
+    · simp only [vD2, tEdge, colBSink]; omega
+    · rw [hb₂ hk hr, ite_eq_left hcr]
+    · rw [hg hk hr hv, ite_eq_right hne, ite_eq_right huv.symm, ite_eq_left (And.intro rfl hcr)]
+    · rw [hd₂ hk hr, ite_eq_left hcr]
+    · rw [ht hr hk, ite_eq_right (not_not.mpr hcr)]
+  · refine ⟨vB1 n es.length k r, vG n es.length k r (es.getD k (0, 0)).1,
+      vD1 n es.length k r, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+    · simp only [vB1, layerBase]; omega
+    · simp only [vB1, vG]; omega
+    · have := mul_add_lt_three hr hu; simp only [vG, vD1]; omega
+    · simp only [vD1, tEdge, colBSink]; omega
+    · rw [hb₁ hk hr, ite_eq_left hcr]
+    · rw [hg hk hr hu, ite_eq_right hcr, ite_eq_left rfl]
+    · rw [hd₁ hk hr, ite_eq_left hcr]
+    · rw [ht hr hk, ite_eq_left hcr]
 
 private theorem colInst_complete {n : ℕ} {es : List (ℕ × ℕ)} (hn : 0 < n) (hm : 0 < es.length)
     (hb : ∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2)
@@ -1908,11 +1764,6 @@ private theorem colInst_complete {n : ℕ} {es : List (ℕ × ℕ)} (hn : 0 < n)
     by_cases hsub : vertKind n es.length y ∈ ({2, 3, 4, 6, 7, 8} : List (Fin 11))
     · exact colArc_sub_unique hm hb arc1 arc2 hsub
     · -- Remaining kinds for `y`: 0 (`sVtx`), 1 (`sEdge`), 5 (`vG`).
-      have hprop : ∀ k < es.length, c (es.getD k (0, 0)).1 ≠ c (es.getD k (0, 0)).2 := by
-        intro k hk
-        have hmem : es.getD k (0, 0) ∈ es := by
-          rw [List.getD_eq_getElem _ _ hk]; exact List.getElem_mem hk
-        exact hc _ hmem
       -- Show `x` is uniquely determined from `y` and `colActive` for kinds 0, 1, 5.
       have huniq_k0 : ∀ {v x : ℕ}, v < n → colK n es.length ≤ x →
           x < colBSink n es.length + colK n es.length → colActive n es c x = some (sVtx v) →
@@ -2010,7 +1861,7 @@ private theorem colInst_complete {n : ℕ} {es : List (ℕ × ℕ)} (hn : 0 < n)
           rw [hx, hev.2.2.2.2.2.1 hk hr] at ha
           by_cases hcr : r = (c (es.getD k (0, 0)).1).val
           · have hne : r ≠ (c v).val := fun h =>
-              hprop k hk (Fin.ext (by rw [← hcr, h, hve]))
+              hc _ (edge_getD_mem hk) (Fin.ext (by rw [← hcr, h, hve]))
             simp only [hx, hne, ite_false]
             simp only [hcr, ne_eq, not_true_eq_false, ite_false]
           · simp only [hcr, ite_false] at ha; cases ha
@@ -2273,7 +2124,6 @@ private theorem colInst_complete {n : ℕ} {es : List (ℕ × ℕ)} (hn : 0 < n)
     let k := d % es.length
     have hr : r < 3 := (Nat.div_lt_iff_lt_mul hm).2 (by omega)
     have hk : k < es.length := Nat.mod_lt _ hm
-    have hrm : r * es.length + k < 3 * es.length := mul_add_lt_three hr hk
     have hi_eq : i = sEdge n es.length r k := by
       have hdm := Nat.div_add_mod d es.length; rw [Nat.mul_comm] at hdm
       simp only [sEdge, r, k]
@@ -2282,114 +2132,32 @@ private theorem colInst_complete {n : ℕ} {es : List (ℕ × ℕ)} (hn : 0 < n)
     clear_value r k d
     have hte_eq : colBSink n es.length + i = tEdge n es.length r k := by
       rw [hi_eq]; simp [sEdge, tEdge, Nat.add_assoc]
-    obtain ⟨hu, hv, huv⟩ := edge_getD_lt hb hk
-    have hcuv : c (es.getD k (0, 0)).1 ≠ c (es.getD k (0, 0)).2 := by
-      have hmem : es.getD k (0, 0) ∈ es := by
-        rw [List.getD_eq_getElem _ _ hk]; exact List.getElem_mem hk
-      exact hc _ hmem
-    have hne_val : (c (es.getD k (0, 0)).1).val ≠ (c (es.getD k (0, 0)).2).val :=
-      fun h => hcuv (Fin.ext h)
-    have hpw5 : ∀ a₁ a₂ a₃ a₄ a₅ : ℕ, a₁ < a₂ → a₂ < a₃ → a₃ < a₄ → a₄ < a₅ →
-        ([a₁, a₂, a₃, a₄, a₅] : List ℕ).Pairwise (· < ·) := by
-      intro a₁ a₂ a₃ a₄ a₅ h1 h2 h3 h4
-      simp only [List.pairwise_cons, List.mem_cons, List.not_mem_nil, or_false,
-        List.Pairwise.nil, and_true]
-      refine ⟨?_, ?_, ?_, ?_, ?_⟩
-      · rintro x (rfl | rfl | rfl | rfl) <;> omega
-      · rintro x (rfl | rfl | rfl) <;> omega
-      · rintro x (rfl | rfl) <;> omega
-      · rintro x rfl; omega
-      · rintro x hx; exact hx.elim
-    by_cases hcr : r = (c (es.getD k (0, 0)).1).val
-    · let path : List ℕ := [sEdge n es.length r k, vB2 n es.length k r,
-        vG n es.length k r (es.getD k (0, 0)).2, vD2 n es.length k r, tEdge n es.length r k]
-      have hlt1 : sEdge n es.length r k < vB2 n es.length k r := by
-        simp only [sEdge, vB2, layerBase, colK]; omega
-      have hlt2 : vB2 n es.length k r < vG n es.length k r (es.getD k (0, 0)).2 := by
-        simp only [vB2, vG]; omega
-      have hlt3 : vG n es.length k r (es.getD k (0, 0)).2 < vD2 n es.length k r := by
-        have := mul_add_lt_three hr hv; simp only [vG, vD2]; omega
-      have hlt4 : vD2 n es.length k r < tEdge n es.length r k := by
-        have h1 := layerBase_le_colBEnd (n := n) (m := es.length) hk
-        rw [layerBase_succ] at h1; simp only [vD2, tEdge, colBSink, layerSz] at h1 ⊢; omega
-      have hpw : path.Pairwise (· < ·) := hpw5 _ _ _ _ _ hlt1 hlt2 hlt3 hlt4
-      have hbd : ∀ z ∈ path, z = i ∨
-          (colK n es.length ≤ z ∧ z < colBSink n es.length + colK n es.length) := by
-        intro z hz
-        simp only [path, List.mem_cons, List.not_mem_nil, or_false] at hz
-        have ht_lt : tEdge n es.length r k < colBSink n es.length + colK n es.length := by
-          rw [← hte_eq]; omega
-        rcases hz with rfl | rfl | rfl | rfl | rfl
-        · exact Or.inl hi_eq.symm
-        · right; exact ⟨by simp only [vB2, layerBase]; omega, by omega⟩
-        · right; exact ⟨by simp only [vG, layerBase]; omega, by omega⟩
-        · right; exact ⟨by simp only [vD2, layerBase]; omega, by omega⟩
-        · right; exact ⟨by simp only [tEdge, colBSink, colBEnd]; omega, ht_lt⟩
-      have hconsec : ∀ a b, (a, b) ∈ path.zip path.tail →
-          colK n es.length ≤ b ∧ colActive n es c b = some a := by
-        intro a b hab
-        simp only [path, List.tail_cons, List.zip_cons_cons, List.zip_nil_right, List.mem_cons,
-          List.not_mem_nil, or_false, Prod.mk.injEq] at hab
-        rcases hab with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-        · exact ⟨by simp only [vB2, layerBase]; omega,
-            by rw [hev.2.2.1 hk hr]; simp only [hcr, ite_true]⟩
-        · exact ⟨by simp only [vG, layerBase]; omega,
-            by rw [hev.2.2.2.1 hk hr hv]
-               simp only [hcr, hne_val, huv.symm, ite_false, ite_true, and_self]⟩
-        · exact ⟨by simp only [vD2, layerBase]; omega,
-            by rw [hev.2.2.2.2.2.1 hk hr]; simp only [hcr, ite_true]⟩
-        · exact ⟨by simp only [tEdge, colBSink, colBEnd]; omega,
-            by rw [hev.2.2.2.2.2.2.2.2 hr hk]
-               simp only [hcr, ne_eq, not_true_eq_false, ite_false]⟩
-      have hlast : path.getLast? = some (colBSink n es.length + i) := by
-        simp only [path, List.getLast?_cons_cons, List.getLast?_singleton, hte_eq]
-      exact ⟨path, by simp [path, hi_eq], hlast, hpw, hbd, hconsec,
-        huniq_of_path hlast
-          (fun z hz => by rcases hbd z hz with rfl | ⟨_, h2⟩ <;> omega) hconsec⟩
-    · let path : List ℕ := [sEdge n es.length r k, vB1 n es.length k r,
-        vG n es.length k r (es.getD k (0, 0)).1, vD1 n es.length k r, tEdge n es.length r k]
-      have hlt1 : sEdge n es.length r k < vB1 n es.length k r := by
-        simp only [sEdge, vB1, layerBase, colK]; omega
-      have hlt2 : vB1 n es.length k r < vG n es.length k r (es.getD k (0, 0)).1 := by
-        simp only [vB1, vG]; omega
-      have hlt3 : vG n es.length k r (es.getD k (0, 0)).1 < vD1 n es.length k r := by
-        have := mul_add_lt_three hr hu; simp only [vG, vD1]; omega
-      have hlt4 : vD1 n es.length k r < tEdge n es.length r k := by
-        have h1 := layerBase_le_colBEnd (n := n) (m := es.length) hk
-        rw [layerBase_succ] at h1; simp only [vD1, tEdge, colBSink, layerSz] at h1 ⊢; omega
-      have hpw : path.Pairwise (· < ·) := hpw5 _ _ _ _ _ hlt1 hlt2 hlt3 hlt4
-      have hbd : ∀ z ∈ path, z = i ∨
-          (colK n es.length ≤ z ∧ z < colBSink n es.length + colK n es.length) := by
-        intro z hz
-        simp only [path, List.mem_cons, List.not_mem_nil, or_false] at hz
-        have ht_lt : tEdge n es.length r k < colBSink n es.length + colK n es.length := by
-          rw [← hte_eq]; omega
-        rcases hz with rfl | rfl | rfl | rfl | rfl
-        · exact Or.inl hi_eq.symm
-        · right; exact ⟨by simp only [vB1, layerBase]; omega, by omega⟩
-        · right; exact ⟨by simp only [vG, layerBase]; omega, by omega⟩
-        · right; exact ⟨by simp only [vD1, layerBase]; omega, by omega⟩
-        · right; exact ⟨by simp only [tEdge, colBSink, colBEnd]; omega, ht_lt⟩
-      have hconsec : ∀ a b, (a, b) ∈ path.zip path.tail →
-          colK n es.length ≤ b ∧ colActive n es c b = some a := by
-        intro a b hab
-        simp only [path, List.tail_cons, List.zip_cons_cons, List.zip_nil_right, List.mem_cons,
-          List.not_mem_nil, or_false, Prod.mk.injEq] at hab
-        rcases hab with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-        · exact ⟨by simp only [vB1, layerBase]; omega,
-            by rw [hev.2.1 hk hr]; simp only [hcr, ne_eq, not_false_eq_true, ite_true]⟩
-        · exact ⟨by simp only [vG, layerBase]; omega,
-            by rw [hev.2.2.2.1 hk hr hu]; simp only [hcr, ite_false, ite_true]⟩
-        · exact ⟨by simp only [vD1, layerBase]; omega,
-            by rw [hev.2.2.2.2.1 hk hr]; simp only [hcr, ne_eq, not_false_eq_true, ite_true]⟩
-        · exact ⟨by simp only [tEdge, colBSink, colBEnd]; omega,
-            by rw [hev.2.2.2.2.2.2.2.2 hr hk]
-               simp only [hcr, ne_eq, not_false_eq_true, ite_true]⟩
-      have hlast : path.getLast? = some (colBSink n es.length + i) := by
-        simp only [path, List.getLast?_cons_cons, List.getLast?_singleton, hte_eq]
-      exact ⟨path, by simp [path, hi_eq], hlast, hpw, hbd, hconsec,
-        huniq_of_path hlast
-          (fun z hz => by rcases hbd z hz with rfl | ⟨_, h2⟩ <;> omega) hconsec⟩
+    obtain ⟨b, g, d, hKb, hbg, hgd, hdt, hab, hag, had, hat⟩ := edge_path_steps hb hc hr hk
+    rw [← hi_eq] at hab
+    rw [← hte_eq] at hdt hat
+    let path := [i, b, g, d, colBSink n es.length + i]
+    have hlast : path.getLast? = some (colBSink n es.length + i) := rfl
+    have hpw : path.Pairwise (· < ·) := by
+      apply List.IsChain.pairwise
+      simp only [path, List.isChain_cons_cons, List.isChain_singleton, and_true]
+      exact ⟨hi.trans_le hKb, hbg, hgd, hdt⟩
+    have hbd : ∀ z ∈ path, z = i ∨
+        (colK n es.length ≤ z ∧ z < colBSink n es.length + colK n es.length) := by
+      intro z hz
+      simp only [path, List.mem_cons, List.not_mem_nil, or_false] at hz
+      omega
+    have hconsec : ∀ x y, (x, y) ∈ path.zip path.tail →
+        colK n es.length ≤ y ∧ colActive n es c y = some x := by
+      intro x y hxy
+      simp only [path, List.tail_cons, List.zip_cons_cons, List.zip_nil_right, List.mem_cons,
+        List.not_mem_nil, or_false, Prod.mk.injEq] at hxy
+      rcases hxy with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+      · exact ⟨hKb, hab⟩
+      · exact ⟨by omega, hag⟩
+      · exact ⟨by omega, had⟩
+      · exact ⟨by omega, hat⟩
+    exact ⟨path, rfl, hlast, hpw, hbd, hconsec, huniq_of_path hlast
+      (fun z hz => by rcases hbd z hz with rfl | ⟨_, h2⟩ <;> omega) hconsec⟩
 
 theorem colInst_wellFormed {n : ℕ} {es : List (ℕ × ℕ)} (hn : 0 < n) (hm : 0 < es.length)
     (hb : ∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2) :

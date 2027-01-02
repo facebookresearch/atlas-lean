@@ -105,14 +105,12 @@ private theorem sum_pow_mul_pow_mul_choose_mul (a b : ℝ) (n : ℕ) :
     push_cast at hc ⊢
     linear_combination a ^ (i + 1) * b ^ (n - i) * hc
 
--- The proof works for every real `k`; keep the hypothesis `2 ≤ k` of Proposition 5.2.
-set_option linter.unusedVariables false in
 /-- **Binomial sum of generalized Fibonacci polynomials as an integral.** Let $d$ and $g$ be
 polynomials with integer coefficients, let $F_m$ be the generalized Fibonacci polynomials with
 $F_0 = 0$, $F_1 = 1$ and $F_{m+2} = d F_{m+1} + g F_m$, and let $x$ be a real number with
 $d(x)^2 + 4 g(x) \ge 0$ and $g(x) \ne 0$. Let $\Phi \colon \mathbb{Z} \to \mathbb{R}$ satisfy
 $\Phi(m) = F_m(x)$ for $m \ge 0$ and $\Phi(m+2) = d(x) \Phi(m+1) + g(x) \Phi(m)$ for every integer
-$m$. Then for every real $k \ge 2$ and every integer $n \ge 1$,
+$m$. Then for every real $k$ and every integer $n \ge 1$,
 $$\sum_{i=0}^{n} (-1)^{n+1} \binom{n}{i} (k+1)^i (k-1)^{n-i} g(x)^i \, \Phi(n-2i)
   = n \int_{-k}^{k} \Big(y \sqrt{d(x)^2 + 4 g(x)} + d(x)\Big)^{n-1} dy.$$
 
@@ -126,7 +124,7 @@ public theorem gfp_fib_binomial_sum_eq_integral (d g : ℤ[X]) (x : ℝ)
     (hx : 0 ≤ aeval x d ^ 2 + 4 * aeval x g) (hg : aeval x g ≠ 0) (F : ℤ → ℝ)
     (hF : ∀ m : ℕ, F m = aeval x (generalizedFibonacciPolynomial 0 1 d g m))
     (hrec : ∀ m : ℤ, F (m + 2) = aeval x d * F (m + 1) + aeval x g * F m)
-    {k : ℝ} (hk : 2 ≤ k) {n : ℕ} (hn : 1 ≤ n) :
+    {k : ℝ} {n : ℕ} (hn : 1 ≤ n) :
     ∑ i ∈ range (n + 1), (-1) ^ (n + 1) * (n.choose i : ℝ) * (k + 1) ^ i * (k - 1) ^ (n - i) *
         aeval x g ^ i * F ((n : ℤ) - 2 * i) =
       n * ∫ y in -k..k, (y * Real.sqrt (aeval x d ^ 2 + 4 * aeval x g) + aeval x d) ^ (n - 1) := by

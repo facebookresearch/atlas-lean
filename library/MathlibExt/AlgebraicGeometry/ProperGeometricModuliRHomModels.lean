@@ -10,6 +10,7 @@ module
 public import MathlibExt.AlgebraicGeometry.ProperGeometricCoefficientFamilies
 public import MathlibExt.AlgebraicGeometry.NativeLargeModuleLifts
 public import MathlibExt.AlgebraicGeometry.GeometricPerfectDGYonedaModels
+public import MathlibExt.AlgebraicGeometry.ProperGeometricModuliRHomNativeLargeModuleEndomorphismIsomorphism
 
 /-!
 # Native full-enveloping geometric moduli points and their RHom span
@@ -284,16 +285,23 @@ theorem pointGeometryHomLeg_quasiIso :
 
 section DerivedComparison
 
-variable [QuasiIso ML.endomorphismMap]
-  [QuasiIso (pointModulePostHomLeg O L J C D B SB UL T F P A Q FB SA R V M ML Y I Z G)]
+variable [QuasiIso (pointModulePostHomLeg O L J C D B SB UL T F P A Q FB SA R V M ML Y I Z G)]
   [QuasiIso (pointModulePreHomLeg O L J C D B SB UL T F P A Q FB SA R V M ML Y I Z G)]
   [QuasiIso (pointGeometryModuleHomLeg O L J C D B SB UL T F P A Q FB SA R V M ML Y I Z G)]
 
-/-- The actual derived RHom comparison is the composite of the five fixed source-normalized span legs. -/
+/-- The actual derived RHom comparison is the composite of the five fixed source-normalized span
+legs.
+The lift leg is a quasi-isomorphism by `native_large_module_endomorphism_isomorphism` and the
+geometric augmentation leg by `pointGeometryHomLeg_quasiIso`; the two projective-module legs and
+the geometric module leg are assumed to be quasi-isomorphisms. -/
 def pointDerivedRHomIso :
     DerivedCategory.Q.obj ((largeCochainLift B.ring).obj (derivedEndomorphisms M)) ≅
       DerivedCategory.Q.obj
         (pointGeometricEndomorphisms O L J C D B SB UL T F P A Q FB SA R V M ML Y I Z G) := by
+  haveI : IsIso ML.endomorphismMap := by
+    open WantedExt.AlgebraicGeometry.ProperGeometricModuliRHomWanted in
+    exact native_large_module_endomorphism_isomorphism _ UL _ _ ML
+  haveI : QuasiIso ML.endomorphismMap := inferInstance
   letI := pointGeometryHomLeg_quasiIso O L J C D B SB UL T F P A Q FB SA R V M ML Y I Z G
   exact asIso (DerivedCategory.Q.map ML.endomorphismMap) ≪≫
     asIso (DerivedCategory.Q.map

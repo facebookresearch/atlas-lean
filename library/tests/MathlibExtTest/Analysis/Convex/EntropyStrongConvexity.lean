@@ -32,6 +32,6 @@ example {x y : L1 3} (hx : x ∈ simplex 3) (hy : y ∈ simplex 3) :
   linarith
 
 example {u : L1 3} (hu : u ∈ simplex 3) : entropy u - entropy (uniform 3) ≤ Real.log 3 := by
-  exact_mod_cast entropy_sub_entropy_uniform_le (by norm_num) hu
+  exact_mod_cast entropy_sub_entropy_uniform_le hu
 
 end MathlibExtTest.Analysis.Convex.EntropyStrongConvexity

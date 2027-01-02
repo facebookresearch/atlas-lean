@@ -15,17 +15,18 @@ The source also shows (Theorem 4.7) that deciding whether $R(\mathcal T_z)$ is s
 ## Depends on
 
 - [Infinitary rational relations and ω-rational functions](infinitary-rational-relations-and-omega-rational.md)
-- [Analytical hierarchy](../../../../degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md)
+- [$\Pi^1_n$-completeness under injective reductions](../../../../degrees-and-hierarchies/analytical-hierarchy/is-analytical-pi-complete.md)
 
 ## Proof depends on
 
+- [Π¹₂ upper bounds for four problems about infinitary rational relations](pi12-upper-bounds-for-infinitary-rational-relations.md)
 - [Universality of real-time Büchi one-counter automata is Π¹₂-complete](../../../../omega-automata-and-games/weighted-and-counter-omega-automata/omega-languages-of-one-counter-automata/universality-of-one-counter-omega-languages.md)
+- [Cofiniteness of real-time Büchi one-counter languages is Π¹₂-complete](../../../../omega-automata-and-games/weighted-and-counter-omega-automata/omega-languages-of-one-counter-automata/cofiniteness-of-one-counter-omega-languages.md)
 - [Inclusion and equivalence of real-time Büchi one-counter automata are Π¹₂-complete](../../../../omega-automata-and-games/weighted-and-counter-omega-automata/omega-languages-of-one-counter-automata/inclusion-of-one-counter-omega-languages.md)
-
-## Expansion
-
-Membership is as for one-counter automata: each property is a universal quantifier over pairs of infinite words (and runs) followed by an existential quantifier over runs, with an arithmetical matrix. For hardness, a coding from the source's earlier work simulates real-time Büchi one-counter automata by Büchi transducers: with $h(x)=C\,0\,x(1)\,C\,0^2\,x(2)\,C\cdots$ and $\alpha=C\,0\,C\,0^2\,C\,0^3\cdots$, an injective computable $H'$ maps $\mathcal C_z$ to a transducer accepting $(h(L(\mathcal C_z))\cup h(\Omega^\omega)^-)\times\{\alpha\}\ \cup\ \Omega'^\omega\times(\Omega'^\omega\setminus\{\alpha\})$. Then $L(\mathcal C_z)=\Omega^\omega$ iff $R(\mathcal T_{H'(z)})$ is universal, $L(\mathcal C_z)$ is cofinite iff $R(\mathcal T_{H'(z)})$ is, and $H'$ preserves inclusion and equivalence (proof of Theorem 4.6), so the $\Pi^1_2$-completeness of universality (Theorem 3.9), cofiniteness (Theorem 3.13) and inclusion and equivalence (Theorem 3.15) for one-counter automata transfers. A good expansion adds and links pages for the cofiniteness result for real-time Büchi one-counter automata and for the coding $H'$ (Lemma 4.5, proved in an earlier paper of the author). Earlier proofs via Post's correspondence problem gave only $\Sigma^0_1$- or $\Pi^0_1$-hardness.
+- [Four reductions from one-counter languages to infinitary rational relations](one-counter-transducer-reductions.md) via the [two-tape coding](one-counter-transducer-coding.md).
 
 ## Sources
 
-- Olivier Finkel, "Highly Undecidable Problems For Infinite Computations", *RAIRO - Theoretical Informatics and Applications* 43(2), 2009, pp. 339–364, doi:[10.1051/ita/2009001](https://doi.org/10.1051/ita/2009001); read in arXiv:0901.0373v1 ([arXiv](https://arxiv.org/abs/0901.0373v1)), whose numbering is used: Section 4: Definition 4.1 (two-tape Büchi automata), Lemmas 4.2, 4.3 and 4.5, Proposition 4.4, Theorem 4.6 and its proof, and Theorem 4.7; Theorems 3.9, 3.13 and 3.15 in Section 3.
+- [Olivier Finkel, *Highly Undecidable Problems For Infinite Computations*][finkel2009highly], *RAIRO – Theoretical Informatics and Applications* 43(2), 2009, 339–364, doi:[10.1051/ita/2009001](https://doi.org/10.1051/ita/2009001). Journal numbering: Definitions 2.8–2.9 (p. 343); Theorems 3.9, 3.13 and 3.15 (pp. 349–351); Definition 4.1, Lemmas 4.2–4.3, Proposition 4.4, Lemma 4.5, Theorem 4.6 and its proof, and Theorem 4.7 (pp. 358–361).
+
+[finkel2009highly]: https://www.numdam.org/item/ITA_2009__43_2_339_0.pdf

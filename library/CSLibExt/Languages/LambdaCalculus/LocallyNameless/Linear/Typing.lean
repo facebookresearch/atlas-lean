@@ -995,12 +995,12 @@ theorem fv_subset_dom (h : Γ ⊢ t ∶ A) : t.fv ⊆ Γ.dom := by
   | abs L _ ih =>
     simp only [fv]
     exact Term.fv_subset_of_open fun x hx => by simpa [dom_cons] using ih x hx
-  | app hs _ _ ih₁ ih₂ => rw [hs.dom_eq]; exact Finset.union_subset_union ih₁ ih₂
-  | pair hs _ _ ih₁ ih₂ => rw [hs.dom_eq]; exact Finset.union_subset_union ih₁ ih₂
+  | app hs _ _ ih₁ ih₂ | pair hs _ _ ih₁ ih₂ | caseUnit hs _ _ ih₁ ih₂ =>
+    rw [hs.dom_eq]
+    exact Finset.union_subset_union ih₁ ih₂
   | casePair L hs _ hu ih₁ ih₂ =>
     rw [hs.dom_eq]; exact Finset.union_subset_union ih₁ (casePair_body_fv ih₂)
   | unit => simp [fv]
-  | caseUnit hs _ _ ih₁ ih₂ => rw [hs.dom_eq]; exact Finset.union_subset_union ih₁ ih₂
   | lpair _ _ ih₁ ih₂ => exact Finset.union_subset ih₁ ih₂
   | proj₁ _ ih => exact ih
   | proj₂ _ ih => exact ih
@@ -1026,10 +1026,10 @@ theorem dom_subset_fv (h : Γ ⊢ t ∶ A) (ht : t.NoDiscard) : Γ.dom ⊆ t.fv 
     simp only [fv]
     exact Term.subset_fv_of_open fun x hx => by
       simpa [dom_cons] using ih x hx (Term.noDiscard_openRec_fvar 0 ht)
-  | app hs _ _ ih₁ ih₂ =>
-    intro ht; rw [hs.dom_eq]; exact Finset.union_subset_union (ih₁ ht.1) (ih₂ ht.2)
-  | pair hs _ _ ih₁ ih₂ =>
-    intro ht; rw [hs.dom_eq]; exact Finset.union_subset_union (ih₁ ht.1) (ih₂ ht.2)
+  | app hs _ _ ih₁ ih₂ | pair hs _ _ ih₁ ih₂ | caseUnit hs _ _ ih₁ ih₂ =>
+    intro ht
+    rw [hs.dom_eq]
+    exact Finset.union_subset_union (ih₁ ht.1) (ih₂ ht.2)
   | casePair L hs _ _ ih₁ ih₂ =>
     intro ht
     rw [hs.dom_eq]
@@ -1038,8 +1038,6 @@ theorem dom_subset_fv (h : Γ ⊢ t ∶ A) (ht : t.NoDiscard) : Γ.dom ⊆ t.fv 
     simpa [dom_cons] using
       ih₂ x hx y hy hxy (Term.noDiscard_openRec_fvar 0 (Term.noDiscard_openRec_fvar 1 ht.2))
   | unit => intro _; simp [Context.dom]
-  | caseUnit hs _ _ ih₁ ih₂ =>
-    intro ht; rw [hs.dom_eq]; exact Finset.union_subset_union (ih₁ ht.1) (ih₂ ht.2)
   | lpair _ _ ih₁ _ => intro ht; exact (ih₁ ht.1).trans Finset.subset_union_left
   | proj₁ _ ih => exact ih
   | proj₂ _ ih => exact ih
@@ -1131,15 +1129,7 @@ theorem occ_eq_one (h : Γ ⊢ t ∶ A) (ht : t.Multiplicative) (hx : x ∈ Γ.d
         (by rw [dom_cons]; exact Finset.mem_insert_of_mem hx)
       rw [Term.open', Term.occ_openRec_fvar 0 (Ne.symm hz.1)] at this
       exact this
-    | app hs h₁ h₂ ih₁ ih₂ =>
-      intro ht hx
-      simp only [occ]
-      rcases Finset.mem_union.1 (hs.dom_eq ▸ hx) with hx | hx
-      · rw [ih₁ ht.1 hx, occ_eq_zero_iff.2 fun hm =>
-          Finset.disjoint_left.1 hs.disjoint hx (h₂.fv_subset_dom hm)]
-      · rw [ih₂ ht.2 hx, occ_eq_zero_iff.2 fun hm =>
-          Finset.disjoint_right.1 hs.disjoint hx (h₁.fv_subset_dom hm)]
-    | pair hs h₁ h₂ ih₁ ih₂ =>
+    | app hs h₁ h₂ ih₁ ih₂ | pair hs h₁ h₂ ih₁ ih₂ | caseUnit hs h₁ h₂ ih₁ ih₂ =>
       intro ht hx
       simp only [occ]
       rcases Finset.mem_union.1 (hs.dom_eq ▸ hx) with hx | hx
@@ -1165,22 +1155,9 @@ theorem occ_eq_one (h : Γ ⊢ t ∶ A) (ht : t.Multiplicative) (hx : x ∈ Γ.d
         rw [this, occ_eq_zero_iff.2 fun hm =>
           Finset.disjoint_right.1 hs.disjoint hx (h₁.fv_subset_dom hm)]
     | unit => intro _ hx; simp [Context.dom] at hx
-    | caseUnit hs h₁ h₂ ih₁ ih₂ =>
-      intro ht hx
-      simp only [occ]
-      rcases Finset.mem_union.1 (hs.dom_eq ▸ hx) with hx | hx
-      · rw [ih₁ ht.1 hx, occ_eq_zero_iff.2 fun hm =>
-          Finset.disjoint_left.1 hs.disjoint hx (h₂.fv_subset_dom hm)]
-      · rw [ih₂ ht.2 hx, occ_eq_zero_iff.2 fun hm =>
-          Finset.disjoint_right.1 hs.disjoint hx (h₁.fv_subset_dom hm)]
-    | lpair => intro ht; exact ht.elim
-    | proj₁ => intro ht; exact ht.elim
-    | proj₂ => intro ht; exact ht.elim
-    | inl => intro ht; exact ht.elim
-    | inr => intro ht; exact ht.elim
-    | casePlus => intro ht; exact ht.elim
-    | lunit => intro ht; exact ht.elim
-    | caseZero => intro ht; exact ht.elim
+    | lpair | proj₁ | proj₂ | inl | inr | casePlus | lunit | caseZero =>
+      intro ht
+      exact ht.elim
 
 /-- When every finite set of names misses some name (`[HasFresh Var]`), a typed term does not
 mention names outside its context. -/
@@ -1244,6 +1221,9 @@ private theorem subst_aux (hs : Γ ⊢ s ∶ A) {Θ : Context Var (Ty Base)} {B'
     (ht : Θ ⊢ t ∶ B') :
     ∀ {Δ : Context Var (Ty Base)}, Θ.Perm (⟨x, A⟩ :: Δ) → (Γ ++ Δ)✓ → Γ ++ Δ ⊢ t[x := s] ∶ B' := by
   have hslc := hs.lc
+  have subst_outside {u : Term Var} {Ξ : Context Var (Ty Base)} (hu : u.fv ⊆ Ξ.dom)
+      (hx : x ∉ Ξ.keys) : u.subst x s = u :=
+    subst_fresh (s := s) fun hm => hx (by simpa [Context.dom] using hu hm)
   induction ht with
   | @var y D =>
     intro Δ hp hwf
@@ -1259,54 +1239,32 @@ private theorem subst_aux (hs : Γ ⊢ s ∶ A) {Θ : Context Var (Ty Base)} {B'
     have := ih z hz.1.1 ((hp.cons _).trans (List.Perm.swap _ _ _)) (wf_middle hwf hz.2)
     rw [subst_open_var hz.1.2 hslc] at this
     exact this.perm List.perm_middle
-  | app hsp h₁ h₂ ih₁ ih₂ =>
+  | app hsp h₁ h₂ ih₁ ih₂ | pair hsp h₁ h₂ ih₁ ih₂ | caseUnit hsp h₁ h₂ ih₁ ih₂ =>
     intro Δ hp hwf
     simp only [subst_eq, Term.subst]
     rcases split_locate hsp hp with ⟨Δ₁, hp₁, hΔ, hx⟩ | ⟨Δ₂, hp₂, hΔ, hx⟩
     · obtain ⟨hs', hwf'⟩ := split_subst_left hwf hΔ
-      have e := subst_fresh (s := s) fun hm => hx (by simpa [Context.dom] using h₂.fv_subset_dom hm)
-      rw [subst_eq] at e; rw [e]
-      exact Typing.app hs' (ih₁ hp₁ hwf') h₂
+      rw [subst_outside h₂.fv_subset_dom hx]
+      constructor
+      · exact hs'
+      · exact ih₁ hp₁ hwf'
+      · exact h₂
     · obtain ⟨hs', hwf'⟩ := split_subst_right hwf hΔ
-      have e := subst_fresh (s := s) fun hm => hx (by simpa [Context.dom] using h₁.fv_subset_dom hm)
-      rw [subst_eq] at e; rw [e]
-      exact Typing.app hs' h₁ (ih₂ hp₂ hwf')
-  | pair hsp h₁ h₂ ih₁ ih₂ =>
-    intro Δ hp hwf
-    simp only [subst_eq, Term.subst]
-    rcases split_locate hsp hp with ⟨Δ₁, hp₁, hΔ, hx⟩ | ⟨Δ₂, hp₂, hΔ, hx⟩
-    · obtain ⟨hs', hwf'⟩ := split_subst_left hwf hΔ
-      have e := subst_fresh (s := s) fun hm => hx (by simpa [Context.dom] using h₂.fv_subset_dom hm)
-      rw [subst_eq] at e; rw [e]
-      exact Typing.pair hs' (ih₁ hp₁ hwf') h₂
-    · obtain ⟨hs', hwf'⟩ := split_subst_right hwf hΔ
-      have e := subst_fresh (s := s) fun hm => hx (by simpa [Context.dom] using h₁.fv_subset_dom hm)
-      rw [subst_eq] at e; rw [e]
-      exact Typing.pair hs' h₁ (ih₂ hp₂ hwf')
-  | caseUnit hsp h₁ h₂ ih₁ ih₂ =>
-    intro Δ hp hwf
-    simp only [subst_eq, Term.subst]
-    rcases split_locate hsp hp with ⟨Δ₁, hp₁, hΔ, hx⟩ | ⟨Δ₂, hp₂, hΔ, hx⟩
-    · obtain ⟨hs', hwf'⟩ := split_subst_left hwf hΔ
-      have e := subst_fresh (s := s) fun hm => hx (by simpa [Context.dom] using h₂.fv_subset_dom hm)
-      rw [subst_eq] at e; rw [e]
-      exact Typing.caseUnit hs' (ih₁ hp₁ hwf') h₂
-    · obtain ⟨hs', hwf'⟩ := split_subst_right hwf hΔ
-      have e := subst_fresh (s := s) fun hm => hx (by simpa [Context.dom] using h₁.fv_subset_dom hm)
-      rw [subst_eq] at e; rw [e]
-      exact Typing.caseUnit hs' h₁ (ih₂ hp₂ hwf')
+      rw [subst_outside h₁.fv_subset_dom hx]
+      constructor
+      · exact hs'
+      · exact h₁
+      · exact ih₂ hp₂ hwf'
   | @casePair Θ Θ₁ Δb A' B'' C' t u L hsp h₁ hu ih₁ ih₂ =>
     intro Δ hp hwf
     simp only [subst_eq, Term.subst]
     rcases split_locate hsp hp with ⟨Δ₁, hp₁, hΔ, hx⟩ | ⟨Δ₂, hp₂, hΔ, hx⟩
     · obtain ⟨hs', hwf'⟩ := split_subst_left hwf hΔ
       have hfu := casePair_body_fv fun z hz w hw hzw => (hu z hz w hw hzw).fv_subset_dom
-      have e := subst_fresh (s := s) fun hm => hx (by simpa [Context.dom] using hfu hm)
-      rw [subst_eq] at e; rw [e]
+      rw [subst_outside hfu hx]
       exact Typing.casePair L hs' (ih₁ hp₁ hwf') hu
     · obtain ⟨hs', hwf'⟩ := split_subst_right hwf hΔ
-      have e := subst_fresh (s := s) fun hm => hx (by simpa [Context.dom] using h₁.fv_subset_dom hm)
-      rw [subst_eq] at e; rw [e]
+      rw [subst_outside h₁.fv_subset_dom hx]
       refine Typing.casePair (L ∪ {x} ∪ (Γ ++ Δ₂).dom) hs' h₁ fun z hz w hw hzw => ?_
       simp only [Finset.mem_union, Finset.mem_singleton, not_or] at hz hw
       have hwf'' : (Γ ++ ⟨w, B''⟩ :: ⟨z, A'⟩ :: Δ₂)✓ :=
@@ -1338,13 +1296,10 @@ private theorem subst_aux (hs : Γ ⊢ s ∶ A) {Θ : Context Var (Ty Base)} {B'
         simpa [dom_cons] using (hu z hz).fv_subset_dom
       have hfv : v.fv ⊆ Δb.dom := Term.fv_subset_of_open fun z hz => by
         simpa [dom_cons] using (hv z hz).fv_subset_dom
-      have eu := subst_fresh (s := s) fun hm => hx (by simpa [Context.dom] using hfu hm)
-      have ev := subst_fresh (s := s) fun hm => hx (by simpa [Context.dom] using hfv hm)
-      rw [subst_eq] at eu ev; rw [eu, ev]
+      rw [subst_outside hfu hx, subst_outside hfv hx]
       exact Typing.casePlus L hs' (ih₁ hp₁ hwf') hu hv
     · obtain ⟨hs', hwf'⟩ := split_subst_right hwf hΔ
-      have e := subst_fresh (s := s) fun hm => hx (by simpa [Context.dom] using h₁.fv_subset_dom hm)
-      rw [subst_eq] at e; rw [e]
+      rw [subst_outside h₁.fv_subset_dom hx]
       refine Typing.casePlus (L ∪ {x} ∪ (Γ ++ Δ₂).dom) hs' h₁ (fun z hz => ?_) (fun z hz => ?_)
       · simp only [Finset.mem_union, Finset.mem_singleton, not_or] at hz
         have := ihu z hz.1.1 ((hp₂.cons _).trans (List.Perm.swap _ _ _)) (wf_middle hwf' hz.2)
@@ -1364,8 +1319,7 @@ private theorem subst_aux (hs : Γ ⊢ s ∶ A) {Θ : Context Var (Ty Base)} {B'
     · obtain ⟨hs', hwf'⟩ := split_subst_left hwf hΔ
       exact Typing.caseZero hs' (ih₁ hp₁ hwf')
     · obtain ⟨hs', hwf'⟩ := split_subst_right hwf hΔ
-      have e := subst_fresh (s := s) fun hm => hx (by simpa [Context.dom] using h₁.fv_subset_dom hm)
-      rw [subst_eq] at e; rw [e]
+      rw [subst_outside h₁.fv_subset_dom hx]
       exact Typing.caseZero hs' h₁
 
 /-- **Linear substitution** (Property 1 of Pfenning's lecture notes on linear functional

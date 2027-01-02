@@ -10,7 +10,7 @@ $0\le s<1$.
 ## Proof depends on
 
 - [Uniform convergence](unweighted-coefficient-uniform-convergence.md)
-- [Nonnegativity of the finite coefficient](finite-coefficient-nonnegative.md)
+- [Nonnegativity of the unweighted finite coefficient](unweighted-finite-coefficient-is-nonnegative.md)
 
 ## Expansion
 
@@ -19,3 +19,4 @@ Prove the positive lower bound furnished by a nonzero seed and a uniform upper b
 ## Sources
 
 - [TotientAsymptotic.lean — `totient_asymptotic_formula`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/TotientAsymptotic.lean#L118-L127)
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

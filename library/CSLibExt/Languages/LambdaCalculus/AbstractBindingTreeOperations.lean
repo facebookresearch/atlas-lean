@@ -242,7 +242,7 @@ theorem exists_named_resolve_eq [DecidableEq Name] [Infinite Name]
 
 /-- **Renaming surrounding slots.** Apply `f` to references to the surrounding scope. Leave
 free names and locally introduced slots unchanged, lifting `f` past the slots of each argument. -/
-def renameBound : {n m : ℕ} → (Fin n → Fin m) →
+@[expose] def renameBound : {n m : ℕ} → (Fin n → Fin m) →
     AbstractBindingTree arity binds Name n → AbstractBindingTree arity binds Name m
   | _, _, _, .fvar x => .fvar x
   | _, _, f, .bvar i => .bvar (f i)

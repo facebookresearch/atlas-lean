@@ -122,40 +122,14 @@ private def candidateScripts : List α → List α → List (EditScript α)
       (candidateScripts source target).map (EditStep.substitute sourceValue targetValue :: ·) ++
       (candidateScripts source target).map (EditStep.keep sourceValue :: ·)
 
-private theorem mem_candidateScripts [DecidableEq α] :
-    ∀ (script : EditScript α) (source target : List α),
-      script.Transforms source target → script ∈ candidateScripts source target
-  | [], source, target, h => by
-      cases source <;> simp_all [EditScript.Transforms, EditScript.apply?, candidateScripts]
-  | .keep value :: script, [], target, h => by
-      simp [EditScript.Transforms, EditScript.apply?] at h
-  | .keep value :: script, sourceValue :: source, target, h => by
-      simp only [EditScript.Transforms, EditScript.apply?, beq_iff_eq] at h
-      split_ifs at h with hvalue
-      obtain ⟨output, houtput, rfl⟩ := Option.map_eq_some_iff.mp h
-      subst hvalue
-      simp [candidateScripts, mem_candidateScripts script source output houtput]
-  | .delete value :: script, [], target, h => by
-      simp [EditScript.Transforms, EditScript.apply?] at h
-  | .delete value :: script, sourceValue :: source, target, h => by
-      simp only [EditScript.Transforms, EditScript.apply?, beq_iff_eq] at h
-      split_ifs at h with hvalue
-      subst hvalue
-      have hmem := mem_candidateScripts script source target h
-      cases target <;> simp [candidateScripts, hmem]
-  | .insert value :: script, source, target, h => by
-      simp only [EditScript.Transforms, EditScript.apply?] at h
-      obtain ⟨output, houtput, rfl⟩ := Option.map_eq_some_iff.mp h
-      have hmem := mem_candidateScripts script source output houtput
-      cases source <;> simp [candidateScripts, hmem]
-  | .substitute value targetValue :: script, [], target, h => by
-      simp [EditScript.Transforms, EditScript.apply?] at h
-  | .substitute value targetValue :: script, sourceValue :: source, target, h => by
-      simp only [EditScript.Transforms, EditScript.apply?, beq_iff_eq] at h
-      split_ifs at h with hvalue
-      obtain ⟨output, houtput, rfl⟩ := Option.map_eq_some_iff.mp h
-      subst hvalue
-      simp [candidateScripts, mem_candidateScripts script source output houtput]
+private theorem mem_candidateScripts [DecidableEq α] {script : EditScript α}
+    {source target : List α} (h : script.Transforms source target) :
+    script ∈ candidateScripts source target := by
+  unfold EditScript.Transforms at h
+  fun_induction EditScript.apply? script source generalizing target with
+  | case9 _ _ source =>
+    cases source <;> cases target <;> grind [candidateScripts, Option.map_eq_some_iff]
+  | _ => cases target <;> grind [candidateScripts, Option.map_eq_some_iff]
 
 private theorem transforms_insertAll [DecidableEq α] :
     ∀ target : List α,
@@ -206,7 +180,7 @@ theorem exists_transforms_weightedCost_eq [DecidableEq α] (costs : EditCosts α
     refine ((candidateScripts source target).toFinset.finite_toSet.image
       (EditScript.weightedCost costs)).subset ?_
     rintro _ ⟨script, rfl⟩
-    exact ⟨script.1, by simpa using mem_candidateScripts script.1 source target script.2, rfl⟩
+    exact ⟨script.1, by simpa using mem_candidateScripts script.2, rfl⟩
   obtain ⟨script, hscript⟩ := hnonempty.csInf_mem hfinite
   exact ⟨script.1, script.2, hscript⟩
 

@@ -184,6 +184,28 @@ private lemma triangle_four
   exact (h.triangle y a c e ha hc he).trans
     (add_le_add (h.triangle y a b c ha hb hc) le_rfl)
 
+/-- Two indices projecting within `t` of a third project within `2 * t` of each other. -/
+private lemma near_pair
+    {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞}
+    (h : ProjectionAxioms d t) {y a b c : I} (ha : a ≠ y) (hb : b ≠ y) (hc : c ≠ y)
+    (hac : d y a c ≤ t) (hbc : d y b c ≤ t) : d y a b ≤ 2 * t := by
+  rw [h.symmetry y b c hb hc] at hbc
+  exact (h.triangle y a c b ha hc hb).trans (by simpa only [two_mul] using add_le_add hac hbc)
+
+/-- Moving both endpoints by at most `t` changes a projection distance by at most `2 * t`. -/
+private lemma near_bounds
+    {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞}
+    (h : ProjectionAxioms d t) {y x z a b : I} (hx : x ≠ y) (hz : z ≠ y) (ha : a ≠ y) (hb : b ≠ y)
+    (hxa : d y x a ≤ t) (hzb : d y z b ≤ t) :
+    d y a b ≤ d y x z + 2 * t ∧ d y x z ≤ d y a b + 2 * t := by
+  have aux {x z a b : I} (hx : x ≠ y) (hz : z ≠ y) (ha : a ≠ y) (hb : b ≠ y)
+      (hxa : d y x a ≤ t) (hbz : d y b z ≤ t) : d y x z ≤ d y a b + 2 * t := calc
+    _ ≤ d y x a + d y a b + d y b z := triangle_four h hx ha hb hz
+    _ ≤ t + d y a b + t := add_le_add (add_le_add hxa le_rfl) hbz
+    _ = _ := by simp [two_mul, add_comm, add_left_comm]
+  exact ⟨aux ha hb hx hz (by rwa [h.symmetry y a x ha hx]) hzb,
+    aux hx hz ha hb hxa (by rwa [h.symmetry y b z hb hz])⟩
+
 private lemma other_behrstock
     {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞}
     (h : ProjectionAxioms d t) {y x z : I}
@@ -216,17 +238,11 @@ private lemma hull_swap
 
 private lemma between_reverse
     {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞}
-    (h : ProjectionAxioms d t) {a x b : I} :
-    Between d t a x b ↔ Between d t b x a := by
-  constructor
-  · rintro (rfl | rfl | ⟨ha, hb, hd⟩)
-    · exact Or.inr (Or.inl rfl)
-    · exact Or.inl rfl
-    · exact Or.inr (Or.inr ⟨hb, ha, by rwa [h.symmetry x b a hb ha]⟩)
-  · rintro (rfl | rfl | ⟨hb, ha, hd⟩)
-    · exact Or.inr (Or.inl rfl)
-    · exact Or.inl rfl
-    · exact Or.inr (Or.inr ⟨ha, hb, by rwa [h.symmetry x a b ha hb]⟩)
+    (h : ProjectionAxioms d t) {a x b : I} (hp : Between d t a x b) : Between d t b x a := by
+  rcases hp with rfl | rfl | ⟨ha, hb, hd⟩
+  · exact Or.inr (Or.inl rfl)
+  · exact Or.inl rfl
+  · exact Or.inr (Or.inr ⟨hb, ha, by rwa [h.symmetry x b a hb ha]⟩)
 
 private lemma between_endpoint_close
     {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞}
@@ -255,13 +271,9 @@ private lemma hull_avoids
       · have hh := h.diagonal x y hyx
         have ht : t ≤ 2 * t := by simp [two_mul]
         exact (not_lt_of_ge (hh.trans ht)) hd'
-    · have hx := between_endpoint_close h hxy hby hp.1
-      have hz := between_endpoint_close h hzy hby hp.2
-      rw [h.symmetry y z b hzy hby] at hz
-      have := (h.triangle y x b z hxy hby hzy).trans (add_le_add hx hz)
-      exact (not_lt_of_ge (by simpa [two_mul] using this)) hd
-  refine ⟨avoid a b hp, avoid b a ?_⟩
-  exact ⟨(between_reverse h).mp hp.1, (between_reverse h).mp hp.2⟩
+    · exact (not_lt_of_ge (near_pair h hxy hzy hby (between_endpoint_close h hxy hby hp.1)
+        (between_endpoint_close h hzy hby hp.2))) hd
+  exact ⟨avoid a b hp, avoid b a ⟨between_reverse h hp.1, between_reverse h hp.2⟩⟩
 
 private lemma between_close
     {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞}
@@ -289,10 +301,8 @@ private lemma hull_close
     (hp : (a, b) ∈ Hull d t x z) :
     (d y x a ≤ t ∧ d y z b ≤ t) ∨ (d y x b ≤ t ∧ d y z a ≤ t) := by
   obtain ⟨hay, hby⟩ := hull_avoids h hxy hzy hd hp
-  have impossible (c : I) (hc : c ≠ y) (hx : d y x c ≤ t) (hz : d y z c ≤ t) : False := by
-    rw [h.symmetry y z c hzy hc] at hz
-    have hh := (h.triangle y x c z hxy hc hzy).trans (add_le_add hx hz)
-    exact (not_lt_of_ge (by simpa [two_mul] using hh)) hd
+  have impossible (c : I) (hc : c ≠ y) (hx : d y x c ≤ t) (hz : d y z c ≤ t) : False :=
+    (not_lt_of_ge (near_pair h hxy hzy hc hx hz)) hd
   rcases between_close h hxy hay hby hp.1 with hxa | hxb
   · rcases between_close h hzy hay hby hp.2 with hza | hzb
     · exact (impossible a hay hxa hza).elim
@@ -308,23 +318,9 @@ private lemma hull_bounds
     (hp : (a, b) ∈ Hull d t x z) :
     d y a b ≤ d y x z + 2 * t ∧ d y x z ≤ d y a b + 2 * t := by
   obtain ⟨hay, hby⟩ := hull_avoids h hxy hzy hd hp
-  have aux (a b : I) (hay : a ≠ y) (hby : b ≠ y)
-      (hxa : d y x a ≤ t) (hzb : d y z b ≤ t) :
-      d y a b ≤ d y x z + 2 * t ∧ d y x z ≤ d y a b + 2 * t := by
-    have hax : d y a x ≤ t := by rwa [h.symmetry y a x hay hxy]
-    have hbz : d y b z ≤ t := by rwa [h.symmetry y b z hby hzy]
-    constructor
-    · calc
-        d y a b ≤ d y a x + d y x z + d y z b := triangle_four h hay hxy hzy hby
-        _ ≤ t + d y x z + t := add_le_add (add_le_add hax le_rfl) hzb
-        _ = d y x z + 2 * t := by simp [two_mul, add_comm, add_left_comm]
-    · calc
-        d y x z ≤ d y x a + d y a b + d y b z := triangle_four h hxy hay hby hzy
-        _ ≤ t + d y a b + t := add_le_add (add_le_add hxa le_rfl) hbz
-        _ = d y a b + 2 * t := by simp [two_mul, add_comm, add_left_comm]
   rcases hull_close h hxy hzy hd hp with ⟨ha, hb⟩ | ⟨hb, ha⟩
-  · exact aux a b hay hby ha hb
-  · simpa [h.symmetry y b a hby hay] using aux b a hby hay hb ha
+  · exact near_bounds h hxy hzy hay hby ha hb
+  · simpa only [h.symmetry y b a hby hay] using near_bounds h hxy hzy hby hay hb ha
 
 private lemma hull_subset
     {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞}
@@ -431,6 +427,12 @@ private lemma scale_add
     (m : ℝ≥0∞) * t + (n : ℝ≥0∞) * t := by
   rw [Nat.cast_add, add_mul]
 
+/-- Distinct positions of a sequence that is injective up to `n` carry distinct indices. -/
+private lemma seq_ne
+    {I : Type*} {n : ℕ} {f : ℕ → I} (hi : ∀ i j, i ≤ n → j ≤ n → f i = f j → i = j)
+    {i j : ℕ} (hin : i ≤ n) (hjn : j ≤ n) (hij : i ≠ j) : f i ≠ f j :=
+  fun he => hij (hi i j hin hjn he)
+
 private lemma seq_close
     {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞}
     (h : ProjectionAxioms d t) (n : ℕ) (f : ℕ → I)
@@ -443,28 +445,12 @@ private lemma seq_close
   | succ n ih =>
     by_cases hn0 : n = 0
     · subst n
-      simp only [Nat.zero_add]
-      apply h.diagonal
-      intro hh
-      have := hi 0 1 (by omega) (by omega) hh
-      omega
+      exact h.diagonal _ _ (seq_ne hi (by omega) (by omega) (by omega))
     · have hn : 0 < n := Nat.pos_of_ne_zero hn0
-      have hf0n : f 0 ≠ f n := by
-        intro he
-        have := hi 0 n (by omega) (by omega) he
-        omega
-      have hf1n : f (n + 1) ≠ f n := by
-        intro he
-        have := hi (n + 1) n (by omega) (by omega) he
-        omega
-      have hf0n1 : f 0 ≠ f (n + 1) := by
-        intro he
-        have := hi 0 (n + 1) (by omega) (by omega) he
-        omega
-      have hprev : f (n - 1) ≠ f n := by
-        intro he
-        have := hi (n - 1) n (by omega) (by omega) he
-        omega
+      have hf0n : f 0 ≠ f n := seq_ne hi (by omega) (by omega) (by omega)
+      have hf1n : f (n + 1) ≠ f n := seq_ne hi (by omega) (by omega) (by omega)
+      have hf0n1 : f 0 ≠ f (n + 1) := seq_ne hi (by omega) (by omega) (by omega)
+      have hprev : f (n - 1) ≠ f n := seq_ne hi (by omega) (by omega) (by omega)
       have hh : d (f n) (f 0) (f (n - 1)) ≤ t :=
         ih hn (fun i j hi' hj' => hi i j (by omega) (by omega))
           (fun i hi' hj' => hl i hi' (by omega))
@@ -512,8 +498,7 @@ private lemma seq_close_start
       have e2 : j - a + 1 = j - (a - 1) := by omega
       rw [e1, e2] at ht
       rw [h.symmetry (f (j - a)) (f (j - (a - 1))) (f (j - (a + 1)))
-        (by intro he; have := hi (j - (a - 1)) (j - a) (by omega) (by omega) he; omega)
-        (by intro he; have := hi (j - (a + 1)) (j - a) (by omega) (by omega) he; omega)]
+        (seq_ne hi (by omega) (by omega) (by omega)) (seq_ne hi (by omega) (by omega) (by omega))]
       exact ht)
   have e1 : j - (j - i) = i := by omega
   have e2 : j - (j - i - 1) = i + 1 := by omega
@@ -535,9 +520,8 @@ namespace ForcePath
 
 private lemma ne
     {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞} {x : I} {z : I} (p : ForcePath d t x z)
-    {i j : ℕ} (hi : i ≤ p.len) (hj : j ≤ p.len) (hij : i ≠ j) : p.v i ≠ p.v j := by
-  intro he
-  exact hij (p.inj i j hi hj he)
+    {i j : ℕ} (hi : i ≤ p.len) (hj : j ≤ p.len) (hij : i ≠ j) : p.v i ≠ p.v j :=
+  seq_ne p.inj hi hj hij
 
 private lemma raw
     {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞} {x : I} {z : I} (p : ForcePath d t x z)
@@ -570,35 +554,19 @@ private lemma global_large
     {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞} {x : I} {z : I} (p : ForcePath d t x z)
     (h : ProjectionAxioms d t) {i j k : ℕ}
     (hij : i < j) (hjk : j < k) (hkn : k ≤ p.len) :
-    3 * t < d (p.v j) (p.v i) (p.v k) := by
-  have ha := p.end_close h hij (by omega)
-  have hb := p.start_close h hjk hkn
-  have hni : p.v i ≠ p.v j := p.ne (by omega) (by omega) (by omega)
-  have hnk : p.v k ≠ p.v j := p.ne hkn (by omega) (by omega)
-  have hprev : p.v (j - 1) ≠ p.v j := p.ne (by omega) (by omega) (by omega)
-  have hnext : p.v (j + 1) ≠ p.v j := p.ne (by omega) (by omega) (by omega)
-  rw [h.symmetry (p.v j) (p.v i) (p.v (j - 1)) hni hprev] at ha
-  have ht : d (p.v j) (p.v (j - 1)) (p.v (j + 1)) ≤ d (p.v j) (p.v i) (p.v k) + 2 * t := by
-    calc
-      _ ≤ d (p.v j) (p.v (j - 1)) (p.v i) + d (p.v j) (p.v i) (p.v k) +
-          d (p.v j) (p.v k) (p.v (j + 1)) := triangle_four h hprev hni hnk hnext
-      _ ≤ t + d (p.v j) (p.v i) (p.v k) + t := add_le_add (add_le_add ha le_rfl) hb
-      _ = _ := by simp [two_mul, add_comm, add_assoc]
-  exact cut_mul ht (by norm_num; exact p.raw h (by omega) (by omega))
+    3 * t < d (p.v j) (p.v i) (p.v k) :=
+  cut_mul (near_bounds h (p.ne (by omega) (by omega) (by omega)) (p.ne hkn (by omega) (by omega))
+    (p.ne (by omega) (by omega) (by omega)) (p.ne (by omega) (by omega) (by omega))
+    (p.end_close h hij (by omega)) (p.start_close h hjk hkn)).1
+    (by norm_num; exact p.raw h (by omega) (by omega))
 
 private lemma forward_small
     {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞} {x : I} {z : I} (p : ForcePath d t x z)
     (h : ProjectionAxioms d t) {i j k : ℕ}
     (hij : i < j) (hik : i < k) (hjn : j ≤ p.len) (hkn : k ≤ p.len) :
-    d (p.v i) (p.v j) (p.v k) ≤ 2 * t := by
-  have hji : p.v j ≠ p.v i := p.ne hjn (by omega) (by omega)
-  have hki : p.v k ≠ p.v i := p.ne hkn (by omega) (by omega)
-  have hnext : p.v (i + 1) ≠ p.v i := p.ne (by omega) (by omega) (by omega)
-  have hj := p.start_close h hij hjn
-  have hk := p.start_close h hik hkn
-  rw [h.symmetry (p.v i) (p.v k) (p.v (i + 1)) hki hnext] at hk
-  exact (h.triangle (p.v i) (p.v j) (p.v (i + 1)) (p.v k) hji hnext hki).trans
-    (by simpa [two_mul] using add_le_add hj hk)
+    d (p.v i) (p.v j) (p.v k) ≤ 2 * t :=
+  near_pair h (p.ne hjn (by omega) (by omega)) (p.ne hkn (by omega) (by omega))
+    (p.ne (by omega) (by omega) (by omega)) (p.start_close h hij hjn) (p.start_close h hik hkn)
 
 private noncomputable def direct
     {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞}
@@ -621,15 +589,18 @@ private lemma backward_small
     {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞} {x : I} {z : I} (p : ForcePath d t x z)
     (h : ProjectionAxioms d t) {i j k : ℕ}
     (hji : j < i) (hki : k < i) (hin : i ≤ p.len) :
-    d (p.v i) (p.v j) (p.v k) ≤ 2 * t := by
-  have hji' : p.v j ≠ p.v i := p.ne (by omega) hin (by omega)
-  have hki' : p.v k ≠ p.v i := p.ne (by omega) hin (by omega)
-  have hprev : p.v (i - 1) ≠ p.v i := p.ne (by omega) hin (by omega)
-  have hj := p.end_close h hji hin
-  have hk := p.end_close h hki hin
-  rw [h.symmetry (p.v i) (p.v k) (p.v (i - 1)) hki' hprev] at hk
-  exact (h.triangle (p.v i) (p.v j) (p.v (i - 1)) (p.v k) hji' hprev hki').trans
-    (by simpa [two_mul] using add_le_add hj hk)
+    d (p.v i) (p.v j) (p.v k) ≤ 2 * t :=
+  near_pair h (p.ne (by omega) hin (by omega)) (p.ne (by omega) hin (by omega))
+    (p.ne (by omega) hin (by omega)) (p.end_close h hji hin) (p.end_close h hki hin)
+
+/-- An inner vertex of a force path differs from both endpoints and separates them. -/
+private lemma inner_large
+    {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞} {x : I} {z : I} (p : ForcePath d t x z)
+    (h : ProjectionAxioms d t) {i : ℕ} (hi : i ≤ p.len) (hi0 : i ≠ 0) (hin : i ≠ p.len) :
+    p.v i ≠ x ∧ p.v i ≠ z ∧ 3 * t < d (p.v i) x z := by
+  simpa only [p.first, p.last] using And.intro (p.ne hi (Nat.zero_le _) hi0)
+    (And.intro (p.ne hi le_rfl hin)
+      (p.global_large h (i := 0) (j := i) (k := p.len) (by omega) (by omega) le_rfl))
 
 private lemma insertion_fresh
     {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞} {x : I} {z : I} (p : ForcePath d t x z)
@@ -657,8 +628,8 @@ private noncomputable def insert
     (hwi : w ≠ p.v i) (hwi1 : w ≠ p.v (i + 1))
     (hw : 7 * t < modified d t w (p.v i) (p.v (i + 1))) : ForcePath d t x z := by
   classical
-  let f : ℕ → I := fun j => if j ≤ i then p.v j else if j = i + 1 then w else p.v (j - 1)
-  have before (j : ℕ) (hj : j ≤ i) : f j = p.v j := by simp [f, hj]
+  let f : ℕ → I := fun j => if j = i + 1 then w else p.v (if j ≤ i then j else j - 1)
+  have before (j : ℕ) (hj : j ≤ i) : f j = p.v j := by simp [f, hj, show j ≠ i + 1 by omega]
   have middle : f (i + 1) = w := by simp [f]
   have after (j : ℕ) (hj : i + 1 < j) : f j = p.v (j - 1) := by
     simp [f, show ¬ j ≤ i by omega, show j ≠ i + 1 by omega]
@@ -667,37 +638,13 @@ private noncomputable def insert
   · exact (before 0 (by omega)).trans p.first
   · exact (after (p.len + 1) (by omega)).trans (by simpa using p.last)
   · intro a b ha hb he
-    by_cases ha0 : a ≤ i
-    · rw [before a ha0] at he
-      by_cases hb0 : b ≤ i
-      · rw [before b hb0] at he
-        exact p.inj a b (by omega) (by omega) he
-      · by_cases hb1 : b = i + 1
-        · rw [hb1, middle] at he
-          exact (fresh a (by omega) he.symm).elim
-        · rw [after b (by omega)] at he
-          have := p.inj a (b - 1) (by omega) (by omega) he
-          omega
-    · by_cases ha1 : a = i + 1
-      · rw [ha1, middle] at he
-        by_cases hb0 : b ≤ i
-        · rw [before b hb0] at he
-          exact (fresh b (by omega) he).elim
-        · by_cases hb1 : b = i + 1
-          · omega
-          · rw [after b (by omega)] at he
-            exact (fresh (b - 1) (by omega) he).elim
-      · rw [after a (by omega)] at he
-        by_cases hb0 : b ≤ i
-        · rw [before b hb0] at he
-          have := p.inj (a - 1) b (by omega) (by omega) he
-          omega
-        · by_cases hb1 : b = i + 1
-          · rw [hb1, middle] at he
-            exact (fresh (a - 1) (by omega) he.symm).elim
-          · rw [after b (by omega)] at he
-            have := p.inj (a - 1) (b - 1) (by omega) (by omega) he
-            omega
+    by_cases ha1 : a = i + 1 <;> by_cases hb1 : b = i + 1 <;>
+      simp only [f, ha1, hb1, ↓reduceIte] at he
+    · omega
+    · exact (fresh _ (by split_ifs <;> omega) he).elim
+    · exact (fresh _ (by split_ifs <;> omega) he.symm).elim
+    · have := p.inj _ _ (by split_ifs <;> omega) (by split_ifs <;> omega) he
+      split_ifs at this <;> omega
   · intro j hj hjn
     by_cases hj0 : j < i
     · rw [before j (by omega), before (j - 1) (by omega), before (j + 1) (by omega)]
@@ -762,13 +709,7 @@ private lemma path_length_bound
     · simp [s, hi, p.first]
     by_cases hin : i.val = p.len
     · simp [s, hin, p.last]
-    have hix : p.v i.val ≠ x := by
-      simpa only [p.first] using p.ne (i := i.val) (j := 0) (by omega) (by omega) hi
-    have hiz : p.v i.val ≠ z := by
-      simpa only [p.last] using p.ne (i := i.val) (j := p.len) (by omega) le_rfl hin
-    have hg : 3 * t < d (p.v i.val) x z := by
-      simpa only [p.first, p.last] using
-        p.global_large h (i := 0) (j := i.val) (k := p.len) (by omega) (by omega) le_rfl
+    obtain ⟨hix, hiz, hg⟩ := p.inner_large h (Nat.le_of_lt_succ i.isLt) hi hin
     have ht : t ≤ 3 * t := by
       simpa using (scale_mono (t := t) (by omega : 1 ≤ 3))
     exact Or.inr (Or.inr ⟨hix, hiz, ht.trans_lt hg⟩)
@@ -781,25 +722,25 @@ private lemma path_length_bound
   rw [Fintype.card_fin] at hc
   omega
 
+/-- A nonempty class of force paths with fixed endpoints has a member of maximal length. -/
+private lemma exists_longest
+    {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞}
+    (h : ProjectionAxioms d t) {x z : I} {P : ForcePath d t x z → Prop}
+    {p : ForcePath d t x z} (hp : P p) : ∃ q, P q ∧ ∀ q', P q' → q'.len ≤ q.len := by
+  obtain ⟨b, hb⟩ := path_length_bound h x z
+  have hs : {n | ∃ q, P q ∧ q.len = n}.Finite :=
+    (Set.finite_le_nat b).subset (by rintro _ ⟨q, -, rfl⟩; exact hb q)
+  obtain ⟨_, ⟨q, hq, rfl⟩, hmax⟩ := hs.exists_maximal ⟨p.len, p, hp, rfl⟩
+  exact ⟨q, hq, fun q' hq' => (le_total q'.len q.len).elim id (hmax ⟨q', hq', rfl⟩)⟩
+
 private lemma exists_terminal
     {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞}
     (h : ProjectionAxioms d t) {x z : I}
     (p : ForcePath d t x z) : ∃ q : ForcePath d t x z, Terminal q := by
-  classical
-  obtain ⟨b, hb⟩ := path_length_bound h x z
-  let s : Set ℕ := {n | ∃ q : ForcePath d t x z, q.len = n}
-  have hs : s.Finite := (Set.finite_le_nat b).subset (by rintro n ⟨q, rfl⟩; exact hb q)
-  obtain ⟨n, hn, hmax⟩ := hs.exists_maximal ⟨p.len, p, rfl⟩
-  obtain ⟨q, rfl⟩ := hn
-  refine ⟨q, ?_⟩
-  intro i hi w hw hw'
+  obtain ⟨q, -, hmax⟩ := exists_longest h (P := fun _ => True) (p := p) trivial
+  refine ⟨q, fun i hi w hw hw' => ?_⟩
   by_contra hh
-  have hh' := lt_of_not_ge hh
-  let q' := q.insert h i hi w hw hw' hh'
-  have hlen : q'.len = q.len + 1 := rfl
-  have hq' : q'.len ∈ s := ⟨q', rfl⟩
-  have := hmax hq' (by omega)
-  omega
+  exact Nat.not_succ_le_self q.len (hmax (q.insert h i hi w hw hw' (lt_of_not_ge hh)) trivial)
 
 private lemma exists_terminal_last
     {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞}
@@ -808,15 +749,8 @@ private lemma exists_terminal_last
     (hp : ∀ w, w ≠ p.v (p.len - 1) → w ≠ z →
       modified d t w (p.v (p.len - 1)) z ≤ 7 * t) :
     ∃ q : ForcePath d t x z, Terminal q ∧ q.v (q.len - 1) = p.v (p.len - 1) := by
-  classical
-  obtain ⟨b, hb⟩ := path_length_bound h x z
-  let s : Set ℕ := {n | ∃ q : ForcePath d t x z,
-    q.len = n ∧ q.v (q.len - 1) = p.v (p.len - 1)}
-  have hs : s.Finite := (Set.finite_le_nat b).subset (by
-    rintro n ⟨q, rfl, hq⟩
-    exact hb q)
-  obtain ⟨n, hn, hmax⟩ := hs.exists_maximal ⟨p.len, p, rfl, rfl⟩
-  obtain ⟨q, rfl, hq⟩ := hn
+  obtain ⟨q, hq, hmax⟩ := exists_longest h
+    (P := fun q => q.v (q.len - 1) = p.v (p.len - 1)) (p := p) rfl
   refine ⟨q, ?_, hq⟩
   intro i hi w hw hw'
   by_contra hh
@@ -832,17 +766,12 @@ private lemma exists_terminal_last
       rw [ee]
       simpa only [ei, hq] using hbad
     exact (not_lt_of_ge hbad') hh'
-  let q' := q.insert h i hi w hw hw' hh'
-  have hlen : q'.len = q.len + 1 := rfl
-  have hval : q'.v (q'.len - 1) = p.v (p.len - 1) := by
-    change (if q.len + 1 - 1 ≤ i then q.v (q.len + 1 - 1)
-      else if q.len + 1 - 1 = i + 1 then w else q.v (q.len + 1 - 1 - 1)) = _
-    simp only [Nat.add_sub_cancel, show ¬q.len ≤ i by omega,
-      show q.len ≠ i + 1 by omega, ↓reduceIte]
-    exact hq
-  have hq' : q'.len ∈ s := ⟨q', rfl, hval⟩
-  have := hmax hq' (by omega)
-  omega
+  refine Nat.not_succ_le_self q.len (hmax (q.insert h i hi w hw hw' hh') ?_)
+  change (if q.len + 1 - 1 = i + 1 then w
+    else q.v (if q.len + 1 - 1 ≤ i then q.len + 1 - 1 else q.len + 1 - 1 - 1)) = _
+  simp only [Nat.add_sub_cancel, show ¬q.len ≤ i by omega,
+    show q.len ≠ i + 1 by omega, ↓reduceIte]
+  exact hq
 
 private lemma crosses (P : ℕ → Prop) (Q : ℕ → Prop) (n : ℕ)
     (hn : Q n) (hd : ∀ i, i ≤ n → P i ∨ Q i) :
@@ -885,16 +814,10 @@ private lemma bounded_image
     · exact Or.inr hqi
     left
     have hlarge : t < d w z (p.v i) := lt_of_not_ge hqi
-    have hiz : p.v i ≠ z := by
-      simpa only [p.last] using p.ne (i := i) (j := p.len) hi le_rfl hin
-    have hix : p.v i ≠ x := by
-      simpa only [p.first] using p.ne (i := i) (j := 0) hi (by omega) hi0
+    obtain ⟨hix, hiz, hg⟩ := p.inner_large h hi hi0 hin
     have hs : d (p.v i) w z ≤ t := by
       rw [h.symmetry (p.v i) w z (fresh i hi).symm hiz.symm]
       exact other_behrstock h hwz.symm (fresh i hi) hiz.symm hlarge
-    have hg : 3 * t < d (p.v i) x z := by
-      simpa only [p.first, p.last] using
-        p.global_large h (i := 0) (j := i) (k := p.len) (by omega) (by omega) le_rfl
     have hg2 : 2 * t < d (p.v i) x z := (scale_mono (by omega : 2 ≤ 3)).trans_lt hg
     have hxw : t < d (p.v i) x w := cut
       (h.triangle (p.v i) x w z hix.symm (fresh i hi).symm hiz.symm)
@@ -907,15 +830,8 @@ private lemma bounded_image
       exact hh
     have ht : t ≤ 9 * t := by simpa using scale_mono (t := t) (by omega : 1 ≤ 9)
     exact (not_lt_of_ge (hsmall.trans ht)) hw
-  · have htri : d w x z ≤ d w (p.v i) (p.v (i + 1)) + 2 * t := by
-      have hqs : d w (p.v (i + 1)) z ≤ t := by
-        rw [h.symmetry w (p.v (i + 1)) z (fresh (i + 1) (by omega)) hwz.symm]
-        exact hqi
-      calc
-        _ ≤ d w x (p.v i) + d w (p.v i) (p.v (i + 1)) + d w (p.v (i + 1)) z :=
-          triangle_four h hwx.symm (fresh i (by omega)) (fresh (i + 1) (by omega)) hwz.symm
-        _ ≤ t + d w (p.v i) (p.v (i + 1)) + t := add_le_add (add_le_add hpi le_rfl) hqs
-        _ = _ := by simp [two_mul, add_comm, add_assoc]
+  · have htri := (near_bounds h hwx.symm hwz.symm (fresh i (by omega)) (fresh (i + 1) (by omega))
+      hpi hqi).2
     have hh : 7 * t < d w (p.v i) (p.v (i + 1)) := cut_mul htri (by norm_num; exact hw)
     have hm := (modified_bounds h (fresh i (by omega)) (fresh (i + 1) (by omega))).1
     exact (not_lt_of_ge (hp i hi w (fresh i (by omega)).symm (fresh (i + 1) (by omega)).symm))
@@ -1079,47 +995,9 @@ private lemma same_side
     {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞}
     (h : ProjectionAxioms d t) {y x a b : I} (hxy : x ≠ y)
     (ha : a ∈ Penultimate d t y x) (hb : b ∈ Penultimate d t y x) : d y a b ≤ 2 * t := by
-  have hax : d y a x ≤ t := by
-    rw [h.symmetry y a x (penultimate_avoids ha) hxy]
-    exact penultimate_close h ha
-  have hxb := penultimate_close h hb
-  exact (h.triangle y a x b (penultimate_avoids ha) hxy (penultimate_avoids hb)).trans
-    (by simpa [two_mul] using add_le_add hax hxb)
-
-private lemma new_bounds
-    {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞}
-    (h : ProjectionAxioms d t) {y x z : I} (hxy : x ≠ y) (hzy : z ≠ y) :
-    d y x z ≤ newDistance d t y x z + 2 * t ∧
-      newDistance d t y x z ≤ d y x z + 2 * t := by
-  have estimate (a b : I) (ha : a ∈ Penultimate d t y x) (hb : b ∈ Penultimate d t y z) :
-      d y a b ≤ d y x z + 2 * t ∧ d y x z ≤ d y a b + 2 * t := by
-    have hay := penultimate_avoids ha
-    have hby := penultimate_avoids hb
-    have hxa := penultimate_close h ha
-    have hzb := penultimate_close h hb
-    have hax : d y a x ≤ t := by rwa [h.symmetry y a x hay hxy]
-    have hbz : d y b z ≤ t := by rwa [h.symmetry y b z hby hzy]
-    constructor
-    · calc
-        _ ≤ d y a x + d y x z + d y z b := triangle_four h hay hxy hzy hby
-        _ ≤ t + d y x z + t := add_le_add (add_le_add hax le_rfl) hzb
-        _ = _ := by simp [two_mul, add_comm, add_left_comm]
-    · calc
-        _ ≤ d y x a + d y a b + d y b z := triangle_four h hxy hay hby hzy
-        _ ≤ t + d y a b + t := add_le_add (add_le_add hxa le_rfl) hbz
-        _ = _ := by simp [two_mul, add_comm, add_left_comm]
-  constructor
-  · obtain ⟨a, ha⟩ := penultimate_nonempty h hxy
-    obtain ⟨b, hb⟩ := penultimate_nonempty h hzy
-    exact (estimate a b ha hb).2.trans (add_le_add
-      (le_iSup_of_le ⟨a, Or.inl ha⟩ (le_iSup_of_le ⟨b, Or.inr hb⟩ le_rfl)) le_rfl)
-  · refine iSup_le fun a => iSup_le fun b => ?_
-    rcases a.property with ha | ha <;> rcases b.property with hb | hb
-    · exact (same_side h hxy ha hb).trans (le_add_left le_rfl)
-    · exact (estimate a b ha hb).1
-    · rw [h.symmetry y a b (penultimate_avoids ha) (penultimate_avoids hb)]
-      exact (estimate b a hb ha).1
-    · exact (same_side h hzy ha hb).trans (le_add_left le_rfl)
+  have close {c : I} (hc : c ∈ Penultimate d t y x) : d y c x ≤ t :=
+    h.symmetry y x c hxy (penultimate_avoids hc) ▸ penultimate_close h hc
+  exact near_pair h (penultimate_avoids ha) (penultimate_avoids hb) hxy (close ha) (close hb)
 
 private lemma nd_bound
     {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞}
@@ -1128,6 +1006,26 @@ private lemma nd_bound
     (hb : b ∈ Penultimate d t y x ∪ Penultimate d t y z) :
     d y a b ≤ newDistance d t y x z :=
   le_iSup_of_le ⟨a, ha⟩ (le_iSup_of_le ⟨b, hb⟩ le_rfl)
+
+private lemma new_bounds
+    {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞}
+    (h : ProjectionAxioms d t) {y x z : I} (hxy : x ≠ y) (hzy : z ≠ y) :
+    d y x z ≤ newDistance d t y x z + 2 * t ∧
+      newDistance d t y x z ≤ d y x z + 2 * t := by
+  have estimate {a b : I} (ha : a ∈ Penultimate d t y x) (hb : b ∈ Penultimate d t y z) :=
+    near_bounds h hxy hzy (penultimate_avoids ha) (penultimate_avoids hb)
+      (penultimate_close h ha) (penultimate_close h hb)
+  constructor
+  · obtain ⟨a, ha⟩ := penultimate_nonempty h hxy
+    obtain ⟨b, hb⟩ := penultimate_nonempty h hzy
+    exact (estimate ha hb).2.trans (add_le_add (nd_bound (Or.inl ha) (Or.inr hb)) le_rfl)
+  · refine iSup_le fun a => iSup_le fun b => ?_
+    rcases a.property with ha | ha <;> rcases b.property with hb | hb
+    · exact (same_side h hxy ha hb).trans (le_add_left le_rfl)
+    · exact (estimate ha hb).1
+    · rw [h.symmetry y a b (penultimate_avoids ha) (penultimate_avoids hb)]
+      exact (estimate hb ha).1
+    · exact (same_side h hzy ha hb).trans (le_add_left le_rfl)
 
 private lemma new_strong
     {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞}
@@ -1171,15 +1069,8 @@ private lemma between_equiv
     (a x b : I) : Between d t (e a) (e x) (e b) ↔ Between d t a x b := by
   unfold Between
   simp only [e.injective.eq_iff, ne_eq]
-  constructor
-  · rintro (hh | hh | ⟨ha, hb, hh⟩)
-    · exact Or.inl hh
-    · exact Or.inr (Or.inl hh)
-    · exact Or.inr (Or.inr ⟨ha, hb, by rwa [he x a b ha hb] at hh⟩)
-  · rintro (hh | hh | ⟨ha, hb, hh⟩)
-    · exact Or.inl hh
-    · exact Or.inr (Or.inl hh)
-    · exact Or.inr (Or.inr ⟨ha, hb, by rwa [he x a b ha hb]⟩)
+  exact or_congr_right (or_congr_right (and_congr_right fun ha => and_congr_right fun hb => by
+    rw [he x a b ha hb]))
 
 private lemma equiv_inverse
     {I : Type*} {d : I → I → I → ℝ≥0∞}
@@ -1202,30 +1093,10 @@ private lemma modified_equiv
   rw [he y x z hxy hzy]
   simp only [e.injective.ne_iff]
   split_ifs with hc
-  · apply le_antisymm
-    · refine iSup_le fun p => ?_
-      let a := e.symm p.val.1
-      let b := e.symm p.val.2
-      have hpa : (a, b) ∈ Hull d t x z := by
-        refine ⟨?_, ?_⟩
-        · apply (between_equiv e he a x b).mp
-          simpa only [a, b, e.apply_symm_apply] using p.property.1
-        · apply (between_equiv e he a z b).mp
-          simpa only [a, b, e.apply_symm_apply] using p.property.2
-      have hne := hull_avoids h hxy hzy hc.2 hpa
-      have hh := he y a b hne.1 hne.2
-      have hh' : d (e y) p.val.1 p.val.2 = d y a b := by
-        simpa only [a, b, e.apply_symm_apply] using hh
-      rw [hh']
-      exact le_iSup_of_le ⟨(a, b), hpa⟩ le_rfl
-    · refine iSup_le fun p => ?_
-      have hpa : (e p.val.1, e p.val.2) ∈ Hull d t (e x) (e z) :=
-        ⟨(between_equiv e he _ _ _).mpr p.property.1,
-         (between_equiv e he _ _ _).mpr p.property.2⟩
-      have hne := hull_avoids h hxy hzy hc.2 p.property
-      have hh := he y p.val.1 p.val.2 hne.1 hne.2
-      rw [← hh]
-      exact le_iSup_of_le ⟨(e p.val.1, e p.val.2), hpa⟩ le_rfl
+  · refine (Equiv.iSup_congr ((e.prodCongr e).subtypeEquiv fun p =>
+      and_congr (between_equiv e he _ _ _).symm (between_equiv e he _ _ _).symm) fun p => ?_).symm
+    have hne := hull_avoids h hxy hzy hc.2 p.property
+    exact he y _ _ hne.1 hne.2
   · rfl
 
 namespace ForcePath
@@ -1286,27 +1157,23 @@ private def newProjection
     (π : ∀ y, I → Set (Y y)) (d : I → I → I → ℝ≥0∞)
     (t : ℝ≥0∞) (y x : I) : Set (Y y) := ⋃ a ∈ Penultimate d t y x, π y a
 
+private lemma penultimate_union_avoids
+    {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞} {x y z a : I}
+    (ha : a ∈ Penultimate d t y x ∪ Penultimate d t y z) : a ≠ y :=
+  ha.elim penultimate_avoids penultimate_avoids
+
 private lemma new_projection_diameter
     {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞} {Y : I → Type*} [∀ y, MetricSpace (Y y)]
     (π : ∀ y, I → Set (Y y))
     (hπ : ∀ y x z, x ≠ y → z ≠ y → d y x z = Metric.ediam (π y x ∪ π y z))
     {y x z : I} :
     newDistance d t y x z = Metric.ediam (newProjection π d t y x ∪ newProjection π d t y z) := by
-  have avoid {a : I} (ha : a ∈ Penultimate d t y x ∪ Penultimate d t y z) : a ≠ y := by
-    rcases ha with ha | ha <;> exact penultimate_avoids ha
   have mem {u : Y y} : u ∈ newProjection π d t y x ∪ newProjection π d t y z ↔
       ∃ a ∈ Penultimate d t y x ∪ Penultimate d t y z, u ∈ π y a := by
-    simp only [newProjection, Set.mem_union, Set.mem_iUnion]
-    constructor
-    · rintro (⟨a, ha, hu⟩ | ⟨a, ha, hu⟩)
-      · exact ⟨a, Or.inl ha, hu⟩
-      · exact ⟨a, Or.inr ha, hu⟩
-    · rintro ⟨a, ha|ha, hu⟩
-      · exact Or.inl ⟨a, ha, hu⟩
-      · exact Or.inr ⟨a, ha, hu⟩
+    simp only [newProjection, ← Set.biUnion_union, Set.mem_iUnion₂, exists_prop]
   apply le_antisymm
   · refine iSup_le fun a => iSup_le fun b => ?_
-    rw [hπ y a b (avoid a.property) (avoid b.property)]
+    rw [hπ y a b (penultimate_union_avoids a.property) (penultimate_union_avoids b.property)]
     apply Metric.ediam_mono
     intro u hu
     apply mem.mpr
@@ -1318,7 +1185,7 @@ private lemma new_projection_diameter
     obtain ⟨a, ha, hu⟩ := mem.mp hu
     obtain ⟨b, hb, hv⟩ := mem.mp hv
     have hh : EDist.edist u v ≤ d y a b := by
-      rw [hπ y a b (avoid ha) (avoid hb)]
+      rw [hπ y a b (penultimate_union_avoids ha) (penultimate_union_avoids hb)]
       exact Metric.edist_le_ediam_of_mem (Or.inl hu) (Or.inr hv)
     exact hh.trans (nd_bound ha hb)
 
@@ -1338,6 +1205,19 @@ private lemma new_projection_near
     Metric.edist_le_ediam_of_mem (Or.inr hu) (Or.inl hv)
   exact (Metric.infEDist_le_edist_of_mem (x := u) hv).trans (hh.trans hd)
 
+/-- Distances realized as diameters of projection sets are preserved by every index permutation
+that isometries of the fibers carry over to the projection sets. -/
+private lemma distance_equiv_of_image
+    {I : Type*} {d : I → I → I → ℝ≥0∞} {Y : I → Type*} [∀ y, MetricSpace (Y y)]
+    {π : ∀ y, I → Set (Y y)}
+    (hπ : ∀ y x z, x ≠ y → z ≠ y → d y x z = Metric.ediam (π y x ∪ π y z))
+    (e : I ≃ I) (F : ∀ y, Y y ≃ᵢ Y (e y))
+    (he : ∀ y x, x ≠ y → F y '' π y x = π (e y) (e x)) :
+    ∀ y x z, x ≠ y → z ≠ y → d (e y) (e x) (e z) = d y x z := by
+  intro y x z hx hz
+  rw [hπ (e y) (e x) (e z) (fun hh => hx (e.injective hh)) (fun hh => hz (e.injective hh)),
+    ← he y x hx, ← he y z hz, ← Set.image_union, (F y).ediam_image, hπ y x z hx hz]
+
 private lemma new_projection_equiv
     {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞} {Y : I → Type*} [∀ y, MetricSpace (Y y)]
     (h : ProjectionAxioms d t) (π : ∀ y, I → Set (Y y))
@@ -1346,28 +1226,9 @@ private lemma new_projection_equiv
     (he : ∀ y x, x ≠ y → F y '' π y x = π (e y) (e x))
     {y x : I} :
     F y '' newProjection π d t y x = newProjection π d t (e y) (e x) := by
-  have hd : ∀ y x z, x ≠ y → z ≠ y → d (e y) (e x) (e z) = d y x z := by
-    intro y x z hx hz
-    rw [hπ (e y) (e x) (e z) (fun hh => hx (e.injective hh)) (fun hh => hz (e.injective hh)),
-      ← he y x hx, ← he y z hz, ← Set.image_union, (F y).ediam_image,
-      hπ y x z hx hz]
-  unfold newProjection
-  rw [Set.image_iUnion]
-  simp only [Set.image_iUnion]
-  apply Set.Subset.antisymm
-  · intro u hu
-    obtain ⟨a, hu⟩ := Set.mem_iUnion.mp hu
-    obtain ⟨ha, hu⟩ := Set.mem_iUnion.mp hu
-    have ha' : e a ∈ Penultimate d t (e y) (e x) := by
-      rw [← penultimate_equiv h e hd x y]
-      exact ⟨a, ha, rfl⟩
-    exact Set.mem_iUnion.mpr ⟨e a, Set.mem_iUnion.mpr ⟨ha', by rwa [← he y a (penultimate_avoids ha)]⟩⟩
-  · intro u hu
-    obtain ⟨b, hu⟩ := Set.mem_iUnion.mp hu
-    obtain ⟨hb, hu⟩ := Set.mem_iUnion.mp hu
-    rw [← penultimate_equiv h e hd x y] at hb
-    obtain ⟨a, ha, rfl⟩ := hb
-    exact Set.mem_iUnion.mpr ⟨a, Set.mem_iUnion.mpr ⟨ha, by rwa [he y a (penultimate_avoids ha)]⟩⟩
+  simp only [newProjection, Set.image_iUnion,
+    ← penultimate_equiv h e (distance_equiv_of_image hπ e F he) x y, Set.biUnion_image]
+  exact Set.iUnion₂_congr fun a ha => he y a (penultimate_avoids ha)
 
 end Reconstruction
 
@@ -1395,11 +1256,16 @@ private lemma weak
   symmetry := h.symmetry
   triangle := h.triangle
 
+private lemma large_anti
+    {I : Type*} {d : I → I → I → ℝ≥0∞} {K K' : ℝ≥0∞} (hK : K ≤ K') {x z : I} :
+    largeProjections d K' x z ⊆ largeProjections d K x z :=
+  fun _ hy => ⟨hy.1, hy.2.1, hK.trans_lt hy.2.2⟩
+
 private lemma large_finite
     {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞} {K : ℝ≥0∞}
     (h : StrongProjectionAxioms d t) (hK : t ≤ K) (x z : I) :
     (largeProjections d K x z).Finite :=
-  (h.finite x z).subset (fun _ hy => ⟨hy.1, hy.2.1, hK.trans_lt hy.2.2⟩)
+  (h.finite x z).subset (large_anti hK)
 
 private lemma large_reverse
     {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞} {K : ℝ≥0∞}
@@ -1492,41 +1358,6 @@ private lemma before_asymm
   intro hba
   exact (not_lt_of_ge ((order_pair h hK ha hb hab.1).1.mp hab.2)) hba.2
 
-private lemma before_trans
-    {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞} {K : ℝ≥0∞}
-    (h : StrongProjectionAxioms d t) (hK : 2 * t ≤ K) {x z a b c : I}
-    (ha : a ∈ largeProjections d K x z) (hb : b ∈ largeProjections d K x z)
-    (hc : c ∈ largeProjections d K x z)
-    (hab : Before d t x a b) (hbc : Before d t x b c) : Before d t x a c := by
-  have hac : a ≠ c := by
-    intro he
-    subst c
-    exact before_asymm h hK ha hb hab hbc
-  have hbax : d b a c = d b x c :=
-    (h.strong a x b ha.1.symm hab.1.symm hb.1.symm hab.2 c hbc.1.symm).symm
-  have hbac : t < d b a c := hbax ▸ hbc.2
-  have hca : d c a z = d c b z := h.strong b a c hab.1 hbc.1.symm hac hbac z hc.2.1.symm
-  have hcb : d c b z = d c x z := ((order_pair h hK hb hc hbc.1).2.2 hbc.2).1
-  have hh : t < d c a z := by rw [hca, hcb]; exact (threshold hK).trans_lt hc.2.2
-  exact ⟨hac, (order_pair h hK ha hc hac).2.1.mpr hh⟩
-
-@[instance_reducible] private noncomputable def largeOrder
-    {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞} {K : ℝ≥0∞}
-    (h : StrongProjectionAxioms d t) (hK : 2 * t ≤ K) (x z : I) :
-    LinearOrder (largeProjections d K x z) := by
-  classical
-  let r : largeProjections d K x z → largeProjections d K x z → Prop :=
-    fun a b => Before d t x a b
-  letI : IsStrictTotalOrder (largeProjections d K x z) r := {
-    irrefl := fun a hh => hh.1 rfl
-    trans := fun a b c hab hbc => before_trans h hK a.property b.property c.property hab hbc
-    trichotomous := fun a b hn hn' => by
-      rcases before_total h hK a.property b.property with hh | hh | hh
-      · exact (hn hh).elim
-      · exact Subtype.ext hh
-      · exact (hn' hh).elim }
-  exact linearOrderOfSTO r
-
 private lemma middle_subset
     {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞} {K : ℝ≥0∞}
     (h : StrongProjectionAxioms d t) (hK : 2 * t ≤ K)
@@ -1557,13 +1388,6 @@ private lemma end_subset
   rw [large_reverse h] at ha hw ⊢
   exact middle_subset h hK ha hw
 
-private lemma middle_before
-    {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞} {K : ℝ≥0∞}
-    (hK : 2 * t ≤ K)
-    {x a w : I}
-    (hw : w ∈ largeProjections d K x a) : Before d t x w a :=
-  ⟨hw.2.1, (threshold hK).trans_lt hw.2.2⟩
-
 private lemma before_middle
     {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞} {K : ℝ≥0∞}
     (h : StrongProjectionAxioms d t) (hK : 2 * t ≤ K)
@@ -1572,48 +1396,79 @@ private lemma before_middle
     w ∈ largeProjections d K x a :=
   ⟨hw.1, hwa.1, by rw [((order_pair h hK hw ha hwa.1).2.2 hwa.2).2]; exact hw.2.2⟩
 
-set_option linter.style.haveILetI false in
+private lemma prefix_card_lt
+    {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞} {K : ℝ≥0∞}
+    (h : StrongProjectionAxioms d t) (hK : 2 * t ≤ K) {x z a : I}
+    (ha : a ∈ largeProjections d K x z) :
+    (largeProjections d K x a).ncard < (largeProjections d K x z).ncard := by
+  apply Set.ncard_lt_ncard _ (large_finite h (threshold hK) x z)
+  refine Set.ssubset_iff_subset_ne.mpr ⟨fun _ => middle_subset h hK ha, fun he => ?_⟩
+  exact (he ▸ ha : a ∈ largeProjections d K x a).2.1 rfl
+
+private lemma before_card_lt
+    {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞} {K : ℝ≥0∞}
+    (h : StrongProjectionAxioms d t) (hK : 2 * t ≤ K) {x z a b : I}
+    (ha : a ∈ largeProjections d K x z) (hb : b ∈ largeProjections d K x z)
+    (hab : Before d t x a b) :
+    (largeProjections d K x a).ncard < (largeProjections d K x b).ncard :=
+  prefix_card_lt h hK (before_middle h hK hb ha hab)
+
+/-- Every nonempty set of large projections has a last element in the order seen from `x`. -/
+private lemma maximal_exists
+    {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞} {K : ℝ≥0∞}
+    (h : StrongProjectionAxioms d t) (hK : 2 * t ≤ K) {x z : I} {s : Set I}
+    (hs : s ⊆ largeProjections d K x z) (hne : s.Nonempty) :
+    ∃ a ∈ s, ∀ b ∈ s, b = a ∨ Before d t x b a := by
+  obtain ⟨a, ha, hmax⟩ := s.exists_max_image (fun a => (largeProjections d K x a).ncard)
+    ((large_finite h (threshold hK) x z).subset hs) hne
+  refine ⟨a, ha, fun b hb => ?_⟩
+  rcases before_total h hK (hs hb) (hs ha) with hba | he | hab
+  · exact Or.inr hba
+  · exact Or.inl he
+  · exact absurd (before_card_lt h hK (hs ha) (hs hb) hab) (hmax b hb).not_gt
+
+/-- The large projections from `o` to `x` are the last one together with those from `o` to it. -/
+private lemma maximal_card
+    {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞} {K : ℝ≥0∞}
+    (h : StrongProjectionAxioms d t) (hK : 2 * t ≤ K)
+    {o x a : I} (ha : a ∈ largeProjections d K o x)
+    (hm : ∀ b ∈ largeProjections d K o x, b = a ∨ Before d t o b a) :
+    (largeProjections d K o x).ncard = (largeProjections d K o a).ncard + 1 := by
+  have hs : largeProjections d K o x = insert a (largeProjections d K o a) :=
+    Set.Subset.antisymm (fun b hb => (hm b hb).imp id (before_middle h hK ha hb))
+      (Set.insert_subset ha fun _ => middle_subset h hK ha)
+  rw [hs, Set.ncard_insert_of_notMem (fun hh : a ∈ largeProjections d K o a => hh.2.1 rfl)
+    (large_finite h (threshold hK) o a)]
+
+/-- The last large projection is adjacent to the endpoint in the projection graph. -/
+private lemma maximal_adjacent
+    {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞} {K : ℝ≥0∞}
+    (h : StrongProjectionAxioms d t) (hK : 2 * t ≤ K)
+    {o x a : I} (ha : a ∈ largeProjections d K o x)
+    (hm : ∀ b ∈ largeProjections d K o x, b = a ∨ Before d t o b a) :
+    (projectionGraph d K).Adj a x := by
+  refine (edge_iff h a x).mpr ⟨ha.2.1, Set.eq_empty_iff_forall_notMem.mpr fun b hb => ?_⟩
+  have hb' := end_subset h hK ha hb
+  rcases hm b hb' with he | hba
+  · exact hb.1 he
+  · exact before_asymm h hK ha hb' ⟨hb.1.symm, (order_pair h hK ha hb' hb.1.symm).2.1.mpr
+      ((threshold hK).trans_lt hb.2.2)⟩ hba
+
 private lemma connected_length
     {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞} {K : ℝ≥0∞}
     (h : StrongProjectionAxioms d t) (hK : 2 * t ≤ K) (x z : I) :
     ∃ p : (projectionGraph d K).Walk x z, p.length ≤ (largeProjections d K x z).ncard + 1 := by
-  classical
-  generalize hn : (largeProjections d K x z).ncard = n
-  induction n using Nat.strong_induction_on generalizing x z with
+  induction hn : (largeProjections d K x z).ncard using Nat.strong_induction_on generalizing z with
   | ind n ih =>
     by_cases hxz : x = z
     · subst z
       exact ⟨.nil, by simp⟩
-    by_cases he : largeProjections d K x z = ∅
+    rcases (largeProjections d K x z).eq_empty_or_nonempty with he | hne
     · exact ⟨((edge_iff h x z).mpr ⟨hxz, he⟩).toWalk, by simp⟩
-    let s := largeProjections d K x z
-    have hs : s.Finite := large_finite h (threshold hK) x z
-    letI := largeOrder h hK x z
-    letI := hs.fintype
-    have hsne : Nonempty s := (Set.nonempty_iff_ne_empty.mpr he).to_subtype
-    letI := hsne
-    obtain ⟨a, ha⟩ := exists_min_image (Set.univ : Set s) id (Set.finite_univ) Set.univ_nonempty
-    have hmin : ∀ b : s, a ≤ b := fun b => ha.2 b (Set.mem_univ b)
-    have hxa : largeProjections d K x a = ∅ := by
-      apply Set.eq_empty_iff_forall_notMem.mpr
-      intro w hw
-      let b : s := ⟨w, middle_subset h hK a.property hw⟩
-      have hba : b < a := middle_before hK hw
-      exact (not_lt_of_ge (hmin b)) hba
-    have hadj : (projectionGraph d K).Adj x a := (edge_iff h x a).mpr ⟨a.property.1.symm, hxa⟩
-    have hsub : largeProjections d K a z ⊆ s := fun w hw => end_subset h hK a.property hw
-    have hproper : largeProjections d K a z ⊂ s := by
-      refine Set.ssubset_iff_subset_ne.mpr ⟨hsub, ?_⟩
-      intro heq
-      have hh : a.val ∈ largeProjections d K a z := by rw [heq]; exact a.property
-      exact hh.1 rfl
-    have hc : (largeProjections d K a z).ncard < n := by
-      rw [← hn]
-      exact Set.ncard_lt_ncard hproper hs
-    obtain ⟨q, hq⟩ := ih _ hc a z rfl
-    refine ⟨q.cons hadj, ?_⟩
-    simp only [SimpleGraph.Walk.length_cons]
-    omega
+    obtain ⟨a, ha, hm⟩ := maximal_exists h hK subset_rfl hne
+    have hc := maximal_card h hK ha hm
+    obtain ⟨q, hq⟩ := ih _ (by omega) a rfl
+    exact ⟨q.concat (maximal_adjacent h hK ha hm), by rw [SimpleGraph.Walk.length_concat]; omega⟩
 
 private lemma connected
     {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞} {K : ℝ≥0∞}
@@ -1630,22 +1485,27 @@ private lemma distance_upper
   obtain ⟨p, hp⟩ := connected_length h hK x z
   exact (SimpleGraph.dist_le p).trans hp
 
+/-- Indices at graph distance at least two are distinct and have a large projection. -/
+private lemma far_nonempty
+    {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞} {K : ℝ≥0∞}
+    (h : StrongProjectionAxioms d t) {x z : I} (hfar : 2 ≤ (projectionGraph d K).dist x z) :
+    x ≠ z ∧ (largeProjections d K x z).Nonempty := by
+  have hxz : x ≠ z := by intro he; subst z; simp at hfar
+  refine ⟨hxz, Set.nonempty_iff_ne_empty.mpr fun he => ?_⟩
+  have hh := SimpleGraph.dist_eq_one_iff_adj.mpr ((edge_iff h x z).mpr ⟨hxz, he⟩)
+  omega
+
 private lemma edge_small
     {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞} {K : ℝ≥0∞}
     (h : StrongProjectionAxioms d t) (hK : 2 * t ≤ K) {x a z : I}
     (hxa : (projectionGraph d K).Adj x a) (hfar : 2 ≤ (projectionGraph d K).dist x z) :
     d z x a ≤ t := by
-  have hxz : x ≠ z := by intro he; subst z; simp at hfar
+  obtain ⟨hxz, y, hy⟩ := far_nonempty h hfar
   have haz : a ≠ z := by
     intro he
     subst a
     have hh := SimpleGraph.dist_eq_one_iff_adj.mpr hxa
     omega
-  have hnot : largeProjections d K x z ≠ ∅ := by
-    intro he
-    have hh := SimpleGraph.dist_eq_one_iff_adj.mpr ((edge_iff h x z).mpr ⟨hxz, he⟩)
-    omega
-  obtain ⟨y, hy⟩ := Set.nonempty_iff_ne_empty.mpr hnot
   by_cases hay : a = y
   · subst a
     exact triples h hy.1.symm hy.2.1.symm hxz ((threshold hK).trans_lt hy.2.2)
@@ -1666,25 +1526,6 @@ private def LastProjection
   a ∈ largeProjections d (3 * t) x z ∧
     ∀ b ∈ largeProjections d (3 * t) x z, b = a ∨ Before d t x b a
 
-set_option linter.style.haveILetI false in
-private lemma exists_last
-    {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞}
-    (h : StrongProjectionAxioms d t) {x z : I}
-    (hne : (largeProjections d (3 * t) x z).Nonempty) : ∃ a, LastProjection d t x z a := by
-  classical
-  have hK : 2 * t ≤ 3 * t := scale_mono (by omega : 2 ≤ 3)
-  let s := largeProjections d (3 * t) x z
-  letI := largeOrder h hK x z
-  letI := (large_finite h (threshold hK) x z).fintype
-  letI : Nonempty s := hne.to_subtype
-  obtain ⟨a, ha, hmax⟩ := Set.exists_max_image (Set.univ : Set s) id Set.finite_univ Set.univ_nonempty
-  refine ⟨a, a.property, ?_⟩
-  intro b hb
-  have hh := hmax ⟨b, hb⟩ (Set.mem_univ _)
-  rcases lt_or_eq_of_le hh with hh | hh
-  · exact Or.inr hh
-  · exact Or.inl (congrArg Subtype.val hh)
-
 private lemma last_unique
     {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞}
     (h : StrongProjectionAxioms d t) {x z a b : I}
@@ -1699,33 +1540,15 @@ private lemma last_adjacent
     {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞} {K : ℝ≥0∞}
     (h : StrongProjectionAxioms d t) (hK : 3 * t ≤ K) {x z a : I}
     (ha : LastProjection d t x z a) : (projectionGraph d K).Adj a z := by
-  apply (edge_iff h a z).mpr
-  refine ⟨ha.1.2.1, Set.eq_empty_iff_forall_notMem.mpr ?_⟩
-  intro b hb
-  have hb' : b ∈ largeProjections d (3 * t) a z := ⟨hb.1, hb.2.1, hK.trans_lt hb.2.2⟩
-  have hb'' := end_subset h (scale_mono (by omega : 2 ≤ 3)) ha.1 hb'
-  rcases ha.2 b hb'' with he | hba
-  · exact hb.1 he
-  have hh := (order_pair h (scale_mono (by omega : 2 ≤ 3)) hb'' ha.1 hba.1).1.mp hba.2
-  have heq := ((order_pair h (scale_mono (by omega : 2 ≤ 3)) hb'' ha.1 hba.1).2.2 hba.2).2
-  have hlarge : t < d b a z := (threshold (scale_mono (by omega : 2 ≤ 3))).trans_lt hb'.2.2
-  have hs := triples h hb''.1.symm hba.1.symm ha.1.1.symm hba.2
-  have hs' := (weak h).behrstock b a z hb.1.symm hb.2.1.symm ha.1.2.1 hlarge
-  have hbig := (order_pair h (scale_mono (by omega : 2 ≤ 3)) hb'' ha.1 hba.1).2.1.mp hba.2
-  exact (not_lt_of_ge hs') hbig
+  have hadj := (edge_iff h a z).mp (maximal_adjacent h (scale_mono (by omega : 2 ≤ 3)) ha.1 ha.2)
+  exact (edge_iff h a z).mpr ⟨hadj.1, Set.eq_empty_of_subset (large_anti hK) hadj.2⟩
 
 private lemma last_far
     {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞} {K : ℝ≥0∞}
     (h : StrongProjectionAxioms d t) (hK : 3 * t ≤ K) {x z : I}
     (hfar : 2 ≤ (projectionGraph d K).dist x z) : ∃ a, LastProjection d t x z a := by
-  have hxz : x ≠ z := by intro he; subst z; simp at hfar
-  have hne : (largeProjections d K x z).Nonempty := by
-    by_contra hh
-    have he := Set.not_nonempty_iff_eq_empty.mp hh
-    have hd := SimpleGraph.dist_eq_one_iff_adj.mpr ((edge_iff h x z).mpr ⟨hxz, he⟩)
-    omega
-  obtain ⟨a, ha⟩ := hne
-  exact exists_last h ⟨a, ha.1, ha.2.1, hK.trans_lt ha.2.2⟩
+  obtain ⟨-, a, ha⟩ := far_nonempty h hfar
+  exact maximal_exists h (scale_mono (by omega : 2 ≤ 3)) subset_rfl ⟨a, large_anti hK ha⟩
 
 private lemma last_edge
     {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞} {K : ℝ≥0∞}
@@ -1758,10 +1581,8 @@ private lemma last_edge
     exact ⟨hax', ha.1.2.1, hl⟩
   have ha' := aux hx hfar ha
   have hb' := aux hx.symm hfar' hb
-  have ha2 : a ∈ largeProjections d (2 * t) x z :=
-    ⟨ha.1.1, ha.1.2.1, (scale_mono (by omega : 2 ≤ 3)).trans_lt ha.1.2.2⟩
-  have hb2 : b ∈ largeProjections d (2 * t) x' z :=
-    ⟨hb.1.1, hb.1.2.1, (scale_mono (by omega : 2 ≤ 3)).trans_lt hb.1.2.2⟩
+  have ha2 : a ∈ largeProjections d (2 * t) x z := large_anti (scale_mono (by omega : 2 ≤ 3)) ha.1
+  have hb2 : b ∈ largeProjections d (2 * t) x' z := large_anti (scale_mono (by omega : 2 ≤ 3)) hb.1
   have contra {x x' a b : I}
       (ha : LastProjection d t x z a) (hb : LastProjection d t x' z b)
       (ha' : a ∈ largeProjections d (2 * t) x' z) (hb' : b ∈ largeProjections d (2 * t) x z)
@@ -1936,70 +1757,6 @@ private lemma card_distance
   have hh := distance_difference h hK z x x
   simpa only [large_self h (threshold hK), Set.sdiff_empty, SimpleGraph.dist_comm] using hh
 
-private lemma prefix_set
-    {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞} {K : ℝ≥0∞}
-    (h : StrongProjectionAxioms d t) (hK : 2 * t ≤ K) {x z a : I}
-    (ha : a ∈ largeProjections d K x z) :
-    largeProjections d K x a = {b | b ∈ largeProjections d K x z ∧ Before d t x b a} := by
-  ext b
-  constructor
-  · intro hb
-    exact ⟨middle_subset h hK ha hb, middle_before hK hb⟩
-  · rintro ⟨hb, hba⟩
-    exact before_middle h hK ha hb hba
-
-private lemma prefix_card_lt
-    {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞} {K : ℝ≥0∞}
-    (h : StrongProjectionAxioms d t) (hK : 2 * t ≤ K) {x z a b : I}
-    (ha : a ∈ largeProjections d K x z) (hb : b ∈ largeProjections d K x z)
-    (hab : Before d t x a b) :
-    (largeProjections d K x a).ncard < (largeProjections d K x b).ncard := by
-  apply Set.ncard_lt_ncard _ (large_finite h (threshold hK) x b)
-  apply Set.ssubset_iff_subset_ne.mpr
-  constructor
-  · intro c hc
-    rw [prefix_set h hK hb]
-    have hc' := (prefix_set h hK ha) ▸ hc
-    exact ⟨hc'.1, before_trans h hK hc'.1 ha hb hc'.2 hab⟩
-  · intro he
-    have hab' := before_middle h hK hb ha hab
-    have haa : a ∈ largeProjections d K x a := he ▸ hab'
-    exact haa.2.1 rfl
-
-private lemma maximal_decomposition
-    {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞} {K : ℝ≥0∞}
-    (h : StrongProjectionAxioms d t) (hK : 2 * t ≤ K)
-    {o x a : I} (ha : a ∈ largeProjections d K o x)
-    (hm : ∀ b ∈ largeProjections d K o x, b = a ∨ Before d t o b a) :
-    largeProjections d K o x = insert a (largeProjections d K o a) := by
-  ext b
-  constructor
-  · intro hb
-    rcases hm b hb with he | hba
-    · exact Or.inl he
-    · exact Or.inr (before_middle h hK ha hb hba)
-  · rintro (rfl | hb)
-    · exact ha
-    · exact middle_subset h hK ha hb
-
-set_option linter.style.haveILetI false in
-private lemma maximal_exists
-    {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞} {K : ℝ≥0∞}
-    (h : StrongProjectionAxioms d t) (hK : 2 * t ≤ K) {o x : I}
-    (hne : (largeProjections d K o x).Nonempty) :
-    ∃ a ∈ largeProjections d K o x, ∀ b ∈ largeProjections d K o x, b = a ∨ Before d t o b a := by
-  classical
-  let s := largeProjections d K o x
-  letI := largeOrder h hK o x
-  letI := (large_finite h (threshold hK) o x).fintype
-  letI : Nonempty s := hne.to_subtype
-  obtain ⟨a, ha, hmax⟩ := Set.exists_max_image (Set.univ : Set s) id Set.finite_univ Set.univ_nonempty
-  refine ⟨a, a.property, ?_⟩
-  intro b hb
-  rcases lt_or_eq_of_le (hmax ⟨b, hb⟩ (Set.mem_univ _)) with hh | hh
-  · exact Or.inr hh
-  · exact Or.inl (congrArg Subtype.val hh)
-
 private noncomputable def height
     {I : Type*}
     (d : I → I → I → ℝ≥0∞) (K : ℝ≥0∞) (o x : I) : ℕ := by
@@ -2031,75 +1788,60 @@ private lemma height_positive
   rw [height_nonroot hx]
   omega
 
-private lemma ancestor_height
+private lemma height_le
+    {I : Type*} {d : I → I → I → ℝ≥0∞} {K : ℝ≥0∞}
+    (o x : I) : height d K o x ≤ (largeProjections d K o x).ncard + 1 := by
+  unfold height
+  split_ifs <;> omega
+
+private lemma ancestor_height_lt
     {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞} {K : ℝ≥0∞}
     (h : StrongProjectionAxioms d t) (hK : 2 * t ≤ K) {o a x : I}
-    (ha : Ancestor d K o a x) : height d K o a ≤ height d K o x := by
-  rcases ha with rfl | rfl | ha
-  · simp [height_root]
-  · rfl
+    (ha : Ancestor d K o a x) (hax : a ≠ x) : height d K o a < height d K o x := by
+  rcases ha with rfl | he | ha
+  · exact height_root (d := d) (K := K) a ▸ height_positive hax.symm
+  · exact (hax he).elim
   · have hx : x ≠ o := by
       intro he
       subst x
       exact (Set.notMem_empty a) ((large_self h (threshold hK) o) ▸ ha)
     rw [height_nonroot ha.1, height_nonroot hx]
-    have hh := Set.ncard_le_ncard (fun w hw => middle_subset h hK ha hw)
-      (large_finite h (threshold hK) o x)
-    omega
+    exact Nat.succ_lt_succ (prefix_card_lt h hK ha)
+
+private lemma ancestor_height
+    {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞} {K : ℝ≥0∞}
+    (h : StrongProjectionAxioms d t) (hK : 2 * t ≤ K) {o a x : I}
+    (ha : Ancestor d K o a x) : height d K o a ≤ height d K o x := by
+  by_cases hax : a = x
+  · rw [hax]
+  · exact (ancestor_height_lt h hK ha hax).le
+
+/-- Two ancestors of the same index are ancestors of one another in at least one order. -/
+private lemma ancestor_total
+    {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞} {K : ℝ≥0∞}
+    (h : StrongProjectionAxioms d t) (hK : 2 * t ≤ K) {o a b x : I}
+    (ha : Ancestor d K o a x) (hb : Ancestor d K o b x) :
+    Ancestor d K o a b ∨ Ancestor d K o b a := by
+  rcases ha with ha | rfl | ha
+  · exact Or.inl (Or.inl ha)
+  · exact Or.inr hb
+  rcases hb with hb | rfl | hb
+  · exact Or.inr (Or.inl hb)
+  · exact Or.inl (Or.inr (Or.inr ha))
+  rcases before_total h hK ha hb with hab | he | hba
+  · exact Or.inl (Or.inr (Or.inr (before_middle h hK hb ha hab)))
+  · exact Or.inl (Or.inr (Or.inl he))
+  · exact Or.inr (Or.inr (Or.inr (before_middle h hK ha hb hba)))
 
 private lemma ancestor_height_injective
     {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞} {K : ℝ≥0∞}
     (h : StrongProjectionAxioms d t) (hK : 2 * t ≤ K) {o a b x : I}
     (ha : Ancestor d K o a x) (hb : Ancestor d K o b x)
     (he : height d K o a = height d K o b) : a = b := by
-  have root_eq (a : I) (he : height d K o a = 0) : a = o := by
-    by_contra hn
-    have hh := height_positive (d := d) (K := K) hn
-    omega
-  rcases ha with ha | ha | ha
-  · subst a
-    exact (root_eq b (by simpa [height_root] using he.symm)).symm
-  · subst a
-    rcases hb with rfl | rfl | hb
-    · exact root_eq x (by simpa [height_root] using he)
-    · rfl
-    · have hx : x ≠ o := by
-        intro hx
-        subst x
-        simp [height_root] at he
-        exact (height_positive (d := d) (K := K) hb.1).ne' he.symm
-      have hc : (largeProjections d K o b).ncard < (largeProjections d K o x).ncard := by
-        apply Set.ncard_lt_ncard _ (large_finite h (threshold hK) o x)
-        refine Set.ssubset_iff_subset_ne.mpr ⟨fun w hw => middle_subset h hK hb hw, ?_⟩
-        intro hh
-        have hh' : b ∈ largeProjections d K o b := hh ▸ hb
-        exact hh'.2.1 rfl
-      rw [height_nonroot hx, height_nonroot hb.1] at he
-      omega
-  · rcases hb with hb | hb | hb
-    · subst b
-      exact root_eq a (by simpa [height_root] using he)
-    · subst b
-      have hx : x ≠ o := by
-        intro hx
-        subst x
-        exact (Set.notMem_empty a) ((large_self h (threshold hK) o) ▸ ha)
-      have hc : (largeProjections d K o a).ncard < (largeProjections d K o x).ncard := by
-        apply Set.ncard_lt_ncard _ (large_finite h (threshold hK) o x)
-        refine Set.ssubset_iff_subset_ne.mpr ⟨fun w hw => middle_subset h hK ha hw, ?_⟩
-        intro hh
-        have hh' : a ∈ largeProjections d K o a := hh ▸ ha
-        exact hh'.2.1 rfl
-      rw [height_nonroot ha.1, height_nonroot hx] at he
-      omega
-    · rcases before_total h hK ha hb with hab | heq | hba
-      · have hc := prefix_card_lt h hK ha hb hab
-        rw [height_nonroot ha.1, height_nonroot hb.1] at he
-        omega
-      · exact heq
-      · have hc := prefix_card_lt h hK hb ha hba
-        rw [height_nonroot ha.1, height_nonroot hb.1] at he
-        omega
+  by_contra hab
+  rcases ancestor_total h hK ha hb with hh | hh
+  · exact (ancestor_height_lt h hK hh hab).ne he
+  · exact (ancestor_height_lt h hK hh (Ne.symm hab)).ne' he
 
 private lemma parent_exists
     {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞} {K : ℝ≥0∞}
@@ -2116,27 +1858,14 @@ private lemma parent_exists
       · exact Or.inl hb
       · exact (hbx hb).elim
       · exact (Set.notMem_empty b (hs ▸ hb)).elim
-  · obtain ⟨a, ha, hm⟩ := maximal_exists h hK (Set.nonempty_iff_ne_empty.mpr hs)
-    have hd := maximal_decomposition h hK ha hm
-    have hno : a ∉ largeProjections d K o a := fun hh => hh.2.1 rfl
-    have hcard := Set.ncard_insert_of_notMem hno (large_finite h (threshold hK) o a)
-    refine ⟨a, Or.inr (Or.inr ha), ?_, ?_, ?_⟩
-    · rw [height_nonroot hx, height_nonroot ha.1, hd, hcard]
+  · obtain ⟨a, ha, hm⟩ := maximal_exists h hK subset_rfl (Set.nonempty_iff_ne_empty.mpr hs)
+    refine ⟨a, Or.inr (Or.inr ha), ?_, ?_, maximal_adjacent h hK ha hm⟩
+    · rw [height_nonroot hx, height_nonroot ha.1, maximal_card h hK ha hm]
     · intro b hb hbx
       rcases hb with hb | hb | hb
       · exact Or.inl hb
       · exact (hbx hb).elim
-      · rw [hd] at hb
-        exact Or.inr hb
-    · apply (edge_iff h a x).mpr
-      refine ⟨ha.2.1, Set.eq_empty_iff_forall_notMem.mpr ?_⟩
-      intro b hb
-      have hb' := end_subset h hK ha hb
-      rcases hm b hb' with he | hba
-      · exact hb.1 he
-      have hab : Before d t o a b :=
-        ⟨hb.1.symm, (order_pair h hK ha hb' hb.1.symm).2.1.mpr ((threshold hK).trans_lt hb.2.2)⟩
-      exact before_asymm h hK ha hb' hab hba
+      · exact Or.inr ((hm b hb).imp id (before_middle h hK ha hb))
 
 set_option linter.style.haveILetI false in
 private lemma root_tree_connected
@@ -2210,10 +1939,7 @@ private lemma ancestor_distance
     have hx : x ≠ o := by
       intro hx
       subst x
-      rcases ha with ha | ha | ha
-      · exact hax ha
-      · exact hax ha
-      · exact Set.notMem_empty a ((large_self h (threshold hK) o) ▸ ha)
+      exact Nat.not_lt_zero _ (height_root (d := d) (K := K) o ▸ ancestor_height_lt h hK ha hax)
     obtain ⟨b, hb, hbheight, hanc, hbg⟩ := parent_exists h hK hx
     have hab := hanc a ha hax
     have hblt : height d K o b < n := by omega
@@ -2225,40 +1951,18 @@ private lemma ancestor_distance
     have hle := ancestor_height h hK hab
     omega
 
-set_option linter.style.haveILetI false in
 private lemma common_ancestor
     {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞} {K : ℝ≥0∞}
     (h : StrongProjectionAxioms d t) (hK : 2 * t ≤ K) (o x y : I) :
     ∃ a, Ancestor d K o a x ∧ Ancestor d K o a y ∧
       (largeProjections d K o x ∩ largeProjections d K o y).ncard ≤ height d K o a := by
-  classical
-  let s := largeProjections d K o x ∩ largeProjections d K o y
-  have hs : s.Finite := (large_finite h (threshold hK) o x).inter_of_left _
-  by_cases he : s = ∅
-  · refine ⟨o, Or.inl rfl, Or.inl rfl, ?_⟩
-    change s.ncard ≤ height d K o o
-    rw [he, Set.ncard_empty]
-    exact Nat.zero_le _
-  letI := largeOrder h hK o x
-  letI := (large_finite h (threshold hK) o x).fintype
-  let s' : Set (largeProjections d K o x) := {a | a.val ∈ largeProjections d K o y}
-  have hs' : s'.Finite := Set.toFinite s'
-  have hn' : s'.Nonempty := by
-    obtain ⟨a, ha⟩ := Set.nonempty_iff_ne_empty.mpr he
-    exact ⟨⟨a, ha.1⟩, ha.2⟩
-  obtain ⟨a, ha, hm⟩ := Set.exists_max_image s' id hs' hn'
-  refine ⟨a, Or.inr (Or.inr a.property), Or.inr (Or.inr ha), ?_⟩
-  have hsub : s ⊆ insert a.val (largeProjections d K o a) := by
-    intro b hb
-    have hb' : (⟨b, hb.1⟩ : largeProjections d K o x) ∈ s' := hb.2
-    have hh := hm ⟨b, hb.1⟩ hb'
-    rcases lt_or_eq_of_le hh with hh | hh
-    · exact Or.inr (before_middle h hK a.property hb.1 hh)
-    · exact Or.inl (congrArg Subtype.val hh)
-  have hc := Set.ncard_le_ncard hsub ((large_finite h (threshold hK) o a.val).insert a.val)
-  rw [Set.ncard_insert_of_notMem (fun hh : a.val ∈ largeProjections d K o a => hh.2.1 rfl)
-    (large_finite h (threshold hK) o a)] at hc
-  rwa [height_nonroot a.property.1]
+  rcases (largeProjections d K o x ∩ largeProjections d K o y).eq_empty_or_nonempty with he | hne
+  · exact ⟨o, Or.inl rfl, Or.inl rfl, by simp [he]⟩
+  obtain ⟨a, ha, hm⟩ := maximal_exists h hK Set.inter_subset_left hne
+  refine ⟨a, Or.inr (Or.inr ha.1), Or.inr (Or.inr ha.2), ?_⟩
+  rw [height_nonroot ha.1.1]
+  exact (Set.ncard_le_ncard (fun b hb => (hm b hb).imp id (before_middle h hK ha.1 hb.1))
+    ((large_finite h (threshold hK) o a).insert a)).trans (Set.ncard_insert_le _ _)
 
 private lemma root_tree_distance
     {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞} {K : ℝ≥0∞}
@@ -2271,14 +1975,8 @@ private lemma root_tree_distance
   have h2 := ancestor_distance h hK hay
   have ht := (root_tree_connected h hK o).dist_triangle (u := x) (v := a) (w := y)
   rw [SimpleGraph.dist_comm (u := x) (v := a)] at ht
-  have hx : height d K o x ≤ (largeProjections d K o x).ncard + 1 := by
-    by_cases he : x = o
-    · subst x; simp [height_root]
-    · rw [height_nonroot he]
-  have hy : height d K o y ≤ (largeProjections d K o y).ncard + 1 := by
-    by_cases he : y = o
-    · subst y; simp [height_root]
-    · rw [height_nonroot he]
+  have hx := height_le (d := d) (K := K) o x
+  have hy := height_le (d := d) (K := K) o y
   have hlx := ancestor_height h hK hax
   have hly := ancestor_height h hK hay
   have hc1 := Set.ncard_inter_add_ncard_sdiff_eq_ncard (largeProjections d K o x)
@@ -2370,10 +2068,10 @@ private lemma rank_injective
   intro a ha b hb he
   dsimp only at he
   rcases before_total h hK ha hb with hab | hab | hba
-  · have hh := prefix_card_lt h hK ha hb hab
+  · have hh := before_card_lt h hK ha hb hab
     omega
   · exact hab
-  · have hh := prefix_card_lt h hK hb ha hba
+  · have hh := before_card_lt h hK hb ha hba
     omega
 
 set_option linter.style.haveILetI false in
@@ -2503,17 +2201,13 @@ private lemma central_image
     (hax : D + 3 ≤ (projectionGraph d K).dist x a)
     (haz : D + 3 ≤ (projectionGraph d K).dist z a) :
     g • a ∈ largeProjections d K x z := by
-  have hx' : (projectionGraph d K).dist x (g⁻¹ • x) ≤ D := by
+  have back {x : I} (hx : (projectionGraph d K).dist x (g • x) ≤ D) :
+      (projectionGraph d K).dist x (g⁻¹ • x) ≤ D := by
     have he := action_distance (K := K) h hg g (g⁻¹ • x) x
     simp only [smul_inv_smul] at he
     rw [SimpleGraph.dist_comm (u := x) (v := g⁻¹ • x), ← he]
     exact hx
-  have hz' : (projectionGraph d K).dist z (g⁻¹ • z) ≤ D := by
-    have he := action_distance (K := K) h hg g (g⁻¹ • z) z
-    simp only [smul_inv_smul] at he
-    rw [SimpleGraph.dist_comm (u := z) (v := g⁻¹ • z), ← he]
-    exact hz
-  have ha' := stable_central h hK ha hx' hz' hax haz
+  have ha' := stable_central h hK ha (back hx) (back hz) hax haz
   have hh : g • a ∈ (MulAction.toPerm g) '' largeProjections d K (g⁻¹ • x) (g⁻¹ • z) := ⟨a, ha', rfl⟩
   rw [large_equiv (MulAction.toPerm g) (hg g)] at hh
   simpa only [MulAction.toPerm_apply, smul_inv_smul] using hh
@@ -2671,6 +2365,14 @@ private lemma final_bounds
   · exact ⟨tsub_eq_zero_of_le (hs x z hxy hzy) ▸ le_rfl, zero_le⟩
   · exact ⟨tsub_le_iff_right.mpr (new_bounds h hxy hzy).1, (new_bounds h hxy hzy).2⟩
 
+private lemma final_le_new
+    {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞} (y x z : I) :
+    finalDistance d t y x z ≤ newDistance d t y x z := by
+  unfold finalDistance
+  split_ifs
+  · exact zero_le
+  · exact le_rfl
+
 private lemma final_strong
     {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞}
     (h : ProjectionAxioms d t) : StrongProjectionAxioms (finalDistance d t) (11 * t) := by
@@ -2688,28 +2390,13 @@ private lemma final_strong
     · simp
     · exact hs.triangle y x z w hx hz hw
   · intro y x z hx hz hxz hd w hw
-    have hlarge : 11 * t < newDistance d t y x z := by
-      unfold finalDistance at hd
-      split_ifs at hd with hh
-      · exact (not_lt_of_ge zero_le hd).elim
-      · exact hd
     unfold finalDistance
     split_ifs
     · rfl
-    · exact hs.strong y x z hx hz hxz hlarge w hw
-  · intro y x hx
-    unfold finalDistance
-    split_ifs
-    · exact zero_le
-    · exact hs.diagonal y x hx
-  · intro x z
-    apply (hs.finite x z).subset
-    rintro y ⟨hyx, hyz, hd⟩
-    refine ⟨hyx, hyz, ?_⟩
-    unfold finalDistance at hd
-    split_ifs at hd with hh
-    · exact (not_lt_of_ge zero_le hd).elim
-    · exact hd
+    · exact hs.strong y x z hx hz hxz (hd.trans_le (final_le_new y x z)) w hw
+  · exact fun y x hx => (final_le_new y x x).trans (hs.diagonal y x hx)
+  · exact fun x z => (hs.finite x z).subset
+      fun y hy => ⟨hy.1, hy.2.1, hy.2.2.trans_le (final_le_new y x z)⟩
 
 
 private lemma nonsmall_nonempty
@@ -2721,15 +2408,10 @@ private lemma nonsmall_nonempty
   have he := Set.not_nonempty_iff_eq_empty.mp hn
   apply hs
   intro a b ha hb
-  have haa : d y a a ≤ t := h.diagonal y a ha
-  have hbb : d y b b ≤ t := h.diagonal y b hb
-  have hax : d y a x ≤ t := by
-    rw [hπ y a x ha hx, he, Set.union_empty]
-    simpa only [hπ y a a ha ha, Set.union_self] using haa
-  have hxb : d y x b ≤ t := by
-    rw [hπ y x b hx hb, he, Set.empty_union]
-    simpa only [hπ y b b hb hb, Set.union_self] using hbb
-  exact (h.triangle y a x b ha hx hb).trans (by simpa [two_mul] using add_le_add hax hxb)
+  have near {c : I} (hc : c ≠ y) : d y c x ≤ t := by
+    rw [hπ y c x hc hx, he, Set.union_empty]
+    simpa only [hπ y c c hc hc, Set.union_self] using h.diagonal y c hc
+  exact near_pair h ha hb hx (near ha) (near hb)
 
 private noncomputable def finalProjection
     {I : Type*} {Y : I → Type*}
@@ -2784,27 +2466,10 @@ private lemma new_distance_equiv
     (h : ProjectionAxioms d t) (e : I ≃ I)
     (he : ∀ y x z, x ≠ y → z ≠ y → d (e y) (e x) (e z) = d y x z) (y x z : I) :
     newDistance d t (e y) (e x) (e z) = newDistance d t y x z := by
-  have hU : Penultimate d t (e y) (e x) ∪ Penultimate d t (e y) (e z) =
-      e '' (Penultimate d t y x ∪ Penultimate d t y z) := by
-    rw [Set.image_union, penultimate_equiv h e he x y, penultimate_equiv h e he z y]
-  have avoid : ∀ {a : I}, a ∈ Penultimate d t y x ∪ Penultimate d t y z → a ≠ y := by
-    rintro a (ha | ha) <;> exact penultimate_avoids ha
-  unfold newDistance
-  apply le_antisymm
-  · refine iSup_le fun a => iSup_le fun b => ?_
-    obtain ⟨a', ha', hae⟩ : a.val ∈ e '' (Penultimate d t y x ∪ Penultimate d t y z) :=
-      hU ▸ a.property
-    obtain ⟨b', hb', hbe⟩ : b.val ∈ e '' (Penultimate d t y x ∪ Penultimate d t y z) :=
-      hU ▸ b.property
-    rw [← hae, ← hbe, he y a' b' (avoid ha') (avoid hb')]
-    exact le_iSup_of_le ⟨a', ha'⟩ (le_iSup_of_le ⟨b', hb'⟩ le_rfl)
-  · refine iSup_le fun a => iSup_le fun b => ?_
-    have ha : e a.val ∈ Penultimate d t (e y) (e x) ∪ Penultimate d t (e y) (e z) :=
-      hU ▸ ⟨a.val, a.property, rfl⟩
-    have hb : e b.val ∈ Penultimate d t (e y) (e x) ∪ Penultimate d t (e y) (e z) :=
-      hU ▸ ⟨b.val, b.property, rfl⟩
-    rw [← he y a.val b.val (avoid a.property) (avoid b.property)]
-    exact le_iSup_of_le ⟨e a.val, ha⟩ (le_iSup_of_le ⟨e b.val, hb⟩ le_rfl)
+  simp only [newDistance, iSup_subtype, ← penultimate_equiv h e he x y,
+    ← penultimate_equiv h e he z y, ← Set.image_union, iSup_image]
+  exact biSup_congr fun a ha => biSup_congr fun b hb =>
+    he y a b (penultimate_union_avoids ha) (penultimate_union_avoids hb)
 
 /-- The reconstructed distances are invariant under every permutation preserving the
 original distances. -/
@@ -2829,12 +2494,8 @@ private lemma final_projection_equiv
     {y x : I} :
     F y '' finalProjection π d t y x = finalProjection π d t (e y) (e x) := by
   classical
-  have hd : ∀ y x z, x ≠ y → z ≠ y → d (e y) (e x) (e z) = d y x z := by
-    intro y x z hx hz
-    rw [hπ (e y) (e x) (e z) (fun hh => hx (e.injective hh)) (fun hh => hz (e.injective hh)),
-      ← he y x hx, ← he y z hz, ← Set.image_union, (F y).ediam_image, hπ y x z hx hz]
   unfold finalProjection
-  rw [small_equiv e hd]
+  rw [small_equiv e (distance_equiv_of_image hπ e F he)]
   split_ifs
   · simp
   · exact new_projection_equiv h π hπ e F he
@@ -2908,11 +2569,8 @@ public theorem exists_strongProjectionDistances_of_projectionAxioms
     exact Reconstruction.final_projection_equiv hπ π hdiam (MulAction.toPerm g)
       (A.fiber g) (hA g)
   refine ⟨hA', ?_⟩
-  have hg : ∀ g : G, ∀ y x z, x ≠ y → z ≠ y → d (g • y) (g • x) (g • z) = d y x z := by
-    intro g y x z hx hz
-    rw [hdiam' (g • y) (g • x) (g • z) (fun he => hx (smul_left_cancel g he))
-      (fun he => hz (smul_left_cancel g he)), ← hA' g y x hx, ← hA' g y z hz,
-      ← Set.image_union, (A.fiber g y).ediam_image, hdiam' y x z hx hz]
+  have hg : ∀ g : G, ∀ y x z, x ≠ y → z ≠ y → d (g • y) (g • x) (g • z) = d y x z :=
+    fun g => Reconstruction.distance_equiv_of_image hdiam' (MulAction.toPerm g) (A.fiber g) (hA' g)
   intro K hK
   exact ⟨Reconstruction.StrongGeometry.action_distance hd hg,
     fun N B hstab => Reconstruction.StrongGeometry.acylindrical hd (hK' K hK) hg N B hstab⟩

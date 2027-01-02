@@ -20,10 +20,11 @@ Consequently the solution is $a_0U_n+a_1V_n$ wherever its series converges.
 
 - [Termwise differentiation of locally normally convergent holomorphic series](../../sequences-and-series/convergence/uniform-convergence/normal-convergence-of-series-of-functions/has-deriv-at-tsum.md) and [Derivative series of a locally normally convergent holomorphic series](../../sequences-and-series/convergence/uniform-convergence/normal-convergence-of-series-of-functions/deriv.md): on a smaller disc where the power series is locally normally convergent, these give the two termwise derivatives used in the substitution.
 - [Power series agreeing at $1/2, 1/3, 1/4, \dots$ have equal coefficients](../../sequences-and-series/convergence/coeff-eq-of-tsum-eq-on-inv-nat-add-two.md): after rescaling a smaller interval about zero to $(-1,1)$, comparison with the zero series gives the coefficient equation at each degree.
+- [Coefficients of the Hermite differential expression](hermite-differential-expression-coefficients.md): establishes normal convergence on smaller complex discs, applies the termwise differentiation results above, and gives the coefficient identity, including the constant term, for the real series.
 
 ## Expansion
 
-Justify local convergence of the two parity series for arbitrary initial coefficients and the two termwise differentiations that verify their sums solve the equation, as required by Example 7.2.3, pp. 339–340 (§7.1.2–4, pp. 328–331, for convergence and differentiation of power series). Attach the passage from the real series to its complex power series on a smaller disc before using complex termwise differentiation.
+The coefficient lemma supplies the passage from a convergent real power series to a normally convergent series on each smaller complex disc, where the linked differentiation results justify both termwise derivatives. It remains to prove local convergence of the even and odd series for arbitrary initial coefficients; the recurrence then makes every coefficient of the differential expression vanish.
 
 ## Sources
 

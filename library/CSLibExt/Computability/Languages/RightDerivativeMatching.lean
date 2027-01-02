@@ -49,8 +49,8 @@ derivative $D_a(r)$ restricts the expression $r$ to prefixes of words ending in 
 concatenation $pq$ the last letter comes from $q$, or from $p$ if $q$ can be empty. For a
 Kleene star the last letter comes from the final nonempty factor.
 
-Source: B. Barak, [*Introduction to Theoretical Computer
-Science*](https://files.boazbarak.org/introtcs/lnotes_book.pdf), version of 6 December 2023,
+Source: B. Barak, *Introduction to Theoretical Computer
+Science*, version of 6 December 2023,
 Algorithm 6.13, p. 235. -/
 def rightDeriv [DecidableEq α] : RegularExpression α → α → RegularExpression α
   | .zero, _ | .epsilon, _ => 0
@@ -73,8 +73,8 @@ private theorem mirror_rightDeriv [DecidableEq α] (p : RegularExpression α) (a
 /-- **Correctness of a last-letter restriction.** A word $w$ matches the right derivative of
 $r$ by $a$ exactly when $wa$ matches $r$.
 
-Source: B. Barak, [*Introduction to Theoretical Computer
-Science*](https://files.boazbarak.org/introtcs/lnotes_book.pdf), version of 6 December 2023,
+Source: B. Barak, *Introduction to Theoretical Computer
+Science*, version of 6 December 2023,
 Algorithm 6.13, p. 235, and its semantics. -/
 theorem mem_matches'_rightDeriv [DecidableEq α] (p : RegularExpression α) (a : α) (w : List α) :
     w ∈ (p.rightDeriv a).matches' ↔ w ++ [a] ∈ p.matches' := by
@@ -85,8 +85,8 @@ theorem mem_matches'_rightDeriv [DecidableEq α] (p : RegularExpression α) (a :
 /-- **Matching a regular expression from the right.** Restrict the expression by each letter of
 the word in right-to-left order and test whether the resulting expression matches the empty word.
 
-Source: B. Barak, [*Introduction to Theoretical Computer
-Science*](https://files.boazbarak.org/introtcs/lnotes_book.pdf), version of 6 December 2023,
+Source: B. Barak, *Introduction to Theoretical Computer
+Science*, version of 6 December 2023,
 Algorithm 6.14, p. 235. -/
 def matchFromRight [DecidableEq α] (p : RegularExpression α) (w : List α) : Bool :=
   (w.foldr (fun a q => q.rightDeriv a) p).matchEpsilon
@@ -94,8 +94,8 @@ def matchFromRight [DecidableEq α] (p : RegularExpression α) (w : List α) : B
 /-- **Correctness of right-derivative matching.** The right-to-left matcher accepts a word if
 and only if it belongs to the language of its regular expression.
 
-Source: B. Barak, [*Introduction to Theoretical Computer
-Science*](https://files.boazbarak.org/introtcs/lnotes_book.pdf), version of 6 December 2023,
+Source: B. Barak, *Introduction to Theoretical Computer
+Science*, version of 6 December 2023,
 Algorithm 6.14 and its correctness argument, pp. 235–236. -/
 theorem matchFromRight_iff [DecidableEq α] (p : RegularExpression α) (w : List α) :
     p.matchFromRight w = true ↔ w ∈ p.matches' := by

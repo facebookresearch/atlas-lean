@@ -425,9 +425,7 @@ private theorem no_123_321 {n : ℕ} (hn : 5 ≤ n) (σ : Equiv.Perm (Fin n)) :
   by_contra! h
   let f (i : Fin n) : Bool × Bool :=
     (decide (∃ j, j < i ∧ σ j < σ i), decide (∃ j, j < i ∧ σ i < σ j))
-  have hp : (pattern3 ![0, 1, 2]).trans Fin.revPerm = pattern3 ![2, 1, 0] := by
-    ext i
-    fin_cases i <;> rfl
+  have hp : (pattern3 ![0, 1, 2]).trans Fin.revPerm = pattern3 ![2, 1, 0] := by decide
   have hs : (σ.trans Fin.revPerm).trans Fin.revPerm = σ := by ext x; simp
   have hne (i j : Fin n) (hij : i < j) : f i ≠ f j := by
     intro he
@@ -506,52 +504,22 @@ public theorem twoPatternAvoiderCount_length_three {n : ℕ} (hn : 1 ≤ n) :
     twoPatternAvoiderCount n (pattern3 ![0, 1, 2]) (pattern3 ![2, 1, 0]) =
       if n ≤ 2 then n else if n ≤ 4 then 4 else 0
     := by
-  have hr123 : Fin.revPerm.trans (pattern3 ![0, 1, 2]) = (pattern3 ![2, 1, 0]) := by
-    ext i
-    fin_cases i <;> rfl
-  have hc123 : (pattern3 ![0, 1, 2]).trans Fin.revPerm = (pattern3 ![2, 1, 0]) := by
-    ext i
-    fin_cases i <;> rfl
-  have hr132 : Fin.revPerm.trans (pattern3 ![0, 2, 1]) = (pattern3 ![1, 2, 0]) := by
-    ext i
-    fin_cases i <;> rfl
-  have hc132 : (pattern3 ![0, 2, 1]).trans Fin.revPerm = (pattern3 ![2, 0, 1]) := by
-    ext i
-    fin_cases i <;> rfl
-  have hr213 : Fin.revPerm.trans (pattern3 ![1, 0, 2]) = (pattern3 ![2, 0, 1]) := by
-    ext i
-    fin_cases i <;> rfl
-  have hc213 : (pattern3 ![1, 0, 2]).trans Fin.revPerm = (pattern3 ![1, 2, 0]) := by
-    ext i
-    fin_cases i <;> rfl
-  have hr231 : Fin.revPerm.trans (pattern3 ![1, 2, 0]) = (pattern3 ![0, 2, 1]) := by
-    ext i
-    fin_cases i <;> rfl
-  have hc231 : (pattern3 ![1, 2, 0]).trans Fin.revPerm = (pattern3 ![1, 0, 2]) := by
-    ext i
-    fin_cases i <;> rfl
-  have hr312 : Fin.revPerm.trans (pattern3 ![2, 0, 1]) = (pattern3 ![1, 0, 2]) := by
-    ext i
-    fin_cases i <;> rfl
-  have hc312 : (pattern3 ![2, 0, 1]).trans Fin.revPerm = (pattern3 ![0, 2, 1]) := by
-    ext i
-    fin_cases i <;> rfl
-  have hr321 : Fin.revPerm.trans (pattern3 ![2, 1, 0]) = (pattern3 ![0, 1, 2]) := by
-    ext i
-    fin_cases i <;> rfl
-  have hc321 : (pattern3 ![2, 1, 0]).trans Fin.revPerm = (pattern3 ![0, 1, 2]) := by
-    ext i
-    fin_cases i <;> rfl
-  have hi213 : (pattern3 ![1, 0, 2]).symm = (pattern3 ![1, 0, 2]) := by
-    apply Equiv.ext
-    intro i
-    apply (Equiv.symm_apply_eq (pattern3 ![1, 0, 2])).mpr
-    fin_cases i <;> rfl
-  have hi231 : (pattern3 ![1, 2, 0]).symm = (pattern3 ![2, 0, 1]) := by
-    apply Equiv.ext
-    intro i
-    apply (Equiv.symm_apply_eq (pattern3 ![1, 2, 0])).mpr
-    fin_cases i <;> rfl
+  have hr123 : Fin.revPerm.trans (pattern3 ![0, 1, 2]) = (pattern3 ![2, 1, 0]) := by decide
+  have hc123 : (pattern3 ![0, 1, 2]).trans Fin.revPerm = (pattern3 ![2, 1, 0]) := by decide
+  have hr132 : Fin.revPerm.trans (pattern3 ![0, 2, 1]) = (pattern3 ![1, 2, 0]) := by decide
+  have hc132 : (pattern3 ![0, 2, 1]).trans Fin.revPerm = (pattern3 ![2, 0, 1]) := by decide
+  have hr213 : Fin.revPerm.trans (pattern3 ![1, 0, 2]) = (pattern3 ![2, 0, 1]) := by decide
+  have hc213 : (pattern3 ![1, 0, 2]).trans Fin.revPerm = (pattern3 ![1, 2, 0]) := by decide
+  have hr231 : Fin.revPerm.trans (pattern3 ![1, 2, 0]) = (pattern3 ![0, 2, 1]) := by decide
+  have hc231 : (pattern3 ![1, 2, 0]).trans Fin.revPerm = (pattern3 ![1, 0, 2]) := by decide
+  have hr312 : Fin.revPerm.trans (pattern3 ![2, 0, 1]) = (pattern3 ![1, 0, 2]) := by decide
+  have hc312 : (pattern3 ![2, 0, 1]).trans Fin.revPerm = (pattern3 ![0, 2, 1]) := by decide
+  have hr321 : Fin.revPerm.trans (pattern3 ![2, 1, 0]) = (pattern3 ![0, 1, 2]) := by decide
+  have hc321 : (pattern3 ![2, 1, 0]).trans Fin.revPerm = (pattern3 ![0, 1, 2]) := by decide
+  have hi213 : (pattern3 ![1, 0, 2]).symm = (pattern3 ![1, 0, 2]) :=
+    Equiv.symm_eq_iff_trans_eq_refl.mpr (by decide)
+  have hi231 : (pattern3 ![1, 2, 0]).symm = (pattern3 ![2, 0, 1]) :=
+    Equiv.symm_eq_iff_trans_eq_refl.mpr (by decide)
   have ha0 := firstNotMinimum_count hn
   have ha2 := (count_reverse n (pattern3 ![0, 1, 2]) (pattern3 ![0, 2, 1])).trans ha0
   rw [hr123, hr132] at ha2

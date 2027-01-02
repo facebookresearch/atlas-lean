@@ -16,13 +16,20 @@ Prescribing $f$ determines at most one solution among those with at most Gaussia
 - [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md)
 - [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 
+## Proof depends on
+
+- [Laplacian of a difference](../../../../real-functions/multivariable-calculus/partial-and-directional-derivatives/laplacian-as-a-sum-of-second-derivatives/laplacian-of-a-difference.md), for the spatial slices of two solutions.
+- [Upper bound for a continuous image of a compact set](../../../../../Topology/ordered-topological-spaces/upper-bound-for-a-continuous-image-of-a-compact-set.md), for the absolute difference on a compact space-time cylinder.
+- [Weak maximum principle for the heat equation](../exists-mem-parabolic-boundary-is-max-on.md), for bounded cylinders.
+
 ## Expansion
 
-Identify the proof prerequisites for the whole-space growth criterion that Hunter cites to reference [9] in §5.1.4 (p. 133) without a proof there.
+- The growing Gaussian barrier for $\partial_t-\Delta_x$ on a short time strip.
+- Whole-space comparison with zero initial data on finite time intervals under the Gaussian growth bound.
 
 ## Sources
 
-- John K. Hunter, [*Notes on Partial Differential Equations*](https://www.math.ucdavis.edu/~hunter/pdes/pde_notes.pdf), UC Davis lecture notes, June 18, 2014, §5.1, initial value problem (5.2), p. 127; §5.1.4, uniqueness criterion in the paragraph before Example 5.7, p. 133.
+- John K. Hunter, *Notes on Partial Differential Equations*, UC Davis lecture notes, June 18, 2014, §5.1, initial value problem (5.2), p. 127; §5.1.4, uniqueness criterion in the paragraph before Example 5.7, p. 133.
 
 ## Related topics
 

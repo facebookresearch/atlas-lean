@@ -24,7 +24,7 @@ example {A : Type*} [CommRing A] [Algebra ℝ A] (n : ℕ) (x y : A) :
 example (N : ℕ) (hN : 2 ≤ N) :
     hankelTransform (fun n ↦ coeff n (1 : PowerSeries ℝ)) N = 0 := by
   have hseries : trinomialNegPowSeries (-1) 1 1 1 1 = 1 := by
-    rw [trinomialNegPowSeries_neg_one _ _ one_ne_zero]
+    rw [trinomialNegPowSeries_neg_one _ _]
     simp
   have h := det_catalanTypeHankel_eq_zero 1 N 2 (-1) 1 0 (fun k ↦ if k = 1 then 1 else 0)
   simp only [Nat.cast_one, map_zero, zero_mul, add_zero, one_mul, hseries] at h

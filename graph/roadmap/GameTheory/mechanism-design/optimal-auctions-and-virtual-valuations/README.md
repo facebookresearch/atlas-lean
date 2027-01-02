@@ -1,6 +1,10 @@
 # Optimal auctions and virtual valuations
 
-For a value with continuous positive density $f$ and distribution function $F$ on $[a, b]$, Myerson's virtual valuation is $\varphi(t) = t - (1 - F(t))/f(t)$ (Myerson 1981, (5.1)). Every incentive-compatible mechanism raises expected revenue $\int_a^b P f = \int_a^b \varphi\, Q\, f - U(a)$ (Myerson 1981, (4.10)): revenue is expected virtual surplus, less the utility left to the lowest type. With allocation probabilities in $[0, 1]$ and individual rationality, revenue is at most $\int_a^b \max(\varphi f, 0)$, and when the virtual valuation changes sign once, at a price $r$, the posted price $r$ attains this bound, so it is the optimal mechanism for one bidder (Myerson 1981, §5, with seller value $0$). In Myerson's example of a value uniform on $[0, 100]$, $\varphi(t) = 2t - 100$ and the optimal price $50$ earns $25$. With several bidders, summing the identity over bidders reduces optimal auction design to allocating to the highest nonnegative virtual valuation (Myerson 1981, Lemma 3 and §5, with ironing in §6 when $\varphi$ is not monotone).
+For a value with continuous positive density $f$ and distribution function $F$ on $[a, b]$, Myerson's virtual valuation is $\varphi(t) = t - (1 - F(t))/f(t)$ (Myerson 1981, (5.1)). Every incentive-compatible mechanism raises expected revenue $\int_a^b P f = \int_a^b \varphi\, Q\, f - U(a)$ (Myerson 1981, (4.10)): revenue is expected virtual surplus, less the utility left to the lowest type. With allocation probabilities in $[0, 1]$ and individual rationality, revenue is at most $\int_a^b \max(\varphi f, 0)$, and when the virtual valuation changes sign once, at a price $r$, the posted price $r$ attains this bound, so it is the optimal mechanism for one bidder (Myerson 1981, §5, with seller value $0$). In Myerson's example of a value uniform on $[0, 100]$, $\varphi(t) = 2t - 100$ and the optimal price $50$ earns $25$. With several bidders for one item, summing the identity over bidders reduces optimal auction design to allocating to the highest nonnegative virtual valuation (Myerson 1981, Lemma 3 and §5, with ironing in §6 when $\varphi$ is not monotone).
+
+More generally, an auction can choose among feasible allocations of different quantities.
+Nonnegative quantities let us [check individual rationality at the lowest value](../myerson-s-lemma-and-revenue-equivalence/utility-nonneg-of-lowest.md).
+For irregular distributions, see [ironing](../ironing-and-irregular-distributions/README.md).
 
 - [Virtual valuation](virtual-value.md)
 - [Virtual surplus density](virtual-value-mul-density.md)
@@ -22,8 +26,10 @@ For a value with continuous positive density $f$ and distribution function $F$ o
 - [Marginalization](integral-eq-integral-integral-update.md)
 - [Myerson's revenue identity (4.12)](integral-sum-payment-eq.md)
 - [Revenue equivalence](integral-sum-payment-eq-of-truthful-util.md)
-- [Optimal auctions for regular distributions](remaining-clauses-of-optimal-auctions-for-regular-distributi.md)
+- [Regular single-parameter auction model](regular-auction-model.md)
 - [Virtual surplus maximization is monotone](virtual-surplus-maximization-is-monotone.md)
+- [Virtual surplus maximization is revenue optimal](optimality-of-virtual-surplus-maximization.md)
+- [Second price with the monopoly reserve is optimal](second-price-with-monopoly-reserve.md)
 - [Multi-Item Revenue Maximization and Simple Mechanisms](multi-item-revenue-maximization/README.md)
 - [Allocation Probability](allocation-probability.md)
 - [Scalar Value](scalar-value.md)
@@ -311,7 +317,7 @@ For a value with continuous positive density $f$ and distribution function $F$ o
 - [Bdd Above sell Set](bdd-above-sell-set.md)
 - [Sell Quantile](sell-quantile.md)
 - [Sell Quantile mem](sell-quantile-mem.md)
-- [Aemeasurable price](aemeasurable-price.md)
+- [If open sets are measurable and the target is Borel, a function continuous on a measurable set is almost-everywhere measurable for the restricted measure](aemeasurable-price.md)
 - [Value Law real Ici](value-law-real-ici.md)
 - [Value Law real Iio](value-law-real-iio.md)
 - [Mul sell Quantile eq](mul-sell-quantile-eq.md)

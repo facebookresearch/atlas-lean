@@ -7,12 +7,14 @@ process and assume independent binomial sampling from it at each sampling time, 
 Markov likelihood. The corresponding finite-population model replaces the diffusion transition by the
 Wright–Fisher chain with selection on the possible allele counts.
 
+## Depends on
+
+- [Binomial observation law for temporal allele counts](binomial-observation-law-for-temporal-allele-counts.md)
+
 ## Expansion
 
-A sound expansion states the likelihood of the finite-population hidden Markov model as a forward
-recursion over allele counts, proves its continuity in the selection coefficient and the existence of a
-maximum-likelihood estimate over a compact interval, and treats the diffusion approximation and any
-consistency statement as separate pages with their own regime.
+
+The binomial observation law specifies the sampling probabilities once the hidden frequencies are given. The finite-population expansion still needs to specify the selected Wright–Fisher transition law and specialize the [forward recursion for allele-frequency time series with absorbing transitions](temporal-sampling-likelihood.md) to that law and these emissions. It must then prove that the likelihood is continuous in the selection coefficient and attains a maximum on a nonempty compact interval of admissible coefficients. The diffusion approximation and any consistency statement require separate pages with their own regimes.
 
 ## Sources
 

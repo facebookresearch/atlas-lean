@@ -1,10 +1,12 @@
 # Boundary points of a compact image
 
-Let $S$ be a compact subset of an open set $U$ in a
-finite-dimensional real coordinate space, and let $g:U\to\mathbb R^n$ be continuously
-differentiable, with domain and target of the same dimension $n$. Each boundary point of $g(S)$
-is the image either of a point of $\partial S$ or of an interior point of $S$ where
-$\det Dg=0$.
+Let $S$ be a compact subset of a
+finite-dimensional real coordinate space, and let $g$ be continuously differentiable on $S$, with
+domain and target of the same dimension $n$. Each boundary point of $g(S)$ is the image either of
+a point of $\partial S$ or of an interior point of $S$ where $\det Dg=0$.
+
+The source's setting, with $g:U\to\mathbb R^n$ continuously differentiable on an open set
+$U\supseteq S$, is a special case: being $C^1$ on $S$ itself suffices.
 
 ## Sources
 

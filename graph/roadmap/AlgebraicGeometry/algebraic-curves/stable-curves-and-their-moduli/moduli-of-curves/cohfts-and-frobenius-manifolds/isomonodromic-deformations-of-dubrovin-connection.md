@@ -23,14 +23,18 @@ where $E_i$ is the $i$-th elementary diagonal matrix and $V_i = [\Gamma, E_i]$, 
 
 - [Dubrovin's deformed flat connection on $TM \times \mathbb{C}^*$](dubrovin-deformed-flat-connection.md)
 - [Semisimple Frobenius manifolds, canonical coordinates, and Darboux–Egoroff equations](semisimple-frobenius-manifolds-and-canonical-coordinates.md)
+- [Compatibility of the linear system in canonical frames and the Darboux–Egoroff equations](canonical-frame-system-and-darboux-egoroff-equations.md)
+- [Constant Stokes and connection matrices of the linear system in canonical frames](isomonodromy-of-the-canonical-frame-system.md)
 
 ## Expansion
 
-This node is still to be expanded into modular steps:
+The linked pages prove the equivalence in item 1 for the system in canonical frames, and that the Stokes matrices, the monodromy at $z = 0$ and the connection matrices of canonical solutions are constant. A further expansion adds:
 
-- transformation of Dubrovin's deformed connection to normalized canonical frames yielding the irregular system $\partial_z Y = (U + V(u)/z) Y$ and compatibility $\partial_{u_i} V = [V_i, V]$ (Dubrovin 1996, Lecture 4, Lemma 4.2);
-- definition of canonical sectoral solutions at $z = \infty$, Stokes rays, Stokes matrix $S$, and proof of isomonodromicity as $u$ varies away from the discriminant $u_i = u_j$ (Dubrovin 1999, §4, Theorem 4.1);
-- braid-group action on Stokes matrices corresponding to analytic continuation around the caustic $u_i = u_j$ and the Riemann–Hilbert reconstruction theorem (Dubrovin 1999, §4–§5).
+- the transformation of Dubrovin's deformed connection to normalized canonical frames, with $V = \Psi \mu \Psi^{-1}$;
+- the existence of canonical solutions in sectors, with asymptotics that are uniform in $u$, the triangular form of the Stokes matrix $S$ for an ordering given by an admissible direction, and the relation $M_0 = S^{-1} S^T$;
+- the normalization of the solution at $z = 0$ that defines the central connection matrix $C$, also for resonant $\mu$;
+- a precise form of item 3: which $(S, \mu, C)$ are admissible, which data fix the flat unit, and up to which equivalence the Frobenius manifold is unique. Some equivalence is needed, since the multiplication of the metric by a nonzero constant changes neither $\Gamma$ nor the linear system;
+- the action of the braid group on Stokes matrices for the analytic continuation (Dubrovin 1999, §4–§5).
 
 ## Sources
 

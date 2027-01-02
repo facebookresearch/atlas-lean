@@ -86,4 +86,9 @@ example (n : ℕ) : (![3, 4] : Fin 2 → ℤ) ⬝ᵥ (A ^ (n + 2) *ᵥ ![5, 7]) 
   simp only [hcoeff, neg_zero, zero_mul, Finset.sum_const_zero] at h
   rwa [Fintype.card_fin] at h
 
+-- `companionMatrix_dynamics` for the same matrix: its recurrence has order two, with `X ^ 2`.
+example : (charpolyRecurrence A).order = 2 ∧ (charpolyRecurrence A).charPoly = X ^ 2 := by
+  have h := (companionMatrix_dynamics orderTwo (by decide)).2 2 A ![3, 4] ![5, 7]
+  exact ⟨h.1, h.2.1.trans charpoly_A⟩
+
 end MetaMathlibExt.LinearRecurrence

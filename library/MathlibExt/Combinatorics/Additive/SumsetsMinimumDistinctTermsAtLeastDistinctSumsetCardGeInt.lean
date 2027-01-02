@@ -63,9 +63,9 @@ private theorem card_nsmul_ge (A : Finset ℤ) (hA : A.Nonempty) (n : ℕ) :
 
 /-- Restricted sumsets of a nonempty finite set of integers satisfy
 `r * (|A| - r) + 1 ≤ |r^∧ A|` for `1 ≤ r ≤ |A|`, from Nathanson's integer bound. -/
-private theorem card_restrictedSumset_ge (A : Finset ℤ) (hA : A.Nonempty) (r : ℕ)
+private theorem card_restrictedSumset_ge (A : Finset ℤ) (r : ℕ)
     (hr : 1 ≤ r) (hrk : r ≤ A.card) : r * (A.card - r) + 1 ≤ (restrictedSumset r A).card := by
-  have h := (card_restrictedSumset_ge_and_eq_iff_ap r A hA hr hrk).1
+  have h := (card_restrictedSumset_ge_and_eq_iff_ap r A hr hrk).1
   have hle : r * r ≤ r * A.card := Nat.mul_le_mul_left r hrk
   have hcast : ((r * (A.card - r) + 1 : ℕ) : ℤ) = (r : ℤ) * A.card - (r : ℤ) ^ 2 + 1 := by
     rw [Nat.cast_add, Nat.cast_one, Nat.mul_sub_left_distrib, Nat.cast_sub hle, Nat.cast_mul,
@@ -342,7 +342,7 @@ private theorem isAP_of_two_nsmul_of_five_le (A : Finset ℤ) (hA : A.Nonempty)
     calc (restrictedSumset 2 A).card ≤ ((2 • A) \ {m + m, M + M}).card :=
           Finset.card_le_card hsub3
       _ = (2 • A).card - 2 := by rw [Finset.card_sdiff_of_subset hsub2, hpair]
-  have hge := card_restrictedSumset_ge A hA 2 (by omega) (by omega)
+  have hge := card_restrictedSumset_ge A 2 (by omega) (by omega)
   have hforced : (restrictedSumset 2 A).card = 2 * A.card - 2 ^ 2 + 1 := by omega
   exact nathanson_restrictedSumset_inverse A hk 2 (by omega) (by omega) hforced
 
@@ -375,7 +375,7 @@ public theorem atLeastDistinctSumset_card_ge_int (A : Finset ℤ)
   have hYne : (restrictedSumset r A).Nonempty := nonempty_restrictedSumset A r hrk
   have hcd := cauchy_davenport_of_isAddTorsionFree hXne hYne
   have hnsmul := card_nsmul_ge A hA (h - r)
-  have hrest := card_restrictedSumset_ge A hA r hr hrk
+  have hrest := card_restrictedSumset_ge A r hr hrk
   have hid := key_card_identity A.card h r hr hrk hrh
   rw [hdecomp]
   constructor

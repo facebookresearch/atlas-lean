@@ -21,22 +21,6 @@ over $\overline{\mathbb{Q}}$. Not every $q$ with clauses 1 and 2 has clause 3: f
 \infty\}$, the composite $z(1 - z)$ of $4z(1 - z)$ and $w \mapsto w/4$ maps $T$ into $\{0,
 \infty\}$, but its critical value $\frac{1}{4}$ at $z = \frac{1}{2}$ is not in $\{0, 1, \infty\}$.
 
-## Depends on
-
-- [The polynomial $c \, z^m (1 - z)^n$ of Köck's Lemma 3.6](../belyi-s-theorem-polynomials-and-projective-line/belyi-polynomial.md), for
-  the polynomials $q_1$
-
-## Proof depends on
-
-- [Values and derivative of the polynomial $c \, z^m (1 - z)^n$](../belyi-s-theorem-polynomials-and-projective-line/belyi-polynomial-spec.md), for
-  $q_1(0) = q_1(1) = 0$ and $q_1(\frac{m}{m+n}) = 1$, so that $q_1$ maps $0$, $\frac{m}{m+n}$, $1$
-  and $\infty$ onto $\{0, 1, \infty\}$, and for the fact that every zero of $q_1'$ lies in
-  $\{0, 1, \frac{m}{m+n}\}$
-- [Branch points of a polynomial map of the projective line](branch-points-of-a-polynomial-map.md),
-  for the branch points of each $q_1$ over $\overline{\mathbb{Q}}$
-- [Branch locus of a composite](../../../schemes-and-morphisms/etale-smooth-and-unramified-morphisms/morphism-restrict-comp.md), for the
-  branch points of $q_2 \circ q_1 \circ \varphi$
-
 ## Proof sketch
 
 Induction on the number $r$ of elements of $T$, as for the three-point reduction in this folder:

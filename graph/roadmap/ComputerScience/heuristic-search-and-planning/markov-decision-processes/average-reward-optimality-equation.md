@@ -11,18 +11,21 @@ and every policy that is greedy with respect to $v$ is optimal.
 
 ## Expansion
 
-This node states a precise result. A good expansion adds a page for each of the following
-prerequisites and links it under the dependency sections below:
-
-- Statement prerequisite: Long-run average reward of a history-dependent policy in a finite MDP (the lim inf of the expected average reward over the first T steps), average-reward optimality, and strongly connected (communicating) MDPs.
+- Statement prerequisite: Define the long-run average reward of a history-dependent policy from a given starting state as the liminf, as $T\to\infty$, of the expected average reward over the first $T$ steps.
+- Statement prerequisite: Define the optimal value from each starting state as the supremum of this liminf criterion over policies, and define an average-reward optimal policy as one attaining that value from every starting state.
 
 ## Depends on
 
+
 - [History-dependent randomized policies and trajectory laws](history-dependent-policies/history-dependent-randomized-policies-and-trajectory-laws.md)
+- [Communicating Markov decision process](history-dependent-policies/communicating-mdp.md)
+- [Average-reward Bellman optimality equation](../../machine-learning/reinforcement-learning/markov-decision-processes/is-acoe.md)
 
 ## Proof depends on
 
+
 - [Bellman's operator is a contraction](../value-iteration/bellman-contracting.md)
+- [Average-reward optimality from a Bellman solution](../../machine-learning/reinforcement-learning/markov-decision-processes/average-reward-verification.md)
 
 ## Sources
 

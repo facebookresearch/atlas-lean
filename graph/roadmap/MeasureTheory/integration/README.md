@@ -26,6 +26,7 @@ The Lebesgue integral and its convergence theorems, modes of convergence of meas
 - [Eigenvalue Ratio Bound](s-inf-ratio-le-and-le-s-sup-ratio-of-eig.md)
 - [Upper Lebesgue sums and the upper partition integral](upper-lebesgue-sum/README.md)
 - [Integration against weighted point masses](weighted-point-masses/README.md)
+- [Finite products of measures](finite-products-of-measures/README.md)
 
 ## Sources
 

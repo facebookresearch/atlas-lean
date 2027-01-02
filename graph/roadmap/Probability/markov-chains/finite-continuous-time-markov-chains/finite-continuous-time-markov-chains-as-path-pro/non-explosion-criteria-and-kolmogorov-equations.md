@@ -13,15 +13,34 @@ Example: the linear birth–death chain on $\{0,1,2,\ldots\}$ with rates $q_{n,n
 
 ## Depends on
 
-- [Minimal continuous-time Markov chain on a countable state space](jump-and-holding-time-construction-for-minimal-ctmcs.md)
+- [Minimal continuous-time Markov chain on a countable state space](jump-and-holding-time-construction-for-minimal-ctmcs.md): jump chain and the row-mass identity for honesty.
+- [Jump probabilities](minimal-ctmcjump-probability.md): the jump kernel, including its absorbing rows.
+- [Joint input law](has-minimal-ctmcinput-law.md): conditional independence given the whole jump chain.
+- [Holding-time law](minimal-ctmcholding-measure.md): an infinite hold at rate zero.
+- [Jump times](minimal-ctmcjump-time.md): the partial sums of holding times.
+- [Explosion time](minimal-ctmcexplosion-time.md): the supremum of the jump times.
+- [Return paths](../../foster-lyapunov-criteria/return-paths.md): the positive-time return event for a single state.
 
 ## Proof depends on
 
-- [Minimal backward equation for a countable CTMC](minimal-backward-equation-for-countable-ctmcs.md)
+- [Scaling a gamma random variable](../../../distributions/continuous/gamma-and-chi-square-laws/gamma-distribution/gamma-scaling/gamma-measure-map-const-mul.md): scaling of exponential clocks (shape one).
+- [Mean of the exponential law](../../../distributions/continuous/exponential-laws-hypoexponential-sums-competing-clocks/exponential-distribution/integral-id-exp-measure.md): mean holding time at a positive rate.
+- [Laplace transform of the rate-one exponential law](../../../../Chemistry/chemical-kinetics/non-explosion-of-stochastic-reaction-networks/lintegral-exp-neg-mul-exp-measure-one.md): the single-clock transform.
+- [Integral of a product of independent functions](../../../foundations/independence-and-zero-one-laws/the-integral-of-a-product-of-independent-functio/the-integral-of-a-product-of-independent-functio.md): factorisation of expectations under the conditional clock law.
+- [Monotone convergence](../../../../MeasureTheory/integration/monotone-convergence-theorem/lintegral-i-sup.md): the expectation of a nonnegative series.
+- [Dominated convergence](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md): convergence of the bounded clock transforms in expectation.
+- [Bounded exit rates prevent explosion](returns-and-last-jumps/bounded-exit-rates-prevent-explosion.md): non-explosion from every state under a uniform rate bound.
+- [Repeated visits after an almost-sure return](returns-and-last-jumps/repeated-visits-after-an-almost-sure-return.md): infinitely many visits to the recurrent starting state.
+- [Foster–Lyapunov regularity criterion](../../../../Biology/systems-biology/stochastic-reaction-networks/stochastic-complex-balance-and-deficiency-zero/stationary-distributions-of-stochastic-reaction-networks/foster-lyapunov-regularity-criterion.md): the sufficient direction with $d_1=c$ and $d_2=0$.
+- [Foster–Lyapunov non-explosion for a jump–hold chain](../../../../Chemistry/chemical-kinetics/non-explosion-of-stochastic-reaction-networks/ae-tendsto-jump-time-at-top.md): the positive-rate version with rates bounded on sublevel sets.
+- [Minimal backward equation for a countable CTMC](minimal-backward-equation-for-countable-ctmcs.md): the backward equation and initial condition.
+- [Forward equation for a minimal chain](returns-and-last-jumps/forward-equation-for-a-minimal-chain.md): entrywise differentiation, including at zero from the right, and convergence of the incoming rate sums.
 
 ## Expansion
 
-A full expansion should cover the holding-time characterization, the bounded-rate and recurrence criteria, the Lyapunov criterion and the linear birth–death example. For the minimal transition function, distinguish honesty, the backward equation and the entrywise forward equation.
+- The equivalence between non-explosion and almost-sure divergence of the reciprocal-rate sum in (1).
+- Non-explosion from a recurrent state of the jump chain in (2b).
+- Non-explosion of the linear birth–death chain for all $b,d\ge0$.
 
 ## Sources
 

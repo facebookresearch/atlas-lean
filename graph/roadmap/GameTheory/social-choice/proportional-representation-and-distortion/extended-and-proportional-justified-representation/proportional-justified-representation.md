@@ -6,10 +6,6 @@ $$
 \Bigl\lvert W \cap \bigcup_{i \in N'} A_i \Bigr\rvert \ge \ell .
 $$
 
-## Depends on
-
-- [Cohesive group of voters in an approval election](cohesive-group-approval-election.md)
-
 ## Sources
 
 - L. Sánchez-Fernández, E. Elkind, M. Lackner, N. Fernández, J. A. Fisteus, P. Basanta Val, P. Skowron, "Proportional Justified Representation", AAAI 2017, arXiv:1611.09928.

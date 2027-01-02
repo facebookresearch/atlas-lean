@@ -22,6 +22,11 @@
 - [Tavaré's formula is nonnegative](seg-sites-prob-nonneg.md)
 - [Tavaré's probabilities sum to one for samples of size at least two](has-sum-seg-sites-prob.md)
 
+## Simulating genealogies and mutations
+
+- [Kingman holding times from independent uniforms](kingman-holding-times-from-uniforms.md)
+- [Poisson placement of mutations on genealogy edges](poisson-mutation-placement-on-genealogy-edges.md)
+
 ## Further topics
 
 - [Large-sample asymptotics of coalescent importance sampling](large-sample-asymptotics-of-coalescent-importance-sampling/README.md)

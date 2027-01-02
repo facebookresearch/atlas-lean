@@ -4,13 +4,7 @@ Take a uniform beam on $0\le x\le L$, with positive constant bending stiffness $
 
 $$EI\,y^{(4)}=-F\delta_a\quad\text{on }(0,L),\qquad y(0)=y''(0)=y(L)=y''(L)=0.$$
 
-The point load is a distribution: on a smooth test function $\phi$ its right-hand side has value $-F\phi(a)$. The pins impose zero deflection and zero curvature, not zero slope. The independent variable is position along the beam.
-
-## Depends on
-
-- [Is Simply Supported Solution](../prismatic-members/is-simply-supported-solution.md): use the two pin conditions only; the constant distributed-load equation and global classical regularity there are not the point-load model.
-- [Fréchet derivative at a point](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
-- [Test function on an open set](../../../../Analysis/partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md): the load acts by evaluation on smooth compactly supported test functions.
+$y$ is twice continuously differentiable on $[0,L]$, with $y''(0)$ and $y''(L)$ one-sided second derivatives at the pins. The point load is a distribution: on a smooth test function $\phi$ with compact support in $(0,L)$ its right-hand side has value $-F\phi(a)$. The pins impose zero deflection and zero curvature, not zero slope. The independent variable is position along the beam.
 
 ## Sources
 

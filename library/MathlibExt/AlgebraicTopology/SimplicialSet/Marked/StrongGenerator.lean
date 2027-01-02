@@ -66,25 +66,29 @@ theorem strongGenerator_isSeparating : strongGenerator.{u}.IsSeparating := by
   have hy := congrArg SSet.yonedaEquiv he
   simpa only [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply] using hy
 
-/-- Generator-surjectivity gives surjectivity on every original simplex. -/
+/-- Surjectivity against the minimally marked standard simplices gives surjectivity on every
+  original simplex. Generator-surjectivity (against every object of `strongGenerator`) is the
+  special case `fun m => hi _ (strongGenerator_min m.len)`. -/
 theorem surjective_app_of_strongGenerator {X Y : Marked.{u}} (i : X ⟶ Y)
-    (hi : ∀ G (_ : strongGenerator G), Function.Surjective (fun (f : G ⟶ X) => f ≫ i))
+    (hi : ∀ m : SimplexCategory,
+      Function.Surjective (fun (f : min (SSet.stdSimplex.obj m) ⟶ X) => f ≫ i))
     (n : SimplexCategory) : Function.Surjective (i.hom.app (op n)) := by
   intro a
   let q : min (SSet.stdSimplex.obj n) ⟶ Y := ofMin (SSet.yonedaEquiv.symm a)
-  obtain ⟨f, hf⟩ := hi _ (strongGenerator_min n.len) q
+  obtain ⟨f, hf⟩ := hi n q
   refine ⟨SSet.yonedaEquiv f.hom, ?_⟩
   have hy := congrArg SSet.yonedaEquiv (congrArg Hom.hom hf)
   change SSet.yonedaEquiv (f.hom ≫ i.hom) = SSet.yonedaEquiv (SSet.yonedaEquiv.symm a) at hy
   rw [← Equiv.symm_apply_apply SSet.yonedaEquiv f.hom] at hy
   simpa only [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply] using hy
 
-/-- The original marked interval makes a monic generator-surjective map reflect markings. -/
+/-- The original marked interval makes a monic map reflect markings once every map from the marked
+  interval lifts along it. A monic generator-surjective map is the special case
+  `hi _ strongGenerator_interval`. -/
 theorem marking_reflection_of_strongGenerator {X Y : Marked.{u}} (i : X ⟶ Y) [Mono i]
-    (hi : ∀ G (_ : strongGenerator G), Function.Surjective (fun (f : G ⟶ X) => f ≫ i))
+    (hi : Function.Surjective (fun (f : max (Δ[1] : SSet.{u}) ⟶ X) => f ≫ i))
     (e : X.toSSet _⦋1⦌) (he : i.hom.app (op ⦋1⦌) e ∈ Y.marking) : e ∈ X.marking := by
-  obtain ⟨f, hf⟩ := hi _ strongGenerator_interval
-    (intervalMapOfMarkedEdge (i.hom.app (op ⦋1⦌) e) he)
+  obtain ⟨f, hf⟩ := hi (intervalMapOfMarkedEdge (i.hom.app (op ⦋1⦌) e) he)
   have hy := congrArg SSet.yonedaEquiv (congrArg Hom.hom hf)
   change SSet.yonedaEquiv (f.hom ≫ i.hom) =
     SSet.yonedaEquiv (SSet.yonedaEquiv.symm (i.hom.app (op ⦋1⦌) e)) at hy
@@ -100,10 +104,11 @@ theorem isIso_of_strongGenerator {X Y : Marked.{u}} (i : X ⟶ Y) [Mono i]
     IsIso i := by
   let _ : ∀ n : SimplexCategoryᵒᵖ, IsIso (i.hom.app n) := fun n =>
     (CategoryTheory.isIso_iff_bijective _).mpr
-      ⟨i.injective_app n.unop, surjective_app_of_strongGenerator i hi n.unop⟩
+      ⟨i.injective_app n.unop,
+        surjective_app_of_strongGenerator i (fun m => hi _ (strongGenerator_min m.len)) n.unop⟩
   let _ : IsIso i.hom := NatIso.isIso_of_isIso_app i.hom
   let e : X ≅ Y := isoMk (asIso i.hom) (fun a =>
-    ⟨i.preserve, marking_reflection_of_strongGenerator i hi a⟩)
+    ⟨i.preserve, marking_reflection_of_strongGenerator i (hi _ strongGenerator_interval) a⟩)
   have h : e.hom = i := Hom.ext rfl
   exact h ▸ e.isIso_hom
 

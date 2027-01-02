@@ -22,7 +22,7 @@ $$h(b) \le 6378033 \, \frac{(\deg \pi)^5}{g}.$$
   for the fractional linear transformation on the branch values
 - [Branch locus of a composite](../../../schemes-and-morphisms/etale-smooth-and-unramified-morphisms/morphism-restrict-comp.md),
   to check that postcomposition gives a [Belyi map](../is-belyi-map.md)
-- [Constant degree of a finite morphism of curves](../belyi-s-theorem-proof/degree-of-a-finite-morphism-of-curves.md)
+- [Constant degree of a finite morphism of curves](../belyi-s-theorem-proof/finite-morphism-of-curves-constant-degree.md)
   and [fibre rank of a composite](../../../schemes-and-morphisms/properties-of-morphisms/finiteness-presentation-and-separatedness/finrank-comp-of-finrank-eq-const.md),
   to retain $d = \deg \pi$ when postcomposing with an automorphism of degree one
 - [The genus bound](../belyi-covers-and-their-models/genus-le-degree-of-riemann-hurwitz.md)
@@ -35,7 +35,7 @@ $$h(b) \le 6378033 \, \frac{(\deg \pi)^5}{g}.$$
 - [Number of Weierstrass points on a curve](number-of-weierstrass-points.md)
 - [A fibre with a point outside a small set](../belyi-covers-and-their-models/exists-mem-fiber-not-mem-of-card-le.md),
   with the Weierstrass points as the excluded set
-- [Height bound for points of a Belyi curve above small rational numbers](../effective-constants-and-heights/height-bound-above-small-rationals.md)
+- [Height bound for points of a Belyi curve above small rational numbers](../effective-constants-and-heights/belyi-fibre-height-bound.md)
 - [The inequality for the height bound](../effective-constants-and-heights/three-mul-log-two-mul-sq-mul-sq-le.md)
 
 ## Expansion

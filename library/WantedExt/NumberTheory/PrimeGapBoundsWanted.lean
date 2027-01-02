@@ -16,7 +16,7 @@ public import MathlibExt.NumberTheory.PrimeGapBoundsHypothesesDefs
 /-!
 # Bounded prime-gap literature requests
 
-The chronological catalogue upper rows and the three conditional bounds are
+The chronological catalogue upper rows and the one conditional bound are
 private unproved data. The external PrimeGaps186 development is not imported.
 Its three declared analytic/numerical inputs do not become axioms of this library.
 Source: Optimization Problems, constants/88a.md, revision
@@ -84,25 +84,6 @@ taken in $\mathbb{N} \cup \{\infty\}$.
 Source: Stadlmann, arXiv:2608.31126, 31 August 2026, as quoted in constants/88a.md. -/
 theorem_wanted stadlmann2026UpperBound : primeGapLiminf ≤ (240 : WithTop ℕ)
 
-/-- **Maynard's bound under Elliott–Halberstam.** Let $p_0 < p_1 < p_2 < \cdots$ be the primes in
-increasing order. If the Elliott–Halberstam conjecture holds at every level $\theta$ with
-$0 < \theta < 1$, in Polymath8b's dyadic form, then $\liminf_{n \to \infty} (p_{n+1} - p_n) \le 12$,
-where the liminf is taken in $\mathbb{N} \cup \{\infty\}$.
-
-Source: Maynard (2015); Polymath8b v4, Theorem 1.3(iii). -/
-theorem_wanted maynardElliottHalberstamUpperBound :
-  Polymath8b.ElliottHalberstam → primeGapLiminf ≤ (12 : WithTop ℕ)
-
-/-- **Goldston–Pintz–Yıldırım bound under Elliott–Halberstam.** Let $p_0 < p_1 < p_2 < \cdots$
-be the primes in increasing order. If the Elliott–Halberstam conjecture holds at every level
-$\theta$ with $0 < \theta < 1$, in Polymath8b's dyadic form, then
-$\liminf_{n \to \infty} (p_{n+1} - p_n) \le 16$, where the liminf is taken in
-$\mathbb{N} \cup \{\infty\}$.
-
-Source: Goldston-Pintz-Yıldırım (2009); Polymath8b v4, Theorem 1.1. -/
-theorem_wanted gpyElliottHalberstamUpperBound :
-  Polymath8b.ElliottHalberstam → primeGapLiminf ≤ (16 : WithTop ℕ)
-
 /-- **Polymath8b bound under the generalized Elliott–Halberstam conjecture.** Let
 $p_0 < p_1 < p_2 < \cdots$ be the primes in increasing order. If the generalized
 Elliott–Halberstam conjecture holds at every level $\theta$ with $0 < \theta < 1$, in Polymath8b's
@@ -112,6 +93,29 @@ $\mathbb{N} \cup \{\infty\}$.
 Source: Polymath8b v4, Theorem 1.4(xii); the 2015 erratum correction is unavailable. -/
 theorem_wanted polymath8bGeneralizedElliottHalberstamUpperBound :
   Polymath8b.GeneralizedElliottHalberstam → primeGapLiminf ≤ (6 : WithTop ℕ)
+
+/-- **Twin prime conjecture (bounded prime gap constant equals two).** Let $p_0 < p_1 < p_2 <
+\cdots$
+be the primes in increasing order. Then $\liminf_{n \to \infty} (p_{n+1} - p_n) = 2$, where
+the liminf is taken in $\mathbb{N} \cup \{\infty\}$ (`primeGapLiminf = 2`).
+
+Since `two_le_primeGapLiminf` is proved in `MathlibExt.NumberTheory.PrimeGapLiminf`, this equality
+is equivalent to $p_{n+1} - p_n = 2$ for infinitely many $n$. As of 13 December 2026,
+*Optimization Constants in Mathematics* (constant 88a, commit
+`e43a740f04d2439fee8818e1def909ad3f679ae9`) records the refereed
+upper bound $246$ (Polymath8b, 2014), while the twin prime conjecture $H_1 = 2$ remains open;
+this `theorem_wanted` target neither proves nor assumes it.
+
+Source: Y. Zhang, *Bounded gaps between primes*, Annals of Mathematics **179**(3) (2014),
+1121–1174, https://doi.org/10.4007/annals.2014.179.3.7; D. H. J. Polymath, *Variants of the
+Selberg sieve, and bounded intervals containing many primes*, Research in the Mathematical
+Sciences **1** (2014), Art. 12, https://doi.org/10.1186/s40687-014-0012-7; J. Maynard, *Small
+gaps between primes*, Annals of Mathematics **181**(1) (2015), 383–413,
+https://doi.org/10.4007/annals.2015.181.1.7; D. Davis, P. Ivanisvili, T. Tao and contributors,
+*Optimization Constants in Mathematics* (2026), constant 88a at commit
+`e43a740f04d2439fee8818e1def909ad3f679ae9`,
+https://github.com/teorth/optimizationproblems/blob/e43a740f04d2439fee8818e1def909ad3f679ae9/constants/88a.md. -/
+public theorem_wanted twinPrimeConjecture : primeGapLiminf = (2 : WithTop ℕ)
 
 /-- **Two primes in infinitely many translates of an admissible 40-tuple.** Let
 $h_1, \dots, h_{40}$ be distinct integers forming an admissible tuple: for every prime $p$, some

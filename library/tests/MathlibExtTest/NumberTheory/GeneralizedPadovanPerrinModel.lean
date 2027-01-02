@@ -21,12 +21,12 @@ open Polynomial MetaMathlibExt
 -- The Padovan–Perrin polynomial `z³ - z - 1` (`k₁ = k₂ = 1`, `s = 2`): the hypotheses hold, since
 -- `(-3/2)² = 9/4 ≠ 1/3`, so its three roots are distinct.
 example : (X ^ 3 - X - 1 : ℂ[X]).Separable := by
-  simpa using padovanPerrin_charPoly_separable_of_p_eq_one 1 1 2 one_pos one_pos two_pos
+  simpa using padovanPerrin_charPoly_separable_of_p_eq_one 1 1 2 one_pos two_pos
     (by norm_num)
 
 -- Boundary case `s = 1`: the Fibonacci polynomial `z² - z - 1`, where `-2 ≠ 1/2`.
 example : (X ^ 2 - X - 1 : ℂ[X]).Separable := by
-  simpa using padovanPerrin_charPoly_separable_of_p_eq_one 1 1 1 one_pos one_pos one_pos
+  simpa using padovanPerrin_charPoly_separable_of_p_eq_one 1 1 1 one_pos one_pos
     (by norm_num)
 
 -- For odd `s` the hypothesis always holds: its left side is an odd power of a negative number and
@@ -34,7 +34,7 @@ example : (X ^ 2 - X - 1 : ℂ[X]).Separable := by
 example (k₁ k₂ s : ℕ) (hk₁ : 0 < k₁) (hk₂ : 0 < k₂) (hs : Odd s) :
     (X ^ (s + 1) - C (k₁ : ℂ) * X - C (k₂ : ℂ)).Separable := by
   have hs₀ : 0 < s := hs.pos
-  refine padovanPerrin_charPoly_separable_of_p_eq_one k₁ k₂ s hk₁ hk₂ hs₀ (ne_of_lt ?_)
+  refine padovanPerrin_charPoly_separable_of_p_eq_one k₁ k₂ s hk₁ hs₀ (ne_of_lt ?_)
   have hneg : -(k₂ : ℚ) * (s + 1) / (k₁ * s) < 0 := by
     rw [neg_mul, neg_div, neg_lt_zero]
     positivity

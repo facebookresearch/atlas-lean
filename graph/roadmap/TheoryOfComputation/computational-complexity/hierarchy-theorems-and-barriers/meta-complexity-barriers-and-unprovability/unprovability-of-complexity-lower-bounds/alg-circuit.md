@@ -1,7 +1,7 @@
 # Alg Circuit
 
-The polynomial system `AlgCircuit(f,s,ℓ)` over `𝔽₂` (Definition 3.1 of Garlík, Gryaznov,
-Lu, Santhanam and Tzameret, arXiv:2610.33938v1), for gates `v`, inputs `b` of `v` and gates `w`
+The polynomial system `AlgCircuit(f,s,ℓ)` over `𝔽₂` (Definition 3.1 of Garlík, Gryaznov, Lu,
+Santhanam and Tzameret, arXiv:2610.33938v1 (2026)), for gates `v`, inputs `b` of `v` and gates `w`
 (all in `Fin s`), input variables `u_j` (`j : Fin n`) and monomials `m` of total degree at most
 `ℓ`. Read as equations `p = 0`, its polynomials state: if the `b`th input of `v` is a constant
 (`constantMask v b = 1`), `inputCoefficient m v b` is `inputConstant v b` for the constant

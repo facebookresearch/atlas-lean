@@ -38,14 +38,15 @@ universe u
 
 variable (G : Type u) [AddCommGroup G]
 
-/-- **Compact support on the unit edges of the real line.** For an abelian group $G$, an
+omit [AddCommGroup G] in
+/-- **Compact support on the unit edges of the real line.** For a type $G$ with a zero element, an
 assignment $b:\mathbb Z\to G$ to the edges $[i,i+1]$ is nonzero on finitely many edges if and
 only if all edges on which it is nonzero are contained in one compact subset of $\mathbb R$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §3.3, Example 3.32, p. 242, for the integer triangulation and the finite-support
 convention; the geometric characterization using the closed edges is derived here. -/
-theorem finite_edgeSupport_iff (b : ℤ → G) :
+theorem finite_edgeSupport_iff [Zero G] (b : ℤ → G) :
     (Function.support b).Finite ↔ ∃ K : Set ℝ, IsCompact K ∧
       ∀ i : ℤ, b i ≠ 0 → Set.Icc (i : ℝ) (i + 1) ⊆ K := by
   constructor

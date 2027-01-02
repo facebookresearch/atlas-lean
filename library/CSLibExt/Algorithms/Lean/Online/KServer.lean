@@ -278,6 +278,26 @@ theorem matchDist_lastConfig_le_traceCost :
     have h2 := matchDist_lastConfig_le_traceCost C' τ
     linarith
 
+/-- On a finite point type with `k ≥ 1`, for any function `w`, one work-function
+step for `r` is 1-Lipschitz in the matching distance:
+`wfStep r w B ≤ wfStep r w A + matchDist A B`. -/
+theorem wfStep_le_add_matchDist [Fintype P] [DecidableEq P] [NeZero k] (r : P)
+    (w : (Fin k → P) → ℝ) (A B : Fin k → P) :
+    wfStep r w B ≤ wfStep r w A + matchDist A B := by
+  obtain ⟨Y, hYmem, hYeq⟩ := Finset.exists_mem_eq_inf'
+    (s := Finset.univ.filter fun Y : Fin k → P => ∃ i, Y i = r)
+    ⟨fun _ => r, by
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+      exact ⟨(0 : Fin k), trivial⟩⟩
+    (fun Y => w Y + matchDist Y A)
+  have hAt : wfStep r w A = w Y + matchDist Y A := by
+    unfold wfStep
+    exact hYeq
+  have hB := wfStep_le_of_cover r w B Y (by simpa using hYmem)
+  have htri := matchDist_triangle Y A B
+  rw [hAt]
+  linarith
+
 /-- On a finite point type with `k ≥ 1`, let `w` be 1-Lipschitz in the matching
 distance (`w X ≤ w C + matchDist C X`). For every configuration `C` and every
 feasible trace `τ` (each configuration has a server at its request), folding the
@@ -290,23 +310,6 @@ theorem workFn_le_of_feasible [Fintype P] [DecidableEq P] [NeZero k] :
         (∀ C X, w X ≤ w C + matchDist C X) →
         (τ.map Prod.fst).foldl (fun w r => wfStep r w) w X
           ≤ w C + traceCost C τ + matchDist (lastConfig C τ) X := by
-  have hPres : ∀ (r : P) (w : (Fin k → P) → ℝ),
-      (∀ C X, w X ≤ w C + matchDist C X) →
-      ∀ C X, wfStep r w X ≤ wfStep r w C + matchDist C X := by
-    intro r w hLip C X
-    have hmem : ∀ Y ∈ Finset.univ.filter (fun Y : Fin k → P => ∃ i, Y i = r),
-        wfStep r w X - matchDist C X ≤ w Y + matchDist Y C := by
-      intro Y hYmem
-      have hY : ∃ i, Y i = r := by
-        simpa using hYmem
-      have h1 := wfStep_le_of_cover r w X Y hY
-      have h2 := matchDist_triangle Y C X
-      linarith
-    have hinf : wfStep r w X - matchDist C X ≤ wfStep r w C := by
-      apply Finset.le_inf'
-      intro Y hY
-      exact hmem Y hY
-    linarith
   intro τ
   induction τ with
   | nil =>
@@ -320,7 +323,7 @@ theorem workFn_le_of_feasible [Fintype P] [DecidableEq P] [NeZero k] :
     have hD : ∃ i, D i = r := hfeas (r, D) (by simp)
     have htl : ∀ p ∈ tl, ∃ i, p.2 i = p.1 := fun p hp => hfeas p (by simp [hp])
     simp only [List.map_cons, List.foldl_cons, traceCost, lastConfig]
-    have hih := ih htl (wfStep r w) D X (hPres r w hLip)
+    have hih := ih htl (wfStep r w) D X (wfStep_le_add_matchDist r w)
     have hstep := wfStep_le_of_cover r w D D hD
     have hDD := matchDist_self D
     have hLipD := hLip C D
@@ -408,21 +411,7 @@ theorem exists_eq_workFn_fold [Fintype P] [DecidableEq P] [NeZero k] :
     have hW : wfStep r w C' = w Y + matchDist Y C' := by
       unfold wfStep
       exact hYeq
-    have hLip1 : ∀ C X, wfStep r w X ≤ wfStep r w C + matchDist C X := by
-      intro C X
-      have hmem : ∀ Y ∈ Finset.univ.filter (fun Y : Fin k → P => ∃ i, Y i = r),
-          wfStep r w X - matchDist C X ≤ w Y + matchDist Y C := by
-        intro Y hYmem
-        have hYr : ∃ i, Y i = r := by simpa using hYmem
-        have h1 := wfStep_le_of_cover r w X Y hYr
-        have h2 := matchDist_triangle Y C X
-        linarith
-      have hinf : wfStep r w X - matchDist C X ≤ wfStep r w C := by
-        apply Finset.le_inf'
-        intro Y hY
-        exact hmem Y hY
-      linarith
-    have hUp := workFn_le_of_feasible τ' hfeas' (wfStep r w) Y X hLip1
+    have hUp := workFn_le_of_feasible τ' hfeas' (wfStep r w) Y X (wfStep_le_add_matchDist r w)
     rw [hmap'] at hUp
     have hWY := wfStep_le_of_cover r w Y Y hY
     have hYY := matchDist_self Y
@@ -461,6 +450,20 @@ theorem exists_eq_workFn_fold [Fintype P] [DecidableEq P] [NeZero k] :
           rw [hfold', hW, hYY]
           linarith
 
+/-- On a finite point type with `k ≥ 1`, some feasible trace serving `σ` costs,
+from `C₀`, at most the minimum over all configurations of `workFn C₀ σ`. -/
+private theorem exists_feasible_trace_le_min_workFn [Fintype P] [DecidableEq P] [NeZero k]
+    (C₀ : Fin k → P) (σ : List P) :
+    ∃ τ : List (P × (Fin k → P)), (∀ p ∈ τ, ∃ i, p.2 i = p.1) ∧ τ.map Prod.fst = σ ∧
+      traceCost C₀ τ ≤ Finset.univ.inf' ⟨C₀, Finset.mem_univ C₀⟩ (workFn C₀ σ) := by
+  obtain ⟨X₀, _, hX₀⟩ := Finset.exists_mem_eq_inf'
+    ⟨C₀, Finset.mem_univ C₀⟩ (workFn C₀ σ)
+  obtain ⟨τ, C, hmap, hfeas, hfold⟩ :=
+    exists_eq_workFn_fold σ (matchDist C₀) X₀
+  refine ⟨τ, hfeas, hmap, ?_⟩
+  rw [hX₀, workFn, hfold]
+  linarith [traceCost_le C C₀ τ, matchDist_nonneg (lastConfig C τ) X₀]
+
 /-- On a finite point type with `k ≥ 1`, the offline optimum of `kServer C₀` on
 any request list `σ` equals the minimum over all configurations of
 `workFn C₀ σ`. -/
@@ -468,34 +471,9 @@ theorem optCost_eq_ofReal_min_workFn [Fintype P] [DecidableEq P] [NeZero k]
     (C₀ : Fin k → P) (σ : List P) :
     optCost (kServer C₀) σ
       = ENNReal.ofReal (Finset.univ.inf' ⟨C₀, Finset.mem_univ C₀⟩ (workFn C₀ σ)) := by
-  apply le_antisymm
-  · obtain ⟨X₀, _, hX₀⟩ := Finset.exists_mem_eq_inf'
-      ⟨C₀, Finset.mem_univ C₀⟩ (workFn C₀ σ)
-    obtain ⟨τ, C, hmap, hfeas, hfold⟩ :=
-      exists_eq_workFn_fold σ (matchDist C₀) X₀
-    have hW : workFn C₀ σ X₀
-        = matchDist C₀ C + traceCost C τ + matchDist (lastConfig C τ) X₀ :=
-      hfold
-    have hcost : traceCost C₀ τ ≤ matchDist C₀ C + traceCost C τ :=
-      traceCost_le C C₀ τ
-    have hnn := matchDist_nonneg (lastConfig C τ) X₀
-    have hmin : traceCost C₀ τ
-        ≤ Finset.univ.inf' ⟨C₀, Finset.mem_univ C₀⟩ (workFn C₀ σ) := by
-      have h1 : workFn C₀ σ X₀
-          = Finset.univ.inf' ⟨C₀, Finset.mem_univ C₀⟩ (workFn C₀ σ) := hX₀.symm
-      rw [← h1, hW]
-      linarith [hcost, hnn]
-    have hle : optCost (kServer C₀) σ
-        ≤ ENNReal.ofReal ((kServer C₀).cost τ) := by
-      unfold optCost
-      exact iInf₂_le τ ⟨hfeas, hmap⟩
-    have hcostEq : (kServer C₀).cost τ = traceCost C₀ τ := rfl
-    rw [hcostEq] at hle
-    have hcast : ENNReal.ofReal (traceCost C₀ τ : ℝ)
-        ≤ ENNReal.ofReal (Finset.univ.inf' ⟨C₀, Finset.mem_univ C₀⟩ (workFn C₀ σ)) :=
-      ENNReal.ofReal_le_ofReal (by exact_mod_cast hmin)
-    exact le_trans hle hcast
-  · exact ofReal_min_workFn_le_optCost C₀ σ
+  obtain ⟨τ, hfeas, hmap, hmin⟩ := exists_feasible_trace_le_min_workFn C₀ σ
+  exact le_antisymm ((optCost_le _ hfeas hmap).trans (ENNReal.ofReal_le_ofReal hmin))
+    (ofReal_min_workFn_le_optCost C₀ σ)
 
 /-- On a finite point type with `k ≥ 1`, each finite request list `σ` has an
 optimal feasible trace: some feasible trace serving `σ` costs exactly the offline
@@ -506,58 +484,10 @@ theorem exists_feasible_trace_attains_optCost [Finite P] [NeZero k]
       ENNReal.ofReal (traceCost C₀ τ : ℝ) = optCost (kServer C₀) σ := by
   classical
   have : Fintype P := Fintype.ofFinite P
-  obtain ⟨X₀, _, hX₀⟩ := Finset.exists_mem_eq_inf'
-    ⟨C₀, Finset.mem_univ C₀⟩ (workFn C₀ σ)
-  obtain ⟨τ, C, hmap, hfeas, hfold⟩ :=
-    exists_eq_workFn_fold σ (matchDist C₀) X₀
-  refine ⟨τ, hfeas, hmap, ?_⟩
-  have hW : workFn C₀ σ X₀
-      = matchDist C₀ C + traceCost C τ + matchDist (lastConfig C τ) X₀ :=
-    hfold
-  have hcost : traceCost C₀ τ ≤ matchDist C₀ C + traceCost C τ :=
-    traceCost_le C C₀ τ
-  have hnn := matchDist_nonneg (lastConfig C τ) X₀
-  have hmin : traceCost C₀ τ
-      ≤ Finset.univ.inf' ⟨C₀, Finset.mem_univ C₀⟩ (workFn C₀ σ) := by
-    have h1 : workFn C₀ σ X₀
-        = Finset.univ.inf' ⟨C₀, Finset.mem_univ C₀⟩ (workFn C₀ σ) := hX₀.symm
-    rw [← h1, hW]
-    linarith [hcost, hnn]
-  have hle : optCost (kServer C₀) σ
-      ≤ ENNReal.ofReal ((kServer C₀).cost τ) := by
-    unfold optCost
-    exact iInf₂_le τ ⟨hfeas, hmap⟩
-  have hcostEq : (kServer C₀).cost τ = traceCost C₀ τ := rfl
-  rw [hcostEq] at hle
-  have hge : ENNReal.ofReal (Finset.univ.inf' ⟨C₀, Finset.mem_univ C₀⟩ (workFn C₀ σ))
-      ≤ optCost (kServer C₀) σ :=
-    ofReal_min_workFn_le_optCost C₀ σ
-  have hcast : ENNReal.ofReal (traceCost C₀ τ : ℝ)
-      ≤ ENNReal.ofReal (Finset.univ.inf' ⟨C₀, Finset.mem_univ C₀⟩ (workFn C₀ σ)) :=
-    ENNReal.ofReal_le_ofReal (by exact_mod_cast hmin)
-  apply le_antisymm
-  · exact le_trans hcast hge
-  · exact hle
-
-/-- On a finite point type with `k ≥ 1`, for any function `w`, one work-function
-step for `r` is 1-Lipschitz in the matching distance:
-`wfStep r w B ≤ wfStep r w A + matchDist A B`. -/
-theorem wfStep_le_add_matchDist [Fintype P] [DecidableEq P] [NeZero k] (r : P)
-    (w : (Fin k → P) → ℝ) (A B : Fin k → P) :
-    wfStep r w B ≤ wfStep r w A + matchDist A B := by
-  obtain ⟨Y, hYmem, hYeq⟩ := Finset.exists_mem_eq_inf'
-    (s := Finset.univ.filter fun Y : Fin k → P => ∃ i, Y i = r)
-    ⟨fun _ => r, by
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      exact ⟨(0 : Fin k), trivial⟩⟩
-    (fun Y => w Y + matchDist Y A)
-  have hAt : wfStep r w A = w Y + matchDist Y A := by
-    unfold wfStep
-    exact hYeq
-  have hB := wfStep_le_of_cover r w B Y (by simpa using hYmem)
-  have htri := matchDist_triangle Y A B
-  rw [hAt]
-  linarith
+  obtain ⟨τ, hfeas, hmap, hmin⟩ := exists_feasible_trace_le_min_workFn C₀ σ
+  exact ⟨τ, hfeas, hmap, le_antisymm
+    ((ENNReal.ofReal_le_ofReal hmin).trans (ofReal_min_workFn_le_optCost C₀ σ))
+    (optCost_le _ hfeas hmap)⟩
 
 /-- On a finite point type with `k ≥ 1`, the work function after any request list
 is 1-Lipschitz in the matching distance: `w B ≤ w A + matchDist A B`. -/
@@ -614,21 +544,6 @@ private theorem argMinCover_covers [Fintype P] [DecidableEq P] [NeZero k]
   have hmem2 := Finset.mem_filter.mp hmem
   obtain ⟨-, hcov⟩ := hmem2
   exact hcov
-
-omit [MetricSpace P] in
-private theorem argMinCover_le [Fintype P] [DecidableEq P] [NeZero k]
-    (r : P) (g : (Fin k → P) → ℝ) {Y : Fin k → P} (hY : ∃ i, Y i = r) :
-    g (argMinCover r g) ≤ g Y := by
-  have h := Classical.choose_spec (Finset.exists_min_image
-    (Finset.univ.filter fun Y => ∃ i, Y i = r) g
-    ⟨fun _ => r, by
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      exact ⟨(0 : Fin k), trivial⟩⟩)
-  obtain ⟨-, hle⟩ := h
-  have hYmem : Y ∈ Finset.univ.filter (fun Y => ∃ i, Y i = r) := by
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    exact hY
-  exact hle Y hYmem
 
 /-- The work function algorithm as a state machine, on a finite point type with
 `k ≥ 1` and initial configuration `C₀`: the state carries the current work

@@ -88,7 +88,7 @@ and `Y` and a random vector `Z` of dimension `d`, with respect to Lebesgue measu
 `ℝ × ℝ × ℝ^d`: a measurable function `p(x, y, z)` with `p(x, y, z) > 0` for every `(x, y, z)` and
 `∫ p(x, y, z) d(x, y, z) = 1`. -/
 structure JointDensity (d : ℕ) where
-  -- The density `p(x, y, z)` of `(X, Y, Z)` with respect to Lebesgue measure.
+  /-- The density `p(x, y, z)` of `(X, Y, Z)` with respect to Lebesgue measure. -/
   p : ℝ × ℝ × (Fin d → ℝ) → ℝ
   measurable : Measurable p
   pos : ∀ w, 0 < p w

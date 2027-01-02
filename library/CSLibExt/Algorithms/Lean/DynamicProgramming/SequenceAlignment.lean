@@ -320,6 +320,27 @@ private theorem alignmentsAux_eq_of_le (m : ℕ) (xs ys : List α) (h : xs.lengt
   | succ m hm ih =>
       rw [← ih, alignmentsAux_succ_of_le m xs ys (by omega)]
 
+-- Split a valid alignment by its first column, in the order used by `alignmentsAux`.
+private theorem isAlignment_nil_nil {A : Alignment α} : IsAlignment A [] [] ↔ A = [] := by
+  rcases A with _ | ⟨⟨_ | a, _ | b⟩, B⟩ <;> simp [IsAlignment]
+
+private theorem isAlignment_nil_cons {A : Alignment α} {b : α} {ys : List α} :
+    IsAlignment A [] (b :: ys) ↔ ∃ B, IsAlignment B [] ys ∧ (none, some b) :: B = A := by
+  rcases A with _ | ⟨⟨_ | a', _ | b'⟩, B⟩ <;> simp [IsAlignment, ← and_assoc]
+  grind only
+
+private theorem isAlignment_cons_nil {A : Alignment α} {a : α} {xs : List α} :
+    IsAlignment A (a :: xs) [] ↔ ∃ B, IsAlignment B xs [] ∧ (some a, none) :: B = A := by
+  rcases A with _ | ⟨⟨_ | a', _ | b'⟩, B⟩ <;> simp [IsAlignment, ← and_assoc]
+  grind only
+
+private theorem isAlignment_cons_cons {A : Alignment α} {a b : α} {xs ys : List α} :
+    IsAlignment A (a :: xs) (b :: ys) ↔
+      (∃ B, IsAlignment B xs ys ∧ (some a, some b) :: B = A) ∨
+      (∃ B, IsAlignment B xs (b :: ys) ∧ (some a, none) :: B = A) ∨
+      (∃ B, IsAlignment B (a :: xs) ys ∧ (none, some b) :: B = A) := by
+  rcases A with _ | ⟨⟨_ | a', _ | b'⟩, B⟩ <;> simp [IsAlignment, ← and_assoc] <;> grind only
+
 /-- Auxiliary fuel-indexed form of `mem_alignments`. -/
 private theorem mem_alignments_aux : ∀ (n : ℕ) (xs ys : List α), xs.length + ys.length ≤ n →
     ∀ A : Alignment α, A ∈ alignmentsAux (n + 1) xs ys ↔ IsAlignment A xs ys := by
@@ -327,301 +348,16 @@ private theorem mem_alignments_aux : ∀ (n : ℕ) (xs ys : List α), xs.length 
   induction n with
   | zero =>
       intro xs ys hle A
-      have hx : xs = [] := by
-        rcases xs with _ | ⟨a, xs⟩ <;> simp_all
-      have hy : ys = [] := by
-        rcases ys with _ | ⟨b, ys⟩ <;> simp_all
-      subst hx; subst hy
-      simp only [alignmentsAux, List.mem_singleton]
-      constructor
-      · rintro rfl
-        refine ⟨fun c hc => ?_, by simp, by simp⟩
-        simp at hc
-      · intro h
-        have : A = [] := by
-          rcases A with _ | ⟨c, A⟩
-          · rfl
-          · exfalso
-            obtain ⟨h1, h2, h3⟩ := h
-            have hc := h1 c (by simp)
-            have e1 : (c :: A).filterMap Prod.fst = [] := by simpa using h2
-            have e2 : (c :: A).filterMap Prod.snd = [] := by simpa using h3
-            rw [List.filterMap_cons] at e1 e2
-            cases hc1 : c.1 with
-            | none =>
-                cases hc2 : c.2 with
-                | none => exact hc (Prod.ext hc1 hc2)
-                | some b => simp [hc2] at e2
-            | some a => simp [hc1] at e1
-        exact this
+      obtain ⟨rfl, rfl⟩ : xs = [] ∧ ys = [] := by simpa using hle
+      simp only [alignmentsAux, List.mem_singleton, isAlignment_nil_nil]
   | succ n ih =>
       intro xs ys hle A
-      cases xs with
-      | nil =>
-          cases ys with
-          | nil =>
-              simp only [alignmentsAux, List.mem_singleton]
-              constructor
-              · rintro rfl
-                refine ⟨fun c hc => ?_, by simp, by simp⟩
-                simp at hc
-              · intro h
-                have : A = [] := by
-                  rcases A with _ | ⟨c, A⟩
-                  · rfl
-                  · exfalso
-                    obtain ⟨h1, h2, h3⟩ := h
-                    have hc := h1 c (by simp)
-                    have e1 : (c :: A).filterMap Prod.fst = [] := by simpa using h2
-                    have e2 : (c :: A).filterMap Prod.snd = [] := by simpa using h3
-                    rw [List.filterMap_cons] at e1 e2
-                    cases hc1 : c.1 with
-                    | none =>
-                        cases hc2 : c.2 with
-                        | none => exact hc (Prod.ext hc1 hc2)
-                        | some b => simp [hc2] at e2
-                    | some a => simp [hc1] at e1
-                exact this
-          | cons b ys =>
-              have hmem : A ∈ alignmentsAux ((n + 1) + 1) [] (b :: ys) ↔
-                  ∃ A', A' ∈ alignmentsAux (n + 1) [] ys ∧ A = (none, some b) :: A' := by
-                simp only [alignmentsAux, List.mem_map]
-                constructor
-                · rintro ⟨A', hA', rfl⟩
-                  exact ⟨A', hA', rfl⟩
-                · rintro ⟨A', hA', rfl⟩
-                  exact ⟨A', hA', rfl⟩
-              rw [hmem]
-              constructor
-              · rintro ⟨A', hA', rfl⟩
-                obtain ⟨h1, h2,
-                  h3⟩ := (ih [] ys (by simp only [List.length_cons] at hle ⊢; omega) A').mp hA'
-                refine ⟨?_, ?_, ?_⟩
-                · intro c hc
-                  rcases List.mem_cons.mp hc with rfl | hc
-                  · simp
-                  · exact h1 c hc
-                · simp [h2]
-                · simp [h3]
-              · intro h
-                obtain ⟨h1, h2, h3⟩ := h
-                rcases A with _ | ⟨c, A'⟩
-                · simp at h3
-                · have hc := h1 c (by simp)
-                  have e1 : (c :: A').filterMap Prod.fst = [] := by simpa using h2
-                  have e2 : (c :: A').filterMap Prod.snd = b :: ys := by simpa using h3
-                  rw [List.filterMap_cons] at e1 e2
-                  cases hc1 : c.1 with
-                  | none =>
-                      cases hc2 : c.2 with
-                      | none => exact absurd (Prod.ext hc1 hc2) hc
-                      | some b' =>
-                          have hb : b' = b := by
-                            have := e2
-                            rw [hc2] at this
-                            simp at this
-                            exact this.1
-                          subst hb
-                          have hc_eq : c = (none, some b') := Prod.ext hc1 hc2
-                          refine ⟨A', ?_, by rw [hc_eq]⟩
-                          apply (ih [] ys (by simp only [List.length_cons] at hle ⊢; omega) A').mpr
-                          refine ⟨?_, ?_, ?_⟩
-                          · intro d hd
-                            exact h1 d (by simp [hd])
-                          · rw [hc1] at e1
-                            exact e1
-                          · have : A'.filterMap Prod.snd = ys := by
-                              have h := e2
-                              rw [hc2] at h
-                              simpa using h
-                            exact this
-                  | some a => simp [hc1] at e1
-      | cons a xs =>
-          cases ys with
-          | nil =>
-              have hmem : A ∈ alignmentsAux ((n + 1) + 1) (a :: xs) [] ↔
-                  ∃ A', A' ∈ alignmentsAux (n + 1) xs [] ∧ A = (some a, none) :: A' := by
-                simp only [alignmentsAux, List.mem_map]
-                constructor
-                · rintro ⟨A', hA', rfl⟩
-                  exact ⟨A', hA', rfl⟩
-                · rintro ⟨A', hA', rfl⟩
-                  exact ⟨A', hA', rfl⟩
-              rw [hmem]
-              constructor
-              · rintro ⟨A', hA', rfl⟩
-                obtain ⟨h1, h2,
-                  h3⟩ := (ih xs [] (by simp only [List.length_cons] at hle ⊢; omega) A').mp hA'
-                refine ⟨?_, ?_, ?_⟩
-                · intro c hc
-                  rcases List.mem_cons.mp hc with rfl | hc
-                  · simp
-                  · exact h1 c hc
-                · simp [h2]
-                · simp [h3]
-              · intro h
-                obtain ⟨h1, h2, h3⟩ := h
-                rcases A with _ | ⟨c, A'⟩
-                · simp at h2
-                · have hc := h1 c (by simp)
-                  have e1 : (c :: A').filterMap Prod.fst = a :: xs := by simpa using h2
-                  have e2 : (c :: A').filterMap Prod.snd = [] := by simpa using h3
-                  rw [List.filterMap_cons] at e1 e2
-                  cases hc1 : c.1 with
-                  | none =>
-                      cases hc2 : c.2 with
-                      | none => exact absurd (Prod.ext hc1 hc2) hc
-                      | some b => simp [hc2] at e2
-                  | some a' =>
-                      have ha : a' = a := by
-                        have := e1
-                        rw [hc1] at this
-                        simp at this
-                        exact this.1
-                      subst ha
-                      have hc2 : c.2 = none := by
-                        cases hc2eq : c.2 with
-                        | none => rfl
-                        | some b => simp [hc2eq] at e2
-                      have hc_eq : c = (some a', none) := Prod.ext hc1 hc2
-                      refine ⟨A', ?_, by rw [hc_eq]⟩
-                      apply (ih xs [] (by simp only [List.length_cons] at hle ⊢; omega) A').mpr
-                      refine ⟨?_, ?_, ?_⟩
-                      · intro d hd
-                        exact h1 d (by simp [hd])
-                      · have : A'.filterMap Prod.fst = xs := by
-                          have h := e1
-                          rw [hc1] at h
-                          simpa using h
-                        exact this
-                      · rw [hc2] at e2
-                        exact e2
-          | cons b ys =>
-              have hmem : A ∈ alignmentsAux ((n + 1) + 1) (a :: xs) (b :: ys) ↔
-                  (∃ A', A' ∈ alignmentsAux (n + 1) xs ys ∧ A = (some a, some b) :: A') ∨
-                  (∃ A', A' ∈ alignmentsAux (n + 1) xs (b :: ys) ∧
-                    A = (some a, none) :: A') ∨
-                  (∃ A', A' ∈ alignmentsAux (n + 1) (a :: xs) ys ∧
-                    A = (none, some b) :: A') := by
-                simp only [alignmentsAux, List.mem_append, List.mem_map]
-                constructor
-                · rintro ((⟨A', hA', rfl⟩ | ⟨A', hA', rfl⟩) | ⟨A', hA', rfl⟩)
-                  · exact Or.inl ⟨A', hA', rfl⟩
-                  · exact Or.inr (Or.inl ⟨A', hA', rfl⟩)
-                  · exact Or.inr (Or.inr ⟨A', hA', rfl⟩)
-                · rintro (⟨A', hA', rfl⟩ | ⟨A', hA', rfl⟩ | ⟨A', hA', rfl⟩)
-                  · exact Or.inl (Or.inl ⟨A', hA', rfl⟩)
-                  · exact Or.inl (Or.inr ⟨A', hA', rfl⟩)
-                  · exact Or.inr ⟨A', hA', rfl⟩
-              rw [hmem]
-              constructor
-              · rintro (⟨A', hA', rfl⟩ | ⟨A', hA', rfl⟩ | ⟨A', hA', rfl⟩)
-                · obtain ⟨h1, h2,
-                  h3⟩ := (ih xs ys (by simp only [List.length_cons] at hle ⊢; omega) A').mp hA'
-                  refine ⟨?_, ?_, ?_⟩
-                  · intro c hc
-                    rcases List.mem_cons.mp hc with rfl | hc
-                    · simp
-                    · exact h1 c hc
-                  · simp [h2]
-                  · simp [h3]
-                · obtain ⟨h1, h2, h3⟩ := (ih xs (b ::
-                  ys) (by simp only [List.length_cons] at hle ⊢; omega) A').mp hA'
-                  refine ⟨?_, ?_, ?_⟩
-                  · intro c hc
-                    rcases List.mem_cons.mp hc with rfl | hc
-                    · simp
-                    · exact h1 c hc
-                  · simp [h2]
-                  · simp [h3]
-                · obtain ⟨h1, h2, h3⟩ := (ih (a ::
-                  xs) ys (by simp only [List.length_cons] at hle ⊢; omega) A').mp hA'
-                  refine ⟨?_, ?_, ?_⟩
-                  · intro c hc
-                    rcases List.mem_cons.mp hc with rfl | hc
-                    · simp
-                    · exact h1 c hc
-                  · simp [h2]
-                  · simp [h3]
-              · intro h
-                obtain ⟨h1, h2, h3⟩ := h
-                rcases A with _ | ⟨c, A'⟩
-                · simp at h2
-                · have hc := h1 c (by simp)
-                  have e1 : (c :: A').filterMap Prod.fst = a :: xs := by simpa using h2
-                  have e2 : (c :: A').filterMap Prod.snd = b :: ys := by simpa using h3
-                  rw [List.filterMap_cons] at e1 e2
-                  cases hc1 : c.1 with
-                  | none =>
-                      cases hc2 : c.2 with
-                      | none => exact absurd (Prod.ext hc1 hc2) hc
-                      | some b' =>
-                          have hb : b' = b := by
-                            have := e2
-                            rw [hc2] at this
-                            simp at this
-                            exact this.1
-                          subst hb
-                          have hc_eq : c = (none, some b') := Prod.ext hc1 hc2
-                          refine Or.inr (Or.inr ⟨A', ?_, by rw [hc_eq]⟩)
-                          apply (ih (a ::
-                            xs) ys (by simp only [List.length_cons] at hle ⊢; omega) A').mpr
-                          refine ⟨?_, ?_, ?_⟩
-                          · intro d hd
-                            exact h1 d (by simp [hd])
-                          · rw [hc1] at e1
-                            exact e1
-                          · have : A'.filterMap Prod.snd = ys := by
-                              have h := e2
-                              rw [hc2] at h
-                              simpa using h
-                            exact this
-                  | some a' =>
-                      have ha : a' = a := by
-                        have := e1
-                        rw [hc1] at this
-                        simp at this
-                        exact this.1
-                      subst ha
-                      cases hc2 : c.2 with
-                      | none =>
-                          have hc_eq : c = (some a', none) := Prod.ext hc1 hc2
-                          refine Or.inr (Or.inl ⟨A', ?_, by rw [hc_eq]⟩)
-                          apply (ih xs (b ::
-                            ys) (by simp only [List.length_cons] at hle ⊢; omega) A').mpr
-                          refine ⟨?_, ?_, ?_⟩
-                          · intro d hd
-                            exact h1 d (by simp [hd])
-                          · have : A'.filterMap Prod.fst = xs := by
-                              have h := e1
-                              rw [hc1] at h
-                              simpa using h
-                            exact this
-                          · rw [hc2] at e2
-                            exact e2
-                      | some b' =>
-                          have hb : b' = b := by
-                            have := e2
-                            rw [hc2] at this
-                            simp at this
-                            exact this.1
-                          subst hb
-                          have hc_eq : c = (some a', some b') := Prod.ext hc1 hc2
-                          refine Or.inl ⟨A', ?_, by rw [hc_eq]⟩
-                          apply (ih xs ys (by simp only [List.length_cons] at hle ⊢; omega) A').mpr
-                          refine ⟨?_, ?_, ?_⟩
-                          · intro d hd
-                            exact h1 d (by simp [hd])
-                          · have : A'.filterMap Prod.fst = xs := by
-                              have h := e1
-                              rw [hc1] at h
-                              simpa using h
-                            exact this
-                          · have : A'.filterMap Prod.snd = ys := by
-                              have h := e2
-                              rw [hc2] at h
-                              simpa using h
-                            exact this
+      rcases xs with _ | ⟨a, xs⟩ <;> rcases ys with _ | ⟨b, ys⟩
+      · simp only [alignmentsAux, List.mem_singleton, isAlignment_nil_nil]
+      · simp only [alignmentsAux, List.mem_map, ih [] ys (by grind), isAlignment_nil_cons]
+      · simp only [alignmentsAux, List.mem_map, ih xs [] (by grind), isAlignment_cons_nil]
+      · simp only [alignmentsAux, List.mem_append, List.mem_map, or_assoc, isAlignment_cons_cons,
+          ih xs ys (by grind), ih xs (b :: ys) (by grind), ih (a :: xs) ys (by grind)]
 
 /-- **The enumerated alignments are exactly the valid ones.** For sequences $x$ and $y$ and a
 list $A$ of columns, $A$ occurs in the enumerated list of all alignments of $x$ and $y$ if and
@@ -632,6 +368,12 @@ theorem mem_alignments (xs ys : List α) (A : Alignment α) :
   rw [← alignmentsAux_eq_of_le (xs.length + ys.length + 1) xs ys le_rfl]
   exact mem_alignments_aux (xs.length + ys.length) xs ys le_rfl A
 
+-- Put the column score last, as in `nwScore_eq`.
+private theorem alignmentScore_cons (c : Option α × Option α) (A : Alignment α) :
+    alignmentScore σ gap (c :: A) = alignmentScore σ gap A + columnScore σ gap c := by
+  change alignmentScore σ gap ([c] ++ A) = _
+  rw [alignmentScore_append, alignmentScore_singleton, add_comm]
+
 /-- **Needleman–Wunsch is optimal**: every valid alignment scores at most `nwScore`. -/
 private theorem alignmentScore_le_nwScore_aux : ∀ (n : ℕ) (xs ys : List α),
     xs.length + ys.length ≤ n → ∀ A : Alignment α, IsAlignment A xs ys →
@@ -640,254 +382,28 @@ private theorem alignmentScore_le_nwScore_aux : ∀ (n : ℕ) (xs ys : List α),
   induction n with
   | zero =>
       intro xs ys hle A hA
-      have hx : xs = [] := by
-        rcases xs with _ | ⟨a, xs⟩ <;> simp_all
-      have hy : ys = [] := by
-        rcases ys with _ | ⟨b, ys⟩ <;> simp_all
-      subst hx; subst hy
-      obtain ⟨h1, h2, h3⟩ := hA
-      have : A = [] := by
-        rcases A with _ | ⟨c, A⟩
-        · rfl
-        · exfalso
-          have hc := h1 c (by simp)
-          have e1 : (c :: A).filterMap Prod.fst = [] := by simpa using h2
-          have e2 : (c :: A).filterMap Prod.snd = [] := by simpa using h3
-          rw [List.filterMap_cons] at e1 e2
-          cases hc1 : c.1 with
-          | none =>
-              cases hc2 : c.2 with
-              | none => exact hc (Prod.ext hc1 hc2)
-              | some b => simp [hc2] at e2
-          | some a => simp [hc1] at e1
-      rw [this]; simp [alignmentScore, nwScore, nwScoreAux]
+      obtain ⟨rfl, rfl⟩ : xs = [] ∧ ys = [] := by simpa using hle
+      rw [isAlignment_nil_nil.mp hA, alignmentScore_nil]
+      exact le_rfl
   | succ n ih =>
       intro xs ys hle A hA
-      cases xs with
-      | nil =>
-          cases ys with
-          | nil =>
-              obtain ⟨h1, h2, h3⟩ := hA
-              have : A = [] := by
-                rcases A with _ | ⟨c, A⟩
-                · rfl
-                · exfalso
-                  have hc := h1 c (by simp)
-                  have e1 : (c :: A).filterMap Prod.fst = [] := by simpa using h2
-                  have e2 : (c :: A).filterMap Prod.snd = [] := by simpa using h3
-                  rw [List.filterMap_cons] at e1 e2
-                  cases hc1 : c.1 with
-                  | none =>
-                      cases hc2 : c.2 with
-                      | none => exact hc (Prod.ext hc1 hc2)
-                      | some b => simp [hc2] at e2
-                  | some a => simp [hc1] at e1
-              rw [this]; simp [alignmentScore, nwScore, nwScoreAux]
-          | cons b ys =>
-              obtain ⟨h1, h2, h3⟩ := hA
-              rcases A with _ | ⟨c, A'⟩
-              · simp at h3
-              · have hc := h1 c (by simp)
-                have e1 : (c :: A').filterMap Prod.fst = [] := by simpa using h2
-                have e2 : (c :: A').filterMap Prod.snd = b :: ys := by simpa using h3
-                rw [List.filterMap_cons] at e1 e2
-                cases hc1 : c.1 with
-                | none =>
-                    cases hc2 : c.2 with
-                    | none => exact absurd (Prod.ext hc1 hc2) hc
-                    | some b' =>
-                        have hb : b' = b := by
-                          have := e2
-                          rw [hc2] at this
-                          simp at this
-                          exact this.1
-                        subst hb
-                        have hc_eq : c = (none, some b') := Prod.ext hc1 hc2
-                        rw [hc_eq]
-                        have hA' : IsAlignment A' [] ys := by
-                          refine ⟨?_, ?_, ?_⟩
-                          · intro d hd
-                            exact h1 d (by simp [hd])
-                          · rw [hc1] at e1
-                            exact e1
-                          · have : A'.filterMap Prod.snd = ys := by
-                              have h := e2
-                              rw [hc2] at h
-                              simpa using h
-                            exact this
-                        have
-                          ih' := ih [] ys (by simp only [List.length_cons] at hle ⊢; omega) A' hA'
-                        have hscore : alignmentScore σ gap ((none, some b') :: A') =
-                            gap + alignmentScore σ gap A' := by
-                          simp [alignmentScore, columnScore]
-                        rw [hscore]
-                        have hrec : nwScore σ gap [] (b' :: ys) =
-                            nwScore σ gap [] ys + gap := by
-                          have h1 : nwScore σ gap [] (b' :: ys) = gap * ((b' :: ys).length : ℤ) :=
-                            nwScore_nil_left σ gap (b' :: ys)
-                          have h2 : nwScore σ gap [] ys = gap * (ys.length : ℤ) :=
-                            nwScore_nil_left σ gap ys
-                          rw [h1, h2]
-                          simp
-                          ring
-                        rw [hrec]
-                        linarith
-                | some a => simp [hc1] at e1
-      | cons a xs =>
-          cases ys with
-          | nil =>
-              obtain ⟨h1, h2, h3⟩ := hA
-              rcases A with _ | ⟨c, A'⟩
-              · simp at h2
-              · have hc := h1 c (by simp)
-                have e1 : (c :: A').filterMap Prod.fst = a :: xs := by simpa using h2
-                have e2 : (c :: A').filterMap Prod.snd = [] := by simpa using h3
-                rw [List.filterMap_cons] at e1 e2
-                cases hc1 : c.1 with
-                | none =>
-                    cases hc2 : c.2 with
-                    | none => exact absurd (Prod.ext hc1 hc2) hc
-                    | some b => simp [hc2] at e2
-                | some a' =>
-                    have ha : a' = a := by
-                      have := e1
-                      rw [hc1] at this
-                      simp at this
-                      exact this.1
-                    subst ha
-                    have hc2 : c.2 = none := by
-                      cases hc2eq : c.2 with
-                      | none => rfl
-                      | some b => simp [hc2eq] at e2
-                    have hc_eq : c = (some a', none) := Prod.ext hc1 hc2
-                    rw [hc_eq]
-                    have hA' : IsAlignment A' xs [] := by
-                      refine ⟨?_, ?_, ?_⟩
-                      · intro d hd
-                        exact h1 d (by simp [hd])
-                      · have : A'.filterMap Prod.fst = xs := by
-                          have h := e1
-                          rw [hc1] at h
-                          simpa using h
-                        exact this
-                      · rw [hc2] at e2
-                        exact e2
-                    have ih' := ih xs [] (by simp only [List.length_cons] at hle ⊢; omega) A' hA'
-                    have hscore : alignmentScore σ gap ((some a', none) :: A') =
-                        gap + alignmentScore σ gap A' := by
-                      simp [alignmentScore, columnScore]
-                    rw [hscore]
-                    have hrec : nwScore σ gap (a' :: xs) [] =
-                        nwScore σ gap xs [] + gap := by
-                      have h1 : nwScore σ gap (a' :: xs) [] = gap * ((a' :: xs).length : ℤ) :=
-                        nwScore_nil_right σ gap (a' :: xs)
-                      have h2 : nwScore σ gap xs [] = gap * (xs.length : ℤ) :=
-                        nwScore_nil_right σ gap xs
-                      rw [h1, h2]
-                      simp
-                      ring
-                    rw [hrec]
-                    linarith
-          | cons b ys =>
-              obtain ⟨h1, h2, h3⟩ := hA
-              rcases A with _ | ⟨c, A'⟩
-              · simp at h2
-              · have hc := h1 c (by simp)
-                have e1 : (c :: A').filterMap Prod.fst = a :: xs := by simpa using h2
-                have e2 : (c :: A').filterMap Prod.snd = b :: ys := by simpa using h3
-                rw [List.filterMap_cons] at e1 e2
-                cases hc1 : c.1 with
-                | none =>
-                    cases hc2 : c.2 with
-                    | none => exact absurd (Prod.ext hc1 hc2) hc
-                    | some b' =>
-                        have hb : b' = b := by
-                          have := e2
-                          rw [hc2] at this
-                          simp at this
-                          exact this.1
-                        subst hb
-                        have hc_eq : c = (none, some b') := Prod.ext hc1 hc2
-                        rw [hc_eq]
-                        have hA' : IsAlignment A' (a :: xs) ys := by
-                          refine ⟨?_, ?_, ?_⟩
-                          · intro d hd
-                            exact h1 d (by simp [hd])
-                          · rw [hc1] at e1
-                            exact e1
-                          · have : A'.filterMap Prod.snd = ys := by
-                              have h := e2
-                              rw [hc2] at h
-                              simpa using h
-                            exact this
-                        have ih' := ih (a ::
-                          xs) ys (by simp only [List.length_cons] at hle ⊢; omega) A' hA'
-                        have hscore : alignmentScore σ gap ((none, some b') :: A') =
-                            gap + alignmentScore σ gap A' := by
-                          simp [alignmentScore, columnScore]
-                        rw [nwScore_eq, hscore]
-                        exact le_max_of_le_right (by linarith)
-                | some a' =>
-                    have ha : a' = a := by
-                      have := e1
-                      rw [hc1] at this
-                      simp at this
-                      exact this.1
-                    subst ha
-                    cases hc2 : c.2 with
-                    | none =>
-                        have hc_eq : c = (some a', none) := Prod.ext hc1 hc2
-                        rw [hc_eq]
-                        have hA' : IsAlignment A' xs (b :: ys) := by
-                          refine ⟨?_, ?_, ?_⟩
-                          · intro d hd
-                            exact h1 d (by simp [hd])
-                          · have : A'.filterMap Prod.fst = xs := by
-                              have h := e1
-                              rw [hc1] at h
-                              simpa using h
-                            exact this
-                          · rw [hc2] at e2
-                            exact e2
-                        have ih' := ih xs (b ::
-                          ys) (by simp only [List.length_cons] at hle ⊢; omega) A' hA'
-                        have hscore : alignmentScore σ gap ((some a', none) :: A') =
-                            gap + alignmentScore σ gap A' := by
-                          simp [alignmentScore, columnScore]
-                        rw [nwScore_eq, hscore]
-                        have hle : gap + alignmentScore σ gap A' ≤
-                            nwScore σ gap xs (b :: ys) + gap := by linarith [ih']
-                        exact le_max_of_le_left (le_max_of_le_right hle)
-                    | some b' =>
-                        have hb : b' = b := by
-                          have := e2
-                          rw [hc2] at this
-                          simp at this
-                          exact this.1
-                        subst hb
-                        have hc_eq : c = (some a', some b') := Prod.ext hc1 hc2
-                        rw [hc_eq]
-                        have hA' : IsAlignment A' xs ys := by
-                          refine ⟨?_, ?_, ?_⟩
-                          · intro d hd
-                            exact h1 d (by simp [hd])
-                          · have : A'.filterMap Prod.fst = xs := by
-                              have h := e1
-                              rw [hc1] at h
-                              simpa using h
-                            exact this
-                          · have : A'.filterMap Prod.snd = ys := by
-                              have h := e2
-                              rw [hc2] at h
-                              simpa using h
-                            exact this
-                        have
-                          ih' := ih xs ys (by simp only [List.length_cons] at hle ⊢; omega) A' hA'
-                        have hscore : alignmentScore σ gap ((some a', some b') :: A') =
-                            σ a' b' + alignmentScore σ gap A' := by
-                          simp [alignmentScore, columnScore]
-                        rw [nwScore_eq, hscore]
-                        exact le_max_of_le_left (le_max_of_le_left (by linarith))
+      rcases xs with _ | ⟨a, xs⟩ <;> rcases ys with _ | ⟨b, ys⟩
+      · rw [isAlignment_nil_nil.mp hA, alignmentScore_nil]
+        exact le_rfl
+      · obtain ⟨B, hB, rfl⟩ := isAlignment_nil_cons.mp hA
+        rw [alignmentScore_cons, columnScore]
+        simpa [nwScore_nil_left, mul_add] using add_le_add_left (ih [] ys (by grind) B hB) gap
+      · obtain ⟨B, hB, rfl⟩ := isAlignment_cons_nil.mp hA
+        rw [alignmentScore_cons, columnScore]
+        simpa [nwScore_nil_right, mul_add] using add_le_add_left (ih xs [] (by grind) B hB) gap
+      · rw [nwScore_eq]
+        rcases isAlignment_cons_cons.mp hA with ⟨B, hB, rfl⟩ | ⟨B, hB, rfl⟩ | ⟨B, hB, rfl⟩ <;>
+          rw [alignmentScore_cons, columnScore]
+        · apply le_max_of_le_left
+          exact le_max_of_le_left (add_le_add_left (ih xs ys (by grind) B hB) _)
+        · apply le_max_of_le_left
+          exact le_max_of_le_right (add_le_add_left (ih xs (b :: ys) (by grind) B hB) _)
+        · exact le_max_of_le_right (add_le_add_left (ih (a :: xs) ys (by grind) B hB) _)
 
 /-- Auxiliary fuel-indexed form of `exists_alignmentScore_eq_nwScore`. -/
 private theorem exists_alignmentScore_eq_nwScore_aux : ∀ (n : ℕ) (xs ys : List α),
@@ -897,123 +413,33 @@ private theorem exists_alignmentScore_eq_nwScore_aux : ∀ (n : ℕ) (xs ys : Li
   induction n with
   | zero =>
       intro xs ys hle
-      have hx : xs = [] := by
-        rcases xs with _ | ⟨a, xs⟩ <;> simp_all
-      have hy : ys = [] := by
-        rcases ys with _ | ⟨b, ys⟩ <;> simp_all
-      subst hx; subst hy
-      exact ⟨[], ⟨by simp, rfl, rfl⟩, by simp [alignmentScore, nwScore, nwScoreAux]⟩
+      obtain ⟨rfl, rfl⟩ : xs = [] ∧ ys = [] := by simpa using hle
+      exact ⟨[], isAlignment_nil_nil.mpr rfl, rfl⟩
   | succ n ih =>
       intro xs ys hle
-      cases xs with
-      | nil =>
-          cases ys with
-          | nil => exact ⟨[], ⟨by simp, rfl, rfl⟩, by simp [alignmentScore, nwScore, nwScoreAux]⟩
-          | cons b ys =>
-              obtain ⟨A', hA', hscore⟩ := ih [] ys (by simp only [List.length_cons] at hle ⊢; omega)
-              refine ⟨(none, some b) :: A', ?_, ?_⟩
-              · obtain ⟨h1, h2, h3⟩ := hA'
-                refine ⟨?_, ?_, ?_⟩
-                · intro c hc
-                  rcases List.mem_cons.mp hc with rfl | hc
-                  · simp
-                  · exact h1 c hc
-                · simp [h2]
-                · simp [h3]
-              · have hsc : alignmentScore σ gap ((none, some b) :: A') =
-                    gap + alignmentScore σ gap A' := by
-                  simp [alignmentScore, columnScore]
-                rw [hsc, hscore]
-                have hrec : nwScore σ gap [] (b :: ys) = nwScore σ gap [] ys + gap := by
-                  have h1 : nwScore σ gap [] (b :: ys) = gap * ((b :: ys).length : ℤ) :=
-                    nwScore_nil_left σ gap (b :: ys)
-                  have h2 : nwScore σ gap [] ys = gap * (ys.length : ℤ) :=
-                    nwScore_nil_left σ gap ys
-                  rw [h1, h2]
-                  simp
-                  ring
-                omega
-      | cons a xs =>
-          cases ys with
-          | nil =>
-              obtain ⟨A', hA', hscore⟩ := ih xs [] (by simp only [List.length_cons] at hle ⊢; omega)
-              refine ⟨(some a, none) :: A', ?_, ?_⟩
-              · obtain ⟨h1, h2, h3⟩ := hA'
-                refine ⟨?_, ?_, ?_⟩
-                · intro c hc
-                  rcases List.mem_cons.mp hc with rfl | hc
-                  · simp
-                  · exact h1 c hc
-                · simp [h2]
-                · simp [h3]
-              · have hsc : alignmentScore σ gap ((some a, none) :: A') =
-                    gap + alignmentScore σ gap A' := by
-                  simp [alignmentScore, columnScore]
-                rw [hsc, hscore]
-                have hrec : nwScore σ gap (a :: xs) [] = nwScore σ gap xs [] + gap := by
-                  have h1 : nwScore σ gap (a :: xs) [] = gap * ((a :: xs).length : ℤ) :=
-                    nwScore_nil_right σ gap (a :: xs)
-                  have h2 : nwScore σ gap xs [] = gap * (xs.length : ℤ) :=
-                    nwScore_nil_right σ gap xs
-                  rw [h1, h2]
-                  simp
-                  ring
-                omega
-          | cons b ys =>
-              rw [nwScore_eq]
-              rcases le_total (nwScore σ gap xs ys + σ a b)
-                (max (nwScore σ gap xs (b ::
-                  ys) + gap) (nwScore σ gap (a :: xs) ys + gap)) with hcase | hcase
-              · rcases le_total (nwScore σ gap xs (b :: ys) + gap)
-                  (nwScore σ gap (a :: xs) ys + gap) with hcase2 | hcase2
-                · obtain ⟨A', hA',
-                  hscore⟩ := ih (a :: xs) ys (by simp only [List.length_cons] at hle ⊢; omega)
-                  refine ⟨(none, some b) :: A', ?_, ?_⟩
-                  · obtain ⟨h1, h2, h3⟩ := hA'
-                    refine ⟨?_, ?_, ?_⟩
-                    · intro c hc
-                      rcases List.mem_cons.mp hc with rfl | hc
-                      · simp
-                      · exact h1 c hc
-                    · simp [h2]
-                    · simp [h3]
-                  · have hsc : alignmentScore σ gap ((none, some b) :: A') =
-                        gap + alignmentScore σ gap A' := by
-                      simp [alignmentScore, columnScore]
-                    rw [hsc, hscore]
-                    omega
-                · obtain ⟨A', hA',
-                  hscore⟩ := ih xs (b :: ys) (by simp only [List.length_cons] at hle ⊢; omega)
-                  refine ⟨(some a, none) :: A', ?_, ?_⟩
-                  · obtain ⟨h1, h2, h3⟩ := hA'
-                    refine ⟨?_, ?_, ?_⟩
-                    · intro c hc
-                      rcases List.mem_cons.mp hc with rfl | hc
-                      · simp
-                      · exact h1 c hc
-                    · simp [h2]
-                    · simp [h3]
-                  · have hsc : alignmentScore σ gap ((some a, none) :: A') =
-                        gap + alignmentScore σ gap A' := by
-                      simp [alignmentScore, columnScore]
-                    rw [hsc, hscore]
-                    omega
-              · obtain
-                ⟨A', hA', hscore⟩ := ih xs ys (by simp only [List.length_cons] at hle ⊢; omega)
-                refine ⟨(some a, some b) :: A', ?_, ?_⟩
-                · obtain ⟨h1, h2, h3⟩ := hA'
-                  refine ⟨?_, ?_, ?_⟩
-                  · intro c hc
-                    rcases List.mem_cons.mp hc with rfl | hc
-                    · simp
-                    · exact h1 c hc
-                  · simp [h2]
-                  · simp [h3]
-                · have hsc : alignmentScore σ gap ((some a, some b) :: A') =
-                      σ a b + alignmentScore σ gap A' := by
-                    simp [alignmentScore, columnScore]
-                  rw [hsc, hscore]
-                  omega
+      rcases xs with _ | ⟨a, xs⟩ <;> rcases ys with _ | ⟨b, ys⟩
+      · exact ⟨[], isAlignment_nil_nil.mpr rfl, rfl⟩
+      · obtain ⟨B, hB, hscore⟩ := ih [] ys (by grind)
+        refine ⟨(none, some b) :: B, isAlignment_nil_cons.mpr ⟨B, hB, rfl⟩, ?_⟩
+        rw [alignmentScore_cons, columnScore, hscore]
+        simp [nwScore_nil_left, mul_add]
+      · obtain ⟨B, hB, hscore⟩ := ih xs [] (by grind)
+        refine ⟨(some a, none) :: B, isAlignment_cons_nil.mpr ⟨B, hB, rfl⟩, ?_⟩
+        rw [alignmentScore_cons, columnScore, hscore]
+        simp [nwScore_nil_right, mul_add]
+      · rw [nwScore_eq, max_def]
+        split
+        · obtain ⟨B, hB, hscore⟩ := ih (a :: xs) ys (by grind)
+          refine ⟨(none, some b) :: B, isAlignment_cons_cons.mpr (.inr (.inr ⟨B, hB, rfl⟩)), ?_⟩
+          rw [alignmentScore_cons, columnScore, hscore]
+        · rw [max_def]
+          split
+          · obtain ⟨B, hB, hscore⟩ := ih xs (b :: ys) (by grind)
+            refine ⟨(some a, none) :: B, isAlignment_cons_cons.mpr (.inr (.inl ⟨B, hB, rfl⟩)), ?_⟩
+            rw [alignmentScore_cons, columnScore, hscore]
+          · obtain ⟨B, hB, hscore⟩ := ih xs ys (by grind)
+            refine ⟨(some a, some b) :: B, isAlignment_cons_cons.mpr (.inl ⟨B, hB, rfl⟩), ?_⟩
+            rw [alignmentScore_cons, columnScore, hscore]
 
 /-- **Needleman–Wunsch is optimal.** Let $\sigma : \alpha \to \alpha \to \mathbb{Z}$ be a
 substitution score and $g \in \mathbb{Z}$ a gap score. For all sequences $x$ and $y$ over

@@ -381,28 +381,16 @@ private theorem pairwise_insert_go {α : Type u} {β : Type v} [LinearOrder α]
     (ordered : entries.Pairwise (fun left right => left.key < right.key)) :
     (insert.go key value requestedHeight entries).Pairwise
       (fun left right => left.key < right.key) := by
-  induction entries with
-  | nil => simp [insert.go]
-  | cons head entries ih =>
+  fun_induction insert.go key value requestedHeight entries with
+  | case1 => simp
+  | case2 _ _ key_head =>
       rw [List.pairwise_cons] at ordered
-      by_cases key_head : key < head.key
-      · rw [insert.go]
-        simp only [key_head, ite_true, List.pairwise_cons]
-        refine ⟨?_, ordered⟩
-        intro entry member
-        simp only [List.mem_cons] at member
-        rcases member with rfl | member
-        · exact key_head
-        · exact lt_trans key_head (ordered.1 entry member)
-      · by_cases head_key : head.key < key
-        · rw [insert.go]
-          simp only [key_head, ite_false, head_key, ite_true, List.pairwise_cons]
-          exact ⟨all_lt_insert_go head_key ordered.1, ih ordered.2⟩
-        · have key_eq : key = head.key :=
-            le_antisymm (le_of_not_gt head_key) (le_of_not_gt key_head)
-          rw [insert.go]
-          simp only [key_head, ite_false, head_key, List.pairwise_cons]
-          simpa [key_eq] using ordered
+      simp only [List.pairwise_cons, List.mem_cons, forall_eq_or_imp]
+      exact ⟨⟨key_head, fun entry member => lt_trans key_head (ordered.1 entry member)⟩, ordered⟩
+  | case3 _ _ _ head_key ih =>
+      rw [List.pairwise_cons] at ordered ⊢
+      exact ⟨all_lt_insert_go head_key ordered.1, ih ordered.2⟩
+  | case4 => simpa using ordered
 
 private theorem heights_positive_insert_go {α : Type u} {β : Type v}
     [LinearOrder α] (key : α) (value : β) (requestedHeight : Nat)
@@ -431,26 +419,13 @@ private theorem abstraction_lookup_insert {α : Type u} {β : Type v}
     (entries : List (Entry α β)) :
     ((insert.go key value requestedHeight entries).map
       (fun entry => (entry.key, entry.value))).lookup key = some value := by
-  induction entries with
-  | nil => simp [insert.go]
-  | cons head entries ih =>
-      by_cases key_head : key < head.key
-      · rw [insert.go]
-        simp only [key_head, ite_true, List.map_cons, List.lookup_cons]
-        simp
-      · by_cases head_key : head.key < key
-        · have different : key ≠ head.key := ne_of_gt head_key
-          rw [insert.go]
-          simp only [key_head, ite_false, head_key, ite_true, List.map_cons,
-            List.lookup_cons]
-          have mismatch : (key == head.key) = false := by simp [different]
-          simp only [mismatch]
-          exact ih
-        · have key_eq : key = head.key :=
-            le_antisymm (le_of_not_gt head_key) (le_of_not_gt key_head)
-          rw [insert.go]
-          simp only [key_head, ite_false, head_key, List.map_cons, List.lookup_cons]
-          simp [key_eq]
+  fun_induction insert.go key value requestedHeight entries with
+  | case1 | case2 => exact List.lookup_cons_self
+  | case3 _ _ _ head_key ih =>
+      simpa only [List.map_cons, List.lookup_cons, beq_false_of_ne (ne_of_gt head_key)] using ih
+  | case4 _ _ key_head head_key =>
+      rw [(eq_or_gt_of_not_lt key_head).resolve_right head_key]
+      exact List.lookup_cons_self
 
 private theorem abstraction_lookup_insert_of_ne {α : Type u} {β : Type v}
     [LinearOrder α] (key other : α) (value : β) (requestedHeight : Nat)
@@ -458,28 +433,13 @@ private theorem abstraction_lookup_insert_of_ne {α : Type u} {β : Type v}
     ((insert.go key value requestedHeight entries).map
       (fun entry => (entry.key, entry.value))).lookup other =
         (entries.map fun entry => (entry.key, entry.value)).lookup other := by
-  induction entries with
-  | nil => simp [insert.go, different]
-  | cons head entries ih =>
-      by_cases key_head : key < head.key
-      · rw [insert.go]
-        simp only [key_head, ite_true, List.map_cons, List.lookup_cons]
-        have mismatch : (other == key) = false := by simp [different]
-        simp only [mismatch]
-      · by_cases head_key : head.key < key
-        · rw [insert.go]
-          simp only [key_head, ite_false, head_key, ite_true, List.map_cons,
-            List.lookup_cons]
-          rw [ih]
-        · have key_eq : key = head.key :=
-            le_antisymm (le_of_not_gt head_key) (le_of_not_gt key_head)
-          rw [insert.go]
-          simp only [key_head, ite_false, head_key, List.map_cons, List.lookup_cons]
-          have other_ne_head : other ≠ head.key := by
-            intro equal
-            exact different (equal.trans key_eq.symm)
-          have mismatch : (other == head.key) = false := by simp [other_ne_head]
-          simp only [mismatch]
+  have mismatch := beq_false_of_ne different
+  fun_induction insert.go key value requestedHeight entries with
+  | case1 | case2 => simp only [List.map_cons, List.map_nil, List.lookup_cons, mismatch]
+  | case3 _ _ _ _ ih => simp only [List.map_cons, List.lookup_cons, ih]
+  | case4 _ _ key_head head_key =>
+      simp only [List.map_cons, List.lookup_cons,
+        ← (eq_or_gt_of_not_lt key_head).resolve_right head_key, mismatch]
 
 private theorem lookup_some_mem {α : Type u} {β : Type v}
     [BEq α] [LawfulBEq α] {key : α} {value : β} {entries : List (α × β)}
@@ -496,38 +456,19 @@ private theorem height_lookup_insert_go_of_present {α : Type u} {β : Type v}
       some existingHeight) :
     ((insert.go key value requestedHeight entries).map
       (fun entry => (entry.key, entry.height))).lookup key = some existingHeight := by
-  induction entries with
-  | nil => simp at found
-  | cons head entries ih =>
-      rw [List.pairwise_cons] at ordered
-      by_cases key_head : key < head.key
-      · have mappedMember := lookup_some_mem found
-        rcases List.mem_map.mp mappedMember with ⟨entry, entryMember, pairEquality⟩
-        have entryKey : entry.key = key := congrArg Prod.fst pairEquality
-        simp only [List.mem_cons] at entryMember
-        rcases entryMember with rfl | entryMember
-        · exact False.elim ((lt_irrefl key) (by simpa [entryKey] using key_head))
-        · have head_entry : head.key < entry.key := ordered.1 entry entryMember
-          exact False.elim (lt_asymm key_head (by simpa [entryKey] using head_entry))
-      · by_cases head_key : head.key < key
-        · have mismatch : (key == head.key) = false := by simp [ne_of_gt head_key]
-          simp only [List.map_cons] at found
-          rw [List.lookup_cons] at found
-          simp only [mismatch] at found
-          rw [insert.go]
-          simp only [key_head, ite_false, head_key, ite_true, List.map_cons,
-            List.lookup_cons, mismatch]
-          exact ih ordered.2 found
-        · have key_eq : key = head.key :=
-            le_antisymm (le_of_not_gt head_key) (le_of_not_gt key_head)
-          have keys_match : (key == head.key) = true := by simp [key_eq]
-          simp only [List.map_cons] at found
-          rw [List.lookup_cons] at found
-          simp only [keys_match] at found
-          have height_eq : head.height = existingHeight := Option.some.inj found
-          rw [insert.go]
-          simp only [key_head, ite_false, head_key, List.map_cons, List.lookup_cons, keys_match]
-          exact congrArg some height_eq
+  fun_induction insert.go key value requestedHeight entries with
+  | case1 => simp at found
+  | case2 _ _ key_head =>
+      obtain ⟨entry, member, same⟩ := List.mem_map.mp (lookup_some_mem found)
+      have key_entry : key < entry.key := by
+        rcases List.mem_cons.mp member with rfl | member
+        · exact key_head
+        · exact lt_trans key_head (List.rel_of_pairwise_cons ordered member)
+      exact absurd (congrArg Prod.fst same) (ne_of_gt key_entry)
+  | case3 _ _ _ head_key ih =>
+      simp only [List.map_cons, List.lookup_cons, beq_false_of_ne (ne_of_gt head_key)] at found ⊢
+      exact ih ordered.of_cons found
+  | case4 => exact found
 
 /-- **Lookup after insertion returns the inserted value.** For every skip list, key $k$, value
 $v$ and requested height $h$, looking up $k$ after inserting $k$ with value $v$ and requested
@@ -558,29 +499,15 @@ private theorem height_lookup_insert_go_of_absent {α : Type u} {β : Type v}
     ((insert.go key value requestedHeight entries).map
       (fun entry => (entry.key, entry.height))).lookup key =
         some (max 1 requestedHeight) := by
-  induction entries with
-  | nil => simp [insert.go]
-  | cons head entries ih =>
-      by_cases key_head : key < head.key
-      · rw [insert.go]
-        simp only [key_head, ite_true, List.map_cons, List.lookup_cons]
-        simp
-      · by_cases head_key : head.key < key
-        · have mismatch : (key == head.key) = false := by simp [ne_of_gt head_key]
-          simp only [List.map_cons] at absent
-          rw [List.lookup_cons] at absent
-          simp only [mismatch] at absent
-          rw [insert.go]
-          simp only [key_head, ite_false, head_key, ite_true, List.map_cons,
-            List.lookup_cons, mismatch]
-          exact ih absent
-        · have key_eq : key = head.key :=
-            le_antisymm (le_of_not_gt head_key) (le_of_not_gt key_head)
-          have keys_match : (key == head.key) = true := by simp [key_eq]
-          simp only [List.map_cons] at absent
-          rw [List.lookup_cons] at absent
-          simp only [keys_match] at absent
-          simp at absent
+  fun_induction insert.go key value requestedHeight entries with
+  | case1 | case2 => exact List.lookup_cons_self
+  | case3 _ _ _ head_key ih =>
+      simp only [List.map_cons, List.lookup_cons, beq_false_of_ne (ne_of_gt head_key)] at absent ⊢
+      exact ih absent
+  | case4 _ _ key_head head_key =>
+      rw [(eq_or_gt_of_not_lt key_head).resolve_right head_key, List.map_cons,
+        List.lookup_cons_self] at absent
+      contradiction
 
 /-- **Reinsertion preserves tower height.** Let $S$ be a valid skip list in which the key $k$
 has stored tower height $h_0$. Then after inserting $k$ into $S$ with any value and any

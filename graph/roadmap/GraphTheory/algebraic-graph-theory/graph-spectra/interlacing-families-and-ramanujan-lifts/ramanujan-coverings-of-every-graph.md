@@ -1,6 +1,6 @@
 # Hall-Puder-Sawin: Ramanujan coverings of every degree
 
-Let $G$ be a finite connected loopless graph (multiple edges allowed) and $\rho$ the spectral radius of its universal cover. For every $r \ge 2$, $G$ has an $r$-sheeted covering $\hat G$ whose **new** eigenvalues, those not inherited from $G$, are all at most $\rho$; that is, $G$ has a one-sided Ramanujan $r$-covering. The loopless hypothesis can be replaced by regularity, but irregular graphs with loops are not covered. Since a finite graph is bipartite exactly when its spectrum is symmetric and every covering of a bipartite graph is bipartite, every connected bipartite graph has an $r$-covering whose new eigenvalues lie in $[-\rho, \rho]$. In particular, every $d$-regular bipartite Ramanujan graph has $d$-regular bipartite Ramanujan $r$-coverings for every $r$, generalizing the case $r = 2$ of Marcus-Spielman-Srivastava.
+Let $G$ be a finite connected loopless graph (multiple edges allowed) and $\rho$ the spectral radius of its universal cover. For every $r \ge 2$, $G$ has an $r$-sheeted covering $\hat G$ whose **new** eigenvalues, those not inherited from $G$, are all at most $\rho$; that is, $G$ has a one-sided Ramanujan $r$-covering. The loopless hypothesis can be replaced by regularity, but irregular graphs with loops are not covered. Since a finite graph is bipartite exactly when its spectrum is symmetric and every covering of a bipartite graph is bipartite, every connected bipartite graph has an $r$-covering whose new eigenvalues lie in $[-\rho, \rho]$. In particular, for $d \ge 2$, every $d$-regular bipartite Ramanujan graph has $d$-regular bipartite Ramanujan $r$-coverings for every $r \ge 2$ (for $d = 1$ this fails: an $r$-covering of $K_2$ is $r$ disjoint edges, whose extra eigenvalues $\pm 1$ exceed $2\sqrt{d-1} = 0$ in absolute value), generalizing the case $r = 2$ of Marcus-Spielman-Srivastava.
 
 ## Proof sketch
 
@@ -9,7 +9,7 @@ An $r$-covering is given by a permutation $\sigma_e \in S_r$ on each oriented ed
 ## Depends on
 
 - [Marcus-Spielman-Srivastava: every graph has a one-sided Ramanujan two-lift](every-bipartite-graph-has-a-ramanujan-two-lift.md)
-- [Ramanujan graphs and bipartite Ramanujan graphs](ramanujan-graphs-and-bipartite-ramanujan-graphs.md)
+- [Is Bipartite Ramanujan](../../../graph-families-and-operations/expansion-and-mixing/expander-graphs/is-bipartite-ramanujan.md)
 
 ## Proof depends on
 

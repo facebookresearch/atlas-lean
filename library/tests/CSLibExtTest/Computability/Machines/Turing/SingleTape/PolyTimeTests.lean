@@ -59,6 +59,11 @@ example : ∃ v S', MetaMathlibExt.TM2Program.RunLe RevTail.comp.prog 5
     ⟨some RevTail.L.done, v, S'⟩ ∧ S' RevTail.K.O = [true, true] :=
   RevTail.run [true, true, false]
 
+/-- Reversing and dropping the first bit is polynomial-time on a machine with finite alphabets. -/
+example : ∃ T : TM2ComputableInPolyTime (fun l : List Bool ↦ l) (fun l : List Bool ↦ l)
+    (fun x : List Bool ↦ x.reverse.tail), ∀ k, Finite (T.tm.Γ k) :=
+  FinTM2Restrict.exists_finite_alphabets ⟨RevTail.computable⟩
+
 /-- The s-t path problem is decided in polynomial time by a single-tape machine. -/
 example : Path.pathDec ∈ SingleTapeP := P_subset_singleTapeP Path.pathDec_mem_P
 

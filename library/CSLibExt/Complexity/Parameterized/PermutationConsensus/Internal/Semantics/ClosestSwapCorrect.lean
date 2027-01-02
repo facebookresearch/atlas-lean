@@ -71,10 +71,6 @@ section Relative
 
 variable {n : ℕ}
 
-lemma swap_radius_relative (p s q : Perm (Fin n)) (d : ℕ) :
-    within (.moves .swap) (permWord (p*s)) (permWord (p*q)) d = true ↔ moveCount (s⁻¹*q) ≤ d := by
-  rw [within_swap_moveCount,mul_inv_rev,mul_assoc s⁻¹,inv_mul_cancel_left]
-
 lemma pairwise_reference_bound (d : ℕ) (s : Perm (Fin n)) (qs : List (Perm (Fin n)))
     (h0 : moveCount s ≤ d) (hs : ∀ q ∈ qs, moveCount (s⁻¹ * q) ≤ d) :
     ∀ q ∈ qs, moveCount q ≤ 2*d := by

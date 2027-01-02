@@ -6,12 +6,14 @@ $$f'(s^*) = \frac{f(s^*)}{s^*},$$
 
 that is, the straight line through the origin with slope $f(s^*)/s^*$ is tangent to the offspring fitness curve at $s^*$, and $s^*$ maximizes $f(s)/s$; it does not depend on the budget $R$. This is the graphical model of Smith and Fretwell (1974): offspring fitness increases with parental effort per offspring, and "a straight line through the origin is tangent to the curve at the optimum effort per offspring", so that for any given environment there is one optimal amount of resource for a parent to spend on each offspring (Smith's Citation Classic commentary). Under these hypotheses the maximizer of $f(s)/s$ exists, because $f(s)/s$ is continuous on $[s_0, \infty)$, zero at $s_0$, positive beyond and tends to $0$ at infinity; and it is unique, because if the line $y = cs$ through the origin touched the graph of $f$ at two maximizers $s_1 < s_2$ while lying above it, strict concavity would put the graph strictly above the line between $s_1$ and $s_2$. Without the condition at infinity a maximizer need not exist: for $s_0 = 2$ and $f(s) = s - 1 - e^{-(s-2)}$ on $(2, \infty)$, $f(s)/s$ increases to $1$ without attaining it.
 
-## Expansion
+## Depends on
 
-1. The model: a fixed budget, continuous offspring number, and the offspring fitness function.
-2. The first-order condition and its tangent-line form.
-3. Existence and uniqueness of the maximizer of $f(s)/s$ under the minimum-size, strict concavity and growth hypotheses, and the counterexample without the growth hypothesis.
-4. Independence of $s^*$ from the budget $R$.
+- [Parental fitness](../../evolutionary-games-graphs-and-within-host-models/ecological-stochastic-and-evolutionary-models/smith-fretwell/parental-fitness.md): the objective $W(s)$ for $R/s$ offspring of fitness $f(s)$ each.
+
+## Proof depends on
+
+- [The Smith–Fretwell tangency condition](../../evolutionary-games-graphs-and-within-host-models/ecological-stochastic-and-evolutionary-models/smith-fretwell/deriv-eq-div-of-is-max-on.md): the slope of the tangent at a positive maximizer of $W$ where $f$ is differentiable.
+- [The optimal size does not depend on the budget](../../evolutionary-games-graphs-and-within-host-models/ecological-stochastic-and-evolutionary-models/smith-fretwell/is-max-on-iff-div.md): the equivalence of maximizing $W(s)$ and maximizing $f(s)/s$ over $s>0$ for any $R>0$.
 
 ## Sources
 

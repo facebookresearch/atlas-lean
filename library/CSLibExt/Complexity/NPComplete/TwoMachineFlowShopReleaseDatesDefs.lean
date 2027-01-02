@@ -15,10 +15,9 @@ public import CSLibExt.Complexity.NPComplete.FlowShopSchedulingDefs
 /-!
 # TWO-MACHINE FLOW SHOP WITH RELEASE DATES (F2|r_j|C_max): definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.TwoMachineFlowShopReleaseDatesWanted` use, moved here from that
-module so that their proofs can import them from `CSLibExt`. `TwoMachineOpenShopReleaseDatesDefs`
-builds on them.
+These definitions are used by `CSLibExt.Complexity.NPComplete.TwoMachineFlowShopReleaseDates`
+and `CSLibExt.Complexity.NPComplete.TwoMachineFlowShopReleaseDatesHardness`.
+`TwoMachineOpenShopReleaseDatesDefs` builds on them.
 
 INSTANCE: two machines `M₁, M₂` in a flow shop and jobs `j`, each consisting of an operation of
 length `p₁ⱼ ∈ ℤ₀⁺` on `M₁` followed by an operation of length `p₂ⱼ ∈ ℤ₀⁺` on `M₂` (the second

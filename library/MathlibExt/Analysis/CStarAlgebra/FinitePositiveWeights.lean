@@ -55,13 +55,17 @@ private def productColumn (c d : I → A) : WithCStarModule A (I → A) :=
   (WithCStarModule.equiv A (I → A)).symm fun i => CFC.sqrt (c i) * d i
 
 /-- **Norm bound for a finite positive sandwich sum.** Let `A` be a nonunital complex C*-algebra with a
-star-compatible partial order, let `I` be finite, and let `c,d : I → A`. If each `cᵢ ≥ 0`, `M ≥ 0`,
-and `‖dᵢ‖ ≤ M` for all `i`, then `‖∑ i, √cᵢ dᵢ √cᵢ‖ ≤ ‖∑ i, cᵢ‖ M`, where square roots are defined
-by continuous functional calculus. -/
-theorem norm_sum_sqrt_sandwich_le (c d : I → A) (M : ℝ) (hM : 0 ≤ M)
+star-compatible partial order, let `I` be finite, and let `c,d : I → A`. If each `cᵢ ≥ 0` and
+`‖dᵢ‖ ≤ M` for all `i`, then `‖∑ i, √cᵢ dᵢ √cᵢ‖ ≤ ‖∑ i, cᵢ‖ M`, where square roots are defined
+by continuous functional calculus. No sign condition on `M` is needed: for nonempty `I` the bound
+`‖dᵢ‖ ≤ M` forces `M ≥ 0`, and for empty `I` both sides vanish. -/
+theorem norm_sum_sqrt_sandwich_le (c d : I → A) (M : ℝ)
     (hc : ∀ i, 0 ≤ c i) (hd : ∀ i, ‖d i‖ ≤ M) :
     ‖∑ i, CFC.sqrt (c i) * d i * CFC.sqrt (c i)‖ ≤ ‖∑ i, c i‖ * M := by
   classical
+  rcases isEmpty_or_nonempty I with hI | ⟨⟨i₀⟩⟩
+  · simp
+  have hM : 0 ≤ M := (norm_nonneg _).trans (hd i₀)
   let V := WithCStarModule A (I → A)
   let x : V := sqrtColumn A c
   let y : V := productColumn A c d
@@ -117,9 +121,10 @@ theorem norm_sum_sqrt_sandwich_le (c d : I → A) (M : ℝ) (hM : 0 ≤ M)
   exact (pow_le_pow_iff_left₀ (norm_nonneg _) (mul_nonneg (norm_nonneg _) hM) (by decide)).mp hsq
 
 /-- **Norm bound for commuting positive weights.** Let `A` be a nonunital complex C*-algebra with a
-star-compatible partial order and let `c,d : I → A` be indexed by a finite type. If `cᵢ ≥ 0`, `M ≥
-0`, `‖dᵢ‖ ≤ M`, and `cᵢ dᵢ = dᵢ cᵢ` for every `i`, then `‖∑ i, cᵢ dᵢ‖ ≤ ‖∑ i, cᵢ‖ M`. -/
-theorem norm_sum_commuting_positive_mul_le (c d : I → A) (M : ℝ) (hM : 0 ≤ M)
+star-compatible partial order and let `c,d : I → A` be indexed by a finite type. If `cᵢ ≥ 0`,
+`‖dᵢ‖ ≤ M`, and `cᵢ dᵢ = dᵢ cᵢ` for every `i`, then `‖∑ i, cᵢ dᵢ‖ ≤ ‖∑ i, cᵢ‖ M`. No sign condition
+on `M` is needed. -/
+theorem norm_sum_commuting_positive_mul_le (c d : I → A) (M : ℝ)
     (hc : ∀ i, 0 ≤ c i) (hd : ∀ i, ‖d i‖ ≤ M) (hcomm : ∀ i, Commute (c i) (d i)) :
     ‖∑ i, c i * d i‖ ≤ ‖∑ i, c i‖ * M := by
   have heq (i : I) : c i * d i = CFC.sqrt (c i) * d i * CFC.sqrt (c i) := by
@@ -134,7 +139,7 @@ theorem norm_sum_commuting_positive_mul_le (c d : I → A) (M : ℝ) (hM : 0 ≤
       _ = _ := (mul_assoc _ _ _).symm
   calc
     _ = ‖∑ i, CFC.sqrt (c i) * d i * CFC.sqrt (c i)‖ := by simp only [heq]
-    _ ≤ ‖∑ i, c i‖ * M := norm_sum_sqrt_sandwich_le A c d M hM hc hd
+    _ ≤ ‖∑ i, c i‖ * M := norm_sum_sqrt_sandwich_le A c d M hc hd
 
 end
 

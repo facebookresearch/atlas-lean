@@ -10,15 +10,6 @@ Then $T$ is ergodic.
 
 The source's claims beyond the statement above. Exercise E.13 lists this hypothesis on every $f \in L^1(X, \mu)$ as its assertion (7), among the assertions that it asks the reader to show equivalent to the ergodicity of a probability-preserving system $(X, \mathcal{B}, \mu, \varphi)$ (Paulin, p. 66). The functions in the source's $L^1(X, \mu)$ are complex-valued: where it derives Birkhoff's theorem for a probability measure from Kingman's subadditive theorem, it reduces such a function to real-valued ones by taking its real and imaginary parts (Paulin, p. 45).
 
-## Depends on
-
-- [Invariant set of a map](../../birkhoff-ergodic-theorem/is-invariant-set.md)
-- [Ergodic iff invariants Trivial](../../../ergodic-structure/ergodic-iff-invariants-trivial.md)
-
-## Proof depends on
-
-- [Invariant set is invariant under every iterate](../../birkhoff-ergodic-theorem/iterate.md): for an invariant set $A$ the Birkhoff averages of its indicator function equal that function at every point.
-
 ## Sources
 
 - F. Paulin, [*Introduction à la théorie ergodique et aux systèmes dynamiques topologiques et différentiables*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_TheoErgSysDynM2.pdf#page=66), Master's course notes, Université Paris-Saclay, preliminary version for 2026–2027: §2.1 (definition of ergodicity), p. 39; exercise E.13, assertions (1) and (7), p. 66, with the solution of (7) ⇒ (1) on p. 72; exercise E.15 (3), p. 67, with its solution on pp. 73–74.

@@ -48,7 +48,6 @@ open DifferentialOperatorSheaves RightDifferentialModules RightCoordinateDiffere
 
 variable (k : Type) [CommRing k] [Algebra ℚ k] (M : Type) [TopologicalSpace M]
   (O : (Opens M)ᵒᵖ ⥤ CommAlgCat.{0} k)
-  [HasSheafify (Opens.grothendieckTopology M) RingCat.{0}]
   (C : CoordinateDerivation k M O) (N : RightModule k M O)
 
 /-- Actual V-zero operators preserve every power of the coordinate ideal on every subopen. -/
@@ -144,11 +143,6 @@ def subsheafInclusion {A B : ((underlyingO k M O).obj N).Submodule} (h : A ≤ B
 def vStep (a : ℚ) :
     (termAbove k M O C N V a).toSheafOfModules ⟶ (V.term a).toSheafOfModules :=
   subsheafInclusion k M O N (termAbove_le k M O C N V a)
-
-variable [HasSheafify (Opens.grothendieckTopology M) AddCommGrpCat.{0}]
-  [(Opens.grothendieckTopology M).WEqualsLocallyBijective AddCommGrpCat.{0}]
-  [∀ U : Opens M, HasWeakSheafify ((Opens.grothendieckTopology M).over U) AddCommGrpCat.{0}]
-  [∀ U : Opens M, ((Opens.grothendieckTopology M).over U).WEqualsLocallyBijective AddCommGrpCat.{0}]
 
 /-- The actual V-graded O-module is the native cokernel of the positive-index inclusion. -/
 def gradedV (a : ℚ) : SheafOfModules.{0} (DifferentialOperatorScalars.coefficientSheaf k M O) :=

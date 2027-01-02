@@ -174,7 +174,8 @@ theorem residualMatrix_mul (hX : IsUnit (Xᵀ * X)) : residualMatrix X * X = 0 :
   rw [residualMatrix, Matrix.sub_mul, Matrix.one_mul, Matrix.mul_assoc, olsMatrix_mul_self hX,
     Matrix.mul_one, sub_self]
 
-/-- `B M = 0` for the OLS matrix `B` and the residual-maker matrix `M`. -/
+/-- If `Xᵀ X` is invertible, `B M = 0` for the OLS matrix `B` and the residual-maker matrix
+`M`. -/
 theorem olsMatrix_mul_residualMatrix (hX : IsUnit (Xᵀ * X)) :
     olsMatrix X * residualMatrix X = 0 := by
   rw [residualMatrix, Matrix.mul_sub, Matrix.mul_one, ← Matrix.mul_assoc, olsMatrix_mul_self hX,

@@ -121,10 +121,22 @@ noncomputable def transitionMatrix (a b : V → ℝ) : Matrix (Finset V) (Finset
   Matrix.of fun S T => ∑ u, ∑ v, fitness a b S u / (∑ w, fitness a b S w) * dispersal G u v *
     if replace S u v = T then 1 else 0
 
--- The limit of the entry `Pⁿ(S, univ)` of the `n`-th power of the transition matrix (`limUnder`
--- gives an unspecified value where it does not exist), for any real fitness values.
--- `fixationProbFrom_spec` shows that, on a nonempty vertex set with positive fitness values, it is
--- the probability that the mutants started from the mutant set `S` fix.
+/-- **Fixation probability from a mutant set in the birth-death Moran process with node-dependent
+fitness.** For that process on the graph $G$, where $a_u$ and $b_u$ are the fitness values of a
+mutant and of a resident at $u$, $\rho(S)$ is the limit as $n \to \infty$ of the entry $P^n(S, V)$
+of the $n$-th power of the transition matrix $P$ at the all-mutant state $V$.
+
+Here $a$ and $b$ are any real functions, and where the limit does not exist the value is
+unspecified. Allowing this is introduced here; the source's process, which the page describes with
+positive fitness values, is the intended one.
+
+Source: as defined on the repository page `fixation-prob-2.md` in the folder
+`evolutionary-dynamics-on-graphs/` of
+`graph/roadmap/Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models/`
+`moran-processes-and-fixation-on-graphs/`, which credits K. Kaveh, A. McAvoy, K. Chatterjee and
+M. A. Nowak, "The Moran process on 2-chromatic graphs", PLoS Comput. Biol. 16 (2020) e1008402
+(Results section (the fixation probability `ρ_A` of a single, randomly placed mutant)), and gives no
+full reference for it (not read; unverified). -/
 noncomputable def fixationProbFrom (a b : V → ℝ) (S : Finset V) : ℝ :=
   limUnder atTop fun n => (transitionMatrix G a b ^ n) S univ
 

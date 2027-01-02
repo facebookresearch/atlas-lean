@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.CancerGenomics.CahnHilliardDarcyChemotaxis
+public import Domains.Biology.CancerGenomics.CahnHilliardDarcyChemotaxisTendstoVanishingChemotaxis
 
 /-!
 # Global weak solutions and singular limits of the Cahn–Hilliard–Darcy tumour model
@@ -129,120 +130,5 @@ public theorem_wanted exists_weakSolution_two (Ω : Set (E 2)) (hΩ : IsBoundedC
               (S : RegularWeakSolution M K χ b Ω T (ENNReal.ofReal w) 2 (ENNReal.ofReal r)
                 (ENNReal.ofReal k) (ENNReal.ofReal q) φ μ σ p v),
               S.normSum ≤ C)
-
-/-- **Vanishing-permeability limit of the Cahn–Hilliard–Darcy tumour model** (Garcke and Lam,
-Theorem 2.3). Let `Ω ⊆ ℝ³` be a bounded domain with `C³` boundary (`IsBoundedC3Domain Ω`), let
-`T > 0`, let the data `M` satisfy Assumption 2.1 (A4) and (A6) (`DataAssumptions M Ω T`) with
-`Γ_v = 0`, and let `χ` satisfy `CoefficientAssumptions M χ`. Let `Kₙ, bₙ ∈ (0, 1]` tend to `0`,
-and let `Sₙ` be weak solutions with the regularity (2.13) (`RegularWeakSolution` with exponents
-`8/5, 5, 5/4, 8/5, 8/7`) for the parameters `Kₙ`, `χ`, `bₙ`, with components `φₙ, μₙ, σₙ, pₙ`
-and velocity `vₙ`, whose estimate quantities (2.14) (`normSum`) are bounded by one finite
-constant `C`. Then along a subsequence `nⱼ` there is a limit `(φ, μ, σ, p)` that solves the
-Cahn–Hilliard–nutrient system without convection: a `RegularWeakSolution` with `K = 0`, `b = 0`
-and velocity `0` (so `v = -K(…) = 0`, and with `Γ_v = 0` the pressure equation is
-`∫ ∇p · ∇ζ = ∫ (μ + χ σ) ∇φ · ∇ζ`), with `∂ₜφ, ∂ₜσ ∈ L²(0, T; (H¹)*)`, the nutrient equation
-tested against `H¹`, `p ∈ L^{8/5}(0, T; H¹ ∩ L²₀) ∩ L^{8/7}(0, T; H²)`, and `φ(0) = φ₀`,
-`σ(0) = σ₀`. Moreover `φₙⱼ, μₙⱼ, σₙⱼ, pₙⱼ` and their weak derivatives of orders up to `3`, `1`,
-`1` and `2` converge to those of the limit against test functions on `(0, T) × Ω`, the pairings
-`∫₀ᵀ θ ⟨∂ₜφₙⱼ, ζ⟩` (`ζ ∈ H¹`) and `∫₀ᵀ θ ⟨∂ₜσₙⱼ, ζ⟩` (`ζ ∈ W^{1,5}`) converge for
-`θ ∈ C_c^∞((0, T))`, and the velocity tends to `0` strongly:
-`∑ᵢ ‖vₙⱼ,ᵢ‖_{L²(L²)} + ∑ᵢ ‖vₙⱼ,ᵢ‖_{L^{8/7}(H¹)} → 0`.
-
-Source: H. Garcke and K. F. Lam, arXiv:1608.08758v2, Theorem 2.3 and Section 6.1. -/
-public theorem_wanted tendsto_vanishingPermeability (Ω : Set (E 3)) (hΩ : IsBoundedC3Domain Ω)
-    (T : ℝ) (hT : 0 < T) (M : Model 3) (hM : DataAssumptions M Ω T)
-    (hΓ : ∀ t x, M.Γv t x = 0) (χ : ℝ) (hχ : CoefficientAssumptions M χ) (Ks bs : ℕ → ℝ)
-    (hK : ∀ n, 0 < Ks n ∧ Ks n ≤ 1) (hb : ∀ n, 0 < bs n ∧ bs n ≤ 1)
-    (hK0 : Tendsto Ks atTop (𝓝 0)) (hb0 : Tendsto bs atTop (𝓝 0))
-    (φs μs σs ps : ℕ → ℝ → E 3 → ℝ) (vs : ℕ → Fin 3 → ℝ → E 3 → ℝ)
-    (S : ∀ n, RegularWeakSolution M (Ks n) χ (bs n) Ω T (8 / 5) 5 (5 / 4) (8 / 5) (8 / 7)
-      (φs n) (μs n) (σs n) (ps n) (vs n))
-    (C : ℝ≥0∞) (hC : C ≠ ⊤) (hbound : ∀ n, (S n).normSum ≤ C) :
-    ∃ ns : ℕ → ℕ, StrictMono ns ∧ ∃ (φ μ σ p : ℝ → E 3 → ℝ)
-      (L : RegularWeakSolution M 0 χ 0 Ω T 2 2 2 (8 / 5) (8 / 7) φ μ σ p fun _ _ _ => 0),
-      TendstoAgainstTest Ω T (fun j => φs (ns j)) φ ∧
-      (∀ α : Fin 3 → ℕ, ∑ i, α i ≤ 3 →
-        TendstoAgainstTest Ω T (fun j => (S (ns j)).Dφ α) (L.Dφ α)) ∧
-      TendstoAgainstTest Ω T (fun j => μs (ns j)) μ ∧
-      (∀ α : Fin 3 → ℕ, ∑ i, α i ≤ 1 →
-        TendstoAgainstTest Ω T (fun j => (S (ns j)).Dμ α) (L.Dμ α)) ∧
-      TendstoAgainstTest Ω T (fun j => σs (ns j)) σ ∧
-      (∀ α : Fin 3 → ℕ, ∑ i, α i ≤ 1 →
-        TendstoAgainstTest Ω T (fun j => (S (ns j)).Dσ α) (L.Dσ α)) ∧
-      TendstoAgainstTest Ω T (fun j => ps (ns j)) p ∧
-      (∀ α : Fin 3 → ℕ, ∑ i, α i ≤ 2 →
-        TendstoAgainstTest Ω T (fun j => (S (ns j)).Dp α) (L.Dp α)) ∧
-      (∀ θ : ℝ → ℝ, ContDiff ℝ ∞ θ → HasCompactSupport θ → tsupport θ ⊆ Ioo 0 T →
-        ∀ (ζ : E 3 → ℝ) (Dζ : (Fin 3 → ℕ) → E 3 → ℝ), IsSobolevWitness 1 2 Ω ζ Dζ →
-          Tendsto (fun j => ∫ t in Ioo 0 T, θ t * (S (ns j)).φt t ζ) atTop
-            (𝓝 (∫ t in Ioo 0 T, θ t * L.φt t ζ))) ∧
-      (∀ θ : ℝ → ℝ, ContDiff ℝ ∞ θ → HasCompactSupport θ → tsupport θ ⊆ Ioo 0 T →
-        ∀ (ζ : E 3 → ℝ) (Dζ : (Fin 3 → ℕ) → E 3 → ℝ), IsSobolevWitness 1 5 Ω ζ Dζ →
-          Tendsto (fun j => ∫ t in Ioo 0 T, θ t * (S (ns j)).σt t ζ) atTop
-            (𝓝 (∫ t in Ioo 0 T, θ t * L.σt t ζ))) ∧
-      Tendsto (fun j => ∑ i, eLpNorm (fun t => eLpNorm (vs (ns j) i t) 2 (volume.restrict Ω)) 2
-          (volume.restrict (Ioo 0 T)) +
-        ∑ i, bochnerSobolevNorm 1 2 (8 / 7) Ω T ((S (ns j)).Dv i)) atTop (𝓝 0)
-
-/-- **Vanishing-chemotaxis limit of the Cahn–Hilliard–Darcy tumour model** (Garcke and Lam,
-Theorem 2.4). Let `Ω ⊆ ℝ³` be a bounded domain with `C³` boundary (`IsBoundedC3Domain Ω`), let
-`T > 0`, let the data `M` satisfy Assumption 2.1 (A4) and (A6) (`DataAssumptions M Ω T`), and let
-`K > 0`. Let `χₙ ≤ 1` with `CoefficientAssumptions M χₙ` and `bₙ ∈ (0, 1]` tend to `0`, and let
-`Sₙ` be weak solutions with the regularity (2.13) (`RegularWeakSolution` with exponents
-`8/5, 5, 5/4, 8/5, 8/7`) for the parameters `K`, `χₙ`, `bₙ`, with components
-`φₙ, μₙ, σₙ, pₙ` and velocity `vₙ`, whose estimate quantities (2.14) (`normSum`) are bounded by
-one finite constant `C`. Then along a subsequence `nⱼ` there is a limit `(φ, μ, σ, v, p)` that
-is a weak solution with the regularity (2.13) of the Cahn–Hilliard–Darcy system without
-chemotaxis and active transport (`χ = 0`) and without the boundary exchange (`b = 0`), with the
-same exponents and the initial conditions attained as in Definition 2.1, such that
-`φₙⱼ, μₙⱼ, σₙⱼ, pₙⱼ`, the velocity components `vₙⱼ,ᵢ` and their weak derivatives of orders up
-to `3`, `1`, `1`, `2` and `1` converge to those of the limit against test functions on
-`(0, T) × Ω`, and the pairings `∫₀ᵀ θ ⟨∂ₜφₙⱼ, ζ⟩`, `∫₀ᵀ θ ∫_Ω φₙⱼ vₙⱼ · ∇ζ` (`ζ ∈ H¹`) and
-`∫₀ᵀ θ ⟨∂ₜσₙⱼ, ζ⟩`, `∫₀ᵀ θ ∫_Ω σₙⱼ vₙⱼ · ∇ζ` (`ζ ∈ W^{1,5}`) converge to those of the limit for
-`θ ∈ C_c^∞((0, T))`: the weak convergence of `div (φₙⱼ vₙⱼ)` and `div (σₙⱼ vₙⱼ)`.
-
-Source: H. Garcke and K. F. Lam, arXiv:1608.08758v2, Theorem 2.4 and Section 6.2. -/
-public theorem_wanted tendsto_vanishingChemotaxis (Ω : Set (E 3)) (hΩ : IsBoundedC3Domain Ω)
-    (T : ℝ) (hT : 0 < T) (M : Model 3) (hM : DataAssumptions M Ω T) (K : ℝ) (hK : 0 < K)
-    (χs bs : ℕ → ℝ) (hχ : ∀ n, CoefficientAssumptions M (χs n) ∧ χs n ≤ 1)
-    (hb : ∀ n, 0 < bs n ∧ bs n ≤ 1) (hχ0 : Tendsto χs atTop (𝓝 0))
-    (hb0 : Tendsto bs atTop (𝓝 0))
-    (φs μs σs ps : ℕ → ℝ → E 3 → ℝ) (vs : ℕ → Fin 3 → ℝ → E 3 → ℝ)
-    (S : ∀ n, RegularWeakSolution M K (χs n) (bs n) Ω T (8 / 5) 5 (5 / 4) (8 / 5) (8 / 7)
-      (φs n) (μs n) (σs n) (ps n) (vs n))
-    (C : ℝ≥0∞) (hC : C ≠ ⊤) (hbound : ∀ n, (S n).normSum ≤ C) :
-    ∃ ns : ℕ → ℕ, StrictMono ns ∧ ∃ (φ μ σ p : ℝ → E 3 → ℝ) (v : Fin 3 → ℝ → E 3 → ℝ)
-      (L : RegularWeakSolution M K 0 0 Ω T (8 / 5) 5 (5 / 4) (8 / 5) (8 / 7) φ μ σ p v),
-      TendstoAgainstTest Ω T (fun j => φs (ns j)) φ ∧
-      (∀ α : Fin 3 → ℕ, ∑ i, α i ≤ 3 →
-        TendstoAgainstTest Ω T (fun j => (S (ns j)).Dφ α) (L.Dφ α)) ∧
-      TendstoAgainstTest Ω T (fun j => μs (ns j)) μ ∧
-      (∀ α : Fin 3 → ℕ, ∑ i, α i ≤ 1 →
-        TendstoAgainstTest Ω T (fun j => (S (ns j)).Dμ α) (L.Dμ α)) ∧
-      TendstoAgainstTest Ω T (fun j => σs (ns j)) σ ∧
-      (∀ α : Fin 3 → ℕ, ∑ i, α i ≤ 1 →
-        TendstoAgainstTest Ω T (fun j => (S (ns j)).Dσ α) (L.Dσ α)) ∧
-      TendstoAgainstTest Ω T (fun j => ps (ns j)) p ∧
-      (∀ α : Fin 3 → ℕ, ∑ i, α i ≤ 2 →
-        TendstoAgainstTest Ω T (fun j => (S (ns j)).Dp α) (L.Dp α)) ∧
-      (∀ i, TendstoAgainstTest Ω T (fun j => vs (ns j) i) (v i)) ∧
-      (∀ i, ∀ α : Fin 3 → ℕ, ∑ k, α k ≤ 1 →
-        TendstoAgainstTest Ω T (fun j => (S (ns j)).Dv i α) (L.Dv i α)) ∧
-      (∀ θ : ℝ → ℝ, ContDiff ℝ ∞ θ → HasCompactSupport θ → tsupport θ ⊆ Ioo 0 T →
-        ∀ (ζ : E 3 → ℝ) (Dζ : (Fin 3 → ℕ) → E 3 → ℝ), IsSobolevWitness 1 2 Ω ζ Dζ →
-          Tendsto (fun j => ∫ t in Ioo 0 T, θ t * (S (ns j)).φt t ζ) atTop
-              (𝓝 (∫ t in Ioo 0 T, θ t * L.φt t ζ)) ∧
-            Tendsto (fun j => ∫ t in Ioo 0 T, θ t * ∫ x in Ω,
-                φs (ns j) t x * ∑ i, vs (ns j) i t x * Dζ (Pi.single i 1) x) atTop
-              (𝓝 (∫ t in Ioo 0 T, θ t * ∫ x in Ω,
-                φ t x * ∑ i, v i t x * Dζ (Pi.single i 1) x))) ∧
-      (∀ θ : ℝ → ℝ, ContDiff ℝ ∞ θ → HasCompactSupport θ → tsupport θ ⊆ Ioo 0 T →
-        ∀ (ζ : E 3 → ℝ) (Dζ : (Fin 3 → ℕ) → E 3 → ℝ), IsSobolevWitness 1 5 Ω ζ Dζ →
-          Tendsto (fun j => ∫ t in Ioo 0 T, θ t * (S (ns j)).σt t ζ) atTop
-              (𝓝 (∫ t in Ioo 0 T, θ t * L.σt t ζ)) ∧
-            Tendsto (fun j => ∫ t in Ioo 0 T, θ t * ∫ x in Ω,
-                σs (ns j) t x * ∑ i, vs (ns j) i t x * Dζ (Pi.single i 1) x) atTop
-              (𝓝 (∫ t in Ioo 0 T, θ t * ∫ x in Ω,
-                σ t x * ∑ i, v i t x * Dζ (Pi.single i 1) x)))
 
 end WantedExt.Biology.CancerGenomics.CahnHilliardDarcyChemotaxisWanted

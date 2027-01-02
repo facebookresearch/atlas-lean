@@ -123,11 +123,6 @@ private theorem phi_of_nonpos {x : ℝ} (hx : x ≤ 0) : phi x = 0 := by
   rw [max_eq_right ht.2]
   simp
 
-private theorem phi_nonneg (x : ℝ) : 0 ≤ phi x := by
-  rcases le_total 0 x with hx | hx
-  · rw [phi_of_nonneg hx]; positivity
-  · rw [phi_of_nonpos hx]
-
 -- `v ↦ (v_+)²` has derivative `2 v_+`.
 private theorem hasDerivAt_max_sq (v : ℝ) :
     HasDerivAt (fun v : ℝ => max v 0 ^ 2) (2 * max v 0) v := by

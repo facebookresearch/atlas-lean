@@ -1,24 +1,16 @@
 # COVERING BY CLIQUES is NP-complete
 
-The COVERING BY CLIQUES decision problem belongs to NP, and every decision problem in NP has a polynomial-time many-one reduction to it.
+The [COVERING BY CLIQUES decision problem](covering-by-cliques-dec.md) belongs to NP, and every decision problem in NP has a polynomial-time many-one reduction to it. For a finite graph with edge set $E$ and a bound $K$ with $1\le K\le|E|$, the problem asks whether the edges can be covered by at most $K$ cliques, so that each edge has both its endpoints in one of them.
 
-INTERSECTION GRAPH BASIS ([GT59]) is equivalent to COVERING BY CLIQUES (Erdős, Goodman and Pósa 1966, §3 and Theorem 3; not proved here), so this also establishes its NP-completeness.
-
-Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
+Here [NP-complete](../../../../complexity-classes/mahaney-s-theorem/npcomplete.md) means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
 
 The proof has two independent parts: [COVERING BY CLIQUES belongs to NP](covering-by-cliques-mem-np.md), and [SAT reduces to COVERING BY CLIQUES](sat-dec-poly-many-one-red-covering-by-cl.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
 
-## Depends on
+## Remarks
 
-- [COVERING BY CLIQUES as a decision problem](covering-by-cliques-dec.md)
-- [NP-complete decision problems](../../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
+The sources' claims beyond the statement above.
 
-## Proof depends on
-
-- [COVERING BY CLIQUES belongs to NP](covering-by-cliques-mem-np.md)
-- [SAT reduces to COVERING BY CLIQUES](sat-dec-poly-many-one-red-covering-by-cl.md)
-- [Cook–Levin theorem](../../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
+INTERSECTION GRAPH BASIS ([GT59]) is equivalent to COVERING BY CLIQUES (Erdős, Goodman and Pósa 1966, §3 and Theorem 3; not proved here), so this also establishes its NP-completeness.
 
 ## Sources
 

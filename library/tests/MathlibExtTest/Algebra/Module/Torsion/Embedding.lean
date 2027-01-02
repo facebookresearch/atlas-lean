@@ -26,7 +26,6 @@ theorem polynomial_span_two_X_has_injective_linearMap :
     ∃ (n : ℕ) (f : Ideal.span ({2, Polynomial.X} : Set (Polynomial ℤ)) →ₗ[Polynomial ℤ]
       (Fin n → Polynomial ℤ)), Function.Injective f ∧
         ∃ x, f x ≠ 0 ∧ (x : Polynomial ℤ) = Polynomial.X := by
-  have : IsNoetherianRing (Polynomial ℤ) := Polynomial.isNoetherianRing
   let I := Ideal.span ({2, Polynomial.X} : Set (Polynomial ℤ))
   obtain ⟨n, f, hf⟩ := Module.IsTorsionFree.exists_injective_linearMap_fin (R := Polynomial ℤ) (M := I)
   let x : I := ⟨Polynomial.X, Ideal.subset_span (by simp)⟩

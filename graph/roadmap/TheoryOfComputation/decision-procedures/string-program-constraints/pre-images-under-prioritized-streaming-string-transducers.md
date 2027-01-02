@@ -16,7 +16,8 @@ is regular, and a nondeterministic finite automaton $B$ with $L(B) = R_T^{-1}(L(
 
 ## Proof depends on
 
-None.
+- [NFA evaluation on concatenated words](../../automata-and-formal-languages/regular-languages-and-finite-automata/nfa-evaluation-on-concatenated-words.md)
+- [NFA reachability from a set of states](../../automata-and-formal-languages/regular-languages-and-finite-automata/nfa-reachability-from-a-set-of-states.md)
 
 ## Expansion
 

@@ -2,7 +2,7 @@
 
 A smooth target metric $\bar g$ on a simply connected three-dimensional elastic domain admits a stress-free isometric immersion into Euclidean space if and only if its Riemann curvature tensor vanishes identically; any nonvanishing curvature forces strictly positive infimal elastic energy.
 
-**Theorem.** Let $\Omega \subset \mathbb{R}^3$ be a bounded, connected, simply connected open set with Lipschitz boundary, let $\bar g \colon \overline{\Omega} \to \operatorname{Sym}^+_3(\mathbb{R})$ be a $C^\infty$ Riemannian target metric with Riemann curvature tensor $R_{\bar g}$, and let $\mathcal{E}_{\bar g}$ be the non-Euclidean elastic energy with $W \ge c_0 \operatorname{dist}^2(\cdot, \mathrm{SO}(3))$ ($c_0 > 0$).
+**Theorem.** Let $\Omega \subset \mathbb{R}^3$ be a bounded, connected, simply connected open set with Lipschitz boundary, let $\bar g \colon \overline{\Omega} \to \operatorname{Sym}^+_3(\mathbb{R})$ be a $C^\infty$ Riemannian target metric with Riemann curvature tensor $R_{\bar g}$, and let $\mathcal{E}_{\bar g}$ be the non-Euclidean elastic energy with $W = 0$ on $\mathrm{SO}(3)$ and $W \ge c_0 \operatorname{dist}^2(\cdot, \mathrm{SO}(3))$ ($c_0 > 0$).
 
 **1. (Stress-free immersion criterion.)** There exists a smooth orientation-preserving immersion $y \colon \Omega \to \mathbb{R}^3$ satisfying $\nabla y^{\mathsf{T}} \nabla y = \bar g$ everywhere on $\Omega$ (hence $\mathcal{E}_{\bar g}[y] = 0$) if and only if $R_{\bar g} \equiv 0$ on $\Omega$.
 

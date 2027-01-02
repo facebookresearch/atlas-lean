@@ -531,6 +531,97 @@ private theorem even_card [Fintype α] (hc : Function.Involutive c)
         · rw [← h, hc])
       exact ⟨r + 1, by omega⟩
 
+/-- If every word of length `k + 1` that starts with `v` is a window or the reverse complement of
+a window, then the windows that start with `v` and the windows that end with `rc c v` number
+together at least `|α| + |S|`, where `S` is a set of letters `a` for which `v` followed by `a` is
+both a window and the reverse complement of a window. -/
+private theorem card_add_card_le_of_cover [Fintype α] [DecidableEq α]
+    (hc : Function.Involutive c) {k t : ℕ} {u : ℕ → α} {v : Fin k → α}
+    (hcov : ∀ x : Fin (k + 1) → α, Fin.init x = v →
+      x ∈ windows (k + 1) t u ++ (windows (k + 1) t u).map (rc c)) (S : Finset α)
+    (hS : ∀ a ∈ S, Fin.snoc (α := fun _ => α) v a ∈ windows (k + 1) t u ∧
+      Fin.snoc (α := fun _ => α) v a ∈ (windows (k + 1) t u).map (rc c)) :
+    Fintype.card α + S.card ≤
+      ((Finset.range t).filter fun i => factor u k i = v).card +
+        ((Finset.range t).filter fun i => factor u k (i + 1) = rc c v).card := by
+  set A := (Finset.range t).filter fun i => factor u k i = v
+  set B := (Finset.range t).filter fun i => factor u k (i + 1) = rc c v
+  have hA : ∀ a, Fin.snoc (α := fun _ => α) v a ∈ windows (k + 1) t u →
+      a ∈ A.image fun i => factor u (k + 1) i (Fin.last k) := by
+    intro a ha
+    obtain ⟨i, hi, he⟩ := mem_windows.1 ha
+    refine Finset.mem_image.2 ⟨i, Finset.mem_filter.2 ⟨Finset.mem_range.2 hi, ?_⟩, ?_⟩
+    · rw [← init_factor, he, Fin.init_snoc]
+    · rw [he, Fin.snoc_last]
+  have hB : ∀ a, Fin.snoc (α := fun _ => α) v a ∈ (windows (k + 1) t u).map (rc c) →
+      a ∈ B.image fun i => rc c (factor u (k + 1) i) (Fin.last k) := by
+    intro a ha
+    obtain ⟨y, hy, he⟩ := List.mem_map.1 ha
+    obtain ⟨i, hi, rfl⟩ := mem_windows.1 hy
+    refine Finset.mem_image.2 ⟨i, Finset.mem_filter.2 ⟨Finset.mem_range.2 hi, ?_⟩, ?_⟩
+    · have h := congrArg Fin.init he
+      rw [init_rc, Fin.init_snoc, tail_factor] at h
+      rw [← h, rc_rc hc]
+    · rw [he, Fin.snoc_last]
+  calc Fintype.card α + S.card
+      ≤ _ := Nat.add_le_add
+        (Finset.card_le_card fun a _ => Finset.mem_union.2 <|
+          (List.mem_append.1 (hcov _ (Fin.init_snoc (α := fun _ => α) a v))).imp (hA a) (hB a))
+        (Finset.card_le_card fun a ha =>
+          Finset.mem_inter.2 ⟨hA a (hS a ha).1, hB a (hS a ha).2⟩)
+    _ = _ := Finset.card_union_add_card_inter _ _
+    _ ≤ A.card + B.card := Nat.add_le_add Finset.card_image_le Finset.card_image_le
+
+/-- If the windows of length `k + 1` are distinct and no window that ends with `v` is the reverse
+complement of a window, then the windows that end with `v` and the windows that start with
+`rc c v` number together at most `|α|`. -/
+private theorem card_add_card_le_card [Fintype α] [DecidableEq α]
+    (hc : Function.Involutive c) {k t : ℕ} {u : ℕ → α} {v : Fin k → α}
+    (hnd : (windows (k + 1) t u).Nodup)
+    (hne : ∀ i < t, ∀ j < t, factor u k (i + 1) = v →
+      factor u (k + 1) i ≠ rc c (factor u (k + 1) j)) :
+    ((Finset.range t).filter fun i => factor u k (i + 1) = v).card +
+      ((Finset.range t).filter fun i => factor u k i = rc c v).card ≤ Fintype.card α := by
+  have hinj : ∀ i < t, ∀ j < t, factor u (k + 1) i = factor u (k + 1) j → i = j :=
+    fun i hi j hj h => List.inj_on_of_nodup_map hnd (List.mem_range.2 hi)
+      (List.mem_range.2 hj) h
+  have hcons : ∀ i, Fin.cons (factor u (k + 1) i 0) (factor u k (i + 1)) =
+      factor u (k + 1) i := fun i => by
+    have := Fin.cons_self_tail (factor u (k + 1) i)
+    rwa [tail_factor] at this
+  have hcons' : ∀ i, Fin.cons (rc c (factor u (k + 1) i) 0) (rc c (factor u k i)) =
+      rc c (factor u (k + 1) i) := fun i => by
+    have := Fin.cons_self_tail (rc c (factor u (k + 1) i))
+    rwa [tail_rc, init_factor] at this
+  have hinj1 : Set.InjOn (fun i => factor u (k + 1) i 0)
+      ((Finset.range t).filter fun i => factor u k (i + 1) = v) := by
+    intro i hi j hj hij
+    simp only [Finset.coe_filter, Finset.mem_range, Set.mem_ofPred_eq] at hi hj hij
+    apply hinj i hi.1 j hj.1
+    rw [← hcons i, ← hcons j, hi.2, hj.2, hij]
+  have hinj2 : Set.InjOn (fun i => rc c (factor u (k + 1) i) 0)
+      ((Finset.range t).filter fun i => factor u k i = rc c v) := by
+    intro i hi j hj hij
+    simp only [Finset.coe_filter, Finset.mem_range, Set.mem_ofPred_eq] at hi hj hij
+    apply hinj i hi.1 j hj.1
+    apply rc_injective hc
+    rw [← hcons' i, ← hcons' j, hi.2, hj.2, hij]
+  have hdisj : Disjoint
+      (((Finset.range t).filter fun i => factor u k (i + 1) = v).image
+        fun i => factor u (k + 1) i 0)
+      (((Finset.range t).filter fun i => factor u k i = rc c v).image
+        fun i => rc c (factor u (k + 1) i) 0) := by
+    rw [Finset.disjoint_left]
+    intro a ha ha'
+    obtain ⟨i, hi, rfl⟩ := Finset.mem_image.1 ha
+    obtain ⟨j, hj, hij⟩ := Finset.mem_image.1 ha'
+    simp only [Finset.mem_filter, Finset.mem_range] at hi hj
+    apply hne i hi.1 j hj.1 hi.2
+    rw [← hcons i, ← hcons' j, hi.2, hj.2, rc_rc hc, hij]
+  rw [← Finset.card_image_of_injOn hinj1, ← Finset.card_image_of_injOn hinj2,
+    ← Finset.card_union_of_disjoint hdisj]
+  exact Finset.card_le_univ _
+
 private theorem closed_of_deadEnd [Finite α] (hc : Function.Involutive c)
     (hf : ∀ a, c a ≠ a) {k t : ℕ} {u : ℕ → α} (hg : Good c (windows (k + 1) t u))
     (hdead : ∀ x : Fin (k + 1) → α, Fin.init x = factor u k t →
@@ -539,86 +630,11 @@ private theorem closed_of_deadEnd [Finite α] (hc : Function.Involutive c)
   classical
   have := Fintype.ofFinite α
   have hnd := (List.nodup_append.1 hg)
-  have hinj : ∀ i < t, ∀ j < t, factor u (k + 1) i = factor u (k + 1) j → i = j :=
-    fun i hi j hj h => List.inj_on_of_nodup_map hnd.1 (List.mem_range.2 hi)
-      (List.mem_range.2 hj) h
-  have hnorc : ∀ i < t, ∀ j < t, factor u (k + 1) i ≠ rc c (factor u (k + 1) j) :=
-    fun i hi j hj => hnd.2.2 _ (mem_windows.2 ⟨i, hi, rfl⟩) _
-      (List.mem_map.2 ⟨_, mem_windows.2 ⟨j, hj, rfl⟩, rfl⟩)
   set b := factor u k t with hb_def
-  have hdc : Fintype.card α ≤
-      ((Finset.range t).filter fun i => factor u k i = b).card +
-        ((Finset.range t).filter fun i => factor u k (i + 1) = rc c b).card := by
-    have hsub : (Finset.univ : Finset α) ⊆
-        ((Finset.range t).filter fun i => factor u k i = b).image
-            (fun i => factor u (k + 1) i (Fin.last k)) ∪
-          ((Finset.range t).filter fun i => factor u k (i + 1) = rc c b).image
-            (fun i => rc c (factor u (k + 1) i) (Fin.last k)) := by
-      intro a _
-      have hx := hdead (Fin.snoc (α := fun _ => α) b a) (Fin.init_snoc _ _)
-      rcases List.mem_append.1 hx with h | h
-      · obtain ⟨i, hi, he⟩ := mem_windows.1 h
-        refine Finset.mem_union_left _ (Finset.mem_image.2 ⟨i, Finset.mem_filter.2
-          ⟨Finset.mem_range.2 hi, ?_⟩, ?_⟩)
-        · have := congrArg Fin.init he
-          rwa [Fin.init_snoc, init_factor] at this
-        · rw [he, Fin.snoc_last]
-      · obtain ⟨y, hy, he⟩ := List.mem_map.1 h
-        obtain ⟨i, hi, rfl⟩ := mem_windows.1 hy
-        refine Finset.mem_union_right _ (Finset.mem_image.2 ⟨i, Finset.mem_filter.2
-          ⟨Finset.mem_range.2 hi, ?_⟩, ?_⟩)
-        · have h1 := congrArg Fin.init he
-          rw [init_rc, Fin.init_snoc, tail_factor] at h1
-          rw [← h1, rc_rc hc]
-        · rw [he, Fin.snoc_last]
-    calc Fintype.card α = (Finset.univ : Finset α).card := Finset.card_univ.symm
-      _ ≤ _ := Finset.card_le_card hsub
-      _ ≤ _ := Finset.card_union_le _ _
-      _ ≤ _ := Nat.add_le_add Finset.card_image_le Finset.card_image_le
-  have hic : ((Finset.range t).filter fun i => factor u k (i + 1) = b).card +
-      ((Finset.range t).filter fun i => factor u k i = rc c b).card ≤ Fintype.card α := by
-    have hcons : ∀ i, Fin.cons (factor u (k + 1) i 0) (factor u k (i + 1)) =
-        factor u (k + 1) i := fun i => by
-      have := Fin.cons_self_tail (factor u (k + 1) i)
-      rwa [tail_factor] at this
-    have hcons' : ∀ i, Fin.cons (rc c (factor u (k + 1) i) 0) (rc c (factor u k i)) =
-        rc c (factor u (k + 1) i) := fun i => by
-      have := Fin.cons_self_tail (rc c (factor u (k + 1) i))
-      rwa [tail_rc, init_factor] at this
-    have hinj1 : Set.InjOn (fun i => factor u (k + 1) i 0)
-        ((Finset.range t).filter fun i => factor u k (i + 1) = b) := by
-      intro i hi j hj hij
-      simp only [Finset.coe_filter, Finset.mem_range, Set.mem_ofPred_eq] at hi hj hij
-      apply hinj i hi.1 j hj.1
-      rw [← hcons i, ← hcons j, hi.2, hj.2, hij]
-    have hinj2 : Set.InjOn (fun i => rc c (factor u (k + 1) i) 0)
-        ((Finset.range t).filter fun i => factor u k i = rc c b) := by
-      intro i hi j hj hij
-      simp only [Finset.coe_filter, Finset.mem_range, Set.mem_ofPred_eq] at hi hj hij
-      apply hinj i hi.1 j hj.1
-      apply rc_injective hc
-      rw [← hcons' i, ← hcons' j, hi.2, hj.2, hij]
-    have hdisj : Disjoint
-        (((Finset.range t).filter fun i => factor u k (i + 1) = b).image
-          fun i => factor u (k + 1) i 0)
-        (((Finset.range t).filter fun i => factor u k i = rc c b).image
-          fun i => rc c (factor u (k + 1) i) 0) := by
-      rw [Finset.disjoint_left]
-      intro a ha ha'
-      obtain ⟨i, hi, rfl⟩ := Finset.mem_image.1 ha
-      obtain ⟨j, hj, hij⟩ := Finset.mem_image.1 ha'
-      simp only [Finset.mem_filter, Finset.mem_range] at hi hj
-      apply hnorc i hi.1 j hj.1
-      rw [← hcons i, ← hcons' j, hi.2, hj.2, rc_rc hc, hij]
-    have hu := Finset.card_union_add_card_inter
-      (((Finset.range t).filter fun i => factor u k (i + 1) = b).image
-        fun i => factor u (k + 1) i 0)
-      (((Finset.range t).filter fun i => factor u k i = rc c b).image
-        fun i => rc c (factor u (k + 1) i) 0)
-    rw [Finset.disjoint_iff_inter_eq_empty.1 hdisj, Finset.card_empty, Nat.add_zero,
-      Finset.card_image_of_injOn hinj1, Finset.card_image_of_injOn hinj2] at hu
-    rw [← hu]
-    exact Finset.card_le_univ _
+  have hdc := card_add_card_le_of_cover hc hdead ∅ (by simp)
+  have hic := card_add_card_le_card (v := b) hc hnd.1 fun i hi j hj _ =>
+    hnd.2.2 _ (mem_windows.2 ⟨i, hi, rfl⟩) _
+      (List.mem_map.2 ⟨_, mem_windows.2 ⟨j, hj, rfl⟩, rfl⟩)
   by_contra hne
   have e1 := card_filter_range_add (factor u k) b t
   have e2 := card_filter_range_add (factor u k) (rc c b) t
@@ -891,18 +907,6 @@ theorem card_pow_add_lt_two_mul_even [Fintype α] (hc : Function.Involutive c)
       exact ⟨hz, List.mem_map.2 ⟨rc c z, hz', rc_rc hc z⟩⟩
     rw [hinter] at this
     simpa [palindromes] using this
-  have hinj : ∀ i < t, ∀ j < t,
-      factor u (2 * n + 1 + 1) i = factor u (2 * n + 1 + 1) j → i = j :=
-    fun i hi j hj hij => List.inj_on_of_nodup_map hnd (List.mem_range.2 hi)
-      (List.mem_range.2 hj) hij
-  have hcons : ∀ i, Fin.cons (factor u (2 * n + 1 + 1) i 0) (factor u (2 * n + 1) (i + 1)) =
-      factor u (2 * n + 1 + 1) i := fun i => by
-    have := Fin.cons_self_tail (factor u (2 * n + 1 + 1) i)
-    rwa [tail_factor] at this
-  have hcons' : ∀ i, Fin.cons (rc c (factor u (2 * n + 1 + 1) i) 0)
-      (rc c (factor u (2 * n + 1) i)) = rc c (factor u (2 * n + 1 + 1) i) := fun i => by
-    have := Fin.cons_self_tail (rc c (factor u (2 * n + 1 + 1) i))
-    rwa [tail_rc, init_factor] at this
   -- a vertex that starts a palindrome but ends none is an end of one of the two paths
   have hsrc : ∀ v : Fin (2 * n + 1) → α, (∃ p, rc c p = p ∧ Fin.init p = v) →
       (∀ q : Fin (2 * n + 1 + 1) → α, rc c q = q → Fin.tail q ≠ v) →
@@ -919,97 +923,18 @@ theorem card_pow_add_lt_two_mul_even [Fintype α] (hc : Function.Involutive c)
     have n3 : ¬ factor u (2 * n + 1) t = rc c v := fun e => hv4 (by rw [e, rc_rc hc])
     have n4 : ¬ factor u (2 * n + 1) 0 = rc c v := fun e => hv3 (by rw [e, rc_rc hc])
     simp only [n1, n2, n3, n4, ↓reduceIte] at e1 e2
-    have hout : Fintype.card α + 1 ≤
-        ((Finset.range t).filter fun i => factor u (2 * n + 1) i = v).card +
-          ((Finset.range t).filter fun i => factor u (2 * n + 1) (i + 1) = rc c v).card := by
-      have hAB : ((Finset.range t).filter fun i => factor u (2 * n + 1) i = v).image
-            (fun i => factor u (2 * n + 1 + 1) i (Fin.last _)) ∪
-          ((Finset.range t).filter fun i => factor u (2 * n + 1) (i + 1) = rc c v).image
-            (fun i => rc c (factor u (2 * n + 1 + 1) i) (Fin.last _)) = Finset.univ := by
-        apply Finset.eq_univ_iff_forall.2
-        intro a
-        rcases List.mem_append.1 (hcov (Fin.snoc (α := fun _ => α) v a)) with h' | h'
-        · obtain ⟨i, hi, he⟩ := mem_windows.1 h'
-          refine Finset.mem_union_left _ (Finset.mem_image.2 ⟨i, Finset.mem_filter.2
-            ⟨Finset.mem_range.2 hi, ?_⟩, ?_⟩)
-          · have := congrArg Fin.init he
-            rwa [Fin.init_snoc, init_factor] at this
-          · rw [he, Fin.snoc_last]
-        · obtain ⟨z, hz, he⟩ := List.mem_map.1 h'
-          obtain ⟨i, hi, rfl⟩ := mem_windows.1 hz
-          refine Finset.mem_union_right _ (Finset.mem_image.2 ⟨i, Finset.mem_filter.2
-            ⟨Finset.mem_range.2 hi, ?_⟩, ?_⟩)
-          · have h1 := congrArg Fin.init he
-            rw [init_rc, Fin.init_snoc, tail_factor] at h1
-            rw [← h1, rc_rc hc]
-          · rw [he, Fin.snoc_last]
-      have hpA : p (Fin.last _) ∈
-          ((Finset.range t).filter fun i => factor u (2 * n + 1) i = v).image
-            (fun i => factor u (2 * n + 1 + 1) i (Fin.last _)) ∩
-          ((Finset.range t).filter fun i => factor u (2 * n + 1) (i + 1) = rc c v).image
-            (fun i => rc c (factor u (2 * n + 1 + 1) i) (Fin.last _)) := by
-        obtain ⟨i, hi, hpi⟩ := mem_windows.1 (hpalL p hp)
-        refine Finset.mem_inter.2 ⟨Finset.mem_image.2 ⟨i, Finset.mem_filter.2
-          ⟨Finset.mem_range.2 hi, ?_⟩, by simp only [hpi]⟩, Finset.mem_image.2 ⟨i,
-          Finset.mem_filter.2 ⟨Finset.mem_range.2 hi, ?_⟩, by simp only [hpi, hp]⟩⟩
-        · rw [← init_factor, hpi, hpv]
-        · rw [← tail_factor, hpi, ← hp, tail_rc, hpv]
-      have hc1 := Finset.card_union_add_card_inter
-        (((Finset.range t).filter fun i => factor u (2 * n + 1) i = v).image
-          (fun i => factor u (2 * n + 1 + 1) i (Fin.last _)))
-        (((Finset.range t).filter fun i => factor u (2 * n + 1) (i + 1) = rc c v).image
-          (fun i => rc c (factor u (2 * n + 1 + 1) i) (Fin.last _)))
-      rw [hAB, Finset.card_univ] at hc1
-      have hc2 := Finset.card_pos.2 ⟨_, hpA⟩
-      have hc3 := Finset.card_image_le
-        (s := (Finset.range t).filter fun i => factor u (2 * n + 1) i = v)
-        (f := fun i => factor u (2 * n + 1 + 1) i (Fin.last _))
-      have hc4 := Finset.card_image_le
-        (s := (Finset.range t).filter fun i => factor u (2 * n + 1) (i + 1) = rc c v)
-        (f := fun i => rc c (factor u (2 * n + 1 + 1) i) (Fin.last _))
-      omega
-    have hin : ((Finset.range t).filter fun i => factor u (2 * n + 1) (i + 1) = v).card +
-        ((Finset.range t).filter fun i => factor u (2 * n + 1) i = rc c v).card ≤
-          Fintype.card α := by
-      have hinj1 : Set.InjOn (fun i => factor u (2 * n + 1 + 1) i 0)
-          ((Finset.range t).filter fun i => factor u (2 * n + 1) (i + 1) = v) := by
-        intro i hi j hj hij
-        simp only [Finset.coe_filter, Finset.mem_range, Set.mem_ofPred_eq] at hi hj hij
-        apply hinj i hi.1 j hj.1
-        rw [← hcons i, ← hcons j, hi.2, hj.2, hij]
-      have hinj2 : Set.InjOn (fun i => rc c (factor u (2 * n + 1 + 1) i) 0)
-          ((Finset.range t).filter fun i => factor u (2 * n + 1) i = rc c v) := by
-        intro i hi j hj hij
-        simp only [Finset.coe_filter, Finset.mem_range, Set.mem_ofPred_eq] at hi hj hij
-        apply hinj i hi.1 j hj.1
-        apply rc_injective hc
-        rw [← hcons' i, ← hcons' j, hi.2, hj.2, hij]
-      have hdisj : Disjoint
-          (((Finset.range t).filter fun i => factor u (2 * n + 1) (i + 1) = v).image
-            fun i => factor u (2 * n + 1 + 1) i 0)
-          (((Finset.range t).filter fun i => factor u (2 * n + 1) i = rc c v).image
-            fun i => rc c (factor u (2 * n + 1 + 1) i) 0) := by
-        rw [Finset.disjoint_left]
-        intro a ha ha'
-        obtain ⟨i, hi, rfl⟩ := Finset.mem_image.1 ha
-        obtain ⟨j, hj, hij⟩ := Finset.mem_image.1 ha'
-        simp only [Finset.mem_filter, Finset.mem_range] at hi hj
-        have heq : factor u (2 * n + 1 + 1) i = rc c (factor u (2 * n + 1 + 1) j) := by
-          rw [← hcons i, ← hcons' j, hi.2, hj.2, rc_rc hc, hij]
-        have hpal : rc c (factor u (2 * n + 1 + 1) i) = factor u (2 * n + 1 + 1) i :=
-          hpair _ (mem_windows.2 ⟨i, hi.1, rfl⟩) (by
-            rw [heq, rc_rc hc]
-            exact mem_windows.2 ⟨j, hj.1, rfl⟩)
-        exact hnot _ hpal (by rw [tail_factor]; exact hi.2)
-      have hu := Finset.card_union_add_card_inter
-        (((Finset.range t).filter fun i => factor u (2 * n + 1) (i + 1) = v).image
-          fun i => factor u (2 * n + 1 + 1) i 0)
-        (((Finset.range t).filter fun i => factor u (2 * n + 1) i = rc c v).image
-          fun i => rc c (factor u (2 * n + 1 + 1) i) 0)
-      rw [Finset.disjoint_iff_inter_eq_empty.1 hdisj, Finset.card_empty, Nat.add_zero,
-        Finset.card_image_of_injOn hinj1, Finset.card_image_of_injOn hinj2] at hu
-      rw [← hu]
-      exact Finset.card_le_univ _
+    have hpv' : Fin.snoc (α := fun _ => α) v (p (Fin.last _)) = p := by
+      rw [← hpv]
+      exact Fin.snoc_init_self p
+    have hout := card_add_card_le_of_cover (v := v) hc (fun x _ => hcov x) {p (Fin.last _)}
+      fun a ha => by
+        rw [Finset.mem_singleton.1 ha, hpv']
+        exact ⟨hpalL p hp, List.mem_map.2 ⟨p, hpalL p hp, hp⟩⟩
+    rw [Finset.card_singleton] at hout
+    have hin := card_add_card_le_card (v := v) hc hnd fun i hi j hj hiv heq =>
+      hnot _ (hpair _ (mem_windows.2 ⟨i, hi, rfl⟩) (by
+        rw [heq, rc_rc hc]
+        exact mem_windows.2 ⟨j, hj, rfl⟩)) (by rw [tail_factor]; exact hiv)
     omega
   -- five such vertices, but at most four ends
   have hpalTail : ∀ (q : Fin (2 * n + 1 + 1) → α) (v : Fin (2 * n + 1) → α), rc c q = q →

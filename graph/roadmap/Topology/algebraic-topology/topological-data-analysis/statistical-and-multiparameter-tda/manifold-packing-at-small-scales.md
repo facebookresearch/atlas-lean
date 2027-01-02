@@ -9,14 +9,25 @@ where $\operatorname{vol}_d$ is manifold volume and $A_1,A_2$ are positive const
 ## Depends on
 
 - [Manifold without boundary](../../../../Geometry/differential-geometry/differentiable-manifolds/smooth-structures/interior-and-boundary-of-a-manifold/manifold-without-boundary.md)
+- [Compact subset](../../../compactness/compact-subsets/compact-subset.md)
+- [Smooth embeddings](../../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/smooth-embeddings/smooth-embedding.md)
+- [Metric space](../../../metric-spaces/metric-spaces/separation-by-a-finite-real-distance.md) for the ambient Euclidean distance
+- [Riemannian volume](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/riemannian-volume/riemannian-volume.md) for the induced Riemannian metric
 
 ## Proof depends on
 
 - [Countable subadditivity of a measure](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-i-union-le.md)
-
-## Expansion
-
-Establish the small-ball volume comparisons for an embedded manifold of positive reach. Relate a maximal packing to a cover at twice the radius.
+- [Compactness by finite subcovers](../../../compactness/compact-subsets/finite-subcover.md)
+- [Lebesgue number lemma](../../../uniform-spaces/the-uniform-lebesgue-number-lemma/one-entourage-subordinate-to-an-open-cover.md)
+- [Extended metric space defined by a Riemannian metric](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/riemannian-distance-and-lengths-of-curves/extended-metric-from-a-riemannian-metric.md)
+- [Fréchet derivative of a composition](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/fr-chet-differentiability/composition.md)
+- [Integral of a derivative on an ordered interval](../../../../Analysis/real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
+- [Norm of an integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md)
+- [Normalized Hausdorff measure](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/riemannian-volume/normalized-hausdorff-measure.md)
+- [Hausdorff measure of a closed Euclidean ball](../../../../MeasureTheory/geometric-measure-theory/euclidean-hausdorff-measure/hausdorff-measure-closed-ball.md)
+- [Hausdorff measure bound for a Lipschitz image](../../../../MeasureTheory/geometric-measure-theory/hausdorff-measure/hausdorff-measure-bound-for-a-lipschitz-image.md)
+- [Monotonicity of a measure](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-mono.md)
+- [Finite additivity of a measure](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-bi-union-finset.md)
 
 ## Sources
 

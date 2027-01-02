@@ -23,3 +23,4 @@ Verify integer arithmetic and bit lengths for checking rational loads. Distingui
 ## Sources
 
 - OpenAI, [BinPackingGap.lean, raw packing and encoding](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/BinPackingGap.lean#L208-L335) and [fourth conjunct of `main_results`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/BinPackingGap.lean#L363-L372).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

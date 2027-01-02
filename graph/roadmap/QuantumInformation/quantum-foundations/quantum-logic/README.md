@@ -2,6 +2,7 @@
 
 Decision problems about the lattices of closed subspaces of Hilbert spaces, the logic of quantum propositions.
 
+- [Quantum solutions of linear systems correspond to quantum representations of hypergraphs](linear-systems-to-hypergraph-representations.md)
 - [Quasi-identities of Hilbert lattices are undecidable](hilbert-lattice-quasi-identities-are-undecidable.md)
 - [Satisfiability in partial Boolean algebras of projectors](satisfiability-in-projector-partial-algebras.md)
 - [Satisfiability in the projector algebras of all finite-dimensional or all Hilbert spaces is undecidable](projector-algebra-satisfiability-undecidable.md)
@@ -23,3 +24,5 @@ Decision problems about the lattices of closed subspaces of Hilbert spaces, the 
 - [Projector partial Boolean structure](projector-structure.md)
 - [Finite-dimensional projector class](projector-class-fin-dim.md)
 - [Projector class](projector-class.md)
+- [Quantum homomorphisms between finite relational structures](hilbert-space-quantum-homomorphism.md)
+- [Quantum homomorphisms reduce to strong projector satisfiability on the same space](quantum-homomorphism-to-strong-sat.md)

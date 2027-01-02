@@ -33,7 +33,7 @@ local notation "V" => (fun n : ℕ ↦ volume.real (ball (0 : EuclideanSpace ℝ
 $\{x\in\mathbb R^n:\|x\|_2<1\}$. For every nonnegative integer $n$,
 $v_{n+2}=\frac{2\pi}{n+2}v_n$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem volume_unitBall_add_two (n : ℕ) : V (n + 2) = (2 * Real.pi / (n + 2)) * V n := by
   simp only [MathlibExt.Geometry.CohnElkies.volume_real_ball_eq_unitBallVolume,
     MathlibExt.Geometry.CohnElkies.unitBallVolume, Nat.cast_add, Nat.cast_ofNat]
@@ -62,7 +62,7 @@ private lemma volume_unitBall_lt_succ {n : ℕ} (hn : n ≤ 4) : V n < V (n + 2)
 /-- **Vanishing volume in high dimensions.** The sequence of Lebesgue volumes of the open
 Euclidean unit balls in $\mathbb R^n$ converges to zero as $n\to\infty$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem tendsto_volume_unitBall_atTop : Tendsto V atTop (𝓝 0) := by
   let M := max (V 16) (V 17)
   have bound (k j : ℕ) (hj : j < 2) : V (16 + 2 * k + j) ≤ M * (1 / 2) ^ k := by
@@ -108,7 +108,7 @@ private lemma volume_six_lt_five : V 6 < V 5 := by
 integer $n\ne5$, the open Euclidean unit ball of $\mathbb R^n$ has strictly smaller Lebesgue
 volume than the open Euclidean unit ball of $\mathbb R^5$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem volume_unitBall_lt_five {n : ℕ} (hn : n ≠ 5) : V n < V 5 := by
   induction n using Nat.strong_induction_on with
   | ind n ih =>

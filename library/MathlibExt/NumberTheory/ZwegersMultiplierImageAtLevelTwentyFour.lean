@@ -755,6 +755,14 @@ private lemma idx (i : I) : index (value i) = i :=
   (by decide +kernel : ∀ i : I, index (value i) = i) i
 private lemma inj : Function.Injective value := fun i j h => (idx i).symm.trans
     ((congrArg index h).trans (idx j))
+/-- To prove a property `P` of every index `i : I`, that is, of every `i < 2304`, it suffices to
+prove it on each of the 24 consecutive blocks of 96 indices: `P` at `96 * b + x` for all `b < 24`
+and `x < 96`. -/
+private lemma forall_index_of_blocks {P : I → Prop}
+    (h : ∀ (b : Fin 24) (x : Fin 96), P (Fin.ofNat 2304 (96 * b.val + x.val))) (i : I) : P i := by
+  have e : Fin.ofNat 2304 (96 * (i.val / 96) + i.val % 96) = i := by
+    rw [Nat.div_add_mod]; exact Fin.ofNat_val_eq_self i
+  exact e ▸ h ⟨i.val / 96, by omega⟩ ⟨i.val % 96, by omega⟩
 private lemma downAt0 : ∀ x:Fin 96,descent (Fin.ofNat 2304 (0+x.val)) := by decide +kernel
 private lemma downAt96 : ∀ x:Fin 96,descent (Fin.ofNat 2304 (96+x.val)) := by decide +kernel
 private lemma downAt192 : ∀ x:Fin 96,descent (Fin.ofNat 2304 (192+x.val)) := by decide +kernel
@@ -780,101 +788,11 @@ private lemma downAt2016 : ∀ x:Fin 96,descent (Fin.ofNat 2304 (2016+x.val)) :=
 private lemma downAt2112 : ∀ x:Fin 96,descent (Fin.ofNat 2304 (2112+x.val)) := by decide +kernel
 private lemma downAt2208 : ∀ x:Fin 96,descent (Fin.ofNat 2304 (2208+x.val)) := by decide +kernel
 private lemma down (i : I) : descent i := by
-  by_cases h0:i.val<96
-  · let t:Fin 96:=⟨i.val-0,by omega⟩
-    have e:Fin.ofNat 2304 (0+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ downAt0 t
-  by_cases h96:i.val<192
-  · let t:Fin 96:=⟨i.val-96,by omega⟩
-    have e:Fin.ofNat 2304 (96+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ downAt96 t
-  by_cases h192:i.val<288
-  · let t:Fin 96:=⟨i.val-192,by omega⟩
-    have e:Fin.ofNat 2304 (192+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ downAt192 t
-  by_cases h288:i.val<384
-  · let t:Fin 96:=⟨i.val-288,by omega⟩
-    have e:Fin.ofNat 2304 (288+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ downAt288 t
-  by_cases h384:i.val<480
-  · let t:Fin 96:=⟨i.val-384,by omega⟩
-    have e:Fin.ofNat 2304 (384+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ downAt384 t
-  by_cases h480:i.val<576
-  · let t:Fin 96:=⟨i.val-480,by omega⟩
-    have e:Fin.ofNat 2304 (480+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ downAt480 t
-  by_cases h576:i.val<672
-  · let t:Fin 96:=⟨i.val-576,by omega⟩
-    have e:Fin.ofNat 2304 (576+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ downAt576 t
-  by_cases h672:i.val<768
-  · let t:Fin 96:=⟨i.val-672,by omega⟩
-    have e:Fin.ofNat 2304 (672+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ downAt672 t
-  by_cases h768:i.val<864
-  · let t:Fin 96:=⟨i.val-768,by omega⟩
-    have e:Fin.ofNat 2304 (768+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ downAt768 t
-  by_cases h864:i.val<960
-  · let t:Fin 96:=⟨i.val-864,by omega⟩
-    have e:Fin.ofNat 2304 (864+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ downAt864 t
-  by_cases h960:i.val<1056
-  · let t:Fin 96:=⟨i.val-960,by omega⟩
-    have e:Fin.ofNat 2304 (960+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ downAt960 t
-  by_cases h1056:i.val<1152
-  · let t:Fin 96:=⟨i.val-1056,by omega⟩
-    have e:Fin.ofNat 2304 (1056+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ downAt1056 t
-  by_cases h1152:i.val<1248
-  · let t:Fin 96:=⟨i.val-1152,by omega⟩
-    have e:Fin.ofNat 2304 (1152+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ downAt1152 t
-  by_cases h1248:i.val<1344
-  · let t:Fin 96:=⟨i.val-1248,by omega⟩
-    have e:Fin.ofNat 2304 (1248+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ downAt1248 t
-  by_cases h1344:i.val<1440
-  · let t:Fin 96:=⟨i.val-1344,by omega⟩
-    have e:Fin.ofNat 2304 (1344+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ downAt1344 t
-  by_cases h1440:i.val<1536
-  · let t:Fin 96:=⟨i.val-1440,by omega⟩
-    have e:Fin.ofNat 2304 (1440+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ downAt1440 t
-  by_cases h1536:i.val<1632
-  · let t:Fin 96:=⟨i.val-1536,by omega⟩
-    have e:Fin.ofNat 2304 (1536+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ downAt1536 t
-  by_cases h1632:i.val<1728
-  · let t:Fin 96:=⟨i.val-1632,by omega⟩
-    have e:Fin.ofNat 2304 (1632+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ downAt1632 t
-  by_cases h1728:i.val<1824
-  · let t:Fin 96:=⟨i.val-1728,by omega⟩
-    have e:Fin.ofNat 2304 (1728+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ downAt1728 t
-  by_cases h1824:i.val<1920
-  · let t:Fin 96:=⟨i.val-1824,by omega⟩
-    have e:Fin.ofNat 2304 (1824+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ downAt1824 t
-  by_cases h1920:i.val<2016
-  · let t:Fin 96:=⟨i.val-1920,by omega⟩
-    have e:Fin.ofNat 2304 (1920+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ downAt1920 t
-  by_cases h2016:i.val<2112
-  · let t:Fin 96:=⟨i.val-2016,by omega⟩
-    have e:Fin.ofNat 2304 (2016+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ downAt2016 t
-  by_cases h2112:i.val<2208
-  · let t:Fin 96:=⟨i.val-2112,by omega⟩
-    have e:Fin.ofNat 2304 (2112+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ downAt2112 t
-  let t:Fin 96:=⟨i.val-2208,by omega⟩
-  have e:Fin.ofNat 2304 (2208+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-  exact e ▸ downAt2208 t
+  refine forall_index_of_blocks (fun b => ?_) i
+  fin_cases b
+  exacts [downAt0, downAt96, downAt192, downAt288, downAt384, downAt480, downAt576, downAt672,
+    downAt768, downAt864, downAt960, downAt1056, downAt1152, downAt1248, downAt1344, downAt1440,
+    downAt1536, downAt1632, downAt1728, downAt1824, downAt1920, downAt2016, downAt2112, downAt2208]
 private lemma nextStepAt0 : ∀ x:Fin 96,nextOk (Fin.ofNat 2304 (0+x.val)) := by decide +kernel
 private lemma nextStepAt96 : ∀ x:Fin 96,nextOk (Fin.ofNat 2304 (96+x.val)) := by decide +kernel
 private lemma nextStepAt192 : ∀ x:Fin 96,nextOk (Fin.ofNat 2304 (192+x.val)) := by decide +kernel
@@ -900,101 +818,12 @@ private lemma nextStepAt2016 : ∀ x:Fin 96,nextOk (Fin.ofNat 2304 (2016+x.val))
 private lemma nextStepAt2112 : ∀ x:Fin 96,nextOk (Fin.ofNat 2304 (2112+x.val)) := by decide +kernel
 private lemma nextStepAt2208 : ∀ x:Fin 96,nextOk (Fin.ofNat 2304 (2208+x.val)) := by decide +kernel
 private lemma nextStep (i : I) : nextOk i := by
-  by_cases h0:i.val<96
-  · let t:Fin 96:=⟨i.val-0,by omega⟩
-    have e:Fin.ofNat 2304 (0+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ nextStepAt0 t
-  by_cases h96:i.val<192
-  · let t:Fin 96:=⟨i.val-96,by omega⟩
-    have e:Fin.ofNat 2304 (96+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ nextStepAt96 t
-  by_cases h192:i.val<288
-  · let t:Fin 96:=⟨i.val-192,by omega⟩
-    have e:Fin.ofNat 2304 (192+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ nextStepAt192 t
-  by_cases h288:i.val<384
-  · let t:Fin 96:=⟨i.val-288,by omega⟩
-    have e:Fin.ofNat 2304 (288+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ nextStepAt288 t
-  by_cases h384:i.val<480
-  · let t:Fin 96:=⟨i.val-384,by omega⟩
-    have e:Fin.ofNat 2304 (384+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ nextStepAt384 t
-  by_cases h480:i.val<576
-  · let t:Fin 96:=⟨i.val-480,by omega⟩
-    have e:Fin.ofNat 2304 (480+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ nextStepAt480 t
-  by_cases h576:i.val<672
-  · let t:Fin 96:=⟨i.val-576,by omega⟩
-    have e:Fin.ofNat 2304 (576+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ nextStepAt576 t
-  by_cases h672:i.val<768
-  · let t:Fin 96:=⟨i.val-672,by omega⟩
-    have e:Fin.ofNat 2304 (672+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ nextStepAt672 t
-  by_cases h768:i.val<864
-  · let t:Fin 96:=⟨i.val-768,by omega⟩
-    have e:Fin.ofNat 2304 (768+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ nextStepAt768 t
-  by_cases h864:i.val<960
-  · let t:Fin 96:=⟨i.val-864,by omega⟩
-    have e:Fin.ofNat 2304 (864+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ nextStepAt864 t
-  by_cases h960:i.val<1056
-  · let t:Fin 96:=⟨i.val-960,by omega⟩
-    have e:Fin.ofNat 2304 (960+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ nextStepAt960 t
-  by_cases h1056:i.val<1152
-  · let t:Fin 96:=⟨i.val-1056,by omega⟩
-    have e:Fin.ofNat 2304 (1056+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ nextStepAt1056 t
-  by_cases h1152:i.val<1248
-  · let t:Fin 96:=⟨i.val-1152,by omega⟩
-    have e:Fin.ofNat 2304 (1152+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ nextStepAt1152 t
-  by_cases h1248:i.val<1344
-  · let t:Fin 96:=⟨i.val-1248,by omega⟩
-    have e:Fin.ofNat 2304 (1248+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ nextStepAt1248 t
-  by_cases h1344:i.val<1440
-  · let t:Fin 96:=⟨i.val-1344,by omega⟩
-    have e:Fin.ofNat 2304 (1344+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ nextStepAt1344 t
-  by_cases h1440:i.val<1536
-  · let t:Fin 96:=⟨i.val-1440,by omega⟩
-    have e:Fin.ofNat 2304 (1440+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ nextStepAt1440 t
-  by_cases h1536:i.val<1632
-  · let t:Fin 96:=⟨i.val-1536,by omega⟩
-    have e:Fin.ofNat 2304 (1536+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ nextStepAt1536 t
-  by_cases h1632:i.val<1728
-  · let t:Fin 96:=⟨i.val-1632,by omega⟩
-    have e:Fin.ofNat 2304 (1632+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ nextStepAt1632 t
-  by_cases h1728:i.val<1824
-  · let t:Fin 96:=⟨i.val-1728,by omega⟩
-    have e:Fin.ofNat 2304 (1728+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ nextStepAt1728 t
-  by_cases h1824:i.val<1920
-  · let t:Fin 96:=⟨i.val-1824,by omega⟩
-    have e:Fin.ofNat 2304 (1824+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ nextStepAt1824 t
-  by_cases h1920:i.val<2016
-  · let t:Fin 96:=⟨i.val-1920,by omega⟩
-    have e:Fin.ofNat 2304 (1920+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ nextStepAt1920 t
-  by_cases h2016:i.val<2112
-  · let t:Fin 96:=⟨i.val-2016,by omega⟩
-    have e:Fin.ofNat 2304 (2016+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ nextStepAt2016 t
-  by_cases h2112:i.val<2208
-  · let t:Fin 96:=⟨i.val-2112,by omega⟩
-    have e:Fin.ofNat 2304 (2112+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ nextStepAt2112 t
-  let t:Fin 96:=⟨i.val-2208,by omega⟩
-  have e:Fin.ofNat 2304 (2208+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-  exact e ▸ nextStepAt2208 t
+  refine forall_index_of_blocks (fun b => ?_) i
+  fin_cases b
+  exacts [nextStepAt0, nextStepAt96, nextStepAt192, nextStepAt288, nextStepAt384, nextStepAt480,
+    nextStepAt576, nextStepAt672, nextStepAt768, nextStepAt864, nextStepAt960, nextStepAt1056,
+    nextStepAt1152, nextStepAt1248, nextStepAt1344, nextStepAt1440, nextStepAt1536, nextStepAt1632,
+    nextStepAt1728, nextStepAt1824, nextStepAt1920, nextStepAt2016, nextStepAt2112, nextStepAt2208]
 private lemma inside (i : I) : reachable (value i) := by
   suffices ∀ n:ℕ,∀ j:I,depth j=n → reachable (value j) by exact this _ i rfl
   intro n; induction n using Nat.strong_induction_on with
@@ -1113,101 +942,12 @@ private lemma passedAt2016 : ∀ x:Fin 96,pass (Fin.ofNat 2304 (2016+x.val)) := 
 private lemma passedAt2112 : ∀ x:Fin 96,pass (Fin.ofNat 2304 (2112+x.val)) := by decide +kernel
 private lemma passedAt2208 : ∀ x:Fin 96,pass (Fin.ofNat 2304 (2208+x.val)) := by decide +kernel
 private lemma passed (i : I) : pass i := by
-  by_cases h0:i.val<96
-  · let t:Fin 96:=⟨i.val-0,by omega⟩
-    have e:Fin.ofNat 2304 (0+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ passedAt0 t
-  by_cases h96:i.val<192
-  · let t:Fin 96:=⟨i.val-96,by omega⟩
-    have e:Fin.ofNat 2304 (96+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ passedAt96 t
-  by_cases h192:i.val<288
-  · let t:Fin 96:=⟨i.val-192,by omega⟩
-    have e:Fin.ofNat 2304 (192+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ passedAt192 t
-  by_cases h288:i.val<384
-  · let t:Fin 96:=⟨i.val-288,by omega⟩
-    have e:Fin.ofNat 2304 (288+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ passedAt288 t
-  by_cases h384:i.val<480
-  · let t:Fin 96:=⟨i.val-384,by omega⟩
-    have e:Fin.ofNat 2304 (384+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ passedAt384 t
-  by_cases h480:i.val<576
-  · let t:Fin 96:=⟨i.val-480,by omega⟩
-    have e:Fin.ofNat 2304 (480+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ passedAt480 t
-  by_cases h576:i.val<672
-  · let t:Fin 96:=⟨i.val-576,by omega⟩
-    have e:Fin.ofNat 2304 (576+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ passedAt576 t
-  by_cases h672:i.val<768
-  · let t:Fin 96:=⟨i.val-672,by omega⟩
-    have e:Fin.ofNat 2304 (672+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ passedAt672 t
-  by_cases h768:i.val<864
-  · let t:Fin 96:=⟨i.val-768,by omega⟩
-    have e:Fin.ofNat 2304 (768+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ passedAt768 t
-  by_cases h864:i.val<960
-  · let t:Fin 96:=⟨i.val-864,by omega⟩
-    have e:Fin.ofNat 2304 (864+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ passedAt864 t
-  by_cases h960:i.val<1056
-  · let t:Fin 96:=⟨i.val-960,by omega⟩
-    have e:Fin.ofNat 2304 (960+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ passedAt960 t
-  by_cases h1056:i.val<1152
-  · let t:Fin 96:=⟨i.val-1056,by omega⟩
-    have e:Fin.ofNat 2304 (1056+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ passedAt1056 t
-  by_cases h1152:i.val<1248
-  · let t:Fin 96:=⟨i.val-1152,by omega⟩
-    have e:Fin.ofNat 2304 (1152+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ passedAt1152 t
-  by_cases h1248:i.val<1344
-  · let t:Fin 96:=⟨i.val-1248,by omega⟩
-    have e:Fin.ofNat 2304 (1248+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ passedAt1248 t
-  by_cases h1344:i.val<1440
-  · let t:Fin 96:=⟨i.val-1344,by omega⟩
-    have e:Fin.ofNat 2304 (1344+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ passedAt1344 t
-  by_cases h1440:i.val<1536
-  · let t:Fin 96:=⟨i.val-1440,by omega⟩
-    have e:Fin.ofNat 2304 (1440+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ passedAt1440 t
-  by_cases h1536:i.val<1632
-  · let t:Fin 96:=⟨i.val-1536,by omega⟩
-    have e:Fin.ofNat 2304 (1536+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ passedAt1536 t
-  by_cases h1632:i.val<1728
-  · let t:Fin 96:=⟨i.val-1632,by omega⟩
-    have e:Fin.ofNat 2304 (1632+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ passedAt1632 t
-  by_cases h1728:i.val<1824
-  · let t:Fin 96:=⟨i.val-1728,by omega⟩
-    have e:Fin.ofNat 2304 (1728+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ passedAt1728 t
-  by_cases h1824:i.val<1920
-  · let t:Fin 96:=⟨i.val-1824,by omega⟩
-    have e:Fin.ofNat 2304 (1824+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ passedAt1824 t
-  by_cases h1920:i.val<2016
-  · let t:Fin 96:=⟨i.val-1920,by omega⟩
-    have e:Fin.ofNat 2304 (1920+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ passedAt1920 t
-  by_cases h2016:i.val<2112
-  · let t:Fin 96:=⟨i.val-2016,by omega⟩
-    have e:Fin.ofNat 2304 (2016+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ passedAt2016 t
-  by_cases h2112:i.val<2208
-  · let t:Fin 96:=⟨i.val-2112,by omega⟩
-    have e:Fin.ofNat 2304 (2112+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-    exact e ▸ passedAt2112 t
-  let t:Fin 96:=⟨i.val-2208,by omega⟩
-  have e:Fin.ofNat 2304 (2208+t.val)=i := by apply Fin.ext; dsimp [t,Fin.ofNat]; omega
-  exact e ▸ passedAt2208 t
+  refine forall_index_of_blocks (fun b => ?_) i
+  fin_cases b
+  exacts [passedAt0, passedAt96, passedAt192, passedAt288, passedAt384, passedAt480, passedAt576,
+    passedAt672, passedAt768, passedAt864, passedAt960, passedAt1056, passedAt1152, passedAt1248,
+    passedAt1344, passedAt1440, passedAt1536, passedAt1632, passedAt1728, passedAt1824,
+    passedAt1920, passedAt2016, passedAt2112, passedAt2208]
 private lemma powers (i : I) : let o:=lengthOf i
 0<o ∧ powM (value i) o=one ∧ ∀ k:Fin o,0<k.val → powM (value i) k.val≠one := by
   dsimp only; simp_rw [powerEq]; exact passed i

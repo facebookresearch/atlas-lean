@@ -17,13 +17,28 @@ gives $+1/(\alpha - 1)$.
 
 ## Depends on
 
+- [The $\mathrm{Beta}(2-\alpha,\alpha)$ measure on the unit interval](../merger-rates-and-beta-coalescents/beta-lambda.md)
+- [Unit mass of the Beta-coalescent measure](../merger-rates-and-beta-coalescents/is-probability-measure-beta-lambda.md)
 - [The speed of coming down from infinity](speed.md)
+- [Real powers](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow.md)
+- [Asymptotic equivalence](../../../../Analysis/asymptotic-analysis/asymptotic-equivalence/relative-error-of-smaller-order.md)
 
 ## Proof depends on
 
+- [The Laplace exponent $\psi$ of a $\Lambda$-coalescent](psi.md)
 - [Laplace exponent of the Beta-coalescent](tendsto-psi-div-rpow-beta-lambda.md)
+- [Grey's condition](grey-condition.md)
+- [The tail integral $u$ of $1/\psi$](psi-tail.md)
 - [The speed inverts the tail integral](psi-tail-speed.md)
 - [The speed tends to infinity at zero](tendsto-speed-zero.md)
+- [Real powers of products](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/mul-rpow.md)
+- [Real powers of powers](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow-mul.md)
+- [The real Gamma recurrence at $1/2$](../../../../Analysis/special-functions/gamma-function/gamma-add-nat-eq.md)
+
+## Expansion
+
+- Grey's condition for the $\mathrm{Beta}(2-\alpha,\alpha)$ measure when $1<\alpha<2$.
+- The tail limit $s^{\alpha-1}u(s)\to\alpha\,\Gamma(\alpha)$ as $s\to\infty$ for this measure.
 
 ## Sources
 

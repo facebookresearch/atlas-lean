@@ -37,8 +37,7 @@ private lemma one_year_from_constant_hazards {K : ℕ} (β Z : Fin K → ℝ) (b
         (baseline * Real.exp (β ⬝ᵥ Z) + death)) := by
   let d := baseline * Real.exp (β ⬝ᵥ Z)
   let c := d + death
-  have h40 : (40 : ℝ) ≤ 40 + 1 := by norm_num
-  rw [absoluteRisk_eq_integral_Ioc (by norm_num), ← intervalIntegral.integral_of_le h40]
+  unfold absoluteRisk
   change (∫ u in (40 : ℝ)..(40 + 1), d * Real.exp (-(∫ _ in (40 : ℝ)..u, c))) = _
   simp only [intervalIntegral.integral_const, smul_eq_mul]
   exact integral_constant_rate d c hc
@@ -67,7 +66,7 @@ private lemma without_mortality :
 
 example : absoluteRisk (fun _ : Fin 1 ↦ 1) (fun _ ↦ Real.log 2) (fun _ ↦ 1 / 2) (fun _ _ ↦ 2) 40 0 =
     0 := by
-  rw [absoluteRisk_eq_integral_Ioc le_rfl, add_zero, Ioc_self, setIntegral_empty]
+  rw [absoluteRisk, add_zero, intervalIntegral.integral_same]
 
 -- With no risk factors, the disease hazard is the baseline.
 example :
@@ -114,8 +113,7 @@ example :
 private lemma one_year_from_linear_hazards (a : ℝ) :
     absoluteRisk (0 : Fin 1 → ℝ) (fun _ ↦ 1) id (fun t z ↦ z 0 ^ 2 * t) a 1 =
       (1 - Real.exp (-((a + 1) ^ 2 - a ^ 2))) / 2 := by
-  have hforward : a ≤ a + 1 := le_add_of_nonneg_right zero_le_one
-  rw [absoluteRisk_eq_integral_Ioc zero_le_one, ← intervalIntegral.integral_of_le hforward]
+  unfold absoluteRisk
   have hcum (u : ℝ) : (∫ v in a..u, v + v) = u ^ 2 - a ^ 2 := by
     simp_rw [← two_mul]
     rw [intervalIntegral.integral_const_mul, integral_id]

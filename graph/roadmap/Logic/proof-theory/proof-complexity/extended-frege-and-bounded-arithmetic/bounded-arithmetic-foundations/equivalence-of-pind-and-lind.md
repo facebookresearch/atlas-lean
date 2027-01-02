@@ -20,11 +20,21 @@ $$
 
 ## Depends on
 
-- [Buss's bounded arithmetic theories S^i_2 and T^i_2](../bounded-arithmetic-correspondences/buss-theories-s2i-and-t2i.md)
+- [Buss's base theory $\mathrm{BASIC}$](../bounded-arithmetic-correspondences/buss-basic.md)
+- [The bounded formula classes $\Sigma^b_i$](../bounded-arithmetic-correspondences/buss-sigma-b.md)
+- [The bounded formula classes $\Pi^b_i$](../bounded-arithmetic-correspondences/buss-pi-b.md)
+- [Polynomial induction in bounded arithmetic (PIND)](../bounded-arithmetic-correspondences/buss-pind.md)
+- [Length induction in bounded arithmetic (LIND)](../bounded-arithmetic-correspondences/buss-lind.md)
+- [Buss's theory $S^i_2$](../bounded-arithmetic-correspondences/buss-s2i.md)
 
 ## Proof depends on
 
-- [Buss's bounded arithmetic theories S^i_2 and T^i_2](../bounded-arithmetic-correspondences/buss-theories-s2i-and-t2i.md)
+- [Buss's base theory $\mathrm{BASIC}$](../bounded-arithmetic-correspondences/buss-basic.md)
+- [The bounded formula classes $\Sigma^b_i$](../bounded-arithmetic-correspondences/buss-sigma-b.md)
+- [The bounded formula classes $\Pi^b_i$](../bounded-arithmetic-correspondences/buss-pi-b.md)
+- [Polynomial induction in bounded arithmetic (PIND)](../bounded-arithmetic-correspondences/buss-pind.md)
+- [Length induction in bounded arithmetic (LIND)](../bounded-arithmetic-correspondences/buss-lind.md)
+- [Buss's theory $S^i_2$](../bounded-arithmetic-correspondences/buss-s2i.md)
 
 ## Sources
 

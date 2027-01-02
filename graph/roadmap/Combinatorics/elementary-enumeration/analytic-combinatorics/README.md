@@ -5,6 +5,7 @@ Analytic combinatorics uses generating functions to count discrete structures an
 - [Symbolic methods and marked parameters](symbolic-methods-and-marked-parameters/README.md)
 - [Rational and meromorphic asymptotics](rational-and-meromorphic-asymptotics/README.md)
 - [Singularity analysis](singularity-analysis/README.md)
+- [Tree asymptotics](tree-asymptotics/README.md)
 - [Saddle-point methods](saddle-point-methods/README.md)
 - [Limit laws for combinatorial parameters](limit-laws-for-combinatorial-parameters/README.md)
 - [Diagonals, amoebas and minimal points](diagonals-amoebas-and-minimal-points/README.md)
@@ -14,8 +15,6 @@ Analytic combinatorics uses generating functions to count discrete structures an
 
 - Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009 ([authors’ full text](https://ac.cs.princeton.edu/home/AC.pdf)).
 - Robin Pemantle, Mark C. Wilson and Stephen Melczer, *Analytic Combinatorics in Several Variables*, expanded 2nd ed., Cambridge University Press, 2024 ([authors’ full text](https://acsvproject.com/PemantleWilsonMelczer23.pdf)).
-
-- [Combinatorial class](combinatorial-class.md)
 
 - [Entire Hayman Admissibility](is-entire-hayman-admissible.md)
 

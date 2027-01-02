@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/statistical-estimation/minimax-lower-bounds/differentially-private-minimax-theory/non-interactive-locally-private-minimax-risk.md"}], "id": "af_7f0c509f68e31f9f7e8403b5", "object": [{"location": {"declaration": "Cslib.Crypto.Privacy.nonInteractiveLDPMinimaxRisk"}}]}

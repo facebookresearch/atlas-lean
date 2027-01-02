@@ -17,11 +17,7 @@ pp. 21–24, Lemma 1.58 to Remark 1.65 and diagram (1.35), and §1.3.3, p. 25, P
 - [The function i_G of a finite Galois extension of local fields](the-function-i-g.md)
 - [The function i_G of a quotient](the-function-i-g-of-a-quotient.md)
 - [Ramification groups form a decreasing filtration by normal subgroups](ramification-groups-form-a-decreasing-filtration.md)
-- [Higher ramification groups through a uniformizer](higher-ramification-groups-through-a-uniformizer.md)
 - [Quotients of the unit filtration of a local field](quotients-of-the-unit-filtration.md)
-- [Embeddings of the quotients of the ramification filtration into the unit filtration](embeddings-of-the-ramification-quotients.md)
-- [Structure of the quotients of the ramification filtration](structure-of-the-ramification-quotients.md)
-- [Wild inertia is a p-group with a cyclic complement in the inertia group](wild-inertia-and-a-tame-complement.md)
 - [The inertia and wild inertia fields as maximal subextensions](inertia-and-wild-inertia-fields.md)
 
 - [A generator stays a generator over an intermediate ring](adjoin-eq-top-of-is-scalar-tower.md)

@@ -20,15 +20,28 @@ If $\mathbb E\int_0^tH_u^2\,du<\infty$ for every $t$, the localized integral agr
 - [Local martingales and localization](../../martingales/quadratic-variation-of-continuous-local-martingales/local-martingales-and-localization.md)
 - [Itô integral process](ito-integral-2.md)
 
+## Proof depends on
+
+- [Adaptedness of the ordinary time integral](../ordinary-integrals-of-progressive-processes/adapted-time-integral.md)
+- [Hitting times of closed sets by continuous adapted processes are stopping times](../../markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/hitting-times-of-closed-sets-by-continuous-adapt.md)
+- [Density of elementary integrands](is-ito-approximable-of-is-progressive.md)
+- [Itô integral process is a version of the $L^2$ integral](ito-integral-ae-eq.md)
+- [Locality of the $L^2$ Itô integral](ito-integral-l2-congr.md)
+- [Stopping a square-integrable Itô integral](stopping/stopping-rule.md)
+- [Stabilization of Itô integrals on a finite horizon](stopping/finite-horizon-localization.md)
+- [Martingale property for progressive integrands](martingale-ito-integral-of-is-progressiv.md)
+
 ## Expansion
 
-A full proof page must establish:
+A full proof page must still establish:
 
-- $\tau_n$ are stopping times increasing to $+\infty$, from continuity and adaptedness of $t\mapsto\int_0^tH_u^2\,du$.
-- The stopping identity for square-integrable integrands, $\int_0^{t\wedge\sigma}K\,dB=\int_0^tK\mathbf 1_{[0,\sigma]}\,dB$, first for elementary integrands and stopping times with finitely many values, then by approximation; consistency of the $I^{(n)}$ follows.
+- The stopping-time property of $\tau_n$, including the treatment of exceptional paths, and the bound $\mathbb E\int_0^\infty H_u^2\mathbf 1_{[0,\tau_n]}(u)\,du\le n$.
+- The passage from finite horizons to $[0,\infty)$: $\tau_n\uparrow\infty$ almost surely and the consistent versions define one continuous process.
 - The local-martingale property and the stopping identity for the localized integral.
 - Agreement with the square-integrable integral under the integrability hypothesis.
 
 ## Sources
+
+- S. P. Lalley, [*Notes on the Itô Calculus*](https://www.stat.uchicago.edu/~lalley/Courses/385/ItoIntegral.pdf), University of Chicago, Statistics 385, November 14, 2016, §§1.4–1.5, Proposition 6, Corollary 1 and Proposition 7, pp. 9–10 (the square-integrable stopping rule and consistency on finite horizons).
 
 - I. Karatzas and S. E. Shreve, *Brownian Motion and Stochastic Calculus*, 2nd ed., Graduate Texts in Mathematics 113, Springer (1991), <https://link.springer.com/book/10.1007/978-1-4612-0949-2>, Sec. 3.2.D (localization).

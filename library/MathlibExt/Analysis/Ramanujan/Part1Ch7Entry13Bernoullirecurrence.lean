@@ -112,14 +112,6 @@ private theorem auxNatCpowDifferentiable (n : ℕ) (hn : n ≠ 0) :
   apply Differentiable.const_cpow _ (Or.inl (Nat.cast_ne_zero.mpr hn))
   exact differentiable_id.neg
 
-private theorem auxNatCpowIterDifferentiable (n : ℕ) (hn : n ≠ 0) (k : ℕ) :
-    Differentiable ℂ (iteratedDeriv k (fun s : ℂ => ((n : ℂ) ^ (-s)))) := by
-  have hform : iteratedDeriv k (fun s : ℂ => ((n : ℂ) ^ (-s)))
-      = fun s => ((-Complex.log (n : ℂ)) ^ k) * ((n : ℂ) ^ (-s)) :=
-    funext (auxNatCpowIterDeriv n hn k)
-  rw [hform]
-  exact (auxNatCpowDifferentiable n hn).const_mul _
-
 private theorem auxSumCommFun (ι : Type*) (s : Finset ι) (F : ι → ℂ → ℂ) (k : ℕ)
     (hF : ∀ i ∈ s, Differentiable ℂ (F i)) :
     iteratedDeriv k (fun z => ∑ i ∈ s, F i z)

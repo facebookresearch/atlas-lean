@@ -4,7 +4,29 @@ Quasi-Monte Carlo (QMC) rules estimate $\int_{[0,1]^d} f(x)\,dx$ by the equal-we
 
 - [Star discrepancy](star-discrepancy.md)
 - [Koksma–Hlawka inequality](koksma-hlawka-inequality.md)
+
+## Halton sequence
+
+- [Radical inverse and the van der Corput sequence](radical-inverse-and-van-der-corput-sequence.md)
+- [Halton sequence](halton-sequence.md)
 - [Star discrepancy of the Halton sequence](halton-sequence-star-discrepancy.md)
+- [One-dimensional quadrature error identity](one-dimensional-qmc-error-identity.md)
+- [Integral representation anchored at the upper corner](anchored-integral-representation.md)
+- [Hlawka–Zaremba identity](hlawka-zaremba-identity.md)
+- [Absolute box increment as a mixed-derivative integral](box-increment-mixed-derivative.md)
+- [Star discrepancy of the van der Corput sequence](van-der-corput-sequence-star-discrepancy.md)
+- [Compatible digit cells for Halton sequences with arbitrary bases](compatible-digit-cells-for-halton-sequences-with-arbitrary-bases.md)
+- [The limiting Halton law and its singularity for shared factors](the-limiting-halton-law-and-its-singularity-for-shared-factors.md)
+- [Integration error of the Halton sequence](halton-integration-error.md)
+
+The discrepancy bound rests on these lemmas:
+
+- [Consecutive Halton points fill elementary boxes evenly](consecutive-halton-points-in-elementary-boxes.md)
+- [Counting Halton points in boxes aligned with the bases](halton-points-in-boxes-with-rational-corners.md)
+- [Signed splitting of an anchored box](signed-splitting-of-an-anchored-box.md)
+- [Nearest truncations in base b have digits of size at most b/2](nearest-truncations-give-signed-digits.md)
+- [Counting products of powers below a bound](counting-products-of-powers.md)
+- [A weighted sum over products of powers below a bound](weighted-sum-over-products-of-powers.md)
 
 ## Related topics
 

@@ -8,12 +8,11 @@
 - [Common knowledge cannot be attained without guaranteed communication](common-knowledge-cannot-be-attained-without.md)
 - [Every hyperproperty is the intersection of a hypersafety and a hyperliveness property](every-hyperproperty-is-the-intersection-of-a.md)
 - [LTL translates into first-order logic of order](ltl-translates-into-first-order-logic-of-order.md)
-- [Hyperproperties, hypersafety and k-safety](hyperproperties-hypersafety-and-k-safety.md)
 - [HyperLTL](hyperltl.md)
 - [HyperCTL*](hyperctl-star.md)
-- [Complexity of HyperCTL* model checking](model-checking-hyperctl-star-by-alternation-depth.md)
+- [Büchi automata for HyperCTL* formulas](buchi-automata-for-hyperctl-star-formulas.md)
+- [Space bounds for HyperCTL* model checking by levels of quantifiers](space-bounds-for-hyperctl-star-model-checking.md)
 - [Lower bounds for HyperLTL and HyperCTL*](lower-bounds-for-hyperltl-and-hyperctl-star/README.md)
-- [HyperLTL model checking is PSPACE-hard in the system size](hyperltl-model-checking-is-pspace-hard-in-the-system.md)
 - [Asynchronous extensions of HyperLTL](asynchronous-extensions-of-hyperltl/README.md)
 - [HyperQPTL](hyperqptl/README.md)
 - [Hypertrace logic with constrained and unconstrained trace quantifiers](hypertrace-logic.md)
@@ -25,6 +24,7 @@
 - [Asynchronous model checking of HyperMTL with a quantifier alternation is undecidable](model-checking-hypermtl-with-a-quantifier.md)
 - [Synchronous one-clock model checking with an existential trace followed by two universal traces](synchronous-model-checking-hypermtl-with-a-one-clock-model.md)
 - [Synchronous model checking of HyperMTL with an untimed model and a metric-interval-automaton specification](synchronous-model-checking-hypermtl-with-an-untimed-model.md)
+- [Two trace quantifiers make synchronous model checking against untimed models undecidable](two-quantifier-synchronous-model-checking-with-an-untimed-model.md)
 - [Temporal team logics](temporal-team-logics/README.md)
 - [Totality](serial-iff.md)
 - [Infinite paths](omega-run-iff.md)
@@ -41,3 +41,10 @@
 - [Hyperliveness via initial segments](is-hyperliveness-iff.md)
 - [First-order translation of LTL](to-fo.md)
 - [LTL formulas hold where their first-order translations hold](satisfies-at-iff-realize-to-fo.md)
+
+## Remarks
+
+Let $\Psi_{\mathrm{inf}}$ be the set of infinite traces over a set of states.
+The witness $M$ in [hypersafety](is-hypersafety.md) is called a "bad thing".
+
+- M. R. Clarkson and F. B. Schneider, "Hyperproperties", *Journal of Computer Security* 18(6):1157–1210, 2010

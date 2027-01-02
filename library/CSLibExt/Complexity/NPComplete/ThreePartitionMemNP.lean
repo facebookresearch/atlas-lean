@@ -11,6 +11,7 @@ module
 public import CSLibExt.Complexity.NPComplete.ThreePartitionDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Complexity.NPComplete.VerifierHelpers
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.Karp.SubsetSumComplete
@@ -37,10 +38,11 @@ distinct labels, and numbering the distinct labels gives the assignment of
 * `check_sound`, `check_complete`: a passing certificate gives a well-formed feasible instance,
   and a feasible instance passes the certificate built from its assignment, which has at most
   `10 (|x| + 1)²` bits on an encoding `x` (`length_certificateOf_le`).
-* `verify`: the check on bit strings, read on the raw input with the polynomial-time loops over
+* `checkRaw`: the check on bit strings, read on the raw input with the polynomial-time loops over
   frames of `Cslib.Complexity.PolynomialEncoding.FrameLoop` and the polynomial-time SUBSET-SUM
-  verifier `Cslib.Complexity.Karp.isPolyTime_ssCheck` (`polyVerify`); `checkRaw_eq` relates it
-  to `check`.
+  verifier `Cslib.Complexity.Karp.isPolyTime_ssCheck` (`polyCheckRaw`); `checkRaw_eq` relates it
+  to `check`. The verifier is the decode-and-check verifier
+  `MetaMathlibExt.Complexity.NPComplete.decodeVerify` of this check.
 * `threePartition_mem_NP`: 3-PARTITION belongs to NP.
 -/
 
@@ -282,22 +284,7 @@ private def checkRaw (x w : List Bool) : Bool :=
   all2 (fun _ _ _ => true) [] (firstFrame x) (firstFrame w) &&
     all2 maskOkRaw (delimit x ++ firstFrame w) (firstFrame w) (afterFrame w)
 
-/-- **The verifier.** The instance and the certificate decode, and the check passes. -/
-private def verify (q : List Bool × List Bool) : Bool :=
-  (bitDecode (α := ThreePartitionInstance) q.1).isSome &&
-    (bitDecode (α := Certificate) q.2).isSome && checkRaw q.1 q.2
-
 /-! ### The raw check reads the decoded instance -/
-
-private theorem encodeSS_eq (as : List ℕ) (t : ℕ) :
-    encodeSS as t = delimit (encodeNat t) ++ bitEncode as := by
-  rw [encodeSS]
-  congr 1
-  induction as with
-  | nil => rfl
-  | cons a as ih =>
-    rw [List.flatMap_cons, ih]
-    rfl
 
 private theorem numbersRaw_eq {x : List Bool} {i : ThreePartitionInstance}
     (hx : bitDecode x = some i) : numbersRaw x = encodeSS i.1 i.2 := by
@@ -310,7 +297,7 @@ private theorem numbersRaw_eq {x : List Bool} {i : ThreePartitionInstance}
   have h₁ : normFrames (delimit (afterFrame x)) = delimit (encodeNat B) := by
     have := normFrames_frames [afterFrame x]
     simpa [Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode, hB'] using this
-  rw [numbersRaw, h₁, hA, normFrames_frames, encodeSS_eq,
+  rw [numbersRaw, h₁, hA, normFrames_frames, encodeSS_eq_delimit_append,
     Cslib.Complexity.PolynomialEncoding.encode_decoded_nat_blocks]
 
 private theorem onesRaw_eq {x : List Bool} {i : ThreePartitionInstance}
@@ -321,23 +308,6 @@ private theorem onesRaw_eq {x : List Bool} {i : ThreePartitionInstance}
   obtain ⟨bs, hbs, rfl⟩ := Option.map_eq_some_iff.mp ha
   rw [onesRaw, Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hbs, marks_frames]
   simp [encodeSS, List.flatMap_replicate]
-
--- The payload of a decoded bit list reads back as that bit list.
-private theorem unframeBits_of_decode {m v : List Bool}
-    (h : bitDecode (α := List Bool) m = some v) : unframeBits m = v := by
-  change (undelimitBlocks m).bind (List.mapM bitDecode) = some v at h
-  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp h
-  have hf := List.mapM_eq_some_iff_forall₂.mp hm
-  rw [Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hb]
-  clear h hb hm
-  induction hf with
-  | nil => simp [unframeBits]
-  | cons hba _ ih =>
-    rw [bool_eq_of_decode hba]
-    simp only [List.map_cons, List.flatten_cons]
-    simp only [unframeBits] at ih ⊢
-    rw [blocks_frame, ih]
-    rfl
 
 private theorem maskOkRaw_eq {x G l m : List Bool} {i : ThreePartitionInstance} {g : List ℕ}
     {lv : ℕ} {mv : List Bool} (hx : bitDecode x = some i) (hG : bitDecode G = some g)
@@ -353,7 +323,7 @@ private theorem maskOkRaw_eq {x G l m : List Bool} {i : ThreePartitionInstance} 
         (Option.some.inj hl : decodeNat l = lv)]
       rfl
   rw [maskOkRaw, firstFrame_delimit, afterFrame_delimit, numbersRaw_eq hx, onesRaw_eq hx,
-    unframeBits_of_decode hm, hbits, Bool.eq_iff_iff]
+    unframeBits_eq_of_bitDecode hm, hbits, Bool.eq_iff_iff]
   simp only [Bool.and_eq_true, Cslib.Complexity.Karp.SSVerify.ssCheck_encode, beq_iff_eq]
 
 /-- On a decoded instance and certificate, the raw check is the check. -/
@@ -368,20 +338,6 @@ private theorem checkRaw_eq {x w : List Bool} {i : ThreePartitionInstance} {c : 
     all2_decode hG hM fun l m lv mv hl hm => maskOkRaw_eq hx hG hl hm]
   have htrue : ((a.zip g).all fun _ => true) = true := List.all_eq_true.mpr fun _ _ => rfl
   rw [htrue, Bool.and_true]
-
-private theorem verify_of_decode {x w : List Bool} {i : ThreePartitionInstance} {c : Certificate}
-    (hx : bitDecode x = some i) (hw : bitDecode w = some c) :
-    verify (x, w) = check i c := by
-  simp [verify, hx, hw, checkRaw_eq hx hw]
-
-private theorem verify_of_decode_none_left {x : List Bool}
-    (hx : bitDecode (α := ThreePartitionInstance) x = none) (w : List Bool) :
-    verify (x, w) = false := by
-  simp [verify, hx]
-
-private theorem verify_of_decode_none_right {w : List Bool}
-    (hw : bitDecode (α := Certificate) w = none) (x : List Bool) : verify (x, w) = false := by
-  simp [verify, hw]
 
 /-! ### The verifier is polynomial-time -/
 
@@ -416,22 +372,6 @@ private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
     (polyAll2 hTrue (MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst [])
       (hX.comp hF) (hW.comp hF))
     (polyAll2 hMask (polyPack hX (hW.comp hF)) (hW.comp hF) (hW.comp hA))
-
-private theorem polyVerify : IsPolyTime verify := by
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  have hX := polyFirstFrame.comp hu
-  have hW := polyAfterFrame.comp hu
-  have hinst : PolyDecodable ThreePartitionInstance :=
-    polyDecodable_prod (polyDecodable_list polyDecodable_nat) polyDecodable_nat
-  have hcert : PolyDecodable Certificate :=
-    polyDecodable_prod (polyDecodable_list polyDecodable_nat)
-      (polyDecodable_list (polyDecodable_list polyDecodable_bool))
-  have h := combine Bool.and (combine Bool.and (hinst _ hX) (hcert _ hW)) (polyCheckRaw hX hW)
-  refine MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw h fun q => ?_
-  obtain ⟨x, w⟩ := q
-  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    unframeBits_encode, verify]
 
 /-! ### The certificate is short -/
 
@@ -478,27 +418,37 @@ private theorem length_certificateOf_le {x : List Bool} {i : ThreePartitionInsta
   nlinarith
 
 /-- **3-PARTITION belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
-in polynomial time. -/
+in polynomial time.
+
+Source: derived here. -/
 public theorem threePartition_mem_NP :
     threePartitionDec ∈ Cslib.Complexity.NP := by
   classical
-  refine ⟨Polynomial.C 10 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
+  have hinst : PolyDecodable ThreePartitionInstance :=
+    polyDecodable_prod (polyDecodable_list polyDecodable_nat) polyDecodable_nat
+  have hcert : PolyDecodable Certificate :=
+    polyDecodable_prod (polyDecodable_list polyDecodable_nat)
+      (polyDecodable_list (polyDecodable_list polyDecodable_bool))
+  refine ⟨Polynomial.C 10 * (Polynomial.X + 1) ^ 2,
+    decodeVerify ThreePartitionInstance Certificate checkRaw,
+    isPolyTime_decodeVerify hinst hcert polyCheckRaw, fun x => ?_⟩
   cases hx : bitDecode (α := ThreePartitionInstance) x with
   | none =>
-    simp [threePartitionDec, hx, verify_of_decode_none_left hx]
+    simp [threePartitionDec, hx, decodeVerify_of_decode_none_left hx]
   | some i =>
     simp only [threePartitionDec, hx, decide_eq_true_eq]
     constructor
     · rintro ⟨-, assign, hlen, hlt, ht⟩
       refine ⟨bitEncode (certificateOf assign), ?_, ?_⟩
       · simpa using length_certificateOf_le hx hlen hlt
-      · rw [verify_of_decode hx (bitDecode_bitEncode _)]
+      · rw [decodeVerify_of_decode hx (bitDecode_bitEncode _),
+          checkRaw_eq hx (bitDecode_bitEncode _)]
         exact check_complete hlen hlt ht
     · rintro ⟨w, -, hv⟩
       cases hw : bitDecode (α := Certificate) w with
-      | none => simp [verify_of_decode_none_right hw] at hv
+      | none => simp [decodeVerify_of_decode_none_right hw] at hv
       | some c =>
-        rw [verify_of_decode hx hw] at hv
+        rw [decodeVerify_of_decode hx hw, checkRaw_eq hx hw] at hv
         exact check_sound hv
 
 end MetaMathlibExt.Complexity.NPComplete.ThreePartition

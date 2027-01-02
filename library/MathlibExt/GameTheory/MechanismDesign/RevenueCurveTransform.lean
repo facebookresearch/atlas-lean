@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw
+import MathlibExt.GameTheory.MechanismDesign.OddsCurve.Monopoly
 import Mathlib.Topology.Order.Lattice
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FieldSimp
@@ -49,15 +50,6 @@ open MeasureTheory Set Filter Topology
 namespace MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw
 
 variable {r : ℝ → ℝ} {a : ℝ}
-
-/-- A concave curve on `[0, 1]` with nonnegative endpoints is nonnegative. -/
-private lemma nonneg_of_concave (hr : ConcaveOn ℝ (Icc 0 1) r) (h0 : 0 ≤ r 0) (h1 : 0 ≤ r 1)
-    {q : ℝ} (hq : q ∈ Icc (0 : ℝ) 1) : 0 ≤ r q := by
-  have := hr.2 (⟨le_rfl, zero_le_one⟩ : (0 : ℝ) ∈ Icc 0 1)
-    (⟨zero_le_one, le_rfl⟩ : (1 : ℝ) ∈ Icc 0 1) (by linarith [hq.2] : (0 : ℝ) ≤ 1 - q) hq.1
-    (by ring)
-  simp only [smul_eq_mul, mul_zero, mul_one, zero_add] at this
-  nlinarith [mul_nonneg (by linarith [hq.2] : (0 : ℝ) ≤ 1 - q) h0, mul_nonneg hq.1 h1]
 
 /-- The affine function `q ↦ r(a)(1 - q)/(1 - a)`. For `a ≠ 1` it takes the values `r(a)` at
 `a` and `0` at `1`; for `a = 1` it is identically zero. -/
@@ -207,7 +199,7 @@ lemma rightSlope_tailor_of_ge (hr : ConcaveOn ℝ (Icc 0 1) r) (h1 : 0 ≤ r 1) 
 theorem virtualQuantile_tailor (hr : ConcaveOn ℝ (Icc 0 1) r) (h0 : 0 ≤ r 0) (h1 : 0 ≤ r 1)
     (ha0 : 0 ≤ a) (ha1 : a < 1) {κ : ℝ} (hκ0 : 0 ≤ κ) (hκ : ∀ u ∈ Ico a 1, rightSlope r u ≤ κ)
     {x : ℝ} (hx : κ < x) : virtualQuantile (tailor r a) x = virtualQuantile r x := by
-  have hra : 0 ≤ r a := nonneg_of_concave hr h0 h1 ⟨ha0, ha1.le⟩
+  have hra : 0 ≤ r a := OddsCurve.curve_nonneg_of_concave hr h0 h1 ⟨ha0, ha1.le⟩
   have hset : virtualSet (tailor r a) x = virtualSet r x := by
     ext u
     simp only [virtualSet, mem_ofPred_eq]

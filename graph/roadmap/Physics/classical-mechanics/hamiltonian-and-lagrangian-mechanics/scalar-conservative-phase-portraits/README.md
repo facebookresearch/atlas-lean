@@ -6,3 +6,4 @@ These pages cover position–velocity coordinates, energy levels, and the local 
 - [Linearizations for $f(x)=x-x^2$](quadratic-restoring-term-linearizations.md)
 - [Energy curves for $f(x)=x-x^2$](quadratic-restoring-term-energy-curves.md)
 - [Center and saddle test for scalar conservative motion](center-and-saddle-test.md)
+- [Square-root branches of the cubic energy level](quadratic-restoring-term-energy-branches.md)

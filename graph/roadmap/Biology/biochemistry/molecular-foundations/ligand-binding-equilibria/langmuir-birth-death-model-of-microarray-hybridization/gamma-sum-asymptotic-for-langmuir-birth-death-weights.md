@@ -2,7 +2,7 @@
 
 A rescaled finite sum of rising-factorial weights against geometric decay converges to the scaled lower incomplete gamma integral whenever the upper-index shift vanishes faster than $1/\log N$.
 
-**Setting.** Let $\alpha > 0$ and $\beta > 0$ be real numbers. The page indexes the sequences from a fixed integer $N_0 \ge 1$: let $(\alpha_N)_{N \ge N_0}$ be a non-increasing real sequence converging to $\alpha$ ($\alpha_N \ge \alpha$ for all $N \ge N_0$ and $\alpha_N \to \alpha$) such that $(\alpha_N - \alpha)\log N \to 0$ as $N \to \infty$, and let $(\beta_N)_{N \ge N_0}$ be a real sequence with $\beta_N \to \beta$ as $N \to \infty$.
+**Setting.** Let $\alpha > 0$ and $\beta > 0$ be real numbers. Fix a natural number $N_0$: let $(\alpha_N)_{N \ge N_0}$ be a real sequence converging to $\alpha$ with $\alpha_N \ge \alpha$ for all $N \ge N_0$ (Rempala and Pawlikowska assume $N_0 \ge 1$ and monotonicity; the statement without those two assumptions is derived here) such that $(\alpha_N - \alpha)\log N \to 0$ as $N \to \infty$, and let $(\beta_N)_{N \ge N_0}$ be a real sequence with $\beta_N \to \beta$ as $N \to \infty$.
 
 **Lemma.** As $N \to \infty$,
 

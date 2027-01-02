@@ -66,7 +66,7 @@ example : ¬ Determined (Set.univ : Set (ℕ → Empty)) := by
   · exact (σ []).elim
   · exact (τ []).elim
 
-/-- The hypotheses of the regularity theorems in `WantedExt.SetTheory.Determinacy.RegularityWanted`
+/-- The hypotheses of the regularity theorem in `MathlibExt.SetTheory.Determinacy.Regularity`
 are trivially satisfiable: the family `{∅, univ}` is closed under all preimages and its members
 are determined. Its conclusions are trivial; by `mem_of_closed_under_borel_preimage`, any
 non-trivial instance contains every Borel set and so needs Martin's Borel determinacy, a wanted

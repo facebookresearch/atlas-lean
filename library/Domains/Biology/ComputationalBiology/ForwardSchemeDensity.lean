@@ -103,7 +103,9 @@ end
 
 /-! ### Uniform averages over strings -/
 
-private theorem expect_comp_embedding [Fintype α] [Nonempty α] {ι κ : Type*} [Fintype ι]
+/-- Restricting a uniform word over a finite nonempty alphabet along an embedding of finite
+index types preserves the uniform expectation of every real-valued statistic. -/
+public theorem expect_comp_embedding [Fintype α] [Nonempty α] {ι κ : Type*} [Fintype ι]
     [DecidableEq ι] [Fintype κ] [DecidableEq κ] (e : ι ↪ κ) (g : (ι → α) → ℝ) :
     𝔼 s : κ → α, g (s ∘ e) = 𝔼 c : ι → α, g c := by
   classical

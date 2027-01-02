@@ -72,23 +72,8 @@ The known-variance (`z`) interval is not treated here.
 
 namespace ProbabilityTheory
 
-open MeasureTheory Set Real Filter
-open scoped Topology ENNReal
-
-/-! ### Quantiles of a law with continuous cdf -/
-
-/-- For a probability measure with continuous cdf, the generalized inverse is an exact
-inverse on `(0, 1)`. -/
-private theorem cdf_cdfQuantile_of_continuous {μ : Measure ℝ} (hμ : Continuous (cdf μ))
-    {u : ℝ} (hu : u ∈ Ioo (0 : ℝ) 1) : cdf μ (cdfQuantile μ u) = u := by
-  refine le_antisymm ?_ (cdfQuantile_mem μ hu)
-  set q := cdfQuantile μ u
-  have hlt : ∀ x < q, cdf μ x ≤ u := fun x hx => by
-    by_contra h
-    exact (not_le.mpr hx) ((cdfQuantile_le_iff μ hu).mpr (not_le.mp h).le)
-  have ht : Tendsto (cdf μ) (𝓝[<] q) (𝓝 (cdf μ q)) :=
-    hμ.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
-  exact le_of_tendsto ht (by filter_upwards [self_mem_nhdsWithin] with x hx using hlt x hx)
+open MeasureTheory Set Real
+open scoped ENNReal
 
 /-! ### Student's `t` law: no atoms, continuity, symmetry, quantiles -/
 
@@ -134,7 +119,7 @@ theorem cdf_studentTMeasure_neg {k : ℕ} (hk : 0 < k) (x : ℝ) :
 inverse `cdfQuantile` of `t_k` hits level `u` exactly. -/
 theorem cdf_studentTMeasure_cdfQuantile {k : ℕ} (hk : 0 < k) {u : ℝ} (hu : u ∈ Ioo (0 : ℝ) 1) :
     cdf (studentTMeasure k) (cdfQuantile (studentTMeasure k) u) = u :=
-  cdf_cdfQuantile_of_continuous (continuous_cdf_studentTMeasure hk) hu
+  cdf_cdfQuantile_eq_of_continuous _ (continuous_cdf_studentTMeasure hk) hu
 
 /-! ### Snedecor's `F` law: no atoms, continuity, quantiles -/
 
@@ -156,7 +141,7 @@ inverse `cdfQuantile` of `F(d₁, d₂)` hits level `u` exactly. -/
 theorem cdf_snedecorFMeasure_cdfQuantile {d₁ d₂ : ℕ} (h₁ : 0 < d₁) (h₂ : 0 < d₂) {u : ℝ}
     (hu : u ∈ Ioo (0 : ℝ) 1) :
     cdf (snedecorFMeasure d₁ d₂) (cdfQuantile (snedecorFMeasure d₁ d₂) u) = u :=
-  cdf_cdfQuantile_of_continuous (continuous_cdf_snedecorFMeasure h₁ h₂) hu
+  cdf_cdfQuantile_eq_of_continuous _ (continuous_cdf_snedecorFMeasure h₁ h₂) hu
 
 /-! ### Exact one-sample `t` intervals (variance unknown) -/
 

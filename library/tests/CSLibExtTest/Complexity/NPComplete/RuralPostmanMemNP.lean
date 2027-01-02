@@ -16,35 +16,33 @@ import all CSLibExt.Complexity.NPComplete.RuralPostmanMemNP
 
 namespace MetaMathlibExt.Complexity.NPComplete.RuralPostman
 
-open MetaMathlibExt.BitstringEncoding
-
 example : ruralPostmanDec ∈ Cslib.Complexity.NP := ruralPostman_mem_NP
-
-private def accepts (i : RuralPostmanInstance) (c : Cert) := verify (bitEncode i, bitEncode c)
 
 -- A required edge in reverse orientation: the return trip is charged too.
 private def bridge : RuralPostmanInstance := (2, [(0, 1, 2)], [(1, 0)], 4)
 
-example : accepts bridge ([(0, 1)], (0, 4), [(1, 2)]) = true := by decide
-example : accepts bridge ([(0, 1)], (0, 2), [(1, 0)]) = false := by decide
-example : accepts bridge ([(0, 1)], (0, 0), []) = false := by decide
-example : accepts bridge ([], (0, 4), [(1, 2)]) = false := by decide
+example : Pass bridge [0, 1, 0] := by decide
+example : ¬Pass (2, [(0, 1, 2)], [(1, 0)], 3) [0, 1, 0] := by decide
+example : ¬Pass bridge [0, 1] := by decide
+example : ¬Pass bridge [0] := by decide
 
 -- Neither zero cost nor a repeated requirement precludes a tour.
-example : accepts (2, [(1, 0, 0)], [(0, 1), (0, 1)], 1)
-    ([(1, 0)], (1, 0), [(0, 0)]) = true := by decide
+example : Pass (2, [(1, 0, 0)], [(0, 1), (0, 1)], 1) [1, 0, 1] := by decide
 
--- A stationary step needs a vertex, cannot cover a loop and still needs a positive budget.
-example : accepts (1, [], [], 1) ([], (0, 0), []) = true := by decide
-example : accepts (0, [], [], 1) ([], (0, 0), []) = false := by decide
-example : accepts (1, [], [(0, 0)], 1) ([], (0, 0), []) = false := by decide
-example : accepts (1, [], [], 0) ([], (0, 0), []) = false := by decide
+-- The empty walk needs a vertex, cannot cover a loop and still needs a positive budget.
+example : Pass (1, [], [], 1) [0] := by decide
+example : ¬Pass (0, [], [], 1) [0] := by decide
+example : ¬Pass (0, [], [], 1) [] := by decide
+example : ¬Pass (1, [], [(0, 0)], 1) [0] := by decide
+example : ¬Pass (1, [], [], 0) [0] := by decide
+
+-- Every step must use a listed edge; a stationary step does not.
+example : ¬Pass (3, [(0, 1, 0)], [], 1) [0, 2, 0] := by decide
+example : ¬Pass (1, [], [], 1) [0, 0] := by decide
 
 -- A duplicate in reverse orientation is malformed even when no edge is required.
-example : accepts (2, [(0, 1, 0), (1, 0, 0)], [], 1)
-    ([(0, 1), (1, 0)], (1, 0), []) = false := by decide
+example : ¬Pass (2, [(0, 1, 0), (1, 0, 0)], [], 1) [1] := by decide
 
-example : verify ([true], []) = false := by decide
-example : verify (bitEncode bridge, [true]) = false := by decide
+example : ruralPostmanDec [true] = false := rfl
 
 end MetaMathlibExt.Complexity.NPComplete.RuralPostman

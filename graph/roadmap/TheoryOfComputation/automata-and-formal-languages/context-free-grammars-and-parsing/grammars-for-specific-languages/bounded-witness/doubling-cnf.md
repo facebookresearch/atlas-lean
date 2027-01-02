@@ -6,4 +6,4 @@ are $0\to a$ and $i+1\to i\,i$ for $0\le i\lt k$. There is no empty production.
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The unary grammar that doubles at each successive nonterminal is defined here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. The unary grammar that doubles at each successive nonterminal is defined here.

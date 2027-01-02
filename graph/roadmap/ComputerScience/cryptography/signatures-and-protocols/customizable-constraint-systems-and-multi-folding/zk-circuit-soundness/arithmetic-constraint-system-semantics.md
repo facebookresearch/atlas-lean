@@ -21,6 +21,7 @@ Rank-1 Constraint Systems (R1CS) are the special case where every $f_k$ has the 
 ## Depends on
 
 - [Rank-1 constraint systems](../../relaxed-r1cs-folding-schemes/rank-one-constraint-system.md)
+- [Satisfying pair](../../relaxed-r1cs-folding-schemes/is-satisfying.md)
 - [Customizable constraint systems](../customizable-constraint-system.md)
 - [Arithmetic circuit](../../../../../TheoryOfComputation/algebraic-complexity/arithmetic-circuits/arithmetic-circuit.md)
 

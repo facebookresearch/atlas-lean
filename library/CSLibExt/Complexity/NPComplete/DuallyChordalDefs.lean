@@ -15,7 +15,7 @@ public import Mathlib.Logic.Equiv.Defs
 # Maximum neighbourhood orderings and dually chordal graphs
 -/
 
-public section
+@[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.IndependentSetDuallyChordal
 

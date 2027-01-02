@@ -41,12 +41,13 @@ the map's data folder that the graph's render writes at X (`dependencies/map/dat
 `Std/`). The scripts fetch nothing; the only
 programs they run are git, to read a checkout's commit, and optionally the toolchain's lean, for its
 `--print-prefix`, both by absolute path (`--git`, default `/usr/bin/git`; `--lean`) and with an empty environment.
-They write into a static folder, STATIC, which is copied into `static/` before `npm run build`; refresh in this order:
+They write into a static folder, STATIC, which is copied into `static/` before `npm run build`. From the repository
+root, refresh the data in this order:
 
-    scripts/refresh-graph-map.py --public --static STATIC --data DATA \
+    python3 web/scripts/refresh-graph-map.py --public --static STATIC --data DATA \
         --commit X --commit-date <ISO date of X> --pages-root graph/roadmap
-    scripts/refresh-wiki.py --public --static STATIC --map-data DATA --repo <atlas-lean at X>
-    scripts/build_search_index.py --public --static STATIC --graph-map DATA --atlas <atlas-lean at X> \
+    python3 web/scripts/refresh-wiki.py --public --static STATIC --map-data DATA --repo <atlas-lean at X>
+    python3 web/scripts/build_search_index.py --public --static STATIC --graph-map DATA --atlas <atlas-lean at X> \
         --lean-src LEAN_SRC        # or --lean <toolchain>/bin/lean (the toolchain's binary, not elan's shim)
 
 Every input must come from X: `build_search_index.py --public` stops when the map's pin, the wiki and the checkout
@@ -78,39 +79,10 @@ build's addresses.
 ## Graph data
 
 The map's data (`dependencies/map/data/`) and the dependency catalog (`dependencies/index.json`) are the output of
-AutoformBot's render of the graph at X, after a Lean build. Render in a dedicated checkout of X (`lean-facts` rewrites
-pages and annotations: [What the tools own](../docs/graph/rules.md#what-the-tools-own)), with Python 3.11 to 3.14, uv
-and the toolchain in `lean-toolchain`, in Bash:
-
-```sh
-(
-set -euo pipefail
-uv venv .venv
-. .venv/bin/activate
-uv sync --locked --project autoform --active
-lake exe cache get
-lake build MathlibExt.Combinatorics.Enumerative.Nontrivial1234_3412Classes
-lake build MathlibExt.Combinatorics.Words.TernaryAbelianCubeFreeLowerBound
-lake build MathlibExt CSLibExt PhyslibExt Domains WantedExt
-
-scripts/checks/list_v2_modules.sh v2-modules.txt
-python scripts/graph/sync_wiki.py mathlib-names build/mathlib-names.txt
-lake env lean --run scripts/graph/dump_v2_dependencies.lean v2-modules.txt \
-  build/mathlib-names.txt > v2-dependencies.jsonl
-python scripts/graph/extract_v2_lean_dependencies.py \
-  v2-dependencies.jsonl build/lean-dependencies.json \
-  --registry build/mathlib-registry.json --names build/mathlib-names.txt
-python scripts/graph/sync_wiki.py lean-facts build/lean-dependencies.json \
-  --registry build/mathlib-registry.json
-autoform check graph --lean-root .
-python scripts/graph/cards.py moves build/card-moves.json
-autoform render graph --output site-src --lean-root . \
-  --require-declarations --ileans .lake/build/lib/lean
-)
-```
-
-DATA is then `site-src/dependencies/map/data/`. `cards.py moves` checks the move ledger and writes the receipt
-without which render keeps no moved address in the map ([Move ledger](../docs/graph/cards.md#move-ledger)).
+autoform's render of the graph at X, after a Lean build:
+[Rendering the graph](../docs/graph/data.md#rendering-the-graph) gives the commands. DATA is a copy of
+`site-src/dependencies/map/data/` with every file but `index.json` gzipped, as `<name>.json.gz`: render writes plain
+JSON, which `refresh-wiki.py` and `build_search_index.py` do not read.
 
 ## Publishing
 

@@ -12,22 +12,13 @@ import all CSLibExt.Complexity.NPComplete.DCJMedianMemNP
 
 namespace MetaMathlibExt.Complexity.NPComplete.DCJMedian
 
-open MetaMathlibExt BitstringEncoding Computability
-open Cslib.Complexity.PolynomialEncoding.FrameLoop
-
 example : dcjMedianDec ∈ Cslib.Complexity.NP := dcjMedian_mem_NP
 
 private abbrev emptyInstance : DCJMedianInstance := ([], [], [], [], 0)
 private abbrev emptyCert : Cert := ([], [], [], [])
 
--- No vertices: three empty paths suffice. A truncated path encoding must still fail.
-example : verify (bitEncode emptyInstance, bitEncode emptyCert) = true := by
-  simp [verify, bitDecode_bitEncode, valid, emptyInstance, emptyCert, WellFormed, GenomeList,
-    IsGenome, route, genome, Cslib.Complexity.Karp.edgeGraph]
-
-example : verify (bitEncode emptyInstance, [true]) = false := by
-  have h : bitDecode (α := Cert) [true] = none := rfl
-  simp [verify, bitDecode_bitEncode, h]
+-- No vertices: three empty paths suffice.
+example : check (emptyInstance, emptyCert) = true := by decide
 
 -- A step with no change of adjacency is not a DCJ, even with budget to spare.
 example : ¬ route ([], [], [], [], 1) [] [] [[]] := by
@@ -59,8 +50,9 @@ example : ¬ GenomeList ([true], [], [], [], 1) [(0, 1), (1, 0)] := by
   intro h
   exact (h.2.1 (0, 1) (by simp)).2.2.2 (by simp)
 
--- A carry through the low two bits, and a further iteration on the exhausted list.
-example : firstFrame (addStep^[5] (delimit (encodeNat 0) ++ bitEncode ([[], [], [], []] : Path))) =
-    encodeNat 4 := by decide
+-- One cut on the first path and none on the others: a budget of one move is enough, zero is not.
+example : check (one, [], [[]], [], []) = true := by decide
+
+example : check (([true], [(0, 1)], [], [], 0), [], [[]], [], []) = false := by decide
 
 end MetaMathlibExt.Complexity.NPComplete.DCJMedian

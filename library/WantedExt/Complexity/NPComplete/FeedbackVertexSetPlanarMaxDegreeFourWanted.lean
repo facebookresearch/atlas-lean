@@ -24,6 +24,7 @@ graphs of maximum degree 4: NP-complete, with the attribution to Speckenmeyer (1
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Complexity.NPComplete.FeedbackVertexSetPlanarMaxDegreeFourDefs
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -35,9 +36,6 @@ public import WantedExt.Complexity.NPComplete.FeedbackVertexSetWanted
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSetPlanarMaxDegreeFour
-
-open MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSet
-  (FeedbackVertexSetInstance Graph FeedbackVertexSetFeasible)
 
 /-!
 # FEEDBACK VERTEX SET on planar graphs of maximum degree 4 is NP-complete
@@ -60,30 +58,13 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+Well-formedness and the decision problem are defined in
+`CSLibExt.Complexity.NPComplete.FeedbackVertexSetPlanarMaxDegreeFourDefs`. Membership in
+`Cslib.Complexity.NP` is proved in
+`CSLibExt.Complexity.NPComplete.FeedbackVertexSetPlanarMaxDegreeFourMemNP`. The remaining target is
+a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed` from SAT
+(`Cslib.CookLevin.satDec`).
 -/
-
-open Classical in
-/-- Well-formedness of an instance: a well-formed FEEDBACK VERTEX SET instance whose graph is
-planar with every degree at most `4`. -/
-def WellFormed (i : FeedbackVertexSetInstance) : Prop :=
-  FeedbackVertexSet.WellFormed i ∧ (Graph i).IsPlanar ∧ ∀ v, (Graph i).degree v ≤ 4
-
-open Classical in
-/-- FEEDBACK VERTEX SET on planar graphs of maximum degree 4 as a decision problem over
-bitstrings. -/
-noncomputable def feedbackVertexSetPlanarMaxDegreeFourDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := FeedbackVertexSetInstance) x with
-  | some i => decide (WellFormed i ∧ FeedbackVertexSetFeasible i)
-  | none => false
-
-/-- **FEEDBACK VERTEX SET on planar graphs of maximum degree 4 belongs to NP.** A yes-instance has
-a polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted feedbackVertexSetPlanarMaxDegreeFour_mem_NP :
-    feedbackVertexSetPlanarMaxDegreeFourDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to FEEDBACK VERTEX SET on planar graphs of maximum degree 4.** The reduction is
 polynomial-time and preserves the decision on every bit string.

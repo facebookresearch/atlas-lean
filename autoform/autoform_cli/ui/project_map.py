@@ -57,12 +57,6 @@ def part_file(part_id: str) -> str:
     return f"{hashlib.sha256(part_id.encode('utf-8')).digest()[0] * SHARDS // 256:02x}.json"
 
 
-def map_paths() -> tuple[str, ...]:
-    """Every file the map can write, relative to the site's root, whatever the project holds."""
-    return (f"{MAP_DIRECTORY}/index.json", f"{MAP_DIRECTORY}/search.json", f"{MAP_DIRECTORY}/relations.json",
-            *(f"{MAP_DIRECTORY}/parts/{shard:02x}.json" for shard in range(SHARDS)))
-
-
 def build_project_map(
     records: Sequence[Mapping[str, object]], relations: Iterable[Relation], *, tracks_lean: bool = True,
     informal: Iterable[InformalLink] = (), old_addresses: Mapping[str, Mapping[str, str]] | None = None,
@@ -579,31 +573,3 @@ def records_from_view(view: object, metadata: Mapping[str, Mapping[str, object]]
     # A view edge runs from the dependency to the result that uses it.
     relations = [(edge.target, edge.source, edge.statement_count, edge.proof_count) for edge in view.edges]  # type: ignore[attr-defined]
     return records, relations
-
-
-_PAGE = """<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{title} · map</title>
-<link rel="stylesheet" href="{style}">
-<script defer src="{mathjax}"></script>
-<script defer src="{script}"></script>
-</head>
-<body class="pm-page">
-<div data-project-map data-map="{map_base}" data-routes="{routes}" data-home="{home}">
-<noscript><p>The map needs JavaScript. <a href="{home}">Read the book</a> instead.</p></noscript>
-</div>
-</body>
-</html>
-"""
-
-
-def render_page(*, title: str, map_base: str, routes: str, home: str, script: str, style: str, mathjax: str) -> str:
-    """The standalone map page; every argument is a link relative to the page."""
-    import html as _html
-
-    values = {key: _html.escape(value, quote=True) for key, value in
-              {"title": title, "map_base": map_base, "routes": routes, "home": home, "script": script, "style": style, "mathjax": mathjax}.items()}
-    return _PAGE.format(**values)

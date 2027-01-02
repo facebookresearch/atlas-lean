@@ -1,6 +1,6 @@
 # Strongly substitutable preferences are substitutable
 
-In a [many-to-many matching](../../many-to-many-stability/many-to-many-matching-pairwise-and-setwise-stability.md) market, every [strongly substitutable](strongly-substitutable-preferences.md) preference is substitutable.
+In a [finite many-to-many matching market](../../many-to-many-stability/many-to-many-matching/definitions/market.md), every [strongly substitutable](strongly-substitutable-preferences.md) preference is substitutable.
 
 ## Depends on
 

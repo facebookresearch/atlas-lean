@@ -7,6 +7,7 @@ Assume $R$ is a coherent commutative ring with identity. For every $R$-module $M
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Module over a semiring](../../../Algebra/modules/module.md)
 - [Finitely generated module](../../modules/finitely-generated-module.md)
+- [Finite presentation of a module](../../modules/nakayama-and-finite-modules/finite-presentation.md)
 - [Coherent module over a commutative ring](coherent-module.md)
 - [Coherent commutative ring and its finitely generated ideals](coherent-ring.md)
 
@@ -16,14 +17,9 @@ Assume $R$ is a coherent commutative ring with identity. For every $R$-module $M
 - [Kernels and cokernels of maps between coherent modules](coherent-maps.md)
 - [Coherence in a short exact sequence of modules](exact-sequence.md)
 - [Free module](../../../LinearAlgebra/bases-and-dimension/free-module.md)
-
-## Expansion
-
-The proof uses finite direct sums of copies of the regular module and the realization of a finite presentation as the cokernel of a map between finite free modules.
-
-## Related results
-
-- [Finite presentation of a module](../../modules/nakayama-and-finite-modules/finite-presentation.md)
+- [External direct sums over finite index sets](../../../Algebra/graded-structures/the-external-direct-sum/statement.md)
+- [Products of semimodules](../../../Algebra/modules/products-of-semimodules/statement.md)
+- [First isomorphism theorem for modules](../../../Algebra/modules/first-isomorphism-theorem-modules.md)
 
 ## Sources
 

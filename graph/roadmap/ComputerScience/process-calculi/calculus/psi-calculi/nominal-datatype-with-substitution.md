@@ -5,18 +5,6 @@ Fix a countably infinite set $\mathcal N$ of names. A nominal datatype consists 
 1. If each $a_i$ lies in $\mathrm n(X)$, then $\mathrm n(\vec Y)\subseteq\mathrm n(X[\vec a:=\vec Y])$.
 2. Let $\vec b=(b_1,\ldots,b_k)$ be a list of distinct names, each fresh for $X$ and absent from $\vec a$. If $\pi$ is the product of the disjoint transpositions $(a_i\ b_i)$ for $1\le i\le k$, then $X[\vec a:=\vec Y]=(\pi\cdot X)[\vec b:=\vec Y]$.
 
-## Depends on
-
-- [Nominal set](../../../programming-language-semantics/nominal-sets/nominal-set.md)
-- [Transposition of two atoms](../../../programming-language-semantics/nominal-sets/swap.md)
-- [Least finite support of an element](../../../programming-language-semantics/nominal-sets/supp.md)
-- [Freshness of an atom for an element](../../../programming-language-semantics/nominal-sets/fresh.md)
-- [Equivariant elements of a nominal set](../../../programming-language-semantics/nominal-sets/is-equivariant.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - J. Bengtson, M. Johansson, J. Parrow and B. Victor, "Psi-calculi: a framework for mobile processes with nominal data and logic", Logical Methods in Computer Science 7(1:11) (2011), doi:10.2168/LMCS-7(1:11)2011, §2.1, pp. 3–4.

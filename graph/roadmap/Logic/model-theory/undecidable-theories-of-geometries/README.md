@@ -38,3 +38,10 @@ Ziegler's theorem on finite subtheories of the theory of the real field and its 
 - [Betweenness induces a field order on Wu coordinates](wu-coordinate-field-order.md)
 - [Wu coordinates identify the point sets of lines](wu-coordinates-preserve-collinearity.md)
 - [Wu coordinates preserve strict betweenness](wu-coordinates-preserve-betweenness.md)
+- [Discretely infinite sequences](discretely-infinite-sequences.md) — defines discrete spacing, base points, and zero-points for collinear sets.
+- [ω-like sequences and their successor relation](omega-like-sequences-and-their-successor-relation.md) — defines the ambient gap condition and orients adjacency away from the zero-point.
+- [A zero-point is the unique base point](zero-point-is-the-unique-base-point.md) — proves that a discretely infinite sequence has at most one zero-point.
+- [Every point of an ω-like sequence has a unique successor](omega-like-sequences-have-unique-successors.md) — derives a unique forward neighbor from spacing and the ambient gap condition.
+- [An interpretation onto the target models transfers undecidability](onto-interpretation-undecidability.md)
+- [Adjoining one sentence preserves decidability](single-sentence-decidability.md)
+- [Segment arithmetic recovers an ordered Pythagorean coordinate field](segment-arithmetic-field-round-trip.md)

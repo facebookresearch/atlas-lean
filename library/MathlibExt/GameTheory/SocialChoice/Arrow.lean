@@ -204,10 +204,6 @@ private lemma sto_asymm {Alt : Type*} {o : StrictTotalOrder Alt} {a b : Alt}
     (h : o.lt a b) : ¬ o.lt b a :=
   fun h2 => o.irrefl a (o.trans h h2)
 
-private lemma sto_of_not {Alt : Type*} {o : StrictTotalOrder Alt} {a b : Alt}
-    (hne : a ≠ b) (hn : ¬ o.lt a b) : o.lt b a :=
-  (o.total hne).resolve_left hn
-
 private lemma sto_ne {Alt : Type*} {o : StrictTotalOrder Alt} {a b : Alt}
     (h : o.lt a b) : a ≠ b := by
   intro he
@@ -367,102 +363,22 @@ private lemma inter_dec {Alt Voter : Type*} [Finite Alt] [DecidableEq Voter]
   classical
   have := Fintype.ofFinite Alt
   intro p hCp
-  classical
   obtain ⟨e, hex, hey⟩ := exists_third hab hac hbc x y
-  set q : Profile Alt Voter := fun i =>
-    if _ : i ∈ C1 then
-      (if _ : i ∈ C2 then mkOrder3 (Alt := Alt) x e y (Ne.symm hex) hxy hey
-       else if _ : (p i).lt x y then mkOrder3 (Alt := Alt) x y e hxy (Ne.symm hex) (Ne.symm hey)
-       else mkOrder3 (Alt := Alt) y x e (Ne.symm hxy) (Ne.symm hey) (Ne.symm hex))
-    else
-      (if _ : i ∈ C2 then
-        (if _ : (p i).lt x y then mkOrder3 (Alt := Alt) x e y (Ne.symm hex) hxy hey
-         else mkOrder3 (Alt := Alt) e y x hey hex (Ne.symm hxy))
-       else if _ : (p i).lt x y then mkOrder3 (Alt := Alt) x y e hxy (Ne.symm hex) (Ne.symm hey)
-       else mkOrder3 (Alt := Alt) y x e (Ne.symm hxy) (Ne.symm hey) (Ne.symm hex)) with hqdef
-  have hqII : ∀ i : Voter, i ∈ C1 → i ∈ C2 → q i =
-      mkOrder3 (Alt := Alt) x e y (Ne.symm hex) hxy hey := by
-    intro i hi1 hi2
-    simp only [hqdef]
-    rw [dite_eq_left hi1, dite_eq_left hi2]
-  have hqI1 : ∀ i : Voter, i ∈ C1 → i ∉ C2 → (p i).lt x y → q i =
-      mkOrder3 (Alt := Alt) x y e hxy (Ne.symm hex) (Ne.symm hey) := by
-    intro i hi1 hi2 hpxy
-    simp only [hqdef]
-    rw [dite_eq_left hi1, dite_eq_right hi2, dite_eq_left hpxy]
-  have hqI2 : ∀ i : Voter, i ∈ C1 → i ∉ C2 → ¬ (p i).lt x y → q i =
-      mkOrder3 (Alt := Alt) y x e (Ne.symm hxy) (Ne.symm hey) (Ne.symm hex) := by
-    intro i hi1 hi2 hpxy
-    simp only [hqdef]
-    rw [dite_eq_left hi1, dite_eq_right hi2, dite_eq_right hpxy]
-  have hqJ1 : ∀ i : Voter, i ∉ C1 → i ∈ C2 → (p i).lt x y → q i =
-      mkOrder3 (Alt := Alt) x e y (Ne.symm hex) hxy hey := by
-    intro i hn1 hi2 hpxy
-    simp only [hqdef]
-    rw [dite_eq_right hn1, dite_eq_left hi2, dite_eq_left hpxy]
-  have hqJ2 : ∀ i : Voter, i ∉ C1 → i ∈ C2 → ¬ (p i).lt x y → q i =
-      mkOrder3 (Alt := Alt) e y x hey hex (Ne.symm hxy) := by
-    intro i hn1 hi2 hpxy
-    simp only [hqdef]
-    rw [dite_eq_right hn1, dite_eq_left hi2, dite_eq_right hpxy]
-  have hqO1 : ∀ i : Voter, i ∉ C1 → i ∉ C2 → (p i).lt x y → q i =
-      mkOrder3 (Alt := Alt) x y e hxy (Ne.symm hex) (Ne.symm hey) := by
-    intro i hn1 hn2 hpxy
-    simp only [hqdef]
-    rw [dite_eq_right hn1, dite_eq_right hn2, dite_eq_left hpxy]
-  have hqO2 : ∀ i : Voter, i ∉ C1 → i ∉ C2 → ¬ (p i).lt x y → q i =
-      mkOrder3 (Alt := Alt) y x e (Ne.symm hxy) (Ne.symm hey) (Ne.symm hex) := by
-    intro i hn1 hn2 hpxy
-    simp only [hqdef]
-    rw [dite_eq_right hn1, dite_eq_right hn2, dite_eq_right hpxy]
-  have soc_xe : (F q).lt x e := by
-    apply h1 x e (Ne.symm hex)
-    intro i hi
-    by_cases hi2 : i ∈ C2
-    · rw [hqII i hi hi2]
-      exact mk3_lt_xy
-    · by_cases hpxy : (p i).lt x y
-      · rw [hqI1 i hi hi2 hpxy]
-        exact mk3_lt_xz
-      · rw [hqI2 i hi hi2 hpxy]
-        exact mk3_lt_yz
-  have soc_ey : (F q).lt e y := by
-    apply h2 e y hey
-    intro i hi
-    by_cases hi1 : i ∈ C1
-    · rw [hqII i hi1 hi]
-      exact mk3_lt_yz
-    · by_cases hpxy : (p i).lt x y
-      · rw [hqJ1 i hi1 hi hpxy]
-        exact mk3_lt_yz
-      · rw [hqJ2 i hi1 hi hpxy]
-        exact mk3_lt_xy
-  have soc_xy : (F q).lt x y := (F q).trans soc_xe soc_ey
-  have agree : ∀ i, (q i).lt x y ↔ (p i).lt x y := by
-    intro i
-    by_cases hi1 : i ∈ C1
-    · by_cases hi2 : i ∈ C2
-      · have hqc : (q i).lt x y := by
-          rw [hqII i hi1 hi2]
-          exact mk3_lt_xz
-        exact iff_of_true hqc (hCp i (Finset.mem_inter.mpr ⟨hi1, hi2⟩))
-      · by_cases hpxy : (p i).lt x y
-        · rw [hqI1 i hi1 hi2 hpxy]
-          exact iff_of_true mk3_lt_xy hpxy
-        · rw [hqI2 i hi1 hi2 hpxy]
-          exact iff_of_false mk3_not_yx hpxy
-    · by_cases hi2 : i ∈ C2
-      · by_cases hpxy : (p i).lt x y
-        · rw [hqJ1 i hi1 hi2 hpxy]
-          exact iff_of_true mk3_lt_xz hpxy
-        · rw [hqJ2 i hi1 hi2 hpxy]
-          exact iff_of_false mk3_not_zy hpxy
-      · by_cases hpxy : (p i).lt x y
-        · rw [hqO1 i hi1 hi2 hpxy]
-          exact iff_of_true mk3_lt_xy hpxy
-        · rw [hqO2 i hi1 hi2 hpxy]
-          exact iff_of_false mk3_not_yx hpxy
-  exact (hIIA q p x y agree).mp soc_xy
+  have ballot (i : Voter) : ∃ r : StrictTotalOrder Alt,
+      (i ∈ C1 → r.lt x e) ∧ (i ∈ C2 → r.lt e y) ∧ (r.lt x y ↔ (p i).lt x y) := by
+    by_cases hxy' : (p i).lt x y
+    · exact ⟨mkOrder3 x e y hex.symm hxy hey, fun _ => mk3_lt_xy, fun _ => mk3_lt_yz,
+        iff_of_true mk3_lt_xz hxy'⟩
+    -- A voter who ranks y above x cannot belong to both coalitions.
+    by_cases hi : i ∈ C1
+    · have hi' : i ∉ C2 := fun hj => hxy' (hCp i (Finset.mem_inter.mpr ⟨hi, hj⟩))
+      exact ⟨mkOrder3 y x e hxy.symm hey.symm hex.symm, fun _ => mk3_lt_yz,
+        fun hj => (hi' hj).elim, iff_of_false mk3_not_yx hxy'⟩
+    · exact ⟨mkOrder3 e y x hey hex hxy.symm, fun hj => (hi hj).elim, fun _ => mk3_lt_xy,
+        iff_of_false mk3_not_zy hxy'⟩
+  obtain ⟨q, hq⟩ := Classical.axiomOfChoice ballot
+  apply (hIIA q p x y fun i => (hq i).2.2).mp
+  exact (F q).trans (h1 x e hex.symm q fun i => (hq i).1) (h2 e y hey q fun i => (hq i).2.1)
 
 /-- Left sandwich: if society ranks `a` above `b` in a profile where `V1` ranks
 `a > b > c` and everyone else ranks `c > b > a`, then `V1` is decisive for `(a, c)`. -/
@@ -478,61 +394,22 @@ private lemma sandwichA {Alt Voter : Type*} [Fintype Alt] [DecidableEq Alt]
       mkOrder3 (Alt := Alt) c b a (Ne.symm hbc) (Ne.symm hac) (Ne.symm hab))
     (hsoc : (F p).lt a b) :
     decFor F V1 a c := by
-  classical
   intro q hCq
-  classical
-  set r : Profile Alt Voter := fun i =>
-    if _ : i ∈ V1 then mkOrder3 (Alt := Alt) a b c hab hac hbc
-    else if _ : (q i).lt a c then mkOrder3 (Alt := Alt) b a c (Ne.symm hab) hbc hac
-    else mkOrder3 (Alt := Alt) b c a hbc (Ne.symm hab) (Ne.symm hac) with hrdef
-  have hrV1 : ∀ i ∈ V1, r i =
-      mkOrder3 (Alt := Alt) a b c hab hac hbc := by
-    intro i hi
-    simp only [hrdef]
-    exact dite_eq_left hi
-  have hrO1 : ∀ i : Voter, i ∉ V1 → (q i).lt a c → r i =
-      mkOrder3 (Alt := Alt) b a c (Ne.symm hab) hbc hac := by
-    intro i hn hqc
-    simp only [hrdef]
-    rw [dite_eq_right hn, dite_eq_left hqc]
-  have hrO2 : ∀ i : Voter, i ∉ V1 → ¬ (q i).lt a c → r i =
-      mkOrder3 (Alt := Alt) b c a hbc (Ne.symm hab) (Ne.symm hac) := by
-    intro i hn hqc
-    simp only [hrdef]
-    rw [dite_eq_right hn, dite_eq_right hqc]
-  have agreeAB : ∀ i, (r i).lt a b ↔ (p i).lt a b := by
-    intro i
+  have ballot (i : Voter) : ∃ r : StrictTotalOrder Alt,
+      (r.lt a b ↔ (p i).lt a b) ∧ r.lt b c ∧ (r.lt a c ↔ (q i).lt a c) := by
     by_cases hi : i ∈ V1
-    · rw [hrV1 i hi, hpV1 i hi]
-    · by_cases hqc : (q i).lt a c
-      · rw [hrO1 i hi hqc, hpOut i hi]
-        exact iff_of_false mk3_not_yx mk3_not_zy
-      · rw [hrO2 i hi hqc, hpOut i hi]
-        exact iff_of_false mk3_not_zx mk3_not_zy
-  have soc_ab : (F r).lt a b := (hIIA r p a b agreeAB).mpr hsoc
-  have soc_bc : (F r).lt b c := by
-    apply hPareto
-    intro i
-    by_cases hi : i ∈ V1
-    · rw [hrV1 i hi]
-      exact mk3_lt_yz
-    · by_cases hqc : (q i).lt a c
-      · rw [hrO1 i hi hqc]
-        exact mk3_lt_xz
-      · rw [hrO2 i hi hqc]
-        exact mk3_lt_xy
-  have soc_ac : (F r).lt a c := (F r).trans soc_ab soc_bc
-  have agreeAC : ∀ i, (r i).lt a c ↔ (q i).lt a c := by
-    intro i
-    by_cases hi : i ∈ V1
-    · rw [hrV1 i hi]
-      exact iff_of_true mk3_lt_xz (hCq i hi)
-    · by_cases hqc : (q i).lt a c
-      · rw [hrO1 i hi hqc]
-        exact iff_of_true mk3_lt_yz hqc
-      · rw [hrO2 i hi hqc]
-        exact iff_of_false mk3_not_zy hqc
-  exact (hIIA r q a c agreeAC).mp soc_ac
+    · rw [hpV1 i hi]
+      exact ⟨mkOrder3 a b c hab hac hbc, Iff.rfl, mk3_lt_yz, iff_of_true mk3_lt_xz (hCq i hi)⟩
+    rw [hpOut i hi]
+    by_cases h : (q i).lt a c
+    · exact ⟨mkOrder3 b a c hab.symm hbc hac, iff_of_false mk3_not_yx mk3_not_zy,
+        mk3_lt_xz, iff_of_true mk3_lt_yz h⟩
+    · exact ⟨mkOrder3 b c a hbc hab.symm hac.symm, iff_of_false mk3_not_zx mk3_not_zy,
+        mk3_lt_xy, iff_of_false mk3_not_zy h⟩
+  obtain ⟨r, hr⟩ := Classical.axiomOfChoice ballot
+  have soc_ab := (hIIA r p a b fun i => (hr i).1).mpr hsoc
+  have soc_bc := hPareto r b c fun i => (hr i).2.1
+  exact (hIIA r q a c fun i => (hr i).2.2).mp ((F r).trans soc_ab soc_bc)
 
 /-- Right sandwich: if society ranks `b` above `a` in a profile where `V1` ranks
 `a > b > c` and `V2` ranks `c > b > a` (covering all voters), then `V2` is
@@ -540,7 +417,7 @@ decisive for `(c, a)`. -/
 private lemma sandwichB {Alt Voter : Type*} [Fintype Alt] [DecidableEq Alt]
     (F : SocialWelfareFunction Alt Voter)
     (hPareto : IsPareto F) (hIIA : IsIIA F)
-    (V1 V2 : Finset Voter) (hdisj : Disjoint V1 V2)
+    (V1 V2 : Finset Voter)
     (a b c : Alt) (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
     (p : Profile Alt Voter)
     (hpV1 : ∀ i ∈ V1, p i =
@@ -550,84 +427,23 @@ private lemma sandwichB {Alt Voter : Type*} [Fintype Alt] [DecidableEq Alt]
     (hcover : ∀ i : Voter, i ∈ V1 ∨ i ∈ V2)
     (hsoc : (F p).lt b a) :
     decFor F V2 c a := by
-  classical
   intro q hCq
-  classical
-  set r : Profile Alt Voter := fun i =>
-    if _ : i ∈ V2 then mkOrder3 (Alt := Alt) c b a (Ne.symm hbc) (Ne.symm hac) (Ne.symm hab)
-    else if _ : i ∈ V1 then
-      (if _ : (q i).lt c a then mkOrder3 (Alt := Alt) c a b (Ne.symm hac) (Ne.symm hbc) hab
-       else mkOrder3 (Alt := Alt) a c b hac hab (Ne.symm hbc))
-    else mkOrder3 (Alt := Alt) c b a (Ne.symm hbc) (Ne.symm hac) (Ne.symm hab) with hrdef
-  have hrV2 : ∀ i ∈ V2, r i =
-      mkOrder3 (Alt := Alt) c b a (Ne.symm hbc) (Ne.symm hac) (Ne.symm hab) := by
-    intro i hi
-    simp only [hrdef]
-    exact dite_eq_left hi
-  have hrV1a : ∀ i : Voter, i ∉ V2 → i ∈ V1 → (q i).lt c a → r i =
-      mkOrder3 (Alt := Alt) c a b (Ne.symm hac) (Ne.symm hbc) hab := by
-    intro i hn2 hi1 hqc
-    simp only [hrdef]
-    rw [dite_eq_right hn2, dite_eq_left hi1, dite_eq_left hqc]
-  have hrV1b : ∀ i : Voter, i ∉ V2 → i ∈ V1 → ¬ (q i).lt c a → r i =
-      mkOrder3 (Alt := Alt) a c b hac hab (Ne.symm hbc) := by
-    intro i hn2 hi1 hqc
-    simp only [hrdef]
-    rw [dite_eq_right hn2, dite_eq_left hi1, dite_eq_right hqc]
-  have hrO : ∀ i : Voter, i ∉ V2 → i ∉ V1 → r i =
-      mkOrder3 (Alt := Alt) c b a (Ne.symm hbc) (Ne.symm hac) (Ne.symm hab) := by
-    intro i hn2 hn1
-    simp only [hrdef]
-    rw [dite_eq_right hn2, dite_eq_right hn1]
-  have agreeBA : ∀ i, (r i).lt b a ↔ (p i).lt b a := by
-    intro i
-    by_cases hi2 : i ∈ V2
-    · rw [hrV2 i hi2, hpV2 i hi2]
-    · by_cases hi1 : i ∈ V1
-      · have hn2 : i ∉ V2 := Finset.disjoint_left.mp hdisj hi1
-        by_cases hqc : (q i).lt c a
-        · rw [hrV1a i hn2 hi1 hqc, hpV1 i hi1]
-          exact iff_of_false mk3_not_zy mk3_not_yx
-        · rw [hrV1b i hn2 hi1 hqc, hpV1 i hi1]
-          exact iff_of_false mk3_not_zx mk3_not_yx
-      · rw [hrO i hi2 hi1]
-        rcases hcover i with h | h
-        · exact absurd h hi1
-        · exact absurd h hi2
-  have soc_ba : (F r).lt b a := (hIIA r p b a agreeBA).mpr hsoc
-  have soc_cb : (F r).lt c b := by
-    apply hPareto
-    intro i
-    by_cases hi2 : i ∈ V2
-    · rw [hrV2 i hi2]
-      exact mk3_lt_xy
-    · by_cases hi1 : i ∈ V1
-      · have hn2 : i ∉ V2 := Finset.disjoint_left.mp hdisj hi1
-        by_cases hqc : (q i).lt c a
-        · rw [hrV1a i hn2 hi1 hqc]
-          exact mk3_lt_xz
-        · rw [hrV1b i hn2 hi1 hqc]
-          exact mk3_lt_yz
-      · rw [hrO i hi2 hi1]
-        exact mk3_lt_xy
-  have soc_ca : (F r).lt c a := (F r).trans soc_cb soc_ba
-  have agreeCA : ∀ i, (r i).lt c a ↔ (q i).lt c a := by
-    intro i
-    by_cases hi2 : i ∈ V2
-    · rw [hrV2 i hi2]
-      exact iff_of_true mk3_lt_xz (hCq i hi2)
-    · by_cases hi1 : i ∈ V1
-      · have hn2 : i ∉ V2 := Finset.disjoint_left.mp hdisj hi1
-        by_cases hqc : (q i).lt c a
-        · rw [hrV1a i hn2 hi1 hqc]
-          exact iff_of_true mk3_lt_xy hqc
-        · rw [hrV1b i hn2 hi1 hqc]
-          exact iff_of_false mk3_not_yx hqc
-      · rw [hrO i hi2 hi1]
-        rcases hcover i with h | h
-        · exact absurd h hi1
-        · exact absurd h hi2
-  exact (hIIA r q c a agreeCA).mp soc_ca
+  have ballot (i : Voter) : ∃ r : StrictTotalOrder Alt,
+      (r.lt b a ↔ (p i).lt b a) ∧ r.lt c b ∧ (r.lt c a ↔ (q i).lt c a) := by
+    by_cases hi : i ∈ V2
+    · rw [hpV2 i hi]
+      exact ⟨mkOrder3 c b a hbc.symm hac.symm hab.symm, Iff.rfl, mk3_lt_xy,
+        iff_of_true mk3_lt_xz (hCq i hi)⟩
+    rw [hpV1 i ((hcover i).resolve_right hi)]
+    by_cases h : (q i).lt c a
+    · exact ⟨mkOrder3 c a b hac.symm hbc.symm hab, iff_of_false mk3_not_zy mk3_not_yx,
+        mk3_lt_xz, iff_of_true mk3_lt_xy h⟩
+    · exact ⟨mkOrder3 a c b hac hab hbc.symm, iff_of_false mk3_not_zx mk3_not_yx,
+        mk3_lt_yz, iff_of_false mk3_not_yx h⟩
+  obtain ⟨r, hr⟩ := Classical.axiomOfChoice ballot
+  have soc_ba := (hIIA r p b a fun i => (hr i).1).mpr hsoc
+  have soc_cb := hPareto r c b fun i => (hr i).2.1
+  exact (hIIA r q c a fun i => (hr i).2.2).mp ((F r).trans soc_cb soc_ba)
 
 /-- Contraction for full partitions: one side is decisive for a single pair. -/
 private lemma prime {Alt Voter : Type*} [Finite Alt] [DecidableEq Voter]
@@ -639,33 +455,17 @@ private lemma prime {Alt Voter : Type*} [Finite Alt] [DecidableEq Voter]
     decFor F V1 a c ∨ decFor F V2 c a := by
   classical
   have := Fintype.ofFinite Alt
-  set p : Profile Alt Voter := fun i =>
-    if _ : i ∈ V1 then mkOrder3 (Alt := Alt) a b c hab hac hbc
-    else mkOrder3 (Alt := Alt) c b a (Ne.symm hbc) (Ne.symm hac) (Ne.symm hab) with hpdef
-  have hpV1 : ∀ i ∈ V1, p i =
-      mkOrder3 (Alt := Alt) a b c hab hac hbc := by
-    intro i hi
-    simp only [hpdef]
-    exact dite_eq_left hi
-  have hpOut : ∀ i : Voter, i ∉ V1 → p i =
-      mkOrder3 (Alt := Alt) c b a (Ne.symm hbc) (Ne.symm hac) (Ne.symm hab) := by
-    intro i hn
-    simp only [hpdef]
-    exact dite_eq_right hn
-  have hpV2 : ∀ i ∈ V2, p i =
-      mkOrder3 (Alt := Alt) c b a (Ne.symm hbc) (Ne.symm hac) (Ne.symm hab) := by
-    intro i hi
-    have hn : i ∉ V1 := fun hi1 => (Finset.disjoint_left.mp hdisj hi1) hi
-    exact hpOut i hn
-  have hcover : ∀ i : Voter, i ∈ V1 ∨ i ∈ V2 := by
-    intro i
-    have hmem : i ∈ V1 ∪ V2 := by
-      rw [hunion]
-      exact Finset.mem_univ i
-    exact Finset.mem_union.mp hmem
+  let left := mkOrder3 a b c hab hac hbc
+  let right := mkOrder3 c b a hbc.symm hac.symm hab.symm
+  let p : Profile Alt Voter := fun i => if i ∈ V1 then left else right
+  have hpV1 : ∀ i ∈ V1, p i = left := fun i hi => ite_eq_left hi
+  have hpOut : ∀ i ∉ V1, p i = right := fun i hi => ite_eq_right hi
   rcases (F p).total hab with hsoc | hsoc
   · exact Or.inl (sandwichA F hPareto hIIA V1 a b c hab hac hbc p hpV1 hpOut hsoc)
-  · exact Or.inr (sandwichB F hPareto hIIA V1 V2 hdisj a b c hab hac hbc p hpV1 hpV2 hcover hsoc)
+  · have hpV2 : ∀ i ∈ V2, p i = right := fun i hi => hpOut i (Finset.disjoint_right.mp hdisj hi)
+    have hcover : ∀ i : Voter, i ∈ V1 ∨ i ∈ V2 := fun i =>
+      Finset.mem_union.mp (by rw [hunion]; exact Finset.mem_univ i)
+    exact Or.inr (sandwichB F hPareto hIIA V1 V2 a b c hab hac hbc p hpV1 hpV2 hcover hsoc)
 
 /-- Finite descent: some singleton is fully decisive. -/
 private lemma descent {Alt Voter : Type*} [Finite Alt]

@@ -1,6 +1,6 @@
 # Two networks with the same degree sequence
 
-Fix integers $d \ge 2$ and $\tilde d \ge 1$, let $n = d + (d - 1)\tilde d$, and fix a labor share $\alpha \in (0, 1)$. Consider two [Cobb–Douglas input–output economies](cobb-douglas-input-output-economy-and-influence-vector.md) with $n$ sectors, in which every sector has exactly one supplier, with input share $1$. Write $j \to i$ when $j$ supplies $i$, so that $w_{ij} = 1$.
+Fix integers $d \ge 2$ and $\tilde d \ge 1$, let $n = d + (d - 1)\tilde d$, and fix a labor share $\alpha \in (0, 1)$. Consider two [Cobb–Douglas input–output economies](cobb-douglas-input-output-economy.md) with $n$ sectors, in which every sector has exactly one supplier, with input share $1$. Write $j \to i$ when $j$ supplies $i$, so that $w_{ij} = 1$.
 
 - **Network $W$ (common supplier).** Sector $1$ supplies itself and sectors $2, \dots, d$. Each sector $i \in \{2, \dots, d\}$ supplies $\tilde d$ further sectors, which supply nobody.
 - **Network $\hat W$ (no common supplier).** Each sector $i \in \{1, \dots, d\}$ supplies itself. In addition, sector $1$ supplies $d - 1$ further sectors, and each sector $i \in \{2, \dots, d\}$ supplies $\tilde d - 1$ further sectors. These further sectors supply nobody.
@@ -22,7 +22,9 @@ Fix integers $d \ge 2$ and $\tilde d \ge 1$, let $n = d + (d - 1)\tilde d$, and 
 
 ## Depends on
 
-- [Cobb–Douglas input–output economy and its influence vector](cobb-douglas-input-output-economy-and-influence-vector.md)
+- [Cobb–Douglas input–output economy](cobb-douglas-input-output-economy.md)
+- [Degree of a sector](degree.md)
+- [Influence vector](influence-vector.md)
 - [Second-order interconnectivity coefficient](second-order-interconnectivity-coefficient.md)
 
 ## Proof depends on

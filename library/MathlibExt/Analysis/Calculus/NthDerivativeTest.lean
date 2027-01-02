@@ -11,13 +11,16 @@ module
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 public import MathlibExt.Topology.Order.LocalExtr
+import Mathlib.Analysis.Calculus.Deriv.Slope
+import Mathlib.Tactic.FieldSimp
 
 /-!
 # The `n`-th derivative test
 
-Let `n ≥ 1` be an integer and let `f` be `n` times continuously differentiable on an open
-interval around `x₀`, with
-`f^{(k)}(x₀) = 0` for `1 ≤ k < n` and `f^{(n)}(x₀) ≠ 0`. Mathlib's derivative tests
+Let `n ≥ 1` be an integer and let `f` have differentiable derivatives `f, f', …, f^{(n-1)}` on an
+open interval around `x₀` (so `f^{(n)}` exists there, but need not be continuous), with
+`f^{(k)}(x₀) = 0` for `1 ≤ k < n` and `f^{(n)}(x₀) ≠ 0`. The usual statement, for `f` `n` times
+continuously differentiable on the interval, is the special case. Mathlib's derivative tests
 (`Mathlib/Analysis/Calculus/DerivativeTest.lean`) cover only the first and second derivatives.
 This file proves the general test:
 
@@ -35,8 +38,9 @@ This file proves the general test:
 ## Proof
 
 It suffices to treat a positive `n`-th derivative at `x₀`: for a negative one, apply the result to
-`-f`. In the positive case, continuity makes the `n`-th derivative positive on a ball around `x₀`.
-Going down one derivative at a time,
+`-f`. In the positive case, `f^{(n)}(x₀) > 0` is the derivative of `f^{(n-1)}` at `x₀`, so the
+difference quotients of `f^{(n-1)}` at `x₀` are positive on a punctured ball around `x₀`; this is
+the first step, and no continuity of `f^{(n)}` is needed. Going down one derivative at a time,
 the mean value theorem shows that `(f^{(n-1-i)}(x) - f^{(n-1-i)}(x₀)) * (x - x₀) ^ (i + 1) > 0`
 on that ball for `x ≠ x₀`; the vanishing derivatives make each step's hypothesis the previous
 step's conclusion.
@@ -44,7 +48,11 @@ step's conclusion.
 ## References
 
 * Jiří Lebl, *Basic Analysis I: Introduction to Real Analysis, Volume I*, version 6.3, 2026,
-  Exercise 4.3.10, §4.3. <https://www.jirka.org/ra/>
+  Exercise 4.3.10, §4.3. <https://www.jirka.org/ra/> Lebl assumes `f` is `n` times continuously
+  differentiable; that is the special case of the results here. From
+  `ContDiffOn ℝ n f (Ioo a b)` the hypothesis follows by
+  `ContDiffOn.differentiableOn_iteratedDerivWithin` and `iteratedDerivWithin_of_isOpen`, and from
+  `ContDiff ℝ n f` by `ContDiff.differentiable_iteratedDeriv`.
 -/
 
 public section
@@ -97,7 +105,8 @@ private theorem pos_mul_pow_succ_of_hasDerivAt {g g' : ℝ → ℝ} {x₀ δ : �
 
 /-- **Sign of $f(x) - f(x_0)$ when the first nonvanishing derivative at $x_0$ is positive.**
 Let $f \colon \mathbb{R} \to \mathbb{R}$, let $n \ge 1$ be a natural number, and let $x_0$ lie in
-an open interval $(a, b)$ on which $f$ is $n$ times continuously differentiable. Suppose that
+an open interval $(a, b)$ on which the derivatives $f, f', \dots, f^{(n-1)}$ are differentiable
+(for instance, $f$ is $n$ times continuously differentiable on $(a, b)$). Suppose that
 the derivatives $f^{(k)}(x_0)$ vanish for $k = 1, \dots, n - 1$ and that $f^{(n)}(x_0) > 0$.
 Then there is $\delta > 0$ such that
 
@@ -105,7 +114,8 @@ $$(f(x) - f(x_0))\,(x - x_0)^n > 0$$
 
 for every real $x \ne x_0$ with $|x - x_0| < \delta$. -/
 theorem exists_pos_sub_mul_pow_of_iteratedDeriv_pos {f : ℝ → ℝ} {a b x₀ : ℝ} {n : ℕ}
-    (hx₀ : x₀ ∈ Ioo a b) (hf : ContDiffOn ℝ n f (Ioo a b)) (hn : 1 ≤ n)
+    (hx₀ : x₀ ∈ Ioo a b) (hf : ∀ m < n, DifferentiableOn ℝ (iteratedDeriv m f) (Ioo a b))
+    (hn : 1 ≤ n)
     (hvan : ∀ k, 1 ≤ k → k < n → iteratedDeriv k f x₀ = 0)
     (hpos : 0 < iteratedDeriv n f x₀) :
     ∃ δ > 0, ∀ x, x ≠ x₀ → |x - x₀| < δ → 0 < (f x - f x₀) * (x - x₀) ^ n := by
@@ -114,22 +124,15 @@ theorem exists_pos_sub_mul_pow_of_iteratedDeriv_pos {f : ℝ → ℝ} {a b x₀ 
   have hderiv : ∀ m, m < n → ∀ t ∈ Ioo a b,
       HasDerivAt (iteratedDeriv m f) (iteratedDeriv (m + 1) f t) t := by
     intro m hm t ht
-    have hd : DifferentiableAt ℝ (iteratedDerivWithin m f (Ioo a b)) t :=
-      (hf.differentiableOn_iteratedDerivWithin (m := m) (by exact_mod_cast hm)
-        hU.uniqueDiffOn t ht).differentiableAt (hU.mem_nhds ht)
-    have heq : iteratedDerivWithin m f (Ioo a b) =ᶠ[𝓝 t] iteratedDeriv m f :=
-      Filter.eventuallyEq_of_mem (hU.mem_nhds ht) (iteratedDerivWithin_of_isOpen hU)
     rw [iteratedDeriv_succ]
-    exact (hd.congr_of_eventuallyEq heq.symm).hasDerivAt
-  -- the `n`-th derivative is continuous at `x₀`
-  have hcont : ContinuousAt (iteratedDeriv n f) x₀ :=
-    ((hf.continuousOn_iteratedDerivWithin (m := n) le_rfl hU.uniqueDiffOn).continuousAt
-      (hU.mem_nhds hx₀)).congr
-      (Filter.eventuallyEq_of_mem (hU.mem_nhds hx₀) (iteratedDerivWithin_of_isOpen hU))
-  obtain ⟨δ, hδ, hball⟩ := Metric.eventually_nhds_iff.mp
-    ((hcont.eventually (lt_mem_nhds hpos)).and (hU.mem_nhds hx₀))
-  have hball' : ∀ t ∈ Metric.ball x₀ δ, 0 < iteratedDeriv n f t ∧ t ∈ Ioo a b :=
-    fun t ht => hball ht
+    exact ((hf m hm t ht).differentiableAt (hU.mem_nhds ht)).hasDerivAt
+  -- the `(n - 1)`-th derivative has positive derivative at `x₀`, so its slopes are positive
+  have hg : HasDerivAt (iteratedDeriv (n - 1) f) (iteratedDeriv n f x₀) x₀ := by
+    have h := hderiv (n - 1) (by omega) x₀ hx₀
+    rwa [show n - 1 + 1 = n by omega] at h
+  have hsl := (hasDerivAt_iff_tendsto_slope.mp hg).eventually (lt_mem_nhds hpos)
+  rw [eventually_nhdsWithin_iff] at hsl
+  obtain ⟨δ, hδ, hball⟩ := Metric.eventually_nhds_iff.mp (hsl.and (hU.mem_nhds hx₀))
   -- going down one derivative at a time
   have main : ∀ i, i < n → ∀ t ∈ Metric.ball x₀ δ, t ≠ x₀ →
       0 < (iteratedDeriv (n - 1 - i) f t - iteratedDeriv (n - 1 - i) f x₀) *
@@ -137,15 +140,17 @@ theorem exists_pos_sub_mul_pow_of_iteratedDeriv_pos {f : ℝ → ℝ} {a b x₀ 
     intro i
     induction i with
     | zero =>
-      intro _
-      have e : n - 1 - 0 + 1 = n := by omega
-      refine pos_mul_pow_succ_of_hasDerivAt (g' := iteratedDeriv n f) (j := 0) ?_ (sub_self _) ?_
-      · intro t ht
-        have h := (hderiv (n - 1 - 0) (by omega) t (hball' t ht).2).sub_const
-          (iteratedDeriv (n - 1 - 0) f x₀)
-        rwa [e] at h
-      · intro t ht _
-        simpa using (hball' t ht).1
+      intro _ t ht hne
+      have h : 0 < slope (iteratedDeriv (n - 1) f) x₀ t := (hball ht).1 hne
+      rw [slope_def_field] at h
+      have hsq : 0 < (t - x₀) * (t - x₀) := mul_self_pos.mpr (sub_ne_zero.mpr hne)
+      have e : (iteratedDeriv (n - 1) f t - iteratedDeriv (n - 1) f x₀) * (t - x₀) =
+          (iteratedDeriv (n - 1) f t - iteratedDeriv (n - 1) f x₀) / (t - x₀) *
+            ((t - x₀) * (t - x₀)) := by
+        field_simp [sub_ne_zero.mpr hne]
+      simp only [Nat.sub_zero, zero_add, pow_one]
+      rw [e]
+      exact mul_pos h hsq
     | succ i ih =>
       intro hi
       have e : n - 1 - (i + 1) + 1 = n - 1 - i := by omega
@@ -154,7 +159,7 @@ theorem exists_pos_sub_mul_pow_of_iteratedDeriv_pos {f : ℝ → ℝ} {a b x₀ 
         (g' := fun t => iteratedDeriv (n - 1 - i) f t - iteratedDeriv (n - 1 - i) f x₀)
         (j := i + 1) ?_ (sub_self _) (ih (by omega))
       intro t ht
-      have h := (hderiv (n - 1 - (i + 1)) (by omega) t (hball' t ht).2).sub_const
+      have h := (hderiv (n - 1 - (i + 1)) (by omega) t (hball ht).2).sub_const
         (iteratedDeriv (n - 1 - (i + 1)) f x₀)
       rw [e] at h
       simpa [hz] using h
@@ -167,7 +172,8 @@ theorem exists_pos_sub_mul_pow_of_iteratedDeriv_pos {f : ℝ → ℝ} {a b x₀ 
 
 /-- The odd case when the `n`-th derivative is positive. -/
 private theorem not_isLocalMin_and_not_isLocalMax_of_iteratedDeriv_pos {f : ℝ → ℝ}
-    {a b x₀ : ℝ} {n : ℕ} (hx₀ : x₀ ∈ Ioo a b) (hf : ContDiffOn ℝ n f (Ioo a b)) (hodd : Odd n)
+    {a b x₀ : ℝ} {n : ℕ} (hx₀ : x₀ ∈ Ioo a b)
+    (hf : ∀ m < n, DifferentiableOn ℝ (iteratedDeriv m f) (Ioo a b)) (hodd : Odd n)
     (hvan : ∀ k, 1 ≤ k → k < n → iteratedDeriv k f x₀ = 0)
     (hpos : 0 < iteratedDeriv n f x₀) :
     ¬ IsLocalMin f x₀ ∧ ¬ IsLocalMax f x₀ := by
@@ -200,34 +206,41 @@ private theorem not_isLocalMin_and_not_isLocalMax_of_iteratedDeriv_pos {f : ℝ 
     nlinarith
 
 /-- **The $n$-th derivative test, odd case.** Let $f \colon \mathbb{R} \to \mathbb{R}$, let
-$n$ be an odd natural number, and let $x_0$ lie in an open interval $(a, b)$ on which $f$ is
-$n$ times continuously differentiable. If the derivatives $f^{(k)}(x_0)$ vanish for
-$k = 1, \dots, n - 1$ and $f^{(n)}(x_0) \ne 0$, then $f$ has neither a local minimum nor a local
-maximum at $x_0$: in no neighborhood of $x_0$ is $f(x_0) \le f(x)$ for all $x$, and in no
-neighborhood of $x_0$ is $f(x) \le f(x_0)$ for all $x$.
+$n$ be an odd natural number, and let $x_0$ lie in an open interval $(a, b)$ on which the
+derivatives $f, f', \dots, f^{(n-1)}$ are differentiable. If the derivatives $f^{(k)}(x_0)$
+vanish for $k = 1, \dots, n - 1$ and $f^{(n)}(x_0) \ne 0$, then $f$ has neither a local minimum
+nor a local maximum at $x_0$: in no neighborhood of $x_0$ is $f(x_0) \le f(x)$ for all $x$, and
+in no neighborhood of $x_0$ is $f(x) \le f(x_0)$ for all $x$.
 
-Lebl, Basic Analysis I, v6.3, Exercise 4.3.10(a), §4.3, where $f$ is defined only on $(a, b)$. -/
+Lebl, Basic Analysis I, v6.3, Exercise 4.3.10(a), §4.3, where $f$ is defined only on $(a, b)$ and
+is $n$ times continuously differentiable there: that is the special case. -/
 theorem not_isLocalMin_and_not_isLocalMax_of_iteratedDeriv_ne_zero {f : ℝ → ℝ}
-    {a b x₀ : ℝ} {n : ℕ} (hx₀ : x₀ ∈ Ioo a b) (hf : ContDiffOn ℝ n f (Ioo a b)) (hodd : Odd n)
+    {a b x₀ : ℝ} {n : ℕ} (hx₀ : x₀ ∈ Ioo a b)
+    (hf : ∀ m < n, DifferentiableOn ℝ (iteratedDeriv m f) (Ioo a b)) (hodd : Odd n)
     (hvan : ∀ k, 1 ≤ k → k < n → iteratedDeriv k f x₀ = 0)
     (hne : iteratedDeriv n f x₀ ≠ 0) :
     ¬ IsLocalMin f x₀ ∧ ¬ IsLocalMax f x₀ := by
   rcases lt_or_gt_of_ne hne with hneg | hpos
-  · have h := not_isLocalMin_and_not_isLocalMax_of_iteratedDeriv_pos (f := -f) hx₀ hf.neg hodd
+  · have h := not_isLocalMin_and_not_isLocalMax_of_iteratedDeriv_pos (f := -f) hx₀
+      (fun m hm => by
+        rw [show iteratedDeriv m (-f) = -iteratedDeriv m f from funext (iteratedDeriv_neg m f)]
+        exact (hf m hm).neg) hodd
       (fun k hk hkn => by simp [hvan k hk hkn]) (by simpa using hneg)
     exact ⟨fun hmin => h.2 hmin.neg, fun hmax => h.1 hmax.neg⟩
   · exact not_isLocalMin_and_not_isLocalMax_of_iteratedDeriv_pos hx₀ hf hodd hvan hpos
 
 /-- **The $n$-th derivative test, even case: strict local minimum.** Let
 $f \colon \mathbb{R} \to \mathbb{R}$, let $n \ge 1$ be an even natural number, and let $x_0$
-lie in an open interval $(a, b)$ on which $f$ is $n$ times continuously differentiable. If the
-derivatives $f^{(k)}(x_0)$ vanish for $k = 1, \dots, n - 1$ and $f^{(n)}(x_0) > 0$, then $f$ has
-a strict local minimum at $x_0$: $f(x_0) < f(x)$ for every $x \ne x_0$ in some neighborhood of
-$x_0$.
+lie in an open interval $(a, b)$ on which the derivatives $f, f', \dots, f^{(n-1)}$ are
+differentiable. If the derivatives $f^{(k)}(x_0)$ vanish for $k = 1, \dots, n - 1$ and
+$f^{(n)}(x_0) > 0$, then $f$ has a strict local minimum at $x_0$: $f(x_0) < f(x)$ for every
+$x \ne x_0$ in some neighborhood of $x_0$.
 
-Lebl, Basic Analysis I, v6.3, Exercise 4.3.10(b), §4.3, where $f$ is defined only on $(a, b)$. -/
+Lebl, Basic Analysis I, v6.3, Exercise 4.3.10(b), §4.3, where $f$ is defined only on $(a, b)$ and
+is $n$ times continuously differentiable there: that is the special case. -/
 theorem isStrictLocalMin_of_iteratedDeriv_pos {f : ℝ → ℝ} {a b x₀ : ℝ} {n : ℕ}
-    (hx₀ : x₀ ∈ Ioo a b) (hf : ContDiffOn ℝ n f (Ioo a b)) (hn : 1 ≤ n) (heven : Even n)
+    (hx₀ : x₀ ∈ Ioo a b) (hf : ∀ m < n, DifferentiableOn ℝ (iteratedDeriv m f) (Ioo a b))
+    (hn : 1 ≤ n) (heven : Even n)
     (hvan : ∀ k, 1 ≤ k → k < n → iteratedDeriv k f x₀ = 0)
     (hpos : 0 < iteratedDeriv n f x₀) :
     IsStrictLocalMin f x₀ := by
@@ -242,18 +255,23 @@ theorem isStrictLocalMin_of_iteratedDeriv_pos {f : ℝ → ℝ} {a b x₀ : ℝ}
 
 /-- **The $n$-th derivative test, even case: strict local maximum.** Let
 $f \colon \mathbb{R} \to \mathbb{R}$, let $n \ge 1$ be an even natural number, and let $x_0$
-lie in an open interval $(a, b)$ on which $f$ is $n$ times continuously differentiable. If the
-derivatives $f^{(k)}(x_0)$ vanish for $k = 1, \dots, n - 1$ and $f^{(n)}(x_0) < 0$, then $f$ has
-a strict local maximum at $x_0$: $f(x) < f(x_0)$ for every $x \ne x_0$ in some neighborhood of
-$x_0$.
+lie in an open interval $(a, b)$ on which the derivatives $f, f', \dots, f^{(n-1)}$ are
+differentiable. If the derivatives $f^{(k)}(x_0)$ vanish for $k = 1, \dots, n - 1$ and
+$f^{(n)}(x_0) < 0$, then $f$ has a strict local maximum at $x_0$: $f(x) < f(x_0)$ for every
+$x \ne x_0$ in some neighborhood of $x_0$.
 
-Lebl, Basic Analysis I, v6.3, Exercise 4.3.10(b), §4.3, where $f$ is defined only on $(a, b)$. -/
+Lebl, Basic Analysis I, v6.3, Exercise 4.3.10(b), §4.3, where $f$ is defined only on $(a, b)$ and
+is $n$ times continuously differentiable there: that is the special case. -/
 theorem isStrictLocalMax_of_iteratedDeriv_neg {f : ℝ → ℝ} {a b x₀ : ℝ} {n : ℕ}
-    (hx₀ : x₀ ∈ Ioo a b) (hf : ContDiffOn ℝ n f (Ioo a b)) (hn : 1 ≤ n) (heven : Even n)
+    (hx₀ : x₀ ∈ Ioo a b) (hf : ∀ m < n, DifferentiableOn ℝ (iteratedDeriv m f) (Ioo a b))
+    (hn : 1 ≤ n) (heven : Even n)
     (hvan : ∀ k, 1 ≤ k → k < n → iteratedDeriv k f x₀ = 0)
     (hneg : iteratedDeriv n f x₀ < 0) :
     IsStrictLocalMax f x₀ := by
-  have h := isStrictLocalMin_of_iteratedDeriv_pos (f := -f) hx₀ hf.neg hn heven
+  have h := isStrictLocalMin_of_iteratedDeriv_pos (f := -f) hx₀
+    (fun m hm => by
+      rw [show iteratedDeriv m (-f) = -iteratedDeriv m f from funext (iteratedDeriv_neg m f)]
+      exact (hf m hm).neg) hn heven
     (fun k hk hkn => by simp [hvan k hk hkn]) (by simpa using hneg)
   change ∀ᶠ x in 𝓝[≠] x₀, f x < f x₀
   filter_upwards [h] with x hx

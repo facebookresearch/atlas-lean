@@ -14,3 +14,6 @@ Causal effects and their identification from observational data: structural equa
 - [Mediation effects in the additive linear mediation model](mediation-effects-in-the-additive-linear-mediati/README.md)
 - [Non-identifiability of causal effects under latent confounding](non-identifiability-of-causal-effects-under-late/README.md)
 - [The mediation formula with finite mediators and covariates](mediation-formula/README.md)
+- [Complete graphical causal identification](complete-graphical-causal-identification/README.md)
+- [Linear structural equations and instrumental variables](linear-sem-and-instrumental-variables/README.md)
+- [Partial identification, sensitivity, and g-methods](partial-identification-and-g-methods/README.md)

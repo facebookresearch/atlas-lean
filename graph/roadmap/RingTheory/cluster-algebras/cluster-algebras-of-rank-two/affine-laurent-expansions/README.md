@@ -2,6 +2,13 @@
 
 For exchange exponents $b=c=2$, subsets of a row of positions describe the Laurent expansions in the initial cluster. Even and odd row lengths give two different families. One formula indexes the terms by the subsets themselves; the other gives their integer coefficients directly.
 
+- [The auxiliary sequence in affine rank two](the-auxiliary-sequence-in-affine-rank-two.md)
+- [The Fibonacci polynomial of a row of weights](the-fibonacci-polynomial-of-a-row.md)
+- [Alternating square weights and Laurent normalization](alternating-square-weights-and-laurent-normalization.md)
+- [Last-position recurrence for the Fibonacci polynomial](last-position-recurrence-for-the-fibonacci-polynomial.md)
+- [Two parities of the normalized recurrence](two-parities-of-the-normalized-recurrence.md)
+- [Constant-coefficient recurrence for affine cluster variables](constant-coefficient-recurrence-for-affine-cluster-variables.md)
+- [Coupled recurrences in affine rank two](coupled-recurrences-in-affine-rank-two.md)
 - [Laurent expansions indexed by nonconsecutive subsets](nonconsecutive-subsets.md)
 - [Binomial coefficients in the affine rank-two Laurent expansions](binomial-coefficients.md)
 

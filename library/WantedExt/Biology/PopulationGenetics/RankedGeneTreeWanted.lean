@@ -15,6 +15,7 @@ public import Domains.Biology.PopulationGenetics.RankedGeneTreeBoundaryMassPosIf
 public import Domains.Biology.PopulationGenetics.RankedGeneTreeIntervalMassEqSpectral
 public import Domains.Biology.PopulationGenetics.RankedGeneTreeTotalRateStrictAnti
 public import Domains.Biology.PopulationGenetics.RankedGeneTreeRankingsEquivLabeledHistories
+public import Domains.Biology.PopulationGenetics.RankedGeneTreeBalancedRankingsSuperpolynomial
 
 /-!
 # Computing ranked tree probabilities in polynomial time
@@ -43,25 +44,6 @@ open Finset
 
 variable {n : ℕ}
 
-/-- For a finite epoch $0\le e<n-2$ with populations $P$ and
-duration $t$, suppose $g_{e+1}\le\ell\le n$. Theorem 2 gives the conditioning identity
-for the ordered boundary masses:
-
-$$B_{e+1}(\ell)=\sum_{k=\max(\ell,g_e)}^n I_P(n-k,k-\ell,t) B_e(k).$$
-
-The younger boundary has $k$ lineages, the incoming prefix has $n-k$ mergers, and the
-interval integral $I_P$ prescribes the next $k-\ell$ mergers. -/
-theorem_wanted boundaryMass_condition (S : DatedTree n) (G : RankedHistory n)
-    (e : Fin (n - 2)) {ℓ : ℕ} (hℓ : ℓ ∈ Icc (minimumLineages S G (e.val + 1)) n) :
-    boundaryMass S G (e.val + 1) ℓ = ∑ k ∈ Icc (max ℓ (minimumLineages S G e.val)) n,
-      intervalMass (epoch S e).1 G (n - k) (k - ℓ) (epoch S e).2 * boundaryMass S G e.val k
-
-/-- For a dated tree and prescribed history on the same $n\ge2$
-leaves, the sum of the final spectral-table entries divided by their root history counts equals
-$P(G\mid S)$, independently defined by the ordered waiting-time integrals. -/
-theorem_wanted tableProbability_correct (S : DatedTree n) (G : RankedHistory n) (hn : 2 ≤ n) :
-    tableProbability S G = rankedProbability S G
-
 /-- Corollaries 4–5 and the algorithm: a single program, on raw trees and ages, outputs all
 boundary and transition tables and the ranked probability in at most `C n^5` unit steps.
 The cost model counts real arithmetic, exponential, indexing, and comparisons; this is not
@@ -69,33 +51,5 @@ a bit-complexity estimate and does not assert that naive unfolding of `pathSum` 
 theorem_wanted ranked_unit_cost : ∃ (code : List RealExpRAM.Instruction) (C : ℕ),
     ∀ (n : ℕ), 2 ≤ n → ∀ (S : DatedTree n) (G : RankedHistory n), ∃ mem,
       RealExpRAM.run code (C * n ^ 5) 0 (Cost.input S G) = some mem ∧ Cost.Outputs S G mem
-
-/-- For a dated tree on $n\ge2$ leaves and any family $U$ of clades,
-the branchwise multispecies-coalescent probability of $U$ is
-$\sum_{G:H(G)=U}P(G\mid S)$, summing ranked path probabilities over histories that forget to
-exactly $U$ (Remark 6). An unrealized family has an empty sum. -/
-theorem_wanted unranked_eq_sum (S : DatedTree n) (hn : 2 ≤ n) (U : Finset (Finset (Fin n))) :
-    geneTreeProb (S.toSpeciesTree (Nat.lt_of_lt_of_le Nat.zero_lt_two hn)) (· = U) =
-      ∑ G ∈ rankings n U, rankedProbability S G
-
-/-- Remark 6: for completely balanced binary topologies on `2^k` leaves, the number of
-rankings eventually exceeds every fixed polynomial bound. Perfect balance is expressed by
-every labeled leaf lying under exactly `k` internal clades. This is not a lower bound on
-all possible algorithms for unranked probability. -/
-theorem_wanted balanced_rankings_superpolynomial (A d : ℕ) : ∃ k₀, ∀ k ≥ k₀,
-    ∀ G : RankedHistory (2 ^ k), (∀ a : Fin (2 ^ k),
-      ((topology G).filter fun B => a ∈ B ∧ 1 < B.card).card = k) →
-    A * (2 ^ k) ^ d < (rankings (2 ^ k) (topology G)).card
-
-/-- Output-sensitive version of the polynomial-rankings consequence. For a dated tree on $n \ge 2$
-leaves, given one ordering as a presentation of the unranked topology, a single program computes
-its unranked probability in $O(R n^5)$ operations, including enumeration, where $R$ is the actual
-number of rankings. No bound polynomial in $n$ alone is asserted for unrestricted unranked trees. -/
-theorem_wanted unranked_unit_cost : ∃ (code : List RealExpRAM.Instruction) (C : ℕ),
-    ∀ (n : ℕ) (hn : 2 ≤ n) (S : DatedTree n) (G : RankedHistory n), ∃ mem,
-      RealExpRAM.run code (C * (rankings n (topology G)).card * n ^ 5) 0 (Cost.input S G) =
-        some mem ∧
-      mem 0 = geneTreeProb (S.toSpeciesTree (Nat.lt_of_lt_of_le Nat.zero_lt_two hn))
-        (· = topology G)
 
 end Domains.Biology.PopulationGenetics.RankedGeneTree

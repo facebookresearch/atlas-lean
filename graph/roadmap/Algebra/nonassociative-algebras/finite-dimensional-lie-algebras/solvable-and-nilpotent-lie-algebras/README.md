@@ -9,6 +9,7 @@ The start of the theory of Lie algebras: subalgebras, quotients, the center and 
 - [Representation of a Lie algebra](lie-algebra-representation.md)
 - [Nilpotent Lie algebra](nilpotent-lie-algebra.md)
 - [Solvable Lie algebra](solvable-lie-algebra.md)
+- [Every nilpotent Lie ring is solvable](nilpotent-implies-solvable.md)
 - [A Lie algebra that embeds in a nilpotent Lie algebra is nilpotent](nilpotent-of-injective-hom.md)
 - [A central extension of a nilpotent Lie algebra is nilpotent](nilpotent-central-extension.md)
 - [The image of a solvable Lie algebra under a surjective homomorphism is solvable](solvable-image.md)
@@ -23,3 +24,7 @@ The start of the theory of Lie algebras: subalgebras, quotients, the center and 
 ## Cards
 
 - [The Engel subalgebra of an element](the-engel-subalgebra-of-an-element/README.md)
+- [The derived series commutes with extension of the base field](derived-series-base-change.md)
+- [Field extension preserves and reflects solvability of Lie algebras](solvability-base-change.md)
+- [Field extension preserves and reflects nilpotence of Lie algebras](nilpotence-base-change.md)
+- [The strictly upper triangular Lie algebra is nilpotent](strictly-upper-triangular-nilpotent.md)

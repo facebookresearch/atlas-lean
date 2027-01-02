@@ -17,8 +17,8 @@ public import CSLibExt.Logics.FirstOrder.BoundedArithmetic
 
 The facts recorded about Buss's theories (`CSLibExt.Logics.FirstOrder.BoundedArithmetic`): the
 definability of NP, coNP and `Σ^p_i` (`i ≥ 1`) by `Σ^b_1`-, `Π^b_1`- and `Σ^b_i`-formulas in the
-standard model; the axiomatizations of `S^1_2` by `Σ^b_1`-LIND, `Π^b_1`-LIND and `Π^b_1`-PIND,
-and of `S^i_2` (`i ≥ 1`) by `Σ^b_i`-LIND; the chain `T^0_2 ⊆ S^1_2 ⊆ T^1_2 ⊆ S^2_2 ⊆ ⋯`; the
+standard model; the equivalent axiomatizations of `S^i_2` (`i ≥ 1`) by polynomial or length
+induction for `Σ^b_i` or `Π^b_i`; the chain `T^0_2 ⊆ S^1_2 ⊆ T^1_2 ⊆ S^2_2 ⊆ ⋯`; the
 characterization of the finite axiomatizability of `S_2`; and Pudlák's form of the collapse
 theorem of Krajíček, Pudlák and Takeuti, which Pudlák states as their result: for `i ≥ 1`,
 `Σ^p_{i+2} = Π^p_{i+2}` if `T^i_2 = S^{i+1}_2`.
@@ -117,6 +117,20 @@ the author's pre-review version deposited at White Rose Research Online,
 <https://eprints.whiterose.ac.uk/id/eprint/74440/>). -/
 public theorem_wanted S2i_consequences_eq_LIND (i : ℕ) (hi : 1 ≤ i) :
     (S2i i).consequences = (BASIC ∪ LIND (IsSigmaB i)).consequences
+
+/-- **Equivalence of polynomial and length induction over BASIC.** For every integer $i\ge 1$,
+$S^i_2$ (BASIC with polynomial induction for $\Sigma^b_i$) has the same consequences as each of
+BASIC with polynomial induction for $\Pi^b_i$, BASIC with length induction for $\Sigma^b_i$,
+and BASIC with length induction for $\Pi^b_i$. Each scheme allows any finite number of parameters,
+including none. Consequences are the sentences true in every model of the theory.
+
+Source: [Samuel R. Buss, *Bounded Arithmetic* (Chapter 2,
+Theorems 2.4 and 2.5)][buss1986bounded] (not read; unverified). -/
+public theorem_wanted S2i_consequences_eq_PIND_and_LIND (i : ℕ) :
+    1 ≤ i →
+      (S2i i).consequences = (BASIC ∪ PIND (IsPiB i)).consequences ∧
+      (S2i i).consequences = (BASIC ∪ LIND (IsSigmaB i)).consequences ∧
+      (S2i i).consequences = (BASIC ∪ LIND (IsPiB i)).consequences
 
 /-- **The chain $T^0_2\subseteq S^1_2\subseteq T^1_2\subseteq S^2_2\subseteq\cdots$.** For every
 $i\ge 0$, every consequence of $T^i_2$ is a consequence of $S^{i+1}_2$, and every consequence of

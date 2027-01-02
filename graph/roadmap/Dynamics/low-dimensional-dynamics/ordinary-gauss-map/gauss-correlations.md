@@ -22,11 +22,14 @@ The graph law $\eta_n=(x\mapsto(x,G^n x))_*\mu$ records two observations of the 
 
 Both marginals of a weak limit $\eta$ are $\mu$ by continuity of the projections. The discontinuities of $S$ lie on countably many coordinate lines, null for $\eta$ since $\mu$ has no atoms. A bounded continuous test composed with $S$ is thus continuous almost everywhere for $\eta$, so invariance passes to the limit. Interval rectangles also have $\eta$-null boundary. Portmanteau gives convergence of their masses and passes the upper bound to $\eta$. Additivity on finite disjoint unions and the monotone class theorem give $\eta\le C\rho$ on all Borel sets. As $\eta$ is invariant and $\rho$ is ergodic, $\eta=\rho$. This identifies every subsequential graph limit. Approximating $A$ and $B$ in their common marginal $\mu$ by finite unions of intervals gives mixing for arbitrary Borel events, without a rate.
 
+The [finite-time cylinder estimate](gauss-cylinder-approximation-bounds.md) makes the symmetric-difference error in the first step of the cylinder proof explicit. Product ergodicity and weak-limit identification are separate steps; the transfer proof uses the unit-weight spectral splitting.
+
 ## Depends on
 
 - [Inverse intervals and distortion](inverse-intervals.md)
 - [A spectral gap for weighted Gauss branches](weighted-spectrum.md)
 - [Strong mixing](../../ergodic-theory/mixing/is-mixing.md)
+- [Gauss correlation bounds with cylinder approximation error](gauss-cylinder-approximation-bounds.md)
 
 ## Proof depends on
 

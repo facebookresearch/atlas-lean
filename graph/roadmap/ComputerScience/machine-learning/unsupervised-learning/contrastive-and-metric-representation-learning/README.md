@@ -2,7 +2,18 @@
 
 Downstream guarantees for contrastive and spectral contrastive losses, alignment and uniformity, InfoNCE mutual information bounds, and sample complexity of metric learning.
 
-- [Asymptotics of the contrastive loss: alignment and uniformity](contrastive-loss-alignment-and-uniformity.md)
+- [Positive pairs and spherical encoders](positive-pairs-and-spherical-encoders.md)
+- [Contrastive loss for a spherical encoder](spherical-contrastive-loss.md)
+- [Alignment loss for positive pairs](positive-pair-alignment-loss.md)
+- [Uniformity loss from the Gaussian potential](gaussian-uniformity-loss.md)
+- [Limit of the contrastive loss with many negatives](contrastive-loss-limit.md)
+- [Perfect alignment minimizes the first limit term](perfect-alignment-and-the-first-limit-term.md)
+- [Perfect uniformity and the second limit term](perfect-uniformity-and-the-second-limit-term.md)
+- [InfoNCE objective](infonce-objective.md)
+- [Mean of the InfoNCE ratio under independent sampling](infonce-independent-ratio.md)
+- [InfoNCE lower bound on mutual information](infonce-information-bound.md)
+- [Logarithmic ceiling for InfoNCE](infonce-log-ceiling.md)
+- [Optimal InfoNCE critics and the large-batch limit](infonce-optimal-critics-and-limit.md)
 - [Latent classes for contrastive sampling](contrastive-latent-classes.md)
 - [Contrastive loss with one negative sample](contrastive-one-negative-loss.md)
 - [Mean classifier on a binary task](contrastive-binary-mean-classifier.md)
@@ -11,7 +22,6 @@ Downstream guarantees for contrastive and spectral contrastive losses, alignment
 - [Population contrastive bound for the mean classifier](contrastive-population-comparison.md)
 - [Generalization bound for contrastive loss with one negative](contrastive-generalization-bound.md)
 - [Binary mean-classifier bound for contrastive learning](contrastive-binary-downstream-bound.md)
-- [InfoNCE is a lower bound on mutual information bounded by log K](infonce-mutual-information-lower-bound.md)
 - [Provable guarantees for spectral contrastive learning](spectral-contrastive-loss-guarantees.md)
 - [Mahalanobis weightings of unit spectral norm](mahalanobis-weighting-metrics.md)
 - [Frobenius complexity of Mahalanobis weightings](mahalanobis-frobenius-complexity.md)

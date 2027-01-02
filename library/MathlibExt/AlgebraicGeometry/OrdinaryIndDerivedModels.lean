@@ -10,6 +10,7 @@ module
 public import MathlibExt.AlgebraicGeometry.IndSheafCoefficientModels
 public import MathlibExt.CategoryTheory.NativeBoundedBimoduleModels
 public import MathlibExt.CategoryTheory.NativeRingedAdjointImageModels
+public import MathlibExt.AlgebraicGeometry.IndSheafSourceRequestsActualIndProperImageAdditive
 
 /-!
 # Original ordinary iota on native bounded derived sheaves
@@ -33,14 +34,14 @@ open MathlibExt.CategoryTheory.NativeBoundedBimoduleModels
 open MathlibExt.CategoryTheory.NativeRingedAdjointImageModels
 
 variable (k : Type) [Field k] (X : TopCat.{0})
-  [HasSheafify (Opens.grothendieckTopology X) (ModuleCat.{0} k)]
   [CompactSheafSource k X]
 
 local instance iotaIndPreadditive : Preadditive (IndSheaf k X) := Abelian.toPreadditive
 local instance iotaOrdinaryPreadditive : Preadditive (OrdinarySheaf k X) := Abelian.toPreadditive
 attribute [local instance] HasDerivedCategory.standard
+attribute [local instance] IndSheafSourceRequestsActualIndProperImageAdditive.ordinaryToInd_additive
 
-variable (I : OrdinaryIndSource k X) [(ordinaryToInd k X I).Additive]
+variable (I : OrdinaryIndSource k X)
   (E : ExactImageSource (ordinaryToInd k X I))
 
 def derivedIota : DerivedCategory (OrdinarySheaf k X) ⥤ IndDerived k X :=

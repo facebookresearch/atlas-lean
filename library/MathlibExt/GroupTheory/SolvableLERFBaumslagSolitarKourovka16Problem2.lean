@@ -258,8 +258,20 @@ private theorem bs_relation (n : ℕ) :
     (y := FreeGroup.of 0 ^ n) (Set.mem_singleton _)
   simpa only [map_mul, map_inv, map_pow, pow_one, PresentedGroup.of] using h
 
--- The base generator of the presented group acts as a nonidentity translation on ℚ.
-private theorem bs_generator_ne_one {n : ℕ} (hn : 1 < n) : (PresentedGroup.of 0 : BS1 n) ≠ 1 := by
+/-- **Addition encoded by powers in a Baumslag–Solitar group.** For an integer $n \ge 2$,
+let $a$ be the base generator in $\mathrm{BS}(1,n) = \langle a,t \mid tat^{-1} = a^n \rangle$.
+For nonnegative integers $x,y,z$, we have $x+y=z$ if and only if $a^x a^y (a^{-1})^z = 1$.
+
+Source: [M. Ganardi, M. Lohrey and G. Zetzsche, *Knapsack and the power word problem in
+solvable Baumslag–Solitar groups* (arXiv:2002.03837v3, §5, proof of Theorem 5.1, p. 14)
+(not read; unverified)][ganardi2023knapsack]. -/
+theorem BS1.add_eq_iff {n : ℕ} (hn : 1 < n) (x y z : ℕ) :
+    let a : BS1 n := PresentedGroup.of 0
+    x + y = z ↔ a ^ x * a ^ y * a⁻¹ ^ z = 1 := by
+  dsimp only
+  rw [inv_pow, mul_inv_eq_one, ← pow_add]
+  refine ⟨fun h ↦ by rw [h], fun h ↦ ?_⟩
+  -- Act on ℚ by translation by one and dilation by n, so the translation records the exponent.
   let r : ℚˣ := Units.mk0 n (by exact_mod_cast (show n ≠ 0 by omega))
   let gen : Fin 2 → Aff r := fun i ↦ if i = 0 then translation 1 else inr (ofAdd 1)
   have hrel : inr (ofAdd 1) * translation 1 = (translation 1 : Aff r) ^ n * inr (ofAdd 1) := by
@@ -270,9 +282,30 @@ private theorem bs_generator_ne_one {n : ℕ} (hn : 1 < n) : (PresentedGroup.of 
     rintro _ rfl
     simp only [map_mul, map_pow, map_inv, FreeGroup.lift_apply_of]
     simp [gen, hrel, mul_assoc])
-  intro he
-  have he' := congrArg (fun x ↦ (rep x).left.toAdd) he
-  simp [rep, gen, translation] at he'
+  have he := congrArg rep h
+  simp only [map_pow, rep, PresentedGroup.toGroup.of, gen, ↓reduceIte, translation_pow] at he
+  suffices ((x + y : ℕ) : ℚ) = z by exact_mod_cast this
+  simpa [translation] using congrArg (fun g : Aff r ↦ g.left.toAdd) he
+
+/-- **Strict order encoded by an exponent equation in a Baumslag–Solitar group.**
+Let $q \ge 2$ be an integer and $a$ the base generator in
+$\mathrm{BS}(1,q)=\langle a,t\mid tat^{-1}=a^q\rangle$. For nonnegative integers $x,y$,
+we have $x<y$ if and only if $a^x a^w a(a^{-1})^y=1$ for some nonnegative integer $w$.
+The witness $w=0$ is allowed, in particular when $y=x+1$.
+
+See also M. Ganardi, M. Lohrey and G. Zetzsche, Knapsack and the power word problem in solvable
+Baumslag–Solitar groups, International Journal of Algebra and Computation 33 (2023), no. 3,
+617–639; arXiv:2002.03837v3 (not read; unverified).
+This formalization makes no claim of independence or priority. -/
+theorem BS1.lt_iff_exists_pow_mul_eq_one {q : ℕ} (hq : 2 ≤ q) (x y : ℕ) :
+    let a : BS1 q := PresentedGroup.of 0
+    x < y ↔ ∃ w : ℕ, a ^ x * a ^ w * a * (a⁻¹) ^ y = 1 := by
+  dsimp only
+  simp_rw [mul_assoc _ _ (PresentedGroup.of 0 : BS1 q), ← pow_succ, ← BS1.add_eq_iff hq]
+  exact ⟨fun h => ⟨y - x - 1, by omega⟩, by rintro ⟨w, hw⟩; omega⟩
+
+private theorem bs_generator_ne_one {n : ℕ} (hn : 1 < n) : (PresentedGroup.of 0 : BS1 n) ≠ 1 := by
+  simpa using (BS1.add_eq_iff hn 1 0 0).not
 
 private theorem witness_no_bs {n : ℕ} (hn : 1 < n) (f : BS1 n →* witness) :
     ¬ Function.Injective f := by

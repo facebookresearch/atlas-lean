@@ -7,6 +7,7 @@
 - [One-step Chapman–Kolmogorov equation for functions](cond-exp-one-step-eq-integral.md)
 - [Integrated Chapman–Kolmogorov equation for functions](integral-comp-eq.md)
 - [Weight of a path of a time-inhomogeneous chain](path-weight.md)
+- [First-step decomposition of path sums of a time-inhomogeneous chain](first-step-decomposition-of-path-sums.md)
 - [Forward vector of a time-inhomogeneous chain](forward-vec.md)
 - [Path sums are computed by the forward vector](sum-path-weight-mul.md)
 - [The forward vector splits at an intermediate step](forward-vec-add.md)

@@ -22,11 +22,8 @@ $$
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-- Prove that if $\varphi$ is a normal state on a von Neumann algebra $M$ and $a_1,\ldots,a_m\in M$ are positive with $\sum_{j=1}^m a_j=1$ and $\varphi\bigl(\sum_{j=1}^m a_j^2\bigr)>1-\varepsilon'$, then there are projections $p_1,\ldots,p_m\in M$ with $\sum_{j=1}^m p_j=1$ and $\varphi\bigl(\sum_{j=1}^m (a_j-p_j)^2\bigr)<9\varepsilon'$ (de la Salle, 2022, arXiv:2103.14126v2, Theorem 1.2).
+- [Stability of almost projective positive contractions](stability-of-almost-projective-positive-contractions.md)
+- [Cauchy–Schwarz for the state-dependent seminorm](../../states-and-measurements-on-operator-algebras/norm-map-star-mul-le-state-seminorm.md)
 
 ## Sources
 

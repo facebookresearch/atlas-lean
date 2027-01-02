@@ -51,8 +51,9 @@ namespace MetaMathlibExt
 
 open Finset
 
--- The distinguished coordinate has one slot plus the extra padding slots.
-private def paddedCapacity {k : ℕ} (z : Fin k) (extra : ℕ) (i : Fin k) : ℕ :=
+/-- The capacity of coordinate `i`: one, plus `extra` more when `i` is the distinguished
+coordinate `z`. -/
+@[expose] public def paddedCapacity {k : ℕ} (z : Fin k) (extra : ℕ) (i : Fin k) : ℕ :=
   1 + if i = z then extra else 0
 
 private def triangle (x : ℤ) : ℤ := x * (x + 1) / 2
@@ -186,11 +187,11 @@ private lemma yangChenBound_eq_leftEnds {k : ℕ} (r : Fin k → ℕ) (h : ℕ) 
   simp only [sub_mul, sum_sub_distrib, ← mul_sum, ← Nat.cast_sum]
   ring
 
-private lemma yangChenBound_paddedCapacity (n p α h : ℕ) (hα : α < h) (hh : h ≤ n + p + 1) :
+public lemma yangChenBound_paddedCapacity (n p α h : ℕ) (hα : α < h) (hh : h ≤ n + p + 1) :
     let z : Fin (n + p + 1) := ⟨n, by omega⟩
+    let T : ℤ → ℤ := fun x => x * (x + 1) / 2
     yangChenBound (paddedCapacity z (h - α - 1)) h =
-      triangle p + triangle n + 1 - triangle (n - h : ℕ) - triangle (p - h : ℕ) -
-        triangle (α - n : ℕ) - triangle (α - p : ℕ) := by
+      T p + T n + 1 - T (n - h : ℕ) - T (p - h : ℕ) - T (α - n : ℕ) - T (α - p : ℕ) := by
   dsimp only
   let z : Fin (n + p + 1) := ⟨n, by omega⟩
   have hz : z.rev.val = p := by simp [z, Fin.val_rev]
@@ -288,9 +289,9 @@ private lemma sign_cards_of_erased_image {k : ℕ} (a : Fin k → ℤ) (ha : Str
       ext i
       simp only [mem_filter, mem_univ, true_and, mem_Ioi, ← hz, ha.lt_iff_lt], Fin.card_Ioi]
 
-/-- A finite set `A₀` of `k` integers containing `0`, with exactly `z.val` negative elements, is
-the image of a strictly increasing `a : Fin k → ℤ` with `a z = 0`. -/
-private lemma exists_strictMono_image_eq_of_zero_mem {k : ℕ} (A₀ : Finset ℤ) (z : Fin k)
+-- A finite set `A₀` of `k` integers containing `0`, with exactly `z.val` negative elements, is
+-- the image of a strictly increasing `a : Fin k → ℤ` with `a z = 0`.
+public lemma exists_strictMono_image_eq_of_zero_mem {k : ℕ} (A₀ : Finset ℤ) (z : Fin k)
     (hcard : A₀.card = k) (h0 : 0 ∈ A₀) (hneg : ((A₀.erase 0).filter (· < 0)).card = z.val) :
     ∃ a : Fin k → ℤ, StrictMono a ∧ univ.image a = A₀ ∧ a z = 0 := by
   let a := A₀.orderEmbOfFin hcard
@@ -301,7 +302,7 @@ private lemma exists_strictMono_image_eq_of_zero_mem {k : ℕ} (A₀ : Finset �
     simpa only [himage, hneg] using (sign_cards_of_erased_image a a.strictMono j hj).1.symm
   exact ⟨a, a.strictMono, himage, hjz ▸ hj⟩
 
-private lemma card_eq_add_of_sign_cards (A : Finset ℤ) (hA0 : 0 ∉ A) {n p : ℕ}
+public lemma card_eq_add_of_sign_cards (A : Finset ℤ) (hA0 : 0 ∉ A) {n p : ℕ}
     (hnA : (A.filter (· < 0)).card = n) (hpA : (A.filter (0 < ·)).card = p) :
     A.card = n + p := by
   have hfilter : A.filter (fun x => ¬ x < 0) = A.filter (0 < ·) := by
@@ -366,7 +367,7 @@ public theorem card_boundedSubsetSums_ge_mixedSign (n p α β : ℕ) (hn : 1 ≤
     exact heq
 
 -- Apply the padding identity to the same set, with its zero at the first coordinate.
-private lemma boundedSubsetSums_eq_padded_of_zero_mem {k : ℕ} (a : Fin (k + 1) → ℤ)
+public lemma boundedSubsetSums_eq_padded_of_zero_mem {k : ℕ} (a : Fin (k + 1) → ℤ)
     (ha : StrictMono a) (z : Fin (k + 1)) (hz : a z = 0) (α β : ℕ)
     (hα : 1 ≤ α) (hαβ : α + β + 1 ≤ k + 1) :
     boundedSubsetSums α β (univ.image a) =
@@ -405,7 +406,6 @@ public theorem card_boundedSubsetSums_ge_mixedSign_zero (n p α β : ℕ) (hn : 
     have hshift : h - α = h - (α - 1) - 1 := by omega
     rw [mixedSignZeroSubsetSumBound_eq_triangular n p α β hn hnp hα hαβ, hshift,
       yangChenBound_paddedCapacity n p (α - 1) h (by omega) (by omega)]
-    rfl
   obtain ⟨hlower, a₀, ha₀, hz₀, heq⟩ :=
     yangChen_paddedCapacity z (h - α) h (by omega) (by omega)
   have hfilter (A : Finset ℤ) (P : ℤ → Prop) [DecidablePred P] (hP : ¬P 0) :

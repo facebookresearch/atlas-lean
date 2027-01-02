@@ -9,8 +9,6 @@ Let $E$ be a locally compact Polish space, $T>0$, and $\mathcal G$ a countable s
 
 Then every subsequential limit in law $X$ has continuous paths and solves the $(A,\mu)$ [martingale problem](martingale-problems-generic-definition.md) on $[0,T]$ for the pairs of $\mathcal G$, hence, by the countable core lemma, for the whole graph of $A$.
 
-The convergence in hypothesis 2 cannot be dropped: constant processes $X^N_t=x$ with $A_N=0$ satisfy 1, 3 and 4 but, for the target $Af=\tfrac12f''$, not the convergence in 2, and the constant limit does not solve the martingale problem for $\tfrac12f''$.
-
 ## Depends on
 
 - [A countable bounded-pointwise core of the graph suffices for a martingale problem](countable-bounded-pointwise-graph-core-for-marti.md)
@@ -19,15 +17,16 @@ The convergence in hypothesis 2 cannot be dropped: constant processes $X^N_t=x$ 
 
 ## Proof depends on
 
-- [Limits of rescaled Markov chains solve the limit martingale problem](existence-by-approximation-limits-of-chains-solv.md)
+- [A countable bounded-pointwise core of the graph suffices for a martingale problem](countable-bounded-pointwise-graph-core-for-marti.md)
+- [Skorokhod space D([0,T],E) for a metric space E: J1 topology and embeddings](../../convergence-of-measures/skorokhod-space/skorokhod-space-d-0-t-e-for-a-metric-space-e-j1.md)
+- [C-tightness: tight laws with vanishing maximal jumps have continuous limit points](../../convergence-of-measures/skorokhod-space/c-tightness-criterion.md)
+- [Continuous mapping theorem](../../convergence-of-measures/continuous-mapping-on-polish-and-outer-approxima/tendsto-map-of-tendsto-of-ae-continuous.md)
+- [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
+- [Dynkin's π–λ theorem](../../../MeasureTheory/measurable-spaces/pi-systems-and-the-theorem/dynkin-s-pi-lambda-theorem/induction-on-inter.md)
 
-## Expansion
+## Related topics
 
-A full proof page must establish:
-
-- Replacing $A_Nf$ by $Af$ inside $\mathbb E\bigl[(f(X^N_t)-f(X^N_s)-\int_s^tA_Nf(X^N_u)\,du)H\bigr]$: on the compact-containment event the error is at most $(t-s)\sup_K|A_Nf-Af|$, and off it at most $(t-s)\bigl(\sup_N\lVert A_Nf\rVert_\infty+\lVert Af\rVert_\infty\bigr)\eta\lVert H\rVert_\infty$.
-- Passage to the limit along the subsequence, using continuity of the limit paths, as in [the approximation theorem on a compact space](existence-by-approximation-limits-of-chains-solv.md); a monotone-class step to the natural filtration.
-- The constant-process guard.
+- [Limits of rescaled Markov chains solve the limit martingale problem](existence-by-approximation-limits-of-chains-solv.md): Markov chains on a compact space.
 
 ## Sources
 

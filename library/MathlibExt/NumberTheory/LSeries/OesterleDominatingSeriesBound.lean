@@ -226,13 +226,6 @@ private theorem kernel_zero (d M σ : ℝ) (hσ : 0 < σ) : kernel d M σ 0 = 0 
     simp only [kernelIntegrand, ofReal_zero, zero_cpow hs, mul_zero, zero_mul]
   simp [this]
 
-private theorem norm_kernelIntegrand {d M σ x : ℝ} (hx : 0 < x) (t : ℝ) :
-    ‖kernelIntegrand d M σ x t‖ = x ^ (-σ) * ‖kernelIntegrand d M σ 1 t‖ := by
-  simp only [kernelIntegrand, norm_mul, ofReal_one, one_cpow, mul_one,
-    Complex.norm_cpow_eq_rpow_re_of_pos hx, neg_re, add_re, ofReal_re, mul_re, I_re, mul_zero,
-    ofReal_im, I_im, mul_one, sub_self, add_zero]
-  ring
-
 /-- For `0 < σ` and every `n : ℕ`, `∫ term b (σ + it) n * kernelIntegrand d M σ 1 t dt` equals
 `2π • (b n * kernel d M σ n)`. -/
 private theorem integral_term_mul_kernelIntegrand {d M σ : ℝ} (hσ : 0 < σ) (b : ℕ → ℂ) (n : ℕ) :

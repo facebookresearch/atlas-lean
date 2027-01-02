@@ -1,38 +1,35 @@
 # Nussbaum asymptotic equivalence of density estimation and Gaussian white noise
 
-For i.i.d. observations $X_1, \dots, X_n$ from an unknown density $f$ on $[0, 1]$ lying in a Hölder ball of exponent $\alpha \in (1/2, 1)$ and bounded uniformly away from zero ($f \ge \varepsilon > 0$), the density estimation experiment is globally asymptotically equivalent in Le Cam distance to the Gaussian white noise experiment $dY_t = \sqrt{f(t)}\,dt + \frac{1}{2\sqrt{n}}\,dW_t$.
-
-Let $\alpha \in (1/2, 1)$, $M > 0$ and $\varepsilon > 0$, and let $\Lambda_\alpha(M)$ be the Hölder ball of functions $f$ on $[0, 1]$ with $|f(x) - f(y)| \le M |x - y|^\alpha$. Let $\Sigma$ be a set of probability densities on $[0, 1]$ contained in $\Lambda_\alpha(M) \cap \{f : f \ge \varepsilon\}$.
-
-For each $n \ge 1$, define two statistical experiments indexed by $\Theta = \Sigma$:
-
-1. $\mathcal{E}_n = \bigl([0, 1]^n, \mathcal{B}([0, 1]^n), \{P_f^{\otimes n} : f \in \Sigma\}\bigr)$, where $P_f(dx) = f(x)\,dx$ (i.i.d. nonparametric density estimation).
-2. $\mathcal{G}_n$: the Gaussian white noise experiment observing $(Y_t)_{t \in [0, 1]}$ solving
+Fix $1/2<\alpha<1$, $M>0$, and $\varepsilon>0$. Let $\Sigma$ be any nonempty set of probability densities $f$ on $[0,1]$ satisfying, for all $x,y\in[0,1]$,
 
 $$
-dY_t = \sqrt{f(t)}\,dt + \frac{1}{2\sqrt{n}}\,dW_t \qquad (t \in [0, 1]),
+f(x)\ge\varepsilon,\qquad |f(x)-f(y)|\le M|x-y|^\alpha.
 $$
 
-where $(W_t)_{t \in [0, 1]}$ is standard Brownian motion on $[0, 1]$.
+The densities are with respect to Lebesgue measure, so $\int_0^1 f(t)\,dt=1$. For each positive integer $n$, define two experiments with parameter set $\Sigma$:
 
-Then $\mathcal{E}_n$ and $\mathcal{G}_n$ are globally asymptotically equivalent in Le Cam distance:
+- $\mathcal E_n$ observes $n$ independent draws from the probability measure $P_f(dx)=f(x)\,dx$ on $[0,1]$. Its observation space is $[0,1]^n$ with its Borel sigma-algebra.
+- $\mathcal G_n$ observes the continuous path $Y$ given by
 
 $$
-\lim_{n \to \infty} \Delta(\mathcal{E}_n, \mathcal{G}_n) = 0.
+Y_t=\int_0^t\sqrt{f(s)}\,ds+\frac{1}{2\sqrt n}W_t,\qquad 0\le t\le1,
 $$
+
+  where $W$ is standard Brownian motion starting at zero. The observation space is $C([0,1],\mathbb R)$ with the Borel sigma-algebra of the uniform norm.
+
+Then the Le Cam distance $\Delta$ between the two experiments tends to zero:
+
+$$
+\lim_{n\to\infty}\Delta(\mathcal E_n,\mathcal G_n)=0.
+$$
+
+The convergence is global: the approximation in each direction is uniform over the same fixed class $\Sigma$, not just over a neighborhood of one density. The assertion for an empty class is vacuous.
 
 ## Proof sketch
 
-Nussbaum's proof proceeds in four stages: (i) replace the fixed sample size $n$ by a Poissonized sample $N \sim \mathrm{Pois}(n)$ via sample splitting and binomial/Poisson comparison; (ii) split off a vanishing sample fraction $n_1 \ll n$ to construct a preliminary uniformly consistent estimator $\hat{f}_n$ localizing $f$ inside a shrinking sup-norm ball around $f_0 = \hat{f}_n$ (where $f_0 \ge \varepsilon/2$ prevents singular variance blow-up); (iii) approximate the local log-likelihood of the empirical process on $m_n$ bins by a Gaussian shift experiment using the Komlós–Major–Tusnády (KMT) Hungarian coupling of empirical and Brownian bridges; and (iv) lift the localized Gaussian equivalence on every sup-norm ball to global Le Cam equivalence with $dY_t = \sqrt{f(t)}\,dt + \frac{1}{2\sqrt{n}}\,dW_t$ via variance stabilization ($\frac{d}{df}(2\sqrt{f}) = f^{-1/2}$) and the smoothness condition $\alpha > 1/2$.
-
-## Expansion
-
-A good expansion breaks this high-level equivalence theorem into four prerequisite sub-results:
-
-1. *Sample-splitting localization lemma:* reducing global Le Cam equivalence over $\Sigma$ to uniform local equivalence on shrinking $L^\infty$-balls around a preliminary density estimator $\hat{f}_n$ using a vanishing fraction $n_1 = o(n)$ of observations.
-2. *Poissonization equivalence for nonparametric point processes:* bounding the Le Cam distance between the $n$-sample i.i.d. experiment $P_f^{\otimes n}$ and the inhomogeneous Poisson point process of intensity $n f(x)\,dx$.
-3. *Komlós–Major–Tusnády (KMT) Hungarian coupling for binned multinomial / empirical bridge likelihoods:* explicit coupling of the localized empirical process on $m_n$ dyadic bins to a Gaussian vector with $o(1)$ Hellinger discrepancy for $\alpha > 1/2$ and $f \ge \varepsilon > 0$.
-4. *Square-root variance stabilization to white noise:* showing global Le Cam convergence of the localized Gaussian bin experiment to $dY_t = \sqrt{f(t)}\,dt + \frac{1}{2\sqrt{n}}\,dW_t$.
+1. **Compare likelihoods locally.** Fix a center $f_0\in\Sigma$. On the shrinking sup-norm neighborhoods used in §2, the radius is $o(n^{-1/4})$, so local Poissonization replaces the fixed-size sample by a point process of intensity $nf(t)\,dt$. The process has independent restrictions to disjoint intervals. Nussbaum compares those pieces to interval-censored fixed-size samples and applies a functional empirical-process coupling to the censored log-likelihoods. Observations inside an interval retain their locations; observations outside it produce a single censoring symbol. The product Hellinger bound combines the interval errors, yielding the local Gaussian approximation uniformly in $f_0$ (Theorem 2.1 and its proof).
+2. **Remove the center from the Gaussian model.** At fixed $f_0$, the local Gaussian variant with drift $f$ and noise coefficient $n^{-1/2}\sqrt{f_0}$ can be transformed to noise coefficient $n^{-1/2}$ and drift $2\sqrt{f_0}+(f-f_0)/\sqrt{f_0}$. Taylor's formula on $[\varepsilon,\infty)$ bounds the $L^2([0,1])$ difference of this drift from $2\sqrt f$ by a constant times $\|f-f_0\|_\infty^2=o(n^{-1/2})$, uniformly on the local neighborhoods. The Gaussian Hellinger formula then gives a vanishing error. Dividing the path by two gives the square-root drift and noise coefficient in the statement, with neither depending on $f_0$.
+3. **Replace both sample halves.** Split the sample into sizes $n_1=\lfloor n/2\rfloor$ and $n_2=n-n_1$, for $n\ge2$. Use a finite-valued density estimator from the first half to select the center for replacing the second half by white noise. The mixed experiment is a product because the replacement law no longer depends on the selected center. Use a finite-valued estimator from the white-noise half to select the center for replacing the first half as well (Lemmas 3.1 and 3.4 and the proof of Theorem 1.1). The resulting paths $Y_1,Y_2$ have independent noises and the same drift. Their weighted average $(n_1Y_1+n_2Y_2)/n$ has the required law; their difference is independent of that average and has a law not depending on $f$. Thus the pair and the single path are exactly equivalent as experiments.
 
 ## Depends on
 
@@ -41,12 +38,13 @@ A good expansion breaks this high-level equivalence theorem into four prerequisi
 
 ## Proof depends on
 
-- [Brown–Low asymptotic equivalence of nonparametric regression and Gaussian white noise](brown-low-nonparametric-regression-equivalence.md)
-- [Subadditivity and tensorization of Le Cam deficiency for product experiments](../../../minimax-lower-bounds/comparison-of-statistical-experiments/le-cam-deficiency-and-torgersen-comparison/product-experiment-deficiency-subadditivity.md)
-- [Comparison of scaled Poisson experiments](../../../minimax-lower-bounds/comparison-of-statistical-experiments/le-cam-deficiency-and-torgersen-comparison/poisson-experiment-comparison.md)
-- [Hellinger distance](../../../../convergence-of-measures/distances-between-probability-measures/hellinger-distance/hellinger-dist.md)
+- [Local Poissonization of a density experiment](local-density-poissonization.md)
+- [Functional KMT coupling for the uniform empirical process](functional-empirical-process-kmt-coupling.md)
+- [Hellinger distance](../../../../convergence-of-measures/distances-between-probability-measures/hellinger-distance/hellinger-dist.md), including its product bound
+- [Hellinger distance between white-noise drifts](white-noise-drift-hellinger-distance.md)
+- [Replacing one factor of an experiment using a finite pilot](finite-pilot-experiment-replacement.md)
 
 ## Sources
 
-- M. Nussbaum, "Asymptotic equivalence of density estimation and Gaussian white noise", *Annals of Statistics* 24(6) (1996), 2399–2430, Theorem 1.1, with (1)–(4), [DOI:10.1214/aos/1032181160](https://doi.org/10.1214/aos/1032181160).
-- L. D. Brown, A. V. Carter, M. G. Low, and C.-H. Zhang, "Equivalence theory for density estimation, Poisson processes and Gaussian white noise with drift", *Annals of Statistics* 32(5) (2004), 2074–2097, [DOI:10.1214/009053604000000012](https://doi.org/10.1214/009053604000000012).
+- Michael Nussbaum, [Asymptotic equivalence of density estimation and Gaussian white noise](https://doi.org/10.1214/aos/1032181160), *Annals of Statistics* 24 (1996), 2399–2430. Theorem 1.1 and equations (1)–(4), p. 2400; proof of Theorem 2.1 and equation (23), p. 2408; equations (37)–(38), p. 2411; and proof of Theorem 1.1, p. 2412.
+- Related work: L. D. Brown, A. V. Carter, M. G. Low and C.-H. Zhang, *Equivalence theory for density estimation, Poisson processes and Gaussian white noise with drift*, *Annals of Statistics* 32 (2004), 2074–2097, doi:10.1214/009053604000000012.

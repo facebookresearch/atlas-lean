@@ -109,7 +109,8 @@ section Sampling
 variable [DecidableEq S] {n : ℕ}
 
 omit [Fintype S] in
-private theorem empFreq_eq_avg (x : Fin n → S) (y : S) :
+-- An empirical frequency is the average of the indicators of the samples.
+theorem empFreq_eq_avg (x : Fin n → S) (y : S) :
     empFreq x y = (1 / (n : ℝ)) * ∑ i, if x i = y then (1 : ℝ) else 0 := by
   rw [empFreq, Finset.natCast_card_filter, one_div, div_eq_mul_inv, mul_comm]
 

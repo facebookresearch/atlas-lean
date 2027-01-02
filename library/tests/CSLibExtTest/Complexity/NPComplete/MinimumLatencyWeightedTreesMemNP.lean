@@ -33,10 +33,7 @@ example : minimumLatencyWeightedTreesDec (bitEncode (fork 9)) = true := by
   simp only [minimumLatencyWeightedTreesDec, bitDecode_bitEncode, decide_eq_true_eq]
   exact check_sound (W := tour) (D := times) (by decide)
 
-example : verify (bitEncode (fork 9), bitEncode (tour, times)) = true := by
-  simp only [verify, bitDecode_bitEncode, Option.isSome_some, Bool.true_and,
-    rawCheck_eq (bitDecode_bitEncode (fork 9)) (bitDecode_bitEncode (tour, times))]
-  decide
+example : check (fork 9) tour times = true := by decide
 
 example : check (fork 8) tour times = false := by decide
 

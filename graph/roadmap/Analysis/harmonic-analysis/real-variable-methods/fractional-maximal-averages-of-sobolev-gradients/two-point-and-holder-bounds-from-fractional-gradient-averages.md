@@ -30,14 +30,12 @@ This is global Hölder control of differences (Lipschitz control for $\alpha=0$)
 
 ## Proof depends on
 
+
 - [Almost every point is a Lebesgue point, for doubling measures](../../../../MeasureTheory/differentiation-of-measures/differentiation-of-measures/lebesgue-points-almost-everywhere/ae-tendsto-average-norm-sub.md): the complement of the Lebesgue points is a single null set; the sharp two-point estimate of Lemma 5.48 works for all distinct points off it. In Euclidean Lebesgue measure the open- and closed-ball averages agree because their boundary spheres are null.
 - [Fractional sharp maximal bound from gradient averages](fractional-sharp-bound-from-gradient-averages.md): apply (5.52) at the two centers with $R=4d$ in that sharp estimate of order $1-\alpha$. In the essentially bounded case each truncated supremum is bounded by the unrestricted one; discard also the null set where the essential bound fails.
 - [The Euclidean unit ball has positive volume](../../../convex-analysis-and-variations/optimization-algorithms/ellipsoid-method/volume-unit-ellipsoid-pos.md) and [Lebesgue measure under an invertible affine map](../../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/multivariate-normal-distribution/gaussian-density/map-affine-equiv-volume.md): every positive-radius ball has positive measure by translation and scaling, so every such ball meets the complement of the null set.
 - [Complete uniform space](../../../../Topology/uniform-spaces/complete-space.md): on the remaining dense set the Hölder estimate makes the values Cauchy along any sequence converging to a prescribed point. Completeness of the real line gives the continuation, and the estimate passes to limits.
-
-## Expansion
-
-Supply the common-null-set localized two-point inequality of Lemma 5.48, with exponent $1-\alpha$ and cutoff $4|x-y|$, used before inserting (5.52).
+- [Two-point bound from local mean oscillations](../regularity-from-sharp-maximal-functions/two-point-bound-from-local-mean-oscillations.md)
 
 ## Sources
 

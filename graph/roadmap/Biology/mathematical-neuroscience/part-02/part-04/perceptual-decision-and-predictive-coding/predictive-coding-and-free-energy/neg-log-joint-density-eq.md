@@ -1,6 +1,6 @@
 # Negative log joint density of the hierarchical Gaussian generative model
 
-For depth $L \ge 1$, positive layer dimensions, smooth top-down maps $g_\ell(\cdot; \theta_\ell)$
+For any depth $L \in \mathbb{N}$, any layer dimensions $d(\ell) \in \mathbb{N}$, arbitrary top-down maps $g_\ell(\cdot; \theta_\ell)$
 with parameters $\theta_\ell$, a prior mean $\mu_p$ and symmetric positive definite covariances
 $\Sigma$, the precisions $\Pi_\ell = \Sigma_\ell^{-1}$ are symmetric positive definite. For an
 observation $y$ and latent states $x_\ell$, with $x_0 = y$, `jointDensity` is the prior

@@ -1,3 +1,3 @@
 # Denominator Root Artin
 
-Coherent denominators give the actual Artin-stack conclusion.
+Coherent denominators with integral sections give the actual Artin-stack conclusion.

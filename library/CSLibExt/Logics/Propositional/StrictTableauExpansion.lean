@@ -73,45 +73,23 @@ private def sub : Formula Atom → Set (Formula Atom)
   | .imp F G => insert (.imp F G) (sub F ∪ sub G)
 
 private theorem finite_sub : ∀ F : Formula Atom, (sub F).Finite
-  | .atom _ => Set.finite_singleton _
-  | .top => Set.finite_singleton _
-  | .bot => Set.finite_singleton _
+  | .atom _ | .top | .bot => Set.finite_singleton _
   | .neg F => (finite_sub F).insert _
-  | .and F G => ((finite_sub F).union (finite_sub G)).insert _
-  | .or F G => ((finite_sub F).union (finite_sub G)).insert _
-  | .imp F G => ((finite_sub F).union (finite_sub G)).insert _
+  | .and F G | .or F G | .imp F G => ((finite_sub F).union (finite_sub G)).insert _
 
 private theorem mem_sub_self (F : Formula Atom) : F ∈ sub F := by
   cases F <;> simp [sub]
 
 private theorem sub_subset {G : Formula Atom} : ∀ {F : Formula Atom}, G ∈ sub F → sub G ⊆ sub F
-  | .atom a, h => by
-    obtain rfl : G = .atom a := by simpa [sub] using h
-    exact subset_rfl
-  | .top, h => by
-    obtain rfl : G = .top := by simpa [sub] using h
-    exact subset_rfl
-  | .bot, h => by
-    obtain rfl : G = .bot := by simpa [sub] using h
+  | .atom _, h | .top, h | .bot, h => by
+    obtain rfl := h
     exact subset_rfl
   | .neg F, h => by
     simp only [sub, Set.mem_insert_iff] at h
     rcases h with rfl | h
     · exact subset_rfl
     · exact (sub_subset h).trans (Set.subset_insert _ _)
-  | .and F H, h => by
-    simp only [sub, Set.mem_insert_iff, Set.mem_union] at h
-    rcases h with rfl | h | h
-    · exact subset_rfl
-    · exact (sub_subset h).trans (Set.subset_union_left.trans (Set.subset_insert _ _))
-    · exact (sub_subset h).trans (Set.subset_union_right.trans (Set.subset_insert _ _))
-  | .or F H, h => by
-    simp only [sub, Set.mem_insert_iff, Set.mem_union] at h
-    rcases h with rfl | h | h
-    · exact subset_rfl
-    · exact (sub_subset h).trans (Set.subset_union_left.trans (Set.subset_insert _ _))
-    · exact (sub_subset h).trans (Set.subset_union_right.trans (Set.subset_insert _ _))
-  | .imp F H, h => by
+  | .and F H, h | .or F H, h | .imp F H, h => by
     simp only [sub, Set.mem_insert_iff, Set.mem_union] at h
     rcases h with rfl | h | h
     · exact subset_rfl
@@ -170,17 +148,12 @@ private def concl : Rule Atom → Set (Formula Atom)
   | .alpha G H => {G, H}
   | .beta G H => {G, H}
 
-private theorem base_and {xs : List (Formula Atom)} {A B : Formula Atom} (h : A.and B ∈ base xs) :
-    A ∈ base xs ∧ B ∈ base xs :=
-  ⟨base_of_child h (by simp [sub, mem_sub_self]), base_of_child h (by simp [sub, mem_sub_self])⟩
-
-private theorem base_or {xs : List (Formula Atom)} {A B : Formula Atom} (h : A.or B ∈ base xs) :
-    A ∈ base xs ∧ B ∈ base xs :=
-  ⟨base_of_child h (by simp [sub, mem_sub_self]), base_of_child h (by simp [sub, mem_sub_self])⟩
-
-private theorem base_imp {xs : List (Formula Atom)} {A B : Formula Atom} (h : A.imp B ∈ base xs) :
-    A ∈ base xs ∧ B ∈ base xs :=
-  ⟨base_of_child h (by simp [sub, mem_sub_self]), base_of_child h (by simp [sub, mem_sub_self])⟩
+-- The two arguments of a conjunction, disjunction or implication that is a subformula of the input
+-- are subformulas of the input.
+private theorem base_args {xs : List (Formula Atom)} {G A B : Formula Atom} (h : G ∈ base xs)
+    (hG : G = A.and B ∨ G = A.or B ∨ G = A.imp B) : A ∈ base xs ∧ B ∈ base xs := by
+  constructor <;> refine base_of_child h ?_ <;>
+    rcases hG with rfl | rfl | rfl <;> simp [sub, mem_sub_self]
 
 -- The conclusions of the rule of a formula of the closure are in the closure.
 private theorem concl_subset_cl {xs : List (Formula Atom)} {F : Formula Atom} {r : Rule Atom}
@@ -197,42 +170,30 @@ private theorem concl_subset_cl {xs : List (Formula Atom)} {F : Formula Atom} {r
     · simpa [concl] using top_mem
   | alpha G H =>
     rcases hr with rfl | ⟨A, B, rfl, rfl, rfl⟩ | ⟨B, rfl, rfl⟩
-    · obtain ⟨hG, hH⟩ := base_and (base_of_mem_cl hF (by simp) (by simp) (by simp))
+    · obtain ⟨hG, hH⟩ := base_args (base_of_mem_cl hF (by simp) (by simp) (by simp)) (.inl rfl)
       simp [concl, Set.insert_subset_iff, mem_cl_of_base hG, mem_cl_of_base hH]
-    · obtain ⟨hA, hB⟩ := base_or (base_of_neg_mem_cl hF)
+    · obtain ⟨hA, hB⟩ := base_args (base_of_neg_mem_cl hF) (.inr (.inl rfl))
       simp [concl, Set.insert_subset_iff, neg_mem_cl_of_base hA, neg_mem_cl_of_base hB]
-    · obtain ⟨hG, hB⟩ := base_imp (base_of_neg_mem_cl hF)
+    · obtain ⟨hG, hB⟩ := base_args (base_of_neg_mem_cl hF) (.inr (.inr rfl))
       simp [concl, Set.insert_subset_iff, mem_cl_of_base hG, neg_mem_cl_of_base hB]
   | beta G H =>
     rcases hr with ⟨A, B, rfl, rfl, rfl⟩ | rfl | ⟨A, rfl, rfl⟩
-    · obtain ⟨hA, hB⟩ := base_and (base_of_neg_mem_cl hF)
+    · obtain ⟨hA, hB⟩ := base_args (base_of_neg_mem_cl hF) (.inl rfl)
       simp [concl, Set.insert_subset_iff, neg_mem_cl_of_base hA, neg_mem_cl_of_base hB]
-    · obtain ⟨hG, hH⟩ := base_or (base_of_mem_cl hF (by simp) (by simp) (by simp))
+    · obtain ⟨hG, hH⟩ :=
+        base_args (base_of_mem_cl hF (by simp) (by simp) (by simp)) (.inr (.inl rfl))
       simp [concl, Set.insert_subset_iff, mem_cl_of_base hG, mem_cl_of_base hH]
-    · obtain ⟨hA, hH⟩ := base_imp (base_of_mem_cl hF (by simp) (by simp) (by simp))
+    · obtain ⟨hA, hH⟩ :=
+        base_args (base_of_mem_cl hF (by simp) (by simp) (by simp)) (.inr (.inr rfl))
       simp [concl, Set.insert_subset_iff, neg_mem_cl_of_base hA, mem_cl_of_base hH]
 
 /-! ### Trees grown from an initial chain -/
 
--- The addresses of the conclusions of a graft at `p`.
-private def newAddr (p : List Bool) : Rule Atom → List Bool → Prop
-  | .unary _, q => q = p ++ [false]
-  | .alpha _ _, q => q = p ++ [false] ∨ q = p ++ [false, false]
-  | .beta _ _, q => q = p ++ [false] ∨ q = p ++ [true]
-
-private theorem isNode_graft_iff (T : Tree Atom) (p : List Bool) (F : Formula Atom)
-    (r : Rule Atom) (q : List Bool) : (T.graft p F r).IsNode q ↔ T.IsNode q ∨ newAddr p r q := by
-  cases r <;>
-    simp only [Tree.IsNode, Tree.labels_graft, newAddr, Set.mem_union, Set.mem_insert_iff,
-      Set.mem_singleton_iff, Prod.mk.injEq] <;>
-    aesop
-
-private theorem newAddr_false (p : List Bool) (r : Rule Atom) : newAddr p r (p ++ [false]) := by
-  cases r <;> simp [newAddr]
-
-private theorem isNode_mono {T U : Tree Atom} (h : T.labels ⊆ U.labels) {q : List Bool}
-    (hq : T.IsNode q) : U.IsNode q :=
-  hq.imp id fun ⟨G, hG⟩ => ⟨G, h hG⟩
+-- Every graft at `p` adds a conclusion at `p ++ [false]`.
+private theorem isNode_graft_false (T : Tree Atom) (p : List Bool) (F : Formula Atom)
+    (r : Rule Atom) : (T.graft p F r).IsNode (p ++ [false]) := by
+  rw [Tree.isNode_graft]
+  cases r <;> simp
 
 private theorem finite_graft {T : Tree Atom} (h : T.labels.Finite) (p : List Bool)
     (F : Formula Atom) (r : Rule Atom) : (T.graft p F r).labels.Finite := by
@@ -261,13 +222,11 @@ private theorem exists_leaf {T : Tree Atom} (h : T.labels.Finite) {a : List Bool
   obtain ⟨ℓ, ⟨hℓ, haℓ⟩, hmax⟩ := Set.Finite.exists_maximalFor List.length
     {q | T.IsNode q ∧ a <+: q} ((finite_nodes h).subset fun q hq => hq.1)
     ⟨a, ha, List.prefix_refl a⟩
-  refine ⟨ℓ, ⟨hℓ, fun hc => ?_, fun hc => ?_⟩, haℓ⟩
-  · have := hmax ⟨hc, haℓ.trans (List.prefix_append _ _)⟩ (by simp)
+  have hchild : ∀ c, ¬ T.IsNode (ℓ ++ [c]) := fun c hc => by
+    have := hmax ⟨hc, haℓ.trans (List.prefix_append _ _)⟩ (by simp)
     simp at this
     omega
-  · have := hmax ⟨hc, haℓ.trans (List.prefix_append _ _)⟩ (by simp)
-    simp at this
-    omega
+  exact ⟨ℓ, ⟨hℓ, hchild _, hchild _⟩, haℓ⟩
 
 -- A tree with finitely many labels has no infinite branch.
 private theorem not_infinite_branch {T : Tree Atom} (h : T.labels.Finite) (b : ℕ → Bool)
@@ -284,12 +243,7 @@ private theorem eq_of_isLeaf_prefix {T : Tree Atom}
   obtain ⟨t, rfl⟩ := h
   cases t with
   | nil => simp
-  | cons c t =>
-    exfalso
-    have hc : T.IsNode (ℓ ++ [c]) := hpre _ _ hq ⟨t, by simp⟩
-    cases c
-    · exact hℓ.2.1 hc
-    · exact hℓ.2.2 hc
+  | cons c t => exact absurd hq (Tree.not_isNode_append hpre hℓ c t)
 
 -- The invariants of a tree grown from the initial chain for `xs` by legal steps: finitely many
 -- labels, all of them and all expansion premises in the closure, expansion records only at nodes
@@ -317,11 +271,7 @@ private theorem grown_seed (xs : List (Formula Atom)) : Grown xs (Tree.seed xs) 
     exact mem_cl_of_base ⟨G, List.mem_of_getElem? hi, mem_sub_self G⟩
   exp_mem := by simp
   exp_node := by simp
-  prefix_closed := by
-    intro p q hp hq
-    obtain ⟨k, hk, rfl⟩ := (Tree.isNode_seed xs p).mp hp
-    obtain ⟨hlen, hq⟩ := List.prefix_replicate_iff.mp hq
-    exact (Tree.isNode_seed xs q).mpr ⟨q.length, by omega, hq⟩
+  prefix_closed := ((propositionalTableau Atom).shape_of_reflTransGen .refl).2.1
   depth := by
     intro p hp
     obtain ⟨k, hk, rfl⟩ := (Tree.isNode_seed xs p).mp hp
@@ -334,8 +284,6 @@ private theorem grown_step {xs : List (Formula Atom)} {T U : Tree Atom} (hT : Gr
   have hpnode : T.IsNode p := hp.1
   obtain ⟨R, hR, hlen⟩ := hT.depth p hpnode
   have hpR : p ∉ R := fun h => (hR p h).2.1 rfl
-  have hold : ∀ q, T.IsNode q → (T.graft p F r).IsNode q := fun q hq =>
-    isNode_mono (Tree.labels_subset_graft T p F r) hq
   -- The depth witness of a new node.
   have hext : ∀ c : List Bool, c ≠ [] → c.length ≤ 2 → ∃ R' : Finset (List Bool),
       (∀ q ∈ R', q <+: p ++ c ∧ q ≠ p ++ c ∧ ∃ G, (q, G) ∈ (T.graft p F r).expansions) ∧
@@ -354,7 +302,7 @@ private theorem grown_step {xs : List (Formula Atom)} {T U : Tree Atom} (hT : Gr
     · rw [Finset.card_insert_of_notMem hpR, List.length_append]
       omega
   refine ⟨finite_graft hT.finite p F r, fun q G hG => ?_, fun q G hG => ?_, fun q G hG => ?_,
-    fun q' q hq' hq => ?_, fun q hq => ?_⟩
+    Tree.graft_prefix_closed hT.prefix_closed hpnode F r, fun q hq => ?_⟩
   · rcases mem_labels_graft hG with hG | hG
     · exact hT.labels_mem _ _ hG
     · exact concl_subset_cl hF hr hG
@@ -364,53 +312,15 @@ private theorem grown_step {xs : List (Formula Atom)} {T U : Tree Atom} (hT : Gr
     · exact hT.exp_mem _ _ hG
   · rw [Tree.expansions_graft, Set.mem_insert_iff, Prod.mk.injEq] at hG
     rcases hG with ⟨rfl, -⟩ | hG
-    · exact (isNode_graft_iff ..).mpr (.inr (newAddr_false q r))
-    · exact hold _ (hT.exp_node _ _ hG)
-  · -- Prefixes of nodes are nodes.
-    have hpre : q <+: p → (T.graft p F r).IsNode q := fun h =>
-      hold _ (hT.prefix_closed p q hpnode h)
-    rcases (isNode_graft_iff ..).mp hq' with hq' | hq'
-    · exact hold _ (hT.prefix_closed _ _ hq' hq)
-    · have hcases : ∀ c : List Bool, (c = [false] ∨ c = [true] ∨ c = [false, false]) →
-          newAddr p r (p ++ c) → q <+: p ++ c → (T.graft p F r).IsNode q := by
-        intro c hc hnew hqc
-        rcases hc with rfl | rfl | rfl
-        · rcases List.prefix_concat_iff.mp hqc with rfl | h
-          · exact (isNode_graft_iff ..).mpr (.inr hnew)
-          · exact hpre h
-        · rcases List.prefix_concat_iff.mp hqc with rfl | h
-          · exact (isNode_graft_iff ..).mpr (.inr hnew)
-          · exact hpre h
-        · rw [show p ++ [false, false] = (p ++ [false]) ++ [false] by simp] at hqc
-          rcases List.prefix_concat_iff.mp hqc with rfl | h
-          · exact (isNode_graft_iff ..).mpr (.inr (by simpa using hnew))
-          · rcases List.prefix_concat_iff.mp h with rfl | h
-            · exact (isNode_graft_iff ..).mpr (.inr (newAddr_false p r))
-            · exact hpre h
-      cases r <;> simp only [newAddr] at hq'
-      · subst hq'
-        exact hcases [false] (.inl rfl) (by simp [newAddr]) hq
-      · rcases hq' with rfl | rfl
-        · exact hcases [false] (.inl rfl) (by simp [newAddr]) hq
-        · exact hcases [false, false] (.inr (.inr rfl)) (by simp [newAddr]) hq
-      · rcases hq' with rfl | rfl
-        · exact hcases [false] (.inl rfl) (by simp [newAddr]) hq
-        · exact hcases [true] (.inr (.inl rfl)) (by simp [newAddr]) hq
+    · exact isNode_graft_false ..
+    · exact (hT.exp_node _ _ hG).graft p F r
   · -- The depth bound.
-    rcases (isNode_graft_iff ..).mp hq with hq | hq
+    rcases (Tree.isNode_graft ..).mp hq with hq | hq
     · obtain ⟨R0, hR0, hl⟩ := hT.depth q hq
       refine ⟨R0, fun q' h => ?_, hl⟩
       obtain ⟨h1, h2, G, hG⟩ := hR0 q' h
       exact ⟨h1, h2, G, by simp [hG]⟩
-    · cases r <;> simp only [newAddr] at hq
-      · subst hq
-        exact hext [false] (by simp) (by simp)
-      · rcases hq with rfl | rfl
-        · exact hext [false] (by simp) (by simp)
-        · exact hext [false, false] (by simp) (by simp)
-      · rcases hq with rfl | rfl
-        · exact hext [false] (by simp) (by simp)
-        · exact hext [true] (by simp) (by simp)
+    · cases r <;> rcases hq with rfl | rfl <;> exact hext _ (by simp) (by simp)
 
 private theorem grown_of_reflTransGen {xs : List (Formula Atom)} {T : Tree Atom}
     (h : ReflTransGen (propositionalTableau Atom).Step (Tree.seed xs) T) : Grown xs T := by
@@ -489,22 +399,22 @@ private theorem no_infinite_strict (Γ : Set (Formula Atom)) :
       (propositionalTableau Atom).rule F = some r ∧ stages (n + 1) = (stages n).graft p F r :=
     hstep
   choose p F r hp _hF _hr heq using hstep'
-  have hmono : ∀ m k, m ≤ k → (stages m).labels ⊆ (stages k).labels := by
-    intro m k hmk
+  have hmono : ∀ m k, m ≤ k → ∀ q, (stages m).IsNode q → (stages k).IsNode q := by
+    intro m k hmk q hq
     induction hmk with
-    | refl => exact subset_rfl
-    | step _ ih => exact ih.trans (by rw [heq]; exact Tree.labels_subset_graft _ _ _ _)
+    | refl => exact hq
+    | step _ ih => exact heq _ ▸ ih.graft _ _ _
   have hnew : ∀ n, (stages (n + 1)).IsNode (p n ++ [false]) := by
     intro n
     rw [heq n]
-    exact (isNode_graft_iff ..).mpr (.inr (newAddr_false _ _))
+    exact isNode_graft_false ..
   have hinj : Function.Injective fun n => p n ++ [false] := by
     intro m k hmk
     have hmk' : p m ++ [false] = p k ++ [false] := hmk
     by_contra hne
     rcases Nat.lt_or_gt_of_ne hne with h | h
-    · exact (hp k).2.1 (hmk' ▸ isNode_mono (hmono (m + 1) k h) (hnew m))
-    · exact (hp m).2.1 (hmk' ▸ isNode_mono (hmono (k + 1) m h) (hnew k))
+    · exact (hp k).2.1 (hmk' ▸ hmono (m + 1) k h _ (hnew m))
+    · exact (hp m).2.1 (hmk' ▸ hmono (k + 1) m h _ (hnew k))
   have hmem : ∀ n, p n ++ [false] ∈
       {q : List Bool | q.length ≤ xs.length + 2 * (finite_cl xs).toFinset.card} := fun n =>
     length_le_of_strict (hgrown (n + 1)) (hstrict (n + 1)) (hnew n)

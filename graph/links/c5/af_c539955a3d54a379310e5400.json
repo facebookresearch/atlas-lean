@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/not-yet-classified/xassociation/is-linked-model.md"}], "id": "af_c539955a3d54a379310e5400", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.XAssociation.IsLinkedModel"}}]}

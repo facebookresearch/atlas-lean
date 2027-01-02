@@ -10,3 +10,5 @@ For subgroups, imagine changing a representative using one allowed multiplier on
 
 - [The set of two-sided translates of an element](the-set-of-two-sided-translates-of-an-element.md) — `DoubleCoset.doubleCoset`.
 - [Intersecting double cosets of subgroups coincide](intersecting-double-cosets-of-subgroups-coincide.md) — specialises to subgroups, for which even one shared element identifies two double cosets.
+- [Double cosets indexed by the quotient cover the group](double-cosets-cover-the-group.md)
+- [Distinct quotient classes give disjoint double cosets](disjoint-double-cosets-of-distinct-classes.md)

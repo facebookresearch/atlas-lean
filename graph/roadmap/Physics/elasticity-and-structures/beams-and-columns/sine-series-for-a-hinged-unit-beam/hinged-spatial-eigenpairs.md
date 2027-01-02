@@ -16,7 +16,11 @@ For each $n$ the corresponding eigenfunctions are the nonzero scalar multiples o
 - [Mode Family](../beam-modes-simply-supported-mode-and-clamped-fre/mode-family.md): for a positive fourth root the spatial calculation starts with two trigonometric and two exponential terms, equivalently two trigonometric and two hyperbolic terms.
 - [No nonpositive spatial eigenvalues of a hinged unit beam](no-nonpositive-spatial-eigenvalues-of-a-hinged-unit-beam.md)
 - [Positive spatial eigenvalues of a hinged unit beam](positive-spatial-eigenvalues-of-a-hinged-unit-beam.md)
+- [Real power with a reciprocal exponent](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow-inv-eq.md): for $\lambda>0$ and each integer $n\ge1$, $\lambda^{1/4}=n\pi$ if and only if $\lambda=(n\pi)^4$.
+- [Real power with a natural exponent](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow-nat-cast.md): the fourth power in this equivalence is the ordinary integer power.
+- [Real powers of a positive number are positive](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow-pos-of-pos.md): each proposed $\lambda_n$ lies in the positive case.
 
 ## Sources
 
 - Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), ed. 6, version 6.11, §5.2, pp. 282–283, the spatial equation after (5.5) and the eigenvalue calculation on p. 283.
+- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf#page=282), ed. 6, version 6.12 (11 December 2026), §5.2, pp. 282–283. On p. 283 Lebl asserts positivity before Exercise 5.2.1, which asks for a proof from the spatial equation and boundary conditions. The calculation after the exercise lists the eigenvalues and allows any nonzero sine coefficient before choosing it to be one.

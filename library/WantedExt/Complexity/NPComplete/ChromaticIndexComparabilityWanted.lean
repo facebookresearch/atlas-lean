@@ -20,18 +20,12 @@ NP-complete even for COMPARABILITY graphs and for LINE graphs").
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Complexity.NPComplete.ChromaticIndexComparabilityMemNP
 public import CSLibExt.Computability.CookLevin
-public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.ComparabilityGraphSandwichWanted
-public import WantedExt.Complexity.NPComplete.EdgeColoringWanted
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.ChromaticIndexComparability
-
-open EdgeColoring (EdgeColoringInstance EdgeColoringFeasible)
 
 /-!
 # CHROMATIC INDEX for comparability graphs is NP-complete
@@ -51,40 +45,20 @@ repository's comparability predicate `ComparabilityGraphSandwich.IsComparability
 adjacency is the comparability relation of a strict partial order) of the graph
 `Cslib.Complexity.Karp.edgeGraph`, and `0 < K` (Johnson's "positive integer K").
 
-Membership in NP: the coloring is the certificate; comparability graphs are recognized in
-polynomial time. Isolated vertices change neither the class nor the answer, so the binary vertex
+Membership in NP: the certificate is an edge coloring together with a transitive orientation of
+the listed edges. Isolated vertices change neither the class nor the answer, so the binary vertex
 count does not make the problem succinct.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+`CSLibExt.Complexity.NPComplete.ChromaticIndexComparabilityDefs` defines this problem and
+`CSLibExt.Complexity.NPComplete.ChromaticIndexComparabilityMemNP` proves membership in
+`Cslib.Complexity.NP`. This module states the other half of NP-completeness described in
+`WantedExt/README.md`: a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed` from
+SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: a well-formed CHROMATIC INDEX instance (a simple edge list on
-`Fin n`) whose graph is a comparability graph, and `0 < K`. -/
-def WellFormed (i : EdgeColoringInstance) : Prop :=
-  EdgeColoring.WellFormed i ∧
-    ComparabilityGraphSandwich.IsComparabilityGraph (Cslib.Complexity.Karp.edgeGraph i.1 i.2.1) ∧
-    0 < i.2.2
-
-open Classical in
-/-- CHROMATIC INDEX for comparability graphs as a decision problem
-over bitstrings. -/
-noncomputable def chromaticIndexComparabilityDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := EdgeColoringInstance) x with
-  | some i => decide (WellFormed i ∧ EdgeColoringFeasible i)
-  | none => false
-
-/-- **CHROMATIC INDEX for comparability graphs belongs to NP.** A yes-instance has a polynomially
-bounded certificate checkable in polynomial time. -/
-public theorem_wanted chromaticIndexComparability_mem_NP :
-    chromaticIndexComparabilityDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to CHROMATIC INDEX for comparability graphs.** The reduction is polynomial-time
 and preserves the decision on every bit string.

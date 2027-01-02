@@ -58,7 +58,7 @@ public theorem genus_bounds_of_reduced_unicellular_hypermonopole {n g : ℕ}
   rw [hσ, hface] at hgenus
   constructor <;> omega
 
-private theorem cycleQuotientCount_finRotate {n : ℕ} (hn : 2 ≤ n) :
+public theorem cycleQuotientCount_finRotate {n : ℕ} (hn : 2 ≤ n) :
     cycleQuotientCount (finRotate n) = 1 := by
   rw [cycleQuotientCount_eq, Equiv.Perm.card_fixedPoints, Fintype.card_fin,
     cycleType_finRotate_of_le hn]

@@ -16,8 +16,8 @@ public import Mathlib.MeasureTheory.Integral.Prod
 public import MathlibExt.Analysis.PDE.PoissonDirichlet
 public import MathlibExt.Geometry.Manifold.SmoothBoundary
 
+import Domains.Biology.CancerGenomics.CahnHilliardDarcySolute
 import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.MeasureTheory.Function.LocallyIntegrable
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
@@ -79,7 +79,7 @@ namespace Domains.Biology.CancerGenomics.FisherKPPRadiotherapy
 open MeasureTheory Set Filter Topology Function
 open scoped ENNReal NNReal Manifold
 open MathlibExt.Analysis.SobolevMorreyWanted.Analysis.SobolevMorreyProblem (E partialDeriv)
-open MathlibExt.Analysis.PDE.EllipticRegularityWanted (IsTestFunctionOn IsWeakPartialDerivOn)
+open MathlibExt.Analysis.PDE.EllipticRegularityWanted (IsWeakPartialDerivOn)
 
 variable {d : ℕ}
 
@@ -452,32 +452,10 @@ private lemma integral_cylinder_mul_timeDeriv {Ω : Set (E d)} {f f' : ℝ → �
     _ = -∫ p in Ioo 0 T ×ˢ Ω, f' p.1 * φ p.1 p.2 := by
         rw [integral_neg, integral_cylinder h2]
 
-private lemma integral_partialDeriv_eq_zero {Ω : Set (E d)} {φ : E d → ℝ}
-    (hφ : IsTestFunctionOn Ω φ) (i : Fin d) : ∫ x in Ω, partialDeriv i φ x = 0 := by
-  have hdiff : Differentiable ℝ φ := hφ.1.differentiable (by simp)
-  have hcont : Continuous fun x => partialDeriv i φ x :=
-    (hφ.1.continuous_fderiv (by simp)).clm_apply continuous_const
-  have hcs : HasCompactSupport fun x => partialDeriv i φ x :=
-    (hφ.2.1.fderiv (𝕜 := ℝ)).comp_left
-      (g := fun L : E d →L[ℝ] ℝ => L (EuclideanSpace.single i (1 : ℝ))) (by simp)
-  rw [setIntegral_eq_integral_of_forall_compl_eq_zero]
-  · have h := integral_mul_fderiv_eq_neg_fderiv_mul_of_integrable (μ := volume)
-      (f := fun _ : E d => (1 : ℝ)) (g := φ) (v := EuclideanSpace.single i (1 : ℝ))
-      (by simp) (by simpa [partialDeriv] using hcont.integrable_of_hasCompactSupport hcs)
-      (by simpa using hφ.1.continuous.integrable_of_hasCompactSupport hφ.2.1)
-      (fun _ _ => differentiableAt_const _) (fun x _ => hdiff x)
-    simpa [partialDeriv] using h
-  · intro x hx
-    have hxs : x ∉ tsupport φ := fun h => hx (hφ.2.2 h)
-    have : fderiv ℝ φ x = 0 := by
-      by_contra h
-      exact hxs (support_fderiv_subset ℝ (mem_support.2 h))
-    simp [partialDeriv, this]
-
 private lemma isWeakPartialDerivOn_const {Ω : Set (E d)} (i : Fin d) (c : ℝ) :
     IsWeakPartialDerivOn Ω i (fun _ => c) (fun _ => 0) := by
   intro φ hφ
-  simp [integral_const_mul, integral_partialDeriv_eq_zero hφ i]
+  simp [integral_const_mul, CahnHilliardDarcySolute.integral_partialDeriv_eq_zero hφ i]
 
 private lemma isFiniteMeasure_cylinder {Ω : Set (E d)} (hΩ : volume Ω ≠ ∞) (T : ℝ) :
     IsFiniteMeasure (volume.restrict (Ioo 0 T ×ˢ Ω)) := by

@@ -35,7 +35,8 @@ example (z : Fin 1 → ℂ) : realCoords 1 z 0 = (z 0).re ∧ realCoords 1 z 1 =
 example (n : ℕ) (p : Fin n → ℂ) :
     (MetaMathlibExt.jacobianMatrix (fun x => realCoords n (id ((realCoords n).symm x)))
       (realCoords n p)).det = 1 := by
-  rw [det_jacobianMatrix_realCoords_eq_norm_sq isOpen_univ differentiableOn_id (Set.mem_univ p)]
+  rw [det_jacobianMatrix_realCoords_eq_norm_sq (isOpen_univ.mem_nhds (Set.mem_univ p))
+    differentiableOn_id]
   have h : (Matrix.of fun j k => fderiv ℂ (id : (Fin n → ℂ) → (Fin n → ℂ)) p (Pi.single k 1) j) =
       1 := by
     ext j k
@@ -48,8 +49,9 @@ example (n : ℕ) (a : ℂ) (p : Fin n → ℂ) :
       (realCoords n p)).det = ‖a‖ ^ (2 * n) := by
   have hf : (fun z : Fin n → ℂ => a • z) = ⇑(a • ContinuousLinearMap.id ℂ (Fin n → ℂ)) := by
     ext z; simp
-  rw [det_jacobianMatrix_realCoords_eq_norm_sq (f := fun z : Fin n → ℂ => a • z) isOpen_univ
-    (by rw [hf]; exact (ContinuousLinearMap.differentiable _).differentiableOn) (Set.mem_univ p)]
+  rw [det_jacobianMatrix_realCoords_eq_norm_sq (f := fun z : Fin n → ℂ => a • z)
+    (isOpen_univ.mem_nhds (Set.mem_univ p))
+    (by rw [hf]; exact (ContinuousLinearMap.differentiable _).differentiableOn)]
   have h : (Matrix.of fun j k => fderiv ℂ (fun z : Fin n → ℂ => a • z) p (Pi.single k 1) j) =
       Matrix.diagonal fun _ => a := by
     rw [hf, ContinuousLinearMap.fderiv]

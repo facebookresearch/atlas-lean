@@ -16,6 +16,10 @@ import Mathlib.Data.Nat.Find
 import Mathlib.Order.Fin.Basic
 import Mathlib.Order.Fin.Tuple
 
+/-! Every natural number has a unique strict binomial expansion in each positive rank, and the
+Macaulay lower transform bounds the shadow size of a finite family of monomials of the same
+positive degree from below. -/
+
 @[expose] public section
 
 namespace MetaMathlibExt
@@ -141,8 +145,39 @@ private lemma mms_rep_sum_lt (r bound : ℕ) (digits : Fin r → ℕ)
     dsimp [lower] at hlow
     omega
 
+/-- A strict cascade `d : Fin (r + 1) → ℕ` represents a number below
+`(d r + 1).choose (r + 1)`. -/
+private lemma mms_sum_lt_choose_last_succ (r : ℕ) (d : Fin (r + 1) → ℕ) (hd : StrictMono d) :
+    (∑ i, Nat.choose (d i) (i.1 + 1)) < Nat.choose (d (Fin.last r) + 1) (r + 1) :=
+  mms_rep_sum_lt (r + 1) (d (Fin.last r) + 1) d hd fun i =>
+    Nat.lt_succ_of_le (hd.monotone (Fin.le_last i))
+
+/-- If `n = ∑ i, f i` for a tuple `f` of `r + 1` naturals, then its last term is at most `n`. -/
+private lemma mms_last_le {r n : ℕ} {f : Fin (r + 1) → ℕ} (h : n = ∑ i, f i) :
+    f (Fin.last r) ≤ n :=
+  h ▸ Finset.single_le_sum_of_canonicallyOrdered (Finset.mem_univ _)
+
+/-- Let `f` and `g` be tuples of `r + 1` naturals with `g` strictly increasing. If
+`∑ᵢ (fᵢ choose (i + 1)) ≤ ∑ᵢ (gᵢ choose (i + 1))`, then the last entry of `f` is at most the
+last entry of `g`. -/
+private lemma mms_last_le_last (r : ℕ) (f g : Fin (r + 1) → ℕ) (hg : StrictMono g)
+    (h : (∑ i, Nat.choose (f i) (i.1 + 1)) ≤ ∑ i, Nat.choose (g i) (i.1 + 1)) :
+    f (Fin.last r) ≤ g (Fin.last r) :=
+  Nat.le_of_lt_succ <| (Nat.choose_mono (r + 1)).reflect_lt <|
+    (mms_last_le rfl).trans_lt (h.trans_lt (mms_sum_lt_choose_last_succ r g hg))
+
+/-- If `d : Fin (r + 1) → ℕ` is strictly increasing and `∑ᵢ (dᵢ choose (i + 1))` is positive,
+then its last entry is at least `r + 1`. -/
+private lemma mms_succ_le_last (r : ℕ) (d : Fin (r + 1) → ℕ) (hd : StrictMono d)
+    (hpos : 0 < ∑ i, Nat.choose (d i) (i.1 + 1)) : r + 1 ≤ d (Fin.last r) := by
+  by_contra! h
+  have hlt := mms_rep_sum_lt (r + 1) (r + 1) d hd fun i =>
+    (hd.monotone (Fin.le_last i)).trans_lt h
+  rw [Nat.choose_self] at hlt
+  omega
+
 /-- Strict binomial cascades of a fixed length are unique. -/
-private lemma mms_rep_unique (r : ℕ) (f g : Fin r → ℕ) (hf : StrictMono f)
+lemma mms_rep_unique (r : ℕ) (f g : Fin r → ℕ) (hf : StrictMono f)
     (hg : StrictMono g)
     (hsum : (∑ i, Nat.choose (f i) (i.1 + 1)) =
       ∑ i, Nat.choose (g i) (i.1 + 1)) : f = g := by
@@ -151,23 +186,8 @@ private lemma mms_rep_unique (r : ℕ) (f g : Fin r → ℕ) (hf : StrictMono f)
     funext i
     exact Fin.elim0 i
   | succ r ih =>
-    have htop : f (Fin.last r) = g (Fin.last r) := by
-      rcases lt_trichotomy (f (Fin.last r)) (g (Fin.last r)) with h | h | h
-      · have hbound : ∀ i, f i < g (Fin.last r) := by
-          intro i
-          exact (hf.monotone (Fin.le_last i)).trans_lt h
-        have hlt := mms_rep_sum_lt (r + 1) (g (Fin.last r)) f hf hbound
-        rw [hsum, Fin.sum_univ_castSucc] at hlt
-        simp only [Fin.val_castSucc, Fin.val_last] at hlt
-        omega
-      · exact h
-      · have hbound : ∀ i, g i < f (Fin.last r) := by
-          intro i
-          exact (hg.monotone (Fin.le_last i)).trans_lt h
-        have hlt := mms_rep_sum_lt (r + 1) (f (Fin.last r)) g hg hbound
-        rw [← hsum, Fin.sum_univ_castSucc] at hlt
-        simp only [Fin.val_castSucc, Fin.val_last] at hlt
-        omega
+    have htop : f (Fin.last r) = g (Fin.last r) :=
+      (mms_last_le_last r f g hg hsum.le).antisymm (mms_last_le_last r g f hf hsum.ge)
     let f' : Fin r → ℕ := fun i => f i.castSucc
     let g' : Fin r → ℕ := fun i => g i.castSucc
     have hsum' : (∑ i, Nat.choose (f' i) (i.1 + 1)) =
@@ -251,11 +271,8 @@ private lemma mms_shifted_sum_le (r : ℕ) (digits : Fin (r + 1) → ℕ)
     let lower : Fin (r + 1) → ℕ := fun i => digits i.castSucc
     have hlower : StrictMono lower := hstrict.comp Fin.strictMono_castSucc
     have hlow := ih lower hlower
-    have hprev : lower (Fin.last r) + 1 ≤ digits (Fin.last (r + 1)) := by
-      have := hstrict (Fin.castSucc_lt_last (Fin.last r))
-      change digits (Fin.last r).castSucc < digits (Fin.last (r + 1)) at this
-      change digits (Fin.last r).castSucc + 1 ≤ digits (Fin.last (r + 1))
-      omega
+    have hprev : lower (Fin.last r) + 1 ≤ digits (Fin.last (r + 1)) :=
+      hstrict (Fin.castSucc_lt_last (Fin.last r))
     have hmono : Nat.choose (lower (Fin.last r) + 1) r ≤
         Nat.choose (digits (Fin.last (r + 1))) r := Nat.choose_le_choose r hprev
     rw [Fin.sum_univ_castSucc]
@@ -272,21 +289,9 @@ private lemma mms_shifted_sum_le (r : ℕ) (digits : Fin (r + 1) → ℕ)
 /-- Cascade digits dominate their index. -/
 private lemma mms_digits_val_le (k : ℕ) (digits : Fin (k + 1) → ℕ) (hstrict : StrictMono digits)
     (i : Fin (k + 1)) : i.1 ≤ digits i := by
-  have h : ∀ n (hn : n < k + 1), n ≤ digits ⟨n, hn⟩ := by
-    intro n
-    induction n with
-    | zero =>
-      intro
-      exact Nat.zero_le _
-    | succ n ih =>
-      intro hn
-      have hn' : n < k + 1 := by omega
-      have hlt : (⟨n, hn'⟩ : Fin (k + 1)) < ⟨n + 1, hn⟩ :=
-        Fin.mk_lt_mk.mpr (by omega)
-      have h1 := hstrict hlt
-      have h2 := ih hn'
-      omega
-  exact h i.1 i.2
+  induction i using Fin.induction with
+  | zero => exact Nat.zero_le _
+  | succ i ih => exact Nat.succ_le_of_lt (ih.trans_lt (hstrict Fin.castSucc_lt_succ))
 
 /-- A bounded cascade has Macaulay value at most the preceding binomial coefficient. -/
 private lemma mms_lower_sum_le (r bound : ℕ) (digits : Fin (r + 1) → ℕ)
@@ -397,16 +402,15 @@ private lemma mms_macaulay_choose_sub_one (r c : ℕ) (hr : 0 < r) (hrc : r ≤ 
         congr 1
         omega
 
-/-- A nontrivial binomial column is strictly increasing. -/
-private lemma mms_choose_lt_succ (k x : ℕ) (hk : 0 < k) (hkx : k ≤ x + 1) :
-    Nat.choose x k < Nat.choose (x + 1) k := by
+/-- For `0 < k ≤ x`, if `y.choose k ≤ x.choose k` then `y ≤ x`. -/
+private lemma mms_le_of_choose_le (k : ℕ) {x y : ℕ} (hk : 0 < k) (hkx : k ≤ x)
+    (h : Nat.choose y k ≤ Nat.choose x k) : y ≤ x := by
+  by_contra! hxy
+  have hmono : Nat.choose (x + 1) k ≤ Nat.choose y k := Nat.choose_le_choose k hxy
   have hp : Nat.choose (x + 1) k = Nat.choose x (k - 1) + Nat.choose x k :=
     Nat.choose_eq_choose_pred_add (Nat.succ_pos x) hk
   have hpos : 0 < Nat.choose x (k - 1) := Nat.choose_pos (by omega)
-  calc
-    Nat.choose x k < Nat.choose x (k - 1) + Nat.choose x k :=
-      Nat.lt_add_of_pos_left hpos
-    _ = Nat.choose (x + 1) k := hp.symm
+  omega
 
 /-- The Macaulay value of zero is zero at every rank. -/
 private lemma mms_macaulay_zero (r : ℕ) : mms_macaulay r 0 = 0 := by
@@ -414,79 +418,28 @@ private lemma mms_macaulay_zero (r : ℕ) : mms_macaulay r 0 = 0 := by
   · simp [mms_macaulay]
   · simpa using mms_macaulay_choose_sub_one r r hr le_rfl
 
-/-- A strict cascade `d : Fin (r + 1) → ℕ` represents a number below
-`(d r + 1).choose (r + 1)`. -/
-private lemma mms_sum_lt_choose_last_succ (r : ℕ) (d : Fin (r + 1) → ℕ) (hd : StrictMono d) :
-    (∑ i, Nat.choose (d i) (i.1 + 1)) < Nat.choose (d (Fin.last r) + 1) (r + 1) :=
-  mms_rep_sum_lt (r + 1) (d (Fin.last r) + 1) d hd fun i =>
-    Nat.lt_succ_of_le (hd.monotone (Fin.le_last i))
-
-/-- The top digit of the canonical cascade is monotone in the represented number. -/
-private lemma mms_digits_last_mono (r n m : ℕ) (hnm : n ≤ m) :
-    mms_digits (r + 1) n (Fin.last r) ≤ mms_digits (r + 1) m (Fin.last r) := by
-  let dn := mms_digits (r + 1) n
-  let dm := mms_digits (r + 1) m
-  have hdn : StrictMono dn := mms_digits_strict (r + 1) n (by omega)
-  have hdm : StrictMono dm := mms_digits_strict (r + 1) m (by omega)
-  have hnsum := mms_digits_sum (r + 1) n (by omega)
-  have hmsum := mms_digits_sum (r + 1) m (by omega)
-  by_contra! h
-  change dm (Fin.last r) < dn (Fin.last r) at h
-  change n = ∑ i, Nat.choose (dn i) (i.1 + 1) at hnsum
-  change m = ∑ i, Nat.choose (dm i) (i.1 + 1) at hmsum
-  have hnTop : Nat.choose (dn (Fin.last r)) (r + 1) ≤ n := by
-    rw [hnsum, Fin.sum_univ_castSucc fun i => Nat.choose (dn i) (i.1 + 1)]
-    exact Nat.le_add_left _ _
-  have hmBound : m < Nat.choose (dm (Fin.last r) + 1) (r + 1) :=
-    hmsum ▸ mms_sum_lt_choose_last_succ r dm hdm
-  have hchoose : Nat.choose (dm (Fin.last r) + 1) (r + 1) ≤
-      Nat.choose (dn (Fin.last r)) (r + 1) :=
-    Nat.choose_le_choose (r + 1) (by omega)
-  omega
-
 /-- Increasing the input by one increases its Macaulay value by at most one. -/
 private lemma mms_macaulay_succ_le (r n : ℕ) :
     mms_macaulay r (n + 1) ≤ mms_macaulay r n + 1 := by
   induction r generalizing n with
   | zero => simp [mms_macaulay]
   | succ r ih =>
-    let dn := mms_digits (r + 1) n
-    let ds := mms_digits (r + 1) (n + 1)
-    have hdn : StrictMono dn := mms_digits_strict (r + 1) n (by omega)
-    have hds : StrictMono ds := mms_digits_strict (r + 1) (n + 1) (by omega)
-    have hnsum := mms_digits_sum (r + 1) n (by omega)
-    have hssum := mms_digits_sum (r + 1) (n + 1) (by omega)
-    change n = ∑ i, Nat.choose (dn i) (i.1 + 1) at hnsum
-    change n + 1 = ∑ i, Nat.choose (ds i) (i.1 + 1) at hssum
+    obtain ⟨dn, hdn, hnsum⟩ := exists_strictMono_eq_sum_choose (r + 1) n (by omega)
+    obtain ⟨ds, hds, hssum⟩ := exists_strictMono_eq_sum_choose (r + 1) (n + 1) (by omega)
     have htopLe : dn (Fin.last r) ≤ ds (Fin.last r) :=
-      mms_digits_last_mono r n (n + 1) (by omega)
+      mms_last_le_last r dn ds hds (by omega)
     have hnBound : n < Nat.choose (dn (Fin.last r) + 1) (r + 1) :=
       hnsum ▸ mms_sum_lt_choose_last_succ r dn hdn
-    have hsTop : Nat.choose (ds (Fin.last r)) (r + 1) ≤ n + 1 := by
-      rw [hssum, Fin.sum_univ_castSucc fun i => Nat.choose (ds i) (i.1 + 1)]
-      exact Nat.le_add_left _ _
-    have htopSucc : ds (Fin.last r) ≤ dn (Fin.last r) + 1 := by
-      by_contra! h
-      have hrle : r + 1 ≤ dn (Fin.last r) + 1 := by
-        by_contra! hsmall
-        have hz := Nat.choose_eq_zero_of_lt hsmall
-        omega
-      have hlt := mms_choose_lt_succ (r + 1) (dn (Fin.last r) + 1)
-        (by omega) (by omega)
-      change Nat.choose (dn (Fin.last r) + 1) (r + 1) <
-        Nat.choose (dn (Fin.last r) + 2) (r + 1) at hlt
-      have hmono : Nat.choose (dn (Fin.last r) + 2) (r + 1) ≤
-          Nat.choose (ds (Fin.last r)) (r + 1) :=
-        Nat.choose_le_choose (r + 1) (by omega)
-      omega
+    have hnTop : Nat.choose (dn (Fin.last r)) (r + 1) ≤ n := mms_last_le hnsum
+    have hsTop : Nat.choose (ds (Fin.last r)) (r + 1) ≤ n + 1 := mms_last_le hssum
+    have hrle : r ≤ dn (Fin.last r) := mms_digits_val_le r dn hdn (Fin.last r)
+    have htopSucc : ds (Fin.last r) ≤ dn (Fin.last r) + 1 :=
+      mms_le_of_choose_le (r + 1) (by omega) (by omega) (by omega)
     have hcases : ds (Fin.last r) = dn (Fin.last r) ∨
         ds (Fin.last r) = dn (Fin.last r) + 1 := by omega
     rcases hcases with hsame | hcarry
     · have hsplitn := mms_macaulay_split r n dn hdn hnsum
       have hsplits := mms_macaulay_split r (n + 1) ds hds hssum
-      have htopCard : Nat.choose (dn (Fin.last r)) (r + 1) ≤ n := by
-        rw [hnsum, Fin.sum_univ_castSucc fun i => Nat.choose (dn i) (i.1 + 1)]
-        exact Nat.le_add_left _ _
       have hrem : n + 1 - Nat.choose (ds (Fin.last r)) (r + 1) =
           (n - Nat.choose (dn (Fin.last r)) (r + 1)) + 1 := by
         rw [hsame]
@@ -506,13 +459,7 @@ private lemma mms_macaulay_succ_le (r n : ℕ) :
         simp only [show dn (Fin.last r) + 1 ≠ 0 by omega, ↓reduceIte,
           Nat.add_sub_cancel]
       have hold := mms_macaulay_choose_sub_one (r + 1) (ds (Fin.last r))
-        (by omega) (by
-          have hrle : r ≤ dn (Fin.last r) := by
-            by_contra! hsmall
-            have hz := Nat.choose_eq_zero_of_lt
-              (show dn (Fin.last r) + 1 < r + 1 by omega)
-            omega
-          omega)
+        (by omega) (by omega)
       have hnPred : Nat.choose (ds (Fin.last r)) (r + 1) - 1 = n := by omega
       rw [hnPred] at hold
       rw [hsVal, hold, hcarry]
@@ -550,34 +497,12 @@ private lemma mms_shifted_lower_max (r : ℕ) (digits : Fin (r + 2) → ℕ)
       dsimp [lower]
       exact Nat.add_right_cancel hsum
     have hbound := mms_shifted_sum_le (r + 1) lower hlower
-    have hprev : lower (Fin.last (r + 1)) + 1 ≤ digits (Fin.last (r + 2)) := by
-      have := hstrict (Fin.castSucc_lt_last (Fin.last (r + 1)))
-      change digits (Fin.last (r + 1)).castSucc < digits (Fin.last (r + 2)) at this
-      change digits (Fin.last (r + 1)).castSucc + 1 ≤ digits (Fin.last (r + 2))
-      omega
-    have hmono : Nat.choose (lower (Fin.last (r + 1)) + 1) (r + 1) ≤
-        Nat.choose (digits (Fin.last (r + 2))) (r + 1) :=
-      Nat.choose_le_choose (r + 1) hprev
-    have heq : lower (Fin.last (r + 1)) + 1 = digits (Fin.last (r + 2)) := by
-      by_contra! hne
-      have hpge : r + 1 ≤ lower (Fin.last (r + 1)) + 1 := by
-        have hv := mms_digits_val_le (r + 1) lower hlower (Fin.last (r + 1))
-        have hv' : r + 1 ≤ lower (Fin.last (r + 1)) := by
-          simpa only [Fin.val_last] using hv
-        omega
-      have hlt := mms_choose_lt_succ (r + 1) (lower (Fin.last (r + 1)) + 1)
-        (by omega) (by omega)
-      change Nat.choose (lower (Fin.last (r + 1)) + 1) (r + 1) <
-        Nat.choose (lower (Fin.last (r + 1)) + 2) (r + 1) at hlt
-      have hmono' : Nat.choose (lower (Fin.last (r + 1)) + 2) (r + 1) ≤
-          Nat.choose (digits (Fin.last (r + 2))) (r + 1) :=
-        Nat.choose_le_choose (r + 1) (by omega)
-      have hchooseEq : Nat.choose (lower (Fin.last (r + 1)) + 1) (r + 1) =
-          Nat.choose (digits (Fin.last (r + 2))) (r + 1) := by
-        apply Nat.le_antisymm hmono
-        rw [← hcard]
-        exact hbound
-      omega
+    have hprev : lower (Fin.last (r + 1)) + 1 ≤ digits (Fin.last (r + 2)) :=
+      hstrict (Fin.castSucc_lt_last (Fin.last (r + 1)))
+    have hpge : r + 1 ≤ lower (Fin.last (r + 1)) :=
+      mms_digits_val_le (r + 1) lower hlower (Fin.last (r + 1))
+    have heq : lower (Fin.last (r + 1)) + 1 = digits (Fin.last (r + 2)) :=
+      hprev.antisymm (mms_le_of_choose_le (r + 1) (by omega) (by omega) (hcard ▸ hbound))
     have hrec := ih lower hlower (by rw [hcard, heq])
     rw [Fin.sum_univ_castSucc]
     simp only [Fin.val_castSucc, Fin.val_last]
@@ -614,23 +539,14 @@ private lemma mms_macaulay_extended (r n : ℕ) (hr : 0 < r) (ext : Fin (r + 1) 
       have hnpos : n ≠ 0 := by omega
       rw [mms_macaulay_eq 1 n std (by omega) hstd hstdsum]
       simp [std, hnpos]
-    · let d := mms_digits (s + 2) n
-      have hd : StrictMono d := mms_digits_strict (s + 2) n (by omega)
-      have hdsum := mms_digits_sum (s + 2) n (by omega)
-      change n = ∑ i, Nat.choose (d i) (i.1 + 1) at hdsum
+    · obtain ⟨d, hd, hdsum⟩ := exists_strictMono_eq_sum_choose (s + 2) n (by omega)
       let q := d (Fin.last (s + 1))
       let e := ext (Fin.last (s + 2))
       have hStdBound : n < Nat.choose (q + 1) (s + 2) :=
         hdsum ▸ mms_sum_lt_choose_last_succ (s + 1) d hd
-      have hExtTop : Nat.choose e (s + 2) ≤ n := by
-        rw [hsum, Fin.sum_univ_castSucc]
-        simp only [Fin.val_castSucc, Fin.val_last]
-        exact Nat.le_add_left _ _
-      have heq : e ≤ q := by
-        by_contra! h
-        have hchoose : Nat.choose (q + 1) (s + 2) ≤ Nat.choose e (s + 2) :=
-          Nat.choose_le_choose (s + 2) (by omega)
-        omega
+      have hExtTop : Nat.choose e (s + 2) ≤ n := mms_last_le hsum
+      have heq : e ≤ q :=
+        Nat.le_of_lt_succ ((Nat.choose_mono (s + 2)).reflect_lt (hExtTop.trans_lt hStdBound))
       rcases heq.eq_or_lt with heq | heq
       · have hsplit := mms_macaulay_split (s + 1) n d hd hdsum
         let extLower : Fin (s + 2) → ℕ := fun i => ext i.castSucc
@@ -665,23 +581,13 @@ private lemma mms_macaulay_extended (r n : ℕ) (hr : 0 < r) (ext : Fin (r + 1) 
       · have hExtBound : n ≤ Nat.choose (e + 1) (s + 2) := by
           rw [hsum]
           exact mms_shifted_sum_le (s + 2) ext hext
-        have hStdTop : Nat.choose q (s + 2) ≤ n := by
-          rw [hdsum, Fin.sum_univ_castSucc fun i => Nat.choose (d i) (i.1 + 1)]
-          exact Nat.le_add_left _ _
+        have hStdTop : Nat.choose q (s + 2) ≤ n := mms_last_le hdsum
         have hchoose : Nat.choose (e + 1) (s + 2) ≤ Nat.choose q (s + 2) :=
           Nat.choose_le_choose (s + 2) (by omega)
         have hnEq : n = Nat.choose q (s + 2) := by omega
-        have hchooseEq : Nat.choose (e + 1) (s + 2) = Nat.choose q (s + 2) := by omega
-        have hq : q = e + 1 := by
-          by_contra! hne
-          have heVal : s + 2 ≤ e := by
-            have hv := mms_digits_val_le (s + 2) ext hext (Fin.last (s + 2))
-            simpa only [Fin.val_last] using hv
-          have hlt := mms_choose_lt_succ (s + 2) (e + 1) (by omega) (by omega)
-          rw [show e + 1 + 1 = e + 2 by omega] at hlt
-          have hmono : Nat.choose (e + 2) (s + 2) ≤ Nat.choose q (s + 2) :=
-            Nat.choose_le_choose (s + 2) (by omega)
-          omega
+        have heVal : s + 2 ≤ e := mms_digits_val_le (s + 2) ext hext (Fin.last (s + 2))
+        have hq : q = e + 1 :=
+          (mms_le_of_choose_le (s + 2) (by omega) (by omega) (by omega)).antisymm heq
         have hExtLower := mms_shifted_lower_max (s + 1) ext hext (by
           rw [← hsum, hnEq, hq])
         change (∑ i, if i.1 = 0 then 0 else Nat.choose (ext i - 1) (i.1 - 1)) =
@@ -732,22 +638,10 @@ private lemma mms_extended_or_step (r a : ℕ) (hr : 0 < r) (ha : 0 < a) :
   | ind r ih =>
     obtain rfl | s := r
     · omega
-    let d := mms_digits (s + 1) a
-    have hd : StrictMono d := mms_digits_strict (s + 1) a (by omega)
-    have hdsum := mms_digits_sum (s + 1) a (by omega)
-    change a = ∑ i, Nat.choose (d i) (i.1 + 1) at hdsum
+    obtain ⟨d, hd, hdsum⟩ := exists_strictMono_eq_sum_choose (s + 1) a (by omega)
     let q := d (Fin.last s)
     let x := a - Nat.choose q (s + 1)
-    have hq : s + 1 ≤ q := by
-      have hv := mms_digits_val_le s d hd (Fin.last s)
-      change s ≤ q at hv
-      by_contra! hnot
-      have hbound : a < Nat.choose (q + 1) (s + 1) :=
-        hdsum ▸ mms_sum_lt_choose_last_succ s d hd
-      have hqr : q = s := by omega
-      rw [hqr] at hbound
-      simp at hbound
-      omega
+    have hq : s + 1 ≤ q := mms_succ_le_last s d hd (hdsum ▸ ha)
     have hsplit : a = (∑ i : Fin s, Nat.choose (d i.castSucc) (i.1 + 1)) +
         Nat.choose q (s + 1) :=
       hdsum.trans (Fin.sum_univ_castSucc fun i => Nat.choose (d i) (i.1 + 1))
@@ -782,16 +676,8 @@ private lemma mms_extended_or_step (r a : ℕ) (hr : 0 < r) (ha : 0 < a) :
         omega
       rcases ih s (by omega) x hs (by omega) with hext | hstep
       · obtain ⟨lower, hlower, hlowerSum⟩ := hext
-        have hlast : lower (Fin.last s) < q := by
-          by_contra! hnot
-          have hchoose : Nat.choose q s ≤ Nat.choose (lower (Fin.last s)) s :=
-            Nat.choose_le_choose s (by omega)
-          have hterm : Nat.choose (lower (Fin.last s)) s ≤ x := by
-            have hLowerSplit := hlowerSum
-            rw [Fin.sum_univ_castSucc] at hLowerSplit
-            simp only [Fin.val_castSucc, Fin.val_last] at hLowerSplit
-            omega
-          omega
+        have hlast : lower (Fin.last s) < q :=
+          (Nat.choose_mono s).reflect_lt ((mms_last_le hlowerSum).trans_lt hx)
         have hlowerTop : ∀ i, lower i < q := by
           intro i
           exact (hlower.monotone (Fin.le_last i)).trans_lt hlast
@@ -827,36 +713,24 @@ private lemma mms_top_comparison (k n a b : ℕ) (hadd : a + b = n)
     (hbsum : b = ∑ i, Nat.choose (db i) (i.1 + 1)) :
     da (Fin.last k) < dn (Fin.last (k + 1)) ∧
       dn (Fin.last (k + 1)) ≤ db (Fin.last (k + 1)) + 1 := by
-  let A := da (Fin.last k)
   let N := dn (Fin.last (k + 1))
   let B := db (Fin.last (k + 1))
   have hma := mms_macaulay_eq (k + 2) n dn (by omega) hdn hnsum
   constructor
-  · by_contra! hnot
-    have hbound :
+  · have hbound :
         (∑ i, if dn i = 0 then 0 else Nat.choose (dn i - 1) i.1) ≤
-          Nat.choose N (k + 1) := by
-      apply mms_lower_sum_le (k + 1) (N + 1) dn hdn
-      intro i
-      have hi := hdn.monotone (Fin.le_last i)
-      change dn i < dn (Fin.last (k + 1)) + 1
-      omega
-    have hchooseNA : Nat.choose N (k + 1) ≤ Nat.choose A (k + 1) :=
-      Nat.choose_le_choose (k + 1) (by omega)
-    have htopA : Nat.choose A (k + 1) ≤ a := by
-      rw [hasum, Fin.sum_univ_castSucc fun i => Nat.choose (da i) (i.1 + 1)]
-      exact Nat.le_add_left _ _
-    rw [hma] at hlt
-    omega
+          Nat.choose N (k + 1) :=
+      mms_lower_sum_le (k + 1) (N + 1) dn hdn fun i =>
+        Nat.lt_succ_of_le (hdn.monotone (Fin.le_last i))
+    exact (Nat.choose_mono (k + 1)).reflect_lt
+      ((mms_last_le hasum).trans_lt (hlt.trans_le (hma.trans_le hbound)))
   · by_contra! hnot
     have hbBound : b < Nat.choose (B + 1) (k + 2) :=
       hbsum ▸ mms_sum_lt_choose_last_succ (k + 1) db hdb
     have hBN : B + 1 ≤ N - 1 := by omega
     have hbN : b < Nat.choose (N - 1) (k + 2) :=
       lt_of_lt_of_le hbBound (Nat.choose_le_choose (k + 2) hBN)
-    have htopN : Nat.choose N (k + 2) ≤ n := by
-      rw [hnsum, Fin.sum_univ_castSucc fun i => Nat.choose (dn i) (i.1 + 1)]
-      exact Nat.le_add_left _ _
+    have htopN : Nat.choose N (k + 2) ≤ n := mms_last_le hnsum
     let rem := n - Nat.choose N (k + 2)
     have hnSplit : n = Nat.choose N (k + 2) + rem := by omega
     have hsplit := mms_macaulay_split (k + 1) n dn hdn hnsum
@@ -905,18 +779,9 @@ private lemma mms_redistribute (r a b : ℕ)
     apply max_lt_max
     · exact hext (Fin.strictMono_succ hij)
     · exact hdb (Fin.strictMono_castSucc hij)
-  have hextTopLe : ext (Fin.last (r + 1)) ≤ da (Fin.last r) := by
-    by_contra! hnot
-    have haBound : a < Nat.choose (da (Fin.last r) + 1) (r + 1) :=
-      hasum ▸ mms_sum_lt_choose_last_succ r da hda
-    have htopTerm : Nat.choose (ext (Fin.last (r + 1))) (r + 1) ≤ a := by
-      rw [haext, Fin.sum_univ_castSucc]
-      simp only [Fin.val_castSucc, Fin.val_last]
-      exact Nat.le_add_left _ _
-    have hchoose : Nat.choose (da (Fin.last r) + 1) (r + 1) ≤
-        Nat.choose (ext (Fin.last (r + 1))) (r + 1) :=
-      Nat.choose_le_choose (r + 1) (by omega)
-    omega
+  have hextTopLe : ext (Fin.last (r + 1)) ≤ da (Fin.last r) :=
+    Nat.le_of_lt_succ <| (Nat.choose_mono (r + 1)).reflect_lt <|
+      (mms_last_le haext).trans_lt (hasum ▸ mms_sum_lt_choose_last_succ r da hda)
   have hextDb : ext (Fin.last (r + 1)) < db (Fin.last (r + 1)) :=
     hextTopLe.trans_lt htop
   have htail : StrictMono tail := by
@@ -1047,18 +912,9 @@ private lemma mms_split_ineq (r n a b : ℕ) (hr : 0 < r) (hadd : a + b = n)
         rw [hb, mms_macaulay_zero]
         omega
       have ha : 0 < a := Nat.pos_of_ne_zero ha0
-      let da := mms_digits (s + 1) a
-      let db := mms_digits (s + 2) b
-      let dn := mms_digits (s + 2) n
-      have hda : StrictMono da := mms_digits_strict (s + 1) a (by omega)
-      have hdb : StrictMono db := mms_digits_strict (s + 2) b (by omega)
-      have hdn : StrictMono dn := mms_digits_strict (s + 2) n (by omega)
-      have hasum := mms_digits_sum (s + 1) a (by omega)
-      have hbsum := mms_digits_sum (s + 2) b (by omega)
-      have hnsum := mms_digits_sum (s + 2) n (by omega)
-      change a = ∑ i, Nat.choose (da i) (i.1 + 1) at hasum
-      change b = ∑ i, Nat.choose (db i) (i.1 + 1) at hbsum
-      change n = ∑ i, Nat.choose (dn i) (i.1 + 1) at hnsum
+      obtain ⟨da, hda, hasum⟩ := exists_strictMono_eq_sum_choose (s + 1) a (by omega)
+      obtain ⟨db, hdb, hbsum⟩ := exists_strictMono_eq_sum_choose (s + 2) b (by omega)
+      obtain ⟨dn, hdn, hnsum⟩ := exists_strictMono_eq_sum_choose (s + 2) n (by omega)
       have hcomp := mms_top_comparison s n a b hadd hlt da dn db hdn hdb
         hasum hnsum hbsum
       by_cases hcase : da (Fin.last s) < db (Fin.last (s + 1))
@@ -1090,24 +946,14 @@ private lemma mms_split_ineq (r n a b : ℕ) (hr : 0 < r) (hadd : a + b = n)
         let a0 := a - Nat.choose (D - 1) (s + 1)
         let b0 := b - Nat.choose (D - 1) (s + 2)
         let n0 := n - Nat.choose D (s + 2)
-        have hD : s + 2 ≤ D := by
-          have hv := mms_digits_val_le s da hda (Fin.last s)
-          change s ≤ da (Fin.last s) at hv
-          have htopEq : da (Fin.last s) = D - 1 := by
-            dsimp [D]
-            omega
-          by_contra! hnot
-          have hdeq : da (Fin.last s) = s := by omega
-          have hbound : a < Nat.choose (da (Fin.last s) + 1) (s + 1) :=
-            hasum ▸ mms_sum_lt_choose_last_succ s da hda
-          rw [hdeq] at hbound
-          simp at hbound
-          omega
         have htopAEq : da (Fin.last s) = D - 1 := by
           dsimp [D]
           omega
         have htopBEq : db (Fin.last (s + 1)) = D - 1 := by
           dsimp [D]
+          omega
+        have hD : s + 2 ≤ D := by
+          have hv := mms_succ_le_last s da hda (hasum ▸ ha)
           omega
         have htopNEq : dn (Fin.last (s + 1)) = D := rfl
         have haSplit : a = (∑ i : Fin s, Nat.choose (da i.castSucc) (i.1 + 1)) +
@@ -1183,65 +1029,10 @@ private lemma shadow_mem_degree (k : ℕ) (A : Finset (ℕ →₀ ℕ)) (b : ℕ
   beta_reduce at hsum
   omega
 
-/-- The shadow of a family containing a positive-degree multiset is nonempty. -/
-private lemma shadow_nonempty_of_mem (A : Finset (ℕ →₀ ℕ)) (a : ℕ →₀ ℕ) (ha : a ∈ A)
-    (hpos : 0 < a.sum (fun _ e => e)) :
-    (A.biUnion fun a => a.support.image fun i => a.update i (a i - 1)).Nonempty := by
-  have hsupp : a.support.Nonempty := by
-    by_contra h
-    rw [Finset.not_nonempty_iff_eq_empty] at h
-    have ha0 : a = 0 := Finsupp.support_eq_empty.mp h
-    rw [ha0] at hpos
-    simp at hpos
-  obtain ⟨i, hi⟩ := hsupp
-  exact ⟨_, Finset.mem_biUnion.mpr ⟨a, ha, Finset.mem_image.mpr ⟨i, hi, rfl⟩⟩⟩
-
-/-- The bound holds for families of degree-one multisets (singletons). -/
-private lemma macaulay_degree_one (A : Finset (ℕ →₀ ℕ)) (digits : Fin 1 → ℕ)
-    (hdegree : ∀ a ∈ A, a.sum (fun _ e => e) = 1)
-    (hcard : A.card = ∑ i, Nat.choose (digits i) (i.1 + 1)) :
-    (∑ i, if digits i = 0 then 0 else Nat.choose (digits i - 1) i.1) ≤
-      (A.biUnion fun a => a.support.image fun i => a.update i (a i - 1)).card := by
-  have hterm : ∀ i : Fin 1,
-      (if digits i = 0 then 0 else Nat.choose (digits i - 1) i.1) ≤ 1 := by
-    intro i
-    by_cases h : digits i = 0
-    · simp [h]
-    · simp only [h, ite_false]
-      have hi : i.1 = 0 := by
-        have h1 := i.2
-        omega
-      rw [hi, Nat.choose_zero_right]
-  have hLHS : (∑ i, if digits i = 0 then 0 else Nat.choose (digits i - 1) i.1) ≤ 1 := by
-    calc (∑ i, if digits i = 0 then 0 else Nat.choose (digits i - 1) i.1)
-        ≤ ∑ _i : Fin 1, 1 := Finset.sum_le_sum fun i _ => hterm i
-      _ = 1 := by simp
-  by_cases hA : A.Nonempty
-  · obtain ⟨a, ha⟩ := hA
-    have hpos : 0 < a.sum (fun _ e => e) := by
-      rw [hdegree a ha]
-      exact Nat.one_pos
-    have hshadow := shadow_nonempty_of_mem A a ha hpos
-    have hcardpos :
-        0 < (A.biUnion fun a => a.support.image fun i => a.update i (a i - 1)).card :=
-      Finset.card_pos.mpr hshadow
-    omega
-  · rw [Finset.not_nonempty_iff_eq_empty] at hA
-    subst hA
-    have hsum0 : ∑ i : Fin 1, Nat.choose (digits i) (i.1 + 1) = 0 := by
-      simpa using hcard.symm
-    have hterm0 :
-        ∀ i ∈ (Finset.univ : Finset (Fin 1)), Nat.choose (digits i) (i.1 + 1) = 0 :=
-      (Finset.sum_eq_zero_iff_of_nonneg (fun i _ => Nat.zero_le _)).mp hsum0
-    have h0 : ∀ i : Fin 1, digits i = 0 := by
-      intro i
-      have h1 := hterm0 i (Finset.mem_univ i)
-      have hi1 : i.1 + 1 = 1 := by
-        have h2 := i.2
-        omega
-      rw [hi1, Nat.choose_one_right] at h1
-      exact h1
-    simp [h0]
+/-- A monomial of nonzero degree has nonempty support. -/
+private lemma mms_support_nonempty (a : ℕ →₀ ℕ) (ha : a.sum (fun _ e => e) ≠ 0) :
+    a.support.Nonempty :=
+  Finsupp.support_nonempty_iff.mpr fun h => ha (by simp [h])
 
 /-- Delete one copy of coordinate `p`. -/
 private noncomputable def mms_lower (p : ℕ) (a : ℕ →₀ ℕ) : ℕ →₀ ℕ :=
@@ -1341,33 +1132,20 @@ private lemma mms_raise_shadow_subset (p : ℕ) (A P : Finset (ℕ →₀ ℕ))
         exact Finsupp.mem_support_iff.mp hq)
     · exact (mms_raise_lower_comm p q hqp a (hpos a ha)).symm
 
-/-- Empty families contribute no shadow terms. -/
-private lemma macaulay_empty (k : ℕ) (digits : Fin (k + 1) → ℕ)
-    (hstrict : StrictMono digits)
-    (hcard : (0 : ℕ) = ∑ i, Nat.choose (digits i) (i.1 + 1)) :
-    (∑ i, if digits i = 0 then 0 else Nat.choose (digits i - 1) i.1) = 0 := by
-  have hsum0 : ∑ i : Fin (k + 1), Nat.choose (digits i) (i.1 + 1) = 0 := hcard.symm
-  have hterm0 : ∀ i ∈ (Finset.univ : Finset (Fin (k + 1))),
-      Nat.choose (digits i) (i.1 + 1) = 0 :=
-    (Finset.sum_eq_zero_iff_of_nonneg (fun i _ => Nat.zero_le _)).mp hsum0
-  have hdig : ∀ i : Fin (k + 1), digits i = i.1 := by
-    intro i
-    have h1 := hterm0 i (Finset.mem_univ i)
-    have hle : digits i ≤ i.1 := by
-      by_contra hcon
-      have hlt : i.1 < digits i := Nat.lt_of_not_ge hcon
-      have hpos : 0 < Nat.choose (digits i) (i.1 + 1) :=
-        Nat.choose_pos (by omega)
-      omega
-    have hge : i.1 ≤ digits i := mms_digits_val_le k digits hstrict i
+/-- For a finite family `A` of degree-one monomials, the rank-one Macaulay value of `A.card` is
+at most the size of the shadow of `A`. -/
+private lemma macaulay_degree_one (A : Finset (ℕ →₀ ℕ))
+    (hdegree : ∀ a ∈ A, a.sum (fun _ e => e) = 1) :
+    mms_macaulay 1 A.card ≤ (mms_shadow A).card := by
+  obtain rfl | ⟨a, ha⟩ := A.eq_empty_or_nonempty
+  · simp [mms_macaulay_zero]
+  · obtain ⟨i, hi⟩ := mms_support_nonempty a (by simp [hdegree a ha])
+    have hshadow : 0 < (mms_shadow A).card := Finset.card_pos.mpr
+      ⟨_, Finset.mem_biUnion.mpr ⟨a, ha, Finset.mem_image_of_mem _ hi⟩⟩
+    have hle : mms_macaulay 1 A.card ≤ 1 := by
+      simp only [mms_macaulay, Fin.sum_univ_one]
+      split <;> simp
     omega
-  apply Finset.sum_eq_zero
-  intro i _
-  rw [hdig i]
-  by_cases hi : i.1 = 0
-  · simp [hi]
-  · simp only [hi, ite_false]
-    exact Nat.choose_eq_zero_of_lt (by omega)
 
 /-- **Macaulay's theorem for monomials.** Let $k \ge 0$ and let $A$ be a finite set of
 monomials of degree $k + 1$ in the variables $x_0, x_1, x_2, \dots$, given by their exponent
@@ -1402,18 +1180,13 @@ public theorem macaulay_multiset_shadow_minimal
       (A.biUnion fun a => a.support.image fun i => a.update i (a i - 1)).card := by
   induction hm : k + A.card using Nat.strong_induction_on generalizing k A digits with
   | ind n ih =>
+  rw [← mms_macaulay_eq (k + 1) A.card digits (by omega) hstrict hcard]
+  change mms_macaulay (k + 1) A.card ≤ (mms_shadow A).card
   obtain rfl | k := k
-  · exact macaulay_degree_one A digits hdegree hcard
+  · exact macaulay_degree_one A hdegree
   · by_cases hA : A.Nonempty
     · obtain ⟨seed, hseed⟩ := hA
-      have hseedSupp : seed.support.Nonempty := by
-        by_contra h
-        rw [Finset.not_nonempty_iff_eq_empty] at h
-        have hseedZero : seed = 0 := Finsupp.support_eq_empty.mp h
-        have hdeg := hdegree seed hseed
-        rw [hseedZero] at hdeg
-        simp at hdeg
-      obtain ⟨p, hp⟩ := hseedSupp
+      obtain ⟨p, hp⟩ := mms_support_nonempty seed (by simp [hdegree seed hseed])
       have hseedp : seed p ≠ 0 := Finsupp.mem_support_iff.mp hp
       let P := A.filter fun a => a p ≠ 0
       let C := A.filter fun a => a p = 0
@@ -1461,16 +1234,10 @@ public theorem macaulay_multiset_shadow_minimal
       have hCdegree : ∀ c ∈ C, c.sum (fun _ e => e) = k + 2 := by
         intro c hc
         exact hdegree c (hCsubset hc)
-      let dB := mms_digits (k + 1) B.card
-      let dC := mms_digits (k + 2) C.card
-      have hdB : StrictMono dB := mms_digits_strict (k + 1) B.card (by omega)
-      have hdC : StrictMono dC := mms_digits_strict (k + 2) C.card (by omega)
-      have hBrep : B.card = ∑ i, Nat.choose (dB i) (i.1 + 1) :=
-        mms_digits_sum (k + 1) B.card (by omega)
-      have hCrep : C.card = ∑ i, Nat.choose (dC i) (i.1 + 1) :=
-        mms_digits_sum (k + 2) C.card (by omega)
-      have hBbound := ih (k + B.card) (by omega) k B dB hBdegree hdB hBrep rfl
-      have hCbound := ih (k + 1 + C.card) (by omega) (k + 1) C dC hCdegree hdC hCrep rfl
+      have hBbound := ih (k + B.card) (by omega) k B _ hBdegree
+        (mms_digits_strict (k + 1) B.card (by omega)) (mms_digits_sum (k + 1) B.card (by omega)) rfl
+      have hCbound := ih (k + 1 + C.card) (by omega) (k + 1) C _ hCdegree
+        (mms_digits_strict (k + 2) C.card (by omega)) (mms_digits_sum (k + 2) C.card (by omega)) rfl
       change mms_macaulay (k + 1) B.card ≤ (mms_shadow B).card at hBbound
       change mms_macaulay (k + 2) C.card ≤ (mms_shadow C).card at hCbound
       let R := (mms_shadow B).image (mms_raise p)
@@ -1501,7 +1268,6 @@ public theorem macaulay_multiset_shadow_minimal
           _ = (mms_shadow C ∪ R).card :=
             (Finset.card_union_of_disjoint hdisjoint).symm
           _ ≤ (mms_shadow A).card := Finset.card_le_card hUnionSubset
-      rw [← mms_macaulay_eq (k + 2) A.card digits (by omega) hstrict hcard]
       change mms_macaulay (k + 2) A.card ≤ (mms_shadow A).card
       by_cases hlarge : mms_macaulay (k + 2) A.card ≤ B.card
       · exact hlarge.trans (Finset.card_le_card hBsubsetShadow)
@@ -1511,12 +1277,7 @@ public theorem macaulay_multiset_shadow_minimal
         change mms_macaulay (k + 1) B.card + mms_macaulay (k + 2) C.card ≥
           mms_macaulay (k + 2) A.card at hnum
         omega
-    · rw [Finset.not_nonempty_iff_eq_empty] at hA
-      subst hA
-      have h0 : (0 : ℕ) = ∑ i, Nat.choose (digits i) (i.1 + 1) := by
-        simpa using hcard
-      rw [macaulay_empty (k + 1) digits hstrict h0]
-      simp
+    · simp [Finset.not_nonempty_iff_eq_empty.mp hA, mms_macaulay_zero]
 
 end
 end MetaMathlibExt

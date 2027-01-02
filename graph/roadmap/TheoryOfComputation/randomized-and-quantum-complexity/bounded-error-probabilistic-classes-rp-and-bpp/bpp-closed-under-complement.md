@@ -1,26 +1,29 @@
 # BPP is closed under complement
 
-A decision problem belongs to BPP if and only if its complement belongs to BPP, that is $\mathsf{BPP} = \mathsf{coBPP}$.
-
-## Proof sketch
-
-In the definition of BPP the acceptance thresholds, at least $2/3$ on members and at most $1/3$ on non-members, are symmetric, so negating the output of the polynomial-time verifier gives a verifier for the complement.
+Let $L$ be a decision problem on bitstrings and let $L^c$ accept exactly the strings that $L$ rejects.
+Then $L$ belongs to bounded-error probabilistic polynomial time ($\mathsf{BPP}$) if and only if $L^c$ does.
+Equivalently, $\mathsf{BPP} = \mathsf{coBPP}$, where $\mathsf{coBPP}$ consists of the problems whose complements lie in $\mathsf{BPP}$.
 
 ## Depends on
 
+- [Decision problems](../../complexity-classes/the-classes-p-np-and-conp/decision-problem.md)
 - [BPP](../../complexity-classes/time-and-space-complexity-classes/bpp.md)
 
 ## Proof depends on
 
 - [BPP](../../complexity-classes/time-and-space-complexity-classes/bpp.md)
 - [Polynomial-time computable functions](../../complexity-classes/the-classes-p-np-and-conp/is-poly-time.md)
+- [Polynomial-time functions are closed under composition](../../turing-machines/multi-tape-and-multi-stack/composition-of-multi-stack-machines/comp-2.md)
+- [Wrapping a bit in a list takes polynomial time](../../complexity-classes/the-classes-p-np-and-conp/boolean-closure-of-canonical-p/is-poly-time-singleton.md)
+- [Duplicating a bit list takes polynomial time](../../complexity-classes/the-classes-p-np-and-conp/boolean-closure-of-canonical-p/is-poly-time-dup.md)
+- [Combining the heads of a pair takes polynomial time](../../complexity-classes/the-classes-p-np-and-conp/boolean-closure-of-canonical-p/is-poly-time-heads.md)
 
 ## Expansion
 
 This page becomes ready once:
 
-- The negation of a polynomial-time computable Boolean function is polynomial-time computable (proof prerequisite; not yet stated)
+- The statement is checked against Arora and Barak's book, and the citation below gives its exact locator there (source check; the book has not been read)
 
 ## Sources
 
-- Sanjeev Arora and Boaz Barak, *Computational Complexity: A Modern Approach*, web draft of 2007-01-08, <https://theory.cs.princeton.edu/complexity/>: Section 7.7, proof of Theorem 7.18 ("BPP is closed under complementation (i.e., BPP = coBPP)").
+- S. Arora and B. Barak, *Computational Complexity: A Modern Approach*, Cambridge University Press, 2009, <https://doi.org/10.1017/CBO9780511804090>.

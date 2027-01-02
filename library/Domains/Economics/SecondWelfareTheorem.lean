@@ -95,77 +95,6 @@ def IsBudgetOptimal {I L : Type*} [Fintype L] (u : I → (L → ℝ) → ℝ)
     (p : L → ℝ) (x : I → L → ℝ) : Prop :=
   ∀ i, ∀ z ∈ consumptionSet L, value p z ≤ value p (x i) → u i z ≤ u i (x i)
 
-private theorem consumptionSet_convex (L : Type*) :
-    Convex ℝ (consumptionSet L) := by
-  intro x hx y hy a b ha hb hab
-  simp only [consumptionSet, Set.mem_ofPred] at hx hy ⊢
-  intro l
-  have h1 : ((a • x + b • y : L → ℝ)) l = a * x l + b * y l := by
-    simp [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-  rw [h1]
-  exact add_nonneg (mul_nonneg ha (hx l)) (mul_nonneg hb (hy l))
-
-private theorem value_add {L : Type*} [Fintype L] (p a b : L → ℝ) :
-    value p (a + b) = value p a + value p b := by
-  unfold value
-  rw [← Finset.sum_add_distrib]
-  apply Finset.sum_congr rfl
-  intro l _
-  rw [Pi.add_apply, mul_add]
-
-private theorem value_smul {L : Type*} [Fintype L] (p : L → ℝ) (t : ℝ) (z : L → ℝ) :
-    value p (t • z) = t * value p z := by
-  unfold value
-  have h : ∀ l : L, p l * (t • z) l = t * (p l * z l) := by
-    intro l
-    simp only [Pi.smul_apply, smul_eq_mul]
-    ring
-  simp only [h]
-  rw [Finset.mul_sum]
-
-private theorem value_sum {I L : Type*} [Fintype I] [Fintype L] (p : L → ℝ) (z : I → L → ℝ) :
-    value p (∑ i, z i) = ∑ i, value p (z i) := by
-  unfold value
-  have h1 : ∀ l : L, p l * (∑ i, z i) l = ∑ i, p l * z i l := by
-    intro l
-    rw [Finset.sum_apply]
-    rw [Finset.mul_sum]
-  simp only [h1]
-  rw [Finset.sum_comm]
-
-private theorem value_continuous {L : Type*} [Fintype L] (p : L → ℝ) :
-    Continuous (fun z : L → ℝ => value p z) := by
-  unfold value
-  exact continuous_finsetSum _ (fun l _ => continuous_const.mul (continuous_apply l))
-
--- Strictly positive bundles are open and inside the consumption set
-private theorem posBundles_open (L : Type*) [Finite L] :
-    IsOpen {z : L → ℝ | ∀ l, 0 < z l} := by
-  have heq : {z : L → ℝ | ∀ l, 0 < z l} = ⋂ l, {z : L → ℝ | 0 < z l} := by
-    ext z
-    simp
-  rw [heq]
-  apply isOpen_iInter_of_finite
-  intro l
-  have : {z : L → ℝ | 0 < z l} = (fun z : L → ℝ => z l) ⁻¹' Set.Ioi 0 := by
-    ext z
-    simp
-  rw [this]
-  exact isOpen_Ioi.preimage (continuous_apply l)
-
-private theorem posBundles_subset (L : Type*) :
-    {z : L → ℝ | ∀ l, 0 < z l} ⊆ consumptionSet L := by
-  intro z hz l
-  exact le_of_lt (hz l)
-
-private theorem mem_interior_consumptionSet_of_pos {L : Type*} [Finite L] {z : L → ℝ}
-    (h : ∀ l, 0 < z l) : z ∈ interior (consumptionSet L) := by
-  have hopen := posBundles_open L
-  have hsub := posBundles_subset L
-  have hmem : z ∈ {z : L → ℝ | ∀ l, 0 < z l} := h
-  have hsub2 := interior_maximal hsub hopen
-  exact hsub2 hmem
-
 open Filter Topology in
 /-- Let `f` be continuous within `S` at `z` with `c < f z`, and let `γ : ℝ → E` be continuous
 at `0` with `γ 0 = z` and `γ t ∈ S` for all `t ∈ (0, 1]`. Then `c < f (γ t)` for some
@@ -243,11 +172,10 @@ theorem exists_isQuasiSupportingPrice {I L : Type*} [Fintype I] [Fintype L]
       obtain ⟨δstar, hδstar, hutil_star⟩ :=
         exists_mem_Ioc_lt_along_path ((hcont i).continuousWithinAt hz₀X) hutil₀
           hy_cont.continuousAt hy0 (fun δ hδ => hyX δ hδ.1)
-      have hy_interior_X : y δstar ∈ interior (consumptionSet L) :=
-        mem_interior_consumptionSet_of_pos (hy_pos δstar hδstar.1)
       -- ball inside X
       have hX_nhds : consumptionSet L ∈ nhds (y δstar) :=
-        mem_interior_iff_mem_nhds.mp hy_interior_X
+        Filter.mem_of_superset (set_pi_mem_nhds Set.finite_univ fun l _ =>
+          Ici_mem_nhds (hy_pos δstar hδstar.1 l)) fun _ hz l => hz l trivial
       obtain ⟨r₁, hr₁pos, hr₁sub⟩ := Metric.mem_nhds_iff.mp hX_nhds
       -- continuity at y* gives r₂ keeping utility above
       obtain ⟨r₂, hr₂pos, hutil_close_star⟩ := Metric.eventually_nhds_iff.mp
@@ -393,14 +321,13 @@ theorem exists_isQuasiSupportingPrice {I L : Type*} [Fintype I] [Fintype L]
       rw [hval_eq w, hval_eq ω]
       exact neg_le_neg h2
     have hωeq : value p ω = ∑ i, value p (x i) := by
-      rw [← hsum, value_sum]
+      rw [← hsum]
+      exact dotProduct_sum p Finset.univ x
     have hsum_ineq : ∀ z : I → L → ℝ, (∀ i, z i ∈ V i) →
         ∑ i, value p (x i) ≤ ∑ i, value p (z i) := by
       intro z hzV
       have hwW : (∑ i, z i) ∈ W := ⟨z, hzV, rfl⟩
-      have hle := hagg _ hwW
-      rw [hωeq, value_sum] at hle
-      exact hle
+      exact hωeq.symm.le.trans ((hagg _ hwW).trans (dotProduct_sum p Finset.univ z).le)
     -- Individual support from aggregate inequality
     refine ⟨p, hpne, ?_⟩
     intro i z hzX hutil
@@ -412,7 +339,9 @@ theorem exists_isQuasiSupportingPrice {I L : Type*} [Fintype I] [Fintype L]
     have hnR_pos : (0 : ℝ) < (Fintype.card I : ℝ) := Nat.cast_pos.mpr hnpos
     set eps : ℝ := gap / (Fintype.card I : ℝ) with heps_def
     have heps_pos : (0 : ℝ) < eps := div_pos hgap_pos hnR_pos
-    have hcont_val : Continuous (fun w : L → ℝ => value p w) := value_continuous p
+    have hcont_val : Continuous (fun w : L → ℝ => value p w) := by
+      unfold value
+      fun_prop
     have hδ_ex : ∀ j : I, ∃ δ > 0, ∀ y, dist y (x j) < δ →
         dist (value p y) (value p (x j)) < eps := by
       intro j
@@ -521,7 +450,7 @@ theorem isBudgetOptimal_of_cheaper {I L : Type*} [Fintype L]
     simp [h]
   have hmem : ∀ t ∈ Set.Ioc (0 : ℝ) 1, h t ∈ consumptionSet L := by
     intro t ht
-    have hX := consumptionSet_convex L
+    have hX : Convex ℝ (consumptionSet L) := convex_Ici 0
     have ha : (0 : ℝ) ≤ 1 - t := sub_nonneg.mpr ht.2
     have hb : (0 : ℝ) ≤ t := le_of_lt ht.1
     have hab : (1 - t) + t = 1 := by ring
@@ -529,8 +458,8 @@ theorem isBudgetOptimal_of_cheaper {I L : Type*} [Fintype L]
     simpa [h] using this
   have hval : ∀ t : ℝ, value p (h t) = (1 - t) * value p z + t * value p c := by
     intro t
-    simp only [h]
-    rw [value_add, value_smul, value_smul]
+    exact (dotProduct_add p _ _).trans
+      (congrArg₂ _ (dotProduct_smul _ p z) (dotProduct_smul _ p c))
   have hcheap_path : ∀ t ∈ Set.Ioc (0 : ℝ) 1, value p (h t) < value p (x i) := by
     intro t ht
     rw [hval t]

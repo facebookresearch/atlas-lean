@@ -23,8 +23,8 @@ import Mathlib.Tactic.Linarith
 Reciprocal-weight path lengths (`pathLength`), weighted global efficiency
 (`weightedGlobalEfficiency`) and weighted cost (`weightedCost`) of a fully weighted
 undirected network on at least two vertices, with the proof that efficiency equals cost when
-the off-diagonal weights are symmetric, lie in `(0, 1]` and are within a factor of two of
-each other (`weightedGlobalEfficiency_eq_weightedCost`). Both quantities are means over
+the off-diagonal weights lie in `(0, 1]` and are within a factor of two of each other
+(`weightedGlobalEfficiency_eq_weightedCost`; symmetry is not needed). Both quantities are means over
 ordered pairs of distinct vertices, and the distances are the attained minima of the
 reciprocal-weight path lengths. Every dart contributes at least `1 / (2 * w i j)`, so a path
 of two or more darts is no shorter than the direct edge, while a one-dart path is the direct
@@ -133,13 +133,14 @@ private theorem dist_eq_inv_weight {V : Type*} (w d : V → V → ℝ)
     (i j : V) (hij : i ≠ j) : d i j = 1 / w i j := by
   exact (hdist i j hij).unique (isLeast_pathLength w hweights hfactor i j hij)
 
-/-- In a finite fully weighted undirected network on at least two vertices, with symmetric
-off-diagonal weights in `(0, 1]`, weighted global efficiency equals weighted cost when the
-minimum weight is at least half the maximum. The factor-of-two condition is expressed
-equivalently as every off-diagonal weight being at most twice every other off-diagonal weight.
-The distances `d` are the attained minima of reciprocal-weight path lengths. Both quantities
-sum over ordered distinct pairs, with denominator `N_V * (N_V - 1)`; diagonal weights are
-unrestricted.
+/-- In a finite fully weighted network on at least two vertices, with off-diagonal weights in
+`(0, 1]` (symmetry `w i j = w j i` is not needed here), weighted global efficiency equals
+weighted cost when the minimum weight is at least half the maximum. The factor-of-two condition
+is expressed equivalently as every off-diagonal weight being at most twice every other
+off-diagonal weight. The distances `d` are the attained minima of reciprocal-weight path lengths.
+Both quantities sum over ordered distinct pairs, with denominator `N_V * (N_V - 1)`; diagonal
+weights are unrestricted. The hypothesis `hcard : 2 ≤ Fintype.card V` keeps the denominator
+`N_V * (N_V - 1)` nonzero.
 
 Source: C. E. Ginestet, T. E. Nichols, E. T. Bullmore and A. Simmons,
 "Brain network analysis: separating cost from topology using cost-integration",
@@ -148,14 +149,12 @@ https://doi.org/10.1371/journal.pone.0021570. -/
 public theorem weightedGlobalEfficiency_eq_weightedCost
     (V : Type*) [Fintype V] [DecidableEq V]
     (hcard : 2 ≤ Fintype.card V) (w d : V → V → ℝ)
-    (hsymm : ∀ i j, i ≠ j → w i j = w j i)
     (hweights : ∀ i j, i ≠ j → 0 < w i j ∧ w i j ≤ 1)
     (hdist : ∀ i j, i ≠ j →
       IsLeast (Set.range (pathLength w : (⊤ : SimpleGraph V).Path i j → ℝ)) (d i j))
     (hfactor : ∀ i j u v, i ≠ j → u ≠ v → w i j ≤ 2 * w u v) :
     weightedGlobalEfficiency d = weightedCost w := by
   have _ := hcard
-  have _ := hsymm
   have hsum : (∑ e ∈ (Finset.univ : Finset V).offDiag, 1 / d e.1 e.2)
       = ∑ e ∈ (Finset.univ : Finset V).offDiag, w e.1 e.2 := by
     apply Finset.sum_congr rfl

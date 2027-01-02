@@ -29,37 +29,36 @@ private abbrev example₁ : MultipurposeFlowShopPrecedenceMakespanInstance :=
 
 -- The schedule of `example₀` above is accepted.
 private theorem accepts_example :
-    Accepts (example₀, ([[(0, 0), (1, 1)], [(2, 0), (3, 1)]], 2, [0, 1], [0, 1])) := by
-  unfold Accepts Lists InstOk OpOk PrecOk entry machines
+    check (example₀, [[(0, 0), (1, 1)], [(2, 0), (3, 1)]]) = true := by
   decide
 
 -- An accepted certificate gives a well-formed instance with a schedule meeting the bound.
 example : WellFormed example₀ ∧ MultipurposeFlowShopPrecedenceMakespanFeasible example₀ :=
-  sound accepts_example
+  sound _ _ accepts_example
 
 -- Job `1` would start before job `0` completes.
-example : ¬ Accepts (example₀, ([[(0, 0), (1, 1)], [(1, 0), (2, 1)]], 2, [0, 1], [0, 1])) := by
-  unfold Accepts Lists InstOk OpOk PrecOk entry machines
+example : check (example₀, [[(0, 0), (1, 1)], [(1, 0), (2, 1)]]) = false := by
   decide
 
 -- Machine `1` is not in the machine set of stage `0`.
-example : ¬ Accepts (example₀, ([[(0, 1), (1, 1)], [(2, 0), (3, 1)]], 2, [0, 1], [0, 1])) := by
-  unfold Accepts Lists InstOk OpOk PrecOk entry machines
+example : check (example₀, [[(0, 1), (1, 1)], [(2, 0), (3, 1)]]) = false := by
   decide
 
--- Without index `1` the stage list does not cover the stages.
-example : ¬ Accepts (example₀, ([[(0, 0), (1, 1)], [(2, 0), (3, 1)]], 2, [0], [0, 1])) := by
-  unfold Accepts Lists InstOk OpOk PrecOk entry machines
+-- The missing entry of the second operation of job `0` reads as a start at time `0`.
+example : check (example₀, [[(0, 0)], [(2, 0), (3, 1)]]) = false := by
   decide
 
--- The schedule of `example₁` above is accepted; the index lists may repeat and reorder indices.
-example : Accepts (example₁, ([[(0, 0), (1, 1)], [(1, 0), (2, 1)]], 2, [1, 0], [1, 0, 1])) := by
-  unfold Accepts Lists InstOk OpOk PrecOk entry machines
+-- The schedule of `example₁` above is accepted.
+example : check (example₁, [[(0, 0), (1, 1)], [(1, 0), (2, 1)]]) = true := by
   decide
 
 -- Both jobs would start on machine `0` at time `0`.
-example : ¬ Accepts (example₁, ([[(0, 0), (1, 1)], [(0, 0), (2, 1)]], 2, [0, 1], [0, 1])) := by
-  unfold Accepts Lists InstOk OpOk PrecOk entry machines
+example : check (example₁, [[(0, 0), (1, 1)], [(0, 0), (2, 1)]]) = false := by
+  decide
+
+-- The two stages have the same machine set, listed in two orders.
+example : check ((2, [[0, 1], [1, 0]], [[1, 1], [1, 1]], [], 3),
+    [[(0, 0), (1, 1)], [(1, 0), (2, 1)]]) = false := by
   decide
 
 example : multipurposeFlowShopPrecedenceMakespanDec ∈ Cslib.Complexity.NP :=

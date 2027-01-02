@@ -27,8 +27,8 @@ ball of `ℝ¹`:
 
 * the unit ball with defining function `‖x‖² - 1` is a bounded smooth domain;
 * unit parameters, the constant diffusivity `1`, constant initial data `1` with the constant
-  approximating families `1`, `C₂ = 1` and `θ = 3` satisfy every hypothesis of the deferred
-  global existence statement, with `A = L = 1` and `B = |Ω| = 2`;
+  approximating families `1`, `C₂ = 1` and `θ = 3` satisfy every hypothesis of the
+  global existence theorem, with `A = L = 1` and `B = |Ω| = 2`;
 * the spatially constant steady state `(m, p, v) = (1/2, 1/2, 0)` is a global weak solution for
   unit parameters and constant diffusivity;
 * the constant steady state `(1/4, 1/4, 1/4)` is a classical solution of the regularized
@@ -232,7 +232,7 @@ theorem massBound_one : massBound P₁ ball1 (fun _ _ => 1) (fun _ _ => 1) = 2 :
   rw [massBound, initialMassSup_one, pBound_one, volume_ball1]
   norm_num [P₁]
 
-/-- Every hypothesis of the deferred global existence statement holds for the unit ball of
+/-- Every hypothesis of the global existence theorem holds for the unit ball of
 `ℝ¹`, unit parameters, the constant diffusivity `1`, constant data `1` with constant
 approximating families `1`, `θ = 3` and `C₂ = 1`. -/
 theorem wanted_hypotheses_satisfiable :

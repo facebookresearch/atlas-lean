@@ -35,6 +35,7 @@ public import MathlibExt.AlgebraicGeometry.AdicThickening
 public import MathlibExt.AlgebraicGeometry.ProjSpace
 public import Mathlib.RingTheory.AdicCompletion.Basic
 public import Mathlib.RingTheory.Noetherian.Defs
+import MathlibExt.AlgebraicGeometry.IdealSheafComapMul
 import Mathlib.AlgebraicGeometry.Fiber
 import Mathlib.AlgebraicGeometry.Morphisms.AffineAnd
 import Mathlib.AlgebraicGeometry.Morphisms.Finite
@@ -186,68 +187,6 @@ private theorem subsingleton_preimage_singleton
   have e2 := (adicThickeningι f I 0).isClosedEmbedding.injective e
   rw [hinj e2]
 
-private theorem surjective_and_ker_of_isPushout {A B C P : CommRingCat.{u}} {a : A ⟶ B} {b : A ⟶ C}
-    {inl : B ⟶ P} {inr : C ⟶ P} (h : IsPushout a b inl inr) (hb : Function.Surjective b.hom) :
-    Function.Surjective inl.hom ∧ RingHom.ker inl.hom = (RingHom.ker b.hom).map a.hom := by
-  set K : Ideal B := (RingHom.ker b.hom).map a.hom with hKdef
-  have hw : ∀ r : A, inl.hom (a.hom r) = inr.hom (b.hom r) := fun r => by
-    have := congrArg (fun φ : A ⟶ P => φ.hom r) h.w
-    simpa using this
-  have hK : ∀ x ∈ K, inl.hom x = 0 := by
-    intro x hx
-    have : K ≤ RingHom.ker inl.hom := by
-      rw [hKdef, Ideal.map_le_iff_le_comap]
-      intro r hr
-      rw [Ideal.mem_comap, RingHom.mem_ker, hw, RingHom.mem_ker.mp hr, map_zero]
-    exact this hx
-  let j : A →+* (B ⧸ K) := (Ideal.Quotient.mk K).comp a.hom
-  have hj : RingHom.ker b.hom ≤ RingHom.ker j := by
-    intro r hr
-    rw [RingHom.mem_ker, RingHom.comp_apply, Ideal.Quotient.eq_zero_iff_mem]
-    exact Ideal.mem_map_of_mem _ hr
-  let jC : C →+* (B ⧸ K) :=
-    (b.hom.liftOfRightInverse (Function.surjInv hb) (Function.rightInverse_surjInv hb)) ⟨j, hj⟩
-  have hjC : ∀ r : A, jC (b.hom r) = j r := fun r =>
-    RingHom.liftOfRightInverse_comp_apply b.hom (Function.surjInv hb)
-      (Function.rightInverse_surjInv hb) ⟨j, hj⟩ r
-  have hcomm : a ≫ CommRingCat.ofHom (Ideal.Quotient.mk K) = b ≫ CommRingCat.ofHom jC := by
-    ext r
-    change Ideal.Quotient.mk K (a.hom r) = jC (b.hom r)
-    rw [hjC]; rfl
-  let u : P ⟶ CommRingCat.of (B ⧸ K) :=
-    h.desc (CommRingCat.ofHom (Ideal.Quotient.mk K)) (CommRingCat.ofHom jC) hcomm
-  have hu' : inl ≫ u = CommRingCat.ofHom (Ideal.Quotient.mk K) :=
-    h.inl_desc (CommRingCat.ofHom (Ideal.Quotient.mk K)) (CommRingCat.ofHom jC) hcomm
-  have hu : ∀ x : B, u.hom (inl.hom x) = Ideal.Quotient.mk K x := fun x => by
-    have := congrArg (fun φ : B ⟶ CommRingCat.of (B ⧸ K) => φ.hom x) hu'
-    simp only [CommRingCat.hom_comp, RingHom.comp_apply, CommRingCat.hom_ofHom] at this
-    exact this
-  let v : (B ⧸ K) →+* P := Ideal.Quotient.lift K inl.hom hK
-  have hv : ∀ x : B, v (Ideal.Quotient.mk K x) = inl.hom x := fun x => rfl
-  have huv : u ≫ CommRingCat.ofHom v = 𝟙 P := by
-    apply h.hom_ext
-    · ext x
-      change v (u.hom (inl.hom x)) = inl.hom x
-      rw [hu, hv]
-    · ext c
-      obtain ⟨r, rfl⟩ := hb c
-      change v (u.hom (inr.hom (b.hom r))) = inr.hom (b.hom r)
-      rw [← hw, hu, hv]
-  refine ⟨?_, ?_⟩
-  · intro p
-    have hp : v (u.hom p) = p := by
-      have := congrArg (fun φ : P ⟶ P => φ.hom p) huv
-      simpa using this
-    obtain ⟨x, hx⟩ := Ideal.Quotient.mk_surjective (u.hom p)
-    refine ⟨x, ?_⟩
-    rw [← hp, ← hx, hv]
-  · apply le_antisymm
-    · intro x hx
-      have h1 := hu x
-      rw [RingHom.mem_ker.mp hx, map_zero] at h1
-      exact Ideal.Quotient.eq_zero_iff_mem.mp h1.symm
-    · exact fun x hx => hK x hx
-
 private theorem surjective_and_ker_appTop_SpecMap_mk {R : Type u} [CommRing R] (J : Ideal R) :
     Function.Surjective (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J))).appTop.hom ∧
     RingHom.ker (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J))).appTop.hom =
@@ -322,7 +261,9 @@ private theorem thickening_appLE_surjective_and_ker
       RingHom.ker ((adicThickeningBase I n).appLE ⊤ ⊤ hUST).hom =
         (I ^ (n + 1)).map (Scheme.ΓSpecIso (CommRingCat.of R)).inv.hom :=
     hb
-  obtain ⟨hs, hk⟩ := surjective_and_ker_of_isPushout hps hb'.1
+  have hs := (RingHom.isStableUnderCobaseChange_toMorphismProperty_iff.mpr
+    RingHom.surjective_isStableUnderBaseChange).1 hps hb'.1
+  have hk := IdealSheafComapMulAux.ker_eq_map_ker_of_isPushout hps hb'.1
   refine ⟨hs, ?_⟩
   rw [hk, hb'.2, Ideal.map_map, CommRingCat.hom_comp]
 

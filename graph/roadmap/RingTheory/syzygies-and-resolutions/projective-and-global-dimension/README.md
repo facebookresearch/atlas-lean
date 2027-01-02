@@ -18,3 +18,5 @@ resolution of the quotient, is in
 - [Global dimension bounds](global-dimension-le-iff.md)
 - [Auslander–Buchsbaum formula](auslander-buchsbaum-formula.md)
 - [Serre's homological characterization of regular local rings](serre-regularity-criterion.md)
+- [Finite projective resolutions over a Noetherian ring](has-finite-resolution-of-length-is-fgpro.md)
+- [Projective dimension modulo a nonzerodivisor](projective-dimension-quot-smul-top-eq-of.md)

@@ -1,24 +1,38 @@
-# Epidemic percolation networks: further results
+# Above the threshold, random infectious periods lower the epidemic probability below that of bond percolation
 
-Kenah and Robins (2007) state large-population consequences of the [epidemic percolation network](../../../epidemics-on-networks/epidemics-on-random-graphs/kenah-robins-epidemic-percolation-network-exact-isomorphism-of-network.md), a semi-directed random network on the population. (1) In the limit of a large population: the distribution of self-limited outbreak sizes equals the size distribution of small out-components; the epidemic threshold corresponds to the appearance of a giant strongly connected component; the probability of a large epidemic equals the probability that an initial infection lies in the giant in-component; and the relative final size of an epidemic equals the proportion of the network in the giant out-component. (2) For the SIR model studied by Newman, the epidemic percolation network gives the same mean outbreak size below threshold, the same threshold and the same final size as Newman's bond percolation model, but bond percolation gives the wrong outbreak size distribution and probability of an epidemic when the infectious period has a nondegenerate distribution. In the source these limit statements are argued informally, with self-limited outbreaks and epidemics defined by relative final size tending to zero or staying positive. This page records them as the source's informal claims; it states no limit theorem.
+Use the contact model of the page on the [size of the root out-component](root-out-component-size-generating-function.md), with contact degree $D$, $G(s)=\mathbb E[s^D]$, $Q=q(\tau)$ and $T=\mathbb E[Q]\in(0,1)$, and its branching model. Let $Z$ be the size of the out-component of the root, which is the size of the outbreak that starts there. Let $Z_0$ be the size of the cluster of the root if every edge is occupied independently with probability $T$. Then:
+
+1. $Z$ and $Z_0$ have the same mean, and $\mathbb P(Z=\infty)>0$ if and only if $\mathbb P(Z_0=\infty)>0$.
+2. $\mathbb E[z^Z;Z<\infty]\ge\mathbb E[z^{Z_0};Z_0<\infty]$ for all $z\in[0,1]$. In particular $\mathbb P(Z=\infty)\le\mathbb P(Z_0=\infty)$.
+3. If $Q$ is not almost surely constant and $\mathbb P(Z_0=\infty)>0$, then $\mathbb P(Z=\infty)<\mathbb P(Z_0=\infty)$.
+4. $\mathbb P(Z=1)=\mathbb E[G(1-Q)]\ge G(1-T)=\mathbb P(Z_0=1)$, with strict inequality if $Q$ is not almost surely constant and $\mathbb P(D\ge2)>0$. For $D=2$ the difference is the variance of $Q$.
+
+The probability that the in-component of the root is infinite equals $\mathbb P(Z_0=\infty)$, by the page on the [root in-component](root-in-component-bond-pgf.md). So bond percolation with the mean contact probability $T$ gives the threshold, the mean outbreak size and the probability that the in-component is infinite correctly. Above the threshold, that is, if $\mathbb P(Z_0=\infty)>0$, it overestimates the probability of an infinite outbreak when the infectious periods make $Q$ random.
 
 ## Depends on
 
-
-- [Epidemic percolation network for SIR epidemics](../../../epidemics-on-networks/epidemics-on-random-graphs/kenah-robins-epidemic-percolation-network-exact-isomorphism-of-network.md)
-- [Outbreak size and epidemic probability under bond percolation on a configuration-model network](../../../epidemics-on-networks/stochastic-network-spatial-and-vector-models/bond-percolation-epidemics-on-configuration-networks/outbreak-size-and-epidemic-probability-under-bond-percolation.md)
-
-## Expansion
-
-1. Specify explicit sequences of finite random directed and semi-directed networks and prove the limiting behavior of their giant in-, out-, and strongly connected components and the limiting size distribution of small components.
-2. Establish all four population limits in clause (1): the size distribution of self-limited outbreaks from small out-components, the identification of the epidemic threshold with the emergence of a giant strongly connected component, the epidemic probability from initial infections in the giant in-component, and the relative final size conditional on an epidemic from the giant out-component fraction.
-3. Use the equality of the root in-component and bond-cluster generating functions to justify the three comparisons separately: the subcritical mean outbreak size via equality of mean in- and out-component sizes, the critical transmissibility via the common divergence threshold, and the relative final epidemic size via the limiting mass outside finite in-components.
-4. State and prove the size-one probability discrepancy for the two-contact model with a two-point infectious-period law in Section 1. Give an explicit supercritical model with a nondegenerate infectious period and prove that both the outbreak-size distribution and the epidemic probability differ from their bond-percolation counterparts in that same model.
+- [Size of the root out-component of an epidemic percolation network](root-out-component-size-generating-function.md)
+- [The root in-component and bond cluster have the same size generating function](root-in-component-bond-pgf.md)
+- [Outbreak size and epidemic probability under bond percolation on a configuration-model network](../../../epidemics-on-networks/stochastic-network-spatial-and-vector-models/bond-percolation-epidemics-on-configuration-networks/outbreak-size-and-epidemic-probability-under-bond-percolation.md), for the threshold, the mean and the epidemic probability of bond percolation
 
 ## Proof depends on
 
-- [The root in-component and bond cluster have the same size generating function](root-in-component-bond-pgf.md)
+- [Size of the root out-component of an epidemic percolation network](root-out-component-size-generating-function.md): the generating function of $Z$ and the threshold
+- [The root in-component and bond cluster have the same size generating function](root-in-component-bond-pgf.md): the generating function of $Z_0$
+- [Jensen's inequality](../../../../../MeasureTheory/integration/jensen-s-inequality-for-integrals/jensen-s-inequality/jensen-inequality.md)
+- [Strict Jensen inequality for averages](../../../../../MeasureTheory/integration/jensen-s-inequality-for-integrals/strict-jensen-for-integrals.md)
+
+## Expansion
+
+Limit theorems for large finite contact networks need pages of their own: explicit sequences of random networks, the limit law of the sizes of small out-components, and the giant in-, out- and strongly connected components. The proof here uses Jensen's inequality for the generating functions.
+
+## Remarks
+
+The source's claims beyond the statement above. In the Abstract and in Section 2.2, pp. 4–5, Kenah and Robins describe, without a limit theorem, what the network says about large populations: a minor outbreak has the size of a finite out-component; epidemics become possible when a strongly connected component of positive density appears; a single initial case starts one if it can reach that component; and the attack rate is then the share of individuals that can be reached from the component (not read; unverified). No limit theorem is stated here.
 
 ## Sources
 
-- E. Kenah and J. M. Robins, Second look at the spread of epidemics on networks, Phys. Rev. E 76 (2007), 036113. <https://doi.org/10.1103/PhysRevE.76.036113>
+- E. Kenah and J. M. Robins, Second look at the spread of epidemics on networks, Phys. Rev. E 76 (2007), 036113, doi:10.1103/PhysRevE.76.036113, arXiv:q-bio/0610057v5, Section 4, last paragraph, p. 11 (not read; unverified), for assertion 1.
+- E. Kenah and J. M. Robins, Second look at the spread of epidemics on networks, Phys. Rev. E 76 (2007), 036113, doi:10.1103/PhysRevE.76.036113, arXiv:q-bio/0610057v5, Section 5, Lemma 5, Theorem 6 and the discussion after it, pp. 13–15 (not read; unverified), for assertions 2 and 3.
+- E. Kenah and J. M. Robins, Second look at the spread of epidemics on networks, Phys. Rev. E 76 (2007), 036113, doi:10.1103/PhysRevE.76.036113, arXiv:q-bio/0610057v5, Section 1, pp. 1–2 (not read; unverified), for assertion 4 in the case $D=2$ with two possible infectious periods.
+- The general form of assertion 4 and the proofs given with this page are derived here.

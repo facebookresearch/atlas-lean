@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/selfish-routing-and-the-price-of-anarchy/selfish-routing-bounds-and-pricing/growth-of-the-pigou-bound-for-polynomial-latencies.md"}], "id": "af_c121c2f845a20da9be6dcb5c", "object": [{"location": {"declaration": "MathlibExt.GameTheory.Pigou.isTheta_bound_polynomials"}}]}

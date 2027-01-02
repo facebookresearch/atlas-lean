@@ -12,15 +12,6 @@ $$
 
 In high dimension the trace term and the logarithmic confidence term appear additively rather than multiplicatively.
 
-## Depends on
-
-- [Covariance matrix of a random vector](../../../../Probability/moments/variances-and-covariances/covariance-matrices/cov-matrix.md)
-
-## Proof depends on
-
-- [Covariance matrix of a random vector](../../../../Probability/moments/variances-and-covariances/covariance-matrices/cov-matrix.md)
-- [The covariance matrix is positive semidefinite](../../../../Probability/moments/variances-and-covariances/covariance-matrices/pos-semidef-covariance-matrix.md)
-
 ## Sources
 
 - G. Lugosi and S. Mendelson, *Mean estimation and regression under heavy-tailed distributions: a survey*, Foundations of Computational Mathematics 19(5) (2019), 1145–1190, Section 3, Equation (3.1). <https://doi.org/10.1007/s10208-019-09427-x>

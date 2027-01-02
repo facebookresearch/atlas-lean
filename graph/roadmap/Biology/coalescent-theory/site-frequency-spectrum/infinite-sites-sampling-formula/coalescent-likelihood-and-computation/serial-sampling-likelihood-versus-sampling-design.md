@@ -10,12 +10,16 @@ $\beta_1 = 0$ gives sampling times independent of $N_\gamma$ and $\beta_1 = 1$ a
 
 - [Heterochronous Λ-coalescent likelihood with variable effective population size](../../../multiple-merger-coalescents/multiple-merger-coalescent-inference-of-effective-population-size/heterochronous-lambda-coalescent-likelihood-with-variable-effective-population-size.md)
 
+## Proof depends on
+
+- [Binned counts under preferential sampling](binned-counts-under-preferential-sampling.md)
+- [Posterior factorization under preferential sampling](preferential-sampling-posterior-factorization.md)
+- [Posterior reduction when sampling is independent of population size](posterior-reduction-for-independent-sampling.md)
+
 ## Expansion
 
-1. The conditional density of a genealogy given fixed sampling times.
-2. The inhomogeneous Poisson sampling model with intensity $e^{\beta_0}N(t)^{\beta_1}$ and its likelihood on the sampling window.
-3. The joint density of genealogy and sampling times as the product of the two factors, and the posterior under priors on $\beta_0$, $\beta_1$ and $N$.
-4. An explicit history and sampling intensity for which the estimate of $N$ that ignores the sampling factor differs in expectation from the estimate that includes it.
+
+Use the [heterochronous coalescent likelihood](../../../multiple-merger-coalescents/multiple-merger-coalescent-inference-of-effective-population-size/heterochronous-lambda-coalescent-likelihood-with-variable-effective-population-size.md) for the genealogy conditional on the sampling schedule. The [binned Poisson likelihood](binned-counts-under-preferential-sampling.md) covers observations recorded at limited time resolution. The [posterior factorization](preferential-sampling-posterior-factorization.md) combines the genealogy and sampling likelihoods, and the [posterior reduction](posterior-reduction-for-independent-sampling.md) identifies when the sampling likelihood can be omitted for population-size inference. Two steps remain: derive the continuous inhomogeneous Poisson likelihood for the exact sampling times on $[0,s_0]$, and give an explicit population history and sampling intensity for which the estimators with and without the sampling factor have different expectations. The simulation study estimates summaries by Monte Carlo rather than calculating that difference exactly.
 
 ## Sources
 

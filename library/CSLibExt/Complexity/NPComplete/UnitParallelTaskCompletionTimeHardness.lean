@@ -11,16 +11,12 @@ module
 public import CSLibExt.Complexity.NPComplete.UnitParallelTaskCompletionTimeDefs
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.CookLevin
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.Karp.EqualCardinalityPartition
 import CSLibExt.Computability.Complexity.Karp.PartitionComplete
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
 import CSLibExt.Computability.Complexity.SatVerifierTM
-import CSLibExt.Logics.Propositional.CookReckhowProperties
 import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Tactic.Linarith
-import MathlibExt.Computability.TuringMachine.Iteration
 
 /-!
 # SAT reduces to unit-time parallel-task scheduling with a total completion time bound
@@ -31,9 +27,9 @@ Take half the total size (rounded down) as processor capacity. At most `n` tasks
 zero, so a total completion time of at most `3n` forces two batches of `n` tasks, each filling
 the capacity. Removing the offsets and the padding recovers a partition of the input.
 
-The construction here works directly on binary numbers. The sum field of the library map
-from PARTITION to SUBSET-SUM supplies both whole-list sums and the additions in a bounded
-loop over the frames. The loop budget is quadratic in the length of the pending bit string.
+The construction here is a map on lists of natural numbers, and it is polynomial-time on their
+encodings because it is composed of raw polynomial-time list and arithmetic operations. The sum
+field of the library map from PARTITION to SUBSET-SUM supplies the sums.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.UnitParallelTaskCompletionTime
@@ -196,186 +192,35 @@ private theorem jobs_correct (xs : List ℕ) (hne : xs ≠ []) :
     have hs : zs.sum = l.sum := by simp [zs]
     omega
 
-/-! ### Adding the same binary offset to every entry -/
-
-open BitstringEncoding ComplexityTheory Computability
-open Cslib.Complexity (isPolyTime_id)
-open Cslib.Complexity.Karp
-open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.PolynomialEncoding.FrameMap
-open Cslib.Complexity.PolynomialEncoding.StreamScan
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polySize polyLengthLe)
-
--- The first output frame of PARTITION → SUBSET-SUM is the sum, even for an empty list.
-private def totalBits := firstFrame ∘ Partition.reduceToSubsetSum
-
-private theorem totalBits_encode (xs : List ℕ) : totalBits (bitEncode xs) = encodeNat xs.sum := by
-  simp only [totalBits, Function.comp_apply, Partition.reduceToSubsetSum, bitDecode_bitEncode,
-    encodeSS, firstFrame_delimit]
-
-private theorem polyTotalBits : IsPolyTime totalBits :=
-  Partition.MembershipMachine.isPolyTime_reduceToSubsetSum.comp polyFirstFrame
-
--- The pending frames contain the offset followed by all as-yet unprocessed entries.
--- A reserve of |pending|² bits shrinks with each entry and pays for copying the offset.
-private def state (pending out : List Bool) : List Bool :=
-  delimit pending ++ (delimit (List.replicate (pending.length ^ 2) false) ++ out)
-
-private theorem polyState {p o : List Bool → List Bool} (hp : IsPolyTime p) (ho : IsPolyTime o) :
-    IsPolyTime fun x => state (p x) (o x) := by
-  have h := hp.comp (polySize (Polynomial.X ^ 2))
-  simp only [Function.comp_def, Polynomial.eval_pow, Polynomial.eval_X] at h
-  exact polyPack hp (polyPack h ho)
-
-private def advance (s : List Bool) : List Bool :=
-  let p := firstFrame s
-  let offset := delimit (firstFrame p)
-  let rest := afterFrame p
-  let newJob := totalBits (offset ++ delimit (firstFrame rest))
-  state (offset ++ afterFrame rest) (afterFrame (afterFrame s) ++ delimit newJob)
-
--- This guard enforces the size condition of `IsPolyTime.iterate` even on malformed states.
-private def step (s : List Bool) : List Bool :=
-  if (advance s).length ≤ s.length then advance s else s
-
-private theorem polyStep : IsPolyTime step := by
-  have hB := polyFirstFrame.comp polyFirstFrame
-  have hr := polyFirstFrame.comp polyAfterFrame
-  have hpair := polyPack hB ((hr.comp polyFirstFrame).comp polyDelimit)
-  have hjob := (hpair.comp polyTotalBits).comp polyDelimit
-  have ha : IsPolyTime advance := polyState (polyPack hB (hr.comp polyAfterFrame))
-    (polyAppend (polyAfterFrame.comp polyAfterFrame) hjob)
-  have htest := (polyPair isPolyTime_id ha).comp polyLengthLe
-  simp only [Function.comp_def, id_eq] at htest
-  unfold step
-  simpa only [decide_eq_true_eq, id_eq] using polyIte htest ha isPolyTime_id
-
-private theorem step_cons (B a : ℕ) (xs : List ℕ) (out : List Bool) :
-    step (state (bitEncode (B :: a :: xs)) out) =
-      state (bitEncode (B :: xs)) (out ++ delimit (encodeNat (B + a))) := by
-  have hsum := totalBits_encode [B, a]
-  simp only [List.sum_cons, List.sum_nil, add_zero] at hsum
-  change totalBits (delimit (encodeNat B) ++ (delimit (encodeNat a) ++ [])) = _ at hsum
-  rw [List.append_nil] at hsum
-  have he : advance (state (bitEncode (B :: a :: xs)) out) =
-      state (bitEncode (B :: xs)) (out ++ delimit (encodeNat (B + a))) := by
-    change advance (state (delimit (encodeNat B) ++
-      (delimit (encodeNat a) ++ bitEncode xs)) out) = _
-    simp only [advance, state, firstFrame_delimit, afterFrame_delimit, hsum]
-    rfl
-  have hsize := Partition.sum_encoding_length_le [B, a]
-  simp only [List.sum_cons, List.sum_nil, add_zero] at hsize
-  have hlt : (bitEncode (B :: xs)).length < (bitEncode (B :: a :: xs)).length := by
-    change (delimit (encodeNat B) ++ bitEncode xs).length <
-      (delimit (encodeNat B) ++ (delimit (encodeNat a) ++ bitEncode xs)).length
-    simp only [List.length_append, length_delimit]
-    omega
-  have hle : (bitEncode [B, a]).length ≤ (bitEncode (B :: a :: xs)).length := by
-    change (delimit (encodeNat B) ++ (delimit (encodeNat a) ++ [])).length ≤
-      (delimit (encodeNat B) ++ (delimit (encodeNat a) ++ bitEncode xs)).length
-    simp
-  rw [step, he, ite_eq_left]
-  simp only [state, List.length_append, length_delimit, List.length_replicate]
-  nlinarith [hsize.trans hle]
-
--- With only the offset left, a proposed extra frame would increase the state's length.
-private theorem step_stop (b out : List Bool) :
-    step (state (delimit b ++ []) out) = state (delimit b ++ []) out := by
-  unfold step
-  apply ite_eq_right
-  simp only [advance, state, firstFrame_delimit, afterFrame_delimit, afterFrame_nil,
-    List.length_append, length_delimit, List.length_replicate]
-  omega
-
-private theorem run_offset (B : ℕ) (xs : List ℕ) (out : List Bool) (k : ℕ) (hk : xs.length ≤ k) :
-    afterFrame (afterFrame (step^[k] (state (bitEncode (B :: xs)) out))) =
-      out ++ bitEncode (xs.map (B + ·)) := by
-  induction xs generalizing k out with
-  | nil =>
-    rw [show bitEncode [B] = delimit (encodeNat B) ++ [] from rfl,
-      Function.iterate_fixed (step_stop _ _)]
-    simp only [state, afterFrame_delimit]
-    exact (List.append_nil out).symm
-  | cons a xs ih =>
-    cases k with
-    | zero => simp at hk
-    | succ k =>
-      rw [Function.iterate_succ_apply, step_cons, ih _ k (by simpa using hk), List.append_assoc]
-      rfl
-
-private def offsetAll (p : List Bool) : List Bool :=
-  let s := state p []
-  afterFrame (afterFrame (step^[(bitEncode s).length + 1] s))
-
-private theorem polyOffsetAll : IsPolyTime offsetAll := by
-  have hi := IsPolyTime.iterate polyStep 0 fun s => by
-    rw [length_bitEncode_bits, length_bitEncode_bits]
-    unfold step
-    split <;> omega
-  exact ((polyState isPolyTime_id (polyConst [])).comp hi).comp (polyAfterFrame.comp polyAfterFrame)
-
-private theorem offsetAll_encode (B : ℕ) (xs : List ℕ) :
-    offsetAll (bitEncode (B :: xs)) = bitEncode (xs.map (B + ·)) := by
-  apply run_offset B xs []
-  have h := length_le_length_flatten_delimit ((B :: xs).map encodeNat)
-  rw [List.length_map, List.length_cons] at h
-  change xs.length + 1 ≤ (bitEncode (B :: xs)).length at h
-  simp only [length_bitEncode_bits, state, List.length_append, length_delimit]
-  omega
-
 /-! ### The reduction on all bit strings -/
 
--- A zero is an empty frame. Count the input frames for the padding, and prefix the
--- resulting list with the offset computed by summing a one and the original entries.
-private def prepare (x : List Bool) : List Bool :=
-  delimit (totalBits (delimit (encodeNat 1) ++ x)) ++
-    (x ++ List.replicate (frameMarks x).length false)
+open BitstringEncoding ComplexityTheory
+open Cslib.Complexity.Karp
+open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.FrameLoop
 
-private theorem polyPrepare : IsPolyTime prepare := by
-  have hz := (show IsPolyTime frameMarks from polyScan _ _ _).comp (polySize Polynomial.X)
-  simp only [Function.comp_def, Polynomial.eval_X] at hz
-  exact polyPack ((polyPack (polyConst (encodeNat 1)) isPolyTime_id).comp polyTotalBits)
-    (polyAppend isPolyTime_id hz)
+-- The first output frame of PARTITION → SUBSET-SUM is the sum, even for an empty list.
+@[local fun_prop]
+private theorem polySum {f : List ℕ → List ℕ} (hf : PolyRaw f) : PolyRaw fun xs => (f xs).sum :=
+  hf.comp ⟨_, Partition.MembershipMachine.isPolyTime_reduceToSubsetSum.comp polyFirstFrame,
+    fun xs => by simp [Partition.reduceToSubsetSum, encodeSS]⟩
 
-private theorem prepare_encode (xs : List ℕ) :
-    prepare (bitEncode xs) = bitEncode ((xs.sum + 1) :: (xs ++ List.replicate xs.length 0)) := by
-  have hs := totalBits_encode (1 :: xs)
-  rw [List.sum_cons, add_comm] at hs
-  have hc : (frameMarks (bitEncode xs)).length = xs.length := by
-    change (frameMarks ((xs.map encodeNat).map delimit).flatten).length = xs.length
-    rw [frameMarks_frames, List.length_replicate, List.length_map]
-  change delimit (totalBits (bitEncode (1 :: xs))) ++ _ = _
-  rw [hs, hc]
-  change _ = delimit (encodeNat (xs.sum + 1)) ++
-    (((xs ++ List.replicate xs.length 0).map encodeNat).map delimit).flatten
-  rw [List.map_append, List.map_append, List.flatten_append, List.map_replicate,
-    List.map_replicate, show delimit (encodeNat 0) = [false] from rfl,
-    List.flatten_replicate_singleton]
-  rfl
+@[local fun_prop]
+private theorem polyJobs : PolyRaw jobs := by
+  unfold jobs
+  simp only [← List.map_const']
+  fun_prop
 
--- Sum a list of threes to get the bound. Dropping the low bit of the total job size
--- gives the capacity, including when that total is odd.
-private def scheduleBits (x : List Bool) : List Bool :=
-  let w := offsetAll (prepare x)
-  delimit (totalBits w).tail ++ (delimit w ++ totalBits (marks (delimit (encodeNat 3)) x))
+private theorem polySchedule :
+    PolyRaw fun xs => ((jobs xs).sum / 2, jobs xs, 3 * xs.length) := by
+  fun_prop
 
-private theorem polyScheduleBits : IsPolyTime scheduleBits := by
-  have hw := polyPrepare.comp polyOffsetAll
-  have hk : IsPolyTime (marks (delimit (encodeNat 3))) := polyBlocks _ _ _
-  have h := polyPack ((hw.comp polyTotalBits).comp polyTail) (polyPack hw (hk.comp polyTotalBits))
-  unfold scheduleBits
-  simpa only [Function.comp_def] using h
+-- Some polynomial-time map on bit strings that takes the encoding of each list to that of its
+-- scheduling instance. The reduction applies it only to encodings of lists.
+private noncomputable def scheduleBits : List Bool → List Bool := polySchedule.choose
 
 private theorem scheduleBits_encode (xs : List ℕ) :
-    scheduleBits (bitEncode xs) = bitEncode ((jobs xs).sum / 2, jobs xs, 3 * xs.length) := by
-  have hk : marks (delimit (encodeNat 3)) (bitEncode xs) =
-      bitEncode (List.replicate xs.length (3 : ℕ)) := by
-    change marks _ ((xs.map encodeNat).map delimit).flatten =
-      (((List.replicate xs.length (3 : ℕ)).map encodeNat).map delimit).flatten
-    rw [marks_frames, List.length_map, List.map_replicate, List.map_replicate]
-  simp only [scheduleBits, prepare_encode, offsetAll_encode, hk, totalBits_encode,
-    SSVerify.tail_encodeNat, List.sum_replicate, smul_eq_mul, mul_comm xs.length 3]
-  rfl
+    scheduleBits (bitEncode xs) = bitEncode ((jobs xs).sum / 2, jobs xs, 3 * xs.length) :=
+  polySchedule.choose_spec.2 xs
 
 -- The Karp map always produces a canonical, nonempty PARTITION instance. In particular
 -- it sends bad SUBSET-SUM strings to `[1]`, whose odd sum prevents two full batches.
@@ -402,7 +247,7 @@ public theorem satDec_polyManyOneRed_unitParallelTaskCompletionTime :
       Cslib.CookLevin.satDec unitParallelTaskCompletionTimeDec :=
   (subsetSumDec_npHard _ Cslib.Complexity.SatVerifier.Machine.satDec_mem_NP).trans
     ⟨scheduleBits ∘ Partition.reduceFromSubsetSum,
-      Partition.HardnessMachine.isPolyTime_reduceFromSubsetSum.comp polyScheduleBits,
+      Partition.HardnessMachine.isPolyTime_reduceFromSubsetSum.comp polySchedule.choose_spec.1,
       from_subsetSum⟩
 
 end MetaMathlibExt.Complexity.NPComplete.UnitParallelTaskCompletionTime

@@ -12,17 +12,15 @@ Thus the shift into the $m$th coordinate is injective, restriction is surjective
 - [Abelian group](../../../../../GroupTheory/group-basics/abelian-group.md)
 - [Kernel of a homomorphism from a group](../../../../../GroupTheory/group-basics/group-homomorphism-kernel.md)
 - [The image of a group homomorphism is a subgroup](../../../../../GroupTheory/group-basics/homomorphism-image-subgroup.md)
+- [The big Witt ring determined by its ghost polynomials](../binomial-rings-and-integer-valued-polynomials/big-witt-ring-and-ghost-components.md)
 - [Restriction of big Witt vectors to fewer indices](restriction.md)
 - [Shifting big Witt coordinates along multiples is additive](verschiebung.md)
 
 ## Proof depends on
 
+- [The big Witt ring determined by its ghost polynomials](../binomial-rings-and-integer-valued-polynomials/big-witt-ring-and-ghost-components.md)
 - [Restriction of big Witt vectors to fewer indices](restriction.md)
 - [Shifting big Witt coordinates along multiples is additive](verschiebung.md)
-
-## Expansion
-
-A local prerequisite is the short exact sequence of abelian groups, in addition to the big Witt construction.
 
 ## Sources
 

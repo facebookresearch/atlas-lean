@@ -14,12 +14,17 @@ is irreducible in $\mathbb Q[X]$: it cannot be written as a product of two ratio
 
 ## Proof depends on
 
+- [A power of the variable plus lower-degree terms is monic](../univariate-polynomial-arithmetic/monic-polynomials-of-fixed-degree/monic-sum-of-a-power-and-lower-terms.md)
+- [Gauss's lemma: a factorization over the field of fractions gives one over the ring](../../../RingTheory/factorization-domains/factorization-in-polynomial-rings/gauss-lemma-factorization.md)
 - [Reciprocal polynomial](../reciprocal-0-1-polynomials/is-reciprocal-poly.md), for the reversal $X^d h(1/X)$ of an integer polynomial of degree $d$.
 - [Polynomials in one variable over a semiring](../univariate-polynomial-arithmetic/polynomial-ring.md), for the convolution formula for the coefficients of a product.
 
 ## Expansion
 
-Formalize Ringeling’s Theorem 1.3 for $f_p^*$ by passing to integral factors with Gauss’s lemma and using Lemma 3.1 and the reciprocal-product coefficient comparison in §3, pp. 529–532.
+- Monic integer factors of positive degree
+- Ringeling’s Lemma 3.1
+- Reversal of a product of nonzero integer polynomials
+- Coefficient comparison for the reciprocal products
 
 ## Related results
 

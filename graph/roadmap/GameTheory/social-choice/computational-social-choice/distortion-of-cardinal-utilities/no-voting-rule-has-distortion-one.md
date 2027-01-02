@@ -1,10 +1,15 @@
-# No voting rule has distortion one
+# Single-winner rules have distortion above one for three voters and two candidates
 
-Every voting rule $F$ for three voters and two candidates has $\Delta^3_2(F) > 1$: for the ranking profile in which voters $1$ and $3$ rank candidate $1$ first and voter $2$ ranks candidate $2$ first, there is a cardinal profile with equal utility sums, from which only this ranking profile is derived, in which the candidate $F$ elects has strictly smaller total utility than the other.
+For three voters and two candidates, let $f$ select one candidate at each profile $P$ of strict rankings and let $F(P)=\{f(P)\}$. Then $\Delta^3_2(F) > 1$.
+
+Specifically, let $P$ be the profile in which voters $1$ and $3$ rank candidate $1$ first and voter $2$ ranks candidate $2$ first. There is a cardinal profile with a common positive utility sum for all voters such that $P$ is the only ranking profile derived from it and the total utility of $f(P)$ is strictly smaller than that of the other candidate.
 
 ## Depends on
 
-- [Distortion of a voting rule](distortion-of-a-voting-rule.md)
+- [Cardinal profile](cardinal-profile.md)
+- [Total utility of a candidate](total-utility.md)
+- [Ranking profile derived from utilities](derived-ranking-profile.md)
+- [Distortion of a voting rule](cardinal-voting-distortion.md)
 
 ## Proof depends on
 

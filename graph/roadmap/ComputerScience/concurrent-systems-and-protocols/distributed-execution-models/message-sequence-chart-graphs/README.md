@@ -23,3 +23,6 @@ Graphs of message sequence charts as scenario specifications of message-passing 
 - [Marker reduction from one-sided to relaxed Post correspondence](one-sided-pcp-marker-reduction.md)
 - [The four-process MSC graph for relaxed Post correspondence](relaxed-post-correspondence-msc-graph.md)
 - [Fixed tags in the weak closure of the correspondence graph](fixed-tag-weak-closure-witness.md)
+- [One-sided Post correspondence](one-sided-post-correspondence.md)
+- [The marker encoding preserves one-sided Post correspondence solutions](pcp-marker-encoding-forward.md)
+- [Four-process MSC graph of a relaxed Post correspondence instance](relaxed-pcp-four-process-msc-graph.md)

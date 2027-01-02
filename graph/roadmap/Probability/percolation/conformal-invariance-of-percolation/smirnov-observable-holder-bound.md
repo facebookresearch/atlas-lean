@@ -1,6 +1,6 @@
 # Box-crossing control of Smirnov's separation observables
 
-Use the [three-marked Jordan domain and its uniformly converging discrete approximations](smirnov-color-switching-separation.md). For each compact $K\subset D$, there is $C_K<\infty$ such that, with $\varepsilon>0$ the exponent of the [annulus-crossing bound](critical-triangular-site-annulus-crossing.md), the directed difference event at neighboring triangle centers in $K$ satisfies $P^\delta_\beta(z,\eta)\le C_K\delta^\varepsilon$ at sufficiently small mesh. This bounds the event itself, not only the difference of two probabilities.
+Use the [three-marked Jordan domain and its uniformly converging discrete approximations](smirnov-color-switching-separation.md). For each compact $K\subset D$, there is $C_K<\infty$ such that, with $\varepsilon>0$ the exponent of the [annulus-crossing bound](independent-fourfold-circuit-scales-give-a-power-bound.md), the directed difference event at neighboring triangle centers in $K$ satisfies $P^\delta_\beta(z,\eta)\le C_K\delta^\varepsilon$ at sufficiently small mesh. This bounds the event itself, not only the difference of two probabilities.
 
 For boundary control use the continuous interpolants $g^\delta_\beta$ on $\overline D$: extend to hexagonal vertices outside the discrete domain by a closest hexagonal vertex inside it, then interpolate linearly. These interpolants form a bounded equicontinuous family. If $J_\beta$ is the closed arc opposite $a_\beta$, then
 
@@ -15,11 +15,11 @@ Thus boundary values pass to uniform subsequential limits, including when the ar
 ## Depends on
 
 - [Smirnov's separation events and color-switching identity](smirnov-color-switching-separation.md)
-- [Annulus-crossing bound for critical triangular site percolation](critical-triangular-site-annulus-crossing.md), for the exponent $\varepsilon$.
+- [Annulus-crossing bound for critical triangular site percolation](independent-fourfold-circuit-scales-give-a-power-bound.md), for the exponent $\varepsilon$.
 
 ## Proof depends on
 
-- [Annulus-crossing bound for critical triangular site percolation](critical-triangular-site-annulus-crossing.md)
+- [Annulus-crossing bound for critical triangular site percolation](independent-fourfold-circuit-scales-give-a-power-bound.md)
 
 ## Sources
 

@@ -87,7 +87,14 @@ variable {N : ℕ}
 
 /-! ### Strategy profiles -/
 
--- The profile `s` with the strategy of individual `i` switched.
+/-- **Switching one strategy.** For a strategy profile $s$ and an individual $i$, the profile $s$
+with the strategy of $i$ switched.
+
+Source: as defined on the repository page `transition-matrix.md` in the folder
+`aspiration-dynamics/` of
+`graph/roadmap/Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models/`
+`evolutionary-dynamics-and-games/`, which credits B. Wu and L. Zhou, PLoS Comput. Biol. 14(9)
+(2018), e1006035 (Models section), and gives no full reference for it (not read; unverified). -/
 def switchAt (s : Fin N → Bool) (i : Fin N) : Fin N → Bool :=
   Function.update s i (!s i)
 

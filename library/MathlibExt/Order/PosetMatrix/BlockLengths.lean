@@ -99,8 +99,7 @@ private theorem card_block (hlast : l (Fin.last t) = n) (hl : StrictMono l)
 end not_relabel_equiv_of_blockLengths_ne
 
 open not_relabel_equiv_of_blockLengths_ne in
-set_option linter.unusedVariables false in
-/-- **Direct sum criterion for relabeling inequivalence.** Let $n, t \ge 2$ and let
+/-- **Direct sum criterion for relabeling inequivalence.** Let $n, t \in \mathbb{N}$ and let
 $M$ and $M'$ be poset matrices of order $n$, Boolean matrices with rows and columns indexed by
 $0, \dots, n - 1$. Let $0 = l_0 < l_1 < \dots < l_t = n$ be such that the gaps $l_{k+1} - l_k$ are
 nondecreasing in $k$. Suppose that for every $k \le t$, $M_{ij}$ is false for all $i < l_k \le j$,
@@ -115,8 +114,10 @@ statement holds without that assumption.
 
 Source: Salah Uddin Mohammad, Md. Shah Noor, and Md. Rashed Talukder, *Recognition and
 Enumeration of the Quasi-Full Rooted Trees*, Journal of Integer Sequences 28 (2025),
-Article 25.6.3, Theorem 11 (`jis-2025-25.6.3-thm-11`). -/
-public theorem not_relabel_equiv_of_blockLengths_ne (n t : ℕ) (ht : 2 ≤ t)
+Article 25.6.3, Theorem 11 (`jis-2025-25.6.3-thm-11`).
+The source assumes $n, t \ge 2$; the cases $t \le 1$ (vacuous since $l_0 = 0$ and $l_t = n$ force
+$l = l'$) are derived here. -/
+public theorem not_relabel_equiv_of_blockLengths_ne (n t : ℕ)
     (M M' : Matrix (Fin n) (Fin n) Bool) (hM : IsPosetMatrix n M) (hM' : IsPosetMatrix n M')
     (l l' : Fin (t + 1) → ℕ)
     (hl : l 0 = 0 ∧ l (Fin.last t) = n ∧ StrictMono l ∧

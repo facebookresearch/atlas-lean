@@ -32,6 +32,7 @@ module
 
 import MathlibExt.RingTheory.Ideal.IntegralKrullDim
 import Mathlib.Algebra.Module.SpanRank
+import Mathlib.RingTheory.Polynomial.Eisenstein.Basic
 
 public import Mathlib.RingTheory.AdjoinRoot
 public import Mathlib.RingTheory.RegularLocalRing.Defs
@@ -76,32 +77,6 @@ private lemma algebraMap_coeff_zero_mem_span_root (g : S[X]) :
   rw [AdjoinRoot.mk_self, zero_sub] at h
   exact neg_mem_iff.mp h
 
-private lemma root_pow_natDegree_mem_map (g : S[X]) (hg : g.Monic) (I : Ideal S)
-    (hcoeff : ∀ i < g.natDegree, g.coeff i ∈ I) :
-    AdjoinRoot.root g ^ g.natDegree ∈ I.map (algebraMap S (AdjoinRoot g)) := by
-  have h : AdjoinRoot.mk g g = 0 := AdjoinRoot.mk_self
-  have h' : AdjoinRoot.root g ^ g.natDegree +
-      ∑ i ∈ Finset.range g.natDegree, AdjoinRoot.mk g (C (g.coeff i) * X ^ i) = 0 := by
-    have : AdjoinRoot.mk g (X ^ g.natDegree +
-        ∑ i ∈ Finset.range g.natDegree, C (g.coeff i) * X ^ i) = 0 := by
-      rw [← hg.as_sum]; exact AdjoinRoot.mk_self
-    rwa [map_add, map_pow, AdjoinRoot.mk_X, map_sum] at this
-  have : AdjoinRoot.root g ^ g.natDegree =
-      -∑ i ∈ Finset.range g.natDegree, AdjoinRoot.mk g (C (g.coeff i) * X ^ i) := by
-    linear_combination h'
-  rw [this]
-  refine Submodule.neg_mem _ (Ideal.sum_mem _ fun i hi => ?_)
-  rw [map_mul, map_pow, AdjoinRoot.mk_X, AdjoinRoot.mk_C, ← AdjoinRoot.algebraMap_eq]
-  exact Ideal.mul_mem_right _ _ (Ideal.mem_map_of_mem _ (hcoeff i (Finset.mem_range.mp hi)))
-
-private lemma algebraMap_injective_of_monic (g : S[X]) (hg : g.Monic) (hn : 1 ≤ g.natDegree) :
-    Function.Injective (algebraMap S (AdjoinRoot g)) := by
-  rw [injective_iff_map_eq_zero]
-  intro a ha
-  rw [AdjoinRoot.algebraMap_eq, ← AdjoinRoot.mk_C, AdjoinRoot.mk_eq_zero] at ha
-  by_contra hne
-  exact hg.not_dvd_of_natDegree_lt (Polynomial.C_ne_zero.mpr hne) (by rw [natDegree_C]; omega) ha
-
 end AdjoinRootLemmas
 
 end AdjoinRootRegularAux
@@ -120,7 +95,7 @@ theorem IsRegularLocalRing.adjoinRoot_of_monic_of_coeff_mem_maximalIdeal_of_coef
   have : Module.Finite S (AdjoinRoot g) := hg.finite_adjoinRoot
   have : Algebra.IsIntegral S (AdjoinRoot g) := Algebra.IsIntegral.of_finite S (AdjoinRoot g)
   have hinj : Function.Injective (algebraMap S (AdjoinRoot g)) :=
-    algebraMap_injective_of_monic g hg hn
+    AdjoinRoot.of.injective_of_monic_of_degree_pos hg (natDegree_pos_iff_degree_pos.mp hn)
   have : Nontrivial (AdjoinRoot g) := hinj.nontrivial
   set x : AdjoinRoot g := AdjoinRoot.root g with hx
   set φ : S →+* AdjoinRoot g := algebraMap S (AdjoinRoot g) with hφ
@@ -133,7 +108,10 @@ theorem IsRegularLocalRing.adjoinRoot_of_monic_of_coeff_mem_maximalIdeal_of_coef
       Ideal.map_le_iff_le_comap.mpr (by change maximalIdeal S ≤ Q.under S; rw [hQc])
     refine sup_le ?_ hmap
     rw [Ideal.span_singleton_le_iff_mem]
-    exact hQ.isPrime.mem_of_pow_mem _ (hmap (root_pow_natDegree_mem_map g hg _ hcoeff))
+    have heis : g.IsWeaklyEisensteinAt (maximalIdeal S) := ⟨fun {i} hi => hcoeff i hi⟩
+    apply hQ.isPrime.mem_of_pow_mem g.natDegree
+    exact hmap (heis.pow_natDegree_le_of_aeval_zero_of_monic_mem_map
+      (AdjoinRoot.eval₂_root g) hg _ natDegree_map_le)
   have hM1 : M ≠ ⊤ := by
     obtain ⟨Q, hQ⟩ := Ideal.exists_maximal (AdjoinRoot g)
     intro h

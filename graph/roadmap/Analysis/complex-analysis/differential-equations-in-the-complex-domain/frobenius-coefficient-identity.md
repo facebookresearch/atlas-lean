@@ -15,10 +15,7 @@ $$
 ## Proof depends on
 
 - [Termwise differentiation of locally normally convergent holomorphic series](../../sequences-and-series/convergence/uniform-convergence/normal-convergence-of-series-of-functions/has-deriv-at-tsum.md)
-
-## Expansion
-
-Attach the Cauchy product for convergent power series used in (4.32)–(4.33), p. 118.
+- [Cauchy product formula for Taylor coefficients](../several-complex-variables/rings-of-convergent-power-series/taylor-coeff-mul.md) (one complex variable).
 
 ## Sources
 

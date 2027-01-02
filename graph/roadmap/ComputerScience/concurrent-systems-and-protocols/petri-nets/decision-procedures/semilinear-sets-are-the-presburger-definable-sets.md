@@ -7,14 +7,19 @@ A set $X \subseteq \mathbb{N}^k$ is [semilinear](../../../../TheoryOfComputation
 - [Semilinear set of vectors](../../../../TheoryOfComputation/automata-and-formal-languages/context-free-closure-pumping-and-extensions/parikh-images-and-semilinear-sets/is-semilinear.md)
 ## Proof depends on
 
+
 - [Quantifier elimination for Presburger arithmetic](../../../../Logic/first-order-logic/quantifier-elimination-for-presburger-arithmetic/quantifier-elimination-for-presburger-arithmetic.md)
+- [Semilinear sets are closed under union](../../../../TheoryOfComputation/automata-and-formal-languages/context-free-closure-pumping-and-extensions/parikh-images-and-semilinear-sets/union.md)
+- [The intersection of two finitely generated integer vector monoids is finitely generated](intersection-of-period-monoids.md)
+- [Intersecting two monoid translates yields finitely many translates of their common monoid](intersection-of-monoid-translates.md)
 
 ## Expansion
 
-This page becomes ready once the rest of its proof is linked:
+Union closure is linked. The two intersection lemmas give closure under intersection by distributing over the finite unions of linear sets. The remaining proof steps are:
 
-- semilinear sets are closed under union, intersection, complement and projection (S. Ginsburg and E. H. Spanier, "Semigroups, Presburger formulas, and languages", *Pacific Journal of Mathematics* 16(2):285–296, 1966), so that a set defined by a quantifier-free formula with linear inequalities and congruences, and hence by any formula after quantifier elimination, is semilinear (proof prerequisite)
-- the converse translation, which defines a linear set with root $r$ and periods $q$ by the existential formula $\exists \lambda\, (x = r + \sum_q \lambda_q q)$ and a semilinear set by the disjunction of these (proof)
+- Give an effective intersection construction from finite linear-set descriptions, and establish effective closure under complement in $\mathbb{N}^k$ and under coordinate projection. For the effective equivalence, see S. Ginsburg and E. H. Spanier, “Semigroups, Presburger formulas, and languages”, *Pacific Journal of Mathematics* 16(2):285–296, 1966, Theorem 1.3 (p. 288).
+- Construct semilinear descriptions for the solution sets of atomic linear inequalities and congruences. Use Boolean closure to extend the construction to quantifier-free formulas, and use the linked quantifier elimination theorem to obtain the translation for arbitrary formulas. For the effective translation from formulas to semilinear descriptions, see Ginsburg and Spanier (1966), Theorem 1.3 (p. 288).
+- For the converse, construct the existential Presburger formula that defines a linear set by equating each coordinate to the corresponding coordinate of its root plus the sum of the period coordinates weighted by existentially quantified natural-number coefficients. Take the finite disjunction over the linear pieces, using a false formula for the empty union. For the effective translation from semilinear descriptions to formulas, see Ginsburg and Spanier (1966), Theorem 1.3 (p. 288).
 
 ## Sources
 

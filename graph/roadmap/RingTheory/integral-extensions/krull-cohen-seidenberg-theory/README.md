@@ -12,5 +12,6 @@ For an integral inclusion of commutative rings with identity, primes lie over pr
 - [Lying over for injective integral ring maps](lying-over.md)
 - [Localizing at a prime of an integral extension](localizing-at-a-prime-of-an-integral-extension/README.md)
 - [Going up for integral ring maps](going-up.md)
+- [Flatness of going-down overrings of P-domains](flatness-of-going-down-overrings-of-p-domains.md)
 - [Going down for integral extensions of a normal domain](going-down-normal-domain.md)
 - [Spectral tests for perinormality](spectral-tests-for-perinormality/README.md)

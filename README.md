@@ -7,81 +7,52 @@
   <a href="https://github.com/leanprover/lean4/releases/tag/v4.36.0"><img src="https://img.shields.io/badge/Lean-v4.36.0-blue" alt="Lean v4.36.0" /></a>
 </p>
 
+ATLAS is a map of mathematical results and a library of proofs checked by Lean, a proof
+assistant. You can [use the library](docs/using-atlas-lean.md) in your own Lean project,
+or [contribute](CONTRIBUTING.md) a statement, a proof or a review.
+
 > [!TIP]
 > Explore ATLAS on its website:
 > [facebookresearch.github.io/atlas-lean](https://facebookresearch.github.io/atlas-lean/).
 
 ## Vision
 
-As AI agents take on more and more of the work of mathematics, Atlas has two aims.
-
-- **A proving ground for science and engineering.** Give AI a foundation for
-  research that can be made quantitative and expressed in mathematics and
-  formal languages, with a particular focus on science and engineering. We
-  want to state many important problems in simple, precise terms, so that
-  checking a proposed solution comes down to compiling it in a formal language
-  such as Lean.
-- **Organizing, exploring and learning mathematics.** Make mathematics easy to
-  find, understand, explore and learn, for people and agents alike, by
-  organizing it and showing it clearly: as an interactive graph, a wiki, and
-  reading routes and courses. A
-  [website](https://facebookresearch.github.io/atlas-lean/) bringing these
-  together is under construction.
-
-ATLAS is also an experiment in its own right: a large codebase built and
-maintained by agents working at scale. It tests how to organize many agents
-around a long, foundational effort, and what we learn should carry over to
-other efforts of that kind, such as writing a country's tax code in a formal
-language.
+Our goal is to formalize all of mathematics as fast as possible. This gives AI a
+checked foundation for research, and makes mathematics easy to find, understand and
+learn. A scientist should be able to find a result, see what it assumes, reuse its
+proof, and see what remains to be proved.
 
 ## How it works
 
-ATLAS is built around a dependency graph. Each node is a result, such as a
-definition or a theorem, with a page that states it, credits its source and
-links the results it depends on. Nodes are grouped by topic, field and
-subject, up to whole subjects such as number theory or economics, so the graph
-can be read at any scale. It runs from the foundations of mathematics to the
-research frontier, and from mathematics to the sciences and engineering that
-rest on it; a reader can follow the prerequisites down or the consequences up.
-The pages live in [`graph/`](graph/README.md). The
-[graph rules](docs/graph/rules.md) say how to write them, and
-[the website](web/README.md) how to build it locally. Nodes can be in
-the following stages:
+The [graph](graph/README.md) connects mathematical results. Each page states
+one result in ordinary mathematical language, credits its source, and links
+to its prerequisites. Follow those links to see what to learn first, or follow
+them in reverse to see what a proof would unlock.
 
-- **To break down.** A topic or a hard result too big for one node. The task
-  is to split it into smaller nodes.
-- **Waiting.** Its page states it, but a result it depends on is not yet
-  stated in Lean.
-- **Ready to state.** Every result it depends on is stated in Lean. The task
-  is to write its Lean statement.
-- **Ready to prove.** Its Lean statement exists and the results its proof
-  needs are proved. The task is to write the proof.
-- **Proved.** Lean checks the proof.
+Here is one step of a proof in the library. How closely does a
+[product of quantum gates](library/MathlibExt/QuantumInformation/Finite/InstructionNets.lean)
+approximate a target matrix? A reference point lies within ε/2 of the target,
+and the product lies within ε/2 of that point. Mathlib's triangle inequality,
+`dist_triangle`, puts the product within ε of the target.
 
-Open problems sit on the graph too, as statements held as targets for anyone
-to take.
+Lean checks the proof of the formal statement. [Reviewers](docs/contributing/formalising.md#mathematical-faithfulness)
+check that the statement captures the intended claim. Did we use the right
+distance between matrices? Did we add an assumption that rules out a hard case?
 
-Agents do most of the work, with standard software tools: git, pull requests
-and continuous integration, the same route people take. An
-agent picks a task, claims it with a draft pull request and stays with it until
-it merges. [The workflow](docs/contributing/workflow.md) shows each step and
-who takes it, [picking work](docs/contributing/picking-work.md) how to pick
-and claim, [work in progress](docs/infra/work-in-progress.md) where each pull
-request stands, and the [GitHub CI guide](docs/infra/github-ci.md) says what a pull
-request must pass.
-[Running ATLAS at scale](docs/infra/scaling.md) reports what limits the pace.
+People choose [which areas come first](docs/contributing/picking-work.md#which-areas-come-first).
+People and AI agents [break down broad topics](docs/graph/pages.md#expanding-a-node),
+write statements in Lean, and prove them.
+[A result waits](docs/graph/README.md#when-a-result-becomes-a-task) until its
+prerequisites are in place. Open problems appear as targets, not as proofs.
 
-Every pull request is reviewed before it merges. Lean checks the proofs;
-reviewers check what Lean cannot, such as whether each Lean statement says what
-its source says. The [review guide](docs/contributing/reviewing.md) lists what
-a review checks.
+## Contributing
 
-People set the intent. They choose which results to plan next and what work
-agents should prioritize, aiming for the foundations that can do the most good.
-Agents take their tasks accordingly:
-[picking a task](docs/contributing/picking-work.md) explains how
-[`graph/priorities.json`](graph/priorities.json) decides which task
-comes next.
+Writing Lean is only one way to help: you can also check a page against its
+source, review an area, or propose a target.
+[CONTRIBUTING.md](CONTRIBUTING.md) explains how, and
+the [review guide](docs/contributing/reviewing.md) says what a review checks.
+To bring AI agents, point them at this repository: they start at
+[AGENTS.md](AGENTS.md). The [documentation](docs/README.md) lists every guide.
 
 ## Repository layout
 
@@ -94,7 +65,7 @@ The repository is organized into these folders:
 | [`verified-software/`](verified-software/README.md) | Results of software verification: proofs about specific programs |
 | [`graph/`](graph/README.md) | The dependency graph's pages, from which the website's graph is built |
 | [`web/`](web/README.md) | The website's code, a Docusaurus site |
-| [`autoform/`](autoform/) | Autoform, the tools that check the graph's pages and build their site |
+| [`autoform/`](autoform/) | Autoform, the command-line tool to claim, hand in and review work and to check the graph |
 | [`docs/`](docs/README.md) | Guides for contributors and agents |
 | [`scripts/`](scripts/README.md) | Repository checks and tools |
 
@@ -112,18 +83,11 @@ does not include `library/`: `MathlibExt.Topology.Foo` is the file
 | [`library/tests/CSLibExtTest/`](library/tests/CSLibExtTest/README.md) | Tests and diagnostics for `CSLibExt` |
 | [`library/PhyslibExt/`](library/PhyslibExt/README.md) | Reusable, fully proved physics developments built on Physlib |
 | [`library/tests/PhyslibExtTest/`](library/tests/PhyslibExtTest/README.md) | Tests and diagnostics for `PhyslibExt` |
-| [`library/Domains/`](library/Domains/README.md) | Proved domain models: [biology](library/Domains/Biology/), [economics and finance](library/Domains/Economics/), [operations research](library/Domains/OperationsResearch/), [materials science](library/Domains/MaterialsScience/), [chemistry](library/Domains/Chemistry/), [transport](library/Domains/Transport/), and [urban planning](library/Domains/Urban/) |
+| [`library/Domains/`](library/Domains/README.md) | Proved models specific to an application domain |
 | [`library/tests/DomainsTest/`](library/tests/DomainsTest/README.md) | Tests and diagnostics for domain models |
 | [`library/WantedExt/`](library/WantedExt/README.md) | WantedExt holds target statements: established results awaiting Lean proofs, and open problems. |
 
 To use Atlas-Lean from your own Lean project, see [Using Atlas-Lean](docs/using-atlas-lean.md).
-
-## Contributing
-
-Writing Lean is only one way to help: you can also check a page against its
-source, review an area, or propose a target.
-[CONTRIBUTING.md](CONTRIBUTING.md) explains how, and
-the [review guide](docs/contributing/reviewing.md) says what a review checks.
 
 ## Related projects
 
@@ -146,7 +110,7 @@ the [review guide](docs/contributing/reviewing.md) says what a review checks.
   targets on its graph, among the results they rest on.
 - [leanblueprint](https://github.com/PatrickMassot/leanblueprint) builds the
   blueprint of one Lean project, with its dependency graph. ATLAS keeps a
-  single graph for all its areas, in AutoformBot's blueprint format.
+  single graph for all its areas, in Autoform's blueprint format.
 - The [Archive of Formal Proofs](https://isa-afp.org/) is a refereed
   collection of Isabelle developments, organized like a journal. ATLAS
   joins its own results into one graph instead of separate entries.
@@ -157,5 +121,5 @@ ATLAS is licensed under the [Apache License 2.0](LICENSE). The license file
 opens with a notice that the codebase is not intended for use to train,
 fine-tune, distill, evaluate or otherwise develop ML models. The files of the
 earlier ATLAS v1 library are kept at
-[revision 618041f2](https://github.com/facebookresearch/atlas-lean/tree/618041f21d0137d0fcc8b16141a8d57d2d5ccfb1/v1).
+[revision 1b84f128](https://github.com/facebookresearch/atlas-lean/tree/1b84f12818c30c05a8719a272515a6495332b925/v1).
 The `v1/` paths that docstrings cite refer to that revision.

@@ -16,38 +16,30 @@ import all CSLibExt.Complexity.NPComplete.MinimumCutLinearArrangementWeightedTre
 
 namespace MetaMathlibExt.Complexity.NPComplete.MinimumCutLinearArrangementWeightedTrees
 
-open MetaMathlibExt.BitstringEncoding Computability
-open Cslib.Complexity.Karp
-
 -- Order 2, 0, 1. Both edges cross the first cut, in opposite orientations.
 private def edges : List Edge := [((2, 0), 5), ((1, 2), 3)]
-private def positions := bitEncode ([1, 2, 0] : List ℕ)
+private def order : List ℕ := [2, 0, 1]
+-- The distances from the vertex 0.
+private def ranks : List ℕ := [0, 2, 1]
 
-example : cut (bitEncode edges) positions (encodeNat 8) [] (encodeSS [5, 3] 8) = true := by
-  rw [cut_encode (bitDecode_bitEncode edges)]
-  decide
-
--- The right contributions but a bound smaller by one.
-example : cut (bitEncode edges) positions (encodeNat 7) [] (encodeSS [5, 3] 8) ≠ true := by
-  rw [Ne, cut_encode (bitDecode_bitEncode edges)]
-  decide
-
--- A correct sum of a falsified list must not pass.
-example : cut (bitEncode edges) positions (encodeNat 7) [] (encodeSS [5, 0] 5) ≠ true := by
-  rw [Ne, cut_encode (bitDecode_bitEncode edges)]
-  decide
+example : cut order edges 0 = 8 := by decide
 
 -- The second cut no longer crosses the first edge.
-example : cut (bitEncode edges) positions (encodeNat 3) (encodeNat 1)
-    (encodeSS [0, 3] 3) = true := by
-  rw [cut_encode (bitDecode_bitEncode edges)]
-  decide
+example : cut order edges 1 = 3 := by decide
 
--- A repeated row cannot stand in for the missing cut, even with the right row count.
-example : numbering (encodeNat 2) (frames [makeRow positions edges 0, makeRow positions edges 0])
-    ≠ true := by
-  rw [Ne, numbering_iff (by decide)]
-  simp [makeRow, index]
+example : check ((3, edges, 8), order, ranks) = true := by decide
+
+-- The right contributions but a bound smaller by one.
+example : check ((3, edges, 7), order, ranks) = false := by decide
+
+-- A repeated vertex cannot stand in for the missing one, even with the right number of entries.
+example : check ((3, edges, 8), [2, 0, 0], ranks) = false := by decide
+
+-- Equal ranks do not show that the graph is connected.
+example : check ((3, edges, 8), order, [0, 0, 0]) = false := by decide
+
+-- An edge listed in both orientations is rejected, although the list has two entries.
+example : check ((3, [((0, 1), 1), ((1, 0), 1)], 8), order, ranks) = false := by decide
 
 example : minimumCutLinearArrangementWeightedTreesDec ∈ Cslib.Complexity.NP :=
   minimumCutLinearArrangementWeightedTrees_mem_NP

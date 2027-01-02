@@ -11,6 +11,7 @@ In particular $A_0v_0=\alpha v_0$: the exponent is an eigenvalue of the residue,
 ## Depends on
 
 - [Simple singularity of a complex linear system](simple-singularity-of-a-linear-system.md)
+- [Principal complex power $z^\alpha$](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/complex-powers-on-the-principal-branch/a-single-valued-power-for-complex-arguments.md)
 - [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/principal-logarithm-holomorphic.md)
 - [Residue of a function at a point](../cauchy-theory/isolated-singularities-laurent-series-and-residues/residue-theorem/residue.md)
 - [Eigenvector of a linear map](../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/has-eigenvector.md)
@@ -19,10 +20,10 @@ In particular $A_0v_0=\alpha v_0$: the exponent is an eigenvalue of the residue,
 ## Proof depends on
 
 - [Termwise differentiation of locally normally convergent holomorphic series](../../sequences-and-series/convergence/uniform-convergence/normal-convergence-of-series-of-functions/has-deriv-at-tsum.md)
-
-## Expansion
-
-Attach the coefficient formula for the matrix–vector power-series product used in (4.101), p. 135.
+- [Coordinate formula for the action of a matrix on a column](../../../LinearAlgebra/matrix-algebra/the-matrix-action-on-module-valued-columns/a-row-computes-one-coordinate-of-the-action.md)
+- [Cauchy product of absolutely summable series](../../sequences-and-series/convergence/convergence-tests/cauchy-product-of-absolutely-summable-series/the-convolution-sum-gives-the-product-of-two-sum.md) for the series of a matrix entry and a vector component.
+- [Identity theorem for analytic functions](../cauchy-theory/identity-theorem-for-analytic-functions.md)
+- [Functions that agree near a point have the same power series there](../analytic-function-spaces/analytic-continuation-and-monodromy/power-series-of-agreeing-functions-are-equal.md)
 
 ## Sources
 

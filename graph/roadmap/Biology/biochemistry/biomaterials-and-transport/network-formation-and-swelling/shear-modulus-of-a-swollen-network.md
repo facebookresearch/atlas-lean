@@ -18,15 +18,23 @@ Graduate. The displayed form is taken from the Hydrogel Design model page (which
 
 ## Proof depends on
 
-None.
+
+- [Formation-relative stretches in uniaxial deformation of a swollen network](formation-reference-uniaxial-stretches.md)
+- [Gaussian uniaxial true-stress difference after isotropic swelling](gaussian-uniaxial-true-stress-difference.md)
 
 ## Expansion
 
-Derivation route: relative to the formation state the swollen gel is isotropically stretched by $\lambda_0 = (\phi_r/\phi_s)^{1/3}$; the molar density of strands per unit swollen volume is $(\rho_d/(M_rN_j))\phi_s$ (times the chain-end factor), so that multiplying by $RT$ gives a pressure; an affine Gaussian network then gives true stress $\propto \lambda_0^2$ per swollen volume, i.e. $G \propto \phi_s\,(\phi_r/\phi_s)^{2/3} = \phi_r^{2/3}\phi_s^{1/3}$, and uniaxial incompressible extension by $\alpha$ gives the factor $\alpha - \alpha^{-2}$ in engineering stress. Each step, and the separate chain-end correction, needs its own page; the formation-state stretch must not be confused with the dry-to-swollen stretch $\phi_s^{-1/3}$.
+The formation-relative kinematics give $\lambda_0=(\phi_r/\phi_s)^{1/3}$ and distinguish it from the dry-to-swollen stretch $\phi_s^{-1/3}$. The Gaussian true-stress identity gives the coefficient $k_BT\nu_s\lambda_0^2$ per unit swollen volume, before any chain-end correction. Thus a strand density proportional to $\phi_s$ gives the concentration factor $\phi_s\lambda_0^2=\phi_r^{2/3}\phi_s^{1/3}$.
+
+The strand mass and volume conversion must establish $(\rho_d/(M_rN_j))\phi_s$ as the molar strand density per unit swollen volume and show that multiplication by $RT$ gives the corresponding pressure scale. Preparation-state strand number density alone does not establish this identification.
+
+The stress-measure conversion must use the current-to-unstretched swollen cross-sectional area ratio $\alpha^{-1}$ to obtain the engineering-stress factor $\alpha-\alpha^{-2}$ from the axial true stress relative to the transverse traction.
+
+The factor $1-2M_c/M_n$ requires a separate effective-strand count for tetrafunctional networks made by crosslinking long precursor chains. It does not follow from the affine stress law and does not apply to end-linked networks or when $M_n\le 2M_c$.
 
 ## Sources
 
 - Hydrogel Design, "Rubberlike Elasticity" (model pages, accessed November 2026), <https://hydrogeldesign.org/the-model/rubberlike-elasticity-theory/>: history section: Flory's tension from *Principles of Polymer Chemistry* (1953), chapter 11 appendix B, its translation to a neo-Hookean shear modulus, and the Peppas–Merrill (1977) equation in modulus form with $\phi_r^{2/3}\phi_s^{1/3}$, with its tetrafunctional and chain-end assumptions
-- W. Hong, X. Zhao, J. Zhou and Z. Suo, "A theory of coupled diffusion and large deformation in polymeric gels", Journal of the Mechanics and Physics of Solids 56, 1779–1793 (2008), <https://doi.org/10.1016/j.jmps.2007.11.010>; author-hosted copy read at <https://suo.seas.harvard.edu/sites/g/files/omnuum4271/files/suo/files/200.pdf>: Section 5: small-strain shear modulus $NkT$ of the dry network
+- W. Hong, X. Zhao, J. Zhou and Z. Suo, "A theory of coupled diffusion and large deformation in polymeric gels", Journal of the Mechanics and Physics of Solids 56, 1779–1793 (2008), <https://doi.org/10.1016/j.jmps.2007.11.010>; read in the author-hosted copy: Section 5: small-strain shear modulus $NkT$ of the dry network
 - N. A. Peppas and E. W. Merrill, "Crosslinked poly(vinyl alcohol) hydrogels as swollen elastic networks", Journal of Applied Polymer Science 21, 1763–1770 (1977), <https://doi.org/10.1002/app.1977.070210704>: cited through the Hydrogel Design page; equations not read in the original
 - S. Panyukov, "Theory of Flexible Polymer Networks: Elasticity and Heterogeneities", Polymers 12(4), 767 (2020), <https://doi.org/10.3390/polym12040767>; open-access copy read at <https://www.mdpi.com/2073-4360/12/4/767>: Section 2, Eqs. (1), (4) and (23): free energy with stretches from the preparation state and the affine and perfect-phantom moduli of a network of Gaussian strands; it does not display the swollen-state factor $\phi_r^{2/3}\phi_s^{1/3}$, for which the page relies on the model page above

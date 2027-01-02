@@ -9,7 +9,13 @@ latent phase changes are excluded, and native-variable hygrothermal equations ne
 
 ## Depends on
 
+- [Positive definiteness of the storage matrix $C$](../../../LinearAlgebra/positive-definite-matrices/positive-definite-and-semidefinite-matrices/pos-def.md)
+- [Quadratic forms of the real matrices $C$ and $L$](../../../LinearAlgebra/bilinear-and-quadratic-forms/quadratic-forms-of-real-matrices-under-congruenc/quad-form.md)
+
 ## Proof depends on
+
+- [Derivative of a half quadratic form along a differentiable path](../../../Analysis/real-functions/multivariable-calculus/quadratic-derivative/has-deriv-at-quad-form-half.md)
+- [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
 
 ## Expansion
 

@@ -17,15 +17,17 @@ solves the insulated-end heat problem with initial profile $x\mapsto\cos(q_nx)$.
 
 ## Proof depends on
 
+- [Slope of a sealed-end mode at each point](../../../../../Biology/mathematical-neuroscience/time-dependent-passive-cable-equation/has-deriv-at-cos-mode.md)
+- [The slope of a sealed-end mode is differentiable](../../../../../Biology/mathematical-neuroscience/time-dependent-passive-cable-equation/has-deriv-at-deriv-cos-mode.md)
 - [Second derivative of a sealed-end mode](../../../../../Biology/mathematical-neuroscience/time-dependent-passive-cable-equation/deriv-deriv-cos-mode.md)
 - [Every sealed-end mode has zero slope at x = 0](../../../../../Biology/mathematical-neuroscience/time-dependent-passive-cable-equation/deriv-cos-mode-zero.md)
 - [For L ≠ 0, every sealed-end mode has zero slope at x = L](../../../../../Biology/mathematical-neuroscience/time-dependent-passive-cable-equation/deriv-cos-mode-length.md)
 - [Scalar exponential solution](../../../../ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/invariant-regions/scalar-exp-solution.md)
 - [The zeroth sealed-end mode is the constant 1](../../../../../Biology/mathematical-neuroscience/time-dependent-passive-cable-equation/cos-mode-zero-mode.md)
 
-## Expansion
+## Informally uses
 
-Attach the scalar Neumann eigenvalue and eigenfunction classification on $[0,L]$ invoked in Lebl’s separation argument (§4.6.3, pp. 238–239).
+- [Neumann eigenspaces on the interval from zero to π](../../endpoint-eigenfunctions/neumann-eigenspaces.md): the spatial eigenvalues and eigenfunctions in the coordinate $s=\pi x/L$.
 
 ## Sources
 

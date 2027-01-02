@@ -18,15 +18,25 @@ For two-level overlapping Schwarz for piecewise-linear finite elements on a quas
 
 ## Depends on
 
+- [Positive-definite real or complex inner product](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/complex-inner-product-and-its-induced-norm.md)
+- [Eigenvalues of a linear map](../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenvalues.md)
 - [Spectral equivalence of SPD operators and preconditioned condition number](spectral-equivalence-and-preconditioned-condition-number.md)
+- [Unisolvence and H¹-conformity of simplicial Lagrange finite elements](../../../discretization-of-differential-equations/finite-element-methods/higher-dimensional-finite-element-methods/lagrange-elements-and-bramble-hilbert/simplicial-lagrange-finite-elements.md)
+- [Shape-regular triangulations and affine reference-element Sobolev scaling](../../../discretization-of-differential-equations/finite-element-methods/higher-dimensional-finite-element-methods/lagrange-elements-and-bramble-hilbert/shape-regular-triangulation-and-affine-scaling.md)
 
 ## Proof depends on
 
+- [Adjoint of a bounded operator between Hilbert spaces](../../../../operator-theory/bounded-operators/adjoints-projections-and-block-operators/hilbert-adjoint-operator.md)
+- [Inner product on a finite ℓ² product of inner product spaces](../../../../hilbert-spaces/hilbert-direct-sum-finite.md)
+- [Stable lifts with a prescribed relative error](stable-lifts-with-relative-error.md): Lions's lower bound $a(T_{\mathrm{AS}} u, u) \ge C_0^{-2} a(u, u)$.
+- [Sharp bounds for local corrections with grouped interactions](grouped-interaction-bounds-for-local-corrections.md): the upper bound $a(T_{\mathrm{AS}} u, u) \le \omega (\rho(\mathcal{E}) + 1) a(u, u)$.
+- [Spectrum bounds over nonzero vectors](../../../../operator-theory/spectral-theory/spectrum-of-self-adjoint-operators/self-adjoint-spectrum-subset-icc-nonzero.md)
 - [Spectral equivalence of SPD operators and preconditioned condition number](spectral-equivalence-and-preconditioned-condition-number.md)
+- [Scott–Zhang quasi-interpolation operator for nonsmooth Sobolev functions](../../../discretization-of-differential-equations/finite-element-methods/higher-dimensional-finite-element-methods/lagrange-elements-and-bramble-hilbert/scott-zhang-quasi-interpolation-operator.md)
 
 ## Expansion
 
-A complete decomposition requires separate pages for: (1) Lions's lemma establishing the lower spectral bound $a(T_{\mathrm{AS}} u, u) \ge C_0^{-2} a(u, u)$ from the stable decomposition; (2) the upper spectral bound $a(T_{\mathrm{AS}} u, u) \le \omega (\rho(\mathcal{E}) + 1) a(u, u)$ via the strengthened Cauchy–Schwarz matrix $\mathcal{E}$; and (3) geometric verification of the stable decomposition with $C_0^2 = O(1 + H / \delta)$ for overlapping finite-element subdomains using a coarse quasi-interpolant and subdomain partition of unity.
+The finite-element case still needs the energy and cover hypotheses for a uniform interaction bound and the stable decomposition with $C_0^2\le C(1+H/\delta)$, including the coarse quasi-interpolation and subordinate partition-of-unity estimates.
 
 ## Sources
 

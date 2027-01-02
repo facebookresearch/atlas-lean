@@ -8,6 +8,9 @@ For any connected semisimple Lie group $G$ and minimal parabolic subgroup $P < G
 
 - [Lie group](../../../Geometry/differential-geometry/differentiable-manifolds/lie-theory/lie-groups/lie-group/lie-group.md)
 - [Subgroup](../../group-basics/subgroup.md)
+- [Connected space](../../../Topology/general-topology/connectedness/connected-space.md)
+- [Lie algebra with trivial radical](../../../Algebra/nonassociative-algebras/finite-dimensional-lie-algebras/semisimple-lie-algebras/semisimple-lie-algebra.md)
+- [Minimal parabolic subgroup attached to a maximal real split torus](../parabolic-boundaries/minimal-parabolic-subgroup.md) (linear case)
 - [Lattices in locally compact and Lie groups](../../../Geometry/geometric-group-theory/lattices-and-rigidity/lie-group-lattices-and-rigidity/lattices-in-locally-compact-and-lie-groups.md)
 - [Zimmer-amenable G-space](zimmer-amenable-g-space.md)
 - [Isometric ergodicity, Bader-Furman boundary pairs, and strong boundaries](double-ergodicity-and-strong-boundaries.md)
@@ -19,14 +22,18 @@ For any connected semisimple Lie group $G$ and minimal parabolic subgroup $P < G
 - [Lie group](../../../Geometry/differential-geometry/differentiable-manifolds/lie-theory/lie-groups/lie-group/lie-group.md)
 - [Relative isometric ergodicity of the parabolic centralizer projection](parabolic-centralizer-projection-is-relatively-isometrically-ergodic.md)
 - [Centralizer of a subset of a group](../../conjugacy-classes/conjugation-and-the-class-equation/centralizer.md)
+- [Maximal real split torus in a matrix group](../parabolic-boundaries/maximal-real-split-torus.md) (linear case)
+- [Compact space](../../../Topology/topological-spaces/compact-space.md)
+- [Solvable group](../../soluble-finite-groups/solvable-group.md)
+- [Virtually solvable groups admit left-invariant means](../../../Geometry/geometric-group-theory/amenable-groups/invariant-means/virtually-solvable-groups-admit-invariant-means.md) (for the solvable factor as an abstract group)
 
 ## Expansion
 
-- Define an *$\mathbb R$-split torus* of $G$, for $G$ a closed subgroup of $\mathrm{SL}(n,\mathbb R)$, as a closed connected subgroup $T$ with $gTg^{-1}$ diagonal for some $g\in\mathrm{GL}(n,\mathbb R)$, and a *maximal split torus* as an $\mathbb R$-split torus contained in no larger one (Witte Morris, 2015, Definition 8.1.1, p. 179).
+- An [$\mathbb R$-split torus](../parabolic-boundaries/real-split-torus.md) of $G$, for $G$ a closed subgroup of $\mathrm{SL}(n,\mathbb R)$, is a closed connected subgroup $T$ with $gTg^{-1}$ diagonal for some $g\in\mathrm{GL}(n,\mathbb R)$, and a [maximal split torus](../parabolic-boundaries/maximal-real-split-torus.md) is an $\mathbb R$-split torus contained in no larger one (Witte Morris, 2015, Definition 8.1.1, p. 179).
 - Define $\mathbb R$-split tori, maximal split tori and minimal parabolic subgroups for a connected semisimple Lie group that is not linear (used without proof in Bader and Furman, 2014, Section 2, p. 4).
-- Define the *minimal parabolic subgroup* attached to a maximal split torus $A$ of $G$ and an element $a\in A$ with $C_G(a)=C_G(A)$ as $P=\{g\in G:\limsup_{n\to\infty}\|a^{-n}ga^{n}\|<\infty\}$ (Witte Morris, 2015, Definition 8.4.1, p. 186).
+- In the linear case, the [minimal parabolic subgroup](../parabolic-boundaries/minimal-parabolic-subgroup.md) attached to a maximal split torus $A$ of $G$ and an element $a\in A$ with $C_G(a)=C_G(A)$ is $P=\{g\in G:\limsup_{n\to\infty}\|a^{-n}ga^{n}\|<\infty\}$ (Witte Morris, 2015, Definition 8.4.1, p. 186).
 - Prove that $P$ is compact-by-solvable (not covered in Bader and Furman, 2014, Section 2, proof of Theorem 2.5).
-- Prove that $P$ is amenable (used without proof in Bader and Furman, 2014, Section 2, proof of Theorem 2.5).
+- Prove that $P$ is amenable (used without proof in Bader and Furman, 2014, Section 2, proof of Theorem 2.5). The [extension criterion for invariant means](../../../Geometry/geometric-group-theory/amenable-groups/invariant-means/invariant-means-and-extensions.md) concerns [abstract groups](../../../Geometry/geometric-group-theory/amenable-groups/left-invariant-mean.md); the amenability needed here is that of a locally compact group.
 - Prove that the actions of $G$ and of every lattice $\Gamma < G$ on $G/P$ are Zimmer-amenable (used without proof in Bader and Furman, 2014, Section 2, proof of Theorem 2.5, citing Zimmer, *Amenable ergodic group actions and an application to Poisson boundaries of random walks*, J. Funct. Anal. 27 (1978), 350–372).
 - Prove that $G/P \times G/P$ is isomorphic, as a measurable $G$-space, to $G/A'$, where $A$ is a maximal split torus in $P$ and $A' = Z_G(A)$ is its [centralizer](../../conjugacy-classes/conjugation-and-the-class-equation/centralizer.md) in $G$ (stated without proof in Bader and Furman, 2014, Section 2, proof of Theorem 2.5).
 - Prove that the open dense $G$-orbit in $G/P \times G/P$ is conull (stated without proof in Bader and Furman, 2014, Section 2, proof of Theorem 2.5, p. 4).

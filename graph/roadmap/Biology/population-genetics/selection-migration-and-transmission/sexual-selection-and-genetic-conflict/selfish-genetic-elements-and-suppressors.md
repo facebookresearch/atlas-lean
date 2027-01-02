@@ -6,9 +6,9 @@ fitness cost, but each mechanism needs its own life cycle and result.
 - **Cost-free meiotic drive:** reuse the [canonical transmission theorem](../one-locus-selection-dynamics/meiotic-drive-without-viability-differences.md).
   With equal viability, $k>1/2$ and initial frequency strictly between
   zero and one, the driving allele approaches fixation.
-- **Recessive-lethal drive:** the [specified lethal model](meiotic-drive-with-a-recessive-lethal-converges.md)
-  has an interior equilibrium $2k-1$ only for $1/2<k<1$.
-  Complete transmission $k=1$ instead approaches a zero-viability boundary.
+- **Recessive-lethal drive:** in the [specified lethal model](equilibrium-of-meiotic-drive-with-a-recessive-lethal.md),
+  the frequency $2k-1$ is an interior equilibrium, locally asymptotically
+  stable, for $1/2<k<1$.
 - **Maternal inheritance:** in the [paternal-independent reproduction model](invasion-of-a-maternally-inherited-element.md),
   strict rare invasion requires $(1-\mu)w_I>w_U$. Its initial-state,
   transmission-failure and equality cases are part of that theorem;
@@ -51,4 +51,4 @@ residual models and the linked results, not one universal conflict law.
 
 - J. Felsenstein, *Theoretical Evolutionary Genetics* (GENOME 562 course text, University of Washington, version of December 2019), <https://felsenst.github.io/pgbook/pgbook.pdf>, Chapter II, Exercise 19, p. 135: the meiotic-drive model with drive in both sexes.
 - T. Nagylaki, "Evolution of a large population under gene conversion", PNAS 80 (1983), 5941–5945, <https://doi.org/10.1073/pnas.80.19.5941>, abstract: the gene-conversion transmission model.
-- The recessive-lethal drive and maternal-inheritance results are derived on their linked pages from the stated life cycles.
+- The recessive-lethal drive result is credited on its linked page. The maternal-inheritance result is derived on its linked page from the stated life cycle.

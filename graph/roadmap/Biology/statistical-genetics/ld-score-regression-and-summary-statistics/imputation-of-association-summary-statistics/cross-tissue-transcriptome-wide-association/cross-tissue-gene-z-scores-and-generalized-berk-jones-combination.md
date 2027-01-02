@@ -1,6 +1,6 @@
 # Cross-tissue gene-level z-scores and their generalized Berk–Jones combination
 
-**Setting.** Let $\hat B \in \mathbb{R}^{M\times P}$ be cross-tissue expression weights for a gene (for example from [sparse group-lasso imputation](sparse-group-lasso-cross-tissue-expression-imputation.md)), and let a GWAS of sample size $N_{\mathrm{gwas}}$ report marginal SNP effects $\tilde\beta_j$ and $z$-scores $\tilde Z_j$ for the $M$ SNPs. Let $\sigma_j$ be the standard deviation of SNP $j$, $\eta_i$ the standard deviation of imputed expression in tissue $i$, $\Gamma_i = \operatorname{diag}(\sigma_1/\eta_i, \dots, \sigma_M/\eta_i)$, and $D$ the SNP correlation (LD) matrix, all estimated from a reference panel.
+**Setting.** Let $\hat B \in \mathbb{R}^{M\times P}$ be cross-tissue expression weights for a gene (for example from [sparse group-lasso imputation](sparse-group-lasso-expression-imputation.md)), and let a GWAS of sample size $N_{\mathrm{gwas}}$ report marginal SNP effects $\tilde\beta_j$ and $z$-scores $\tilde Z_j$ for the $M$ SNPs. Let $\sigma_j$ be the standard deviation of SNP $j$, $\eta_i$ the standard deviation of imputed expression in tissue $i$, $\Gamma_i = \operatorname{diag}(\sigma_1/\eta_i, \dots, \sigma_M/\eta_i)$, and $D$ the SNP correlation (LD) matrix, all estimated from a reference panel.
 
 **Per-tissue statistic.** Regressing the trait $T$ on imputed expression $E_i = X\hat B_{\cdot i}$ gives slope $\hat\gamma_i = \hat B_{\cdot i}^\top \Gamma_i^2 \tilde\beta$. If each gene and each SNP explains a negligible share of trait variance, so that the residual variance is approximately the trait variance $\sigma_Y^2$, then $\operatorname{se}(\hat\gamma_i) \approx \sigma_Y/(\sqrt{N_{\mathrm{gwas}}}\,\eta_i)$ and $\tilde Z_j \approx \sqrt{N_{\mathrm{gwas}}}\,\sigma_j\tilde\beta_j/\sigma_Y$, hence
 
@@ -22,7 +22,8 @@ The approximation $Z_i \approx \hat B_{\cdot i}^\top\Gamma_i\tilde Z$ is the sam
 
 ## Depends on
 
-- [Sparse group-lasso cross-tissue expression imputation](sparse-group-lasso-cross-tissue-expression-imputation.md)
+- [Sparse group-lasso objective for the example weights](sparse-group-lasso-objective.md)
+- [Imputed expression in each tissue](imputed-expression.md)
 
 ## Sources
 

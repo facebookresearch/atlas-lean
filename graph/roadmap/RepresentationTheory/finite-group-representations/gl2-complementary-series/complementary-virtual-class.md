@@ -15,10 +15,9 @@ The brackets denote representation classes, with subtraction in the group of vir
 - [Coinduced (induced) representation](../../../GroupTheory/characters-of-finite-groups/induced-characters-and-frobenius-schur-indicator/induced-representation.md)
 - [Borel subgroup of `GL(2)`](../../automorphic-representations/induced-section/borel-subgroup.md)
 - [First diagonal character of the Borel subgroup](../../automorphic-representations/induced-section/borel-diag-fst.md)
-
-## Expansion
-
-Attach The representation of finite GL₂ induced from two diagonal characters and Decomposition for two equal diagonal characters.
+- [The representation of finite GL₂ induced from two diagonal characters](../principal-series-of-gl2-over-finite-fields/borel-induced-representation.md), for $V_{\alpha,1}$ and $V_{1,1}$
+- [Decomposition for two equal diagonal characters](../principal-series-of-gl2-over-finite-fields/equal-parameters.md), for the summand $W_1$ of $V_{1,1}$, with $\mu=1$
+- [Virtual representations and their characters](../induced-characters-and-brauer-induction/character-ring-and-induction-theorems/virtual-characters.md), for the group of virtual representations of $G$
 
 ## Sources
 

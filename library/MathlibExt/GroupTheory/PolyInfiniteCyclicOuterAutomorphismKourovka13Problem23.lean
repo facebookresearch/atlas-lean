@@ -426,42 +426,33 @@ private theorem pair_node (b : V) :
 
 private theorem pair_faithful (b : V) (h : ∀ a, pair a b = 0) : b = 0 := by
   obtain ⟨h0, h1, h2, h3, h4⟩ := pair_node b
-  have p0 := h (node 0)
-  have p1 := h (node 1)
-  have p2 := h (node 2)
-  have p3 := h (node 3)
-  have p4 := h (node 4)
+  simp only [h] at h0 h1 h2 h3 h4
   funext i
-  fin_cases i
-  · change b 0 = 0; omega
-  · change b 1 = 0; omega
-  · change b 2 = 0; omega
-  · change b 3 = 0; omega
-  · change b 4 = 0; omega
+  fin_cases i <;> simp <;> omega
+
+private theorem dvd_of_bracket (v : V) (d : ℤ)
+    (h : ∀ a : V, ∀ i, d ∣ bracket v a i) (j : Fin 5) : d ∣ v j := by
+  have hs (i : Fin 5) : d ∣ v (src i) := by
+    rw [← (bracket_node_self v i).1]
+    exact h _ _
+  have ht (i : Fin 5) : d ∣ v (dst i) := by
+    rw [← dvd_neg, ← (bracket_node_self v i).2]
+    exact h _ _
+  fin_cases j
+  exacts [hs 0, hs 1, hs 2, hs 3, ht 3]
+
+private theorem bracket_faithful (v : V) (h : ∀ a : V, bracket v a = 0) : v = 0 := by
+  funext i
+  simpa using dvd_of_bracket v 0 (fun a j => by rw [h]; simp) i
 
 private theorem center_N (g : N) :
     (∀ a, g * a = a * g) ↔ g.x = 0 ∧ g.z = 0 := by
   refine ⟨fun h => ?_, fun ⟨hx, hz⟩ a => ?_⟩
-  · have hb (a : V) : bracket g.x a = 0 := by
+  · have hx : g.x = 0 := bracket_faithful _ fun a => by
       change bracket g.x (liftX a).x = 0
       rw [← z_commutator g (liftX a), h, mul_inv_cancel, oneN_z]
-    have hx : g.x = 0 := by
-      funext j
-      fin_cases j
-      · simpa [src] using (bracket_node_self g.x 0).1.symm.trans
-          (congrFun (hb (node (dst 0))) 0)
-      · simpa [src] using (bracket_node_self g.x 1).1.symm.trans
-          (congrFun (hb (node (dst 1))) 1)
-      · simpa [src] using (bracket_node_self g.x 2).1.symm.trans
-          (congrFun (hb (node (dst 2))) 2)
-      · simpa [src] using (bracket_node_self g.x 3).1.symm.trans
-          (congrFun (hb (node (dst 3))) 3)
-      · simpa [dst] using (bracket_node_self g.x 3).2.symm.trans
-          (congrFun (hb (node (src 3))) 3)
     refine ⟨hx, pair_faithful g.z fun a => ?_⟩
-    have hc := congrArg N.c (h (liftX a))
-    change (g * liftX a).c = (liftX a * g).c at hc
-    simpa [hx, liftX] using hc
+    simpa [hx, liftX] using congrArg N.c (h (liftX a))
   · have : g = central g.c := by cases g; simp_all [central]
     rw [this, c_mul, mul_c, add_comm]
 
@@ -580,65 +571,43 @@ private theorem image_minor_zero (β : MulAut N) (v p q r i j k : Fin 5) :
 private theorem support_at_most_one (u : V) (h : ∀ p q r i j k : Fin 5,
     detThree (bracket u (node p)) (bracket u (node q)) (bracket u (node r)) i j k = 0)
     {i j : Fin 5} (hi : u i ≠ 0) (hj : u j ≠ 0) : i = j := by
-  suffices aux : ∀ i j : Fin 5, i < j → u i = 0 ∨ u j = 0 by
-    rcases lt_trichotomy i j with hlt | heq | hgt
-    · exact False.elim ((aux i j hlt).elim hi hj)
-    · exact heq
-    · exact False.elim ((aux j i hgt).elim hj hi)
-  intro i j hij
-  fin_cases i <;> fin_cases j <;> simp only [Fin.mk_lt_mk] at hij
-  all_goals try (exfalso; omega)
-  · have e := h 0 2 4 0 1 4
-    simp [detThree, bracket, cross, node, src, dst, mul_eq_zero] at e
-    tauto
-  · have e := h 1 3 4 0 2 4
-    simp [detThree, bracket, cross, node, src, dst, mul_eq_zero] at e
-    tauto
-  · have e := h 1 2 4 0 2 3
-    simp [detThree, bracket, cross, node, src, dst, mul_eq_zero] at e
-    tauto
-  · have e := h 0 1 3 0 3 4
-    simp [detThree, bracket, cross, node, src, dst, mul_eq_zero] at e
-    tauto
-  · have e := h 0 1 3 0 1 2
-    simp [detThree, bracket, cross, node, src, dst, mul_eq_zero] at e
-    tauto
-  · have e := h 0 2 4 0 1 3
-    simp [detThree, bracket, cross, node, src, dst, mul_eq_zero] at e
-    tauto
-  · have e := h 0 2 3 0 1 3
-    simp [detThree, bracket, cross, node, src, dst, mul_eq_zero] at e
-    tauto
-  · have e := h 1 2 4 1 2 3
-    simp [detThree, bracket, cross, node, src, dst, mul_eq_zero] at e
-    tauto
-  · have e := h 0 1 3 1 2 4
-    simp [detThree, bracket, cross, node, src, dst, mul_eq_zero] at e
-    tauto
-  · have e := h 0 2 3 2 3 4
-    simp [detThree, bracket, cross, node, src, dst, mul_eq_zero] at e
-    tauto
+  -- For `a < b`, `cert a b` lists three nodes and three coordinates whose minor is, up to sign,
+  -- `u a ^ 2 * u b` or `u a * u b ^ 2`.
+  let cert : Fin 5 → Fin 5 → Fin 5 × Fin 5 × Fin 5 × Fin 5 × Fin 5 × Fin 5
+    | 0, 1 => (0, 2, 4, 0, 1, 4)
+    | 0, 2 => (1, 3, 4, 0, 2, 4)
+    | 0, 3 => (1, 2, 4, 0, 2, 3)
+    | 0, 4 => (0, 1, 3, 0, 3, 4)
+    | 1, 2 => (0, 1, 3, 0, 1, 2)
+    | 1, 3 => (0, 2, 4, 0, 1, 3)
+    | 1, 4 => (0, 2, 3, 0, 1, 3)
+    | 2, 3 => (1, 2, 4, 1, 2, 3)
+    | 2, 4 => (0, 1, 3, 1, 2, 4)
+    | _, _ => (0, 2, 3, 2, 3, 4)
+  have aux (a b : Fin 5) (hab : a < b) : u a = 0 ∨ u b = 0 := by
+    have e := h (cert a b).1 (cert a b).2.1 (cert a b).2.2.1 (cert a b).2.2.2.1
+      (cert a b).2.2.2.2.1 (cert a b).2.2.2.2.2
+    fin_cases a <;> fin_cases b <;> simp at hab <;>
+      simp [cert, detThree, bracket, cross, node, src, dst, mul_eq_zero] at e <;> tauto
+  rcases lt_trichotomy i j with hlt | heq | hgt
+  · exact ((aux i j hlt).elim hi hj).elim
+  · exact heq
+  · exact ((aux j i hgt).elim hj hi).elim
 
 private theorem one_coordinate (β : MulAut N) (i : Fin 5) :
     ∃ j : Fin 5, ∃ d : ℤ, d ≠ 0 ∧ xEquiv β (node i) = d • node j := by
   let u := xEquiv β (node i)
-  have hn : u ≠ 0 := by
-    intro h
-    have he := (xEquiv β).injective (h.trans (map_zero (xEquiv β)).symm)
-    simpa [node] using congrFun he i
-  have hex : ∃ j, u j ≠ 0 := by
+  obtain ⟨j, hj⟩ : ∃ j, u j ≠ 0 := by
     by_contra! h
-    exact hn (funext h)
-  obtain ⟨j, hj⟩ := hex
+    have he := (xEquiv β).injective ((funext h : u = 0).trans (map_zero (xEquiv β)).symm)
+    simpa [node] using congrFun he i
   refine ⟨j, u j, hj, ?_⟩
   funext k
   change u k = (u j • node j) k
-  by_cases h : k = j
-  · subst k
-    simp [node]
-  · have hz : u k = 0 := by
-      by_contra hk
-      exact h (support_at_most_one u (image_minor_zero β i) hk hj)
+  rcases eq_or_ne k j with rfl | h
+  · simp [node]
+  · have hz : u k = 0 := by_contra fun hk =>
+      h (support_at_most_one u (image_minor_zero β i) hk hj)
     simp [node, h, hz]
 
 private theorem bracket_smul (x y : V) (a b : ℤ) :
@@ -660,27 +629,12 @@ private def color (i j : Fin 5) : ℕ :=
 
 private theorem color_rigid (σ : Fin 5 → Fin 5) (hinj : Function.Injective σ)
     (h : ∀ i j, color (σ i) (σ j) = color i j) : ∀ i, σ i = i := by
-  have cert : ∀ i j : Fin 5, color i j = 3 ↔ i = 0 ∧ j = 1 := by decide
-  have h01 : color (σ 0) (σ 1) = 3 := (h 0 1).trans (by decide)
-  obtain ⟨h0, h1⟩ := (cert _ _).mp h01
-  have cert1 : ∀ j : Fin 5, color 1 j = 1 → j = 0 ∨ j = 2 := by decide
-  have cert2 : ∀ j : Fin 5, color 2 j = 1 → j = 1 ∨ j = 3 := by decide
-  have cert3 : ∀ j : Fin 5, color 3 j = 1 → j = 2 ∨ j = 4 := by decide
-  have h2 : σ 2 = 2 := by
-    have he := (h 1 2).trans (by decide : color 1 2 = 1)
-    rw [h1] at he
-    exact (cert1 _ he).resolve_left (fun ht => (by decide : (2 : Fin 5) ≠ 0)
-      (hinj (ht.trans h0.symm)))
-  have h3 : σ 3 = 3 := by
-    have he := (h 2 3).trans (by decide : color 2 3 = 1)
-    rw [h2] at he
-    exact (cert2 _ he).resolve_left (fun ht => (by decide : (3 : Fin 5) ≠ 1)
-      (hinj (ht.trans h1.symm)))
-  have h4 : σ 4 = 4 := by
-    have he := (h 3 4).trans (by decide : color 3 4 = 1)
-    rw [h3] at he
-    exact (cert3 _ he).resolve_left (fun ht => (by decide : (4 : Fin 5) ≠ 2)
-      (hinj (ht.trans h2.symm)))
+  -- The colours along the path 0, 1, 2, 3, 4 determine its vertices.
+  have cert : ∀ a b c d e : Fin 5, (color a b = color 0 1 ∧ color b c = color 1 2 ∧
+      color c d = color 2 3 ∧ color d e = color 3 4 ∧ c ≠ a ∧ d ≠ b ∧ e ≠ c) →
+      a = 0 ∧ b = 1 ∧ c = 2 ∧ d = 3 ∧ e = 4 := by decide +kernel
+  obtain ⟨h0, h1, h2, h3, h4⟩ := cert _ _ _ _ _ ⟨h 0 1, h 1 2, h 2 3, h 3 4,
+    hinj.ne (by decide), hinj.ne (by decide), hinj.ne (by decide)⟩
   intro i
   fin_cases i
   exacts [h0, h1, h2, h3, h4]
@@ -778,21 +732,6 @@ private theorem conj_liftZ (b : V) (a : N) :
     MulAut.conj (liftZ b) a = ⟨a.x, a.z, a.c - pair a.x b⟩ := by
   change mulN (mulN (liftZ b) a) (invN (liftZ b)) = _
   simp [liftZ, mulN, invN, pair_neg_right]
-
-private theorem dvd_of_bracket (v : V) (d : ℤ)
-    (h : ∀ a : V, ∀ i, d ∣ bracket v a i) (j : Fin 5) : d ∣ v j := by
-  have hs (i : Fin 5) : d ∣ v (src i) := by
-    rw [← (bracket_node_self v i).1]
-    exact h _ _
-  have ht (i : Fin 5) : d ∣ v (dst i) := by
-    rw [← dvd_neg, ← (bracket_node_self v i).2]
-    exact h _ _
-  fin_cases j
-  exacts [hs 0, hs 1, hs 2, hs 3, ht 3]
-
-private theorem bracket_faithful (v : V) (h : ∀ a : V, bracket v a = 0) : v = 0 := by
-  funext i
-  simpa using dvd_of_bracket v 0 (fun a j => by rw [h]; simp) i
 
 private def qVector : V := ![-1, 1, -1, 1, -1]
 
@@ -1043,12 +982,6 @@ private theorem t_pow_conj (k : ℤ) (n : N) :
   rw [← map_inv, ← SemidirectProduct.inl_aut]
   rfl
 
-private theorem t_pow_right (k : ℤ) : (t ^ k).right = Multiplicative.ofAdd k := by
-  change proj (t ^ k) = _
-  rw [map_zpow]
-  change (Multiplicative.ofAdd 1) ^ k = _
-  rw [int_zpow, mul_one]
-
 private theorem kills_N (f : G →* Multiplicative ℤ) (n : N) : f (embedN n) = 1 := by
   have h := congrArg f (t_pow_conj 1 n)
   rw [zpow_one, zpow_one, MulAut.conj_apply, map_mul, map_mul, map_inv] at h
@@ -1069,34 +1002,25 @@ private theorem kills_N (f : G →* Multiplicative ℤ) (n : N) : f (embedN n) =
 private theorem restrict_right (φ : MulAut G) (n : N) : (φ (embedN n)).right = 1 :=
   kills_N (proj.comp φ.toMonoidHom) n
 
+private theorem embed_left (φ : MulAut G) (n : N) :
+    embedN (φ (embedN n)).left = φ (embedN n) :=
+  SemidirectProduct.ext rfl (restrict_right φ n).symm
+
 private def restrictN (φ : MulAut G) : MulAut N where
   toFun n := (φ (embedN n)).left
   invFun n := (φ.symm (embedN n)).left
   left_inv n := by
-    have h : embedN (φ (embedN n)).left = φ (embedN n) := by
-      apply SemidirectProduct.ext
-      · rfl
-      · exact (restrict_right φ n).symm
-    change (φ.symm (embedN (φ (embedN n)).left)).left = n
-    rw [h, MulEquiv.symm_apply_apply]
-    rfl
+    dsimp only
+    rw [embed_left, MulEquiv.symm_apply_apply, SemidirectProduct.left_inl]
   right_inv n := by
-    have h : embedN (φ.symm (embedN n)).left = φ.symm (embedN n) := by
-      apply SemidirectProduct.ext
-      · rfl
-      · exact (restrict_right φ.symm n).symm
-    change (φ (embedN (φ.symm (embedN n)).left)).left = n
-    rw [h, MulEquiv.apply_symm_apply]
-    rfl
+    dsimp only
+    rw [embed_left, MulEquiv.apply_symm_apply, SemidirectProduct.left_inl]
   map_mul' n m := by
     rw [map_mul, map_mul, SemidirectProduct.mul_left, restrict_right, map_one]
     rfl
 
-private theorem restrict_apply (φ : MulAut G) (n : N) :
-    φ (embedN n) = embedN (restrictN φ n) := by
-  apply SemidirectProduct.ext
-  · rfl
-  · exact restrict_right φ n
+private theorem restrict_apply (φ : MulAut G) (n : N) : φ (embedN n) = embedN (restrictN φ n) :=
+  (embed_left φ n).symm
 
 private theorem right_sign (φ : MulAut G) :
     (φ t).right.toAdd = 1 ∨ (φ t).right.toAdd = -1 := by
@@ -1489,21 +1413,10 @@ private theorem series_normal (j : Fin 13) : (series j).Normal := by
 
 private theorem series_factors (i : Fin 12) :
     InfiniteCyclicFactor (series i.castSucc) (series i.succ) := by
+  have middle : InfiniteCyclicFactor (E 5) (V' 1) := E_five ▸ vertex_factor 0
   fin_cases i
-  · exact bottom_factor
-  · exact edge_factor 0
-  · exact edge_factor 1
-  · exact edge_factor 2
-  · exact edge_factor 3
-  · exact edge_factor 4
-  · change InfiniteCyclicFactor (E 5) (V' 1)
-    rw [E_five]
-    exact vertex_factor 0
-  · exact vertex_factor 1
-  · exact vertex_factor 2
-  · exact vertex_factor 3
-  · exact vertex_factor 4
-  · exact top_factor
+  exacts [bottom_factor, edge_factor 0, edge_factor 1, edge_factor 2, edge_factor 3, edge_factor 4,
+    middle, vertex_factor 1, vertex_factor 2, vertex_factor 3, vertex_factor 4, top_factor]
 
 private theorem G_nontrivial : Nontrivial G := by
   refine ⟨⟨t, 1, fun h => ?_⟩⟩

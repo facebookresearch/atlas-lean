@@ -316,16 +316,15 @@ private theorem extendLeft_eq_iff {n : ℕ} (c : OrderedFinpartition n)
     apply Nat.Partition.ext
     rw [toPartition_extendLeft_parts, hparts, Multiset.cons_erase hmem]
 
-/-- Extending in the middle lands in a given partition exactly when the
-original partition is the given one with one part of size `a` decremented to
-`a - 1`, where `a` is one more than the size of the extended part. -/
+/-- Extending in the middle lands in a given partition, with the extended part
+of size `a`, exactly when the original partition is the given one with one part
+of size `a` decremented to `a - 1` and the part being extended has size `a - 1`. -/
 private theorem extendMiddle_eq_iff {n : ℕ} (c : OrderedFinpartition n)
-    (j : Fin c.length) (π : Nat.Partition (n + 1)) (a : ℕ)
-    (ha : c.partSize j + 1 = a) :
+    (j : Fin c.length) (π : Nat.Partition (n + 1)) (a : ℕ) :
     (toPartition (c.extendMiddle j) = π ∧ c.partSize j + 1 = a) ↔
       ((toPartition c).parts = (a - 1) ::ₘ π.parts.erase a ∧ c.partSize j = a - 1) := by
   constructor
-  · rintro ⟨h, -⟩
+  · rintro ⟨h, ha⟩
     have hp := congrArg Nat.Partition.parts h
     rw [toPartition_extendMiddle_parts] at hp
     have hmem : c.partSize j ∈ (toPartition c).parts := by
@@ -344,6 +343,7 @@ private theorem extendMiddle_eq_iff {n : ℕ} (c : OrderedFinpartition n)
     rw [hparts, ← ha, Nat.add_sub_cancel]
   · rintro ⟨hparts, hsj⟩
     have hpos := c.partSize_pos j
+    have ha : c.partSize j + 1 = a := by omega
     have hsumC := (toPartition c).parts_sum
     rw [hparts, Multiset.sum_cons] at hsumC
     have hmem : a ∈ π.parts := by
@@ -527,17 +527,17 @@ private theorem fiber_card_eq_bell : ∀ (n : ℕ) (π : Nat.Partition n),
             simp only [Finset.mem_filter, Finset.mem_univ, true_and]
             constructor
             · rintro ⟨hπ, haj⟩
-              exact (extendMiddle_eq_iff c j π a haj).mp ⟨hπ, haj⟩ |>.2
+              exact (extendMiddle_eq_iff c j π a).mp ⟨hπ, haj⟩ |>.2
             · intro hsj
               have haj : c.partSize j + 1 = a := by
                 have hpos := c.partSize_pos j
                 omega
-              exact ⟨(extendMiddle_eq_iff c j π a haj).mpr ⟨hparts, hsj⟩ |>.1, haj⟩
+              exact ⟨(extendMiddle_eq_iff c j π a).mpr ⟨hparts, hsj⟩ |>.1, haj⟩
           · apply Finset.eq_empty_iff_forall_notMem.mpr
             intro j hj
             simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hj
             exact hparts
-              ((extendMiddle_eq_iff c j π a hj.2).mp ⟨hj.1, hj.2⟩ |>.1)
+              ((extendMiddle_eq_iff c j π a).mp ⟨hj.1, hj.2⟩ |>.1)
         rw [hfiber]
         split_ifs with hparts
         · rw [← toPartition_count c (a - 1), hparts]
@@ -645,10 +645,10 @@ private theorem fiber_card_eq_bell : ∀ (n : ℕ) (π : Nat.Partition n),
     · simp [h1]
 
 /-- For a partition `π` of `n` and a function `F` into a commutative monoid with
-`F i = 1` whenever `i` does not occur in `π`, the product of `F` over the distinct parts
-of `π` equals the product of `F` over `1 ≤ i ≤ n`. -/
+`F i = 1` whenever `1 ≤ i ≤ n` does not occur in `π`, the product of `F` over the distinct
+parts of `π` equals the product of `F` over `1 ≤ i ≤ n`. -/
 private theorem prod_toFinset_eq_prod_Icc {n : ℕ} (π : Nat.Partition n) {M : Type*}
-    [CommMonoid M] (F : ℕ → M) (h : ∀ i, π.parts.count i = 0 → F i = 1) :
+    [CommMonoid M] (F : ℕ → M) (h : ∀ i ∈ Finset.Icc 1 n, π.parts.count i = 0 → F i = 1) :
     ∏ j ∈ π.parts.toFinset, F j = ∏ i ∈ Finset.Icc 1 n, F i := by
   apply Finset.prod_subset
   · intro j hj
@@ -656,7 +656,8 @@ private theorem prod_toFinset_eq_prod_Icc {n : ℕ} (π : Nat.Partition n) {M : 
     have hmem : j ∈ π.parts := Multiset.mem_toFinset.mp hj
     exact ⟨π.parts_pos hmem, Nat.Partition.le_of_mem_parts hmem⟩
   · intro j hj hjnot
-    exact h j (Multiset.count_eq_zero_of_notMem fun hmem => hjnot (Multiset.mem_toFinset.mpr hmem))
+    exact h j hj
+      (Multiset.count_eq_zero_of_notMem fun hmem => hjnot (Multiset.mem_toFinset.mpr hmem))
 
 /-- The factorial product over the parts of a partition, as a product over
 `1 ≤ i ≤ n` of `(i !)` to the multiplicity of `i`. -/
@@ -665,7 +666,7 @@ private theorem map_factorial_prod_eq {n : ℕ} (π : Nat.Partition n) :
       = ∏ i ∈ Finset.Icc 1 n, i.factorial ^ π.parts.count i := by
   rw [Finset.prod_multiset_map_count]
   exact prod_toFinset_eq_prod_Icc π (fun i => i.factorial ^ π.parts.count i)
-    (fun i hi => by rw [hi, pow_zero])
+    (fun i _ hi => by rw [hi, pow_zero])
 
 /-- The factorial-of-multiplicity product over the parts of a partition, as a
 product over `1 ≤ i ≤ n`. -/
@@ -679,7 +680,7 @@ private theorem count_factorial_prod_eq {n : ℕ} (π : Nat.Partition n) :
       exact Nat.lt_irrefl 0 (π.parts_pos h))
   rw [h0]
   exact prod_toFinset_eq_prod_Icc π (fun i => (π.parts.count i).factorial)
-    (fun i hi => by rw [hi, Nat.factorial_zero])
+    (fun i _ hi => by rw [hi, Nat.factorial_zero])
 
 /-- Grouping the ordered-partition sum by the underlying integer partition. -/
 private theorem ordered_sum_eq_bell_sum {n : ℕ} (A B : ℕ → ℝ) :

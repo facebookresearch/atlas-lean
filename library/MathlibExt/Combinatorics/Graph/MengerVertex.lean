@@ -316,148 +316,23 @@ private theorem split_weak_duality {V : Type*} [Fintype V] [DecidableEq V]
     exact hle u v
   omega
 
-/-- Every `ReflTransGen` path yields a chain list with the same endpoints. -/
-private theorem reflTransGen_to_chain {W : Type*} (r : W → W → Prop) {a b : W}
-    (h : Relation.ReflTransGen r a b) :
-    ∃ l : List W, l.head? = some a ∧ l.getLast? = some b ∧ List.IsChain r l := by
-  induction h using Relation.ReflTransGen.head_induction_on
-  next => exact ⟨[b], rfl, by simp, List.isChain_singleton b⟩
-  next a' c' hstep _ ih =>
-    obtain ⟨l, hhead, hlast, hchain⟩ := ih
-    match l, hhead, hlast, hchain with
-    | [], hhead, _, _ =>
-        simp only [List.head?_nil] at hhead
-        exact absurd hhead (by simp)
-    | y :: l, hhead, hlast, hchain =>
-        refine ⟨a' :: y :: l, rfl, ?_, ?_⟩
-        · rw [List.getLast?_cons_cons]
-          exact hlast
-        · rw [List.isChain_cons_cons]
-          simp only [List.head?_cons] at hhead
-          rw [← Option.some_inj.mp hhead] at hstep
-          exact ⟨hstep, hchain⟩
-
-/-- Every chain contains a nodup chain with the same endpoints and a subset
-of vertices (strong induction on length). -/
-private theorem chain_to_nodup_aux {W : Type*}
-    (r : W → W → Prop) :
-    ∀ (n : ℕ) (l : List W), l.length ≤ n →
-    ∀ {a b : W}, l.head? = some a → l.getLast? = some b → List.IsChain r l →
-    ∃ l' : List W, (∀ y ∈ l', y ∈ l) ∧ l'.head? = some a ∧
-      l'.getLast? = some b ∧ List.IsChain r l' ∧ l'.Nodup := by
-  classical
-  intro n
-  induction n with
-  | zero =>
-      intro l hlen a b hhead _ _
-      have hempty : l = [] := List.length_eq_zero_iff.mp (Nat.le_zero.mp hlen)
-      subst hempty
-      simp only [List.head?_nil] at hhead
-      exact absurd hhead (by simp)
-  | succ n ih =>
-      intro l hlen a b hhead hlast hchain
-      match l, hhead, hlast, hchain with
-      | [], hhead, _, _ =>
-          simp only [List.head?_nil] at hhead
-          exact absurd hhead (by simp)
-      | [x], hhead, hlast, hchain =>
-          exact ⟨[x], fun _ h => h, hhead, hlast, hchain, List.nodup_singleton x⟩
-      | x :: y :: t, hhead, hlast, hchain =>
-          have hx : x = a := by
-            simp only [List.head?_cons] at hhead
-            exact Option.some_inj.mp hhead
-          have hlast_t : (y :: t).getLast? = some b := by
-            rw [List.getLast?_cons_cons] at hlast
-            exact hlast
-          have hchain_t : List.IsChain r (y :: t) := hchain.tail
-          have hlen_lt : (y :: t).length ≤ n := by
-            have e : (x :: y :: t).length = (y :: t).length + 1 := rfl
-            omega
-          by_cases hmem : x ∈ y :: t
-          · obtain ⟨s, t', hsplit⟩ := List.mem_iff_append.mp hmem
-            have hlen_splice : (x :: t').length ≤ n := by
-              have e1 := congrArg List.length hsplit
-              rw [List.length_append] at e1
-              have e2 : (x :: y :: t).length = (y :: t).length + 1 := rfl
-              have e3 : (x :: t').length = t'.length + 1 := rfl
-              have e4 : (x :: t').length = t'.length + 1 := rfl
-              omega
-            have hhead_splice : (x :: t').head? = some a := by
-              rw [hx]
-              rfl
-            have hlast_splice : (x :: t').getLast? = some b := by
-              have e1 : (x :: y :: t).getLast? = (y :: t).getLast? := by
-                rw [List.getLast?_cons_cons]
-              have e2 : (y :: t).getLast? = (x :: t').getLast? := by
-                rw [hsplit]
-                exact List.getLast?_append_of_ne_nil s (by simp)
-              rw [← e2, ← e1]
-              exact hlast
-            have hchain_xt' : List.IsChain r (x :: t') := by
-              have hchain_s : List.IsChain r (s ++ x :: t') := by
-                rw [← hsplit]
-                exact hchain_t
-              match t', hchain_s with
-              | [], _ => exact List.isChain_singleton x
-              | z :: t'', hchain_s =>
-                  have hr : r x z := by
-                    have h := (List.isChain_append_cons_cons.mp hchain_s).2.1
-                    exact h
-                  exact List.isChain_cons_cons.mpr
-                    ⟨hr, (hchain_s.right_of_append.tail)⟩
-            obtain ⟨l', hsub, hh', hl', hc', hn'⟩ :=
-              ih (x :: t') hlen_splice hhead_splice hlast_splice hchain_xt'
-            refine ⟨l', fun z hz => ?_, hh', hl', hc', hn'⟩
-            have hzmem : z ∈ x :: t' := hsub z hz
-            simp only [List.mem_cons] at hzmem
-            rcases hzmem with rfl | hzmem
-            · exact List.mem_cons_self
-            · have : z ∈ y :: t := by
-                rw [hsplit]
-                exact List.mem_append_right s (List.mem_cons_of_mem x hzmem)
-              exact List.mem_cons_of_mem x this
-          · by_cases hnodup : (y :: t).Nodup
-            · exact ⟨x :: y :: t, fun _ h => h, hhead, hlast, hchain,
-                List.nodup_cons.mpr ⟨hmem, hnodup⟩⟩
-            · have hhead_t : (y :: t).head? = some y := rfl
-              obtain ⟨t'', hsub, hh'', hl'', hc'', hn''⟩ :=
-                ih (y :: t) hlen_lt hhead_t hlast_t hchain_t
-              have hxn't : x ∉ t'' := fun hcon => hmem (hsub x hcon)
-              have hrxy : r x y := (List.isChain_cons_cons.mp hchain).1
-              have hhead_new : (x :: t'').head? = some a := by
-                rw [hx]
-                rfl
-              have hlast_new : (x :: t'').getLast? = some b := by
-                match t'', hh'', hl'', hc'' with
-                | [], hh'', _, _ =>
-                    simp only [List.head?_nil] at hh''
-                    exact absurd hh'' (by simp)
-                | z :: t''', _, hl'', _ =>
-                    rw [List.getLast?_cons_cons]
-                    exact hl''
-              have hchain_new : List.IsChain r (x :: t'') := by
-                apply List.IsChain.cons hc''
-                intro z hz
-                rw [hh''] at hz
-                have hzy : y = z := by simpa using hz
-                rw [← hzy]
-                exact hrxy
-              refine ⟨x :: t'', fun z hz => ?_, hhead_new, hlast_new, hchain_new,
-                List.nodup_cons.mpr ⟨hxn't, hn''⟩⟩
-              simp only [List.mem_cons] at hz
-              rcases hz with rfl | hz
-              · exact List.mem_cons_self
-              · exact List.mem_cons_of_mem x (hsub z hz)
-
 /-- Reachability yields a nodup chain list with the same endpoints. -/
 private theorem reflTransGen_to_nodup {W : Type*} (r : W → W → Prop) {a b : W}
     (h : Relation.ReflTransGen r a b) :
     ∃ l : List W, l.head? = some a ∧ l.getLast? = some b ∧ List.IsChain r l ∧
       l.Nodup := by
-  obtain ⟨l, hhead, hlast, hchain⟩ := reflTransGen_to_chain r h
-  obtain ⟨l', _, hh', hl', hc', hn'⟩ :=
-    chain_to_nodup_aux r l.length l le_rfl hhead hlast hchain
-  exact ⟨l', hh', hl', hc', hn'⟩
+  induction h using Relation.ReflTransGen.head_induction_on with
+  | refl => exact ⟨[b], rfl, rfl, .singleton _, List.nodup_singleton _⟩
+  | @head x y hxy _ ih =>
+    obtain ⟨l, hhead, hlast, hc, hn⟩ := ih
+    by_cases hx : x ∈ l
+    · -- The suffix starting at x already connects x to b without repetitions.
+      obtain ⟨s, t, rfl⟩ := List.mem_iff_append.mp hx
+      rw [List.getLast?_append_cons] at hlast
+      exact ⟨x :: t, rfl, hlast, hc.right_of_append, hn.of_append_right⟩
+    · obtain ⟨t, rfl⟩ := List.head?_eq_some_iff.mp hhead
+      exact ⟨x :: y :: t, rfl, List.getLast?_cons_cons.trans hlast, .cons_cons hxy hc,
+        List.nodup_cons.mpr ⟨hx, hn⟩⟩
 
 /-- Consecutive pair in a list, via indices. -/
 private def isListStep {W : Type*} (l : List W) (a b : W) : Prop :=
@@ -589,43 +464,6 @@ private theorem isListStep_not_from_last {W : Type*} {l : List W} {T v : W}
   have : i = l.length - 1 := (hn.getElem_inj_iff).mp heq
   omega
 
-/-- Membership yields an index. -/
-private theorem mem_getElem_idx {W : Type*} {l : List W} {x : W} (h : x ∈ l) :
-    ∃ i : ℕ, ∃ hi : i < l.length, l[i]'hi = x := by
-  induction l with
-  | nil => simp at h
-  | cons y t ih =>
-      simp only [List.mem_cons] at h
-      rcases h with rfl | h
-      · exact ⟨0, by simp, rfl⟩
-      · obtain ⟨i, hi, hEq⟩ := ih h
-        refine ⟨i + 1, by simp; omega, ?_⟩
-        have : ((y :: t)[i + 1]'(by simp; omega) : W) = t[i]'hi := rfl
-        rw [this]
-        exact hEq
-
-/-- Two functions agreeing except at two points have related sums. -/
-private theorem sum_two_diff {W : Type*} [Fintype W]
-    (g h : W → ℕ) {p q : W} (hpq : p ≠ q)
-    (hothers : ∀ v, v ≠ p → v ≠ q → g v = h v) :
-    (∑ v, g v) + h p + h q = (∑ v, h v) + g p + g q := by
-  classical
-  have hp_mem : p ∈ (Finset.univ : Finset W) := Finset.mem_univ p
-  have hq_mem : q ∈ (Finset.univ : Finset W) := Finset.mem_univ q
-  have hq_erase : q ∈ (Finset.univ : Finset W).erase p :=
-    Finset.mem_erase.mpr ⟨Ne.symm hpq, hq_mem⟩
-  have e1 := Finset.add_sum_erase Finset.univ g hp_mem
-  have e2 := Finset.add_sum_erase _ g hq_erase
-  have e3 := Finset.add_sum_erase Finset.univ h hp_mem
-  have e4 := Finset.add_sum_erase _ h hq_erase
-  have erest : ∑ v ∈ (Finset.univ.erase p).erase q, g v =
-      ∑ v ∈ (Finset.univ.erase p).erase q, h v := by
-    apply Finset.sum_congr rfl
-    intro v hv
-    rw [Finset.mem_erase, Finset.mem_erase] at hv
-    exact hothers v hv.2.1 hv.1
-  omega
-
 /-- Residual relation: forward along unsaturated arcs, backward along used arcs. -/
 private def splitResid {V : Type*} (cap : (V × Bool) → (V × Bool) → ℕ)
     (f : (V × Bool) → (V × Bool) → ℕ) : (V × Bool) → (V × Bool) → Prop :=
@@ -634,6 +472,52 @@ private def splitResid {V : Type*} (cap : (V × Bool) → (V × Bool) → ℕ)
 private noncomputable instance decIsListStep {W : Type*} (l : List W) (a b : W) :
     Decidable (isListStep l a b) :=
   Classical.propDecidable _
+
+/-- Let `l` be a list without repetitions in a finite type, with first element `S` and last
+element `T ≠ S`. Suppose that, for all `a` and `b`, the net amount `g a b - g b a` exceeds
+`f a b - f b a` by one when `l` steps from `a` to `b`, falls short of it by one when `l` steps
+from `b` to `a`, and equals it otherwise. Then `g` and `f` have the same net outflow at every
+vertex other than `S` and `T`, and the net outflow of `g` at `S` is one more than that of `f`. -/
+private theorem net_outflow_of_isListStep {W : Type*} [Fintype W] {l : List W} {S T : W}
+    (hhead : l.head? = some S) (hlast : l.getLast? = some T) (hn : l.Nodup) (hST : S ≠ T)
+    (f g : W → W → ℕ)
+    (hnet : ∀ a b, g a b + f b a + (if isListStep l b a then 1 else 0) =
+      g b a + f a b + (if isListStep l a b then 1 else 0)) :
+    (∀ x, x ≠ S → x ≠ T → (∑ v, g x v) + ∑ u, f u x = (∑ u, g u x) + ∑ v, f x v) ∧
+      (∑ v, g S v) + ∑ u, f u S = (∑ u, g u S) + (∑ v, f S v) + 1 := by
+  have hsum : ∀ x, (∑ v, g x v) + (∑ u, f u x) + ∑ u, (if isListStep l u x then 1 else 0) =
+      (∑ u, g u x) + (∑ v, f x v) + ∑ v, (if isListStep l x v then 1 else 0) := by
+    intro x
+    simp only [← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl fun v _ => hnet x v
+  have hout : ∀ x ∈ l, x ≠ T → ∑ v, (if isListStep l x v then 1 else 0) = 1 := by
+    intro x hx hxT
+    obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hx
+    have hi1 : i + 1 < l.length := by
+      by_contra hcon
+      obtain rfl : i = l.length - 1 := by omega
+      exact hxT (getLast?_getElem_last hlast).2
+    have hstep : isListStep l l[i] l[i + 1] := ⟨i, hi, hi1, rfl, rfl⟩
+    rw [Finset.sum_eq_single l[i + 1] (fun v _ hv => ite_eq_right fun h =>
+      hv (isListStep_unique_left hn h hstep)) (by simp), ite_eq_left hstep]
+  have hin : ∀ x ∈ l, x ≠ S → ∑ u, (if isListStep l u x then 1 else 0) = 1 := by
+    intro x hx hxS
+    obtain ⟨_ | i, hi, rfl⟩ := List.getElem_of_mem hx
+    · exact absurd (head?_getElem_zero hhead hi) hxS
+    · have hstep : isListStep l l[i] l[i + 1] := ⟨i, by omega, hi, rfl, rfl⟩
+      rw [Finset.sum_eq_single l[i] (fun u _ hu => ite_eq_right fun h =>
+        hu (isListStep_unique_right hn h hstep)) (by simp), ite_eq_left hstep]
+  constructor
+  · intro x hxS hxT
+    have h := hsum x
+    by_cases hx : x ∈ l
+    · rw [hin x hx hxS, hout x hx hxT] at h
+      omega
+    · rwa [Finset.sum_eq_zero fun u _ => ite_eq_right fun h => hx (isListStep_mem_right h),
+        Finset.sum_eq_zero fun v _ => ite_eq_right fun h => hx (isListStep_mem_left h)] at h
+  · have h := hsum S
+    rwa [Finset.sum_eq_zero fun u _ => ite_eq_right (isListStep_not_to_head hhead hn),
+      hout S (List.mem_of_head? hhead) hST] at h
 
 /-- Augmented flow along a residual path: increment forward steps, decrement
 backward steps (preferring forward when both apply). -/
@@ -654,283 +538,28 @@ private theorem split_augment {V : Type*} [Fintype V]
     (hchain : List.IsChain (splitResid cap f) l) (hn : l.Nodup) :
     ∃ f' : (V × Bool) → (V × Bool) → ℕ,
       IsSplitFlow cap S T f' ∧ splitValue S f + 1 = splitValue S f' := by
-  classical
   obtain ⟨hle, hcons, hSin, hTout⟩ := hf
-  have hR : ∀ a b, isListStep l a b → f a b < cap a b ∨ 0 < f b a := by
-    intro a b hstep
-    have h := isListStep_chain hchain hstep
-    exact h
-  have hlen2 : 2 ≤ l.length := by
-    match l, hhead, hlast with
-    | [], hhead, _ =>
-        simp only [List.head?_nil] at hhead
-        exact absurd hhead (by simp)
-    | [x], hhead, hlast =>
-        have hxS : x = S := by simpa using hhead
-        have hxT : x = T := by simpa using hlast
-        exact absurd (hxS.symm.trans hxT) hST
-    | x :: y :: t, _, _ =>
-        have : (x :: y :: t).length = t.length + 2 := rfl
-        omega
-  have hlen_pos : 0 < l.length := by omega
-  have hS0 : l[0]'hlen_pos = S := head?_getElem_zero hhead hlen_pos
-  obtain ⟨hlast_idx, hTlast⟩ := getLast?_getElem_last hlast
-  have h1lt : 1 < l.length := by omega
-  have h01 : 0 + 1 < l.length := by omega
-  have hstep0 : isListStep l S (l[1]'h1lt) := ⟨0, hlen_pos, h01, hS0, rfl⟩
-  have hfwd0 : f S (l[1]'h1lt) < cap S (l[1]'h1lt) := by
-    rcases hR S _ hstep0 with h | h
-    · exact h
-    · have hz : f (l[1]'h1lt) S = 0 := hSin _
-      omega
-  set f' : (V × Bool) → (V × Bool) → ℕ := splitAugment cap l f with hf'def
-  have hf'_fwd : ∀ a b, (isListStep l a b ∧ f a b < cap a b) →
-      ¬ (isListStep l b a ∧ ¬ f b a < cap b a) → f' a b = f a b + 1 := by
-    intro a b hfwd hbwd
-    simp only [hf'def, splitAugment, ite_eq_left hfwd, ite_eq_right hbwd, Nat.sub_zero]
-  have hf'_bwd : ∀ a b, ¬ (isListStep l a b ∧ f a b < cap a b) →
-      (isListStep l b a ∧ ¬ f b a < cap b a) → f' a b = f a b - 1 := by
-    intro a b hfwd hbwd
-    simp only [hf'def, splitAugment, ite_eq_right hfwd, ite_eq_left hbwd, Nat.add_zero]
-  have hf'_same : ∀ a b, ¬ (isListStep l a b ∧ f a b < cap a b) →
-      ¬ (isListStep l b a ∧ ¬ f b a < cap b a) → f' a b = f a b := by
-    intro a b hfwd hbwd
-    simp only [hf'def, splitAugment, ite_eq_right hfwd, ite_eq_right hbwd, Nat.add_zero,
-      Nat.sub_zero]
-  have hexcl : ∀ a b, (isListStep l a b ∧ f a b < cap a b) →
-      ¬ (isListStep l b a ∧ ¬ f b a < cap b a) := by
-    intro a b hfwd hbwd
-    exact isListStep_not_rev hn hfwd.1 hbwd.1
-  have hexcl' : ∀ a b, (isListStep l b a ∧ ¬ f b a < cap b a) →
-      ¬ (isListStep l a b ∧ f a b < cap a b) := by
-    intro a b hbwd hfwd
-    exact isListStep_not_rev hn hfwd.1 hbwd.1
-  have hbwd_pos : ∀ a b, (isListStep l b a ∧ ¬ f b a < cap b a) → 0 < f a b := by
-    intro a b hbwd
-    rcases hR b a hbwd.1 with h | h
-    · exact absurd h hbwd.2
-    · exact h
-  have hcap' : ∀ a b, f' a b ≤ cap a b := by
+  have hnet : ∀ a b, splitAugment cap l f a b + f b a + (if isListStep l b a then 1 else 0) =
+      splitAugment cap l f b a + f a b + (if isListStep l a b then 1 else 0) := by
     intro a b
-    by_cases hfwd : isListStep l a b ∧ f a b < cap a b
-    · rw [hf'_fwd a b hfwd (hexcl a b hfwd)]
-      have h1 := hfwd.2
-      omega
-    · by_cases hbwd : isListStep l b a ∧ ¬ f b a < cap b a
-      · rw [hf'_bwd a b hfwd hbwd]
-        have h1 := hle a b
-        omega
-      · rw [hf'_same a b hfwd hbwd]
-        exact hle a b
-  have hcons' : ∀ x, x ≠ S → x ≠ T →
-      (∑ u, f' u x) = ∑ v, f' x v := by
-    intro x hxS hxT
-    by_cases hxmem : x ∈ l
-    · obtain ⟨j, hj, hjEq⟩ := mem_getElem_idx hxmem
-      have hj0 : j ≠ 0 := by
-        intro hcon
-        subst hcon
-        exact hxS (hjEq.symm.trans hS0)
-      have hjlast : j ≠ l.length - 1 := by
-        intro hcon
-        subst hcon
-        exact hxT (hjEq.symm.trans hTlast)
-      have hj1 : j + 1 < l.length := by omega
-      obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hj0
-      have hk : k < l.length := by omega
-      have hkin : isListStep l (l[k]'hk) x := ⟨k, hk, hj, rfl, hjEq⟩
-      have hkout : isListStep l x (l[k + 1 + 1]'hj1) := ⟨k + 1, hj, hj1, hjEq, rfl⟩
-      have hps : l[k]'hk ≠ l[k + 1 + 1]'hj1 := by
-        intro hcon
-        have : k = k + 1 + 1 := (hn.getElem_inj_iff).mp hcon
-        omega
-      have hno_out : ∀ v, v ≠ l[k + 1 + 1]'hj1 → ¬ isListStep l x v := by
-        intro v hv hstep
-        have : v = l[k + 1 + 1]'hj1 :=
-          isListStep_unique_left hn hstep hkout
-        exact hv this
-      have hno_in : ∀ v, v ≠ l[k]'hk → ¬ isListStep l v x := by
-        intro v hv hstep
-        have : v = l[k]'hk := isListStep_unique_right hn hstep hkin
-        exact hv this
-      have hrow_other : ∀ v, v ≠ l[k + 1 + 1]'hj1 → v ≠ l[k]'hk →
-          f' x v = f x v := by
-        intro v hv1 hv2
-        apply hf'_same
-        · intro hcon
-          exact hno_out v hv1 hcon.1
-        · intro hcon
-          exact hno_in v hv2 hcon.1
-      have hcol_other : ∀ u, u ≠ l[k]'hk → u ≠ l[k + 1 + 1]'hj1 →
-          f' u x = f u x := by
-        intro u hu1 hu2
-        apply hf'_same
-        · intro hcon
-          exact hno_in u hu1 hcon.1
-        · intro hcon
-          exact hno_out u hu2 hcon.1
-      have hrow_eq := sum_two_diff (fun v => f' x v) (fun v => f x v)
-        (Ne.symm hps) hrow_other
-      have hcol_eq := sum_two_diff (fun u => f' u x) (fun u => f u x)
-        hps hcol_other
-      have hcon0 := hcons x hxS hxT
-      by_cases hout : f x (l[k + 1 + 1]'hj1) < cap x (l[k + 1 + 1]'hj1)
-      · by_cases hin : f (l[k]'hk) x < cap (l[k]'hk) x
-        · have e1 : f' x (l[k + 1 + 1]'hj1) = f x (l[k + 1 + 1]'hj1) + 1 :=
-            hf'_fwd _ _ ⟨hkout, hout⟩ (hexcl _ _ ⟨hkout, hout⟩)
-          have e2 : f' x (l[k]'hk) = f x (l[k]'hk) := by
-            apply hf'_same
-            · intro hcon
-              exact hno_out _ hps hcon.1
-            · intro hcon
-              exact hcon.2 hin
-          have e3 : f' (l[k]'hk) x = f (l[k]'hk) x + 1 :=
-            hf'_fwd _ _ ⟨hkin, hin⟩ (hexcl _ _ ⟨hkin, hin⟩)
-          have e4 : f' (l[k + 1 + 1]'hj1) x = f (l[k + 1 + 1]'hj1) x := by
-            apply hf'_same
-            · intro hcon
-              exact hno_in _ (Ne.symm hps) hcon.1
-            · intro hcon
-              exact hcon.2 hout
-          omega
-        · have e1 : f' x (l[k + 1 + 1]'hj1) = f x (l[k + 1 + 1]'hj1) + 1 :=
-            hf'_fwd _ _ ⟨hkout, hout⟩ (hexcl _ _ ⟨hkout, hout⟩)
-          have e2 : f' x (l[k]'hk) + 1 = f x (l[k]'hk) := by
-            have hpos := hbwd_pos _ _ (⟨hkin, hin⟩ :
-              isListStep l (l[k]'hk) x ∧ ¬ f (l[k]'hk) x < cap (l[k]'hk) x)
-            have heq := hf'_bwd _ _ (fun hcon => hno_out _ hps hcon.1)
-              (⟨hkin, hin⟩ :
-                isListStep l (l[k]'hk) x ∧ ¬ f (l[k]'hk) x < cap (l[k]'hk) x)
-            omega
-          have e3 : f' (l[k]'hk) x = f (l[k]'hk) x := by
-            apply hf'_same
-            · intro hcon
-              exact hin hcon.2
-            · intro hcon
-              exact hno_out _ hps hcon.1
-          have e4 : f' (l[k + 1 + 1]'hj1) x = f (l[k + 1 + 1]'hj1) x := by
-            apply hf'_same
-            · intro hcon
-              exact hno_in _ (Ne.symm hps) hcon.1
-            · intro hcon
-              exact hcon.2 hout
-          omega
-      · by_cases hin : f (l[k]'hk) x < cap (l[k]'hk) x
-        · have e1 : f' x (l[k + 1 + 1]'hj1) = f x (l[k + 1 + 1]'hj1) := by
-            apply hf'_same
-            · intro hcon
-              exact hout hcon.2
-            · intro hcon
-              exact hno_in _ (Ne.symm hps) hcon.1
-          have e2 : f' x (l[k]'hk) = f x (l[k]'hk) := by
-            apply hf'_same
-            · intro hcon
-              exact hno_out _ hps hcon.1
-            · intro hcon
-              exact hcon.2 hin
-          have e3 : f' (l[k]'hk) x = f (l[k]'hk) x + 1 :=
-            hf'_fwd _ _ ⟨hkin, hin⟩ (hexcl _ _ ⟨hkin, hin⟩)
-          have e4 : f' (l[k + 1 + 1]'hj1) x + 1 = f (l[k + 1 + 1]'hj1) x := by
-            have hpos := hbwd_pos _ _ (⟨hkout, hout⟩ :
-              isListStep l x (l[k + 1 + 1]'hj1) ∧
-                ¬ f x (l[k + 1 + 1]'hj1) < cap x (l[k + 1 + 1]'hj1))
-            have heq := hf'_bwd _ _ (fun hcon => hno_in _ (Ne.symm hps) hcon.1)
-              (⟨hkout, hout⟩ :
-                isListStep l x (l[k + 1 + 1]'hj1) ∧
-                  ¬ f x (l[k + 1 + 1]'hj1) < cap x (l[k + 1 + 1]'hj1))
-            omega
-          omega
-        · have e1 : f' x (l[k + 1 + 1]'hj1) = f x (l[k + 1 + 1]'hj1) := by
-            apply hf'_same
-            · intro hcon
-              exact hout hcon.2
-            · intro hcon
-              exact hno_in _ (Ne.symm hps) hcon.1
-          have e2 : f' x (l[k]'hk) + 1 = f x (l[k]'hk) := by
-            have hpos := hbwd_pos _ _ (⟨hkin, hin⟩ :
-              isListStep l (l[k]'hk) x ∧ ¬ f (l[k]'hk) x < cap (l[k]'hk) x)
-            have heq := hf'_bwd _ _ (fun hcon => hno_out _ hps hcon.1)
-              (⟨hkin, hin⟩ :
-                isListStep l (l[k]'hk) x ∧ ¬ f (l[k]'hk) x < cap (l[k]'hk) x)
-            omega
-          have e3 : f' (l[k]'hk) x = f (l[k]'hk) x := by
-            apply hf'_same
-            · intro hcon
-              exact hin hcon.2
-            · intro hcon
-              exact hno_out _ hps hcon.1
-          have e4 : f' (l[k + 1 + 1]'hj1) x + 1 = f (l[k + 1 + 1]'hj1) x := by
-            have hpos := hbwd_pos _ _ (⟨hkout, hout⟩ :
-              isListStep l x (l[k + 1 + 1]'hj1) ∧
-                ¬ f x (l[k + 1 + 1]'hj1) < cap x (l[k + 1 + 1]'hj1))
-            have heq := hf'_bwd _ _ (fun hcon => hno_in _ (Ne.symm hps) hcon.1)
-              (⟨hkout, hout⟩ :
-                isListStep l x (l[k + 1 + 1]'hj1) ∧
-                  ¬ f x (l[k + 1 + 1]'hj1) < cap x (l[k + 1 + 1]'hj1))
-            omega
-          omega
-    · have hrow : ∀ v, f' x v = f x v := by
-        intro v
-        apply hf'_same
-        · intro hcon
-          exact hxmem (isListStep_mem_left hcon.1)
-        · intro hcon
-          exact hxmem (isListStep_mem_right hcon.1)
-      have hcol : ∀ u, f' u x = f u x := by
-        intro u
-        apply hf'_same
-        · intro hcon
-          exact hxmem (isListStep_mem_right hcon.1)
-        · intro hcon
-          exact hxmem (isListStep_mem_left hcon.1)
-      rw [Finset.sum_congr rfl (fun u _ => hcol u),
-        Finset.sum_congr rfl (fun v _ => hrow v)]
-      exact hcons x hxS hxT
-  have hSin' : ∀ v, f' v S = 0 := by
-    intro v
-    have hnofwd : ¬ (isListStep l v S ∧ f v S < cap v S) := by
-      intro hcon
-      exact isListStep_not_to_head hhead hn hcon.1
-    by_cases hbwd : isListStep l S v ∧ ¬ f S v < cap S v
-    · rw [hf'_bwd v S hnofwd hbwd]
-      have hz : f v S = 0 := hSin v
-      omega
-    · rw [hf'_same v S hnofwd hbwd]
-      exact hSin v
-  have hTout' : ∀ v, f' T v = 0 := by
-    intro v
-    have hnofwd : ¬ (isListStep l T v ∧ f T v < cap T v) := by
-      intro hcon
-      exact isListStep_not_from_last hlast hn hcon.1
-    by_cases hbwd : isListStep l v T ∧ ¬ f v T < cap v T
-    · rw [hf'_bwd T v hnofwd hbwd]
-      have hz : f T v = 0 := hTout v
-      omega
-    · rw [hf'_same T v hnofwd hbwd]
-      exact hTout v
-  have hval : splitValue S f + 1 = splitValue S f' := by
-    have hrowS : ∀ v, v ≠ l[1]'h1lt → f' S v = f S v := by
-      intro v hv
-      apply hf'_same
-      · intro hcon
-        have : v = l[1]'h1lt := isListStep_unique_left hn hcon.1 hstep0
-        exact hv this
-      · intro hcon
-        exact isListStep_not_to_head hhead hn hcon.1
-    have hsucc : f' S (l[1]'h1lt) = f S (l[1]'h1lt) + 1 :=
-      hf'_fwd _ _ ⟨hstep0, hfwd0⟩ (hexcl _ _ ⟨hstep0, hfwd0⟩)
-    have hmem : l[1]'h1lt ∈ (Finset.univ : Finset (V × Bool)) := Finset.mem_univ _
-    have e1 := Finset.add_sum_erase Finset.univ (fun v => f' S v) hmem
-    have e2 := Finset.add_sum_erase Finset.univ (fun v => f S v) hmem
-    have erest : ∑ v ∈ Finset.univ.erase (l[1]'h1lt), f' S v =
-        ∑ v ∈ Finset.univ.erase (l[1]'h1lt), f S v := by
-      apply Finset.sum_congr rfl
-      intro v hv
-      rw [Finset.mem_erase] at hv
-      exact hrowS v hv.1
+    have hab : isListStep l a b → f a b < cap a b ∨ 0 < f b a := isListStep_chain hchain
+    have hba : isListStep l b a → f b a < cap b a ∨ 0 < f a b := isListStep_chain hchain
+    have hrev : isListStep l a b → ¬ isListStep l b a := isListStep_not_rev hn
+    grind [splitAugment]
+  obtain ⟨hbal, hbalS⟩ := net_outflow_of_isListStep hhead hlast hn hST f _ hnet
+  have hSin' : ∀ v, splitAugment cap l f v S = 0 := by
+    simp [splitAugment, isListStep_not_to_head hhead hn, hSin]
+  refine ⟨splitAugment cap l f, ⟨fun a b => ?_, fun x hxS hxT => ?_, hSin', ?_⟩, ?_⟩
+  · have h := hle a b
+    unfold splitAugment
+    split_ifs <;> omega
+  · have h1 := hbal x hxS hxT
+    have h2 := hcons x hxS hxT
+    omega
+  · simp [splitAugment, isListStep_not_from_last hlast hn, hTout]
+  · simp only [hSin, hSin', Finset.sum_const_zero] at hbalS
     unfold splitValue
     omega
-  exact ⟨f', ⟨hcap', hcons', hSin', hTout'⟩, hval⟩
 
 /-- A value-maximal feasible flow exists, with no residual `S`-`T` path. -/
 private theorem split_max_flow {V : Type*} [Fintype V]
@@ -985,6 +614,18 @@ private theorem split_max_flow {V : Type*} [Fintype V]
       (hfin.mem_toFinset.mpr (⟨f', hf', rfl⟩ : splitValue S f' ∈ Ach))
     omega
 
+/-- In a finite type, if `T` is not reachable from `S` along the relation `r`, then some finite
+set contains `S`, omits `T`, and is left by no `r`-step. -/
+private theorem exists_closed_of_not_reflTransGen {W : Type*} [Finite W] {r : W → W → Prop}
+    {S T : W} (hST : ¬ Relation.ReflTransGen r S T) :
+    ∃ R : Finset W, S ∈ R ∧ T ∉ R ∧ ∀ u ∈ R, ∀ v ∉ R, ¬ r u v := by
+  refine ⟨(Set.toFinite {w | Relation.ReflTransGen r S w}).toFinset, ?_, ?_, ?_⟩
+  · simpa using Relation.ReflTransGen.refl
+  · simpa using hST
+  · intro u hu v hv huv
+    rw [Set.Finite.mem_toFinset] at hu hv
+    exact hv (Relation.ReflTransGen.tail hu huv)
+
 /-- The residual-reachable set is a minimum cut. -/
 private theorem split_mincut {V : Type*} [Fintype V] [DecidableEq V]
     (cap : (V × Bool) → (V × Bool) → ℕ) (S T : V × Bool)
@@ -992,42 +633,13 @@ private theorem split_mincut {V : Type*} [Fintype V] [DecidableEq V]
     (hmax : ¬ Relation.ReflTransGen (splitResid cap f) S T) :
     ∃ C : Finset (V × Bool), S ∈ C ∧ T ∉ C ∧
       splitValue S f = splitCutCap cap C := by
-  classical
   obtain ⟨hle, hcons, hSin, _⟩ := hf
-  set R : Finset (V × Bool) :=
-    Finset.univ.filter (fun w => Relation.ReflTransGen (splitResid cap f) S w)
-    with hRdef
-  have hSR : S ∈ R := by
-    simp only [hRdef, Finset.mem_filter, Finset.mem_univ, true_and]
-    exact Relation.ReflTransGen.refl
-  have hTR : T ∉ R := by
-    simp only [hRdef, Finset.mem_filter, Finset.mem_univ, true_and]
-    exact hmax
+  obtain ⟨R, hSR, hTR, hR⟩ := exists_closed_of_not_reflTransGen hmax
   have hsat : ∀ u ∈ R, ∀ v ∈ Finset.univ \ R, f u v = cap u v ∧ f v u = 0 := by
     intro u hu v hv
-    have huR : Relation.ReflTransGen (splitResid cap f) S u := by
-      simpa only [hRdef, Finset.mem_filter, Finset.mem_univ, true_and] using hu
-    have hmem : v ∈ R → False := by
-      intro hcon
-      exact (Finset.mem_sdiff.mp hv).2 hcon
-    constructor
-    · by_contra hcon
-      have h1 := hle u v
-      have hlt : f u v < cap u v := by omega
-      have hRuv : splitResid cap f u v := Or.inl hlt
-      have hRv : Relation.ReflTransGen (splitResid cap f) S v := huR.tail hRuv
-      have : v ∈ R := by
-        simp only [hRdef, Finset.mem_filter, Finset.mem_univ, true_and]
-        exact hRv
-      exact hmem this
-    · by_contra hcon
-      have hpos : 0 < f v u := by omega
-      have hRuv : splitResid cap f u v := Or.inr hpos
-      have hRv : Relation.ReflTransGen (splitResid cap f) S v := huR.tail hRuv
-      have : v ∈ R := by
-        simp only [hRdef, Finset.mem_filter, Finset.mem_univ, true_and]
-        exact hRv
-      exact hmem this
+    have h1 := hle u v
+    have h2 := not_or.mp (hR u hu v (Finset.mem_sdiff.mp hv).2)
+    omega
   have heq : splitValue S f = splitCutCap cap R := by
     have hcf := split_cut_flow S T f hcons hSin R hSR hTR
     have hfwd : (∑ u ∈ R, ∑ v ∈ Finset.univ \ R, f u v) = splitCutCap cap R := by
@@ -1145,66 +757,15 @@ private theorem chain_leaving_step {W : Type*} (r : W → W → Prop)
     (hhead : l.head? = some a) (hlast : l.getLast? = some b)
     (ha : a ∈ C) (hb : b ∉ C) :
     ∃ x y, isListStep l x y ∧ x ∈ C ∧ y ∉ C ∧ r x y := by
-  classical
-  suffices h : ∀ (n : ℕ) (l : List W), l.length ≤ n → ∀ {a b : W},
-      List.IsChain r l → l.head? = some a → l.getLast? = some b →
-      a ∈ C → b ∉ C → ∃ x y, isListStep l x y ∧ x ∈ C ∧ y ∉ C ∧ r x y by
-    exact h l.length l le_rfl hc hhead hlast ha hb
-  intro n
-  induction n with
-  | zero =>
-      intro l hlen a b hc hhead hlast ha hb
-      have hempty : l = [] := List.length_eq_zero_iff.mp (Nat.le_zero.mp hlen)
-      subst hempty
-      simp only [List.head?_nil] at hhead
-      exact absurd hhead (by simp)
-  | succ n ih =>
-      intro l hlen a b hc hhead hlast ha hb
-      match l, hlen, hc, hhead, hlast, ha, hb with
-      | [], _, _, hhead, _, _, _ =>
-          simp only [List.head?_nil] at hhead
-          exact absurd hhead (by simp)
-      | [x], _, _, hhead, hlast, ha, hb =>
-          have hxa : x = a := by simpa using hhead
-          have hxb : x = b := by simpa using hlast
-          subst hxa
-          subst hxb
-          exact absurd ha hb
-      | x :: y :: t, hlen, hc, hhead, hlast, ha, hb =>
-          have hxa : x = a := by simpa using hhead
-          subst hxa
-          by_cases hy : y ∈ C
-          · have hc_t := hc.tail
-            have hhead_t : (y :: t).head? = some y := rfl
-            have hlast_t : (y :: t).getLast? = some b := by
-              rw [List.getLast?_cons_cons] at hlast
-              exact hlast
-            have hlen_t : (y :: t).length ≤ n := by
-              have e : (x :: y :: t).length = (y :: t).length + 1 := rfl
-              omega
-            obtain ⟨u, v, hstep, huC, hvC, hrv⟩ :=
-              ih (y :: t) hlen_t hc_t hhead_t hlast_t hy hb
-            obtain ⟨i, hi, hi1, ha', hb'⟩ := hstep
-            have e : (x :: y :: t).length = (y :: t).length + 1 := rfl
-            have hi1' : i + 1 < (x :: y :: t).length := by omega
-            have hi2 : i + 1 + 1 < (x :: y :: t).length := by omega
-            refine ⟨u, v, ⟨i + 1, hi1', hi2, ?_, ?_⟩, huC, hvC, hrv⟩
-            · have : ((x :: y :: t)[i + 1]'hi1' : W) = (y :: t)[i]'hi := rfl
-              rw [this]
-              exact ha'
-            · have : ((x :: y :: t)[i + 1 + 1]'hi2 : W) = (y :: t)[i + 1]'hi1 := rfl
-              rw [this]
-              exact hb'
-          · have e : (x :: y :: t).length = t.length + 2 := rfl
-            have hlen0 : 0 < (x :: y :: t).length := by omega
-            have h1lt : 1 < (x :: y :: t).length := by omega
-            have h01 : 0 + 1 < (x :: y :: t).length := by omega
-            have hx0 : (x :: y :: t)[0]'hlen0 = x := rfl
-            have hy1 : (x :: y :: t)[1]'h1lt = y := rfl
-            have hstep : isListStep (x :: y :: t) x y :=
-              ⟨0, hlen0, h01, hx0, hy1⟩
-            have hrxy : r x y := (List.isChain_cons_cons.mp hc).1
-            exact ⟨x, y, hstep, ha, hy, hrxy⟩
+  have h : ¬ l.IsChain (fun x y => x ∈ C → y ∈ C) := by
+    intro hstay
+    apply hb
+    refine hstay.induction (· ∈ C) l (fun _ _ hxy => hxy) ?_ b (List.mem_of_getLast? hlast)
+    intro hne
+    rwa [(List.head_eq_iff_head?_eq_some hne).mpr hhead]
+  obtain ⟨i, hi, hstep⟩ := List.exists_not_getElem_of_not_isChain h
+  obtain ⟨hin, hout⟩ := not_imp.mp hstep
+  exact ⟨l[i], l[i + 1], ⟨i, Nat.lt_of_succ_lt hi, hi, rfl, rfl⟩, hin, hout, hc.getElem i hi⟩
 
 /-- A split-network cut yields a separator no larger than its capacity. -/
 private theorem cut_to_separator {V : Type*} [Fintype V] [DecidableEq V]
@@ -1360,23 +921,6 @@ private theorem cut_to_separator {V : Type*} [Fintype V] [DecidableEq V]
       have e3 : (Finset.univ : Finset V).card = Fintype.card V := Finset.card_univ
       omega
 
-/-- One-point sum relation for functions agreeing off a point. -/
-private theorem sum_one_diff {W : Type*} [Fintype W]
-    (g h : W → ℕ) {p : W}
-    (hothers : ∀ v, v ≠ p → g v = h v) :
-    (∑ v, g v) + h p = (∑ v, h v) + g p := by
-  classical
-  have hp_mem : p ∈ (Finset.univ : Finset W) := Finset.mem_univ p
-  have e1 := Finset.add_sum_erase Finset.univ g hp_mem
-  have e2 := Finset.add_sum_erase Finset.univ h hp_mem
-  have erest : ∑ v ∈ Finset.univ.erase p, g v =
-      ∑ v ∈ Finset.univ.erase p, h v := by
-    apply Finset.sum_congr rfl
-    intro v hv
-    rw [Finset.mem_erase] at hv
-    exact hothers v hv.1
-  omega
-
 /-- Positive flow value reaches the sink along positive arcs. -/
 private theorem flow_pos_reachable {V : Type*} [Fintype V]
     (cap : (V × Bool) → (V × Bool) → ℕ) (S T : V × Bool)
@@ -1386,29 +930,10 @@ private theorem flow_pos_reachable {V : Type*} [Fintype V]
   classical
   obtain ⟨-, hcons, hSin, -⟩ := hf
   by_contra hcon
-  set R : Finset (V × Bool) :=
-    Finset.univ.filter (fun w => Relation.ReflTransGen (fun a b => 0 < f a b) S w)
-    with hRdef
-  have hSR : S ∈ R := by
-    simp only [hRdef, Finset.mem_filter, Finset.mem_univ, true_and]
-    exact Relation.ReflTransGen.refl
-  have hTR : T ∉ R := by
-    simp only [hRdef, Finset.mem_filter, Finset.mem_univ, true_and]
-    exact hcon
-  have hfwd : (∑ u ∈ R, ∑ v ∈ Finset.univ \ R, f u v) = 0 := by
-    apply Finset.sum_eq_zero
-    intro u hu
-    apply Finset.sum_eq_zero
-    intro v hv
-    have huR : Relation.ReflTransGen (fun a b => 0 < f a b) S u := by
-      simpa only [hRdef, Finset.mem_filter, Finset.mem_univ, true_and] using hu
-    by_contra hne
-    have hpos' : 0 < f u v := by omega
-    have hRv : Relation.ReflTransGen (fun a b => 0 < f a b) S v := huR.tail hpos'
-    have hvR : v ∈ R := by
-      simp only [hRdef, Finset.mem_filter, Finset.mem_univ, true_and]
-      exact hRv
-    exact (Finset.mem_sdiff.mp hv).2 hvR
+  obtain ⟨R, hSR, hTR, hR⟩ := exists_closed_of_not_reflTransGen hcon
+  have hfwd : (∑ u ∈ R, ∑ v ∈ Finset.univ \ R, f u v) = 0 :=
+    Finset.sum_eq_zero fun u hu => Finset.sum_eq_zero fun v hv =>
+      Nat.eq_zero_of_not_pos (hR u hu v (Finset.mem_sdiff.mp hv).2)
   have heq := split_cut_flow S T f hcons hSin R hSR hTR
   rw [hfwd] at heq
   omega
@@ -1625,127 +1150,29 @@ private theorem split_remove {V : Type*} [Fintype V]
       IsSplitFlow cap S T f' ∧ splitValue S f' + 1 = splitValue S f ∧
       (∀ a b, f' a b ≤ f a b) ∧
       (∀ a b, isListStep l a b → f' a b + 1 = f a b) := by
-  classical
   obtain ⟨hle, hcons, hSin, hTout⟩ := hf
-  have hlen2 : 2 ≤ l.length := by
-    match l, hhead, hlast with
-    | [], hhead, _ =>
-        simp only [List.head?_nil] at hhead
-        exact absurd hhead (by simp)
-    | [x], hhead, hlast =>
-        have hxS : x = S := by simpa using hhead
-        have hxT : x = T := by simpa using hlast
-        exact absurd (hxS.symm.trans hxT) hST
-    | x :: y :: t, _, _ =>
-        have e : (x :: y :: t).length = t.length + 2 := rfl
-        omega
-  have hlen_pos : 0 < l.length := by omega
-  have hS0 : l[0]'hlen_pos = S := head?_getElem_zero hhead hlen_pos
-  have h1lt : 1 < l.length := by omega
-  have h01 : 0 + 1 < l.length := by omega
-  have hstep0 : isListStep l S (l[1]'h1lt) := ⟨0, hlen_pos, h01, hS0, rfl⟩
-  set f' : (V × Bool) → (V × Bool) → ℕ := splitRemove l f with hf'def
-  have hf'_step : ∀ a b, isListStep l a b → f' a b + 1 = f a b := by
-    intro a b hstep
-    have h1 := hpos a b hstep
-    simp only [hf'def, splitRemove, ite_eq_left hstep]
-    omega
-  have hf'_same : ∀ a b, ¬ isListStep l a b → f' a b = f a b := by
-    intro a b hstep
-    simp only [hf'def, splitRemove, ite_eq_right hstep, Nat.sub_zero]
-  have hfle : ∀ a b, f' a b ≤ f a b := by
+  have hstep : ∀ a b, splitRemove l f a b + (if isListStep l a b then 1 else 0) = f a b := by
     intro a b
-    by_cases hstep : isListStep l a b
-    · have h := hf'_step a b hstep
+    unfold splitRemove
+    split_ifs with h
+    · exact Nat.sub_add_cancel (hpos a b h)
+    · rfl
+  have hfle : ∀ a b, splitRemove l f a b ≤ f a b := fun a b => Nat.sub_le _ _
+  have hSin' : ∀ v, splitRemove l f v S = 0 := fun v => Nat.le_zero.mp (hSin v ▸ hfle v S)
+  obtain ⟨hbal, hbalS⟩ := net_outflow_of_isListStep hhead hlast hn hST (splitRemove l f) f
+    fun a b => by
+      have h1 := hstep a b
+      have h2 := hstep b a
       omega
-    · exact le_of_eq (hf'_same a b hstep)
-  have hcap' : ∀ a b, f' a b ≤ cap a b := fun a b => le_trans (hfle a b) (hle a b)
-  have hcons' : ∀ x, x ≠ S → x ≠ T →
-      (∑ u, f' u x) = ∑ v, f' x v := by
-    intro x hxS hxT
-    by_cases hxmem : x ∈ l
-    · obtain ⟨j, hj, hjEq⟩ := mem_getElem_idx hxmem
-      have hj0 : j ≠ 0 := by
-        intro hcon
-        subst hcon
-        exact hxS (hjEq.symm.trans hS0)
-      obtain ⟨hlast_idx, hTlast⟩ := getLast?_getElem_last hlast
-      have hjlast : j ≠ l.length - 1 := by
-        intro hcon
-        subst hcon
-        exact hxT (hjEq.symm.trans hTlast)
-      have hj1 : j + 1 < l.length := by omega
-      obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hj0
-      have hk : k < l.length := by omega
-      have hkin : isListStep l (l[k]'hk) x := ⟨k, hk, hj, rfl, hjEq⟩
-      have hkout : isListStep l x (l[k + 1 + 1]'hj1) := ⟨k + 1, hj, hj1, hjEq, rfl⟩
-      have hin_char : ∀ u, isListStep l u x ↔ u = l[k]'hk := by
-        intro u
-        constructor
-        · intro hstep
-          exact isListStep_unique_right hn hstep hkin
-        · intro heq
-          subst heq
-          exact hkin
-      have hout_char : ∀ v, isListStep l x v ↔ v = l[k + 1 + 1]'hj1 := by
-        intro v
-        constructor
-        · intro hstep
-          exact isListStep_unique_left hn hstep hkout
-        · intro heq
-          subst heq
-          exact hkout
-      have hcol := sum_one_diff (fun u => f' u x) (fun u => f u x)
-        (p := l[k]'hk) (fun u hu => hf'_same u x (fun h => hu ((hin_char u).mp h)))
-      have hrow := sum_one_diff (fun v => f' x v) (fun v => f x v)
-        (p := l[k + 1 + 1]'hj1)
-        (fun v hv => hf'_same x v (fun h => hv ((hout_char v).mp h)))
-      have hcol' : (∑ u, f' u x) + f (l[k]'hk) x =
-          (∑ u, f u x) + f' (l[k]'hk) x := hcol
-      have hrow' : (∑ v, f' x v) + f x (l[k + 1 + 1]'hj1) =
-          (∑ v, f x v) + f' x (l[k + 1 + 1]'hj1) := hrow
-      have hstep_in := hf'_step _ _ hkin
-      have hstep_out := hf'_step _ _ hkout
-      have hcon0 := hcons x hxS hxT
-      omega
-    · have hrow : ∀ v, f' x v = f x v := by
-        intro v
-        apply hf'_same
-        intro hcon
-        exact hxmem (isListStep_mem_left hcon)
-      have hcol : ∀ u, f' u x = f u x := by
-        intro u
-        apply hf'_same
-        intro hcon
-        exact hxmem (isListStep_mem_right hcon)
-      rw [Finset.sum_congr rfl (fun u _ => hcol u),
-        Finset.sum_congr rfl (fun v _ => hrow v)]
-      exact hcons x hxS hxT
-  have hSin' : ∀ v, f' v S = 0 := by
-    intro v
-    rw [hf'_same v S (fun hcon => isListStep_not_to_head hhead hn hcon)]
-    exact hSin v
-  have hTout' : ∀ v, f' T v = 0 := by
-    intro v
-    rw [hf'_same T v (fun hcon => isListStep_not_from_last hlast hn hcon)]
-    exact hTout v
-  have hval : splitValue S f' + 1 = splitValue S f := by
-    have houtS : ∀ v, isListStep l S v ↔ v = l[1]'h1lt := by
-      intro v
-      constructor
-      · intro hstep
-        exact isListStep_unique_left hn hstep hstep0
-      · intro heq
-        subst heq
-        exact hstep0
-    have hrowS := sum_one_diff (fun v => f' S v) (fun v => f S v)
-      (p := l[1]'h1lt) (fun v hv => hf'_same S v (fun h => hv ((houtS v).mp h)))
-    have hrowS' : (∑ v, f' S v) + f S (l[1]'h1lt) =
-        (∑ v, f S v) + f' S (l[1]'h1lt) := hrowS
-    have hst := hf'_step _ _ hstep0
-    simp only [splitValue]
+  refine ⟨splitRemove l f, ⟨fun a b => (hfle a b).trans (hle a b), fun x hxS hxT => ?_, hSin',
+    fun v => Nat.le_zero.mp (hTout v ▸ hfle T v)⟩, ?_, hfle, fun a b h => ?_⟩
+  · have h1 := hbal x hxS hxT
+    have h2 := hcons x hxS hxT
     omega
-  exact ⟨f', ⟨hcap', hcons', hSin', hTout'⟩, hval, hfle, hf'_step⟩
+  · simp only [hSin, hSin', Finset.sum_const_zero] at hbalS
+    unfold splitValue
+    omega
+  · simpa only [ite_eq_left h] using hstep a b
 
 /-- Any split-network flow yields an internally-disjoint family no smaller than
 its value, with paths using only positive vertex arcs. -/

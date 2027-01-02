@@ -29,10 +29,6 @@ with analogous bounds for $\beta_{ij}$ and $\gamma_{ij}$; hence, at fixed positi
 
 The comparison chain is built from the same uniform random variables as the Moran chain so that its A-count never exceeds (lower bound) or never falls below (upper bound) the Moran A-count; the extra conditions on $a_{i\mp1}$ prevent the two counts from crossing when they are adjacent. A birth–death chain with birth/death ratio $r_i=a_i/b_i$ has the explicit fixation probability $\pi_i=\big(1+\sum_{\ell=1}^{i-1}\prod_{k\le\ell}r_k^{-1}\big)/\big(1+\sum_{\ell=1}^{N-1}\prod_{k\le\ell}r_k^{-1}\big)$, increasing in every $r_k$. With constant fitnesses the ratio $Z^+_{ij}/Z^-_{ij}$ is a fitness-weighted average of $f/g$ and $f/h$, which yields the two-type Moran formulas as bounds.
 
-## Depends on
-
-- [Fixation probability of the Moran process](../../../../population-genetics/moran-model/eq-moran-fixation.md)
-
 ## Sources
 
 - Eliza M. Ferreira, Armando G. M. Neves, "Fixation probabilities for the Moran process with three or more strategies: general and coupling results", arXiv:1811.09552: Proposition 1 and Theorem 1 (maximum principle, uniqueness), Theorems 2–3 (coupling bounds), Theorem 4 and Corollary 1 (constant fitnesses), Proposition 2 and Theorem 5 (general comparison chains), Propositions 3–4 (birth–death fixation). <https://doi.org/10.48550/arXiv.1811.09552> Published version: Journal of Mathematical Biology 81 (2020) 277–314, <https://doi.org/10.1007/s00285-020-01510-0>.

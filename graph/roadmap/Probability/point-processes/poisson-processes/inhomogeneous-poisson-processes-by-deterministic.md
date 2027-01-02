@@ -16,5 +16,5 @@ These are the counting-process properties of an inhomogeneous Poisson process of
 
 ## Sources
 
-- G. Last and M. Penrose, *Lectures on the Poisson Process*, Cambridge University Press (2018), [author version of 21 August 2017](https://stoch.math.kit.edu/img/Last/lastpenrose2017.pdf), §7.1, Proposition 7.3 and equations (7.5)–(7.6), pp. 60–61, with Theorem 5.1 (the mapping theorem), pp. 38–39. Apply that construction to the locally finite measure $\lambda(u)\,du$.
+- G. Last and M. Penrose, *Lectures on the Poisson Process*, Cambridge University Press (2018), author version of 21 August 2017, §7.1, Proposition 7.3 and equations (7.5)–(7.6), pp. 60–61, with Theorem 5.1 (the mapping theorem), pp. 38–39. Apply that construction to the locally finite measure $\lambda(u)\,du$.
 - J. F. C. Kingman, *Poisson Processes*, Oxford University Press (1993), Chapter 4, for homogeneous Poisson counts.

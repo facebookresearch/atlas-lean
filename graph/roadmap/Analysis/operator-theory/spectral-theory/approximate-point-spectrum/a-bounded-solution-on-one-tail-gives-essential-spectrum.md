@@ -15,7 +15,7 @@ Let $q\in L^\infty(\mathbb R;\mathbb R)$. The operator $A=-d^2/dx^2+q$ on comple
 
 ## Related topics
 
-- [Singular sequences and the essential spectrum of a self-adjoint operator](../spectrum-of-self-adjoint-operators/singular-sequences.md): the bounded-operator singular-sequence criterion; the differential operator on this page is unbounded.
+- [Singular sequences and the essential spectrum](../spectrum-of-self-adjoint-operators/mem-essential-spectrum-tfae.md): the singular-sequence criterion for bounded self-adjoint operators; the differential operator on this page is unbounded.
 
 ## Sources
 

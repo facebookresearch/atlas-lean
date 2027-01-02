@@ -13,6 +13,9 @@ A good expansion of this node links each result it uses: Homotopy equivalence of
 ## Depends on
 
 - [Abelian group](../../../../GroupTheory/group-basics/abelian-group.md)
+- [Pairs of spaces as embeddings](../../../categorical-topology/category-of-topological-pairs/pairs-of-spaces-as-embeddings.md)
+- [Homotopies between maps of topological pairs](../../../categorical-topology/homotopy-of-pair-maps.md)
+- [Relative singular homology with coefficients](relative-homology-with-coefficients.md)
 - [Homomorphisms $f_*\colon H_n(X, A; G) \to H_n(Y, B; G)$ induced on relative singular homology by a continuous map of pairs $f\colon (X, A) \to (Y, B)$](relative-homology-induced-homomorphism.md)
 
 ## Proof depends on

@@ -1,23 +1,35 @@
 # Lloyd cost is eventually constant
 
-This node collects the eventual constancy of the $k$-means cost under Lloyd's iteration, as a statement
-separate from convergence of the assignments.
+Let $x_i$ ($i \in I$, with $I$ finite) be points in a real inner product space, and let $k$
+be the number of clusters. The $k$-means cost is the sum of the squared distances from the
+points to their assigned centers. Start from any assignment and centers. In each round, update
+the center of each nonempty cluster to the centroid of its assigned points and choose any
+center for each empty cluster. Then reassign each point to any nearest updated center. The
+choices for empty clusters and for ties may vary from round to round.
 
-## Expansion
+Along every such run, the cost never increases in either step and takes only finitely many
+values. From some round onward, all center updates and reassignments leave the cost unchanged.
+If there are no points the cost is zero; if there are points but $k = 0$ there is no assignment.
 
-A sound expansion has separate pages for:
+The [zero-reset version](k-means-clustering/exists-cost-const.md) fixes the center of every
+empty cluster at zero on each update. For the separate question of assignment stabilization, see
+[A two-point Lloyd cycle at constant cost](two-point-lloyd-cycle-at-constant-cost.md).
 
-1. **Cost stabilization.** For any tie rule and empty-cluster policy under which neither step increases the
-   cost, the cost sequence is nonincreasing and takes finitely many values, so it is eventually constant.
-2. **Assignments need not stabilize.** Points $-1$ and $1$, $k = 2$, both centres at $0$, an empty cluster keeping its
-   centre, and ties broken arbitrarily: both points are equidistant from both centres, so a run may send both to
-   cluster 1, then both to cluster 2, and so on; the occupied cluster's mean and the empty cluster's centre stay $0$,
-   so the assignments alternate forever at constant cost $2$.
+## Depends on
+
+- [Centroid](k-means-clustering/centroid.md)
+- [Nearest-center assignment](k-means-clustering/nearest.md)
+- [The k-means cost](k-means-clustering/cost.md)
 
 ## Proof depends on
 
-- [One round of Lloyd's algorithm never increases the cost](k-means-clustering/cost-lloyd-le.md)
+- [Centers of empty clusters do not affect the k-means cost](k-means-clustering/cost-congr-centers.md)
+- [The update step never increases the cost](k-means-clustering/cost-centers-le.md)
+- [The assignment step never increases the cost](k-means-clustering/cost-nearest-le.md)
 
 ## Sources
+
+The arbitrary-policy stabilization result is derived here. The inherited credit concerns
+Lloyd's steps and their standard cost inequality, not the stabilization claim:
 
 - A. Blum, J. Hopcroft and R. Kannan, *Foundations of Data Science* (2014 course draft): Lloyd's $k$-means algorithm and the fact that neither step increases the cost (p. 260 of that draft). <http://www.cs.cornell.edu/courses/cs4850/2014sp/book.pdf>

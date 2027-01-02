@@ -20,17 +20,13 @@ is $\neg\Diamond sw$; the already remembered branch needs no reversal.
 
 - [Reverse rel](reverse-rel.md)
 - [Update valuation](update-valuation.md)
+- [The switch frame for local swap](switch-frame-for-local-swap.md)
 
 ## Expansion
 
-The thesis gives the proof of Theorem 5.3.2 only in outline (p. 63). State the structural
-facts that give each simulated world a unique switch successor and prevent two worlds from
-sharing a switch. For the induction invariant relating the memory to the reversed edges,
-adapt the argument in DALI §4, “Local Swap,” Definition 12, Proposition 5 and the proof of
-Lemma 6 (pp. 12–13). That argument uses a one-letter translation and inputs in proper normal
-form, unlike the thesis's two-letter translation.
+Remaining results: the correspondence between memories and switch-edge orientations on the constructed frame, with its single-edge update; uniqueness of switch successors and exclusion of shared switches in the simulated part of an arbitrary model of the two-letter constraints, and the satisfaction invariant for subformulas of the input.
 
 ## Sources
 
-- R. A. Fervari, *Relation-Changing Modal Logics*, accepted PhD thesis, Universidad Nacional de Córdoba, 2014 ([thesis PDF](https://meals-project.eu/sites/default/files/thesis_0.pdf)): §5.3, Definition 5.3.1 and Theorems 5.3.2–5.3.3, pp. 61–63.
-- C. Areces, R. Fervari, G. Hoffmann and M. Martel, “Undecidability of Relation-Changing Modal Logics,” *Dynamic Logic: New Trends and Applications* (DALI 2017), LNCS 10669, 2018, pp. 1–16, <https://doi.org/10.1007/978-3-319-73579-5_1> ([published chapter](https://www.informatik.uni-bremen.de/tdki/research/papers/2017/dali17.pdf)): §4, “Local Swap,” Definition 12, Proposition 5 and proof of Lemma 6, pp. 12–13 (one-letter translation).
+- R. A. Fervari, *Relation-Changing Modal Logics*, PhD thesis, Universidad Nacional de Córdoba, 2014, §5.3, Definition 5.3.1 and Theorems 5.3.2–5.3.3, pp. 61–63, for the two-letter translation.
+- C. Areces, R. Fervari, G. Hoffmann and M. Martel, “Undecidability of Relation-Changing Modal Logics,” *Dynamic Logic: New Trends and Applications* (DALI 2017), LNCS 10669, 2018, pp. 1–16, <https://doi.org/10.1007/978-3-319-73579-5_1>, §4, “Local Swap,” proof of Lemma 6, forward direction, p. 13, for the switch relation only. The one-letter translation in that lemma assumes proper normal form.

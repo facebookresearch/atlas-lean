@@ -30,34 +30,6 @@ it has exactly one root in `F_q` and, for every `1 ≤ t ≤ q - 2` with `p ∤ 
 `f ^ t` modulo `X ^ q - X` has degree at most `q - 2`.
 -/
 
--- Helper: `X ^ q - X` is monic for `q ≥ 2`.
-private theorem hd_monic {Fq : Type*} [Field Fq] [Fintype Fq]
-    (hq : 2 ≤ Fintype.card Fq) :
-    (Polynomial.X ^ Fintype.card Fq - Polynomial.X : Polynomial Fq).Monic := by
-  refine Polynomial.monic_X_pow_sub ?_
-  rw [Polynomial.degree_X]
-  norm_cast
-
--- Helper: `X ^ q - X` vanishes on all of `Fq` (Fermat).
-private theorem hd_eval_zero {Fq : Type*} [Field Fq] [Fintype Fq]
-    (x : Fq) : Polynomial.eval x
-      (Polynomial.X ^ Fintype.card Fq - Polynomial.X : Polynomial Fq) = 0 := by
-  simp [Polynomial.eval_sub, Polynomial.eval_pow, FiniteField.pow_card]
-
--- Helper: reduction mod `X ^ q - X` preserves evaluation on `Fq`.
-private theorem hd_mod_eval {Fq : Type*} [Field Fq] [Fintype Fq]
-    (hq : 2 ≤ Fintype.card Fq)
-    (g : Polynomial Fq) (x : Fq) :
-    Polynomial.eval x (g % (Polynomial.X ^ Fintype.card Fq - Polynomial.X : Polynomial Fq))
-      = Polynomial.eval x g := by
-  have hmonic : (Polynomial.X ^ Fintype.card Fq - Polynomial.X : Polynomial Fq).Monic :=
-    hd_monic hq
-  rw [← Polynomial.modByMonic_eq_mod _ hmonic]
-  have h := Polynomial.eval₂_modByMonic_eq_self_of_root (R := Fq) (S := Fq)
-    (f := RingHom.id Fq) (p := g)
-    (q := (Polynomial.X ^ Fintype.card Fq - Polynomial.X : Polynomial Fq)) (x := x)
-  simpa using h (by simpa using hd_eval_zero x)
-
 /-- Let `Fq` be a finite field of cardinality `q` and let `g : Polynomial Fq`. If
 `natDegree g ≤ q - 1`, then the sum of `g` over `Fq` is `g.coeff (q - 1) * ∑ x, x ^ (q - 1)`:
 the power sums `∑ x, x ^ i` with `i < q - 1` vanish. -/
@@ -79,25 +51,6 @@ private theorem hd_sum_eval_eq_zero_of_natDegree_le {Fq : Type*} [Field Fq] [Fin
     ∑ x : Fq, g.eval x = 0 := by
   rw [hd_sum_eval_eq_coeff_mul_sum_pow g (by omega),
     Polynomial.coeff_eq_zero_of_natDegree_lt (by omega), zero_mul]
-
--- Helper: a bijective evaluation map has exactly one root.
-private theorem hd_card_roots_eq_one_of_bijective {Fq : Type*} [Field Fq] [Fintype Fq]
-    [DecidableEq Fq] (f : Polynomial Fq)
-    (hbij : Function.Bijective fun x => f.eval x) :
-    (Finset.univ.filter (fun x => Polynomial.eval x f = 0)).card = 1 := by
-  obtain ⟨a, ha⟩ := hbij.2 0
-  have huniq : ∀ x, Polynomial.eval x f = 0 → x = a := by
-    intro x hx
-    have hx' : (fun x => f.eval x) x = (fun x => f.eval x) a := by
-      simpa [ha] using hx
-    exact hbij.1 hx'
-  have hfilter : Finset.univ.filter (fun x => Polynomial.eval x f = 0) = {a} := by
-    ext x
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
-    constructor
-    · intro hx; exact huniq x hx
-    · intro hx; rw [hx]; simpa using ha
-  rw [hfilter, Finset.card_singleton]
 
 /-- Let `Fq` be a finite field with decidable equality and cardinality `q`. If `q ≥ 2` and
 `g : Fq → Fq` vanishes at exactly one point of `Fq`, then `∑ x, g x ^ (q - 1) = -1`. -/
@@ -182,7 +135,7 @@ private theorem hd_sum_pow_eq_zero_of_hyp {p : ℕ} {Fq : Type*} [Field Fq] [Fin
             (Polynomial.X ^ Fintype.card Fq - Polynomial.X : Polynomial Fq)) =
             (f.eval x) ^ t := by
         intro x
-        rw [hd_mod_eval hq]
+        rw [Polynomial.eval_mod_eq_self_of_root (by simp [FiniteField.pow_card])]
         simp [Polynomial.eval_pow]
       have hsum : ∑ x : Fq, Polynomial.eval x ((f ^ t) %
           (Polynomial.X ^ Fintype.card Fq - Polynomial.X : Polynomial Fq)) = 0 := by
@@ -254,7 +207,7 @@ private theorem hd_deg_le_of_bij {Fq : Type*} [Field Fq] [Fintype Fq]
         (Polynomial.X ^ Fintype.card Fq - Polynomial.X : Polynomial Fq)) =
         (f.eval x) ^ t := by
       intro x
-      rw [hd_mod_eval hq]
+      rw [Polynomial.eval_mod_eq_self_of_root (by simp [FiniteField.pow_card])]
       simp [Polynomial.eval_pow]
     simp_rw [heval]
     rw [hbij.sum_comp (· ^ t)]
@@ -290,7 +243,8 @@ theorem hermite_dickson_permutation_criterion
   constructor
   · intro hbij
     have hbij' : Function.Bijective fun x => f.eval x := hbij
-    refine ⟨hd_card_roots_eq_one_of_bijective f hbij', fun t h1 h2 hnt => ?_⟩
+    refine ⟨Finset.card_eq_one_iff_existsUnique.mpr ?_, fun t h1 h2 hnt => ?_⟩
+    · simpa only [Finset.mem_filter, Finset.mem_univ, true_and] using hbij'.existsUnique 0
     exact hd_deg_le_of_bij hq f hbij' t h2
   · intro h
     obtain ⟨hroots, hdeg⟩ := h

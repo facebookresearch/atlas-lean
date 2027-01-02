@@ -14,6 +14,10 @@ Let $(\mathcal{A}, \tau)$ be a unital $C^*$-dynamical system and fix $\beta \in 
 
 - [Kubo–Martin–Schwinger (KMS) state on a C*-dynamical system](kms-state-condition.md): $(\tau, \beta)$-KMS condition
 - [Existence of a unit cyclic vector in the GNS space](../../../Analysis/operator-algebras/representations-and-states/gns-construction/exists-gns-cyclic-vector.md): GNS Hilbert space and representation $\pi_\omega$ of a $C^*$-algebra state
+- [Weak-star topology on the continuous dual](../../../Topology/topological-modules/weak-star-topology.md): the topology on $\mathcal{A}^*$.
+- [Choquet simplex](../../../Analysis/banach-spaces/duality-and-weak-topologies/choquet-theory/choquet-simplex.md): uniqueness of a maximal representing measure.
+- [Von Neumann factors and factor states](../../../Analysis/operator-algebras/von-neumann-algebras/concrete-von-neumann-algebras/factor-states.md): the scalar-center condition in clause 2.
+- [Central decomposition of a state](../../../Analysis/operator-algebras/representations-and-states/gns-construction/central-decomposition.md): disintegration over the full GNS center in clause 1.
 
 ## Proof depends on
 
@@ -22,8 +26,9 @@ Let $(\mathcal{A}, \tau)$ be a unital $C^*$-dynamical system and fix $\beta \in 
 
 ## Expansion
 
-Not ready to state: the clauses use notions that no page defines yet. Add planned pages for (1) Choquet simplices, compact convex sets in which every point is the barycenter of a unique maximal (boundary) probability measure, here in the weak*-topology of $\mathcal{A}^*$; (2) the central decomposition of a state of a $C^*$-algebra over the center of its GNS von Neumann algebra; and (3) factors, von Neumann algebras $\mathcal{M}$ with $\mathcal{M} \cap \mathcal{M}' = \mathbb{C} I$. Then depend on them.
+Clarify how the simplex clause treats $K_\beta(\tau)=\varnothing$: the linked definition requires a nonempty set. Link the proof steps identifying extremality with factoriality and, in the separable case, the maximal representing measure on the KMS simplex with the central measure on the state space under inclusion.
 
 ## Sources
 
 - O. Bratteli and D. W. Robinson, *Operator Algebras and Quantum Statistical Mechanics 2*, 2nd ed., Springer, 1997, Theorem 5.3.30, [doi:10.1007/978-3-662-03444-6](https://doi.org/10.1007/978-3-662-03444-6).
+- C. Bruce, M. Laca and T. Takeishi, *Partition Functions as C\*-Dynamical Invariants and Actions of Congruence Monoids*, Communications in Mathematical Physics 382 (2021), 1165–1203. [arXiv:1911.00793v3](https://arxiv.org/abs/1911.00793v3), §2, p. 4, opening paragraph (convexity and the Choquet simplex assertion for unital algebras).

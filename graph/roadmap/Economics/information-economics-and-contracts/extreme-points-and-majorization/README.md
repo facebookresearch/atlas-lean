@@ -2,7 +2,11 @@
 
 Many design problems maximize a functional over the non-decreasing functions that are majorized by, or that majorize, a given function: distributions of posterior means in persuasion, interim allocations in auctions, and outcome functions in delegation. These sets are convex and compact, so maxima of convex functionals are attained at extreme points, and the extreme points have a simple description: outside countably many intervals they equal the given function, and inside each interval they are constant or take two values.
 
-- [Majorization and sets of mean-preserving spreads and contractions](majorization-and-sets-of-mean-preserving-spreads-and-contractions.md)
+- [Majorization of non-decreasing functions on the unit interval](majorizes.md)
+- [Weak majorization of non-decreasing functions on the unit interval](weakly-majorizes.md)
+- [The mean-preserving spreads of a non-decreasing function](mean-preserving-spreads.md)
+- [The weak mean-preserving spreads of a non-decreasing function](weak-mean-preserving-spreads.md)
+- [The mean-preserving contractions of a non-decreasing function](mean-preserving-contractions.md)
 - [Sets of majorized functions are compact and convex](sets-of-majorized-functions-are-compact-and-convex.md)
 - [Extreme points of the mean-preserving spreads of a function](extreme-points-of-the-mean-preserving-spreads-of-a-function.md)
 - [Extreme points of weakly majorized functions](extreme-points-of-weakly-majorized-functions.md)

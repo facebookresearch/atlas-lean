@@ -21,9 +21,9 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.GroupTheory.SpecificGroups.Quaternion
 public import Mathlib.GroupTheory.Sylow
 public import Mathlib.GroupTheory.Torsion
-public import WantedExt.GroupTheory.DenseTorsionFreeGroupsKourovka1Problem63Wanted
+public import MathlibExt.GroupTheory.DenseTorsionFreeGroupsKourovka1Problem63Defs
 public import MathlibExt.GroupTheory.GroupClassesShared
-public import WantedExt.GroupTheory.InvolutionOddProductCentralKourovka11Problem13Wanted
+public import MathlibExt.GroupTheory.PeriodicInvolutionOddProduct
 
 @[expose] public section
 
@@ -75,8 +75,7 @@ Proposition 6.1, Theorem 6.7, Remark 6.8), §3.2: the group G of Proposition 3.5
 sufficiently large odd prime p, an infinite three-generated perfect group of exponent 2p with no
 subgroup of order four whose involutions form one conjugacy class and generate G) has Sylow
 2-subgroups of order two, and every involution has non-central image in G/O_(2')(G); the Kourovka
-Notebook (21st issue) marks 4.75 solved: No, not always (AI solution confirmed by M. Amelio),
-https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/09/kourovka-mathematics.pdf.
+Notebook (21st issue) marks 4.75 solved: No, not always (AI solution confirmed by M. Amelio).
 -/
 public theorem_wanted involutionCentralModuloOddCore_refuted : ¬ involutionCentralModuloOddCore
 

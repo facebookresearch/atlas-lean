@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import PhyslibExt.Circuits.LinearMNAStamping
+import MathlibExt.Combinatorics.Graph.ArcNetworkLaplacian
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -31,14 +32,18 @@ and the ordered left-minus-right reading is
 the reading, and four equal arms give midpoint potentials `E / 2` with zero
 output.
 
-The proof computes the tail-positive incidence entries of the five-branch
-network (`physEntry`), reads off the five branch voltages
-(`branchVolt`) and the midpoint current balances
-(`midBalance`), then combines them with the resistor and
-source laws and the grounded bottom rail: each leg sums to the source voltage,
-division by the nonzero leg resistance gives the leg current; the output
-formula and the equal-arms case follow by field simplification, and the
-antisymmetry is a ring identity.
+Both legs (left `A` then `B`, right `C` then `D`) and the source are oriented
+from the top rail to the grounded bottom rail. The potentials, voltages and
+currents are constant and satisfy the branch equations with no external
+current injections and no capacitor, inductor or detector branch.
+
+The transposed tail-positive incidence matrix gives each branch voltage as
+the tail potential minus the head potential.
+Current balance at each midpoint equates the two arm currents in that leg.
+By the resistor and source laws, the drops along each leg sum to the source
+voltage, so division by the positive leg resistance gives the leg current.
+The output formula and the equal-arms case follow by field simplification,
+and the antisymmetry is a ring identity.
 
 ## ii. Key results
 
@@ -48,8 +53,7 @@ antisymmetry is a ring identity.
 
 ## iii. Table of contents
 
-- A. Incidence entries, branch voltages and midpoint balances
-- B. The bridge's output voltage
+- A. The bridge's output voltage
 
 ## iv. References
 
@@ -70,75 +74,7 @@ namespace WantedExt.Physics
 open PhyslibExt.Circuits.LinearMNAStamping
 open Matrix MathlibExt.Combinatorics.Graph.ArcNetwork
 
-/-! ## A. Incidence entries, branch voltages and midpoint balances -/
-
-/-- Each entry of the bridge incidence matrix is `1` at the branch tail
-minus `1` at the branch head. -/
-private lemma physEntry (n : Fin 4) (e : Fin 5) :
-    physicalIncidence ![1, 2, 1, 3, 1] ![2, 0, 3, 0, 0] n e =
-      (if ![1, 2, 1, 3, 1] e = n then (1 : ℝ) else 0) -
-        (if ![2, 0, 3, 0, 0] e = n then 1 else 0) := by
-  rw [physicalIncidence_eq_neg_incidenceMatrix]
-  simp [incidenceMatrix, neg_sub]
-
-/-- Each branch voltage is the tail potential minus the head potential. -/
-private lemma branchVolt (v : Fin 4 → ℝ) (vb : Fin 5 → ℝ)
-    (hvb : vb = (physicalIncidence ![1, 2, 1, 3, 1] ![2, 0, 3, 0, 0])ᵀ *ᵥ v) :
-    vb 0 = v 1 - v 2 ∧ vb 1 = v 2 - v 0 ∧ vb 2 = v 1 - v 3 ∧
-      vb 3 = v 3 - v 0 ∧ vb 4 = v 1 - v 0 := by
-  have e0 : vb 0 = v 1 - v 2 := by
-    have h := congrFun hvb 0
-    rw [Matrix.mulVec_apply_eq_sum, Fin.sum_univ_four] at h
-    simp only [Matrix.transpose_apply, physEntry] at h
-    simp at h
-    linarith
-  have e1 : vb 1 = v 2 - v 0 := by
-    have h := congrFun hvb 1
-    rw [Matrix.mulVec_apply_eq_sum, Fin.sum_univ_four] at h
-    simp only [Matrix.transpose_apply, physEntry] at h
-    simp at h
-    linarith
-  have e2 : vb 2 = v 1 - v 3 := by
-    have h := congrFun hvb 2
-    rw [Matrix.mulVec_apply_eq_sum, Fin.sum_univ_four] at h
-    simp only [Matrix.transpose_apply, physEntry] at h
-    simp at h
-    linarith
-  have e3 : vb 3 = v 3 - v 0 := by
-    have h := congrFun hvb 3
-    rw [Matrix.mulVec_apply_eq_sum, Fin.sum_univ_four] at h
-    simp only [Matrix.transpose_apply, physEntry] at h
-    simp at h
-    linarith
-  have e4 : vb 4 = v 1 - v 0 := by
-    have h := congrFun hvb 4
-    rw [Matrix.mulVec_apply_eq_sum, Fin.sum_univ_four] at h
-    simp only [Matrix.transpose_apply, physEntry] at h
-    simp at h
-    linarith
-  exact ⟨e0, e1, e2, e3, e4⟩
-
-/-- Nodal balance at the two midpoints forces the two arms of each leg to carry
-the same current. -/
-private lemma midBalance (i : Fin 5 → ℝ)
-    (hbal : (physicalIncidence ![1, 2, 1, 3, 1] ![2, 0, 3, 0, 0] :
-      Matrix (Fin 4) (Fin 5) ℝ) *ᵥ i = 0) :
-    i 0 = i 1 ∧ i 2 = i 3 := by
-  have h2 : i 0 = i 1 := by
-    have h := congrFun hbal 2
-    rw [Matrix.mulVec_apply_eq_sum, Fin.sum_univ_five] at h
-    simp only [physEntry] at h
-    simp at h
-    linarith
-  have h3 : i 2 = i 3 := by
-    have h := congrFun hbal 3
-    rw [Matrix.mulVec_apply_eq_sum, Fin.sum_univ_five] at h
-    simp only [physEntry] at h
-    simp at h
-    linarith
-  exact ⟨h2, h3⟩
-
-/-! ## B. The bridge's output voltage -/
+/-! ## A. The bridge's output voltage -/
 
 /-- An unloaded Wheatstone bridge with positive ohmic resistances `A`, `B`, `C`, `D`
 and an ideal DC source of arbitrary real voltage `E` has leg currents `E / (A + B)`
@@ -184,23 +120,26 @@ public theorem wheatstoneBridge_outputVoltage
   have hvb0 : vb = (physicalIncidence ![1, 2, 1, 3, 1] ![2, 0, 3, 0, 0])ᵀ *ᵥ v := hvb 0
   have hbal0 : (physicalIncidence ![1, 2, 1, 3, 1] ![2, 0, 3, 0, 0] :
     Matrix (Fin 4) (Fin 5) ℝ) *ᵥ i = 0 := hbal 0
-  obtain ⟨e0, e1, e2, e3, e4⟩ := branchVolt v vb hvb0
-  obtain ⟨hi01, hi23⟩ := midBalance i hbal0
-  have r0 : vb 0 = A * i 0 := by
-    have h := hR 0 0 (by decide)
-    simpa using h
-  have r1 : vb 1 = B * i 1 := by
-    have h := hR 0 1 (by decide)
-    simpa using h
-  have r2 : vb 2 = C * i 2 := by
-    have h := hR 0 2 (by decide)
-    simpa using h
-  have r3 : vb 3 = D * i 3 := by
-    have h := hR 0 3 (by decide)
-    simpa using h
-  have s4 : vb 4 = E := by
-    have h := hS 0 4 (by decide)
-    simpa using h
+  have hv (e : Fin 5) := congrFun hvb0 e
+  simp only [physicalIncidence, Matrix.transpose_neg, Matrix.neg_mulVec, Pi.neg_apply,
+    MathlibExt.Combinatorics.Graph.ArcNetworkLaplacian.incidenceMatrix_transpose_mulVec_apply,
+    neg_sub] at hv
+  have e0 : vb 0 = v 1 - v 2 := hv 0
+  have e1 : vb 1 = v 2 - v 0 := hv 1
+  have e2 : vb 2 = v 1 - v 3 := hv 2
+  have e3 : vb 3 = v 3 - v 0 := hv 3
+  have e4 : vb 4 = v 1 - v 0 := hv 4
+  have hi01 : i 0 = i 1 := by
+    simpa [physicalIncidence, incidenceMatrix, Matrix.mulVec_apply_eq_sum, Fin.sum_univ_five,
+      neg_add_eq_zero] using congrFun hbal0 2
+  have hi23 : i 2 = i 3 := by
+    simpa [physicalIncidence, incidenceMatrix, Matrix.mulVec_apply_eq_sum, Fin.sum_univ_five,
+      neg_add_eq_zero] using congrFun hbal0 3
+  have r0 : vb 0 = A * i 0 := by simpa using hR 0 0 (by decide)
+  have r1 : vb 1 = B * i 1 := by simpa using hR 0 1 (by decide)
+  have r2 : vb 2 = C * i 2 := by simpa using hR 0 2 (by decide)
+  have r3 : vb 3 = D * i 3 := by simpa using hR 0 3 (by decide)
+  have s4 : vb 4 = E := by simpa using hS 0 4 (by decide)
   rw [hi01] at r0
   rw [hi23] at r2
   have hAB : A + B ≠ 0 := ne_of_gt (add_pos hA hB)
@@ -208,14 +147,8 @@ public theorem wheatstoneBridge_outputVoltage
   have hv1 : v 1 = E := by linarith
   have hsumL : E = (A + B) * i 1 := by linarith
   have hsumR : E = (C + D) * i 3 := by linarith
-  have hi1 : i 1 = E / (A + B) := by
-    rw [eq_div_iff hAB]
-    linarith
-  have hi0 : i 0 = E / (A + B) := hi01.trans hi1
-  have hi3 : i 3 = E / (C + D) := by
-    rw [eq_div_iff hCD]
-    linarith
-  have hi2 : i 2 = E / (C + D) := hi23.trans hi3
+  have hi1 : i 1 = E / (A + B) := by rw [eq_div_iff hAB, mul_comm, ← hsumL]
+  have hi3 : i 3 = E / (C + D) := by rw [eq_div_iff hCD, mul_comm, ← hsumR]
   have hv2 : v 2 = B * i 1 := by linarith
   have hv3 : v 3 = D * i 3 := by linarith
   have hv2' : v 2 = E * B / (A + B) := by rw [hv2, hi1]; ring
@@ -223,23 +156,10 @@ public theorem wheatstoneBridge_outputVoltage
   have hVout : v 2 - v 3 = E * (B / (A + B) - D / (C + D)) := by
     rw [hv2', hv3']
     field_simp
-  have hVoutSymm : v 3 - v 2 = -(v 2 - v 3) := by ring
-  have heq : A = B ∧ A = C ∧ A = D →
-      v 2 = E / 2 ∧ v 3 = E / 2 ∧ v 2 - v 3 = 0 := by
-    rintro ⟨hBeq, hCeq, hDeq⟩
-    have hA' : A ≠ 0 := ne_of_gt hA
-    have hAA : A + A ≠ 0 := ne_of_gt (add_pos hA hA)
-    rw [← hBeq] at hv2'
-    have hv2eq : v 2 = E / 2 := by
-      rw [hv2']
-      field_simp
-      ring
-    rw [← hCeq, ← hDeq] at hv3'
-    have hv3eq : v 3 = E / 2 := by
-      rw [hv3']
-      field_simp
-      ring
-    exact ⟨hv2eq, hv3eq, by linarith⟩
-  exact ⟨hv1, ⟨hi0, hi1⟩, ⟨hi2, hi3⟩, ⟨hv2, hv3⟩, ⟨hv2', hv3'⟩, hVout, hVoutSymm, heq⟩
+  refine ⟨hv1, ⟨hi01.trans hi1, hi1⟩, ⟨hi23.trans hi3, hi3⟩, ⟨hv2, hv3⟩, ⟨hv2', hv3'⟩, hVout,
+    (neg_sub _ _).symm, ?_⟩
+  rintro ⟨rfl, rfl, rfl⟩
+  have hhalf : E * A / (A + A) = E / 2 := by field_simp; ring
+  simp [hv2', hv3', hhalf]
 
 end WantedExt.Physics

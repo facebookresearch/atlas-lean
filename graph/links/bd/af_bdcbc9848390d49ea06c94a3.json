@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/graph-algorithm-bounds/articulation-points-and-bridges/adjacency-structure-of-a-simple-graph.md"}], "id": "af_bdcbc9848390d49ea06c94a3", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.UndirectedDepthFirstSearch.IsAdjacencyStructure"}}]}

@@ -2,31 +2,26 @@
 
 $D_{<:}$ is the fragment of dependent object types with type declarations $\{A : S .. U\}$ bounded below and above, path types $x.A$ selecting the single type label $A$ of a variable, and dependent function types; its typing and subtyping rules are mutually recursive.
 
-**Syntax.** Types and terms are
+**Syntax.** [Types](types-of-d-sub.md), [values](values-of-d-sub.md) and [terms](terms-of-d-sub.md) are
 
 $$
 S, T, U ::= \top \mid \bot \mid \{A : S .. U\} \mid x.A \mid \forall(x : S)\, U_x, \qquad v ::= \{A = T\} \mid \lambda(x : T)\, t_x, \qquad s, t, u ::= x \mid v \mid x\ y \mid \mathtt{let}\ x = t\ \mathtt{in}\ u_x,
 $$
 
-with variables $x, y, z$; contexts $\Gamma$ list typings $x : S$.
+with variables $x, y, z$; [contexts](contexts-of-d-sub.md) $\Gamma$ list typings $x : S$. A subscript marks a variable that may occur, and $U_y$ is $U_x$ with $y$ in place of $x$.
 
-**Type assignment.** $\Gamma \vdash x : \Gamma(x)$ (Var); from $\Gamma \vdash t : S$ and $\Gamma \vdash S <: U$ infer $\Gamma \vdash t : U$ (Sub); from $\Gamma; x : S \vdash t : U_x$ infer $\Gamma \vdash \lambda(x : S)\, t : \forall(x : S)\, U_x$ (All-I); from $\Gamma \vdash x : \forall(z : S)\, U_z$ and $\Gamma \vdash y : S$ infer $\Gamma \vdash x\ y : U_y$ (All-E); $\Gamma \vdash \{A = T\} : \{A : T .. T\}$ (Typ-I); from $\Gamma \vdash t : S$, $x \notin fv(U)$ and $\Gamma; x : S \vdash u : U$ infer $\Gamma \vdash \mathtt{let}\ x = t\ \mathtt{in}\ u : U$ (Let).
+**Type assignment.** The judgment $\Gamma \vdash t : T$, that the term $t$ has the type $T$ in the context $\Gamma$, is defined together with [subtyping](subtyping-in-d-sub.md) $\Gamma \vdash S <: U$. The two judgments are the least relations closed under the rules of subtyping and the following rules.
 
-**Subtyping.** $\Gamma \vdash T <: \top$ (Top); $\Gamma \vdash \bot <: T$ (Bot); $\Gamma \vdash T <: T$ (Refl); from $\Gamma \vdash S_2 <: S_1$ and $\Gamma \vdash U_1 <: U_2$ infer $\Gamma \vdash \{A : S_1 .. U_1\} <: \{A : S_2 .. U_2\}$ (Bnd); from $\Gamma \vdash S_2 <: S_1$ and $\Gamma; x : S_2 \vdash U_1 <: U_2$ infer $\Gamma \vdash \forall(x : S_1)\, U_1 <: \forall(x : S_2)\, U_2$ (All); from $\Gamma \vdash x : \{A : S .. U\}$ infer $\Gamma \vdash S <: x.A$ (Sel1) and $\Gamma \vdash x.A <: U$ (Sel2); from $\Gamma \vdash S <: T$ and $\Gamma \vdash T <: U$ infer $\Gamma \vdash S <: U$ (Trans).
+- Var: $\Gamma \vdash x : \Gamma(x)$ for every variable $x$ that $\Gamma$ types, where $\Gamma(x)$ is the type in its most recent typing.
+- Sub: if $\Gamma \vdash t : S$ and $\Gamma \vdash S <: U$, then $\Gamma \vdash t : U$.
+- All-I: if $\Gamma; x : S \vdash t_x : U_x$ for all but finitely many variables $x$, then $\Gamma \vdash \lambda(x : S)\, t_x : \forall(x : S)\, U_x$.
+- All-E: if $\Gamma \vdash x : \forall(z : S)\, U_z$ and $\Gamma \vdash y : S$, then $\Gamma \vdash x\ y : U_y$.
+- Typ-I: $\Gamma \vdash \{A = T\} : \{A : T .. T\}$.
+- Let: if $\Gamma \vdash t : S$ and $\Gamma; x : S \vdash u_x : U$ for every variable $x$ outside some finite set that contains the free variables of $U$, then $\Gamma \vdash \mathtt{let}\ x = t\ \mathtt{in}\ u_x : U$.
+
+The variables that a rule leaves out can be those of $\Gamma$ and of the terms and types at hand, so $x$ can always be taken fresh. No rule asks that $\Gamma$ or a type be well formed.
 
 The subtyping problem asks, given $\Gamma$, $S$ and $U$, whether $\Gamma \vdash S <: U$ is derivable; the typing problem asks, given $\Gamma$, $t$ and $T$, whether $\Gamma \vdash t : T$ is derivable.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-Through Sel1, Sel2 and Trans a variable whose type has bounds $\{A : S .. U\}$ makes $S <: x.A <: U$, so $S <: U$ even when the bounds are unrelated (bad bounds); this is what makes transitivity hard to eliminate. The source gives an equivalent normal form of the subtyping rules without Trans, in which bad bounds become one explicit rule, and identifies decidable fragments without that rule (kernel and strong kernel $D_{<:}$).
 
 ## Sources
 

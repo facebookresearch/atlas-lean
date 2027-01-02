@@ -39,8 +39,8 @@ namespace MonoidAlgebra
 
 variable {G : Type*} [Group G] [Fintype G]
 
-/-- Abel summation for the derivative operator. -/
-private theorem sum_succ_smul_sub {A : Type*} [Ring A] (x : ℕ → A) (m : ℕ) :
+/-- Abel summation for the derivative operator, in any additive commutative group `A`. -/
+private theorem sum_succ_smul_sub {A : Type*} [AddCommGroup A] (x : ℕ → A) (m : ℕ) :
     ∑ i ∈ range m, ((i + 1 : ℕ) : ℤ) • (x (i + 2) - x (i + 1)) =
       (m : ℤ) • x (m + 1) - ∑ i ∈ range m, x (i + 1) := by
   induction m with

@@ -737,160 +737,6 @@ lemma NormalRotatedInsetLimitData.exists_primalDualFixedBranchesSubsequence
   exact tendsto_two_max_one_fixedBranches_subsequence _ _ _ _
     data.normalLimit data.dualRotatedOriginalLimit
 
-/-- If `mu` and `muDual` are both FKG, translation invariant and have a.s. a unique infinite
-cluster, normal and rotated inset limit data exist for every padding. With `muDual` the dual of `mu`
-this is a reductio step of Sheffield's theorem. -/
-lemma nonempty_normalRotatedInsetLimitData_of_unique
-    (E : PeriodicPlaneEmbedding P) (Edual : PeriodicPlaneEmbedding Pdual)
-    (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
-    (muDual : Measure (ConfigSpace (Sym2 W)))
-      [IsProbabilityMeasure muDual]
-    (hFKG : Universality.PositivelyAssociated mu) (hTI : P.IsTranslationInvariant mu)
-    (hunique : mu {omega | P.HasUniqueInfiniteCluster omega} = 1)
-    (hFKGDual : Universality.PositivelyAssociated muDual)
-    (hTIDual : Pdual.IsTranslationInvariant muDual)
-    (huniqueDual :
-      muDual {eta | Pdual.HasUniqueInfiniteCluster eta} = 1)
-    (padding : Nat) :
-    Nonempty (NormalRotatedInsetLimitData
-      E Edual mu muDual padding) := by
-  obtain ⟨score, scoreDual, family, familyDual,
-      hscore, hscore_le, hscoreDual, hscoreDual_le⟩ :=
-    exists_pairedCofinalNormalBoundaryBandFamilies_bounded
-      E Edual mu muDual hFKG hTI hunique
-        hFKGDual hTIDual huniqueDual
-  let schedule : forall n, PairedAlignedMarginSchedule E Edual
-      (family n) (familyDual n) (fun _ => 0) (fun _ => 0) := fun n =>
-    Classical.choice (exists_pairedAlignedMarginSchedule E Edual
-      (family n) (familyDual n) (fun _ => 0) (fun _ => 0))
-  let familyRotated : forall n,
-      E.axisSwap.NormalBoundaryBandFamily mu
-        (P.axisSwap.orbitBox n) (score n) := fun n => by
-    simpa only [P.axisSwap_orbitBox] using (family n).axisSwap
-  let familyDualRotated : forall n,
-      Edual.axisSwap.NormalBoundaryBandFamily muDual
-        (Pdual.axisSwap.orbitBox n) (scoreDual n) := fun n => by
-    simpa only [Pdual.axisSwap_orbitBox] using (familyDual n).axisSwap
-  let scheduleRotated : forall n,
-      PairedAlignedMarginSchedule E.axisSwap Edual.axisSwap
-        (familyRotated n) (familyDualRotated n)
-        (fun _ => 0) (fun _ => 0) := fun n => by
-    convert (schedule n).axisSwap using 1
-    · exact P.axisSwap_orbitBox n
-    · exact Pdual.axisSwap_orbitBox n
-    all_goals
-      exact cast_heq _ _
-  obtain ⟨radius, hnormal⟩ :=
-    E.exists_uniformOrbitBoxMixedRadius_alignedExact_primalLimit
-      Edual mu muDual hFKG hTI hunique score scoreDual family familyDual
-      schedule hscore hscore_le
-  obtain ⟨radiusRotated, hrotated⟩ :=
-    E.axisSwap.exists_uniformOrbitBoxMixedRadius_alignedExact_primalLimit
-      Edual.axisSwap mu muDual hFKG
-      (P.axisSwap_isTranslationInvariant mu hTI) hunique score scoreDual
-      familyRotated familyDualRotated scheduleRotated hscore hscore_le
-  obtain ⟨radiusDual, hnormalDual⟩ :=
-    E.exists_uniformOrbitBoxMixedRadius_alignedExact_dualLimit
-      Edual mu muDual hFKGDual hTIDual huniqueDual score scoreDual
-      family familyDual schedule hscoreDual hscoreDual_le
-  obtain ⟨radiusDualRotated, hrotatedDual⟩ :=
-    E.axisSwap.exists_uniformOrbitBoxMixedRadius_alignedExact_dualLimit
-      Edual.axisSwap mu muDual hFKGDual
-      (Pdual.axisSwap_isTranslationInvariant muDual hTIDual) huniqueDual
-      score scoreDual familyRotated familyDualRotated scheduleRotated
-      hscoreDual hscoreDual_le
-  let radiusNormalShared : Nat -> Nat := fun n =>
-    max (max (radius n) n) (max (radiusDual n) n)
-  let radiusRotatedShared : Nat -> Nat := fun n =>
-    max (max (radiusRotated n) n) (max (radiusDualRotated n) n)
-  have hslack (n : Nat) :=
-    exists_pairedAlignedNormalRotatedConnectorSlack E Edual
-      (family n) (familyDual n) (schedule n)
-      (radiusNormalShared n) (radiusRotatedShared n)
-  let index : Nat -> Nat := fun n => Classical.choose (hslack n)
-  let normalSlack : forall n, PairedAlignedConnectorSlack E Edual
-      (family n) (familyDual n) (schedule n)
-      (max (radius n) n) (index n) := fun n =>
-    PairedAlignedConnectorSlack.of_le E Edual
-      (Nat.le_max_left _ _) (Classical.choose_spec (hslack n)).1
-  let normalSlackDual : forall n, PairedAlignedConnectorSlack E Edual
-      (family n) (familyDual n) (schedule n)
-      (max (radiusDual n) n) (index n) := fun n =>
-    PairedAlignedConnectorSlack.of_le E Edual
-      (Nat.le_max_right _ _) (Classical.choose_spec (hslack n)).1
-  let rotatedSlackShared : forall n,
-      PairedAlignedConnectorSlack E.axisSwap Edual.axisSwap
-        (familyRotated n) (familyDualRotated n) (scheduleRotated n)
-        (radiusRotatedShared n) (index n) := fun n =>
-    by
-      convert (Classical.choose_spec (hslack n)).2 using 1
-      · exact P.axisSwap_orbitBox n
-      · exact Pdual.axisSwap_orbitBox n
-      all_goals exact cast_heq _ _
-  let rotatedSlack : forall n,
-      PairedAlignedConnectorSlack E.axisSwap Edual.axisSwap
-        (familyRotated n) (familyDualRotated n) (scheduleRotated n)
-        (max (radiusRotated n) n) (index n) := fun n =>
-    PairedAlignedConnectorSlack.of_le E.axisSwap Edual.axisSwap
-      (Nat.le_max_left _ _) (rotatedSlackShared n)
-  let rotatedSlackDual : forall n,
-      PairedAlignedConnectorSlack E.axisSwap Edual.axisSwap
-        (familyRotated n) (familyDualRotated n) (scheduleRotated n)
-        (max (radiusDualRotated n) n) (index n) := fun n =>
-    PairedAlignedConnectorSlack.of_le E.axisSwap Edual.axisSwap
-      (Nat.le_max_right _ _) (rotatedSlackShared n)
-  let level : forall n,
-      AlignedNormalRotatedInsetPairedMixedBoundaryScores E Edual mu muDual
-        (P.orbitBox n) (Pdual.orbitBox n) (score n) (scoreDual n)
-        (family n) (familyDual n) (schedule n) (index n) padding := fun n =>
-    Classical.choice
-      (nonempty_alignedNormalRotatedInsetPairedMixedBoundaryScores
-        E Edual mu muDual hTI hTIDual (family n) (familyDual n)
-        (schedule n) (index n) padding)
-  have hnormalLimit := hnormal index
-    (fun n => (level n).normalX) (fun n => (level n).normalY)
-    (fun n => (level n).normal) normalSlack
-  let rotatedLevel : forall n,
-      AlignedExactExtentPairedMixedBoundaryScores
-        E.axisSwap Edual.axisSwap mu muDual
-        (P.axisSwap.orbitBox n) (Pdual.axisSwap.orbitBox n)
-        (score n) (scoreDual n) (familyRotated n) (familyDualRotated n)
-        (scheduleRotated n) (index n) (level n).rotatedX
-        (level n).rotatedY := fun n => by
-    convert (level n).rotated using 1
-    · exact P.axisSwap_orbitBox n
-    · exact Pdual.axisSwap_orbitBox n
-    all_goals exact cast_heq _ _
-  have hrotatedLimit := hrotated index
-    (fun n => (level n).rotatedX) (fun n => (level n).rotatedY)
-    rotatedLevel rotatedSlack
-  have hnormalDualLimit := hnormalDual index
-    (fun n => (level n).normalX) (fun n => (level n).normalY)
-    (fun n => (level n).normal) normalSlackDual
-  have hrotatedDualLimit := hrotatedDual index
-    (fun n => (level n).rotatedX) (fun n => (level n).rotatedY)
-    rotatedLevel rotatedSlackDual
-  have hrotatedLevelHeq (n : Nat) :
-      rotatedLevel n ≍ (level n).rotated := by
-    exact cast_heq _ _
-  exact ⟨{
-    score := score
-    scoreDual := scoreDual
-    family := family
-    familyDual := familyDual
-    schedule := schedule
-    index := index
-    level := level
-    familyRotated := familyRotated
-    familyDualRotated := familyDualRotated
-    scheduleRotated := scheduleRotated
-    rotatedLevel := rotatedLevel
-    rotatedLevel_heq := hrotatedLevelHeq
-    normalLimit := hnormalLimit
-    rotatedLimit := hrotatedLimit
-    dualNormalLimit := hnormalDualLimit
-    dualRotatedLimit := hrotatedDualLimit }⟩
-
 /-! ## F. Normal and two rotated endpoint limit data -/
 
 /-- One normal and two rotated paired grids at every stage, with matched spans, together with the
@@ -1047,21 +893,21 @@ lemma NormalTwoRotatedEndpointLimitData.dualRotatedHorizontalOriginalLimit
     (fun _ => 0) (fun n => (data.level n).rotatedHorizontalY)
     data.dualRotatedHorizontalLimit
 
-/-- If `mu` and `muDual` are both FKG, translation invariant and have a.s. a unique infinite
-cluster, normal and two-rotated endpoint limit data exist. With `muDual` the dual of `mu` this is a
-reductio step of Sheffield's theorem. -/
-lemma nonempty_normalTwoRotatedEndpointLimitData_of_unique
+-- Choose the schedules and a common index for all four crossing limits before
+-- fixing the padding or selecting either set of grid extents.
+private lemma nonempty_insetAndEndpointLimitData_of_unique
     (E : PeriodicPlaneEmbedding P) (Edual : PeriodicPlaneEmbedding Pdual)
-    (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
+    (mu : Measure (ConfigSpace (Sym2 V))) [_hprob : IsProbabilityMeasure mu]
     (muDual : Measure (ConfigSpace (Sym2 W)))
-      [IsProbabilityMeasure muDual]
+      [_hprobDual : IsProbabilityMeasure muDual]
     (hFKG : Universality.PositivelyAssociated mu) (hTI : P.IsTranslationInvariant mu)
     (hunique : mu {omega | P.HasUniqueInfiniteCluster omega} = 1)
     (hFKGDual : Universality.PositivelyAssociated muDual)
     (hTIDual : Pdual.IsTranslationInvariant muDual)
     (huniqueDual :
       muDual {eta | Pdual.HasUniqueInfiniteCluster eta} = 1) :
-    Nonempty (NormalTwoRotatedEndpointLimitData E Edual mu muDual) := by
+    (forall padding, Nonempty (NormalRotatedInsetLimitData E Edual mu muDual padding)) ∧
+      Nonempty (NormalTwoRotatedEndpointLimitData E Edual mu muDual) := by
   obtain ⟨score, scoreDual, family, familyDual,
       hscore, hscore_le, hscoreDual, hscoreDual_le⟩ :=
     exists_pairedCofinalNormalBoundaryBandFamilies_bounded
@@ -1086,94 +932,134 @@ lemma nonempty_normalTwoRotatedEndpointLimitData_of_unique
     convert (schedule n).axisSwap using 1
     · exact P.axisSwap_orbitBox n
     · exact Pdual.axisSwap_orbitBox n
-    all_goals exact cast_heq _ _
-  obtain ⟨radiusNormal, hnormal⟩ :=
+    all_goals
+      exact cast_heq _ _
+  obtain ⟨radius, hnormal⟩ :=
     E.exists_uniformOrbitBoxMixedRadius_alignedExact_primalLimit
       Edual mu muDual hFKG hTI hunique score scoreDual family familyDual
       schedule hscore hscore_le
+  obtain ⟨radiusRotated, hrotated⟩ :=
+    E.axisSwap.exists_uniformOrbitBoxMixedRadius_alignedExact_primalLimit
+      Edual.axisSwap mu muDual hFKG
+      (P.axisSwap_isTranslationInvariant mu hTI) hunique score scoreDual
+      familyRotated familyDualRotated scheduleRotated hscore hscore_le
+  obtain ⟨radiusDual, hnormalDual⟩ :=
+    E.exists_uniformOrbitBoxMixedRadius_alignedExact_dualLimit
+      Edual mu muDual hFKGDual hTIDual huniqueDual score scoreDual
+      family familyDual schedule hscoreDual hscoreDual_le
   obtain ⟨radiusDualRotated, hrotatedDual⟩ :=
     E.axisSwap.exists_uniformOrbitBoxMixedRadius_alignedExact_dualLimit
       Edual.axisSwap mu muDual hFKGDual
       (Pdual.axisSwap_isTranslationInvariant muDual hTIDual) huniqueDual
       score scoreDual familyRotated familyDualRotated scheduleRotated
       hscoreDual hscoreDual_le
-  let normalRadius : Nat -> Nat := fun n => max (radiusNormal n) n
-  let rotatedRadius : Nat -> Nat := fun n =>
-    max (radiusDualRotated n) n
+  let radiusNormalShared : Nat -> Nat := fun n =>
+    max (max (radius n) n) (max (radiusDual n) n)
+  let radiusRotatedShared : Nat -> Nat := fun n =>
+    max (max (radiusRotated n) n) (max (radiusDualRotated n) n)
   have hslack (n : Nat) :=
     exists_pairedAlignedNormalRotatedConnectorSlack E Edual
       (family n) (familyDual n) (schedule n)
-      (normalRadius n) (rotatedRadius n)
-  let index : Nat -> Nat := fun n => Classical.choose (hslack n)
-  let normalSlack : forall n, PairedAlignedConnectorSlack E Edual
-      (family n) (familyDual n) (schedule n)
-      (max (radiusNormal n) n) (index n) := fun n =>
-    (Classical.choose_spec (hslack n)).1
-  let rotatedSlack : forall n,
+      (radiusNormalShared n) (radiusRotatedShared n)
+  choose index normalSlackShared rotatedSlackRaw using hslack
+  have rotatedSlackShared (n : Nat) :
       PairedAlignedConnectorSlack E.axisSwap Edual.axisSwap
         (familyRotated n) (familyDualRotated n) (scheduleRotated n)
-        (max (radiusDualRotated n) n) (index n) := fun n => by
-    convert (Classical.choose_spec (hslack n)).2 using 1
+        (radiusRotatedShared n) (index n) := by
+    convert rotatedSlackRaw n using 1
     · exact P.axisSwap_orbitBox n
     · exact Pdual.axisSwap_orbitBox n
     all_goals exact cast_heq _ _
-  let level : forall n,
-      AlignedNormalTwoRotatedEndpointPairedMixedBoundaryScores
-        E Edual mu muDual (P.orbitBox n) (Pdual.orbitBox n)
-        (score n) (scoreDual n) (family n) (familyDual n)
-        (schedule n) (index n) := fun n => Classical.choice
-    (nonempty_alignedNormalTwoRotatedEndpointPairedMixedBoundaryScores
-      E Edual mu muDual hTI hTIDual (family n) (familyDual n)
-      (schedule n) (index n))
-  let rotatedVerticalLevel : forall n,
+  have normalSlack (n : Nat) := PairedAlignedConnectorSlack.of_le E Edual
+    (Nat.le_max_left _ _) (normalSlackShared n)
+  have normalSlackDual (n : Nat) := PairedAlignedConnectorSlack.of_le E Edual
+    (Nat.le_max_right _ _) (normalSlackShared n)
+  have rotatedSlack (n : Nat) := PairedAlignedConnectorSlack.of_le E.axisSwap Edual.axisSwap
+    (Nat.le_max_left _ _) (rotatedSlackShared n)
+  have rotatedSlackDual (n : Nat) := PairedAlignedConnectorSlack.of_le E.axisSwap Edual.axisSwap
+    (Nat.le_max_right _ _) (rotatedSlackShared n)
+  -- Transport each rotated grid to the orbit boxes of the axis-swapped graphs.
+  let onRotatedBoxes (n : Nat) {x y : Nat}
+      (grid : AlignedExactExtentPairedMixedBoundaryScores
+        E.axisSwap Edual.axisSwap mu muDual (P.orbitBox n) (Pdual.orbitBox n)
+        (score n) (scoreDual n) (family n).axisSwap (familyDual n).axisSwap
+        (schedule n).axisSwap (index n) x y) :
       AlignedExactExtentPairedMixedBoundaryScores
-        E.axisSwap Edual.axisSwap mu muDual
-        (P.axisSwap.orbitBox n) (Pdual.axisSwap.orbitBox n)
+        E.axisSwap Edual.axisSwap mu muDual (P.axisSwap.orbitBox n) (Pdual.axisSwap.orbitBox n)
         (score n) (scoreDual n) (familyRotated n) (familyDualRotated n)
-        (scheduleRotated n) (index n) (level n).normalY
-        (level n).normalX := fun n => by
-    convert (level n).rotatedVertical using 1
+        (scheduleRotated n) (index n) x y := by
+    convert grid using 1
     · exact P.axisSwap_orbitBox n
     · exact Pdual.axisSwap_orbitBox n
     all_goals exact cast_heq _ _
-  let rotatedHorizontalLevel : forall n,
-      AlignedExactExtentPairedMixedBoundaryScores
-        E.axisSwap Edual.axisSwap mu muDual
-        (P.axisSwap.orbitBox n) (Pdual.axisSwap.orbitBox n)
-        (score n) (scoreDual n) (familyRotated n) (familyDualRotated n)
-        (scheduleRotated n) (index n) (level n).rotatedHorizontalX
-        (level n).rotatedHorizontalY := fun n => by
-    convert (level n).rotatedHorizontal using 1
-    · exact P.axisSwap_orbitBox n
-    · exact Pdual.axisSwap_orbitBox n
-    all_goals exact cast_heq _ _
-  have hnormalLimit := hnormal index
-    (fun n => (level n).normalX) (fun n => (level n).normalY)
-    (fun n => (level n).normal) normalSlack
-  have hrotatedVerticalLimit := hrotatedDual index
-    (fun n => (level n).normalY) (fun n => (level n).normalX)
-    rotatedVerticalLevel rotatedSlack
-  have hrotatedHorizontalLimit := hrotatedDual index
-    (fun n => (level n).rotatedHorizontalX)
-    (fun n => (level n).rotatedHorizontalY)
-    rotatedHorizontalLevel rotatedSlack
-  exact ⟨{
-    score := score
-    scoreDual := scoreDual
-    family := family
-    familyDual := familyDual
-    schedule := schedule
-    index := index
-    level := level
-    familyRotated := familyRotated
-    familyDualRotated := familyDualRotated
-    scheduleRotated := scheduleRotated
-    rotatedVerticalLevel := rotatedVerticalLevel
-    rotatedHorizontalLevel := rotatedHorizontalLevel
-    rotatedVerticalLevel_heq := fun n => cast_heq _ _
-    rotatedHorizontalLevel_heq := fun n => cast_heq _ _
-    normalLimit := hnormalLimit
-    dualRotatedVerticalLimit := hrotatedVerticalLimit
-    dualRotatedHorizontalLimit := hrotatedHorizontalLimit }⟩
+  constructor
+  · intro padding
+    let level (n : Nat) := Classical.choice
+      (nonempty_alignedNormalRotatedInsetPairedMixedBoundaryScores
+        E Edual mu muDual hTI hTIDual (family n) (familyDual n)
+        (schedule n) (index n) padding)
+    let rotatedLevel (n : Nat) := onRotatedBoxes n (level n).rotated
+    exact ⟨{
+      score, scoreDual, family, familyDual, schedule, index, level
+      familyRotated, familyDualRotated, scheduleRotated, rotatedLevel
+      rotatedLevel_heq := fun n => cast_heq _ _
+      normalLimit := hnormal index _ _ (fun n => (level n).normal) normalSlack
+      rotatedLimit := hrotated index _ _ rotatedLevel rotatedSlack
+      dualNormalLimit := hnormalDual index _ _ (fun n => (level n).normal) normalSlackDual
+      dualRotatedLimit := hrotatedDual index _ _ rotatedLevel rotatedSlackDual }⟩
+  · let level (n : Nat) := Classical.choice
+      (nonempty_alignedNormalTwoRotatedEndpointPairedMixedBoundaryScores
+        E Edual mu muDual hTI hTIDual (family n) (familyDual n) (schedule n) (index n))
+    let rotatedVerticalLevel (n : Nat) := onRotatedBoxes n (level n).rotatedVertical
+    let rotatedHorizontalLevel (n : Nat) := onRotatedBoxes n (level n).rotatedHorizontal
+    exact ⟨{
+      score, scoreDual, family, familyDual, schedule, index, level
+      familyRotated, familyDualRotated, scheduleRotated
+      rotatedVerticalLevel, rotatedHorizontalLevel
+      rotatedVerticalLevel_heq := fun n => cast_heq _ _
+      rotatedHorizontalLevel_heq := fun n => cast_heq _ _
+      normalLimit := hnormal index _ _ (fun n => (level n).normal) normalSlack
+      dualRotatedVerticalLimit :=
+        hrotatedDual index _ _ rotatedVerticalLevel rotatedSlackDual
+      dualRotatedHorizontalLimit :=
+        hrotatedDual index _ _ rotatedHorizontalLevel rotatedSlackDual }⟩
+
+/-- If `mu` and `muDual` are both FKG, translation invariant and have a.s. a unique infinite
+cluster, normal and rotated inset limit data exist for every padding. With `muDual` the dual of `mu`
+this is a reductio step of Sheffield's theorem. -/
+lemma nonempty_normalRotatedInsetLimitData_of_unique
+    (E : PeriodicPlaneEmbedding P) (Edual : PeriodicPlaneEmbedding Pdual)
+    (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
+    (muDual : Measure (ConfigSpace (Sym2 W)))
+      [IsProbabilityMeasure muDual]
+    (hFKG : Universality.PositivelyAssociated mu) (hTI : P.IsTranslationInvariant mu)
+    (hunique : mu {omega | P.HasUniqueInfiniteCluster omega} = 1)
+    (hFKGDual : Universality.PositivelyAssociated muDual)
+    (hTIDual : Pdual.IsTranslationInvariant muDual)
+    (huniqueDual :
+      muDual {eta | Pdual.HasUniqueInfiniteCluster eta} = 1)
+    (padding : Nat) :
+    Nonempty (NormalRotatedInsetLimitData
+      E Edual mu muDual padding) := by
+  exact (nonempty_insetAndEndpointLimitData_of_unique E Edual mu muDual
+    hFKG hTI hunique hFKGDual hTIDual huniqueDual).1 padding
+
+/-- If `mu` and `muDual` are both FKG, translation invariant and have a.s. a unique infinite
+cluster, normal and two-rotated endpoint limit data exist. With `muDual` the dual of `mu` this is a
+reductio step of Sheffield's theorem. -/
+lemma nonempty_normalTwoRotatedEndpointLimitData_of_unique
+    (E : PeriodicPlaneEmbedding P) (Edual : PeriodicPlaneEmbedding Pdual)
+    (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
+    (muDual : Measure (ConfigSpace (Sym2 W)))
+      [IsProbabilityMeasure muDual]
+    (hFKG : Universality.PositivelyAssociated mu) (hTI : P.IsTranslationInvariant mu)
+    (hunique : mu {omega | P.HasUniqueInfiniteCluster omega} = 1)
+    (hFKGDual : Universality.PositivelyAssociated muDual)
+    (hTIDual : Pdual.IsTranslationInvariant muDual)
+    (huniqueDual :
+      muDual {eta | Pdual.HasUniqueInfiniteCluster eta} = 1) :
+    Nonempty (NormalTwoRotatedEndpointLimitData E Edual mu muDual) := by
+  exact (nonempty_insetAndEndpointLimitData_of_unique E Edual mu muDual
+    hFKG hTI hunique hFKGDual hTIDual huniqueDual).2
 
 end StatMech.FK.PeriodicPlanar

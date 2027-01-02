@@ -21,11 +21,18 @@ Conventions: the polynomials have integer coefficients, not Gaussian ones, and e
 
 ## Proof depends on
 
+
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
+- [A rationality criterion for tuples of integers in an imaginary quadratic field](imaginary-quadratic-integer-criterion.md)
+- [One polynomial encodes two square conditions and a divisibility condition](combine-two-squares-and-divisibility.md)
 
 ## Expansion
 
-The key new ingredient is an economical way to recognize rational integers among the integers of an imaginary quadratic field $K = \mathbb{Q}(\sqrt{-d})$: for $x_1, \dots, x_n \in \mathcal{O}_K$ and $y = 2 \prod_{k=1}^{n} (3 x_k + 1)$, all $x_k$ lie in $\mathbb{Z}$ exactly when $y + \sum_{k=1}^{n} x_k / y^k$ lies in $\mathbb{Q}$. Start from a recursively enumerable set $\mathcal{A} \subseteq \mathbb{N}$ that is not recursive and Sun's representation $a \in \mathcal{A}$ if and only if $P(a, z_1, \dots, z_{10}) = 0$ for some integers $z_1, \dots, z_{10}$ with $z_{10} \neq 0$. Applying the criterion with $n = 10$ forces the ten unknowns, taken in $\mathbb{Z}[i]$, to be rational integers; the condition "rational" is rewritten as the existence of a nonzero integer $t$ with $t \cdot (y + \sum z_k / y^k) \in \mathbb{Z}$ and $t y^{10} \mid \sum z_k y^{10 - k}$, and integrality of $t$ and the divisibility are expressed with a few extra unknowns over $\mathbb{Z}[i]$ through Pell-type equations. Counting all unknowns gives $20$; deciding the resulting equations would decide membership in $\mathcal{A}$. A good expansion links pages for the criterion for rational integers in imaginary quadratic fields (Theorem 1.2 of the source), for Sun's representation of recursively enumerable sets with ten integer unknowns, and for the Pell-type equations that express integrality and divisibility over $\mathbb{Z}[i]$.
+The [imaginary quadratic rationality criterion](imaginary-quadratic-integer-criterion.md), applied with $d=1$ and $n=10$, reduces the integrality of the Gaussian unknowns $z_1,\ldots,z_{10}$ to the rationality of $R=y+\sum_{k=1}^{10}z_k/y^k$, where $y=2\prod_{k=1}^{10}(3z_k+1)$. The starting input still needed is Sun’s representation of a recursively enumerable but nonrecursive set $\mathcal{A}\subseteq\{0,1,2,\ldots\}$ by $P(a,z_1,\ldots,z_{10})=0$ with integer witnesses and $z_{10}\ne 0$; Section 3 invokes Sun’s Theorem 1.1(ii) for this step.
+
+Rationality of $R$ is equivalent to the existence of a nonzero $t\in\mathbb{Z}$ with $tR\in\mathbb{Z}$. The divisibility step in Section 3 needs correction or independent justification: the additional condition $ty^{10}\mid\sum_{k=1}^{10}z_k y^{10-k}$ does not follow. For $z_1=\cdots=z_9=0$ and $z_{10}=1$, it would require $t8^{10}$ to divide $1$ in $\mathbb{Z}[i]$. With a valid denominator condition, the remaining encoding must justify the Pell-type tests for integrality of both $t$ and $tR$, including the existence of integer witnesses for integer inputs. The [square-and-divisibility lemma](combine-two-squares-and-divisibility.md) then supplies the polynomial combining the two square tests with the divisibility test, once its hypotheses are verified.
+
+The final reduction still needs to justify encoding the nonzero product $z_{10}tv_0v_1$ as $(2r+1)(3s+1)$ and merging the resulting equations using $X^2+2Y^2=0$ over $\mathbb{Z}[i]$. The count after fixing the input $a$ is ten original unknowns, one multiplier, two triples of Pell witnesses, one witness for the square-and-divisibility lemma, and two witnesses for the nonzero condition. The reduction must establish that the resulting single polynomial has integer coefficients and is solvable over $\mathbb{Z}[i]$ exactly when $a\in\mathcal{A}$; a solver for that polynomial family would decide membership in $\mathcal{A}$.
 
 ## Sources
 

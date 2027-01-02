@@ -35,7 +35,10 @@ point gives one factor of the derivative of the circular EGF at each induction s
 
 namespace MetaMathlibExt
 
-private theorem eq_of_linear_derivative {R : Type*} [CommRing R] [Algebra ℚ R]
+/-- **Uniqueness for a linear differential equation of power series.** Let $R$ be a commutative
+$\mathbb{Q}$-algebra and let $a, f, g \in R[[X]]$. If $f' = a f$ and $g' = a g$, and $f$ and $g$
+have the same constant coefficient, then $f = g$. -/
+public theorem powerSeries_eq_of_derivative_eq_mul {R : Type*} [CommRing R] [Algebra ℚ R]
     (a f g : PowerSeries R) (hf : PowerSeries.derivative f = a * f)
     (hg : PowerSeries.derivative g = a * g)
     (h0 : PowerSeries.constantCoeff f = PowerSeries.constantCoeff g) : f = g := by
@@ -63,12 +66,17 @@ private theorem eq_of_linear_derivative {R : Type*} [CommRing R] [Algebra ℚ R]
         simpa only [map_add, map_natCast, map_one] using hq.map (algebraMap ℚ R)
       exact hu.mul_right_cancel he
 
-private theorem eq_subst_exp_of_derivative {R : Type*} [CommRing R] [Algebra ℚ R]
+/-- **A power series solving $A' = F' A$ is $\exp F$.** Let $R$ be a commutative
+$\mathbb{Q}$-algebra and let $F, A \in R[[X]]$, where $F$ has constant coefficient $0$ and $A$ has
+constant coefficient $1$. If $A' = F' A$, then $A = \exp F$, the substitution of $F$ into the
+exponential series $\sum_{n \ge 0} X^n/n!$. -/
+public theorem eq_subst_exp_of_derivative_eq_derivative_mul {R : Type*} [CommRing R]
+    [Algebra ℚ R]
     (F A : PowerSeries R) (hF : PowerSeries.constantCoeff F = 0)
     (hA : PowerSeries.constantCoeff A = 1)
     (hd : PowerSeries.derivative A = PowerSeries.derivative F * A) :
     A = PowerSeries.subst F (PowerSeries.exp R) := by
-  apply eq_of_linear_derivative (PowerSeries.derivative F) A _ hd
+  apply powerSeries_eq_of_derivative_eq_mul (PowerSeries.derivative F) A _ hd
   · rw [PowerSeries.derivative_subst (PowerSeries.HasSubst.of_constantCoeff_zero' hF),
       PowerSeries.derivative_exp, mul_comm]
   · rw [hA]
@@ -208,7 +216,10 @@ private theorem rMinus_weight_succ {R : Type*} [CommRing R]
       · rw [Nat.choose_eq_zero_of_lt (by omega : n < j)]
         simp
 
-private theorem factorial_succ_weight {R : Type*} [CommRing R] [Algebra ℚ R]
+/-- **Factorial weights of consecutive indices.** Let $R$ be a commutative $\mathbb{Q}$-algebra,
+$n \in \mathbb{N}$ and $a \in R$. Then
+$$\frac{1}{(n+1)!}\, a \cdot (n + 1) = \frac{1}{n!}\, a.$$ -/
+public theorem inv_factorial_succ_smul_mul_succ {R : Type*} [CommRing R] [Algebra ℚ R]
     (n : ℕ) (a : R) :
     (((n + 1).factorial : ℚ)⁻¹) • a * (n + 1) = ((n.factorial : ℚ)⁻¹) • a := by
   have h := congrArg (PowerSeries.coeff n) (PowerSeries.derivative_exp R)
@@ -216,7 +227,11 @@ private theorem factorial_succ_weight {R : Type*} [CommRing R] [Algebra ℚ R]
   simpa only [Algebra.smul_def, one_div, mul_assoc, mul_left_comm, mul_comm] using
     congrArg (fun c => c * a) h
 
-private theorem factorial_choose_weight {R : Type*} [CommRing R] [Algebra ℚ R]
+/-- **Product of two factorial weights.** Let $R$ be a commutative $\mathbb{Q}$-algebra, let
+$j \le n$ be natural numbers and let $a, b \in R$. Then
+$$\frac{1}{j!}\, a \cdot \frac{1}{(n-j)!}\, b = \frac{1}{n!} \binom{n}{j}\, a\, b.$$ -/
+public theorem inv_factorial_smul_mul_inv_factorial_sub_smul {R : Type*} [CommRing R]
+    [Algebra ℚ R]
     (n j : ℕ) (hj : j ≤ n) (a b : R) :
     (((j.factorial : ℚ)⁻¹) • a) * ((((n - j).factorial : ℚ)⁻¹) • b) =
       ((n.factorial : ℚ)⁻¹) • ((n.choose j : R) * a * b) := by
@@ -265,7 +280,7 @@ private theorem derivative_circular_bounded {R : Type*} [CommRing R] [Algebra �
         omega
       rw [Finset.sum_eq_single (n + 1)]
       · simp only [hn, and_true, ite_true]
-        exact factorial_succ_weight (n + 1) _
+        exact inv_factorial_succ_smul_mul_succ (n + 1) _
       · intro j _ hje
         exact ite_eq_right (by omega)
       · exact fun h => (h hj).elim
@@ -291,14 +306,14 @@ private theorem derivative_rMinus {R : Type*} [CommRing R] [Algebra ℚ R]
   simp only [PowerSeries.coeff_derivative, coeff_permExcedanceCycleEGF,
     one_pow, mul_one, map_add, map_sum, mul_assoc, PowerSeries.coeff_C_mul,
     PowerSeries.coeff_X_pow_mul']
-  rw [factorial_succ_weight, rMinus_weight_succ x r n hr, smul_add, Finset.smul_sum]
+  rw [inv_factorial_succ_smul_mul_succ, rMinus_weight_succ x r n hr, smul_add, Finset.smul_sum]
   rw [add_comm]
   congr 1
   apply Finset.sum_congr rfl
   intro j hj
   by_cases hjn : j ≤ n
   · simp only [hjn, ite_true]
-    exact (factorial_choose_weight n j hjn _ _).symm
+    exact (inv_factorial_smul_mul_inv_factorial_sub_smul n j hjn _ _).symm
   · rw [Nat.choose_eq_zero_of_lt (by omega : n < j)]
     simp only [hjn, ite_false, Nat.cast_zero, zero_mul, smul_zero, mul_zero]
 
@@ -328,7 +343,7 @@ public theorem rMinusAssociatedPermEGF_eq_exp {R : Type*} [CommRing R] [Algebra 
         (PowerSeries.exp R)
     := by
   rw [← circularRMinusPermEGF_eq x r (by omega)]
-  apply eq_subst_exp_of_derivative
+  apply eq_subst_exp_of_derivative_eq_derivative_mul
   · rw [← PowerSeries.coeff_zero_eq_constantCoeff]
     simp [coeff_permExcedanceCycleEGF]
   · have hp : IsRMinusAssociatedCyclePerm r 0 (1 : Equiv.Perm (Fin 0)) := by
@@ -347,8 +362,8 @@ private theorem coeff_iterate_derivative_permEGF {R : Type*} [CommRing R] [Algeb
   induction s generalizing n with
   | zero => simp [coeff_permExcedanceCycleEGF]
   | succ s ih =>
-    rw [Function.iterate_succ_apply', PowerSeries.coeff_derivative, ih, factorial_succ_weight,
-      show n + 1 + s = n + s.succ by omega]
+    rw [Function.iterate_succ_apply', PowerSeries.coeff_derivative, ih,
+      inv_factorial_succ_smul_mul_succ, show n + 1 + s = n + s.succ by omega]
 
 private theorem derivative_marked_cycle {R : Type*} [CommRing R] [Algebra ℚ R]
     (x : R) (r : ℕ) (hr : 1 ≤ r) :
@@ -361,7 +376,7 @@ private theorem derivative_marked_cycle {R : Type*} [CommRing R] [Algebra ℚ R]
   congr 1
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [Derivation.leibniz, PowerSeries.derivative_C, smul_zero, add_zero, smul_eq_mul,
-    PowerSeries.derivative_X_pow_succ, ← mul_assoc, ← map_mul, factorial_succ_weight]
+    PowerSeries.derivative_X_pow_succ, ← mul_assoc, ← map_mul, inv_factorial_succ_smul_mul_succ]
 
 /-- **Derivative formula for permutations with cycle lengths at most $r$ and separated first
 points.** Let $R$ be a commutative $\mathbb{Q}$-algebra, $x \in R$, and let $r, s$ be natural
@@ -407,9 +422,10 @@ public theorem rMinusAssociatedPermEGF_firstPoints_iterate_derivative {R : Type*
       Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, ← Nat.add_assoc n s 1,
       rMinusFirstPoints_weight_succ x r n s, Finset.smul_sum]
     refine Finset.sum_congr rfl fun j hj => ?_
-    rw [PowerSeries.coeff_derivative, coeff_permExcedanceCycleEGF, factorial_succ_weight,
-      coeff_iterate_derivative_permEGF, factorial_choose_weight n j (Nat.le_of_lt_succ
-        (Finset.mem_range.mp hj))]
+    rw [PowerSeries.coeff_derivative, coeff_permExcedanceCycleEGF, inv_factorial_succ_smul_mul_succ,
+      coeff_iterate_derivative_permEGF,
+      inv_factorial_smul_mul_inv_factorial_sub_smul n j
+        (Nat.le_of_lt_succ (Finset.mem_range.mp hj))]
     simp only [one_pow, mul_one]
 
 end

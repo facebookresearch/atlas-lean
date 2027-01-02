@@ -22,8 +22,10 @@ The [Nielsen–Schreier theorem](../../free-groups-and-actions-on-trees/nielsen-
 
 ## The covering-graph approach
 
+- [The fundamental group of a wedge of circles is free with basis the loops given by the circles](fundamental-group-of-a-wedge-of-circles.md)
 - [The maximal-tree basis of the fundamental group of a graph](maximal-tree-basis-of-a-graph.md)
 - [Rank of the fundamental group of a finite connected graph](rank-by-vertices-and-edges.md)
 - [Reduced loops for a finitely generated subgroup visit only finitely many right cosets](finite-cosets-on-reduced-loops.md)
 - [Reduced loops for a nontrivial normal subgroup visit every right coset](normal-subgroup-loops-visit-every-coset.md)
+- [A finitely generated subgroup of a free group has finite index if it contains a nontrivial normal subgroup of the whole group](finitely-generated-subgroup-containing-normal-subgroup.md)
 - [A nontrivial normal subgroup of infinite index in a finitely generated free group is not finitely generated](infinite-index-normal-subgroup-not-finitely-generated.md)

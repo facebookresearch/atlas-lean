@@ -30,7 +30,10 @@ under the License. lean-eval ships no `NOTICE` file.
 Modification notice (Apache License 2.0, Section 4). ATLAS converted the benchmark statement to
 a Batteries wanted declaration and placed it in the namespace below. ATLAS subsequently proved
 the theorem and moved the definition and statement to this module with their names, types,
-and docstrings intact.
+and docstrings intact. ATLAS later removed assumptions that neither needs: the instance
+arguments `[ContinuousAdd E] [ContinuousSMul ℝ E]` of `weakStarPolar` and
+`[LocallyConvexSpace ℝ E]` of `banach_alaoglu_bourbaki`, and adjusted the docstrings to match.
+The benchmark statement is the special case of a locally convex space.
 -/
 module
 
@@ -44,8 +47,9 @@ import Mathlib.Topology.MetricSpace.ProperSpace
 /-!
 # Banach–Alaoglu–Bourbaki theorem
 
-The weak-star polar `weakStarPolar` of a zero-neighbourhood in a real locally convex space is
-compact in the weak-star topology (`banach_alaoglu_bourbaki`).
+The weak-star polar `weakStarPolar` of a zero-neighbourhood in a real topological vector space
+is compact in the weak-star topology (`banach_alaoglu_bourbaki`). Local convexity is not needed;
+the locally convex statement is a special case.
 -/
 
 @[expose] public section
@@ -57,18 +61,21 @@ open Set Topology
 open scoped Pointwise
 
 set_option linter.dupNamespace false in
-/-- **Weak-star polar.** For a real topological vector space $E$ and a subset $s \subseteq E$,
-the weak-star polar of $s$ is the set of continuous linear functionals $\varphi$ on $E$, viewed
-as elements of the weak dual of $E$, such that $|\varphi(x)| \le 1$ for every $x \in s$. -/
+/-- **Weak-star polar.** For a real vector space $E$ with a topology and a subset
+$s \subseteq E$, the weak-star polar of $s$ is the set of continuous linear functionals
+$\varphi$ on $E$, viewed as elements of the weak dual of $E$, such that $|\varphi(x)| \le 1$
+for every $x \in s$. -/
 def weakStarPolar (E : Type*) [AddCommGroup E] [Module ℝ E] [TopologicalSpace E]
-    [ContinuousAdd E] [ContinuousSMul ℝ E] (s : Set E) : Set (WeakDual ℝ E) :=
+    (s : Set E) : Set (WeakDual ℝ E) :=
   {φ | ∀ x ∈ s, ‖φ x‖ ≤ 1}
 
 set_option linter.dupNamespace false in
-/-- **Banach–Alaoglu–Bourbaki theorem.** Let $E$ be a real locally convex topological vector
-space and let $U$ be a neighbourhood of $0$ in $E$. Then the weak-star polar of $U$ is compact
-in the weak dual of $E$, that is, in the space of continuous linear functionals on $E$ with the
-weak-star topology.
+/-- **Banach–Alaoglu–Bourbaki theorem.** Let $E$ be a real topological vector space and let $U$
+be a neighbourhood of $0$ in $E$. Then the weak-star polar of $U$ is compact in the weak dual of
+$E$, that is, in the space of continuous linear functionals on $E$ with the weak-star topology.
+
+Local convexity of $E$ is not needed. Bourbaki's theorem for real locally convex spaces, and
+Alaoglu's theorem for normed spaces, are special cases.
 
 Source: N. Bourbaki, Espaces vectoriels topologiques; the normed case is L. Alaoglu, Ann. of Math.
 41 (1940). Listed as §137 in O. Knill, Some Fundamental Theorems in Mathematics
@@ -76,7 +83,7 @@ Source: N. Bourbaki, Espaces vectoriels topologiques; the normed case is L. Alao
 leanprover/lean-eval@38361be, problem `banach_alaoglu_bourbaki`. -/
 theorem banach_alaoglu_bourbaki (E : Type*) [AddCommGroup E] [Module ℝ E]
     [TopologicalSpace E] [ContinuousAdd E] [ContinuousSMul ℝ E]
-    [LocallyConvexSpace ℝ E] (U : Set E) (hU : U ∈ 𝓝 (0 : E)) :
+    (U : Set E) (hU : U ∈ 𝓝 (0 : E)) :
     IsCompact (weakStarPolar E U) := by
   let : IsTopologicalAddGroup E :=
     { ‹ContinuousAdd E›, ContinuousNeg.of_continuousConstSMul ℝ E with }

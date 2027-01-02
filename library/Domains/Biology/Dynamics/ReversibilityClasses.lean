@@ -17,7 +17,8 @@ For a metabolic network `(S, Irr)` with steady-state flux cone `fluxCone S Irr`,
 splits the reactions into the four classes of Larhlimi et al.: fully reversible (`frev`),
 pseudo-irreversible with feasible fluxes of both signs (`prev`), the remaining reactions with a
 nonzero feasible flux (`irev`), and blocked reactions (`blk`). Each class is the set of reactions
-satisfying its defining condition.
+satisfying its defining condition. The four classes are pairwise disjoint, and together they contain
+every reaction (`reversibilityClasses_partition`).
 
 Source: A. Larhlimi, L. David, J. Selbig and A. Bockmayr, "F2C2: a fast tool for the computation of
 flux coupling in genome-scale metabolic networks", BMC Bioinformatics 13 (2012) 57, Definition 3,
@@ -91,5 +92,25 @@ def reversibilityClasses (m n : ℕ) (S : Matrix (Fin m) (Fin n) ℝ)
   mem_prev_iff _ := Iff.rfl
   mem_irev_iff _ := Iff.rfl
   mem_blk_iff _ := Iff.rfl
+
+/-- **The reversibility classes partition the reactions.** For a metabolic network `(S, Irr)` with
+`n` reactions and steady-state flux cone `fluxCone S Irr`, the four classes of
+`reversibilityClasses` are pairwise disjoint, and their union is the set of all reactions. These
+classes are `frev` (fully reversible reactions), `prev` (pseudo-irreversible reactions whose flux
+takes both signs on the cone), `irev` (reactions outside `frev ∪ prev` whose flux is not identically
+zero on the cone) and `blk` (blocked reactions). No class is claimed to be nonempty.
+
+Source: [A. Larhlimi, L. David, J. Selbig and A. Bockmayr, *F2C2: a fast tool for the computation of
+flux coupling in genome-scale metabolic networks* (Definition 3 and the note after
+it)][larhlimi2012f2c2]. -/
+theorem reversibilityClasses_partition {m n : ℕ} (S : Matrix (Fin m) (Fin n) ℝ)
+    (Irr : Finset (Fin n)) :
+    let R := reversibilityClasses m n S Irr
+    [R.frev, R.prev, R.irev, R.blk].Pairwise Disjoint ∧
+      R.blk ∪ R.irev ∪ R.prev ∪ R.frev = Set.univ := by
+  intro R
+  simp only [List.pairwise_cons, Set.disjoint_left, Set.eq_univ_iff_forall]
+  grind [IsPseudoIrreversible, IsFullyReversible, IsBlocked, R.mem_frev_iff, R.mem_prev_iff,
+    R.mem_irev_iff, R.mem_blk_iff]
 
 end WantedExt.Biology.ReversibilityClassesWanted

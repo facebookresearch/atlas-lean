@@ -68,7 +68,8 @@ variable {V : Type*} [Countable V] [DecidableEq V]
 
 /-! ## A. Buffered edge windows and tail events -/
 
-/-- The edges of the buffered box of index `N`, viewed as edges of the infinite graph. -/
+/-- All unordered pairs of vertices of the buffered box of index `N` (loops and non-adjacent pairs
+included, not only its graph edges), viewed as pairs of vertices of the infinite graph. -/
 noncomputable def PeriodicGraph.bufferedEdgeWindow (P : PeriodicGraph V) (N : ℕ) :
     Set (Sym2 V) :=
   Set.range (P.edgeIncl (P.bufferedRadius N))
@@ -84,8 +85,8 @@ lemma PeriodicGraph.bufferedEdgeWindow_mono (P : PeriodicGraph V) :
       let yM : P.BufferedVertex M := P.bufferedVertexInclLE hNM y
       exact ⟨s(xM, yM), rfl⟩
 
-/-- A tail event for the exhaustion by buffered edge windows: measurable with respect to the edges
-outside every window. -/
+/-- A tail event for the exhaustion by buffered edge windows: for every `N`, measurable with respect
+to the states of the vertex pairs not in the window of index `N`. -/
 abbrev PeriodicGraph.IsBufferedTailEvent (P : PeriodicGraph V)
     (s : Set (ConfigSpace (Sym2 V))) : Prop :=
   AtiTailEvent P.bufferedEdgeWindow s

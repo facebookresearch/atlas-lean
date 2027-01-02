@@ -2,7 +2,7 @@
 
 Let $M$
 and $N$ be as in `ElMarraki.Identities`. Given $\alpha \in \mathbb{N}$, $C \ge e^{e^2}$,
-$K_C \ge 0$, $\varepsilon_0, \varepsilon > 0$, $T$ with $\log C \le 0.9 T$ and $10(\alpha+1) \le T$,
+$K_C \ge 0$, $\varepsilon_0 > 0$, $\varepsilon \in \mathbb{R}$ (El Marraki assumes $\varepsilon > 0$; omitting the separate hypothesis is derived here), $T$ with $\log C \le 0.9 T$ and $10(\alpha+1) \le T$,
 and $x \ge e^T$, assuming $|M(C)| \le K_C C$,
 $|N(u)| \le \varepsilon_0 u (\log \log u)^{2\alpha+2} / (\log u)^\alpha$ for $u \ge C$, and
 $|N(u)| \le \varepsilon u (\log \log u)^{2\alpha+2} / (\log u)^\alpha$ for $u \ge e^T$, bounds

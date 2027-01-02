@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/encoded-quantum-circuit-semantics/acceptance-upper-bound.md"}], "id": "af_b991c147c16b73e4028d9fff", "object": [{"location": {"declaration": "Cslib.Complexity.Classes.acceptProb_le_one"}}]}

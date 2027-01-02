@@ -1072,8 +1072,7 @@ September 2026; Achyuth Jayadevan, preprint of 14 September 2026,
 https://zenodo.org/records/22751423, Kinyon-Urban Section 3.28: G = F × L with F, L free of rank 2,
 D the division closure of kG in a Mal'cev-Neumann division ring (k = Q or a prime field), and a
 nonsplit extension of (D, +) by G whose conjugation action on the kernel is left multiplication; AI
-solutions confirmed by B. A. F. Wehrfritz, accepted in the Kourovka Notebook (21st issue),
-https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/09/kourovka-mathematics.pdf.
+solutions confirmed by B. A. F. Wehrfritz, accepted in the Kourovka Notebook (21st issue).
 -/
 public theorem divisionRingMultiplicationExtensionsSplit_refuted :
     ¬ divisionRingMultiplicationExtensionsSplit :=

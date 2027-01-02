@@ -20,22 +20,30 @@ $$J = -\frac{1}{L \gamma} \int_0^L U_1'(x)\, P_1^*(x)\, dx.$$
 
 ## Depends on
 
-- [Overdamped Smoluchowski equation in a periodic potential](overdamped-smoluchowski-equation-in-periodic-potential.md)
-- [Zero steady current at thermal equilibrium](zero-current-at-thermal-equilibrium.md)
+- [Stationary pair for a two-state flashing ratchet](flashing-ratchet-stationary-pair.md)
+- [Biharmonic ratchet profile](biharmonic-ratchet-profile.md) for $U_1(x)=V_0 h_a(2\pi x/L)$ in part 4.
 
 ## Proof depends on
 
-- [Overdamped Smoluchowski equation in a periodic potential](overdamped-smoluchowski-equation-in-periodic-potential.md)
-- [Zero steady current at thermal equilibrium](zero-current-at-thermal-equilibrium.md)
+- [Positive stationary pair on the unit cell](flashing-ratchet-positive-cell-pair.md) for the smooth unit-cell problem in part 1.
+- [Total current and mean force in a flashing ratchet](flashing-ratchet-average-force.md) for constancy of the total current and part 2.
+- [Reflection symmetry rules out a flashing-ratchet current](flashing-ratchet-reflection-symmetry.md) for part 3, given uniqueness in part 1.
+- [Coefficient identity for a periodic function](../../../Analysis/harmonic-analysis/fourier-series/absolutely-convergent-fourier-series/fourier-coeff-on-eq-of-has-deriv-at.md) for the nonzero modes of the spatial derivatives in part 4.
+- [Fourier coefficients of the lifted periodic function](../../../Analysis/harmonic-analysis/fourier-series/absolutely-convergent-fourier-series/fourier-coeff-lift-periodic-continuous-m.md) to use the same coefficients on the circle.
+- [Multiplication by a character shifts Fourier coefficients](../../../Analysis/harmonic-analysis/fourier-series/fourier-coefficients/fourier-coefficients-of-products-on-the-circle/fourier-coeff-modulate.md) for the force times the state-1 density.
+- [Remainder in the expansion of an inverse](../../../Analysis/operator-algebras/banach-algebras-and-functional-calculus/inverses-as-limits-of-polynomials-in-banach-alge/inverse-expansion-remainder.md) for a perturbative inverse on the nonzero modes.
 
 ## Expansion
 
-Decompose into four self-contained sub-results:
+1. **Stationary pair.** The unit-cell result concerns smooth data and uniqueness among strictly positive pairs. Supply the change of units and strict positivity for every nonnegative normalized solution. The extension to $C^2$ potentials still needs a source, including clarification of the regularity meant by “smooth” in part 1.
+2. **Average force.** Apply the total-current identity to the pair from part 1, keeping the joint normalization of the two densities.
+3. **Symmetry.** Discharge the uniqueness hypothesis of the reflection result using part 1.
+4. **Weak potential.** Fix the zero modes by normalization and switching balance. Justify the inverse expansion for the remaining Fourier modes, including a remainder estimate. A source is still needed for the cancellations at orders one and two, the explicit nonzero cubic coefficient (including its sign and friction convention), the $O(V_0^4)$ error and the resulting nonzero-current interval at fixed positive switching rates. The profile and Fourier identities alone do not settle these claims.
 
-1. Existence, positivity, and uniqueness of the smooth $L$-periodic stationary pair $(P_1^*, P_2^*)$ via Krein–Rutman / Lax–Milgram elliptic theory for coupled weakly coercive periodic operators.
-2. Exact average-force identity $J = -(L\gamma)^{-1} \int_0^L U_1'(x) P_1^*(x)\,dx$ obtained by integrating $J_1 + J_2$ over one period $[0, L]$ and using periodicity of $P_1^* + P_2^*$.
-3. Proof that reflection symmetry $U_1(x_0 - x) = U_1(x_0 + x)$ forces $J = 0$.
-4. Regular Fourier perturbation expansion in $V_0$ for $U_1(x) = V_0[\sin(2\pi x/L) + a\sin(4\pi x/L)]$ showing the $O(V_0)$ and $O(V_0^2)$ terms of the total current $J$ vanish and computing the explicit nonzero cubic coefficient $C(a, \omega_{12}, \omega_{21}, D, L) \ne 0$, giving $J \ne 0$ for $0 < V_0 < V_*$.
+## Related topics
+
+- [Overdamped Smoluchowski equation in a periodic potential](overdamped-smoluchowski-equation-in-periodic-potential.md)
+- [Zero steady current at thermal equilibrium](zero-current-at-thermal-equilibrium.md)
 
 ## Sources
 

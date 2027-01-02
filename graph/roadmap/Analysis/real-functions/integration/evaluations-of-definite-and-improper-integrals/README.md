@@ -2,9 +2,11 @@
 
 Closed forms and bounds for specific definite and improper integrals: integrals of elementary and trigonometric functions, areas between cosine powers, Serret's, Frullani's and sinc-squared integrals, integrals of 1/(1+uⁿ), the logarithm of the sine and Gaussian integrals.
 
+- [One-dimensional Gaussian integrals](one-dimensional-gaussian-integrals/README.md)
 - [Frullani’s integral](frullani-s-integral/README.md)
 - [Integral of the logarithm of the sine](integral-of-the-logarithm-of-the-sine/README.md)
 - [Areas between cosine powers](areas-between-cosine-powers/README.md)
+- [Reduction formula for integrals of cosine powers](reduction-for-integrals-of-cosine-powers.md)
 - [Improper integrals](improper-integrals/README.md)
 - [Integrals of 1/(1 + uⁿ)](integrals-of-1-1-u/README.md)
 - [Integrals of cosⁿx sin nx](integrals-of-cos-x-sin-nx/README.md)

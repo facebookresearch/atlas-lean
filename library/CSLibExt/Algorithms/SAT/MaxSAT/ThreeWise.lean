@@ -178,7 +178,13 @@ private theorem restriction_surjective {n k : ℕ} (hk : k ≤ 3) (v : Fin k ↪
   rw [← LinearMap.range_eq_top, restriction, Matrix.range_mulVecLin]
   exact span_flip_eq_top_iff_linearIndependent.mpr (independent_rows hk v)
 
-private theorem card_fiber_mul {α β : Type*} [Fintype α] [Fintype β]
+/-- **For finite commutative additive groups $\alpha$ and $\beta$ and a surjective additive map
+$f : \alpha \to \beta$, every fiber of $f$ has $|\alpha|/|\beta|$ elements.** For every
+$t \in \beta$, the number of $s \in \alpha$ with $f(s) = t$, multiplied by $|\beta|$, is
+$|\alpha|$.
+
+Source: derived here. -/
+theorem card_fiber_mul {α β : Type*} [Fintype α] [Fintype β]
     [AddCommGroup α] [AddCommGroup β] [DecidableEq β]
     (f : α →+ β) (hf : Function.Surjective f) (t : β) :
     (Finset.univ.filter (fun s => f s = t)).card * Fintype.card β = Fintype.card α := by

@@ -12,20 +12,19 @@ public import Mathlib.NumberTheory.LSeries.Basic
 import Mathlib.NumberTheory.LSeries.Convolution
 import Mathlib.NumberTheory.LSeries.Convergence
 import Mathlib.NumberTheory.LSeries.Injectivity
+import Mathlib.Analysis.Analytic.IsolatedZeros
+import Mathlib.Analysis.Analytic.OfScalars
 import Mathlib.Analysis.Normed.Group.InfiniteSum
 import Mathlib.Analysis.Normed.Ring.InfiniteSum
 import Mathlib.Analysis.SpecificLimits.Normed
-import Mathlib.NumberTheory.Divisors
+import Mathlib.NumberTheory.TsumDivisorsAntidiagonal
 import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Push
 import Mathlib.Tactic.Ring
 import Mathlib.Topology.Algebra.InfiniteSum.Basic
 import Mathlib.Topology.Algebra.InfiniteSum.Constructions
 import Mathlib.Topology.Algebra.InfiniteSum.NatInt
 import Mathlib.Topology.Algebra.InfiniteSum.Order
-import Mathlib.Topology.Order.OrderClosed
 
 /-!
 # Borwein's eta–Lambert correspondence
@@ -135,148 +134,32 @@ private theorem dirichlet_side_iff (a b : ℕ → ℂ) (C K : ℝ)
     rw [← hconv_eq s hs]
     exact LSeries_congr (fun {n} hn => hdiv n hn) _
 
-open scoped Classical Topology in
-/-- Uniqueness of power-series coefficients on `(0, 1)`: if the power series of `g`
-is summable and vanishes at every `x ∈ (0, 1)`, and `‖g m‖ * (1/2)^m` is summable,
-then `g` vanishes. The least index with `g m₀ ≠ 0` would satisfy
-`‖g m₀‖ ≤ x * W` for all small `x`, forcing `g m₀ = 0`. -/
+open FormalMultilinearSeries in
+/-- A power series summable and zero on `(0, 1)` has zero coefficients: its zeros
+accumulate at the origin, where the series has positive radius of convergence. -/
 private theorem coeff_eq_zero_of_tsum_pow_eq_zero (g : ℕ → ℂ)
     (hsum : ∀ x : ℝ, 0 < x → x < 1 → Summable (fun m : ℕ => g m * (x : ℂ) ^ m))
-    (hval : ∀ x : ℝ, 0 < x → x < 1 → ∑' m : ℕ, g m * (x : ℂ) ^ m = 0)
-    (hT : Summable (fun m : ℕ => ‖g m‖ * ((1 / 2 : ℝ) ^ m))) :
+    (hval : ∀ x : ℝ, 0 < x → x < 1 → ∑' m : ℕ, g m * (x : ℂ) ^ m = 0) :
     ∀ m : ℕ, g m = 0 := by
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨m, hmne⟩ := hcon
-  have H : ∃ k, g k ≠ 0 := ⟨m, hmne⟩
-  set m₀ := Nat.find H with hm₀def
-  have hspec : g m₀ ≠ 0 := by
-    rw [hm₀def]
-    exact Nat.find_spec H
-  have hmin : ∀ k, k < m₀ → g k = 0 := by
-    intro k hk
-    by_contra hkc
-    rw [hm₀def] at hk
-    exact absurd (Nat.find_min' H hkc) (not_le_of_gt hk)
-  set W : ℝ := (2:ℝ) ^ (m₀ + 1)
-    * (∑' n : ℕ, ‖g (n + (m₀ + 1))‖ * ((1/2:ℝ) ^ (n + (m₀ + 1)))) with hWdef
-  have hbound : ∀ x : ℝ, 0 < x → x ≤ 1 / 2 → ‖g m₀‖ ≤ x * W := by
-    intro x hx0 hx1
-    have hx1' : x < 1 := lt_of_le_of_lt hx1 (by linarith)
-    have hG : Summable (fun m : ℕ => g m * (x : ℂ) ^ m) := hsum x hx0 hx1'
-    have hGshift : Summable
-        (fun n : ℕ => g (n + (m₀ + 1)) * (x : ℂ) ^ (n + (m₀ + 1))) :=
-      (summable_nat_add_iff (m₀ + 1)).mpr hG
-    have hsplit : (∑' m : ℕ, g m * (x : ℂ) ^ m)
-        = (∑ i ∈ Finset.range (m₀ + 1), g i * (x : ℂ) ^ i)
-          + (∑' n : ℕ, g (n + (m₀ + 1)) * (x : ℂ) ^ (n + (m₀ + 1))) :=
-      (HasSum.sum_range_add (f := fun m : ℕ => g m * (x : ℂ) ^ m) (k := m₀ + 1)
-        hGshift.hasSum).tsum_eq
-    have hvalx : (∑' m : ℕ, g m * (x : ℂ) ^ m) = 0 := hval x hx0 hx1'
-    rw [hvalx] at hsplit
-    have hrange : (∑ i ∈ Finset.range (m₀ + 1), g i * (x : ℂ) ^ i)
-        = g m₀ * (x : ℂ) ^ m₀ := by
-      apply Finset.sum_eq_single m₀
-      · intro i hi hne
-        have hi' := Finset.mem_range.mp hi
-        have hlt : i < m₀ := by omega
-        rw [hmin i hlt, zero_mul]
-      · intro hcon'
-        exact absurd (Finset.mem_range.mpr (Nat.lt_succ_self m₀)) hcon'
-    rw [hrange] at hsplit
-    have htail_eq : g m₀ * (x : ℂ) ^ m₀
-        = -∑' n : ℕ, (g (n + (m₀ + 1)) * (x : ℂ) ^ (n + (m₀ + 1))) :=
-      eq_neg_of_add_eq_zero_left hsplit.symm
-    have hnormpow : ∀ k : ℕ, ‖(x : ℂ) ^ k‖ = x ^ k := fun k => by
-      rw [norm_pow, Complex.norm_of_nonneg hx0.le]
-    have hnorm : ‖g m₀‖ * x ^ m₀
-        ≤ ‖∑' n : ℕ, (g (n + (m₀ + 1)) * (x : ℂ) ^ (n + (m₀ + 1)))‖ := by
-      have e1 : ‖g m₀ * (x : ℂ) ^ m₀‖ = ‖g m₀‖ * x ^ m₀ := by
-        rw [norm_mul, hnormpow]
-      have e2 : ‖g m₀ * (x : ℂ) ^ m₀‖
-          = ‖∑' n : ℕ, (g (n + (m₀ + 1)) * (x : ℂ) ^ (n + (m₀ + 1)))‖ := by
-        rw [htail_eq, norm_neg]
-      have e : ‖g m₀‖ * x ^ m₀
-          = ‖∑' n : ℕ, (g (n + (m₀ + 1)) * (x : ℂ) ^ (n + (m₀ + 1)))‖ := by
-        rw [← e1, e2]
-      exact le_of_eq e
-    have hH : Summable
-        (fun n : ℕ => ‖g (n + (m₀ + 1))‖ * ((1/2:ℝ) ^ (n + (m₀ + 1)))) :=
-      (summable_nat_add_iff (m₀ + 1)).mpr hT
-    have hpoint : ∀ n : ℕ, ‖g (n + (m₀ + 1)) * (x : ℂ) ^ (n + (m₀ + 1))‖
-        ≤ x ^ (m₀ + 1)
-          * ((2:ℝ) ^ (m₀ + 1)
-            * (‖g (n + (m₀ + 1))‖ * ((1/2:ℝ) ^ (n + (m₀ + 1))))) := by
-      intro n
-      have hxpow : x ^ (n + (m₀ + 1)) ≤ x ^ (m₀ + 1) * (1/2) ^ n := by
-        rw [pow_add x n (m₀ + 1), mul_comm (x ^ n) _]
-        exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hx0.le hx1 n)
-          (pow_nonneg hx0.le _)
-      have h2 : (2:ℝ) ^ (m₀ + 1) * (1/2) ^ (n + (m₀ + 1)) = (1/2) ^ n := by
-        rw [pow_add (1/2 : ℝ) n (m₀ + 1), mul_comm ((1/2:ℝ) ^ n) _, ← mul_assoc,
-          ← mul_pow]
-        norm_num
-      have hA : x ^ (n + (m₀ + 1))
-          ≤ x ^ (m₀ + 1) * ((2:ℝ) ^ (m₀ + 1) * (1/2) ^ (n + (m₀ + 1))) := by
-        have heq : x ^ (m₀ + 1) * ((2:ℝ) ^ (m₀ + 1) * (1/2) ^ (n + (m₀ + 1)))
-            = x ^ (m₀ + 1) * (1/2) ^ n := by
-          rw [h2]
-        rw [heq]
-        exact hxpow
-      calc ‖g (n + (m₀ + 1)) * (x : ℂ) ^ (n + (m₀ + 1))‖
-          = ‖g (n + (m₀ + 1))‖ * x ^ (n + (m₀ + 1)) := by rw [norm_mul, hnormpow]
-        _ ≤ ‖g (n + (m₀ + 1))‖
-            * (x ^ (m₀ + 1) * ((2:ℝ) ^ (m₀ + 1) * (1/2) ^ (n + (m₀ + 1)))) :=
-            mul_le_mul_of_nonneg_left hA (norm_nonneg _)
-        _ = x ^ (m₀ + 1)
-            * ((2:ℝ) ^ (m₀ + 1)
-              * (‖g (n + (m₀ + 1))‖ * (1/2) ^ (n + (m₀ + 1)))) := by ring
-    have hB : Summable
-        (fun n : ℕ => x ^ (m₀ + 1)
-          * ((2:ℝ) ^ (m₀ + 1)
-            * (‖g (n + (m₀ + 1))‖ * ((1/2:ℝ) ^ (n + (m₀ + 1)))))) :=
-      (hH.mul_left ((2:ℝ) ^ (m₀ + 1))).mul_left (x ^ (m₀ + 1))
-    have hnormB : Summable
-        (fun n : ℕ => ‖g (n + (m₀ + 1)) * (x : ℂ) ^ (n + (m₀ + 1))‖) :=
-      hGshift.norm
-    have htail_norm : ‖∑' n : ℕ, (g (n + (m₀ + 1)) * (x : ℂ) ^ (n + (m₀ + 1)))‖
-        ≤ ∑' n : ℕ, x ^ (m₀ + 1)
-          * ((2:ℝ) ^ (m₀ + 1)
-            * (‖g (n + (m₀ + 1))‖ * ((1/2:ℝ) ^ (n + (m₀ + 1))))) :=
-      (norm_tsum_le_tsum_norm hnormB).trans
-        (hnormB.tsum_le_tsum (fun n => hpoint n) hB)
-    have hB2 : Summable
-        (fun n : ℕ => (2:ℝ) ^ (m₀ + 1)
-          * (‖g (n + (m₀ + 1))‖ * ((1/2:ℝ) ^ (n + (m₀ + 1))))) :=
-      hH.mul_left _
-    have hB_eq : (∑' n : ℕ, x ^ (m₀ + 1)
-          * ((2:ℝ) ^ (m₀ + 1)
-            * (‖g (n + (m₀ + 1))‖ * ((1/2:ℝ) ^ (n + (m₀ + 1))))))
-        = x ^ (m₀ + 1) * W := by
-      rw [hWdef]
-      exact (hB2.tsum_mul_left (x ^ (m₀ + 1))).trans
-        (congrArg (fun t => x ^ (m₀ + 1) * t) (hH.tsum_mul_left ((2:ℝ) ^ (m₀ + 1))))
-    have hfin : ‖g m₀‖ * x ^ m₀ ≤ (x * W) * x ^ m₀ := by
-      have h := hnorm.trans (htail_norm.trans (le_of_eq hB_eq))
-      rw [pow_succ' x m₀] at h
-      calc ‖g m₀‖ * x ^ m₀ ≤ (x * x ^ m₀) * W := h
-        _ = (x * W) * x ^ m₀ := by ring
-    have hxpos : (0:ℝ) < x ^ m₀ := pow_pos hx0 m₀
-    exact le_of_mul_le_mul_right hfin hxpos
-  have hW : Filter.Tendsto (fun x : ℝ => x * W) (𝓝[>] (0:ℝ)) (𝓝 0) := by
-    have h : Filter.Tendsto (fun x : ℝ => x * W) (𝓝 (0:ℝ)) (𝓝 ((0:ℝ) * W)) :=
-      (continuous_id.mul_const _).tendsto 0
-    rw [zero_mul] at h
-    exact h.mono_left nhdsWithin_le_nhds
-  have hIic : Set.Iic (1/2 : ℝ) ∈ 𝓝 (0:ℝ) := Iic_mem_nhds (by linarith)
-  have hmem : Set.Ioi (0:ℝ) ∩ Set.Iic (1/2) ∈ 𝓝[>] (0:ℝ) :=
-    Filter.inter_mem self_mem_nhdsWithin (mem_nhdsWithin_of_mem_nhds hIic)
-  have hev : ∀ᶠ x in 𝓝[>] (0:ℝ), ‖g m₀‖ ≤ x * W :=
-    Filter.eventually_of_mem hmem (fun x hx => by
-      have hx' := (Set.mem_inter_iff _ _ _).mp hx
-      exact hbound x hx'.1 hx'.2)
-  have hle : ‖g m₀‖ ≤ 0 := le_of_tendsto_of_tendsto tendsto_const_nhds hW hev
-  exact hspec (norm_eq_zero.mp (le_antisymm hle (norm_nonneg _)))
+  let p := ofScalars ℂ g
+  have hr : 0 < p.radius := by
+    let r : NNReal := 1 / 2
+    have hr₀ : 0 < r := by norm_num [r]
+    have hr₁ : (r : ℝ) < 1 := by norm_num [r]
+    refine lt_of_lt_of_le (ENNReal.coe_pos.mpr hr₀) (p.le_radius_of_summable ?_)
+    simpa only [p, ofScalars_norm, norm_mul, norm_pow, Complex.norm_of_nonneg r.coe_nonneg]
+      using (hsum r hr₀ hr₁).norm
+  have hp : p = 0 := by
+    by_contra hne
+    have hz := (p.hasFPowerSeriesOnBall hr).hasFPowerSeriesAt.locally_ne_zero hne
+    obtain ⟨ε, hε, h⟩ := Metric.nhdsWithin_basis_ball.eventually_iff.mp hz
+    obtain ⟨x, hx, hxmin⟩ := exists_between (lt_min hε zero_lt_one)
+    obtain ⟨hxε, hx1⟩ := lt_min_iff.mp hxmin
+    have hball : (x : ℂ) ∈ Metric.ball (0 : ℂ) ε := by
+      rwa [Metric.mem_ball, dist_zero_right, Complex.norm_of_nonneg hx.le]
+    exact h ⟨hball, Complex.ofReal_ne_zero.mpr hx.ne'⟩
+      ((ofScalars_sum_eq g (x : ℂ)).trans (hval x hx hx1))
+  exact fun m => congrFun ((ofScalars_series_eq_zero ℂ).mp hp) m
 
 /-- A polynomially bounded real sequence times a geometric one is summable. -/
 private lemma summable_rpow_mul_geometric (C K : ℝ) (x : ℝ) (hC : 0 ≤ C)
@@ -318,10 +201,6 @@ private lemma summable_rpow_mul_geometric (C K : ℝ) (x : ℝ) (hC : 0 ≤ C)
 summand; regrouping by `(e+1) * (j+1)` gives the Dirichlet convolution. -/
 private noncomputable def lambertDouble (a : ℕ → ℂ) (x : ℝ) : ℕ × ℕ → ℂ :=
   fun p => a (p.1 + 1) * (x:ℂ)^(p.1+1) * (-((x:ℂ)^(p.1+1)))^(p.2)
-
-/-- The index map `(e, j) ↦ (e+1) * (j+1)` for the Lambert regrouping. -/
-private def lambertFiberMap : ℕ × ℕ → ℕ :=
-  fun p => (p.1 + 1) * (p.2 + 1)
 
 /-- The Lambert double sum is absolutely summable. -/
 private lemma lambertDouble_summable (a : ℕ → ℂ) (C K : ℝ) (x : ℝ)
@@ -384,208 +263,34 @@ private lemma lambertDouble_row (a : ℕ → ℂ) (x : ℝ) (e : ℕ)
   rw [halg] at hmul
   exact hmul
 
-/-- The double sum regroups by rows into the Lambert side. -/
-private lemma lambertDouble_tsum_prod (a : ℕ → ℂ) (x : ℝ)
-    (hx0 : 0 < x) (hx1 : x < 1)
-    (hF : Summable (lambertDouble a x)) :
-    (∑' p : ℕ × ℕ, lambertDouble a x p)
-      = ∑' e : ℕ, a (e+1) * (x:ℂ)^(e+1) / (1 + (x:ℂ)^(e+1)) := by
-  have hrows : ∀ e : ℕ, Summable (fun j : ℕ => lambertDouble a x (e, j)) :=
-    fun e => (lambertDouble_row a x e hx0 hx1).summable
-  have hprod := Summable.tsum_prod' hF hrows
-  rw [hprod]
-  refine tsum_congr (fun e => ?_)
-  exact (lambertDouble_row a x e hx0 hx1).tsum_eq
-
-/-- Fibers of the index map over positive `m` are finite. -/
-private lemma lambertFiber_finite (m : ℕ) (hm : m ≠ 0) :
-    (lambertFiberMap ⁻¹' {m}).Finite := by
-  refine Set.Finite.subset
-    (Finset.finite_toSet (Finset.range m ×ˢ Finset.range m)) (fun p hp => ?_)
-  simp only [lambertFiberMap, Set.mem_preimage, Set.mem_singleton_iff,
-    Finset.mem_coe, Finset.mem_product, Finset.mem_range] at hp ⊢
-  have hd1 : p.1 + 1 ∣ m := ⟨p.2 + 1, hp.symm⟩
-  have hd2 : p.2 + 1 ∣ m := ⟨p.1 + 1, by rw [mul_comm]; exact hp.symm⟩
-  have hpos : 0 < m := Nat.pos_of_ne_zero hm
-  have h1 : p.1 + 1 ≤ m := Nat.le_of_dvd hpos hd1
-  have h2 : p.2 + 1 ≤ m := Nat.le_of_dvd hpos hd2
-  omega
-
-/-- The fiber over `0` is empty. -/
-private lemma lambertFiber_empty : lambertFiberMap ⁻¹' {(0:ℕ)} = ∅ := by
-  ext p
-  constructor
-  · intro hp
-    simp only [lambertFiberMap, Set.mem_preimage, Set.mem_singleton_iff] at hp
-    exfalso
-    rcases mul_eq_zero.mp hp with h1 | h1 <;> omega
-  · intro hp
-    exact absurd hp (Set.notMem_empty p)
-
-/-- Fibers over positive `m` correspond to divisor antidiagonals (swapped). -/
-private def lambertFiberEquiv (m : ℕ) (hm : m ≠ 0) :
-    ↥(lambertFiberMap ⁻¹' {m}) ≃ ↥(m.divisorsAntidiagonal) where
-  toFun p := ⟨(p.val.2 + 1, p.val.1 + 1), by
-    have hp := p.property
-    simp only [lambertFiberMap, Set.mem_preimage, Set.mem_singleton_iff] at hp
-    simp only [Nat.mem_divisorsAntidiagonal]
-    refine ⟨?_, hm⟩
-    rw [mul_comm]
-    exact hp⟩
-  invFun q := ⟨(q.val.2 - 1, q.val.1 - 1), by
-    have hq := q.property
-    simp only [Nat.mem_divisorsAntidiagonal] at hq
-    obtain ⟨hqe, -⟩ := hq
-    have h1 : q.val.1 ≠ 0 := (Nat.ne_zero_of_mem_divisorsAntidiagonal q.property).1
-    have h2 : q.val.2 ≠ 0 := (Nat.ne_zero_of_mem_divisorsAntidiagonal q.property).2
-    simp only [lambertFiberMap, Set.mem_preimage, Set.mem_singleton_iff]
-    change (q.val.2 - 1 + 1) * (q.val.1 - 1 + 1) = m
-    rw [Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.mpr h2),
-      Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.mpr h1), mul_comm]
-    exact hqe⟩
-  left_inv p := by
-    apply Subtype.ext
-    change (p.val.1 + 1 - 1, p.val.2 + 1 - 1) = p.val
-    ext
-    · change p.val.1 + 1 - 1 = p.val.1
-      omega
-    · change p.val.2 + 1 - 1 = p.val.2
-      omega
-  right_inv q := by
-    have h1 : q.val.1 ≠ 0 := (Nat.ne_zero_of_mem_divisorsAntidiagonal q.property).1
-    have h2 : q.val.2 ≠ 0 := (Nat.ne_zero_of_mem_divisorsAntidiagonal q.property).2
-    apply Subtype.ext
-    change (q.val.1 - 1 + 1, q.val.2 - 1 + 1) = q.val
-    ext
-    · have g1 : 1 ≤ q.val.1 := Nat.one_le_iff_ne_zero.mpr h1
-      change q.val.1 - 1 + 1 = q.val.1
-      omega
-    · have g2 : 1 ≤ q.val.2 := Nat.one_le_iff_ne_zero.mpr h2
-      change q.val.2 - 1 + 1 = q.val.2
-      omega
-
-/-- The fiber summand as a Dirichlet convolution term times `x^m`. -/
-private noncomputable def lambertFiberTerm (a : ℕ → ℂ) (x : ℝ) (m : ℕ) :
-    ℕ × ℕ → ℂ :=
-  fun r => (((-1:ℂ)^(r.1+1)) * a (r.2)) * (x:ℂ)^m
-
-/-- Each fiber sum is a Dirichlet convolution coefficient times `x^m`. -/
-private lemma lambertFiber_tsum (a : ℕ → ℂ) (x : ℝ) (m : ℕ) :
-    (∑' p : ↥(lambertFiberMap ⁻¹' {m}), lambertDouble a x ↑p)
-      = (LSeries.convolution (fun n : ℕ => (-1:ℂ)^(n+1)) a m) * (x:ℂ)^m := by
-  by_cases hm : m = 0
-  · subst hm
-    have := Set.isEmpty_coe_sort.mpr lambertFiber_empty
-    rw [tsum_empty, LSeries.convolution_map_zero, zero_mul]
-  · have hm' : m ≠ 0 := hm
-    have hfin := lambertFiber_finite m hm'
-    have := hfin.fintype
-    rw [tsum_fintype]
-    have hterm : ∀ p : ↥(lambertFiberMap ⁻¹' {m}), lambertDouble a x ↑p
-        = lambertFiberTerm a x m ↑(lambertFiberEquiv m hm' p) := by
-      intro p
-      have hp : (p.val.1 + 1) * (p.val.2 + 1) = m := by
-        have h := p.property
-        simp only [lambertFiberMap, Set.mem_preimage, Set.mem_singleton_iff] at h
-        exact h
-      have hneg : (-((x:ℂ)^(p.val.1+1)))^(p.val.2)
-          = (-1)^(p.val.2) * ((x:ℂ)^(p.val.1+1))^(p.val.2) :=
-        neg_pow _ _
-      have hsign : (-1:ℂ)^(p.val.2+1+1) = (-1:ℂ)^(p.val.2) := by
-        have h2 : (-1:ℂ)^(2:ℕ) = 1 := by norm_num
-        have hexp : p.val.2+1+1 = p.val.2+2 := by omega
-        rw [hexp, pow_add, h2, mul_one]
-      have hq : (x:ℂ)^(p.val.1+1) * ((x:ℂ)^(p.val.1+1))^(p.val.2)
-          = (x:ℂ)^m := by
-        have hexp : (p.val.1+1) + (p.val.1+1) * p.val.2 = m := by
-          linear_combination hp
-        rw [← pow_mul, ← pow_add, hexp]
-      have hcalc : lambertDouble a x ↑p
-          = (((-1:ℂ)^(p.val.2+1+1) * a (p.val.1+1))) * (x:ℂ)^m := by
-        simp only [lambertDouble]
-        rw [hneg, ← hsign]
-        calc a (p.val.1+1) * (x:ℂ)^(p.val.1+1)
-              * ((-1:ℂ)^(p.val.2+1+1) * ((x:ℂ)^(p.val.1+1))^(p.val.2))
-            = ((-1:ℂ)^(p.val.2+1+1) * a (p.val.1+1))
-              * ((x:ℂ)^(p.val.1+1) * ((x:ℂ)^(p.val.1+1))^(p.val.2)) := by ring
-          _ = ((-1:ℂ)^(p.val.2+1+1) * a (p.val.1+1)) * (x:ℂ)^m := by rw [hq]
-      exact hcalc
-    have hsum : (∑ p : ↥(lambertFiberMap ⁻¹' {m}), lambertDouble a x ↑p)
-        = ∑ q ∈ m.divisorsAntidiagonal, lambertFiberTerm a x m q := by
-      calc (∑ p : ↥(lambertFiberMap ⁻¹' {m}), lambertDouble a x ↑p)
-          = ∑ p : ↥(lambertFiberMap ⁻¹' {m}),
-              lambertFiberTerm a x m ↑(lambertFiberEquiv m hm' p) :=
-            Finset.sum_congr rfl (fun p _ => hterm p)
-        _ = ∑ q : ↥(m.divisorsAntidiagonal), lambertFiberTerm a x m ↑q :=
-            Equiv.sum_comp (lambertFiberEquiv m hm')
-              (fun q => lambertFiberTerm a x m ↑q)
-        _ = ∑ q ∈ m.divisorsAntidiagonal, lambertFiberTerm a x m q :=
-            Finset.sum_coe_sort m.divisorsAntidiagonal (lambertFiberTerm a x m)
-    have hfactor : (∑ q ∈ m.divisorsAntidiagonal, lambertFiberTerm a x m q)
-        = (∑ q ∈ m.divisorsAntidiagonal, (((-1:ℂ)^(q.1+1)) * a (q.2)))
-          * (x:ℂ)^m := by
-      simp only [lambertFiberTerm]
-      rw [Finset.sum_mul]
-    have hconv : (∑ q ∈ m.divisorsAntidiagonal, (((-1:ℂ)^(q.1+1)) * a (q.2)))
-        = LSeries.convolution (fun n : ℕ => (-1:ℂ)^(n+1)) a m := by
-      simp only [LSeries.convolution_def]
-    rw [hsum, hfactor, hconv]
-
-/-- For `0 < x < 1` and `a` with `‖a n‖ ≤ C * n ^ K` for all `n ≥ 1`, the
-convolution power series `∑ (η ⋆ a)(m) x^m` (over all `m : ℕ`, with
-`η n = (-1)^(n+1)`) has sum equal to the Lambert double sum
-`∑' p, lambertDouble a x p`, obtained by regrouping the double sum along the fibres
-of `lambertFiberMap`. -/
+/-- For `0 < x < 1` and `‖a n‖ ≤ C * n ^ K` for every `n ≥ 1`, the power series of
+`η ⋆ a`, where `η n = (-1)^(n+1)`, sums to the Lambert series of `a`. -/
 private lemma lambertConv_hasSum (a : ℕ → ℂ) (C K : ℝ) (x : ℝ)
     (ha : ∀ n : ℕ, 1 ≤ n → ‖a n‖ ≤ C * (n : ℝ) ^ K)
     (hx0 : 0 < x) (hx1 : x < 1) :
-    HasSum
-      (fun m : ℕ => (LSeries.convolution (fun n : ℕ => (-1:ℂ)^(n+1)) a m)
-        * (x:ℂ)^m)
-      (∑' p : ℕ × ℕ, lambertDouble a x p) :=
-  ((lambertDouble_summable a C K x ha hx0 hx1).hasSum.tsum_fiberwise lambertFiberMap).congr_fun
-    (fun m => (lambertFiber_tsum a x m).symm)
-
-/-- The Lambert side regroups into Dirichlet convolution coefficients. -/
-private lemma lambert_eq_conv_tsum (a : ℕ → ℂ) (C K : ℝ) (x : ℝ)
-    (ha : ∀ n : ℕ, 1 ≤ n → ‖a n‖ ≤ C * (n : ℝ) ^ K)
-    (hx0 : 0 < x) (hx1 : x < 1) :
-    (∑' e : ℕ, a (e+1) * (x:ℂ)^(e+1) / (1 + (x:ℂ)^(e+1)))
-      = ∑' n : ℕ,
-        (LSeries.convolution (fun n : ℕ => (-1:ℂ)^(n+1)) a (n+1))
-          * (x:ℂ)^(n+1) := by
-  have hF : Summable (lambertDouble a x) :=
-    lambertDouble_summable a C K x ha hx0 hx1
-  have hprod := lambertDouble_tsum_prod a x hx0 hx1 hF
-  have hG := lambertConv_hasSum a C K x ha hx0 hx1
-  have htsum : (∑' m : ℕ, (LSeries.convolution (fun n : ℕ => (-1:ℂ)^(n+1)) a m)
-      * (x:ℂ)^m)
-      = (∑' p : ℕ × ℕ, lambertDouble a x p) :=
-    hG.tsum_eq
-  have hshift : (∑' m : ℕ, (LSeries.convolution (fun n : ℕ => (-1:ℂ)^(n+1)) a m)
-      * (x:ℂ)^m)
-      = ∑' n : ℕ, (LSeries.convolution (fun n : ℕ => (-1:ℂ)^(n+1)) a (n+1))
-        * (x:ℂ)^(n+1) := by
-    have h : (∑' m : ℕ, (LSeries.convolution (fun n : ℕ => (-1:ℂ)^(n+1)) a m)
-        * (x:ℂ)^m)
-        = ((LSeries.convolution (fun n : ℕ => (-1:ℂ)^(n+1)) a 0) * (x:ℂ)^(0:ℕ))
-          + (∑' n : ℕ, (LSeries.convolution (fun n : ℕ => (-1:ℂ)^(n+1)) a (n+1))
-            * (x:ℂ)^(n+1)) :=
-      hG.summable.tsum_eq_zero_add
-    have h0 : (LSeries.convolution (fun n : ℕ => (-1:ℂ)^(n+1)) a 0) * (x:ℂ)^(0:ℕ)
-        = 0 := by
-      rw [LSeries.convolution_map_zero, zero_mul]
-    rw [h, h0, zero_add]
-  rw [← hprod, ← htsum]
-  exact hshift
-
-/-- The convolution power series is summable on `(0, 1)`. -/
-private lemma lambertConvShift_summable (a : ℕ → ℂ) (C K : ℝ) (x : ℝ)
-    (ha : ∀ n : ℕ, 1 ≤ n → ‖a n‖ ≤ C * (n : ℝ) ^ K)
-    (hx0 : 0 < x) (hx1 : x < 1) :
-    Summable (fun n : ℕ => (LSeries.convolution (fun n : ℕ => (-1:ℂ)^(n+1))
-      a (n+1)) * (x:ℂ)^(n+1)) :=
-  (summable_nat_add_iff 1).mpr (lambertConv_hasSum a C K x ha hx0 hx1).summable
+    HasSum (fun n : ℕ => LSeries.convolution (fun k : ℕ => (-1 : ℂ) ^ (k + 1)) a (n + 1)
+        * (x : ℂ) ^ (n + 1))
+      (∑' e : ℕ, a (e + 1) * (x : ℂ) ^ (e + 1) / (1 + (x : ℂ) ^ (e + 1))) := by
+  have h := (lambertDouble_summable a C K x ha hx0 hx1).hasSum
+  rw [(h.prod_fiberwise fun e => lambertDouble_row a x e hx0 hx1).tsum_eq]
+  -- Send `(i, j)` to the factor pair `(j + 1, i + 1)` so that the sign comes first.
+  let reindex := (Equiv.prodComm ℕ ℕ).trans <|
+    (Equiv.prodCongr Equiv.pnatEquivNat.symm Equiv.pnatEquivNat.symm).trans
+      sigmaAntidiagonalEquivProd.symm
+  let f (p : Σ m : ℕ+, Nat.divisorsAntidiagonal m) :=
+    (-1 : ℂ) ^ (p.2.val.1 + 1) * a p.2.val.2 * (x : ℂ) ^ (p.1 : ℕ)
+  have hf : HasSum f (∑' p, lambertDouble a x p) := by
+    refine reindex.hasSum_iff.mp (h.congr_fun ?_)
+    rintro ⟨i, j⟩
+    change (-1 : ℂ) ^ (j + 1 + 1) * a (i + 1) * (x : ℂ) ^ ((j + 1) * (i + 1)) =
+      a (i + 1) * (x : ℂ) ^ (i + 1) * (-((x : ℂ) ^ (i + 1))) ^ j
+    rw [Nat.mul_comm (j + 1), pow_mul, neg_pow]
+    ring
+  refine (hasSum_pnat_iff_hasSum_succ (f := fun m =>
+    LSeries.convolution (fun k : ℕ => (-1 : ℂ) ^ (k + 1)) a m * (x : ℂ) ^ m)).mp (hf.sigma ?_)
+  intro m
+  rw [LSeries.convolution_def]
+  exact ((m : ℕ).divisorsAntidiagonal.hasSum (fun p => (-1 : ℂ) ^ (p.1 + 1) * a p.2)).mul_right _
 
 /-- The `b` power series is summable on `(0, 1)`. -/
 private lemma lambertBShift_summable (b : ℕ → ℂ) (C K : ℝ) (x : ℝ)
@@ -599,37 +304,9 @@ private lemma lambertBShift_summable (b : ℕ → ℂ) (C K : ℝ) (x : ℝ)
   exact mul_le_mul_of_nonneg_right (hb _ (Nat.le_add_left 1 n))
     (pow_nonneg hx0.le _)
 
-/-- The difference coefficients are majorized at `1/2`: the convolution part is
-bounded fiberwise by the absolutely summable Lambert double sum at `1/2`, which uses
-the growth bound on `a`, and the `b` part is bounded by its growth bound directly. -/
-private lemma lambertDiff_summable_half (a b : ℕ → ℂ) (C K : ℝ)
-    (ha : ∀ n : ℕ, 1 ≤ n → ‖a n‖ ≤ C * (n : ℝ) ^ K)
-    (hb : ∀ n : ℕ, 1 ≤ n → ‖b n‖ ≤ C * (n : ℝ) ^ K) :
-    Summable (fun n : ℕ => ‖(LSeries.convolution (fun n : ℕ => (-1:ℂ)^(n+1))
-      a (n+1)) - b (n+1)‖ * ((1/2:ℝ)^n)) := by
-  have hEshift0 : Summable (fun n : ℕ => ‖LSeries.convolution
-      (fun n : ℕ => (-1:ℂ)^(n+1)) a (n+1)‖ * ((1/2:ℝ)^(n+1))) :=
-    (lambertConvShift_summable a C K (1/2) ha (by norm_num) (by norm_num)).norm.congr
-      (fun n => by rw [norm_mul, norm_pow, Complex.norm_of_nonneg (by norm_num)])
-  have hbT : Summable (fun n : ℕ => ‖b (n+1)‖ * ((1/2:ℝ)^(n+1))) :=
-    (lambertBShift_summable b C K (1/2) hb (by norm_num) (by norm_num)).norm.congr
-      (fun n => by rw [norm_mul, norm_pow, Complex.norm_of_nonneg (by norm_num)])
-  -- Multiply by `1/2` so the weights become `(1/2)^(n+1)`, matching `hEshift0` and `hbT`.
-  rw [← summable_mul_right_iff (by norm_num : (1/2:ℝ) ≠ 0)]
-  simp_rw [mul_assoc, ← pow_succ]
-  refine (hEshift0.add hbT).of_nonneg_of_le
-    (fun n => mul_nonneg (norm_nonneg _) (pow_nonneg (by norm_num) _))
-    (fun n => ?_)
-  calc ‖(LSeries.convolution (fun n : ℕ => (-1:ℂ)^(n+1)) a (n+1)) - b (n+1)‖
-      * (1/2)^(n+1)
-      ≤ (‖LSeries.convolution (fun n : ℕ => (-1:ℂ)^(n+1)) a (n+1)‖
-        + ‖b (n+1)‖) * (1/2)^(n+1) :=
-        mul_le_mul_of_nonneg_right (norm_sub_le _ _)
-          (pow_nonneg (by norm_num) _)
-    _ = ‖LSeries.convolution (fun n : ℕ => (-1:ℂ)^(n+1)) a (n+1)‖
-        * (1/2)^(n+1) + ‖b (n+1)‖ * (1/2)^(n+1) := by ring
-
-/-- The Lambert side holds exactly when the Dirichlet convolution coefficients match. -/
+/-- If `‖a n‖ ≤ C * n ^ K` and `‖b n‖ ≤ C * n ^ K` for every `n ≥ 1`, the Lambert identity
+on `(0, 1)` holds exactly when `η ⋆ a` agrees with `b` at every positive index, where
+`η n = (-1)^(n+1)`. -/
 private theorem lambert_side_iff (a b : ℕ → ℂ) (C K : ℝ)
     (ha : ∀ n : ℕ, 1 ≤ n → ‖a n‖ ≤ C * (n : ℝ) ^ K)
     (hb : ∀ n : ℕ, 1 ≤ n → ‖b n‖ ≤ C * (n : ℝ) ^ K) :
@@ -640,92 +317,20 @@ private theorem lambert_side_iff (a b : ℕ → ℂ) (C K : ℝ)
       LSeries.convolution (fun n : ℕ => (-1:ℂ)^(n+1)) a n = b n := by
   constructor
   · intro h n hn
-    have hE : ∀ x : ℝ, 0 < x → x < 1 → Summable (fun n : ℕ =>
-        (LSeries.convolution (fun n : ℕ => (-1:ℂ)^(n+1)) a (n+1))
-          * (x:ℂ)^(n+1)) :=
-      fun x hx0 hx1 => lambertConvShift_summable a C K x ha hx0 hx1
-    have hB : ∀ x : ℝ, 0 < x → x < 1 → Summable
-        (fun n : ℕ => b (n+1) * (x:ℂ)^(n+1)) :=
-      fun x hx0 hx1 => lambertBShift_summable b C K x hb hx0 hx1
-    have hsumG : ∀ x : ℝ, 0 < x → x < 1 → Summable (fun n : ℕ =>
-        ((LSeries.convolution (fun n : ℕ => (-1:ℂ)^(n+1)) a (n+1))
-          - b (n+1)) * (x:ℂ)^n) := by
-      intro x hx0 hx1
-      have hxne : (x:ℂ) ≠ 0 := by
-        intro hcon
-        have hnx : ‖(x:ℂ)‖ = x := Complex.norm_of_nonneg hx0.le
-        rw [hcon, norm_zero] at hnx
-        linarith
-      have hxpow' : ∀ n : ℕ, (x:ℂ)⁻¹ * (x:ℂ)^(n+1) = (x:ℂ)^n := fun n => by
-        calc (x:ℂ)⁻¹ * (x:ℂ)^(n+1) = ((x:ℂ)⁻¹ * (x:ℂ)) * (x:ℂ)^n := by ring
-          _ = (x:ℂ)^n := by rw [inv_mul_cancel₀ hxne, one_mul]
-      have hEB : Summable (fun n : ℕ => (x:ℂ)⁻¹
-          * (((LSeries.convolution (fun n : ℕ => (-1:ℂ)^(n+1)) a (n+1))
-            * (x:ℂ)^(n+1))
-            - ((b (n+1)) * (x:ℂ)^(n+1)))) :=
-        ((hE x hx0 hx1).sub (hB x hx0 hx1)).mul_left _
-      have hcongr : ∀ n : ℕ, (x:ℂ)⁻¹
-          * (((LSeries.convolution (fun n : ℕ => (-1:ℂ)^(n+1)) a (n+1))
-            * (x:ℂ)^(n+1))
-            - ((b (n+1)) * (x:ℂ)^(n+1)))
-          = (((LSeries.convolution (fun n : ℕ => (-1:ℂ)^(n+1)) a (n+1))
-            - b (n+1))) * (x:ℂ)^n := fun n => by
-        calc (x:ℂ)⁻¹ * ((LSeries.convolution (fun n : ℕ => (-1:ℂ)^(n+1))
-              a (n+1)) * (x:ℂ)^(n+1) - (b (n+1)) * (x:ℂ)^(n+1))
-            = ((LSeries.convolution (fun n : ℕ => (-1:ℂ)^(n+1)) a (n+1))
-              - b (n+1)) * ((x:ℂ)⁻¹ * (x:ℂ)^(n+1)) := by ring
-          _ = ((LSeries.convolution (fun n : ℕ => (-1:ℂ)^(n+1)) a (n+1))
-              - b (n+1)) * (x:ℂ)^n := by rw [hxpow' n]
-      simpa only [hcongr] using hEB
-    have hvalG : ∀ x : ℝ, 0 < x → x < 1 →
-        (∑' n : ℕ, ((LSeries.convolution (fun n : ℕ => (-1:ℂ)^(n+1)) a (n+1))
-          - b (n+1)) * (x:ℂ)^n) = 0 := by
-      intro x hx0 hx1
-      have hxne : (x:ℂ) ≠ 0 := by
-        intro hcon
-        have hnx : ‖(x:ℂ)‖ = x := Complex.norm_of_nonneg hx0.le
-        rw [hcon, norm_zero] at hnx
-        linarith
-      have hEq : (∑' n : ℕ, (LSeries.convolution (fun n : ℕ => (-1:ℂ)^(n+1))
-          a (n+1)) * (x:ℂ)^(n+1))
-          = ∑' n : ℕ, b (n+1) * (x:ℂ)^(n+1) := by
-        rw [← lambert_eq_conv_tsum a C K x ha hx0 hx1]
-        exact h x hx0 hx1
-      have hsub : (∑' n : ℕ, (((LSeries.convolution (fun n : ℕ => (-1:ℂ)^(n+1))
-          a (n+1)) * (x:ℂ)^(n+1)) - ((b (n+1)) * (x:ℂ)^(n+1)))) = 0 := by
-        calc (∑' n : ℕ, (((LSeries.convolution (fun n : ℕ => (-1:ℂ)^(n+1))
-              a (n+1)) * (x:ℂ)^(n+1)) - ((b (n+1)) * (x:ℂ)^(n+1))))
-            = (∑' n : ℕ, (LSeries.convolution (fun n : ℕ => (-1:ℂ)^(n+1))
-              a (n+1)) * (x:ℂ)^(n+1))
-              - (∑' n : ℕ, b (n+1) * (x:ℂ)^(n+1)) :=
-              Summable.tsum_sub (hE x hx0 hx1) (hB x hx0 hx1)
-          _ = 0 := by rw [hEq, sub_self]
-      have hfactor : (∑' n : ℕ, (((LSeries.convolution (fun n : ℕ => (-1:ℂ)^(n+1))
-          a (n+1)) * (x:ℂ)^(n+1)) - ((b (n+1)) * (x:ℂ)^(n+1))))
-          = (x:ℂ) * (∑' n : ℕ, (((LSeries.convolution (fun n : ℕ => (-1:ℂ)^(n+1))
-            a (n+1)) - b (n+1)) * (x:ℂ)^n)) := by
-        rw [← Summable.tsum_mul_left (x:ℂ) (hsumG x hx0 hx1)]
-        apply tsum_congr
-        intro n
-        ring
-      rw [hfactor] at hsub
-      exact (mul_eq_zero.mp hsub).resolve_left hxne
-    have hTg' := lambertDiff_summable_half a b C K ha hb
-    have huniq := coeff_eq_zero_of_tsum_pow_eq_zero
-      (fun n : ℕ => (LSeries.convolution (fun n : ℕ => (-1:ℂ)^(n+1)) a (n+1))
-        - b (n+1))
-      hsumG hvalG hTg'
+    let d (k : ℕ) := LSeries.convolution (fun j : ℕ => (-1 : ℂ) ^ (j + 1)) a (k + 1) - b (k + 1)
+    have hd (x : ℝ) (hx0 : 0 < x) (hx1 : x < 1) :
+        HasSum (fun k : ℕ => d k * (x : ℂ) ^ k) 0 := by
+      have hconv := lambertConv_hasSum a C K x ha hx0 hx1
+      rw [h x hx0 hx1] at hconv
+      apply (hasSum_mul_right_iff (Complex.ofReal_ne_zero.mpr hx0.ne')).mp
+      simpa only [d, ← sub_mul, pow_succ, mul_assoc, zero_mul, sub_self] using
+        hconv.sub (lambertBShift_summable b C K x hb hx0 hx1).hasSum
     obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn
-    have h0 : (LSeries.convolution (fun n : ℕ => (-1:ℂ)^(n+1)) a (k+1))
-        - b (k+1) = 0 :=
-      huniq k
-    exact sub_eq_zero.mp h0
+    exact sub_eq_zero.mp (coeff_eq_zero_of_tsum_pow_eq_zero d
+      (fun x h0 h1 => (hd x h0 h1).summable) (fun x h0 h1 => (hd x h0 h1).tsum_eq) k)
   · intro hdiv x hx0 hx1
-    have hLam := lambert_eq_conv_tsum a C K x ha hx0 hx1
-    rw [hLam]
-    apply tsum_congr
-    intro n
-    rw [hdiv (n+1) (by omega)]
+    rw [← (lambertConv_hasSum a C K x ha hx0 hx1).tsum_eq]
+    exact tsum_congr fun n => congrArg (· * (x : ℂ) ^ (n + 1)) (hdiv _ (Nat.succ_ne_zero n))
 
 /-- **Borwein's eta–Lambert correspondence.** Let $(a_n)$ and $(b_n)$ be sequences of complex
 numbers and let $C$ and $K$ be real numbers with $|a_n| \le C n^K$ and $|b_n| \le C n^K$ for every

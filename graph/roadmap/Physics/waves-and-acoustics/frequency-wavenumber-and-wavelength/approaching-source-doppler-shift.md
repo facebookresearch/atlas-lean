@@ -16,14 +16,6 @@ $$
 
 using the retarded phase $\omega_0\tau_e(t)$ at reception time $t$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - A. L. Gregory, S. Sinayoko, A. Agarwal and J. Lasenby, [*An acoustic space-time and the Lorentz transformation in aeroacoustics*](https://arxiv.org/pdf/1403.7511v3#page=16), International Journal of Aeroacoustics **14** (2015), 977–1003, DOI `10.1260/1475-472X.14.7-8.977`. In arXiv:1403.7511v3, §3.4, pp. 16–17, (58)–(60) and the ratio immediately after (60), set the receiver Mach vector to zero. The source Mach vector has component $V/c$ along the propagation direction, and their $\omega_S$ is our $\omega_0$.

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/static-analysis/interprocedural-dataflow-analysis/call-stack-discipline-from-main.md"}], "id": "af_378dd4d7071cee54b0a6d11c", "object": [{"location": {"declaration": "Cslib.StaticAnalysis.Supergraph.stack_of_mem_ivp"}}]}

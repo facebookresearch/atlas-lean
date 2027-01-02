@@ -195,22 +195,33 @@ lemma isIncreasing_preimage_extendEdge (d n : ℕ)
     IsIncreasing (extendEdge d n ⁻¹' A) :=
   fun _ _ hxy hx => hA (monotone_extendEdge d n hxy) hx
 
+/-- Let `p` be a PMF on a finite type with measurable singletons, and let `f` be a nonnegative
+real function with `p a = ENNReal.ofReal (f a)` for every `a`. Then the real mass of a set `S`
+under `p` is the sum of `f` over `S`, written with the indicator of `S`. -/
+private lemma toReal_toMeasure_eq_sum_indicator {α : Type*} [Fintype α] [MeasurableSpace α]
+    [MeasurableSingletonClass α] (p : PMF α) (f : α → ℝ) (hf : ∀ a, 0 ≤ f a)
+    (hmass : ∀ a, p a = ENNReal.ofReal (f a)) (S : Set α) :
+    (p.toMeasure S).toReal = ∑ a, S.indicator (fun _ => (1 : ℝ)) a * f a := by
+  classical
+  calc (p.toMeasure S).toReal = ∑ a ∈ Finset.univ.filter (· ∈ S), p.toMeasure.real {a} := by
+        rw [sum_measureReal_singleton, Finset.coe_filter]
+        simp [measureReal_def]
+    _ = ∑ a, S.indicator (fun _ => (1 : ℝ)) a * f a := by
+        rw [Finset.sum_filter]
+        refine Finset.sum_congr rfl fun a _ => ?_
+        by_cases ha : a ∈ S
+        · rw [measureReal_def, PMF.toMeasure_apply_singleton p a (measurableSet_singleton a),
+            hmass, ENNReal.toReal_ofReal (hf a)]
+          simp [ha]
+        · simp [ha]
+
 lemma fkPMF_toMeasure_toReal (d n : ℕ) {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q)
     (S : Set (ConfigSpace (Sym2 (boxVerts d n)))) :
     ((fkPMF (boxGraph d n) hp hp1 hq).toMeasure S).toReal
       = ∑ ω : ConfigSpace (Sym2 (boxVerts d n)),
-          S.indicator (fun _ => (1 : ℝ)) ω * fkProb (boxGraph d n) p q ω := by
-  classical
-  rw [PMF.toMeasure_apply_fintype, ENNReal.toReal_sum (fun a _ => ?_)]
-  · apply Finset.sum_congr rfl
-    intro ω _
-    by_cases hω : ω ∈ S
-    · rw [Set.indicator_of_mem hω, Set.indicator_of_mem hω, fkPMF_apply,
-        ENNReal.toReal_ofReal (fkProb_nonneg (boxGraph d n) hp hp1 hq ω), one_mul]
-    · rw [Set.indicator_of_notMem hω, Set.indicator_of_notMem hω]; simp
-  · by_cases ha : a ∈ S
-    · rw [Set.indicator_of_mem ha, fkPMF_apply]; exact ENNReal.ofReal_ne_top
-    · rw [Set.indicator_of_notMem ha]; simp
+          S.indicator (fun _ => (1 : ℝ)) ω * fkProb (boxGraph d n) p q ω :=
+  toReal_toMeasure_eq_sum_indicator _ (fkProb (boxGraph d n) p q)
+    (fkProb_nonneg (boxGraph d n) hp hp1 hq) (fkPMF_apply (boxGraph d n) hp hp1 hq) S
 
 lemma wiredFkPMF_toMeasure_toReal (d n : ℕ) {p q : ℝ}
     (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q)
@@ -218,21 +229,10 @@ lemma wiredFkPMF_toMeasure_toReal (d n : ℕ) {p q : ℝ}
     ((wiredFkPMF (boxGraph d n) (boxBoundary d n) hp hp1 hq).toMeasure S).toReal
       = ∑ ω : ConfigSpace (Sym2 (boxVerts d n)),
           S.indicator (fun _ => (1 : ℝ)) ω
-            * wiredFkProb (boxGraph d n) (boxBoundary d n) p q ω := by
-  classical
-  rw [PMF.toMeasure_apply_fintype, ENNReal.toReal_sum (fun a _ => ?_)]
-  · apply Finset.sum_congr rfl
-    intro ω _
-    by_cases hω : ω ∈ S
-    · rw [Set.indicator_of_mem hω, Set.indicator_of_mem hω, wiredFkPMF,
-        PMF.ofFintype_apply,
-        ENNReal.toReal_ofReal (wiredFkProb_nonneg (boxGraph d n) (boxBoundary d n) hp hp1 hq ω),
-        one_mul]
-    · rw [Set.indicator_of_notMem hω, Set.indicator_of_notMem hω]; simp
-  · by_cases ha : a ∈ S
-    · rw [Set.indicator_of_mem ha, wiredFkPMF, PMF.ofFintype_apply]
-      exact ENNReal.ofReal_ne_top
-    · rw [Set.indicator_of_notMem ha]; simp
+            * wiredFkProb (boxGraph d n) (boxBoundary d n) p q ω :=
+  toReal_toMeasure_eq_sum_indicator _ (wiredFkProb (boxGraph d n) (boxBoundary d n) p q)
+    (wiredFkProb_nonneg (boxGraph d n) (boxBoundary d n) hp hp1 hq)
+    (fun ω => by rw [wiredFkPMF, PMF.ofFintype_apply]) S
 
 /-- For `q ≥ 1` the free box measure is stochastically dominated by the wired box measure on `ℤ^d`:
 `φ⁰_n ≼ φ¹_n`. -/
@@ -246,16 +246,12 @@ lemma freeFiniteMeasure_dominated (d n : ℕ) {p q : ℝ}
   intro A hA _
   rename_i hAinc
   have hfree : (freeFiniteMeasure d n hp hp1 hq0 : Measure _).real A
-      = ((fkPMF (boxGraph d n) hp hp1 hq0).toMeasure (extendEdge d n ⁻¹' A)).toReal := by
-    unfold freeFiniteMeasure Measure.real
-    simp only [ProbabilityMeasure.coe_mk]
-    rw [Measure.map_apply (measurable_extendEdge d n) hA]
+      = ((fkPMF (boxGraph d n) hp hp1 hq0).toMeasure (extendEdge d n ⁻¹' A)).toReal :=
+    map_measureReal_apply (measurable_extendEdge d n) hA
   have hwired : (wiredFiniteMeasure d n hp hp1 hq0 : Measure _).real A
       = ((wiredFkPMF (boxGraph d n) (boxBoundary d n) hp hp1 hq0).toMeasure
-          (extendEdge d n ⁻¹' A)).toReal := by
-    unfold wiredFiniteMeasure Measure.real
-    simp only [ProbabilityMeasure.coe_mk]
-    rw [Measure.map_apply (measurable_extendEdge d n) hA]
+          (extendEdge d n ⁻¹' A)).toReal :=
+    map_measureReal_apply (measurable_extendEdge d n) hA
   apply (ENNReal.toReal_le_toReal
     (measure_ne_top (freeFiniteMeasure d n hp hp1 hq0 : Measure _) A)
     (measure_ne_top (wiredFiniteMeasure d n hp hp1 hq0 : Measure _) A)).mp

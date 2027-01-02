@@ -9,4 +9,4 @@ The right side assigns $\int_A\|h(x)\|\,d\mu(x)$ to each measurable $A$.
 ## Sources
 
 - The mathlib Community, [`MeasureTheory.Measure.variation_withDensityᵥ` at the pinned revision](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/VectorMeasure/WithDensityVec.lean#L349).
-- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
+- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282.

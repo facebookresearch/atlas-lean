@@ -72,6 +72,122 @@ private lemma agree_insert_update {F : Finset E} {q : E} (hqF : q ∉ F)
   have hyq : y ≠ q := fun hyq => hqF (hyq ▸ hy)
   simpa [Function.update_of_ne hyq] using h y (Finset.mem_insert_of_mem hy)
 
+private lemma baseSum_mul_add_mul (F : Finset E) (seed : ConfigSpace E) (a b : ℝ)
+    (f g : ConfigSpace E → ℝ) :
+    baseSum F seed (fun x => a * f x + b * g x) = a * baseSum F seed f + b * baseSum F seed g := by
+  unfold baseSum
+  rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro x _
+  by_cases hx : Agree F seed x <;> simp [hx]
+
+/-- If both child sums have the same marginal, summing the split weight over the new bit
+  restores the conditional mass of the target before the split. -/
+private lemma baseSum_splitWeight_mul {mu : ConfigSpace E → ℝ} (hpos : ∀ x, 0 < mu x)
+    {F : Finset E} {q : E} (hqF : q ∉ F) (independent : Bool) {seed target : ConfigSpace E}
+    {f : ConfigSpace E → ℝ} {p : ℝ}
+    (h : ∀ b, baseSum (insert q F) (Function.update seed q b) f =
+      condMass mu (insert q F) target target * p) :
+    baseSum F seed (fun x => splitWeight independent (condProbClosed mu F x q)
+      (condProbClosed mu F target q) (x q) (target q) * f x) = condMass mu F target target * p := by
+  have hbranch (b : Bool) :
+      baseSum (insert q F) (Function.update seed q b) (fun x =>
+        splitWeight independent (condProbClosed mu F x q)
+          (condProbClosed mu F target q) (x q) (target q) * f x) =
+        splitWeight independent (condProbClosed mu F seed q)
+          (condProbClosed mu F target q) b (target q) *
+            (condMass mu (insert q F) target target * p) := by
+    rw [← h b]
+    unfold baseSum
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro x _
+    by_cases hA : Agree (insert q F) (Function.update seed q b) x
+    · obtain ⟨hbit, hag⟩ := agree_insert_update hqF hA
+      simp only [hA, ite_true, condProbClosed_congr mu F x seed q hag, hbit]
+    · simp [hA]
+  rw [baseSum_split F seed _ q hqF, hbranch false, hbranch true, ← add_mul,
+    splitWeight_sum_base, condMass_chain_step mu hpos F target q,
+    condProbBit_eq_closed_or_one_sub mu hpos, mul_assoc]
+  rfl
+
+/-- For finite `E` with decidable equality, the flipped triple summand at `z` for weights `mu`,
+  frozen set `F`, driving configuration `driver` and order `S` on `R`. The ordinary coupling
+  (`cross = false`) puts `x` on the left and `target` on the right. The cross coupling
+  (`cross = true`) reverses these positions if and only if `sumRight = true`. -/
+private noncomputable def marginalTerm (cross sumRight : Bool) (mu : ConfigSpace E → ℝ)
+    (F : Finset E) (driver x target : ConfigSpace E) (z : E) {R : Finset E}
+    (S : TripleOrder R) : ℝ :=
+  if cross then
+    if sumRight then flipCrossTripleProb mu F driver target x z S
+    else flipCrossTripleProb mu F driver x target z S
+  else flipTripleProb mu F driver x target z S
+
+/-- For finite `E` with decidable equality, strictly positive `mu` and `R = univ \ F`, consider
+  the order extending `T` from `known` at phase `some t`. For any `cross` and `sumRight`, summing
+  `marginalTerm` over `x` agreeing with `seed` on `F` gives the conditional mass of `target`
+  given its values on `F` times the flipped base probability at `z` for `driver`. -/
+private lemma marginalTerm_sum (cross sumRight : Bool)
+    (mu : ConfigSpace E → ℝ) (hpos : ∀ omega, 0 < mu omega)
+    (F : Finset E) (driver seed target : ConfigSpace E) (z : E)
+    (t : ℕ) (T : DecisionTree E) (known : ConfigSpace E) (R : Finset E)
+    (hR : R = Finset.univ \ F) :
+    baseSum F seed (fun x => marginalTerm cross sumRight mu F driver x target z
+      (extendDecisionTreeTriple (some t) T known R)) =
+      condMass mu F target target * flipBaseProb mu F driver z
+        (extendDecisionTreeTriple (some t) T known R) := by
+  induction T generalizing t F driver seed known R with
+  | leaf b => simp [marginalTerm, extendDecisionTreeTriple, baseSum]
+  | node q opened closed iho ihc =>
+      rw [extendDecisionTreeTriple]
+      by_cases hqR : q ∈ R
+      · rw [dite_eq_left hqR]
+        obtain ⟨hqF, hchild⟩ := erase_eq_univ_sdiff_insert hR hqR
+        cases t with
+        | zero =>
+            by_cases hzq : z = q
+            · subst z
+              have mass (S : CausalOrder R) :=
+                targetProb_eq_condMass_core mu hpos F driver target S hR
+              cases cross
+              · simp only [marginalTerm, Bool.false_eq_true, ite_false, flipTripleProb, ite_true,
+                  flipBaseProb, mul_one]
+                exact (baseSum_tripleProb_left_eq_targetProb mu hpos F driver target seed
+                  _ hR).trans (mass _)
+              · cases sumRight <;> simp only [marginalTerm, Bool.false_eq_true, ite_false,
+                  flipCrossTripleProb, ite_true, flipBaseProb, mul_one]
+                · exact (baseSum_crossTripleProb_left_eq_targetProb mu hpos F driver target seed
+                    _ hR).trans (mass _)
+                · exact (baseSum_crossTripleProb_right_eq_targetProb mu hpos F driver target seed
+                    _ hR).trans (mass _)
+            · simp [marginalTerm, flipTripleProb, flipCrossTripleProb, flipBaseProb, hzq, baseSum]
+        | succ t =>
+            by_cases hzq : z = q
+            · simp [marginalTerm, flipTripleProb, flipCrossTripleProb, flipBaseProb, hzq, baseSum]
+            · have hc := baseSum_splitWeight_mul hpos hqF cross (seed := seed)
+                (fun b => ihc (insert q F) (Function.update driver q false)
+                  (Function.update seed q b) t (Function.update known q false) _ hchild)
+              have ho := baseSum_splitWeight_mul hpos hqF cross (seed := seed)
+                (fun b => iho (insert q F) (Function.update driver q true)
+                  (Function.update seed q b) t (Function.update known q true) _ hchild)
+              cases cross
+              case' true => cases sumRight
+              all_goals
+                simp only [marginalTerm, splitWeight, Bool.false_eq_true, ite_false, ite_true,
+                  independentWeight, mul_assoc] at hc ho ⊢
+                simp only [flipTripleProb, flipCrossTripleProb, flipBaseProb, hzq, ite_false,
+                  tripleWeight, crossTripleWeight, mul_assoc,
+                  mul_left_comm (bitWeight (condProbClosed mu F target q) (target q)),
+                  baseSum_mul_add_mul]
+                rw [hc, ho]
+                ring
+      · rw [dite_eq_right hqR]
+        by_cases hkq : known q
+        · simp only [hkq, ite_true]
+          exact iho F driver seed t known R hR
+        · simp only [hkq, Bool.false_eq_true, ite_false]
+          exact ihc F driver seed t known R hR
+
 lemma flipTripleProb_left_marginal_extendDecisionTreeTriple
     (mu : ConfigSpace E → Real) (hpos : ∀ omega, 0 < mu omega)
     (F : Finset E) (driver leftSeed right : ConfigSpace E) (z : E)
@@ -83,100 +199,8 @@ lemma flipTripleProb_left_marginal_extendDecisionTreeTriple
       condMass mu F right right *
         flipBaseProb mu F driver z
           (extendDecisionTreeTriple (some t) T known R) := by
-  induction T generalizing t F driver leftSeed known R with
-  | leaf b => simp [extendDecisionTreeTriple, baseSum]
-  | node q opened closed iho ihc =>
-      rw [extendDecisionTreeTriple]
-      by_cases hqR : q ∈ R
-      · rw [dite_eq_left hqR]
-        obtain ⟨hqF, hchild⟩ := erase_eq_univ_sdiff_insert hR hqR
-        cases t with
-        | zero =>
-            by_cases hzq : z = q
-            · subst z
-              simp only [flipTripleProb, ite_true, flipBaseProb]
-              rw [baseSum_tripleProb_left_eq_targetProb mu hpos F driver right leftSeed
-                (.node q hqR .flip
-                  (extendDecisionTreeTriple none closed
-                    (Function.update known q false) (R.erase q))
-                  (extendDecisionTreeTriple none opened
-                    (Function.update known q true) (R.erase q))) hR]
-              rw [targetProb_eq_condMass_core mu hpos F driver right]
-              · ring
-              · exact hR
-            · simp [flipTripleProb, flipBaseProb, hzq, baseSum]
-        | succ t =>
-            by_cases hzq : z = q
-            · simp [flipTripleProb, flipBaseProb, hzq, baseSum]
-            · rw [baseSum_split F leftSeed (fun left =>
-                flipTripleProb mu F driver left right z
-                  (.node q hqR .before
-                    (extendDecisionTreeTriple (some t) closed
-                      (Function.update known q false) (R.erase q))
-                    (extendDecisionTreeTriple (some t) opened
-                      (Function.update known q true) (R.erase q)))) q hqF]
-              have hbranch (b : Bool) :
-                  baseSum (insert q F) (Function.update leftSeed q b)
-                    (fun left => flipTripleProb mu F driver left right z
-                      (.node q hqR .before
-                        (extendDecisionTreeTriple (some t) closed
-                          (Function.update known q false) (R.erase q))
-                        (extendDecisionTreeTriple (some t) opened
-                          (Function.update known q true) (R.erase q)))) =
-                    overlapWeight (condProbClosed mu F leftSeed q)
-                        (condProbClosed mu F right q) b (right q) *
-                      (bitWeight (condProbClosed mu F driver q) false *
-                        baseSum (insert q F) (Function.update leftSeed q b)
-                          (fun left => flipTripleProb mu (insert q F)
-                            (Function.update driver q false) left right z
-                            (extendDecisionTreeTriple (some t) closed
-                              (Function.update known q false) (R.erase q))) +
-                       bitWeight (condProbClosed mu F driver q) true *
-                        baseSum (insert q F) (Function.update leftSeed q b)
-                          (fun left => flipTripleProb mu (insert q F)
-                            (Function.update driver q true) left right z
-                            (extendDecisionTreeTriple (some t) opened
-                              (Function.update known q true) (R.erase q)))) := by
-                unfold baseSum
-                rw [mul_add]
-                simp_rw [Finset.mul_sum]
-                rw [← Finset.sum_add_distrib]
-                apply Finset.sum_congr rfl
-                intro left _
-                by_cases hA : Agree (insert q F) (Function.update leftSeed q b) left
-                · obtain ⟨hbit, hag⟩ := agree_insert_update hqF hA
-                  simp only [hA, ite_true]
-                  rw [flipTripleProb, condProbClosed_congr mu F left leftSeed q hag, hbit]
-                  simp [tripleWeight, hzq, mul_assoc]
-                  ring
-                · simp [hA]
-              rw [hbranch false, hbranch true]
-              rw [ihc (insert q F) (Function.update driver q false)
-                (Function.update leftSeed q false) t (Function.update known q false)
-                (R.erase q) hchild]
-              rw [iho (insert q F) (Function.update driver q true)
-                (Function.update leftSeed q false) t (Function.update known q true)
-                (R.erase q) hchild]
-              rw [ihc (insert q F) (Function.update driver q false)
-                (Function.update leftSeed q true) t (Function.update known q false)
-                (R.erase q) hchild]
-              rw [iho (insert q F) (Function.update driver q true)
-                (Function.update leftSeed q true) t (Function.update known q true)
-                (R.erase q) hchild]
-              have hchain := condMass_chain_step mu hpos F right q
-              rw [condProbBit_eq_closed_or_one_sub mu hpos F right q] at hchain
-              simp only [flipBaseProb, hzq, ite_false, bitWeight]
-              rw [← add_mul]
-              rw [overlapWeight_sum_base]
-              by_cases hrq : right q <;>
-                simp only [hrq, ↓reduceIte, Bool.false_eq_true] at hchain ⊢ <;>
-                rw [hchain] <;> ring
-      · rw [dite_eq_right hqR]
-        by_cases hkq : known q
-        · simp only [hkq, ite_true]
-          exact iho F driver leftSeed t known R hR
-        · simp only [hkq, Bool.false_eq_true, ite_false]
-          exact ihc F driver leftSeed t known R hR
+  exact marginalTerm_sum (cross := false) (sumRight := false) mu hpos F driver leftSeed right
+    z t T known R hR
 
 lemma sum_flipTripleProb_right_extendDecisionTreeTriple
     (mu : ConfigSpace E → ℝ) (hpos : ∀ omega, 0 < mu omega)
@@ -215,103 +239,8 @@ lemma flipCrossTripleProb_right_marginal_extendDecisionTreeTriple
       condMass mu F left left *
         flipBaseProb mu F driver z
           (extendDecisionTreeTriple (some t) T known R) := by
-  induction T generalizing t F driver rightSeed known R with
-  | leaf b => simp [extendDecisionTreeTriple, baseSum]
-  | node q opened closed iho ihc =>
-      rw [extendDecisionTreeTriple]
-      by_cases hqR : q ∈ R
-      · rw [dite_eq_left hqR]
-        obtain ⟨hqF, hchild⟩ := erase_eq_univ_sdiff_insert hR hqR
-        cases t with
-        | zero =>
-            by_cases hzq : z = q
-            · subst z
-              simp only [flipCrossTripleProb, ite_true, flipBaseProb,
-                ]
-              rw [baseSum_crossTripleProb_right_eq_targetProb mu hpos F driver left
-                rightSeed
-                (.node q hqR .flip
-                  (extendDecisionTreeTriple none closed
-                    (Function.update known q false) (R.erase q))
-                  (extendDecisionTreeTriple none opened
-                    (Function.update known q true) (R.erase q))) hR]
-              rw [targetProb_eq_condMass_core mu hpos F driver left]
-              · ring
-              · exact hR
-            · simp [flipCrossTripleProb, flipBaseProb, hzq, baseSum]
-        | succ t =>
-            by_cases hzq : z = q
-            · simp [flipCrossTripleProb, flipBaseProb, hzq, baseSum]
-            · rw [baseSum_split F rightSeed (fun right =>
-                flipCrossTripleProb mu F driver left right z
-                  (.node q hqR .before
-                    (extendDecisionTreeTriple (some t) closed
-                      (Function.update known q false) (R.erase q))
-                    (extendDecisionTreeTriple (some t) opened
-                      (Function.update known q true) (R.erase q)))) q hqF]
-              have hbranch (b : Bool) :
-                  baseSum (insert q F) (Function.update rightSeed q b)
-                    (fun right => flipCrossTripleProb mu F driver left right z
-                      (.node q hqR .before
-                        (extendDecisionTreeTriple (some t) closed
-                          (Function.update known q false) (R.erase q))
-                        (extendDecisionTreeTriple (some t) opened
-                          (Function.update known q true) (R.erase q)))) =
-                    bitWeight (condProbClosed mu F rightSeed q) b *
-                      (bitWeight (condProbClosed mu F driver q) false *
-                        bitWeight (condProbClosed mu F left q) (left q) *
-                        baseSum (insert q F) (Function.update rightSeed q b)
-                          (fun right => flipCrossTripleProb mu (insert q F)
-                            (Function.update driver q false) left right z
-                            (extendDecisionTreeTriple (some t) closed
-                              (Function.update known q false) (R.erase q))) +
-                       bitWeight (condProbClosed mu F driver q) true *
-                        bitWeight (condProbClosed mu F left q) (left q) *
-                        baseSum (insert q F) (Function.update rightSeed q b)
-                          (fun right => flipCrossTripleProb mu (insert q F)
-                            (Function.update driver q true) left right z
-                            (extendDecisionTreeTriple (some t) opened
-                              (Function.update known q true) (R.erase q)))) := by
-                unfold baseSum
-                rw [mul_add]
-                simp_rw [Finset.mul_sum]
-                rw [← Finset.sum_add_distrib]
-                apply Finset.sum_congr rfl
-                intro right _
-                by_cases hA : Agree (insert q F) (Function.update rightSeed q b) right
-                · obtain ⟨hbit, hag⟩ := agree_insert_update hqF hA
-                  simp only [hA, ite_true]
-                  rw [flipCrossTripleProb, condProbClosed_congr mu F right rightSeed q hag, hbit]
-                  simp [crossTripleWeight, hzq, mul_assoc]
-                  ring
-                · simp [hA]
-              rw [hbranch false, hbranch true]
-              rw [ihc (insert q F) (Function.update driver q false)
-                (Function.update rightSeed q false) t (Function.update known q false)
-                (R.erase q) hchild]
-              rw [iho (insert q F) (Function.update driver q true)
-                (Function.update rightSeed q false) t (Function.update known q true)
-                (R.erase q) hchild]
-              rw [ihc (insert q F) (Function.update driver q false)
-                (Function.update rightSeed q true) t (Function.update known q false)
-                (R.erase q) hchild]
-              rw [iho (insert q F) (Function.update driver q true)
-                (Function.update rightSeed q true) t (Function.update known q true)
-                (R.erase q) hchild]
-              have hchain := condMass_chain_step mu hpos F left q
-              rw [condProbBit_eq_closed_or_one_sub mu hpos F left q] at hchain
-              simp only [flipBaseProb, hzq, ite_false, bitWeight]
-              rw [← add_mul]
-              by_cases hlq : left q <;>
-                simp only [hlq, ↓reduceIte, Bool.false_eq_true, add_sub_cancel, one_mul]
-                  at hchain ⊢ <;>
-                rw [hchain] <;> ring
-      · rw [dite_eq_right hqR]
-        by_cases hkq : known q
-        · simp only [hkq, ite_true]
-          exact iho F driver rightSeed t known R hR
-        · simp only [hkq, Bool.false_eq_true, ite_false]
-          exact ihc F driver rightSeed t known R hR
+  exact marginalTerm_sum (cross := true) (sumRight := true) mu hpos F driver rightSeed left
+    z t T known R hR
 
 lemma flipCrossTripleProb_left_marginal_extendDecisionTreeTriple
     (mu : ConfigSpace E → ℝ) (hpos : ∀ omega, 0 < mu omega)
@@ -324,103 +253,8 @@ lemma flipCrossTripleProb_left_marginal_extendDecisionTreeTriple
       condMass mu F right right *
         flipBaseProb mu F driver z
           (extendDecisionTreeTriple (some t) T known R) := by
-  induction T generalizing t F driver leftSeed known R with
-  | leaf b => simp [extendDecisionTreeTriple, baseSum]
-  | node q opened closed iho ihc =>
-      rw [extendDecisionTreeTriple]
-      by_cases hqR : q ∈ R
-      · rw [dite_eq_left hqR]
-        obtain ⟨hqF, hchild⟩ := erase_eq_univ_sdiff_insert hR hqR
-        cases t with
-        | zero =>
-            by_cases hzq : z = q
-            · subst z
-              simp only [flipCrossTripleProb, ite_true, flipBaseProb,
-                ]
-              rw [baseSum_crossTripleProb_left_eq_targetProb mu hpos F driver right
-                leftSeed
-                (.node q hqR .flip
-                  (extendDecisionTreeTriple none closed
-                    (Function.update known q false) (R.erase q))
-                  (extendDecisionTreeTriple none opened
-                    (Function.update known q true) (R.erase q))) hR]
-              rw [targetProb_eq_condMass_core mu hpos F driver right]
-              · ring
-              · exact hR
-            · simp [flipCrossTripleProb, flipBaseProb, hzq, baseSum]
-        | succ t =>
-            by_cases hzq : z = q
-            · simp [flipCrossTripleProb, flipBaseProb, hzq, baseSum]
-            · rw [baseSum_split F leftSeed (fun left =>
-                flipCrossTripleProb mu F driver left right z
-                  (.node q hqR .before
-                    (extendDecisionTreeTriple (some t) closed
-                      (Function.update known q false) (R.erase q))
-                    (extendDecisionTreeTriple (some t) opened
-                      (Function.update known q true) (R.erase q)))) q hqF]
-              have hbranch (b : Bool) :
-                  baseSum (insert q F) (Function.update leftSeed q b)
-                    (fun left => flipCrossTripleProb mu F driver left right z
-                      (.node q hqR .before
-                        (extendDecisionTreeTriple (some t) closed
-                          (Function.update known q false) (R.erase q))
-                        (extendDecisionTreeTriple (some t) opened
-                          (Function.update known q true) (R.erase q)))) =
-                    bitWeight (condProbClosed mu F leftSeed q) b *
-                      (bitWeight (condProbClosed mu F driver q) false *
-                        bitWeight (condProbClosed mu F right q) (right q) *
-                        baseSum (insert q F) (Function.update leftSeed q b)
-                          (fun left => flipCrossTripleProb mu (insert q F)
-                            (Function.update driver q false) left right z
-                            (extendDecisionTreeTriple (some t) closed
-                              (Function.update known q false) (R.erase q))) +
-                       bitWeight (condProbClosed mu F driver q) true *
-                        bitWeight (condProbClosed mu F right q) (right q) *
-                        baseSum (insert q F) (Function.update leftSeed q b)
-                          (fun left => flipCrossTripleProb mu (insert q F)
-                            (Function.update driver q true) left right z
-                            (extendDecisionTreeTriple (some t) opened
-                              (Function.update known q true) (R.erase q)))) := by
-                unfold baseSum
-                rw [mul_add]
-                simp_rw [Finset.mul_sum]
-                rw [← Finset.sum_add_distrib]
-                apply Finset.sum_congr rfl
-                intro left _
-                by_cases hA : Agree (insert q F) (Function.update leftSeed q b) left
-                · obtain ⟨hbit, hag⟩ := agree_insert_update hqF hA
-                  simp only [hA, ite_true]
-                  rw [flipCrossTripleProb, condProbClosed_congr mu F left leftSeed q hag, hbit]
-                  simp [crossTripleWeight, hzq, mul_assoc]
-                  ring
-                · simp [hA]
-              rw [hbranch false, hbranch true]
-              rw [ihc (insert q F) (Function.update driver q false)
-                (Function.update leftSeed q false) t (Function.update known q false)
-                (R.erase q) hchild]
-              rw [iho (insert q F) (Function.update driver q true)
-                (Function.update leftSeed q false) t (Function.update known q true)
-                (R.erase q) hchild]
-              rw [ihc (insert q F) (Function.update driver q false)
-                (Function.update leftSeed q true) t (Function.update known q false)
-                (R.erase q) hchild]
-              rw [iho (insert q F) (Function.update driver q true)
-                (Function.update leftSeed q true) t (Function.update known q true)
-                (R.erase q) hchild]
-              have hchain := condMass_chain_step mu hpos F right q
-              rw [condProbBit_eq_closed_or_one_sub mu hpos F right q] at hchain
-              simp only [flipBaseProb, hzq, ite_false, bitWeight]
-              rw [← add_mul]
-              by_cases hrq : right q <;>
-                simp only [hrq, ↓reduceIte, Bool.false_eq_true, add_sub_cancel, one_mul]
-                  at hchain ⊢ <;>
-                rw [hchain] <;> ring
-      · rw [dite_eq_right hqR]
-        by_cases hkq : known q
-        · simp only [hkq, ite_true]
-          exact iho F driver leftSeed t known R hR
-        · simp only [hkq, Bool.false_eq_true, ite_false]
-          exact ihc F driver leftSeed t known R hR
+  exact marginalTerm_sum (cross := true) (sumRight := false) mu hpos F driver leftSeed right
+    z t T known R hR
 
 lemma sum_flipCrossTripleProb_right_extendDecisionTreeTriple
     (mu : ConfigSpace E → ℝ) (hpos : ∀ omega, 0 < mu omega)

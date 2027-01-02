@@ -38,28 +38,6 @@ private lemma hli_constF (φ F : PowerSeries ℂ)
   · exact h0
   · exfalso; apply hφ; rw [PowerSeries.coeff_zero_eq_constantCoeff_apply]; exact h0
 
--- Setup: constCoeff ψ = 0
-private lemma hli_constpsi (ψ F : PowerSeries ℂ)
-    (hF0 : PowerSeries.constantCoeff F = 0)
-    (hpsi2 : PowerSeries.subst F ψ = PowerSeries.X) :
-    PowerSeries.constantCoeff ψ = 0 := by
-  have h := PowerSeries.constantCoeff_subst_of_constantCoeff_zero hF0 ψ
-  rw [hpsi2, Algebra.algebraMap_self, RingHom.id_apply] at h
-  have hX : MvPowerSeries.constantCoeff (PowerSeries.X : PowerSeries ℂ) = 0 :=
-      PowerSeries.constantCoeff_X
-  rw [hX] at h
-  exact h.symm
-
--- ψ = PowerSeries.X * (φ ∘ ψ)
-private lemma hli_psi_eq (φ F ψ : PowerSeries ℂ)
-    (hψ : PowerSeries.HasSubst ψ)
-    (hF : F * φ = PowerSeries.X)
-    (hpsi1 : PowerSeries.subst ψ F = PowerSeries.X) :
-    ψ = PowerSeries.X * PowerSeries.subst ψ φ := by
-  have h := congrArg (PowerSeries.subst ψ) hF
-  rw [PowerSeries.subst_mul hψ, hpsi1, PowerSeries.subst_X hψ] at h
-  exact h.symm
-
 -- D * Φ + PowerSeries.X * A = 1
 private lemma hli_chain (φ F ψ : PowerSeries ℂ)
     (hψ : PowerSeries.HasSubst ψ)
@@ -76,15 +54,6 @@ private lemma hli_chain (φ F ψ : PowerSeries ℂ)
   have h := congrArg (PowerSeries.subst ψ) hderiv
   rw [PowerSeries.subst_add hψ, PowerSeries.subst_mul hψ, PowerSeries.subst_mul hψ, hpsi1, h1] at h
   linear_combination h
-
--- D * ψ' = 1
-private lemma hli_Dpsi (F ψ : PowerSeries ℂ)
-    (hψ : PowerSeries.HasSubst ψ)
-    (hpsi1 : PowerSeries.subst ψ F = PowerSeries.X) :
-    PowerSeries.subst ψ (PowerSeries.derivative F) * PowerSeries.derivative ψ = 1 := by
-  have h := congrArg PowerSeries.derivative hpsi1
-  rw [PowerSeries.derivative_subst hψ, PowerSeries.derivative_X] at h
-  exact h
 
 -- δ-lemma: PowerSeries.coeff r (v^(r+1) * (PowerSeries.X*u)') = δ_{r,0}, where v = u⁻¹
 private lemma hli_delta (u : PowerSeries ℂ) (hu : PowerSeries.constantCoeff u ≠ 0) (r : ℕ) :
@@ -153,24 +122,12 @@ private lemma hli_delta (u : PowerSeries ℂ) (hu : PowerSeries.constantCoeff u 
       exact mul_left_cancel₀ hcancel hlin
     rw [hstep, map_neg, heq, add_neg_cancel]
 
-
--- vanishing of ψ^d coefficients below d
-private lemma hli_psi_pow_coeff (ψ : PowerSeries ℂ) (hψ0 : PowerSeries.constantCoeff ψ = 0)
-    (d b : ℕ) (h : b < d) : PowerSeries.coeff b (ψ ^ d) = 0 := by
-  apply PowerSeries.coeff_of_lt_order
-  calc (↑b : ℕ∞) < ↑d := by exact_mod_cast h
-    _ ≤ (ψ ^ d).order := PowerSeries.le_order_pow_of_constantCoeff_eq_zero d hψ0
-
-private lemma hli_psipow (ψ Φ : PowerSeries ℂ) (hψeq : ψ = PowerSeries.X * Φ) (d : ℕ) :
-    ψ ^ d = PowerSeries.X ^ d * Φ ^ d := by
-  rw [hψeq, mul_pow]
-
 -- inner δ computation
 private lemma hli_inner (ψ Φ : PowerSeries ℂ) (hψeq : ψ = PowerSeries.X * Φ)
     (hΦ0 : PowerSeries.constantCoeff Φ ≠ 0) (d N : ℕ) :
     PowerSeries.coeff N ((Φ⁻¹ ^ (N + 1)) * ψ ^ d * PowerSeries.derivative ψ) =
       if d = N then 1 else 0 := by
-  rw [hli_psipow ψ Φ hψeq d]
+  rw [(congrArg (· ^ d) hψeq).trans (mul_pow _ _ _)]
   have hrew : (Φ⁻¹ ^ (N + 1)) * (PowerSeries.X ^ d * Φ ^ d) * PowerSeries.derivative ψ
       = PowerSeries.X ^ d * ((Φ⁻¹ ^ (N + 1) * Φ ^ d) * PowerSeries.derivative ψ) := by ring
   rw [hrew, PowerSeries.coeff_X_pow_mul']
@@ -211,13 +168,14 @@ private lemma hli_B (ψ S : PowerSeries ℂ)
     have hle : b + 1 ≤ d := not_lt.mp hcon
     apply hd
     change PowerSeries.coeff d S • PowerSeries.coeff b (ψ ^ d) = 0
-    rw [hli_psi_pow_coeff ψ hψ0 d b (by omega), smul_zero]
+    rw [PowerSeries.coeff_of_lt_order b ((ENat.natCast_lt_natCast.mpr hle).trans_le
+      (PowerSeries.le_order_pow_of_constantCoeff_eq_zero d hψ0)), smul_zero]
   · trans ∑ d ∈ Finset.range (N + 1), PowerSeries.coeff d S • PowerSeries.coeff b (ψ ^ d)
     · apply Finset.sum_subset (Finset.range_mono (by omega : b + 1 ≤ N + 1))
       intro d hd1 hd2
-      rw [Finset.mem_range] at hd2
-      simp at hd2
-      rw [smul_eq_mul, hli_psi_pow_coeff ψ hψ0 d b (by omega), mul_zero]
+      rw [Finset.mem_range, not_lt] at hd2
+      rw [PowerSeries.coeff_of_lt_order b ((ENat.natCast_lt_natCast.mpr hd2).trans_le
+        (PowerSeries.le_order_pow_of_constantCoeff_eq_zero d hψ0)), smul_zero]
     · apply Finset.sum_congr rfl
       intro d _
       rw [smul_eq_mul]
@@ -369,16 +327,22 @@ theorem hermite_lagrange_inversion
     apply hφ
     rw [PowerSeries.coeff_zero_eq_constantCoeff_apply, hc]
   have hF0 : PowerSeries.constantCoeff F = 0 := hli_constF φ F hφ hF
-  have hψ0 : PowerSeries.constantCoeff ψ = 0 := hli_constpsi ψ F hF0 hpsi2
+  have hψ0 : PowerSeries.constantCoeff ψ = 0 := by
+    simpa only [hpsi2, ← PowerSeries.constantCoeff_eq, PowerSeries.constantCoeff_X,
+      Algebra.algebraMap_self, RingHom.id_apply] using
+      (PowerSeries.constantCoeff_subst_of_constantCoeff_zero hF0 ψ).symm
   have hψ : PowerSeries.HasSubst ψ := PowerSeries.HasSubst.of_constantCoeff_zero' hψ0
-  have hψeq : ψ = PowerSeries.X * PowerSeries.subst ψ φ := hli_psi_eq φ F ψ hψ hF hpsi1
+  have hψeq : ψ = PowerSeries.X * PowerSeries.subst ψ φ := by
+    simpa only [PowerSeries.subst_mul hψ, hpsi1, PowerSeries.subst_X hψ] using
+      (congrArg (PowerSeries.subst ψ) hF).symm
   have hΦ0 : PowerSeries.constantCoeff (PowerSeries.subst ψ φ) ≠ 0 := by
     have h := PowerSeries.constantCoeff_subst_of_constantCoeff_zero hψ0 φ
     rw [Algebra.algebraMap_self, RingHom.id_apply] at h
     rw [PowerSeries.constantCoeff_eq, h]
     exact hφ0
   have hchain := hli_chain φ F ψ hψ hF hpsi1
-  have hDpsi := hli_Dpsi F ψ hψ hpsi1
+  have hDpsi := congrArg PowerSeries.derivative hpsi1
+  rw [PowerSeries.derivative_subst hψ, PowerSeries.derivative_X] at hDpsi
   have hHE := hli_HE g φ ψ (PowerSeries.subst ψ φ) (PowerSeries.subst ψ (PowerSeries.derivative F))
     (PowerSeries.subst ψ (PowerSeries.derivative φ)) hψ hψ0 rfl hψeq hΦ0 hchain hDpsi
   have hXE : PowerSeries.X * (1 - PowerSeries.X * PowerSeries.subst ψ (PowerSeries.derivative φ))

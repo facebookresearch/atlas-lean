@@ -196,14 +196,9 @@ theorem toMatrix_one {n : ℕ} : toMatrix (1 : PauliGroup n) = 1 := by
       = Complex.I ^ (0 : ZMod 4).val • CSS.pauli 0 0 := rfl
   rw [h1, v0, pauli_zero_zero, pow_zero, one_smul]
 
-private theorem I_pow_mod_four (m : ℕ) :
-    Complex.I ^ (m % 4) = Complex.I ^ m := by
-  conv_rhs => rw [← Nat.div_add_mod m 4]
-  rw [pow_add, pow_mul, Complex.I_pow_four, one_pow, one_mul]
-
 private theorem I_pow_val_add {k k' : ZMod 4} :
     Complex.I ^ (k + k').val = Complex.I ^ k.val * Complex.I ^ k'.val := by
-  rw [ZMod.val_add, I_pow_mod_four, pow_add]
+  rw [ZMod.val_add, ← Complex.I_pow_eq_pow_mod, pow_add]
 
 private theorem I_pow_two_val {b : ZMod 2} :
     Complex.I ^ (2 * (b.val : ZMod 4)).val = (-1 : ℂ) ^ b.val := by
@@ -304,30 +299,10 @@ theorem toMatrix_injective {n : ℕ} : Function.Injective (toMatrix (n := n)) :=
     exact hdot
   exact PauliGroup.ext hPk hPx hPz
 
-private theorem swap_add_eq {n : ℕ} (u v a : Fin n → ZMod 2) :
-    (v = u + a) ↔ (u = v + a) := by
-  have haa : a + a = (0 : Fin n → ZMod 2) := CSS.add_self_eq_zero a
-  constructor <;> intro h
-  · calc u = u + 0 := (add_zero _).symm
-      _ = u + (a + a) := by rw [haa]
-      _ = (u + a) + a := by rw [← add_assoc]
-      _ = v + a := by rw [h]
-  · calc v = v + 0 := (add_zero _).symm
-      _ = v + (a + a) := by rw [haa]
-      _ = (v + a) + a := by rw [← add_assoc]
-      _ = u + a := by rw [h]
-
 private theorem conjTranspose_pauli {n : ℕ} (a b : Fin n → ZMod 2) :
     (CSS.pauli a b)ᴴ = CSS.sign (a ⬝ᵥ b) • CSS.pauli a b := by
-  ext u v
-  simp only [Matrix.conjTranspose_apply, CSS.pauli, Matrix.of_apply, Matrix.smul_apply,
-    smul_eq_mul]
-  by_cases huv : u = v + a
-  · have huv' : v = u + a := (swap_add_eq _ _ _).mpr huv
-    rw [ite_eq_left huv', ite_eq_left huv, huv, dotProduct_add, CSS.sign_add, star_mul,
-      CSS.star_sign, CSS.star_sign, dotProduct_comm a b]
-  · have huv' : ¬ v = u + a := fun h => huv ((swap_add_eq _ _ _).mp h)
-    rw [ite_eq_right huv', ite_eq_right huv, star_zero, mul_zero]
+  have h := QuantumCode.conjTranspose_pauli_mul_pauli a b 0 0
+  rwa [pauli_zero_zero, mul_one, add_zero, add_zero, dotProduct_comm b a] at h
 
 private theorem star_I_pow_val {k : ZMod 4} :
     star (Complex.I ^ k.val) = Complex.I ^ (-k).val := by

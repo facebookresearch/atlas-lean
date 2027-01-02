@@ -19,4 +19,4 @@ because $\varphi$ and $\partial_i \varphi$ are bounded with compact support.
 
 ## Sources
 
-- J. K. Hunter, *Notes on Partial Differential Equations*, UC Davis, [Chapter 3 (Sobolev spaces)](https://www.math.ucdavis.edu/~hunter/pdes/ch3.pdf), Definition 3.1.
+- J. K. Hunter, *Notes on Partial Differential Equations*, UC Davis, Chapter 3 (Sobolev spaces), Definition 3.1.

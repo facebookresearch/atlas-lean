@@ -6,7 +6,10 @@ A *register automaton* (without guessing) over a countable infinite set of equal
 
 ## Depends on
 
-None.
+- [Equality atoms](../../automata-and-formal-languages/tree-weighted-and-data-automata/register-automata-on-data-words/without-guessing/equality-atoms.md)
+- [Register automata without guessing](../../automata-and-formal-languages/tree-weighted-and-data-automata/register-automata-on-data-words/without-guessing/register-automaton.md) and [their languages](../../automata-and-formal-languages/tree-weighted-and-data-automata/register-automata-on-data-words/without-guessing/language.md)
+- [NRA-recognizable languages](../../automata-and-formal-languages/tree-weighted-and-data-automata/register-automata-on-data-words/without-guessing/nra-recognizable.md)
+- [Deterministic register automata](../../automata-and-formal-languages/tree-weighted-and-data-automata/register-automata-on-data-words/without-guessing/determinism.md) and [DRA-recognizable languages](../../automata-and-formal-languages/tree-weighted-and-data-automata/register-automata-on-data-words/without-guessing/dra-recognizable.md)
 
 ## Proof depends on
 
@@ -14,7 +17,7 @@ None.
 
 ## Expansion
 
-This node records an open decision problem. A good expansion adds separate settled pages for: register automata (NRA, DRA, and unambiguous register automata URA) over equality atoms and their equivalence with orbit-finite automata; Theorem 1 of Klin, Lasota, and Toruńczyk (FoSSaCS 2021) showing $\mathrm{NRA} \cap \mathrm{coNRA} = \mathrm{DRA}$ with elementary register bounds; an explicit pair of disjoint NRA languages admitting no DRA separator; and the decidability of DRA separability when the number of registers of the separating automaton is fixed in advance (Clemente, Lasota, and Piórkowski, ICALP 2020). This page stays a question until a settling source resolves it.
+Add settled pages for the correspondence between register automata without guessing and orbit-finite automata in the nondeterministic and unambiguous cases, and for the decidability of DRA separability when the number of registers of the separating automaton is fixed in advance (Clemente, Lasota, and Piórkowski, ICALP 2020). This page stays a question until a settling source resolves it.
 
 ## What would settle it
 
@@ -24,7 +27,16 @@ Either a terminating algorithm that, given any two nondeterministic register aut
 
 The cited FoSSaCS 2021 paper states that deterministic separability for disjoint NRA is decidable when the number of registers of the separating automaton is fixed (Clemente, Lasota, and Piórkowski, ICALP 2020) and remains open in general; this page does not certify its present status.
 
+## Related results
+
+The linked definitions use letters consisting of a label and an atom, and the language classes require a positive finite number of registers. The results below use a finite label set. A singleton label set gives the words in $\mathbb{A}^*$ used here.
+
+- **Complementary languages.** [Theorem 1 of Klin, Lasota, and Toruńczyk (FoSSaCS 2021)](../../automata-and-formal-languages/tree-weighted-and-data-automata/register-automata-on-data-words/part-02/part-08/nra-and-co-nra-imp-dra.md), [the equality of language classes](../../automata-and-formal-languages/tree-weighted-and-data-automata/register-automata-on-data-words/part-02/part-08/dra-recognizable-iff-nra-and-co-nra.md) and [elementary bounds on registers and configuration orbits](../../automata-and-formal-languages/tree-weighted-and-data-automata/register-automata-on-data-words/part-02/part-09/exists-dra-with-elementary-bounds.md).
+- **Disjoint languages with three labels.** The [red and blue last-colour languages](../../automata-and-formal-languages/tree-weighted-and-data-automata/register-automata-on-data-words/part-01/part-04/last-color-lang.md) are [disjoint](../../automata-and-formal-languages/tree-weighted-and-data-automata/register-automata-on-data-words/part-01/part-04/disjoint-last-color-lang.md) and each is [recognized with one register](../../automata-and-formal-languages/tree-weighted-and-data-automata/register-automata-on-data-words/part-01/part-04/is-one-nrarecognizable-last-color-lang.md). This [pair](../../automata-and-formal-languages/tree-weighted-and-data-automata/register-automata-on-data-words/part-01/part-04/exists-disjoint-nra-not-dra-separable.md) has [no DRA separator](../../automata-and-formal-languages/tree-weighted-and-data-automata/register-automata-on-data-words/part-01/part-04/not-exists-dra-separator.md), but it has a [separator](../../automata-and-formal-languages/tree-weighted-and-data-automata/register-automata-on-data-words/part-02/part-09/exists-ura-separator-last-color-lang.md) recognized by an [unambiguous register automaton](../../automata-and-formal-languages/tree-weighted-and-data-automata/register-automata-on-data-words/without-guessing/unambiguity.md).
+- **Search over equality atoms $\mathbb{N}$.** [Soundness of bounded search](../../automata-and-formal-languages/tree-weighted-and-data-automata/register-automata-on-data-words/part-01/part-06/separates-of-search-up-to-eq-some.md) and [eventual success when a separator exists](../../automata-and-formal-languages/tree-weighted-and-data-automata/register-automata-on-data-words/part-01/part-06/search-up-to-is-some-of-separator.md) give a semi-decision procedure, not a stopping criterion for negative instances.
+- **Orbit-finiteness.** Myhill–Nerode characterizations for [deterministic register automata over equality atoms](../../automata-and-formal-languages/tree-weighted-and-data-automata/register-automata-on-data-words/part-01/part-03/dra-recognizable-iff-orbit-finite-nerode.md) and [orbit-finite deterministic automata](../../automata-and-formal-languages/tree-weighted-and-data-automata/register-automata-on-data-words/part-01/part-03/orbit-finite-myhill-nerode-abstract-form.md) on equivariant languages.
+
 ## Sources
 
-- B. Klin, S. Lasota and S. Toruńczyk, "Nondeterministic and co-Nondeterministic Implies Deterministic, for Data Languages", *Foundations of Software Science and Computation Structures (FoSSaCS 2021)*, LNCS 12650, Springer, 2021, doi:10.1007/978-3-030-71995-1_19, author copy <https://www.cs.ox.ac.uk/people/bartek.klin/papers/fossacs21.pdf>: Abstract, Section 1 (register automata without guessing), and Section 9 (Final remarks, p. 19: non-extension to disjoint non-complementing pairs and open status of general DRA separability).
+- B. Klin, S. Lasota and S. Toruńczyk, "Nondeterministic and co-Nondeterministic Implies Deterministic, for Data Languages", *Foundations of Software Science and Computation Structures (FoSSaCS 2021)*, LNCS 12650, Springer, 2021, doi:10.1007/978-3-030-71995-1_19, author copy: Abstract, Section 1 (register automata without guessing), and Section 9 (Final remarks, p. 19: non-extension to disjoint non-complementing pairs and open status of general DRA separability).
 - L. Clemente, S. Lasota and R. Piórkowski, "Timed Games and Deterministic Separability", *ICALP 2020*, LIPIcs 168, Schloss Dagstuhl, 2020, pp. 121:1–121:16 (decidability for a fixed number of registers of the separator, cited in FoSSaCS 2021, Section 9).

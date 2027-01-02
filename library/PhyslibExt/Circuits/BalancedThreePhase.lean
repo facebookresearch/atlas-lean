@@ -104,12 +104,7 @@ noncomputable def alteredPhases (I δ : ℂ) : ZMod 3 → ℂ :=
 
 private lemma zmod3_cases : ∀ p : ZMod 3, p = 0 ∨ p = 1 ∨ p = 2 := by decide
 
-private lemma sum_zmod3 (f : ZMod 3 → ℂ) : ∑ p, f p = f 0 + f 1 + f 2 := by
-  have huniv : (Finset.univ : Finset (ZMod 3)) = {0, 1, 2} := by decide
-  have h0 : (0 : ZMod 3) ∉ ({1, 2} : Finset (ZMod 3)) := by decide
-  have h1 : (1 : ZMod 3) ∉ ({2} : Finset (ZMod 3)) := by decide
-  rw [huniv, Finset.sum_insert h0, Finset.sum_insert h1, Finset.sum_singleton,
-    add_assoc]
+private lemma sum_zmod3 (f : ZMod 3 → ℂ) : ∑ p, f p = f 0 + f 1 + f 2 := Fin.sum_univ_three f
 
 private lemma zmod3_add1_0 : (0 : ZMod 3) + 1 = 1 := rfl
 private lemma zmod3_add1_1 : (1 : ZMod 3) + 1 = 2 := rfl
@@ -147,40 +142,21 @@ private lemma alpha_im : alpha.im = Real.sqrt 3 / 2 := by
   have h : (2 * Real.pi / 3 : ℝ) = Real.pi - Real.pi / 3 := by ring
   rw [h, Real.sin_pi_sub, Real.sin_pi_div_three]
 
-private lemma alpha_ne_one : alpha ≠ 1 := by
-  intro h
-  have hre := alpha_re
-  rw [h, Complex.one_re] at hre
-  norm_num at hre
-
-private lemma one_add_alpha : 1 + alpha + alpha ^ 2 = 0 := one_add_alpha_add_alpha_sq
-
-private lemma norm_alpha : ‖alpha‖ = 1 := by
-  show ‖Complex.exp (2 * Real.pi * Complex.I / 3)‖ = 1
-  rw [alpha_arg]
-  exact Complex.norm_exp_ofReal_mul_I _
+private lemma norm_alpha : ‖alpha‖ = 1 := isPrimitiveRoot_alpha.norm'_eq_one three_ne_zero
 
 private lemma conj_alpha : conj alpha = alpha ^ 2 := by
-  have hmul : alpha * conj alpha = 1 := by
-    rw [Complex.mul_conj, Complex.normSq_eq_norm_sq, norm_alpha, one_pow,
-      Complex.ofReal_one]
-  have e : alpha ^ 2 * (alpha * conj alpha) = conj alpha := by
-    linear_combination conj alpha * alpha_cubed
-  rw [hmul, mul_one] at e
-  exact e.symm
+  rw [← Complex.inv_eq_conj norm_alpha]
+  exact inv_eq_of_mul_eq_one_right (by rw [← pow_succ', alpha_cubed])
 
 private lemma conj_alpha_sq : conj (alpha ^ 2) = alpha := by
   rw [map_pow, conj_alpha]
   linear_combination alpha * alpha_cubed
 
 private lemma alpha_sq_re : (alpha ^ 2).re = -(1 / 2) := by
-  rw [pow_two, Complex.mul_re, alpha_re, alpha_im]
-  have h33 : Real.sqrt 3 * Real.sqrt 3 = 3 := Real.mul_self_sqrt (by norm_num)
-  linear_combination (-1 / 4) * h33
+  rw [← conj_alpha, Complex.conj_re, alpha_re]
 
 private lemma alpha_sq_im : (alpha ^ 2).im = -(Real.sqrt 3 / 2) := by
-  rw [pow_two, Complex.mul_im, alpha_re, alpha_im]
-  ring
+  rw [← conj_alpha, Complex.conj_im, alpha_im]
 
 private lemma one_sub_alpha_sq : 1 - alpha ^ 2
     = (Real.sqrt 3 : ℂ) * Complex.exp (((Real.pi / 6 : ℝ) : ℂ) * Complex.I) := by
@@ -206,25 +182,9 @@ private lemma one_sub_alpha : 1 - alpha
   rw [← conj_alpha_sq, ← map_one (starRingEnd ℂ), ← map_sub, one_sub_alpha_sq, map_mul,
     Complex.conj_ofReal, conj_exp_ofReal_mul_I]
 
-private lemma norm_sqrt3 : ‖(Real.sqrt 3 : ℂ)‖ = Real.sqrt 3 := by
-  have h : ‖(Real.sqrt 3 : ℂ)‖ = |Real.sqrt 3| := by simp
-  rw [h, abs_of_nonneg (Real.sqrt_nonneg 3)]
-
-private lemma norm_three : ‖(3 : ℂ)‖ = 3 := by simp
-
-private lemma norm_conj_eq (B : ℂ) : ‖conj B‖ = ‖B‖ := Complex.norm_conj B
-
 private lemma norm_three_mul_conj (A B : ℂ) :
     ‖3 * (A * conj B)‖ = 3 * (‖A‖ * ‖B‖) := by
-  rw [norm_mul, norm_mul, norm_conj_eq, norm_three]
-
-private lemma norm_exp_pi_div_six :
-    ‖Complex.exp (((Real.pi / 6 : ℝ) : ℂ) * Complex.I)‖ = 1 :=
-  Complex.norm_exp_ofReal_mul_I _
-
-private lemma norm_exp_neg_pi_div_six :
-    ‖Complex.exp ((-(Real.pi / 6) : ℝ) * Complex.I)‖ = 1 :=
-  Complex.norm_exp_ofReal_mul_I _
+  rw [norm_mul, norm_mul, Complex.norm_conj, Complex.norm_ofNat]
 
 private lemma norm_balancedPhases (X : ℂ) (p : ZMod 3) :
     ‖balancedPhases X p‖ = ‖X‖ := by
@@ -278,37 +238,17 @@ private lemma alpha_sq_exp :
   push_cast
   ring
 
-private lemma alpha_def_exp :
-    (alpha : ℂ) = Complex.exp (2 * Real.pi * Complex.I / 3) := rfl
-
 private lemma complexPower_div (X Z : ℂ) :
     complexPower X (X / Z) = ((‖X‖ ^ 2 : ℝ) : ℂ) / conj Z := by
   simp only [complexPower, map_div₀]
   rw [← mul_div_assoc, Complex.mul_conj, Complex.normSq_eq_norm_sq]
 
-private lemma norm_polar (r t : ℝ) (hr : 0 ≤ r) :
-    ‖(r : ℂ) * Complex.exp ((t : ℂ) * Complex.I)‖ = r := by
-  rw [norm_mul, Complex.norm_exp_ofReal_mul_I, mul_one]
-  have h : ‖(r : ℂ)‖ = |r| := by simp
-  rw [h, abs_of_nonneg hr]
-
 private lemma polar_mul_conj (Vm Im θ φ : ℝ) :
     ((Vm : ℂ) * Complex.exp ((θ : ℂ) * Complex.I))
         * conj ((Im : ℂ) * Complex.exp (((θ - φ : ℝ) : ℂ) * Complex.I))
       = ((Vm * Im : ℝ) : ℂ) * Complex.exp ((φ : ℂ) * Complex.I) := by
-  rw [map_mul, Complex.conj_ofReal, conj_exp_ofReal_mul_I]
-  have e : (Vm : ℂ) * Complex.exp ((θ : ℂ) * Complex.I)
-        * ((Im : ℂ) * Complex.exp (((-(θ - φ) : ℝ) : ℂ) * Complex.I))
-      = ((Vm * Im : ℝ) : ℂ)
-        * (Complex.exp ((θ : ℂ) * Complex.I)
-          * Complex.exp (((-(θ - φ) : ℝ) : ℂ) * Complex.I)) := by
-    push_cast
-    ring
-  rw [e, ← Complex.exp_add]
-  congr 1
-  congr 1
-  push_cast
-  ring
+  rw [map_mul, Complex.conj_ofReal, conj_exp_ofReal_mul_I, mul_mul_mul_comm, ← Complex.ofReal_mul,
+    ← Complex.exp_add, ← add_mul, ← Complex.ofReal_add, ← sub_eq_add_neg, sub_sub_cancel]
 
 /-- The balanced positive-sequence set in exponential form `(V, V e^{-2πi/3}, V e^{2πi/3})`,
 for every complex `V`. -/
@@ -319,8 +259,7 @@ lemma balancedPhases_eq_exp (V : ℂ) :
   refine ⟨balancedPhases_zero V, ?_, ?_⟩
   · rw [balancedPhases_one, alpha_sq_exp]
     ring
-  · rw [balancedPhases_two, alpha_def_exp]
-    ring
+  · rw [balancedPhases_two, alpha, mul_comm]
 
 /-! ### Star connection: neutral current and total complex power -/
 
@@ -329,13 +268,13 @@ point. -/
 lemma neutralCurrent_balancedPhases (I : ℂ) : neutralCurrent (balancedPhases I) = 0 := by
   simp only [neutralCurrent]
   rw [sum_zmod3, balancedPhases_zero, balancedPhases_one, balancedPhases_two]
-  linear_combination I * one_add_alpha
+  linear_combination I * one_add_alpha_add_alpha_sq
 
 /-- The negative-sequence set also has zero neutral current. -/
 lemma neutralCurrent_reversedPhases (I : ℂ) : neutralCurrent (reversedPhases I) = 0 := by
   simp only [neutralCurrent]
   rw [sum_zmod3, reversedPhases_zero, reversedPhases_one, reversedPhases_two]
-  linear_combination I * one_add_alpha
+  linear_combination I * one_add_alpha_add_alpha_sq
 
 /-- **Total complex power.** For balanced voltages and equally rotated currents the three
 phase complex powers sum to `3 V conj I`. -/
@@ -362,7 +301,7 @@ is `√3 ‖V‖`. -/
 lemma norm_lineVoltage_balancedPhases (V : ℂ) (p : ZMod 3) :
     ‖lineVoltage (balancedPhases V) p‖ = Real.sqrt 3 * ‖V‖ := by
   rw [lineVoltage_balancedPhases, norm_balancedPhases, norm_mul, norm_mul,
-    norm_sqrt3, norm_exp_pi_div_six, mul_one]
+    Complex.norm_of_nonneg (Real.sqrt_nonneg 3), Complex.norm_exp_ofReal_mul_I, mul_one]
 
 /-- **Balanced star connection.** For positive-sequence voltages `(V, α² V, α V)` and currents
 `(I, α² I, α I)`: zero neutral current, total complex power `3 V conj I`, and line-to-line
@@ -444,7 +383,7 @@ lemma deltaLineCurrent_balancedPhases (J : ℂ) :
 lemma norm_deltaLineCurrent_balancedPhases (J : ℂ) (p : ZMod 3) :
     ‖deltaLineCurrent (balancedPhases J) p‖ = Real.sqrt 3 * ‖J‖ := by
   rw [deltaLineCurrent_balancedPhases, norm_balancedPhases, norm_mul, norm_mul,
-    norm_sqrt3, norm_exp_neg_pi_div_six, mul_one]
+    Complex.norm_of_nonneg (Real.sqrt_nonneg 3), Complex.norm_exp_ofReal_mul_I, mul_one]
 
 /-- Balanced delta: branch `p` carries `J_p` under line-to-line voltage `V_LL,p`; the total
 complex power is `3 V_ab conj I_ab`. -/
@@ -497,8 +436,9 @@ lemma sum_complexPower_polar (Vm Im θ φ : ℝ) (hVm : 0 ≤ Vm) (hIm : 0 ≤ I
     simp only [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
       Complex.exp_ofReal_mul_I_re, Complex.exp_ofReal_mul_I_im]
     ring
-  · rw [norm_lineVoltage_balancedPhases, balancedPhases_zero, norm_polar Vm θ hVm,
-      norm_polar Im (θ - φ) hIm]
+  · simp only [norm_lineVoltage_balancedPhases, balancedPhases_zero, norm_mul,
+      Complex.norm_exp_ofReal_mul_I, mul_one, Complex.norm_of_nonneg hVm,
+      Complex.norm_of_nonneg hIm]
     have h3 : (3 : ℂ) = ((3 : ℝ) : ℂ) := by norm_cast
     rw [h3]
     simp only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
@@ -552,7 +492,7 @@ lemma neutralCurrent_altered (I δ : ℂ) :
     neutralCurrent (alteredPhases I δ) = δ := by
   simp only [neutralCurrent]
   rw [sum_zmod3, alteredPhases_zero, alteredPhases_one, alteredPhases_two]
-  linear_combination I * one_add_alpha
+  linear_combination I * one_add_alpha_add_alpha_sq
 
 /-- One altered phase of a balanced set, with `δ ≠ 0`, gives a nonzero neutral sum. -/
 lemma neutralCurrent_altered_ne (I δ : ℂ) (hδ : δ ≠ 0) :

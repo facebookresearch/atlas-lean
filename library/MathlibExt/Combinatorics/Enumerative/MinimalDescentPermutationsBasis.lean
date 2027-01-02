@@ -333,8 +333,26 @@ theorem exists_hasPattern_delete (σ : Equiv.Perm (Fin n)) (hn : 1 ≤ n) :
 
 /-! ### Minimal permutations with `d` descents -/
 
--- `σ` is minimal with `d` descents: it has exactly `d` descents, and no pattern of `σ` with
--- fewer entries has `d` descents.
+/-- **Minimal permutations with $d$ descents.** Let $d$ be a natural number and let $\sigma$ be a
+permutation of $\{0, 1, \dots, n - 1\}$. A descent of a permutation $\tau$ of
+$\{0, 1, \dots, k - 1\}$ is a position $i$ with $i + 1 < k$ and $\tau(i + 1) < \tau(i)$, and
+$\tau$ occurs in $\sigma$ if there are positions $e_0 < e_1 < \dots < e_{k-1}$ in
+$\{0, 1, \dots, n - 1\}$ such that $\sigma(e_a) < \sigma(e_b)$ holds exactly when
+$\tau(a) < \tau(b)$. Then $\sigma$ is minimal with $d$ descents if $\sigma$ has exactly $d$
+descents and no permutation $\tau$ of $\{0, 1, \dots, k - 1\}$ with $k < n$ that occurs in
+$\sigma$ has exactly $d$ descents.
+
+Positions and entries are numbered from $0$ here and from $1$ on the page. The page asks this
+only of the permutations $\tau$ with $0 < k$; here the permutation with no entries, which occurs
+in every $\sigma$ and has no descents, counts too. The two notions agree for $d \ge 1$; for
+$d = 0$ they differ only at $n = 1$, where the page counts the permutation of one entry as minimal
+and this definition does not.
+
+Source: as stated on the repository page `descent-minimal-iff.md` in the folder
+`minimal-permutations-with-given-descents/` of
+`graph/roadmap/Combinatorics/permutations/permutation-statistics/`, which credits [Stefano
+Bilotta, Elisabetta Grazzini, and Elisa Pergola, *Enumeration of Two Particular Sets of Minimal
+Permutations*][bilotta2015enumeration] (Theorem 11) (not read; unverified). -/
 def IsMinimalWithDescents (d : ℕ) {n : ℕ} (σ : Equiv.Perm (Fin n)) : Prop :=
   permDescents σ = d ∧
     ∀ (k : ℕ) (π : Equiv.Perm (Fin k)), k < n → HasPattern σ π → permDescents π ≠ d
@@ -372,9 +390,22 @@ private theorem ne_of_getElem?_eq_some {l : List α} (hl : l.Nodup) {i j : ℕ} 
   obtain ⟨hj, hjb⟩ := List.getElem?_eq_some_iff.1 hb
   exact hij ((hl.getElem_inj_iff).1 (hia.trans hjb.symm))
 
--- Every ascent `a < b` of `l` at positions `i, i + 1` has `1 ≤ i` and entries `c` at `i - 1` and
--- `e` at `i + 2` such that `c a b e` forms the pattern `2143` (`a < c < e < b`) or `3142`
--- (`a < e < c < b`).
+/-- **Ascents framed by the patterns $2143$ and $3142$.** Let $l = (l_0, l_1, \dots, l_{m-1})$ be
+a list with entries in a linearly ordered set. An ascent of $l$ is a position $i$ with $i + 1 < m$
+and $l_i < l_{i+1}$. The list $l$ has this property if every ascent $i$ of $l$ satisfies
+$1 \le i$ and $i + 2 < m$, and either $l_i < l_{i-1} < l_{i+2} < l_{i+1}$ or
+$l_i < l_{i+2} < l_{i-1} < l_{i+1}$; that is, the entries at positions $i - 1$, $i$, $i + 1$ and
+$i + 2$ form the pattern $2143$ or $3142$.
+
+Positions are numbered from $0$ here and from $1$ on the page, which states this condition for a
+permutation of $\{1, \dots, n\}$ as one side of its characterization. Allowing any list with
+entries in a linearly ordered set is introduced here.
+
+Source: as stated on the repository page `descent-minimal-iff.md` in the folder
+`minimal-permutations-with-given-descents/` of
+`graph/roadmap/Combinatorics/permutations/permutation-statistics/`, which credits [Stefano
+Bilotta, Elisabetta Grazzini, and Elisa Pergola, *Enumeration of Two Particular Sets of Minimal
+Permutations*][bilotta2015enumeration] (Theorem 11) (not read; unverified). -/
 def AscentsAreDiamonds (l : List α) : Prop :=
   ∀ i a b, l[i]? = some a → l[i + 1]? = some b → a < b →
     1 ≤ i ∧ ∃ c e, l[i - 1]? = some c ∧ l[i + 2]? = some e ∧

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-operations/lcu-qsp-and-qsvt/orth-vec.md"}], "id": "af_8a8046f31cadc725d9e70754", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.QuantumInformation.QubitizationWanted.orthVec"}}]}

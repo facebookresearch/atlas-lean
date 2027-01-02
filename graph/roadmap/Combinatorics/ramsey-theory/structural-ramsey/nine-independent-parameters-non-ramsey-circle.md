@@ -21,3 +21,4 @@ Check denominators never vanish and recover $t$ from a point on the image, which
 
 - [Claimed statement: `OAI.EuclideanRamsey.NineStatement.nine_circle_configuration`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/EuclideanRamseyNine.lean#L24-L32)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/172.md)
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

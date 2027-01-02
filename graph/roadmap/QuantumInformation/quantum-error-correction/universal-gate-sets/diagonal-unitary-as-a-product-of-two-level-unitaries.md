@@ -6,10 +6,12 @@ acting on $\operatorname{span}(e_{2j-1}, e_{2j})$ by $\operatorname{diag}(e^{i\v
 the identity on the other basis vectors. The factors act on disjoint pairs and commute. For $d = 2^n$ there are
 $2^{n-1}$ factors, and no global phase is left over, since $D$ carries all its phases.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Two-level matrix](../../../LinearAlgebra/matrix-decompositions/qr-and-unitary-factorizations/two-level-unitary-decomposition/is-two-level.md)
 
 ## Sources
 
-- A. Barenco, C. H. Bennett, R. Cleve, D. P. DiVincenzo, N. Margolus, P. Shor, T. Sleator, J. Smolin and H. Weinfurter, *Elementary gates for quantum computation*, Phys. Rev. A 52 (1995), 3457–3467, arXiv:quant-ph/9503016, Section 8 ("$D$ is a diagonal matrix involving only phase factors, and thus can also be thought of as a product of $2^{n-1}$ matrices which perform rotations in two-dimensional subspaces").
+- A. Barenco, C. H. Bennett, R. Cleve, D. P. DiVincenzo, N. Margolus, P. Shor, T. Sleator, J. Smolin and H. Weinfurter, *Elementary gates for quantum computation*, Phys. Rev. A 52 (1995), 3457–3467, arXiv:quant-ph/9503016, Section 8, where the diagonal matrix of phase factors is written as a product of $2^{n-1}$ matrices that act on two-dimensional subspaces.

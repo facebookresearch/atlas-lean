@@ -15,7 +15,7 @@ such that no vertex in $R = \{a_2, b_1, b_2, c_1, c_2, d_1, d_2\}$ belongs to an
 $E(H) \setminus (E_A \cup E_B \cup E_C)$ (the vertex $a_1$ and vertices of $M$ may belong to edges outside $H_0$). Then
 every [fractional hypertree decomposition](fractional-hypertree-decompositions-and-width.md)
 $(T, (B_u)_{u \in V(T)}, (\gamma_u)_{u \in V(T)})$ of $H$ of width at most $2$ (and in particular every
-[generalized hypertree decomposition](generalized-hypertree-decompositions-and-width.md) of $H$ of width at most $2$)
+[generalized hypertree decomposition](../generalized-hypertree-decompositions/generalized-hypertree-decomposition.md) of $H$ of width at most $2$)
 has nodes $u_A, u_B, u_C \in V(T)$ such that:
 
 1. $\{a_1, a_2, b_1, b_2\} \subseteq B_{u_A} \subseteq M \cup \{a_1, a_2, b_1, b_2\}$;
@@ -26,7 +26,8 @@ has nodes $u_A, u_B, u_C \in V(T)$ such that:
 ## Depends on
 
 - [Fractional hypertree decompositions and width](fractional-hypertree-decompositions-and-width.md)
-- [Generalized hypertree decompositions and generalized hypertreewidth](generalized-hypertree-decompositions-and-width.md)
+- [Generalized Hypertree Decomposition](../generalized-hypertree-decompositions/generalized-hypertree-decomposition.md)
+- [Width](../generalized-hypertree-decompositions/width.md)
 
 ## Proof depends on
 

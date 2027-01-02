@@ -165,9 +165,9 @@ reduced forms `q = (a, b, c)` of discriminant `D` (`reducedFormsCoeffs`). Then `
 where `ν_D = |μ| ⋆ χ_D` (`AbsMoebiusKronecker.nu`) has Dirichlet series `ζ_K(s)/ζ(2s)` for
 `K = ℚ(√D)`.
 
-Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
-exposé 631, Astérisque 121–122 (1985), 309–323, §1.3 (pp. 311–312), the identity (1.3.2)
-(p. 312), compared coefficient by coefficient; the count behind it is worked out here. -/
+Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (§1.3 (pp. 311–312),
+the identity (1.3.2) (p. 312))][oesterle1985nombres], compared coefficient by coefficient; the
+count behind it is worked out here. -/
 theorem reducedFormsCoeffs_eq_nu {D : ℤ} (hD : IsFundamentalDiscriminant D) (h4 : D < -4)
     {n : ℕ} (hn : 0 < n) :
     reducedFormsCoeffs (reducedFormsOfDiscriminant D) n = (AbsMoebiusKronecker.nu D n : ℝ) := by

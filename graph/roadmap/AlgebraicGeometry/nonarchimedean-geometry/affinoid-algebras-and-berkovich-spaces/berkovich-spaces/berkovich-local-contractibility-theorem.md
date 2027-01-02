@@ -14,11 +14,14 @@ For spaces admitting a pluristable formal model over $k^\circ$, Berkovich constr
 - [Berkovich $k$-analytic space](berkovich-analytic-space.md)
 - [Berkovich analytification of a scheme of locally finite type](berkovich-analytification-of-schemes.md)
 - [Path-connectedness and local path-connectedness of Berkovich spaces](path-connectedness-of-berkovich-analytic-spaces.md)
+- [Contractible space](../../../../Topology/algebraic-topology/homotopy-theory/contractibility-and-local-contractibility/contractible-space.md)
 
 ## Proof depends on
 
 - [Berkovich GAGA and comparison of algebraic and analytic properties](berkovich-gaga-and-topological-properties.md)
 - [Path-connectedness and local path-connectedness of Berkovich spaces](path-connectedness-of-berkovich-analytic-spaces.md)
+- [A criterion for strong local contractibility](../../../../Topology/algebraic-topology/homotopy-theory/contractibility-and-local-contractibility/contractible-neighborhood-bases.md)
+- [Contractible neighborhood bases give nullhomotopic inclusions](../../../../Topology/algebraic-topology/homotopy-theory/contractibility-and-local-contractibility/contractible-bases-give-local-contractibility.md)
 
 ## Expansion
 

@@ -31,10 +31,9 @@ example : let p : ℂ[X] := X ^ 2 + 1
       (meromorphicOrderAt (fun u : ℂ => p.eval u⁻¹ / q.eval u⁻¹ - 1) 0).untop₀.toNat = 2 := by
   intro p q
   have hc : IsCoprime p q := ⟨1, -1, by dsimp [p, q]; ring⟩
-  have hq : q ≠ 0 := pow_ne_zero _ X_ne_zero
   have he : p - C 1 * q = 1 := by dsimp [p, q]; simp
   have hw : p ≠ C 1 * q := sub_ne_zero.mp (he ▸ one_ne_zero : p - C 1 * q ≠ 0)
-  have h := (rational_fiber_card_add_order_infty hc hq hw).2
+  have h := (rational_fiber_card_add_order_infty hc hw).2
   have hpdeg : p.natDegree = 2 := by
     change (X ^ 2 + (1 : ℂ[X])).natDegree = 2
     rw [natDegree_add_eq_left_of_natDegree_lt (by simp)]
@@ -56,7 +55,7 @@ example {w : ℂ} (hw : w ≠ 1) :
     change (X ^ 2 + (1 : ℂ[X])).natDegree = 2
     rw [natDegree_add_eq_left_of_natDegree_lt (by simp)]; simp
   have hq : q.natDegree = 2 := by simp [q]
-  have hc := level_roots_card_lt_max_degree_iff (q := q) (pow_ne_zero _ X_ne_zero) hdiff
+  have hc := level_roots_card_lt_max_degree_iff (q := q) hdiff
   have hnot : ¬ (p - C w * q).roots.card < 2 := by
     intro hlt
     have he := (hc.mp (by simpa only [hp, hq, max_self] using hlt)).2
@@ -69,5 +68,5 @@ example {w : ℂ} (hw : w ≠ 1) :
 -- Lean's totalized 1/0 is zero, but 0 is a pole of 1/z and must not count in the zero fiber.
 example : (1 : ℂ) / 0 = 0 ∧ (0 : ℂ) ∉ ((1 : ℂ[X]) - C 0 * X).roots := by
   have h := (rational_fiber_card_add_order_infty (p := (1 : ℂ[X])) (q := X) (w := 0)
-    ⟨1, 0, by simp⟩ X_ne_zero (by simp)).1 0
+    ⟨1, 0, by simp⟩ (by simp)).1 0
   exact ⟨by simp, fun hroot => (h.mp hroot).1 (by simp)⟩

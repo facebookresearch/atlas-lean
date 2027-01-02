@@ -230,7 +230,7 @@ theorem vanishingIdeal_zeroSet_le_of_isRegularInZ1
 
 private theorem vanishingIdeal_zeroSet_le_of_isPrime_aux :
     ∀ (n : ℕ) (𝔭 : Ideal (holomorphicGerms n)), 𝔭.IsPrime → vanishingIdeal (zeroSet 𝔭) ≤ 𝔭
-  | 0, _, h𝔭 => (vanishingIdeal_zeroSet_of_isPrime_of_dim_zero h𝔭).le
+  | 0, _, _ => vanishingIdeal_zeroSet_of_isPrime_of_dim_zero.le
   | n + 1, 𝔭, h𝔭 => by
     by_cases hbot : 𝔭 = ⊥
     · rw [hbot, vanishingIdeal_zeroSet_bot]

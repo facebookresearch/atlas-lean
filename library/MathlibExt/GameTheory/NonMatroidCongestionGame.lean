@@ -492,73 +492,51 @@ private theorem bestResponseMove_of_lt {R : Type} [DecidableEq R] {F : Finset (F
   refine ⟨i, strat p v, rfl, ?_, fun T => ?_⟩
   · rw [cost_profile_update, cost_profile, hv]
     exact_mod_cast hlt
-  · rw [cost_profile_update, cost_profile_update]
-    have hA := sum_weight_A p n β i
-    have hB := sum_weight_B p n β i
+  · rw [cost_profile_update, cost_profile_update, Nat.cast_le]
     have hge := sum_weight_ge p n β i T
-    have hle : ∑ r ∈ (strat p v).1, weight p n β i r ≤ ∑ r ∈ T.1, weight p n β i r := by
-      cases v
-      · change ∑ r ∈ p.A, weight p n β i r < ∑ r ∈ p.B, weight p n β i r at hlt
-        change ∑ r ∈ p.A, weight p n β i r ≤ 6 * 4 ^ n at hH
-        change ∑ r ∈ p.A, weight p n β i r ≤ _
-        omega
-      · change ∑ r ∈ p.B, weight p n β i r < ∑ r ∈ p.A, weight p n β i r at hlt
-        change ∑ r ∈ p.B, weight p n β i r ≤ 6 * 4 ^ n at hH
-        change ∑ r ∈ p.B, weight p n β i r ≤ _
-        omega
-    exact_mod_cast hle
+    cases v <;> simp [strat, sum_weight_A, sum_weight_B] at hlt hH ⊢ <;> omega
 
 /-! ### The weights of the two active players of a level
 
 On level `ℓ`, the `x` lemmas are about player `4ℓ` and the `y` lemmas about player `4ℓ + 1`. -/
 
-private theorem weight_xa {R : Type} [DecidableEq R] {F : Finset (Finset R)} (p : Pattern R F)
-    (n : ℕ) (β : ℕ → Bool) (i : Fin (4 * n)) (h0 : i.val % 4 = 0) :
-    weight p n β i p.a =
-      min ((game p n).loadOthers (profile p n β) i (.inr (upper i)) + 1) 3 *
-        4 ^ (i.val / 4 + 1) := by
-  have he : place p n i p.a = .inr (upper i) := by simp [place, h0]
-  rw [weight, he]
-  rfl
+private theorem min_three_mul_bounds (k P : ℕ) :
+    P ≤ min (k + 1) 3 * P ∧ min (k + 1) 3 * P ≤ 3 * P ∧ (k = 0 → min (k + 1) 3 * P = P) ∧
+      (1 ≤ k → 2 * P ≤ min (k + 1) 3 * P) ∧ (k ≤ 1 → min (k + 1) 3 * P ≤ 2 * P) ∧
+      (2 ≤ k → min (k + 1) 3 * P = 3 * P) := by
+  rcases Nat.lt_or_ge k 2 with hk | hk
+  · rw [min_eq_left (by omega : k + 1 ≤ 3)]
+    rcases (by omega : k = 0 ∨ k = 1) with rfl | rfl <;> omega
+  · rw [min_eq_right (by omega : 3 ≤ k + 1)]
+    omega
 
-private theorem weight_xb {R : Type} [DecidableEq R] {F : Finset (Finset R)} (p : Pattern R F)
-    (n : ℕ) (β : ℕ → Bool) (i : Fin (4 * n)) (h0 : i.val % 4 = 0) :
-    weight p n β i p.b =
-      min ((game p n).loadOthers (profile p n β) i (.inr (lower i)) + 1) 3 * 4 ^ (i.val / 4) := by
-  have he : place p n i p.b = .inr (lower i) := by simp [place, h0, p.hab.symm]
-  rw [weight, he]
-  rfl
-
-private theorem weight_xc {R : Type} [DecidableEq R] {F : Finset (Finset R)} (p : Pattern R F)
-    (n : ℕ) (β : ℕ → Bool) (i : Fin (4 * n)) (h0 : i.val % 4 = 0) :
-    weight p n β i p.c = 4 ^ (i.val / 4 + 1) := by
-  have he : place p n i p.c = .inl (i, p.c) := by simp [place, h0, p.hac.symm, p.hbc.symm]
-  rw [weight, he]
-  simp [resDelay, privDelay, p.hcZ, h0]
-
-private theorem weight_ya {R : Type} [DecidableEq R] {F : Finset (Finset R)} (p : Pattern R F)
-    (n : ℕ) (β : ℕ → Bool) (i : Fin (4 * n)) (h1 : i.val % 4 = 1) :
-    weight p n β i p.a = 3 * 4 ^ (i.val / 4 + 1) := by
-  have he : place p n i p.a = .inl (i, p.a) := by simp [place, h1, p.hab, p.hac]
-  rw [weight, he]
-  simp [resDelay, privDelay, p.haZ, h1, p.hac]
-
-private theorem weight_yb {R : Type} [DecidableEq R] {F : Finset (Finset R)} (p : Pattern R F)
-    (n : ℕ) (β : ℕ → Bool) (i : Fin (4 * n)) (h1 : i.val % 4 = 1) :
-    weight p n β i p.b =
-      min ((game p n).loadOthers (profile p n β) i (.inr (upper i)) + 1) 3 *
-        4 ^ (i.val / 4 + 1) := by
-  have he : place p n i p.b = .inr (upper i) := by simp [place, h1]
-  rw [weight, he]
-  rfl
-
-private theorem weight_yc {R : Type} [DecidableEq R] {F : Finset (Finset R)} (p : Pattern R F)
-    (n : ℕ) (β : ℕ → Bool) (i : Fin (4 * n)) (h1 : i.val % 4 = 1) :
-    weight p n β i p.c =
-      min ((game p n).loadOthers (profile p n β) i (.inr (lower i)) + 1) 3 * 4 ^ (i.val / 4) := by
-  have he : place p n i p.c = .inr (lower i) := by simp [place, h1, p.hbc.symm]
-  rw [weight, he]
-  rfl
+/- In the game of a pattern, fix a profile of `A` and `B` strategies and an active player at
+level `ℓ < n`. Let `k` count all other players using resource `ℓ + 1`. Switching from the opposite
+strategy is a best-response move for player `4ℓ` to `A` if `k = 0` or to `B` if `k ≥ 1`, and for
+player `4ℓ + 1` to `B` if `k ≤ 1` or to `A` if `k ≥ 2`. -/
+private theorem move_of_load {R : Type} [DecidableEq R] {F : Finset (Finset R)} (p : Pattern R F)
+    (n : ℕ) (β : ℕ → Bool) (i : Fin (4 * n)) (v : Bool) (hv : β i.val = !v)
+    (hload :
+      let k := (game p n).loadOthers (profile p n β) i (.inr (upper i))
+      (i.val % 4 = 0 ∧ if v then 1 ≤ k else k = 0) ∨
+      (i.val % 4 = 1 ∧ if v then k ≤ 1 else 2 ≤ k)) :
+    BestResponseMove (game p n).cost (profile p n (Function.update β i.val v)) (profile p n β) := by
+  have hl : (lower i).val = i.val / 4 := rfl
+  have hpos := Nat.one_le_pow (i.val / 4) 4 (by norm_num)
+  have hpow : 4 ^ (i.val / 4) * 4 ≤ 4 ^ n := by
+    rw [← pow_succ]
+    exact Nat.pow_le_pow_right (by norm_num) (by omega)
+  have hupper := min_three_mul_bounds ((game p n).loadOthers (profile p n β) i (.inr (upper i)))
+    (4 ^ (i.val / 4) * 4)
+  have hlower := min_three_mul_bounds ((game p n).loadOthers (profile p n β) i (.inr (lower i)))
+    (4 ^ (i.val / 4))
+  refine bestResponseMove_of_lt p n β i v hv ?_ ?_
+  all_goals
+    rcases hload with ⟨hi, hk⟩ | ⟨hi, hk⟩ <;> cases v <;>
+      simp [strat, sum_weight_A, sum_weight_B] at hk ⊢ <;>
+      simp [weight, place, resDelay, privDelay, hi, p.hab, p.hac, p.hab.symm, p.hac.symm,
+        p.hbc.symm, p.haZ, p.hcZ, upper_val, hl, pow_succ] <;>
+      omega
 
 /-! ### Who uses the shared resources -/
 
@@ -574,24 +552,7 @@ private theorem place_eq_inr {R : Type} [DecidableEq R] {F : Finset (Finset R)}
   have hdn : lower j = m ↔ m.val = j.val / 4 :=
     ⟨fun h => h ▸ rfl, fun h => Fin.ext h.symm⟩
   unfold place
-  by_cases h0 : j.val % 4 = 0
-  · have h1 : ¬ j.val % 4 = 1 := by omega
-    by_cases ha : r = p.a
-    · subst ha
-      simp [h0, hup, p.hab]
-    · by_cases hb : r = p.b
-      · subst hb
-        simp [h0, ha, hdn]
-      · simp [h0, ha, hb]
-  · by_cases h1 : j.val % 4 = 1
-    · by_cases hb : r = p.b
-      · subst hb
-        simp [h1, hup, p.hbc]
-      · by_cases hc : r = p.c
-        · subst hc
-          simp [h1, hb, hdn]
-        · simp [h1, hb, hc]
-    · simp [h0, h1]
+  split_ifs <;> grind [p.hab, p.hbc]
 
 private theorem mem_uses_inr {R : Type} [DecidableEq R] {F : Finset (Finset R)}
     (p : Pattern R F) (n : ℕ) (β : ℕ → Bool) (j : Fin (4 * n)) (m : Fin (n + 1)) :
@@ -603,32 +564,9 @@ private theorem mem_uses_inr {R : Type} [DecidableEq R] {F : Finset (Finset R)}
   have hcA : p.c ∉ p.A := fun h => p.hcZ (p.hAZ _ h p.hac.symm)
   have haB : p.a ∉ p.B := fun h => p.haZ (p.hBZ _ h p.hab p.hac)
   change (.inr m : Res R n) ∈ (strat p (β j.val)).1.map (emb p n j) ↔ _
-  rw [Finset.mem_map]
-  simp only [emb, Function.Embedding.coeFn_mk, place_eq_inr]
-  cases β j.val
-  · change (∃ r ∈ p.A, _) ↔ _
-    constructor
-    · rintro ⟨r, hr, ⟨h0, rfl, hm⟩ | ⟨h0, rfl, hm⟩ | ⟨h1, rfl, hm⟩ | ⟨h1, rfl, hm⟩⟩
-      · exact Or.inl ⟨h0, rfl, hm⟩
-      · exact absurd hr hbA
-      · exact absurd hr hbA
-      · exact absurd hr hcA
-    · rintro (⟨h0, -, hm⟩ | ⟨-, h, -⟩ | ⟨-, h, -⟩)
-      · exact ⟨p.a, p.haA, Or.inl ⟨h0, rfl, hm⟩⟩
-      · cases h
-      · cases h
-  · change (∃ r ∈ p.B, _) ↔ _
-    constructor
-    · rintro ⟨r, hr, ⟨h0, rfl, hm⟩ | ⟨h0, rfl, hm⟩ | ⟨h1, rfl, hm⟩ | ⟨h1, rfl, hm⟩⟩
-      · exact absurd hr haB
-      · exact Or.inr (Or.inl ⟨h0, rfl, hm⟩)
-      · exact Or.inr (Or.inr ⟨h1, rfl, Or.inl hm⟩)
-      · exact Or.inr (Or.inr ⟨h1, rfl, Or.inr hm⟩)
-    · rintro (⟨-, h, -⟩ | ⟨h0, -, hm⟩ | ⟨h1, -, hm | hm⟩)
-      · cases h
-      · exact ⟨p.b, p.hbB, Or.inr (Or.inl ⟨h0, rfl, hm⟩)⟩
-      · exact ⟨p.b, p.hbB, Or.inr (Or.inr (Or.inl ⟨h1, rfl, hm⟩))⟩
-      · exact ⟨p.c, p.hcB, Or.inr (Or.inr (Or.inr ⟨h1, rfl, hm⟩))⟩
+  cases β j.val <;>
+    simp only [strat, Finset.mem_map, emb, Function.Embedding.coeFn_mk, place_eq_inr] <;>
+    grind [p.haA, p.hbB, p.hcB]
 
 private theorem bool_contra {β : ℕ → Bool} {k k' : ℕ} (h : k = k') (h1 : β k = true)
     (h2 : β k' = false) : False := by
@@ -713,45 +651,15 @@ private theorem two_le_loadOthers_y {R : Type} [DecidableEq R] {F : Finset (Fins
 
 `move_xA` moves player `4ℓ` to `A`, `move_yB` moves player `4ℓ + 1` to `B`, and so on. -/
 
-private theorem min_three_mul_bounds (k P : ℕ) :
-    P ≤ min (k + 1) 3 * P ∧ min (k + 1) 3 * P ≤ 3 * P ∧ (k = 0 → min (k + 1) 3 * P = P) ∧
-      (1 ≤ k → 2 * P ≤ min (k + 1) 3 * P) ∧ (k ≤ 1 → min (k + 1) 3 * P ≤ 2 * P) ∧
-      (2 ≤ k → min (k + 1) 3 * P = 3 * P) := by
-  rcases Nat.lt_or_ge k 2 with hk | hk
-  · rw [min_eq_left (by omega : k + 1 ≤ 3)]
-    rcases (by omega : k = 0 ∨ k = 1) with rfl | rfl <;> omega
-  · rw [min_eq_right (by omega : 3 ≤ k + 1)]
-    omega
-
-private theorem four_pow_mul_four_le {ℓ n : ℕ} (h : ℓ < n) : 4 ^ ℓ * 4 ≤ 4 ^ n := by
-  rw [← pow_succ]
-  exact Nat.pow_le_pow_right (by norm_num) h
-
 /- Player `4ℓ` switches from `B` to `A` when no other player uses the resource `ℓ + 1`. -/
 private theorem move_xA {R : Type} [DecidableEq R] {F : Finset (Finset R)} (p : Pattern R F)
     (n ℓ : ℕ) (hℓ : ℓ < n) (β : ℕ → Bool) (hx : β (4 * ℓ) = true)
     (hy : β (4 * ℓ + 1) = false) (hup : β (4 * ℓ + 4) = false ∧ β (4 * ℓ + 5) = false) :
     BestResponseMove (game p n).cost (profile p n (Function.update β (4 * ℓ) false))
       (profile p n β) := by
-  obtain ⟨i, hi⟩ : ∃ i : Fin (4 * n), i.val = 4 * ℓ := ⟨⟨4 * ℓ, by omega⟩, rfl⟩
-  have h0 : i.val % 4 = 0 := by omega
-  have hq : i.val / 4 = ℓ := by omega
-  have hc := loadOthers_x_eq_zero p n β i h0 (by rw [hi]; exact hy) (by rw [hi]; exact hup.1)
-    (by rw [hi]; exact hup.2)
-  have m1 :=
-    min_three_mul_bounds ((game p n).loadOthers (profile p n β) i (.inr (upper i))) (4 ^ ℓ * 4)
-  have m2 := min_three_mul_bounds ((game p n).loadOthers (profile p n β) i (.inr (lower i))) (4 ^ ℓ)
-  have hP := Nat.one_le_pow ℓ 4 (by norm_num)
-  have hQ := four_pow_mul_four_le hℓ
-  rw [← hi]
-  refine bestResponseMove_of_lt p n β i false (by rw [hi]; exact hx) ?_ ?_
-  · change ∑ r ∈ p.A, weight p n β i r < ∑ r ∈ p.B, weight p n β i r
-    rw [sum_weight_A, sum_weight_B, weight_xa p n β i h0, weight_xb p n β i h0,
-      weight_xc p n β i h0, hq, pow_succ]
-    omega
-  · change ∑ r ∈ p.A, weight p n β i r ≤ 6 * 4 ^ n
-    rw [sum_weight_A, weight_xa p n β i h0, hq, pow_succ]
-    omega
+  let i : Fin (4 * n) := ⟨4 * ℓ, by omega⟩
+  have h0 : i.val % 4 = 0 := by simp [i]
+  exact move_of_load p n β i false hx (.inl ⟨h0, loadOthers_x_eq_zero p n β i h0 hy hup.1 hup.2⟩)
 
 /- Player `4ℓ + 1` switches from `A` to `B` when at most one other player uses the resource
 `ℓ + 1`. -/
@@ -760,77 +668,33 @@ private theorem move_yB {R : Type} [DecidableEq R] {F : Finset (Finset R)} (p : 
     (hup : β (4 * ℓ + 4) = false ∧ β (4 * ℓ + 5) = false) :
     BestResponseMove (game p n).cost (profile p n (Function.update β (4 * ℓ + 1) true))
       (profile p n β) := by
-  obtain ⟨i, hi⟩ : ∃ i : Fin (4 * n), i.val = 4 * ℓ + 1 := ⟨⟨4 * ℓ + 1, by omega⟩, rfl⟩
-  have h1 : i.val % 4 = 1 := by omega
-  have hq : i.val / 4 = ℓ := by omega
-  have hc := loadOthers_y_le_one p n β i h1 (by rw [hi]; exact hup.1) (by rw [hi]; exact hup.2)
-  have m1 :=
-    min_three_mul_bounds ((game p n).loadOthers (profile p n β) i (.inr (upper i))) (4 ^ ℓ * 4)
-  have m2 := min_three_mul_bounds ((game p n).loadOthers (profile p n β) i (.inr (lower i))) (4 ^ ℓ)
-  have hP := Nat.one_le_pow ℓ 4 (by norm_num)
-  have hQ := four_pow_mul_four_le hℓ
-  rw [← hi]
-  refine bestResponseMove_of_lt p n β i true (by rw [hi]; exact hy) ?_ ?_
-  · change ∑ r ∈ p.B, weight p n β i r < ∑ r ∈ p.A, weight p n β i r
-    rw [sum_weight_A, sum_weight_B, weight_ya p n β i h1, weight_yb p n β i h1,
-      weight_yc p n β i h1, hq, pow_succ]
-    omega
-  · change ∑ r ∈ p.B, weight p n β i r ≤ 6 * 4 ^ n
-    rw [sum_weight_B, weight_yb p n β i h1, weight_yc p n β i h1, hq, pow_succ]
-    omega
+  let i : Fin (4 * n) := ⟨4 * ℓ + 1, by omega⟩
+  have h1 : i.val % 4 = 1 := by dsimp [i]; omega
+  exact move_of_load p n β i true hy (.inr ⟨h1, loadOthers_y_le_one p n β i h1 hup.1 hup.2⟩)
 
 /- Player `4ℓ + 1` switches from `B` to `A` when player `4ℓ` plays `A` and one of the players
 `4ℓ + 4`, `4ℓ + 5` plays `B`. -/
 private theorem move_yA {R : Type} [DecidableEq R] {F : Finset (Finset R)} (p : Pattern R F)
-    (n ℓ : ℕ) (hℓ : ℓ < n) (β : ℕ → Bool) (hy : β (4 * ℓ + 1) = true)
+    (n ℓ : ℕ) (β : ℕ → Bool) (hy : β (4 * ℓ + 1) = true)
     (hx : β (4 * ℓ) = false) (hup : ℓ + 1 < n ∧ (β (4 * ℓ + 4) = true ∨ β (4 * ℓ + 5) = true)) :
     BestResponseMove (game p n).cost (profile p n (Function.update β (4 * ℓ + 1) false))
       (profile p n β) := by
-  obtain ⟨i, hi⟩ : ∃ i : Fin (4 * n), i.val = 4 * ℓ + 1 := ⟨⟨4 * ℓ + 1, by omega⟩, rfl⟩
-  have h1 : i.val % 4 = 1 := by omega
-  have hq : i.val / 4 = ℓ := by omega
-  have hc := two_le_loadOthers_y p n β i h1 (by rw [hi]; exact hx) (by omega)
-    (by rw [hi]; exact hup.2)
-  have m1 :=
-    min_three_mul_bounds ((game p n).loadOthers (profile p n β) i (.inr (upper i))) (4 ^ ℓ * 4)
-  have m2 := min_three_mul_bounds ((game p n).loadOthers (profile p n β) i (.inr (lower i))) (4 ^ ℓ)
-  have hP := Nat.one_le_pow ℓ 4 (by norm_num)
-  have hQ := four_pow_mul_four_le hℓ
-  rw [← hi]
-  refine bestResponseMove_of_lt p n β i false (by rw [hi]; exact hy) ?_ ?_
-  · change ∑ r ∈ p.A, weight p n β i r < ∑ r ∈ p.B, weight p n β i r
-    rw [sum_weight_A, sum_weight_B, weight_ya p n β i h1, weight_yb p n β i h1,
-      weight_yc p n β i h1, hq, pow_succ]
-    omega
-  · change ∑ r ∈ p.A, weight p n β i r ≤ 6 * 4 ^ n
-    rw [sum_weight_A, weight_ya p n β i h1, hq, pow_succ]
-    omega
+  let i : Fin (4 * n) := ⟨4 * ℓ + 1, by omega⟩
+  have h1 : i.val % 4 = 1 := by dsimp [i]; omega
+  exact move_of_load p n β i false hy
+    (.inr ⟨h1, two_le_loadOthers_y p n β i h1 hx (by dsimp [i]; omega) hup.2⟩)
 
 /- Player `4ℓ` switches from `A` to `B` when one of the players `4ℓ + 4`, `4ℓ + 5` plays
 `B`. -/
 private theorem move_xB {R : Type} [DecidableEq R] {F : Finset (Finset R)} (p : Pattern R F)
-    (n ℓ : ℕ) (hℓ : ℓ < n) (β : ℕ → Bool) (hx : β (4 * ℓ) = false)
+    (n ℓ : ℕ) (β : ℕ → Bool) (hx : β (4 * ℓ) = false)
     (hup : ℓ + 1 < n ∧ (β (4 * ℓ + 4) = true ∨ β (4 * ℓ + 5) = true)) :
     BestResponseMove (game p n).cost (profile p n (Function.update β (4 * ℓ) true))
       (profile p n β) := by
-  obtain ⟨i, hi⟩ : ∃ i : Fin (4 * n), i.val = 4 * ℓ := ⟨⟨4 * ℓ, by omega⟩, rfl⟩
-  have h0 : i.val % 4 = 0 := by omega
-  have hq : i.val / 4 = ℓ := by omega
-  have hc := one_le_loadOthers_x p n β i h0 (by omega) (by rw [hi]; exact hup.2)
-  have m1 :=
-    min_three_mul_bounds ((game p n).loadOthers (profile p n β) i (.inr (upper i))) (4 ^ ℓ * 4)
-  have m2 := min_three_mul_bounds ((game p n).loadOthers (profile p n β) i (.inr (lower i))) (4 ^ ℓ)
-  have hP := Nat.one_le_pow ℓ 4 (by norm_num)
-  have hQ := four_pow_mul_four_le hℓ
-  rw [← hi]
-  refine bestResponseMove_of_lt p n β i true (by rw [hi]; exact hx) ?_ ?_
-  · change ∑ r ∈ p.B, weight p n β i r < ∑ r ∈ p.A, weight p n β i r
-    rw [sum_weight_A, sum_weight_B, weight_xa p n β i h0, weight_xb p n β i h0,
-      weight_xc p n β i h0, hq, pow_succ]
-    omega
-  · change ∑ r ∈ p.B, weight p n β i r ≤ 6 * 4 ^ n
-    rw [sum_weight_B, weight_xb p n β i h0, weight_xc p n β i h0, hq, pow_succ]
-    omega
+  let i : Fin (4 * n) := ⟨4 * ℓ, by omega⟩
+  have h0 : i.val % 4 = 0 := by simp [i]
+  exact move_of_load p n β i true hx
+    (.inl ⟨h0, one_le_loadOthers_x p n β i h0 (by dsimp [i]; omega) hup.2⟩)
 
 /-! ### Sequences of best-response moves -/
 
@@ -900,8 +764,8 @@ private theorem reach_level {R : Type} [DecidableEq R] {F : Finset (Finset R)}
       · exact hy
       · exact hup.1
       · exact hup.2
-    · refine reach_trans (reach_single (move_yA p n 0 hn β hy hx hup)) (reach_single ?_)
-      refine move_xB p n 0 hn _ ?_ ⟨hup.1, ?_⟩
+    · refine reach_trans (reach_single (move_yA p n 0 β hy hx hup)) (reach_single ?_)
+      refine move_xB p n 0 _ ?_ ⟨hup.1, ?_⟩
       · rw [Function.update_of_ne (by omega)]
         exact hx
       · rw [Function.update_of_ne (by omega), Function.update_of_ne (by omega)]
@@ -949,7 +813,7 @@ private theorem reach_level {R : Type} [DecidableEq R] {F : Finset (Finset R)}
         | rw [rest_x hlo (by omega) (by omega)]
         | rw [rest_y hlo (by omega) (by omega)]
     · -- level `ℓ + 1` goes from `(A, B)` to `(B, A)`; level `ℓ` goes up and back down
-      have m₁ := move_yA p n (ℓ + 1) hn β hy hx hup
+      have m₁ := move_yA p n (ℓ + 1) β hy hx hup
       obtain ⟨L₁, hL₁, r₁⟩ := (ih' (Function.update β (4 * (ℓ + 1) + 1) false)
         (fun k hk => by rw [Function.update_of_ne (by omega)]; exact hlo k (by omega))).1
         (by rw [Function.update_of_ne (by omega)]; exact rest_x hlo (by omega) (by omega))
@@ -958,7 +822,7 @@ private theorem reach_level {R : Type} [DecidableEq R] {F : Finset (Finset R)}
           rw [Function.update_of_ne (by omega), show 4 * ℓ + 4 = 4 * (ℓ + 1) by ring]
           exact hx,
           by rw [show 4 * ℓ + 5 = 4 * (ℓ + 1) + 1 by ring, Function.update_self]⟩
-      have m₂ := move_xB p n (ℓ + 1) hn (Function.update (Function.update
+      have m₂ := move_xB p n (ℓ + 1) (Function.update (Function.update
           (Function.update β (4 * (ℓ + 1) + 1) false) (4 * ℓ) false) (4 * ℓ + 1) true)
         (by rw [Function.update_of_ne (by omega), Function.update_of_ne (by omega),
             Function.update_of_ne (by omega)]; exact hx)

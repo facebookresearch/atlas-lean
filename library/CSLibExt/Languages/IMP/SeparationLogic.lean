@@ -93,169 +93,49 @@ theorem star_def {P Q : HAssertion} {s : State} {h : Heap} :
   Iff.rfl
 
 theorem star_comm {P Q : HAssertion} : (P ⋆ Q).Entails (Q ⋆ P) := by
-  intro s h hPQ
-  rw [star_def] at hPQ ⊢
-  obtain ⟨h₁, h₂, hd, heq, hP, hQ⟩ := hPQ
-  refine ⟨h₂, h₁, hd.symm, ?_, hQ, hP⟩
-  rw [heq]
-  exact Finmap.union_comm_of_disjoint hd
-
-private theorem disjoint_union_left_iff {h₁ h₂ h₃ : Heap} :
-    Heap.Disjoint (h₁ ∪ h₂) h₃ ↔ Heap.Disjoint h₁ h₃ ∧ Heap.Disjoint h₂ h₃ :=
-  Finmap.disjoint_union_left h₁ h₂ h₃
-
-private theorem disjoint_union_right_iff {h₁ h₂ h₃ : Heap} :
-    Heap.Disjoint h₁ (h₂ ∪ h₃) ↔ Heap.Disjoint h₁ h₂ ∧ Heap.Disjoint h₁ h₃ :=
-  Finmap.disjoint_union_right h₁ h₂ h₃
+  rintro s _ ⟨h₁, h₂, hd, rfl, hP, hQ⟩
+  exact ⟨h₂, h₁, hd.symm, Finmap.union_comm_of_disjoint hd, hQ, hP⟩
 
 theorem star_assoc {P Q R : HAssertion} :
     ((P ⋆ Q) ⋆ R) = (P ⋆ (Q ⋆ R)) := by
   funext s h
-  apply propext
-  simp only [star_def]
-  constructor
-  · rintro ⟨h₁₂, h₃, hd, heq, ⟨h₁, h₂, hd₁₂, heq₁₂, hP, hQ⟩, hR⟩
-    rw [heq₁₂] at hd
-    obtain ⟨hd₁₃, hd₂₃⟩ := disjoint_union_left_iff.mp hd
-    refine ⟨h₁, h₂ ∪ h₃, disjoint_union_right_iff.mpr ⟨hd₁₂, hd₁₃⟩, ?_,
-      hP, ⟨h₂, h₃, hd₂₃, rfl, hQ, hR⟩⟩
-    rw [heq, heq₁₂]
-    exact Finmap.union_assoc
-  · rintro ⟨h₁, h₂₃, hd, heq, hP, ⟨h₂, h₃, hd₂₃, heq₂₃, hQ, hR⟩⟩
-    rw [heq₂₃] at hd
-    obtain ⟨hd₁₂, hd₁₃⟩ := disjoint_union_right_iff.mp hd
-    refine ⟨h₁ ∪ h₂, h₃, disjoint_union_left_iff.mpr ⟨hd₁₃, hd₂₃⟩, ?_,
+  refine propext ⟨?_, ?_⟩
+  · rintro ⟨_, h₃, hd, rfl, ⟨h₁, h₂, hd₁₂, rfl, hP, hQ⟩, hR⟩
+    obtain ⟨hd₁₃, hd₂₃⟩ := (Finmap.disjoint_union_left _ _ _).1 hd
+    exact ⟨h₁, h₂ ∪ h₃, (Finmap.disjoint_union_right _ _ _).2 ⟨hd₁₂, hd₁₃⟩, Finmap.union_assoc,
+      hP, h₂, h₃, hd₂₃, rfl, hQ, hR⟩
+  · rintro ⟨h₁, _, hd, rfl, hP, h₂, h₃, hd₂₃, rfl, hQ, hR⟩
+    obtain ⟨hd₁₂, hd₁₃⟩ := (Finmap.disjoint_union_right _ _ _).1 hd
+    exact ⟨h₁ ∪ h₂, h₃, (Finmap.disjoint_union_left _ _ _).2 ⟨hd₁₃, hd₂₃⟩, Finmap.union_assoc.symm,
       ⟨h₁, h₂, hd₁₂, rfl, hP, hQ⟩, hR⟩
-    rw [heq, heq₂₃, Finmap.union_assoc]
 
 theorem emp_star {P : HAssertion} : (emp ⋆ P) = P := by
   funext s h
-  apply propext
-  rw [star_def]
-  constructor
-  · rintro ⟨h₁, h₂, _hd, heq, hemp, hP⟩
-    have h1 : h₁ = ∅ := hemp
-    rw [heq, h1, Finmap.empty_union]
-    exact hP
-  · intro hP
-    exact ⟨∅, h, Heap.disjoint_empty_left h, Finmap.empty_union.symm, rfl, hP⟩
+  refine propext ⟨?_, fun hP =>
+    ⟨∅, h, Heap.disjoint_empty_left h, Finmap.empty_union.symm, rfl, hP⟩⟩
+  rintro ⟨_, h₂, -, rfl, rfl, hP⟩
+  rwa [Finmap.empty_union]
 
 theorem star_emp {P : HAssertion} : (P ⋆ emp) = P := by
   funext s h
-  apply propext
-  rw [star_def]
-  constructor
-  · rintro ⟨h₁, h₂, _hd, heq, hP, hemp⟩
-    have h2 : h₂ = ∅ := hemp
-    rw [heq, h2, Finmap.union_empty]
-    exact hP
-  · intro hP
-    exact ⟨h, ∅, Heap.disjoint_empty_right h, Finmap.union_empty.symm, hP, rfl⟩
+  refine propext ⟨?_, fun hP =>
+    ⟨h, ∅, Heap.disjoint_empty_right h, Finmap.union_empty.symm, hP, rfl⟩⟩
+  rintro ⟨h₁, _, -, rfl, hP, rfl⟩
+  rwa [Finmap.union_empty]
 
 theorem star_mono {P₁ P₂ Q₁ Q₂ : HAssertion}
     (hP : P₁.Entails P₂) (hQ : Q₁.Entails Q₂) :
-    (P₁ ⋆ Q₁).Entails (P₂ ⋆ Q₂) := by
-  intro s h hstar
-  rw [star_def] at hstar ⊢
-  obtain ⟨h₁, h₂, hd, heq, h1, h2⟩ := hstar
-  exact ⟨h₁, h₂, hd, heq, hP h1, hQ h2⟩
+    (P₁ ⋆ Q₁).Entails (P₂ ⋆ Q₂) :=
+  fun _ _ ⟨h₁, h₂, hd, heq, h1, h2⟩ => ⟨h₁, h₂, hd, heq, hP h1, hQ h2⟩
 
 theorem pointsTo_disjoint_false {a v w : Nat} :
     (pointsTo a v ⋆ pointsTo a w).Entails (fun _ _ => False) := by
-  intro s h hstar
-  rw [star_def] at hstar
-  obtain ⟨h₁, h₂, hd, _heq, h1, h2⟩ := hstar
-  have e1 : h₁ = Finmap.singleton a v := h1
-  have e2 : h₂ = Finmap.singleton a w := h2
-  have m1 : a ∈ h₁ := by simp [e1]
-  have m2 : a ∈ h₂ := by simp [e2]
-  exact hd a m1 m2
+  rintro s _ ⟨_, _, hd, -, rfl, rfl⟩
+  exact hd a (by simp) (by simp)
 
 end HAssertion
 
 open scoped HAssertion
-
-private theorem steps_eq_of_fst_skip {cfg cfg' : HConfig}
-    (hskip : cfg.1 = .skip) (hsteps : HSteps cfg cfg') : cfg' = cfg := by
-  obtain ⟨c, s, h⟩ := cfg
-  change c = .skip at hskip
-  subst hskip
-  exact HSteps.skip_eq hsteps
-
-private theorem safe_of_step_to_skip {c : HeapCmd} {s : State} {h : Heap}
-    (hex : ∃ cfg', HStep (c, s, h) cfg')
-    (hskip : ∀ cfg', HStep (c, s, h) cfg' → cfg'.1 = .skip) :
-    Safe (c, s, h) := by
-  intro cfg' hsteps
-  rcases Relation.ReflTransGen.cases_head hsteps with rfl |
-    ⟨next, hstep, htail⟩
-  · exact Or.inr hex
-  · have heq : cfg' = next := steps_eq_of_fst_skip (hskip next hstep) htail
-    rw [heq]
-    exact Or.inl (hskip next hstep)
-
-private theorem step_of_steps_to_skip {c : HeapCmd} {s s' : State}
-    {h h' : Heap}
-    (hskip : ∀ cfg', HStep (c, s, h) cfg' → cfg'.1 = .skip)
-    (hne : c ≠ .skip) (hsteps : HSteps (c, s, h) (.skip, s', h')) :
-    HStep (c, s, h) (.skip, s', h') := by
-  rcases Relation.ReflTransGen.cases_head hsteps with heq |
-    ⟨next, hstep, htail⟩
-  · simp only [Prod.mk.injEq] at heq
-    exact absurd heq.1 hne
-  · have hnext : next = (.skip, s', h') :=
-      (steps_eq_of_fst_skip (hskip next hstep) htail).symm
-    subst hnext
-    exact hstep
-
-namespace HSteps
-
-private theorem seq_cases {c₁ c₂ : HeapCmd} {s : State} {h : Heap}
-    {cfg : HConfig} (hsteps : HSteps (.seq c₁ c₂, s, h) cfg) :
-    (∃ c₁' s' h', cfg = (.seq c₁' c₂, s', h') ∧
-      HSteps (c₁, s, h) (c₁', s', h')) ∨
-    (∃ sₘ hₘ, HSteps (c₁, s, h) (.skip, sₘ, hₘ) ∧
-      HSteps (c₂, sₘ, hₘ) cfg) := by
-  have key : ∀ {cfg : HConfig}, HSteps (.seq c₁ c₂, s, h) cfg →
-      (∃ c₁' s' h', cfg = (.seq c₁' c₂, s', h') ∧
-        HSteps (c₁, s, h) (c₁', s', h')) ∨
-      (∃ sₘ hₘ, HSteps (c₁, s, h) (.skip, sₘ, hₘ) ∧
-        HSteps (c₂, sₘ, hₘ) cfg) := by
-    intro cfg hsteps
-    induction hsteps with
-    | refl => exact Or.inl ⟨c₁, s, h, rfl, .refl⟩
-    | tail _hprev hstep ih =>
-        rcases ih with ⟨c₁', s', h', rfl, hs1⟩ | ⟨sₘ, hₘ, hs1, hs2⟩
-        · rw [HStep.seq_iff] at hstep
-          rcases hstep with ⟨hskip, rfl⟩ | ⟨c₁'', s'', h'', hinner, rfl⟩
-          · subst hskip
-            exact Or.inr ⟨s', h', hs1, .refl⟩
-          · exact Or.inl ⟨c₁'', s'', h'', rfl, hs1.tail hinner⟩
-        · exact Or.inr ⟨sₘ, hₘ, hs1, hs2.tail hstep⟩
-  exact key hsteps
-
-end HSteps
-
-private theorem insert_empty_singleton (a v : Nat) :
-    Finmap.insert a v (∅ : Heap) = (Finmap.singleton a v : Heap) := by
-  apply Finmap.ext_lookup
-  intro x
-  by_cases hx : x = a
-  · subst hx
-    rw [Finmap.lookup_insert, Finmap.lookup_singleton_eq]
-  · rw [Finmap.lookup_insert_of_ne _ hx, Finmap.lookup_empty,
-      Finmap.lookup_eq_none.mpr (by rw [Finmap.mem_singleton]; exact hx)]
-
-private theorem erase_singleton_self (a v : Nat) :
-    Finmap.erase a (Finmap.singleton a v : Heap) = (∅ : Heap) := by
-  apply Finmap.ext_lookup
-  intro x
-  by_cases hx : x = a
-  · subst hx
-    rw [Finmap.lookup_erase, Finmap.lookup_empty]
-  · rw [Finmap.lookup_erase_ne hx,
-      Finmap.lookup_eq_none.mpr (by rw [Finmap.mem_singleton]; exact hx),
-      Finmap.lookup_empty]
 
 /-- **Separation-logic triple validity.** For heap assertions $P$, $Q$ and a heap command $c$,
 the triple $\lbrace P \rbrace\ c\ \lbrace Q \rbrace$ is valid (in the fault-avoiding sense)
@@ -267,188 +147,118 @@ def SepValid (P : HAssertion) (c : HeapCmd) (Q : HAssertion) : Prop :=
   ∀ ⦃s h⦄, P s h → Safe (c, s, h) ∧
     ∀ ⦃s' h'⦄, HSteps (c, s, h) (.skip, s', h') → Q s' h'
 
-/-- The configurations arising during a while-loop execution: at the
-loop head with the invariant, at the unfolded conditional, or inside
-the body partway through an iteration begun with the invariant and a
-true guard. -/
-private def WhilePhase (I : HAssertion) (guard : BExp) (body : HeapCmd)
-    (cfg : HConfig) : Prop :=
-  (∃ s h, cfg = (.while guard body, s, h) ∧ I s h) ∨
-  (∃ s h, cfg = (.ite guard (.seq body (.while guard body)) .skip, s, h) ∧
-    I s h) ∨
-  (∃ c s h s₀ h₀, cfg = (.seq c (.while guard body), s, h) ∧
-    HSteps (body, s₀, h₀) (c, s, h) ∧ I s₀ h₀ ∧ guard.eval s₀ = true)
+/-- An invariant proves a triple. Let $\Phi$ be a predicate on heap configurations. If every
+configuration $(c, s, h)$ with $P(s, h)$ satisfies $\Phi$, every heap step from a configuration
+satisfying $\Phi$ leads to one satisfying $\Phi$, and every configuration satisfying $\Phi$
+either is $(\mathtt{skip}, s, h)$ for some $s$ and $h$ with $Q(s, h)$ or can take a heap step,
+then the triple $\lbrace P \rbrace\ c\ \lbrace Q \rbrace$ is valid. -/
+private theorem sepValid_of_invariant {P Q : HAssertion} {c : HeapCmd} (Φ : HConfig → Prop)
+    (h0 : ∀ ⦃s h⦄, P s h → Φ (c, s, h)) (hstep : ∀ ⦃cfg cfg'⦄, Φ cfg → HStep cfg cfg' → Φ cfg')
+    (hend : ∀ ⦃cfg⦄, Φ cfg → (∃ s h, cfg = (.skip, s, h) ∧ Q s h) ∨ ∃ cfg', HStep cfg cfg') :
+    SepValid P c Q := by
+  intro s h hP
+  have hΦ : ∀ cfg, HSteps (c, s, h) cfg → Φ cfg := fun cfg hs => by
+    induction hs with
+    | refl => exact h0 hP
+    | tail _ h ih => exact hstep ih h
+  refine ⟨fun cfg hs => (hend (hΦ cfg hs)).imp_left ?_, fun s' h' hs => ?_⟩
+  · rintro ⟨s, h, rfl, -⟩
+    rfl
+  · obtain ⟨_, _, ⟨⟩, hQ⟩ | ⟨_, h⟩ := hend (hΦ _ hs)
+    exacts [hQ, absurd h HStep.skip_not_step]
 
-private theorem WhilePhase.step {I : HAssertion} {guard : BExp}
-    {body : HeapCmd}
-    (hbody : SepValid (fun s h => I s h ∧ guard.eval s = true) body I)
-    {cfg cfg' : HConfig} (hphase : WhilePhase I guard body cfg)
-    (hstep : HStep cfg cfg') :
-    WhilePhase I guard body cfg' ∨
-      ∃ s h, cfg' = (.skip, s, h) ∧ I s h ∧ guard.eval s = false := by
-  rcases hphase with ⟨s, h, rfl, hI⟩ | ⟨s, h, rfl, hI⟩ |
-    ⟨c, s, h, s₀, h₀, rfl, hprefix, hI₀, hg₀⟩
-  · rw [HStep.while_iff] at hstep
-    subst hstep
-    exact Or.inl (Or.inr (Or.inl ⟨s, h, rfl, hI⟩))
-  · rw [HStep.ite_iff] at hstep
-    rcases hstep with ⟨hg, rfl⟩ | ⟨hg, rfl⟩
-    · exact Or.inl (Or.inr (Or.inr ⟨body, s, h, s, h, rfl, .refl, hI, hg⟩))
-    · exact Or.inr ⟨s, h, rfl, hI, hg⟩
-  · rw [HStep.seq_iff] at hstep
-    rcases hstep with ⟨hskip, rfl⟩ | ⟨c', s', h', hinner, rfl⟩
-    · subst hskip
-      obtain ⟨-, hterm⟩ := hbody ⟨hI₀, hg₀⟩
-      exact Or.inl (Or.inl ⟨s, h, rfl, hterm hprefix⟩)
-    · exact Or.inl (Or.inr (Or.inr
-        ⟨c', s', h', s₀, h₀, rfl, hprefix.tail hinner, hI₀, hg₀⟩))
+/-- A configuration is safe for $Q$ when it is safe and $Q(s, h)$ holds whenever it reaches
+$(\mathtt{skip}, s, h)$ in finitely many heap steps. -/
+private def SafeFor (Q : HAssertion) (cfg : HConfig) : Prop :=
+  Safe cfg ∧ ∀ ⦃s h⦄, HSteps cfg (.skip, s, h) → Q s h
 
-private theorem WhilePhase.exists_step {I : HAssertion} {guard : BExp}
-    {body : HeapCmd}
-    (hbody : SepValid (fun s h => I s h ∧ guard.eval s = true) body I)
-    {cfg : HConfig} (hphase : WhilePhase I guard body cfg) :
-    ∃ cfg'', HStep cfg cfg'' := by
-  rcases hphase with ⟨s, h, rfl, _hI⟩ | ⟨s, h, rfl, _hI⟩ |
-    ⟨c, s, h, s₀, h₀, rfl, hprefix, hI₀, hg₀⟩
-  · exact ⟨_, .whileStep guard body s h⟩
-  · cases hg : guard.eval s with
-    | true => exact ⟨_, .iteTrue hg⟩
-    | false => exact ⟨_, .iteFalse hg⟩
-  · obtain ⟨hsafe, -⟩ := hbody ⟨hI₀, hg₀⟩
-    rcases hsafe _ hprefix with hsk | ⟨cfg'', hstep⟩
-    · have hsk' : c = .skip := hsk
-      subst hsk'
-      exact ⟨_, .seqSkip (.while guard body) s h⟩
-    · exact ⟨_, .seqStep hstep⟩
+/-- If a configuration is safe for $Q$, then so is every configuration it steps to. -/
+private theorem SafeFor.step {Q : HAssertion} {cfg cfg' : HConfig} (hc : SafeFor Q cfg)
+    (h : HStep cfg cfg') : SafeFor Q cfg' :=
+  ⟨hc.1.of_steps (.single h), fun _ _ hs => hc.2 (.head h hs)⟩
 
-private theorem WhilePhase.of_steps {I : HAssertion} {guard : BExp}
-    {body : HeapCmd}
-    (hbody : SepValid (fun s h => I s h ∧ guard.eval s = true) body I)
-    {cfg cfg' : HConfig} (hphase : WhilePhase I guard body cfg)
-    (hsteps : HSteps cfg cfg') :
-    WhilePhase I guard body cfg' ∨
-      ∃ s h, cfg' = (.skip, s, h) ∧ I s h ∧ guard.eval s = false := by
-  have key : ∀ {cfg' : HConfig}, HSteps cfg cfg' →
-      WhilePhase I guard body cfg' ∨
-        ∃ s h, cfg' = (.skip, s, h) ∧ I s h ∧ guard.eval s = false := by
-    intro cfg' hsteps
-    induction hsteps with
-    | refl => exact Or.inl hphase
-    | tail _hprev hstep ih =>
-        rcases ih with hph | ⟨s₁, h₁, rfl, -, -⟩
-        · exact WhilePhase.step hbody hph hstep
-        · exact absurd hstep HStep.skip_not_step
-  exact key hsteps
+/-- A configuration that is safe for $Q$ either is $(\mathtt{skip}, s, h)$ for some $s$ and $h$
+with $Q(s, h)$ or can take a heap step. -/
+private theorem SafeFor.skip_or_step {Q : HAssertion} {cfg : HConfig} (hc : SafeFor Q cfg) :
+    (∃ s h, cfg = (.skip, s, h) ∧ Q s h) ∨ ∃ cfg', HStep cfg cfg' := by
+  obtain ⟨c, s, h⟩ := cfg
+  refine (hc.1 _ .refl).imp_left fun hskip => ?_
+  obtain rfl : c = .skip := hskip
+  exact ⟨s, h, rfl, hc.2 .refl⟩
+
+/-- If $(c_1, s, h)$ is safe for $R$, then $(c_1; c_2, s, h)$ can take a heap step, and every heap
+step from it leads either to $(c_2, s, h)$, with $R(s, h)$, or to $(c_1'; c_2, s', h')$ for some
+$(c_1', s', h')$ that is safe for $R$. -/
+private theorem SafeFor.seq_step {R : HAssertion} {c₁ c₂ : HeapCmd} {s : State} {h : Heap}
+    (hc : SafeFor R (c₁, s, h)) : (∃ cfg', HStep (.seq c₁ c₂, s, h) cfg') ∧
+      ∀ cfg', HStep (.seq c₁ c₂, s, h) cfg' → (cfg' = (c₂, s, h) ∧ R s h) ∨
+        ∃ c₁' s' h', cfg' = (.seq c₁' c₂, s', h') ∧ SafeFor R (c₁', s', h') := by
+  refine ⟨?_, fun cfg' hst => ?_⟩
+  · obtain ⟨_, _, ⟨⟩, -⟩ | ⟨⟨_, _, _⟩, hst⟩ := hc.skip_or_step
+    exacts [⟨_, .seqSkip _ _ _⟩, ⟨_, .seqStep hst⟩]
+  · obtain ⟨rfl, rfl⟩ | ⟨c₁', s', h', hst', rfl⟩ := HStep.seq_iff.1 hst
+    exacts [.inl ⟨rfl, hc.2 .refl⟩, .inr ⟨_, _, _, rfl, hc.step hst'⟩]
 
 namespace SepValid
 
-theorem skip (P : HAssertion) : SepValid P .skip P := by
-  intro s h hP
-  refine ⟨?_, ?_⟩
-  · intro cfg' hsteps
-    have heq := HSteps.skip_eq hsteps
-    subst heq
-    exact Or.inl rfl
-  · intro s' h' hsteps
-    have heq := HSteps.skip_eq hsteps
-    simp only [Prod.mk.injEq] at heq
-    obtain ⟨_hc, rfl, rfl⟩ := heq
-    exact hP
+theorem skip (P : HAssertion) : SepValid P .skip P :=
+  sepValid_of_invariant (fun cfg => ∃ s h, cfg = (.skip, s, h) ∧ P s h)
+    (fun s h hP => ⟨s, h, rfl, hP⟩)
+    (fun _ _ ⟨_, _, h, _⟩ hst => absurd (h ▸ hst) HStep.skip_not_step) fun _ => .inl
 
-/-- Validity of a triple for an atomic command. Let $c \ne \mathtt{skip}$ be a heap command
-such that every step from any configuration $(c, s, h)$ lands at a $\mathtt{skip}$
-configuration. If $(c, s, h)$ can take a step whenever $P(s, h)$ holds, and every step from
-$(c, s, h)$ with $P(s, h)$ to $(\mathtt{skip}, s', h')$ gives $Q(s', h')$, then the triple
-$\lbrace P \rbrace\ c\ \lbrace Q \rbrace$ is valid. -/
-private theorem of_atomic {P Q : HAssertion} {c : HeapCmd} (hne : c ≠ .skip)
-    (hskip : ∀ s h cfg', HStep (c, s, h) cfg' → cfg'.1 = .skip)
+/-- Validity of a triple for an atomic command. If $(c, s, h)$ can take a step whenever $P(s, h)$
+holds, and every step from $(c, s, h)$ with $P(s, h)$ lands at some $(\mathtt{skip}, s', h')$ with
+$Q(s', h')$, then the triple $\lbrace P \rbrace\ c\ \lbrace Q \rbrace$ is valid. -/
+private theorem of_atomic {P Q : HAssertion} {c : HeapCmd}
     (hex : ∀ ⦃s h⦄, P s h → ∃ cfg', HStep (c, s, h) cfg')
-    (hpost : ∀ ⦃s h s' h'⦄, P s h → HStep (c, s, h) (.skip, s', h') → Q s' h') :
-    SepValid P c Q := by
-  intro s h hP
-  refine ⟨safe_of_step_to_skip (hex hP) (hskip s h), ?_⟩
-  intro s' h' hsteps
-  exact hpost hP (step_of_steps_to_skip (hskip s h) hne hsteps)
+    (hpost : ∀ ⦃s h cfg'⦄, P s h → HStep (c, s, h) cfg' →
+      ∃ s' h', cfg' = (.skip, s', h') ∧ Q s' h') : SepValid P c Q := by
+  refine sepValid_of_invariant
+    (fun cfg => (∃ s h, cfg = (c, s, h) ∧ P s h) ∨ ∃ s h, cfg = (.skip, s, h) ∧ Q s h)
+    (fun s h hP => .inl ⟨s, h, rfl, hP⟩) ?_ ?_
+  · rintro _ cfg' (⟨s, h, rfl, hP⟩ | ⟨s, h, rfl, -⟩) hst
+    exacts [.inr (hpost hP hst), absurd hst HStep.skip_not_step]
+  · rintro _ (⟨s, h, rfl, hP⟩ | hQ)
+    exacts [.inr (hex hP), .inl hQ]
 
 theorem assign {Q : HAssertion} (name : Nat) (value : AExp) :
     SepValid (fun s h => Q (Function.update s name (value.eval s)) h)
-      (.assign name value) Q := by
-  refine of_atomic (by simp) ?_ ?_ ?_
-  · intro s h cfg' hstep
-    rw [HStep.assign_iff] at hstep
-    rw [hstep]
-  · intro s h _
-    exact ⟨_, .assign s name value h⟩
-  · intro s h s' h' hpre hstep
-    rw [HStep.assign_iff] at hstep
-    simp only [Prod.mk.injEq] at hstep
-    obtain ⟨_hc, rfl, rfl⟩ := hstep
-    exact hpre
+      (.assign name value) Q :=
+  of_atomic (fun s h _ => ⟨_, .assign s name value h⟩)
+    fun _ _ _ hQ hst => ⟨_, _, HStep.assign_iff.1 hst, hQ⟩
 
 theorem seq {P R Q : HAssertion} {c₁ c₂ : HeapCmd}
     (h₁ : SepValid P c₁ R) (h₂ : SepValid R c₂ Q) :
     SepValid P (.seq c₁ c₂) Q := by
-  intro s h hpre
-  obtain ⟨hsafe₁, hterm₁⟩ := h₁ hpre
-  refine ⟨?_, ?_⟩
-  · intro cfg' hsteps
-    rcases HSteps.seq_cases hsteps with
-      ⟨c₁', s', h', rfl, hs1⟩ | ⟨sₘ, hₘ, hs1, hs2⟩
-    · rcases hsafe₁ _ hs1 with hsk | ⟨cfg'', hstep⟩
-      · have hsk' : c₁' = .skip := hsk
-        subst hsk'
-        exact Or.inr ⟨_, .seqSkip c₂ s' h'⟩
-      · exact Or.inr ⟨_, .seqStep hstep⟩
-    · have hR : R sₘ hₘ := hterm₁ hs1
-      obtain ⟨hsafe₂, -⟩ := h₂ hR
-      exact hsafe₂ cfg' hs2
-  · intro s' h' hsteps
-    rcases HSteps.seq_cases hsteps with
-      ⟨c₁', s'', h'', heq, -⟩ | ⟨sₘ, hₘ, hs1, hs2⟩
-    · simp only [Prod.mk.injEq] at heq
-      cases heq.1
-    · have hR : R sₘ hₘ := hterm₁ hs1
-      obtain ⟨-, hterm₂⟩ := h₂ hR
-      exact hterm₂ hs2
+  refine sepValid_of_invariant
+    (fun cfg => (∃ c s h, cfg = (.seq c c₂, s, h) ∧ SafeFor R (c, s, h)) ∨ SafeFor Q cfg)
+    (fun s h hP => .inl ⟨_, _, _, rfl, h₁ hP⟩) ?_ ?_
+  · rintro _ cfg' (⟨c, s, h, rfl, hc⟩ | hc) hst
+    · obtain ⟨rfl, hR⟩ | h := hc.seq_step.2 _ hst
+      exacts [.inr (h₂ hR), .inl h]
+    · exact .inr (hc.step hst)
+  · rintro _ (⟨c, s, h, rfl, hc⟩ | hc)
+    exacts [.inr hc.seq_step.1, hc.skip_or_step]
 
 theorem consequence {P P' Q Q' : HAssertion} {c : HeapCmd}
     (hpre : P.Entails P') (hvalid : SepValid P' c Q')
-    (hpost : Q'.Entails Q) : SepValid P c Q := by
-  intro s h hP
-  obtain ⟨hsafe, hterm⟩ := hvalid (hpre hP)
-  refine ⟨hsafe, ?_⟩
-  intro s' h' hsteps
-  exact hpost (hterm hsteps)
+    (hpost : Q'.Entails Q) : SepValid P c Q :=
+  fun _ _ hP => (hvalid (hpre hP)).imp_right fun h _ _ hs => hpost (h hs)
 
 theorem ite {P Q : HAssertion} {guard : BExp} {t e : HeapCmd}
     (hthen : SepValid (fun s h => P s h ∧ guard.eval s = true) t Q)
     (helse : SepValid (fun s h => P s h ∧ guard.eval s = false) e Q) :
     SepValid P (.ite guard t e) Q := by
-  intro s h hpre
-  refine ⟨?_, ?_⟩
-  · intro cfg' hsteps
-    rcases Relation.ReflTransGen.cases_head hsteps with rfl |
-      ⟨next, hstep, htail⟩
-    · cases hg : guard.eval s with
-      | true => exact Or.inr ⟨_, .iteTrue hg⟩
-      | false => exact Or.inr ⟨_, .iteFalse hg⟩
-    · rw [HStep.ite_iff] at hstep
-      rcases hstep with ⟨hg, rfl⟩ | ⟨hg, rfl⟩
-      · obtain ⟨hsafe, -⟩ := hthen ⟨hpre, hg⟩
-        exact hsafe cfg' htail
-      · obtain ⟨hsafe, -⟩ := helse ⟨hpre, hg⟩
-        exact hsafe cfg' htail
-  · intro s' h' hsteps
-    rcases Relation.ReflTransGen.cases_head hsteps with heq |
-      ⟨next, hstep, htail⟩
-    · simp only [Prod.mk.injEq] at heq
-      cases heq.1
-    · rw [HStep.ite_iff] at hstep
-      rcases hstep with ⟨hg, rfl⟩ | ⟨hg, rfl⟩
-      · obtain ⟨-, hterm⟩ := hthen ⟨hpre, hg⟩
-        exact hterm htail
-      · obtain ⟨-, hterm⟩ := helse ⟨hpre, hg⟩
-        exact hterm htail
+  refine sepValid_of_invariant (fun cfg => (∃ s h, cfg = (.ite guard t e, s, h) ∧ P s h) ∨
+    SafeFor Q cfg) (fun s h hP => .inl ⟨_, _, rfl, hP⟩) ?_ ?_
+  · rintro _ cfg' (⟨s, h, rfl, hP⟩ | hc) hst
+    · obtain ⟨hg, rfl⟩ | ⟨hg, rfl⟩ := HStep.ite_iff.1 hst
+      exacts [.inr (hthen ⟨hP, hg⟩), .inr (helse ⟨hP, hg⟩)]
+    · exact .inr (hc.step hst)
+  · rintro _ (⟨s, h, rfl, -⟩ | hc)
+    · cases hg : guard.eval s
+      exacts [.inr ⟨_, .iteFalse hg⟩, .inr ⟨_, .iteTrue hg⟩]
+    · exact hc.skip_or_step
 
 /-- **Separation-logic while rule.** Let $I$ be a heap assertion, $b$ a Boolean expression and
 $c$ a heap command. Write $I \wedge b$ for the assertion that holds of a store $s$ and a heap
@@ -460,123 +270,75 @@ theorem whileLoop {I : HAssertion} {guard : BExp} {body : HeapCmd}
     (hbody : SepValid (fun s h => I s h ∧ guard.eval s = true) body I) :
     SepValid I (.while guard body)
       (fun s h => I s h ∧ guard.eval s = false) := by
-  intro s h hI
-  have hphase0 : WhilePhase I guard body (.while guard body, s, h) :=
-    Or.inl ⟨s, h, rfl, hI⟩
-  refine ⟨?_, ?_⟩
-  · intro cfg' hsteps
-    rcases WhilePhase.of_steps hbody hphase0 hsteps with hph |
-      ⟨s₁, h₁, rfl, -, -⟩
-    · exact Or.inr (WhilePhase.exists_step hbody hph)
-    · exact Or.inl rfl
-  · have key : ∀ {a b : HConfig}, HSteps a b →
-        WhilePhase I guard body a →
-        ∀ {s' h'}, b = (.skip, s', h') →
-          I s' h' ∧ guard.eval s' = false := by
-      intro a b hab
-      induction hab using Relation.ReflTransGen.head_induction_on with
-      | refl =>
-          intro hphase s' h' rfl
-          rcases hphase with ⟨s₁, h₁, heq, -⟩ | ⟨s₁, h₁, heq, -⟩ |
-            ⟨_c, s₁, h₁, _s₀, _h₀, heq, -, -, -⟩ <;>
-            simp only [Prod.mk.injEq] at heq <;> cases heq.1
-      | head hstep htail ih =>
-          intro hphase s' h' hb
-          rcases WhilePhase.step hbody hphase hstep with hph |
-            ⟨s₂, h₂, hnext, hI₂, hg₂⟩
-          · exact ih hph hb
-          · have hb2 := steps_eq_of_fst_skip (by rw [hnext]) htail
-            rw [hb2, hnext] at hb
-            simp only [Prod.mk.injEq] at hb
-            obtain ⟨_hc, rfl, rfl⟩ := hb
-            exact ⟨hI₂, hg₂⟩
-    intro s' h' hsteps
-    exact key hsteps hphase0 rfl
+  -- invariant: at the loop head or the unfolded conditional with `I`, inside a body that is
+  -- safe for `I`, or at `skip` with `I` and a false guard
+  refine sepValid_of_invariant (fun cfg =>
+    (∃ s h, (cfg = (.while guard body, s, h) ∨
+      cfg = (.ite guard (.seq body (.while guard body)) .skip, s, h)) ∧ I s h) ∨
+    (∃ c s h, cfg = (.seq c (.while guard body), s, h) ∧ SafeFor I (c, s, h)) ∨
+    ∃ s h, cfg = (.skip, s, h) ∧ I s h ∧ guard.eval s = false)
+    (fun s h hI => .inl ⟨s, h, .inl rfl, hI⟩) ?_ ?_
+  · rintro _ cfg' (⟨s, h, rfl | rfl, hI⟩ | ⟨c, s, h, rfl, hc⟩ | ⟨s, h, rfl, -⟩) hst
+    · exact .inl ⟨s, h, .inr (HStep.while_iff.1 hst), hI⟩
+    · obtain ⟨hg, rfl⟩ | ⟨hg, rfl⟩ := HStep.ite_iff.1 hst
+      exacts [.inr (.inl ⟨_, _, _, rfl, hbody ⟨hI, hg⟩⟩), .inr (.inr ⟨_, _, rfl, hI, hg⟩)]
+    · obtain ⟨rfl, hI⟩ | h := hc.seq_step.2 _ hst
+      exacts [.inl ⟨s, h, .inl rfl, hI⟩, .inr (.inl h)]
+    · exact absurd hst HStep.skip_not_step
+  · rintro _ (⟨s, h, rfl | rfl, hI⟩ | ⟨c, s, h, rfl, hc⟩ | hQ)
+    · exact .inr ⟨_, .whileStep guard body s h⟩
+    · cases hg : guard.eval s
+      exacts [.inr ⟨_, .iteFalse hg⟩, .inr ⟨_, .iteTrue hg⟩]
+    · exact .inr hc.seq_step.1
+    · exact .inl hQ
 
 theorem read {Q : HAssertion} (name : Nat) (addr : AExp) :
     SepValid (fun s h => ∃ v, h = Finmap.singleton (addr.eval s) v ∧
         Q (Function.update s name v) h)
       (.read name addr) Q := by
-  refine of_atomic (by simp) ?_ ?_ ?_
-  · intro s h cfg' hstep
-    rw [HStep.read_iff] at hstep
-    obtain ⟨_v, -, rfl⟩ := hstep
-    rfl
-  · rintro s h ⟨v, hh, -⟩
-    exact ⟨_, .read (show h.lookup (addr.eval s) = some v by
-      rw [hh]; exact Finmap.lookup_singleton_eq)⟩
-  · rintro s h s' h' ⟨v, hh, hQ⟩ hstep
-    rw [HStep.read_iff] at hstep
-    obtain ⟨v', hlookup, heq⟩ := hstep
-    simp only [Prod.mk.injEq] at heq
-    obtain ⟨_hc, rfl, rfl⟩ := heq
-    rw [hh, Finmap.lookup_singleton_eq] at hlookup
-    rw [Option.some.injEq] at hlookup
-    subst hlookup
-    exact hQ
+  refine of_atomic ?_ ?_
+  · rintro s _ ⟨v, rfl, -⟩
+    exact ⟨_, .read Finmap.lookup_singleton_eq⟩
+  · rintro s _ cfg' ⟨v, rfl, hQ⟩ hst
+    obtain ⟨v', hv, rfl⟩ := HStep.read_iff.1 hst
+    rw [Finmap.lookup_singleton_eq, Option.some.injEq] at hv
+    exact ⟨_, _, rfl, hv ▸ hQ⟩
 
 theorem write {Q : HAssertion} (addr value : AExp) :
     SepValid (fun s h => ∃ v, h = Finmap.singleton (addr.eval s) v ∧
         Q s (Finmap.singleton (addr.eval s) (value.eval s)))
       (.write addr value) Q := by
-  refine of_atomic (by simp) ?_ ?_ ?_
-  · intro s h cfg' hstep
-    rw [HStep.write_iff] at hstep
-    obtain ⟨-, rfl⟩ := hstep
-    rfl
-  · rintro s h ⟨v, hh, -⟩
-    refine ⟨_, .write ?_⟩
-    rw [hh]
-    simp
-  · rintro s h s' h' ⟨v, hh, hQ⟩ hstep
-    rw [HStep.write_iff] at hstep
-    obtain ⟨-, heq⟩ := hstep
-    simp only [Prod.mk.injEq] at heq
-    obtain ⟨_hc, rfl, rfl⟩ := heq
-    rw [hh, Finmap.insert_singleton_eq]
-    exact hQ
+  refine of_atomic ?_ ?_
+  · rintro s _ ⟨v, rfl, -⟩
+    exact ⟨_, .write (by simp)⟩
+  · rintro s _ cfg' ⟨v, rfl, hQ⟩ hst
+    exact ⟨_, _, (HStep.write_iff.1 hst).2, by rwa [Finmap.insert_singleton_eq]⟩
 
 theorem alloc {Q : HAssertion} (name : Nat) (value : AExp) :
     SepValid (fun s h => h = ∅ ∧ ∀ a,
         Q (Function.update s name a)
           (Finmap.singleton a (value.eval s)))
       (.alloc name value) Q := by
-  refine of_atomic (by simp) ?_ ?_ ?_
-  · intro s h cfg' hstep
-    rw [HStep.alloc_iff] at hstep
-    obtain ⟨_a, -, rfl⟩ := hstep
-    rfl
-  · intro s h _
-    obtain ⟨a, ha⟩ := Heap.exists_notMem h
-    exact ⟨_, .alloc ha⟩
-  · rintro s h s' h' ⟨hh, hQ⟩ hstep
-    rw [HStep.alloc_iff] at hstep
-    obtain ⟨a, -, heq⟩ := hstep
-    simp only [Prod.mk.injEq] at heq
-    obtain ⟨_hc, rfl, rfl⟩ := heq
-    rw [hh, insert_empty_singleton]
-    exact hQ a
+  refine of_atomic (fun s h _ => ⟨_, .alloc (Heap.exists_notMem h).choose_spec⟩) ?_
+  · rintro s _ cfg' ⟨rfl, hQ⟩ hst
+    obtain ⟨a, -, rfl⟩ := HStep.alloc_iff.1 hst
+    exact ⟨_, _, rfl, hQ a⟩
 
 theorem free {Q : HAssertion} (addr : AExp) :
     SepValid (fun s h => ∃ v, h = Finmap.singleton (addr.eval s) v ∧
         Q s ∅)
       (.free addr) Q := by
-  refine of_atomic (by simp) ?_ ?_ ?_
-  · intro s h cfg' hstep
-    rw [HStep.free_iff] at hstep
-    obtain ⟨-, rfl⟩ := hstep
-    rfl
-  · rintro s h ⟨v, hh, -⟩
-    refine ⟨_, .free ?_⟩
-    rw [hh]
-    simp
-  · rintro s h s' h' ⟨v, hh, hQ⟩ hstep
-    rw [HStep.free_iff] at hstep
-    obtain ⟨-, heq⟩ := hstep
-    simp only [Prod.mk.injEq] at heq
-    obtain ⟨_hc, rfl, rfl⟩ := heq
-    rw [hh, erase_singleton_self]
-    exact hQ
+  refine of_atomic ?_ ?_
+  · rintro s _ ⟨v, rfl, -⟩
+    exact ⟨_, .free (by simp)⟩
+  · rintro s _ cfg' ⟨v, rfl, hQ⟩ hst
+    refine ⟨_, _, (HStep.free_iff.1 hst).2, ?_⟩
+    convert hQ
+    refine Finmap.ext_lookup fun x => ?_
+    obtain rfl | hx := eq_or_ne x (addr.eval s)
+    · rw [Finmap.lookup_erase, Finmap.lookup_empty]
+    · rw [Finmap.lookup_erase_ne hx, Finmap.lookup_eq_none.2 (by simpa using hx),
+        Finmap.lookup_empty]
 
 /-- **Frame rule.** Let $P$, $Q$ and $R$ be heap assertions and $c$ a heap command. Suppose the
 separation-logic triple with precondition $P$, command $c$ and postcondition $Q$ is valid, and
@@ -589,28 +351,14 @@ theorem frame {P Q R : HAssertion} {c : HeapCmd}
     (hR : ∀ ⦃s h s'⦄, R s h →
       (∀ x, x ∉ c.modVars → s' x = s x) → R s' h) :
     SepValid (P ⋆ R) c (Q ⋆ R) := by
-  intro s h hpre
-  rw [HAssertion.star_def] at hpre
-  obtain ⟨h₁, hf, hd, rfl, hP, hRf⟩ := hpre
-  obtain ⟨hsafeSmall, htermSmall⟩ := hvalid hP
-  refine ⟨?_, ?_⟩
-  · intro cfg' hstepsBig
-    obtain ⟨c'', s'', h''⟩ := cfg'
-    obtain ⟨h₂, _hs, hd₂, hEq, hsafeMid⟩ :=
-      HSteps.decompose_of_safe hd hsafeSmall hstepsBig
-    rcases hsafeMid _ .refl with hsk | hex
-    · exact Or.inl hsk
-    · obtain ⟨cfg''', hstepBig⟩ := HStep.exists_step_frame hd₂ hex
-      refine Or.inr ⟨cfg''', ?_⟩
-      rw [hEq]
-      exact hstepBig
-  · intro s' h' hstepsBig
-    obtain ⟨h₂, hstepsSmall, hd₂, hEq, -⟩ :=
-      HSteps.decompose_of_safe hd hsafeSmall hstepsBig
-    have hQ := htermSmall hstepsSmall
-    have hR' : R s' hf := hR hRf (HSteps.store_agree hstepsSmall)
-    rw [HAssertion.star_def]
-    exact ⟨h₂, hf, hd₂, hEq, hQ, hR'⟩
+  rintro s _ ⟨h₁, hf, hd, rfl, hP, hRf⟩
+  obtain ⟨hsafe, hterm⟩ := hvalid hP
+  refine ⟨?_, fun s' h' hsteps => ?_⟩
+  · rintro ⟨c', s', h'⟩ hsteps
+    obtain ⟨h₂, -, -, rfl, hsafe'⟩ := HSteps.decompose_of_safe hd hsafe hsteps
+    exact (hsafe' _ .refl).imp_right HStep.exists_step_frame
+  · obtain ⟨h₂, hs, hd₂, rfl, -⟩ := HSteps.decompose_of_safe hd hsafe hsteps
+    exact ⟨h₂, hf, hd₂, rfl, hterm hs, hR hRf (HSteps.store_agree hs)⟩
 
 /-- **Hoare validity embeds into separation validity.** Let $P$ and $Q$ be store assertions and
 $c$ a command of plain IMP. If the partial-correctness Hoare triple with precondition $P$, command
@@ -622,13 +370,10 @@ Embedded commands are always safe, never change the heap, and terminate exactly 
 command does. -/
 theorem of_valid {P Q : Assertion} {c : Cmd} (hvalid : Valid P c Q) :
     SepValid (fun s _ => P s) c.toHeap (fun s _ => Q s) := by
-  intro s h hpre
-  refine ⟨safe_toHeap c s h, ?_⟩
-  intro s' h' hsteps
-  obtain ⟨c₂, hEq, hSteps, _hh⟩ := HSteps.of_toHeap hsteps
-  have hc : c₂ = .skip := Cmd.toHeap_eq_skip.mp hEq.symm
-  subst hc
-  exact Valid.iff_terminates.mp hvalid hpre hSteps
+  refine fun s h hP => ⟨safe_toHeap c s h, fun s' h' hs => ?_⟩
+  obtain ⟨c₂, hc, hs, -⟩ := HSteps.of_toHeap hs
+  obtain rfl := Cmd.toHeap_eq_skip.1 hc.symm
+  exact Valid.iff_terminates.1 hvalid hP hs
 
 /-- **Framed embedding of Hoare validity.** Let $P$ and $Q$ be store assertions, $R$ a heap
 assertion and $c$ a command of plain IMP, and write $\hat c$ for the embedding of $c$ into heap

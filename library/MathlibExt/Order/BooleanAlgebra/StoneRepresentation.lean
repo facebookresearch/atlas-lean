@@ -10,7 +10,7 @@ module
 
 public import Mathlib.Order.ConditionallyCompleteLattice.Basic
 public import Mathlib.Order.Hom.BoundedLattice
-import Mathlib.Order.PrimeIdeal
+import Mathlib.Order.PrimeSeparator
 import Mathlib.Util.Superscript
 
 @[expose] public section
@@ -25,48 +25,6 @@ namespace MathlibExt.Order.BooleanAlgebra.StoneRepresentation
 Records the algebraic form: every Boolean algebra embeds as a bounded lattice
 hom into a powerset. Complement preservation is automatic for such homs.
 -/
-
-private theorem inf_compl_eq_bot_iff_le {B : Type u} [BooleanAlgebra B] {a b : B} :
-    a ⊓ bᶜ = ⊥ ↔ a ≤ b := by
-  constructor
-  · intro h
-    have h1 : (a ⊓ b) ⊔ (a ⊓ bᶜ) = a := by
-      rw [← inf_sup_left, sup_compl_eq_top]
-      simp
-    have ha : a ⊓ b = a := by
-      calc a ⊓ b = (a ⊓ b) ⊔ (a ⊓ bᶜ) := by rw [h]; simp
-      _ = a := h1
-    exact inf_eq_left.mp ha
-  · intro h
-    rw [← le_bot_iff]
-    calc a ⊓ bᶜ ≤ b ⊓ bᶜ := inf_le_inf h le_rfl
-    _ = ⊥ := inf_compl_eq_bot
-
-private theorem exists_prime_sep {B : Type u} [BooleanAlgebra B] {a b : B} (h : ¬ a ≤ b) :
-    ∃ I : Order.Ideal B, I.IsPrime ∧ b ∈ I ∧ a ∉ I := by
-  have hc : a ⊓ bᶜ ≠ ⊥ := fun he => h (inf_compl_eq_bot_iff_le.mp he)
-  have hJ : (Order.Ideal.principal (a ⊓ bᶜ)ᶜ).IsProper := by
-    rw [Order.Ideal.isProper_iff_top_notMem, Order.Ideal.mem_principal]
-    intro htop
-    apply hc
-    have h1 : (a ⊓ bᶜ)ᶜ = ⊤ := top_le_iff.mp htop
-    have h2 := congrArg (· ᶜ) h1
-    simpa using h2
-  obtain ⟨M, hJM, hMmax⟩ := hJ.exists_le_maximal
-  have hMprime : M.IsPrime := @Order.Ideal.IsMaximal.isPrime _ _ _ hMmax
-  refine ⟨M, hMprime, ?_, ?_⟩
-  · have hb : b ≤ (a ⊓ bᶜ)ᶜ := by
-      have hcc : (a ⊓ bᶜ)ᶜ = aᶜ ⊔ b := by rw [compl_inf, compl_compl]
-      rw [hcc]
-      exact le_sup_right
-    exact Order.Ideal.mem_of_mem_of_le (Order.Ideal.mem_principal.mpr hb) hJM
-  · intro ha
-    have h1 : a ⊓ bᶜ ∈ M := M.lower inf_le_left ha
-    have h2 : (a ⊓ bᶜ)ᶜ ∈ M :=
-      Order.Ideal.mem_of_mem_of_le Order.Ideal.mem_principal_self hJM
-    have h3 : (a ⊓ bᶜ) ⊔ (a ⊓ bᶜ)ᶜ ∈ M := Order.Ideal.sup_mem h1 h2
-    rw [sup_compl_eq_top] at h3
-    exact (Order.Ideal.isProper_iff_top_notMem.mp hMmax.toIsProper) h3
 
 /--
 **Stone representation theorem.** Every Boolean algebra $B$ embeds in a power set algebra: there
@@ -117,20 +75,16 @@ theorem stone_representation_theorem
     simp only [Set.mem_ofPred_eq, Set.bot_eq_empty, Set.notMem_empty]
     exact ⟨fun h => h (Order.Ideal.bot_mem _), fun h => h.elim⟩
   · intro a b hab
-    by_contra hne
-    have hab' : ({ J : { I : Order.Ideal B // I.IsPrime } | a ∉ J.1 } : Set _) =
-        { J : { I : Order.Ideal B // I.IsPrime } | b ∉ J.1 } := hab
-    by_cases hle : a ≤ b
-    · have hn : ¬ b ≤ a := fun hba => hne (le_antisymm hle hba)
-      obtain ⟨M, hM, haM, hbM⟩ := exists_prime_sep hn
-      have hmem : (⟨M, hM⟩ : { I : Order.Ideal B // I.IsPrime }) ∈
-          ({ J : { I : Order.Ideal B // I.IsPrime } | b ∉ J.1 } : Set _) := hbM
-      rw [← hab'] at hmem
-      exact hmem haM
-    · obtain ⟨M, hM, hbM, haM⟩ := exists_prime_sep hle
-      have hmem : (⟨M, hM⟩ : { I : Order.Ideal B // I.IsPrime }) ∈
-          ({ J : { I : Order.Ideal B // I.IsPrime } | a ∉ J.1 } : Set _) := haM
-      rw [hab'] at hmem
-      exact hmem hbM
+    have le_of_subset (x y : B)
+        (hxy : { J : { I : Order.Ideal B // I.IsPrime } | x ∉ J.1 } ⊆ { J | y ∉ J.1 }) :
+        x ≤ y := by
+      by_contra h
+      obtain ⟨M, hM, hy, hd⟩ :=
+        DistribLattice.prime_ideal_of_disjoint_filter_ideal
+          (F := Order.PFilter.principal x) (I := Order.Ideal.principal y)
+          (Set.disjoint_left.mpr fun _ hx hy => h (le_trans hx hy))
+      have hx : x ∉ M := hd.notMem_of_mem_left (Order.PFilter.mem_principal.mpr le_rfl)
+      exact @hxy ⟨M, hM⟩ hx (Order.Ideal.principal_le_iff.mp hy)
+    exact le_antisymm (le_of_subset a b hab.le) (le_of_subset b a hab.ge)
 
 end MathlibExt.Order.BooleanAlgebra.StoneRepresentation

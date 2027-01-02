@@ -15,7 +15,10 @@ Möbius inversion and the product theorem in algebra form.
 - [Möbius inversion formula](moebius-inversion-iff.md)
 - [Möbius inversion formula, dual form](moebius-inversion-dual-iff.md)
 - [Product theorem for the Möbius function](mu-prod-apply.md)
+- [Möbius values on isomorphic intervals](mobius-values-on-isomorphic-intervals.md)
 - [Möbius function of the poset of finite subsets](mu-finset-of-subset.md)
+- [Möbius function of the divisor order](mu-of-divisor-order.md)
+- [Möbius function of the subspace lattice](mu-of-subspace-lattice.md)
 
 ## Philip Hall's theorem
 
@@ -34,6 +37,8 @@ Möbius inversion and the product theorem in algebra form.
 - [Weisner's theorem](sum-mu-top-of-inf-eq-bot.md)
 - [Crosscut theorem](mu-bot-top-eq-sum-crosscut.md)
 - [Crosscut theorem, summed over subsets](mu-bot-top-eq-sum-powerset.md)
+- [Vanishing of the Möbius function when the atoms do not join to the top](mu-bot-top-eq-zero-of-not-join-atoms.md)
+- [Möbius function of a finite distributive lattice](mu-of-finite-distributive-lattice.md)
 
 ## Related topics
 

@@ -30,3 +30,4 @@ Prove agreement of the bounded-track test-plan gradient and weak generator with 
 
 - OpenAI Math, [`every_geodesic`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/WeakHessian.lean#L218-L228) (statement and local definitions).
 - OpenAI Math, [test plans, local weak gradients and generator](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/WeakHessian.lean#L31-L107).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

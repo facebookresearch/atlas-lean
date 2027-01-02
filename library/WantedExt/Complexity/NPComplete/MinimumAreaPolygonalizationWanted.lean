@@ -18,7 +18,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Complexity.NPComplete.MinimumAreaPolygonalizationDefs
+public import CSLibExt.Complexity.NPComplete.MinimumAreaPolygonalizationMemNP
 
 @[expose] public section
 
@@ -53,15 +53,9 @@ bitstrings decoding to malformed instances, are no-instances. An integer coordin
 `(p, q)` of naturals standing for `p - q`, and `A` is a rational `(p - q) / r` given as
 `((p, q), r)` (`QuadraticProgramming.RatCode`) with `0 < r`.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+The NP-membership theorem is imported. The remaining statement is the polynomial-time
+many-one reduction `Cslib.Complexity.PolyManyOneRed` from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- **MINIMUM AREA POLYGONALIZATION belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted minimumAreaPolygonalization_mem_NP :
-    minimumAreaPolygonalizationDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to MINIMUM AREA POLYGONALIZATION.** The reduction is polynomial-time and
 preserves the decision on every bit string.

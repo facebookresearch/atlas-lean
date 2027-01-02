@@ -9,6 +9,14 @@ terminates on every real input.
 ## Depends on
 
 - [Real Jordan form](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/jordan-and-real-jordan-normal-forms/jordan-normal-form/real-jordan-form.md)
+- [Jordan block](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/jordan-and-real-jordan-normal-forms/jordan-normal-form/jordan-block.md)
+- [Real Jordan Block](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/jordan-and-real-jordan-normal-forms/real-jordan-block.md)
+- [Runs Forever](runs-forever.md)
+- [Nonterminating](nonterminating.md)
+
+## Proof depends on
+
+- [Positive integer multiples in the real line](../../../../SetTheory/number-systems/archimedean-property-of-the-real-line/archimedean-positive-multiples.md)
 
 ## Expansion
 

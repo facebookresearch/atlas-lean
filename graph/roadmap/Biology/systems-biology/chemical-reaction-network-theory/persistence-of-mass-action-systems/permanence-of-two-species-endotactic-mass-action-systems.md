@@ -15,12 +15,14 @@ A reaction network is endotactic if for every direction $v$ the following holds 
 ## Proof depends on
 
 - [Dominant source-monomial directional estimate](dominant-source-monomial-directional-estimate.md)
+- [Permanence polygon level](permanence-polygon-level.md)
+- [Linear growth of the permanence polygon level](linear-growth-of-the-permanence-polygon-level.md)
 
 ## Expansion
 
 - Define the polygon boundary $\mathcal P(\alpha)$, for $\alpha\in(0,\alpha_0)$, by conditions (P1)–(P5) and (P*) (§5).
 - Prove that $\mathcal P(\alpha)$ exists and is the boundary of a convex polygon, that it varies continuously with $\alpha$, and that the convex hulls $\operatorname{conv}(\mathcal P(\alpha))$ decrease in $\alpha$ and cover $\mathbb R^2_{>0}$ (Section 5, equation (5.1)).
-- Let $\Phi(x,y)=\alpha$ for $(x,y)\in\mathcal P(\alpha)$, and let $\Phi_1,\Phi_2$ be the smooth functions that define $\Phi$ on the two sides of a fractional index curve. Prove that for every compact set $K\subset\mathbb R^2_{>0}$ there is $\zeta>0$ such that $\nabla\Phi_1(c(t))\cdot\dot c(t)>\zeta$ and $\nabla\Phi_2(c(t))\cdot\dot c(t)>\zeta$ whenever $c(t)\in K$ (§6.2, proof of Theorem 6.4).
+- Let $\Phi(x,y)=\alpha$ for $(x,y)\in\mathcal P(\alpha)$, and let $\Phi_1,\Phi_2$ be the smooth functions that define $\Phi$ on the two sides of a fractional index curve. On the compact region $K$ swept out by the chosen polygon levels, where the vector field crosses both local branches strictly inward, establish a uniform lower bound: find $\zeta>0$ such that $\nabla\Phi_1(c(t))\cdot\dot c(t)>\zeta$ and $\nabla\Phi_2(c(t))\cdot\dot c(t)>\zeta$ whenever $c(t)\in K$ (§6.2, proof of Theorem 6.4).
 - Define the subgradient (Rockafellar and Wets, Definition 8.3).
 - Define strict continuity (Rockafellar and Wets, Definition 9.1).
 - Prove that if $\varphi:[0,t]\to\mathbb R$ is strictly continuous, then $\varphi(t)-\varphi(0)=s\,t$ for some $\tau\in(0,t)$ and some $s$ in the convex hull of $\partial\varphi(\tau)$ (Rockafellar and Wets, Theorem 10.48).

@@ -20,25 +20,18 @@ satisfies $Q^\pi_h(x,a) = \langle \phi(x,a), w^\pi_h \rangle$ for all $(x,a)$.
 
 The first part concerns the action-value functions of every policy, so it uses the linearity of the transition kernel, not only of one value function. Jin et al. state the weight bound (their Lemma B.1) under the total-mass normalization $\lVert \mu_h(\mathcal{S}) \rVert_2 \le \sqrt d$. Its proof uses the integrated form, as Agarwal, Kakade, Krishnamurthy and Sun record, and part 2 is stated under that form.
 
-## Remarks
-
-The source leaves implicit that the policy is measurable, which its values, expectations of sums of rewards, presuppose (Section 2: a policy is a function $\pi : \mathcal{S} \times [H] \to \mathcal{A}$); without it the first part fails, see the Expansion.
-
 ## Depends on
 
 - [Linear MDP](linear-mdp.md)
 
 ## Proof depends on
 
-None.
+- [Values of a measurable policy in an episodic MDP with a measurable state space](values-of-a-measurable-policy.md)
+- [Bounded linear transition backup](bounded-linear-transition-backup.md), for the coefficient vector of the expected value and its norm
 
-## Expansion
+## Related topics
 
-By the Bellman equation for $\pi$, $Q^\pi_h(x,a) = r_h(x,a) + \int V^\pi_{h+1}(x')\, \mathbb{P}_h(dx' \mid x,a) = \langle \phi(x,a), \theta_h \rangle + \int V^\pi_{h+1}(x') \langle \phi(x,a), d\mu_h(x') \rangle$, which is $\langle \phi(x,a), w^\pi_h\rangle$. For the norm, $0 \le V^\pi_{h+1} \le H$, so applying the integrated normalization to $g = V^\pi_{h+1}/H$ gives $\lVert \int V^\pi_{h+1}\, d\mu_h \rVert_2 \le H \sqrt d$. With $\lVert \theta_h \rVert_2 \le \sqrt d$ this gives $\lVert w^\pi_h \rVert_2 \le \sqrt d + H\sqrt d \le 2H\sqrt d$.
-
-A complete expansion needs a page for the finite-horizon policy Bellman equation $Q^\pi_h = r_h + \mathbb{P}_h V^\pi_{h+1}$ on a measurable state space.
-
-Derived here, not stated in the source. Without measurable policies the first part fails. Take $\mathcal{S} = \mathbb{R}$ with its Borel sets, two actions $a$ and $b$, $H = 2$, the features $\phi(x,a) = e_1$, $\phi(x,b) = e_2$ for $x \ne 2$ and $\phi(2,b) = (1/2, 1/2)$, the reward vectors $\theta_1 = 0$ and $\theta_2 = e_1$, and the kernels $\mathbb{P}_h(\cdot \mid x, a') = \phi_1(x,a')\, \delta_0 + \phi_2(x,a')\, U[0,1]$: a linear MDP, with simplex features as in the source's Example 2.2. Let $\pi$ play $a$ at step $2$ on a set $N \subseteq [0,1)$ with $0 \in N$ that is not Lebesgue measurable, and $b$ elsewhere. Then $V^\pi_2$ is the indicator of $N$ on $[0,1]$, so its integral against $\mathbb{P}_1(\cdot \mid x, a')$ is not defined when $\phi_2(x,a') > 0$; with the convention that a function that is not integrable integrates to $0$, $Q^\pi_1$ takes the values $1$, $0$ and $0$ at the features $e_1$, $e_2$ and $(1/2, 1/2)$, which no linear function of $\phi$ does.
+- [Linearity of action values needs a measurable policy](linear-action-values-need-a-measurable-policy.md): without measurability of the policy the first part fails.
 
 ## Sources
 

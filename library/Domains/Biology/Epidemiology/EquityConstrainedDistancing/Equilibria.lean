@@ -135,14 +135,6 @@ theorem concaveOn_cost (j : Fin 2) : ConcaveOn ℝ univ (M.cost μ j) := by
   subst hb'
   nlinarith [key]
 
--- Along the segment from `x` to `y`, the cost lies above the chord; strictly so when `F > 0`.
-private theorem chord_le_cost (j : Fin 2) {x y a : ℝ}
-    (ha : a ∈ Icc (0 : ℝ) 1) :
-    a * M.cost μ j x + (1 - a) * M.cost μ j y ≤ M.cost μ j (a * x + (1 - a) * y) := by
-  have := (M.concaveOn_cost μ j).2 (mem_univ x) (mem_univ y) ha.1 (sub_nonneg.2 ha.2)
-    (by ring)
-  simpa only [smul_eq_mul] using this
-
 private theorem chord_lt_cost (hF : 0 < M.infectionPressure μ) (j : Fin 2) {x y a : ℝ} (hxy : x ≠ y)
     (ha : a ∈ Ioo (0 : ℝ) 1) :
     a * M.cost μ j x + (1 - a) * M.cost μ j y < M.cost μ j (a * x + (1 - a) * y) := by

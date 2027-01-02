@@ -9,38 +9,47 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.MinimumSpanningTreeDeletingKEdgesDefs
-import CSLibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraphMemNP
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLoops
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import MathlibExt.Computability.TuringMachine.Iteration
 
 /-!
 # MINIMUM SPANNING TREE DELETING K EDGES belongs to NP
 
-The certificate lists the deleted edges, `n - 1` retained tree edges, cuts witnessing
-optimality and a trace of the weight sum. Each tree edge must be the only tree edge across
-one of the cuts and a lightest remaining edge across it. These cuts certify acyclicity.
-At each threshold, the heavy tree edges together with the light edges of *any* competing
-tree are also acyclic, giving the weight comparison by counting edges above thresholds.
-Conversely, in a minimum tree each edge's fundamental cut works, by a single exchange.
+The certificate lists the deleted edges, `n - 1` retained tree edges and cuts witnessing
+optimality. Each tree edge must be the only tree edge across one of the cuts and a lightest
+remaining edge across it. These cuts certify acyclicity. At each threshold, the heavy tree
+edges together with the light edges of *any* competing tree are also acyclic, giving the weight
+comparison by counting edges above thresholds. Conversely, in a minimum tree each edge's
+fundamental cut works, by a single exchange.
 
-The verifier scans only supplied lists. Its polynomial-time bounds use the raw frames, not
-a canonical-encoding assumption or a loop up to a binary input number.
+The verifier is a Boolean check on the decoded instance and certificate. It scans only the lists
+that they contain, with no loop up to a binary input number. A yes-instance has an accepted
+certificate of encoded length at most `4 * (N + 1) ^ 3`, where `N` is the encoded length of the
+instance, so `mem_NP_of_polyRaw` gives membership in NP.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.MinimumSpanningTreeDeletingKEdges
 
 open SimpleGraph
 
+/-- A weighted edge `(u, v, w)`: its endpoints `u` and `v`, and its weight `w`. -/
 public abbrev Edge := ℕ × ℕ × ℕ
+/-- A list of weighted edges. -/
 public abbrev Edges := List Edge
+/-- The endpoints `(u, v)` of a weighted edge `(u, v, w)`, in the same order. -/
 public abbrev ends (e : Edge) := (e.1, e.2.1)
 
+/-- The edge list `E` describes a simple graph on `Fin n`: all endpoints are below `n`, there are
+no self-loops, and no edge is listed twice in either orientation, even with different weights. -/
 @[expose] public def Simple (n : ℕ) (E : Edges) : Prop :=
   (E.map ends).Nodup ∧ ∀ e ∈ E, e.1 < n ∧ e.2.1 < n ∧ e.1 ≠ e.2.1 ∧
     (e.2.1, e.1) ∉ E.map ends
@@ -52,15 +61,20 @@ private def GoodCut (T R : Edges) (e : Edge) (S : List ℕ) : Prop :=
 
 variable {n : ℕ} {E L T R : Edges} {e : Edge}
 
-private theorem Simple.nodup (h : Simple n E) : E.Nodup := h.1.of_map _
+/-- If `E` describes a simple graph on `Fin n` (`Simple n E`), then `E` has no repeated entries. -/
+public theorem Simple.nodup (h : Simple n E) : E.Nodup := h.1.of_map _
 
-private theorem Simple.restrict (h : Simple n E) (hs : L ⊆ E) (hd : L.Nodup) : Simple n L := by
+/-- If `E` describes a simple graph on `Fin n` (`Simple n E`), then so does every duplicate-free
+list `L` whose entries all belong to `E`. -/
+public theorem Simple.restrict (h : Simple n E) (hs : L ⊆ E) (hd : L.Nodup) : Simple n L := by
   refine ⟨hd.map_on fun a ha b hb => (List.nodup_map_iff_inj_on h.nodup).mp h.1
     a (hs ha) b (hs hb), fun a ha => ?_⟩
   obtain ⟨h₁, h₂, h₃, h₄⟩ := h.2 a (hs ha)
   exact ⟨h₁, h₂, h₃, fun hm => h₄ (List.map_subset _ hs hm)⟩
 
-private theorem graph_mono (h : L ⊆ E) : edgesGraph n L ≤ edgesGraph n E := by
+/-- If every entry of the edge list `L` belongs to the edge list `E`, then the graph of `L` on
+`Fin n` is a subgraph of the graph of `E`. -/
+public theorem graph_mono (h : L ⊆ E) : edgesGraph n L ≤ edgesGraph n E := by
   intro u v
   simp only [edgesGraph, Cslib.Complexity.Karp.edgeGraph, fromRel_adj]
   exact fun ⟨hne, ha⟩ => ⟨hne, ha.imp (fun h' => List.map_subset ends h h')
@@ -76,7 +90,9 @@ private theorem graph_cons (hu : e.1 < n) (hv : e.2.1 < n) (L : Edges) :
     Fin.ext_iff, List.map_cons, List.mem_cons, Prod.mk.injEq]
   tauto
 
-private theorem graph_card (h : Simple n E) : (edgesGraph n E).edgeSet.ncard = E.length := by
+/-- If `E` describes a simple graph on `Fin n` (`Simple n E`), then the graph of `E` on `Fin n` has
+exactly `E.length` edges. -/
+public theorem graph_card (h : Simple n E) : (edgesGraph n E).edgeSet.ncard = E.length := by
   induction E with
   | nil =>
     have h0 : edgesGraph n [] = ⊥ := by
@@ -100,7 +116,9 @@ private theorem graph_card (h : Simple n E) : (edgesGraph n E).edgeSet.ncard = E
       exact hd
     rw [eq, Set.union_singleton, Set.ncard_insert_of_notMem hm, ih hs, List.length_cons]
 
-private theorem tree_size (h : Simple n T) (ht : (edgesGraph n T).IsTree) : T.length + 1 = n := by
+/-- If `T` describes a simple graph on `Fin n` (`Simple n T`) and the graph of `T` on `Fin n` is a
+tree, then `T.length + 1 = n`. -/
+public theorem tree_size (h : Simple n T) (ht : (edgesGraph n T).IsTree) : T.length + 1 = n := by
   simpa only [graph_card h, Nat.card_fin] using ht.ncard_edgeSet_add_one
 
 private theorem tree_of_size (h : Simple n T) (ha : (edgesGraph n T).IsAcyclic)
@@ -286,54 +304,20 @@ private theorem fundamental (hr : Simple n R) (ht : IsSpanningTree n R T)
 /-! ### Certificate on decoded data -/
 
 private abbrev Instance := MinimumSpanningTreeDeletingKEdgesInstance
-private abbrev Sums := List (ℕ × ℕ)
-private abbrev Cert := Edges × Edges × List (List ℕ) × ℕ × Sums
-
-/-- Each pair records the weight of a suffix before and after dropping its head. -/
-private def Trace (T : Edges) (z : ℕ) (W : Sums) : Prop :=
-  List.Forall₂ (fun e p => e.2.2 + p.2 = p.1) T W ∧
-    List.Forall₂ (fun p q => p.2 = q.1) ((0, z) :: W) (W ++ [(0, 0)])
-
-private theorem Trace.total {z : ℕ} {W : Sums} (h : Trace T z W) : weight T = z := by
-  have aux (p : ℕ × ℕ) (h₁ : List.Forall₂ (fun (e : Edge) (q : ℕ × ℕ) => e.2.2 + q.2 = q.1) T W)
-      (h₂ : List.Forall₂ (fun p q => p.2 = q.1) (p :: W) (W ++ [(0, 0)])) : weight T = p.2 := by
-    clear h
-    induction h₁ generalizing p with
-    | nil => exact (List.forall₂_cons.mp h₂).1.symm
-    | cons hq _ ih =>
-      obtain ⟨he, hl⟩ := List.forall₂_cons.mp h₂
-      rw [he, ← hq, ← ih _ hl]
-      simp [weight]
-  exact aux (0, z) h.1 h.2
-
-private def sums : Edges → Sums
-  | [] => []
-  | e :: l => (weight (e :: l), weight l) :: sums l
-
-private theorem trace_sums (T : Edges) : Trace T (weight T) (sums T) := by
-  have aux (p : ℕ × ℕ) (h : p.2 = weight T) :
-      List.Forall₂ (fun q r => q.2 = r.1) (p :: sums T) (sums T ++ [(0, 0)]) := by
-    induction T generalizing p with
-    | nil => exact .cons h .nil
-    | cons e t ih => exact .cons h (ih _ rfl)
-  refine ⟨?_, aux _ rfl⟩
-  clear aux
-  induction T with
-  | nil => exact .nil
-  | cons e t ih => exact .cons (by simp [weight]) ih
+private abbrev Cert := Edges × Edges × List (List ℕ)
 
 private def check (i : Instance) (c : Cert) : Prop :=
   Simple i.1 i.2.1 ∧ 0 < i.2.2.2 ∧ c.1.Nodup ∧ (∀ f ∈ c.1, f ∈ i.2.1) ∧
     c.1.length = i.2.2.1 ∧ c.2.1.Nodup ∧ (∀ f ∈ c.2.1, f ∈ i.2.1 ∧ f ∉ c.1) ∧
     c.2.1.length + 1 = i.1 ∧
-    (∀ e ∈ c.2.1, ∃ S ∈ c.2.2.1, GoodCut c.2.1 (i.2.1.filter (· ∉ c.1)) e S) ∧
-    i.2.2.2 ≤ c.2.2.2.1 ∧ Trace c.2.1 c.2.2.2.1 c.2.2.2.2
+    (∀ e ∈ c.2.1, ∃ S ∈ c.2.2, GoodCut c.2.1 (i.2.1.filter (· ∉ c.1)) e S) ∧
+    i.2.2.2 ≤ weight c.2.1
 
 private theorem sound {i : Instance} {c : Cert} (h : check i c) :
     WellFormed i ∧ MinimumSpanningTreeDeletingKEdgesFeasible i := by
   obtain ⟨n, E, k, K⟩ := i
-  obtain ⟨D, T, C, z, W⟩ := c
-  obtain ⟨hs, hk, hd, hD, hlen, ht, hT, hl, hc, hK, hz⟩ := h
+  obtain ⟨D, T, C⟩ := c
+  obtain ⟨hs, hk, hd, hD, hlen, ht, hT, hl, hc, hK⟩ := h
   let R := E.filter (· ∉ D)
   have hr := hs.restrict (L := R) List.filter_sublist.subset (hs.nodup.filter _)
   have hsub : T ⊆ R := fun f hf => List.mem_filter.mpr
@@ -351,43 +335,17 @@ private theorem sound {i : Instance} {c : Cert} (h : check i c) :
     simp only [pd.mem_iff]
   change IsSpanningTree n (E.filter (· ∉ D')) T' ∧ _
   simp only [eq, weight_perm pt]
-  exact ⟨⟨ht', by rwa [graph_perm pt]⟩, hmin, hz.total.symm ▸ hK⟩
+  exact ⟨⟨ht', by rwa [graph_perm pt]⟩, hmin, hK⟩
 
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding FrameLoop
-open MaximumWeightConnectedSubgraph (length_encode_list_le size_decodeNat_le polyNatAdd)
+open Cslib.Complexity.PolyTimeKit
 
-private theorem sum_bound (T : Edges) {m : ℕ} (ht : T.length ≤ m)
-    (hw : ∀ e ∈ T, e.2.2.size ≤ m) : (weight T).size ≤ m + m := by
-  rw [Nat.size_le, pow_add]
-  have h := (T.map (·.2.2)).sum_le_length_nsmul (2 ^ m) (by
-    intro a ha
-    obtain ⟨e, he, rfl⟩ := List.mem_map.mp ha
-    exact (Nat.size_le.mp (hw e he)).le)
-  rw [List.length_map, smul_eq_mul] at h
-  exact lt_of_le_of_lt h (Nat.mul_lt_mul_of_pos_right (ht.trans_lt Nat.lt_two_pow_self) (by simp))
-
-private theorem sums_bound (T : Edges) {m : ℕ} (hw : (weight T).size ≤ m) :
-    (bitEncode (sums T)).length ≤ T.length * (2 * (3 * m + 1) + 1) := by
-  have aux : (sums T).length = T.length ∧ ∀ p ∈ sums T, p.1.size ≤ m ∧ p.2.size ≤ m := by
-    induction T with
-    | nil => simp [sums]
-    | cons e t ih =>
-      have ht : (weight t).size ≤ m := (Nat.size_le_size
-        (show weight t ≤ weight (e :: t) by simp [weight])).trans hw
-      simp only [sums, List.length_cons, (ih ht).1, List.forall_mem_cons]
-      exact ⟨trivial, ⟨hw, ht⟩, (ih ht).2⟩
-  rw [← aux.1]
-  refine length_encode_list_le _ _ fun p hp => ?_
-  obtain ⟨h₁, h₂⟩ := aux.2 p hp
-  change (delimit (bitEncode p.1) ++ bitEncode p.2).length ≤ _
-  rw [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode,
-    BinaryNatEncoding.length_bitEncode]
-  omega
-
-private theorem complete {x : List Bool} {i : Instance} (hx : bitDecode x = some i)
-    (hw : WellFormed i) (hf : MinimumSpanningTreeDeletingKEdgesFeasible i) :
-    ∃ c, check i c ∧ (bitEncode c).length ≤ 100 * (x.length + 1) ^ 3 := by
+/-- If `i` is well-formed and feasible, then some certificate passes `check` and has encoded length
+at most `4 * (N + 1) ^ 3`, where `N` is the encoded length of `i`. -/
+private theorem complete {i : Instance} (hw : WellFormed i)
+    (hf : MinimumSpanningTreeDeletingKEdgesFeasible i) :
+    ∃ c, check i c ∧ (bitEncode c).length ≤ 4 * ((bitEncode i).length + 1) ^ 3 := by
   classical
   obtain ⟨n, E, k, K⟩ := i
   obtain ⟨D, hD, hd, T, ht, hmin, hK⟩ := hf
@@ -397,73 +355,39 @@ private theorem complete {x : List Bool} {i : Instance} (hx : bitDecode x = some
   have st : IsSpanningTree n R T := ht
   have len := tree_size (hr.restrict st.1.subset (st.1.nodup hr.nodup)) st.2
   choose! cut hcut using fun e he => fundamental hr st hmin he (e := e)
-  let C := T.map cut
-  refine ⟨(D, T, C, weight T, sums T), ?_, ?_⟩
+  refine ⟨(D, T, T.map cut), ?_, ?_⟩
   · refine ⟨hs, hw.2.2, hD.nodup hs.nodup, fun _ h => hD.subset h, hd,
-      st.1.nodup hr.nodup, ?_, len, ?_, hK, trace_sums T⟩
-    · intro f h
-      obtain ⟨h₁, h₂⟩ := List.mem_filter.mp (st.1.subset h)
-      exact ⟨h₁, of_decide_eq_true h₂⟩
-    · exact fun e he => ⟨cut e, List.mem_map_of_mem he, (hcut e he).1⟩
-  let m := x.length + 1
-  have hE : E.length ≤ x.length := decoded_middle_list_length_le hx
+      st.1.nodup hr.nodup, fun f h => ?_, len,
+      fun e he => ⟨cut e, List.mem_map_of_mem he, (hcut e he).1⟩, hK⟩
+    obtain ⟨h₁, h₂⟩ := List.mem_filter.mp (st.1.subset h)
+    exact ⟨h₁, of_decide_eq_true h₂⟩
   have hT : T.Sublist E := st.1.trans List.filter_sublist
-  have htl : T.length ≤ m := hT.length_le.trans (hE.trans (Nat.le_succ _))
-  have hn : n ≤ m := by have := hT.length_le; unfold m; omega
-  have hsize : ∀ e ∈ E, e.2.2.size ≤ m := by
-    obtain ⟨p, r, heq, -, h⟩ := decoded_pair_parts hx
-    obtain ⟨q, t, hrq, hq, -⟩ := decoded_pair_parts h
-    have he := sum_le_of_decode (fun e : Edge => e.2.2.size) (fun b e hb => by
-      obtain ⟨a, s, rfl, -, hs'⟩ := decoded_pair_parts hb
-      have hz := size_decodeNat_le (afterFrame s)
-      rw [Option.some.inj (decode_pair_fields hs').2] at hz
-      refine hz.trans ?_
-      rw [List.length_append, length_delimit]
-      have := length_afterFrame_le s
-      omega) hq
-    intro e he'
-    have hle := (List.le_sum_of_mem (List.mem_map_of_mem (f := fun a : Edge => a.2.2.size)
-      he')).trans he
-    unfold m
-    rw [heq, hrq, List.length_append, List.length_append, length_delimit, length_delimit]
-    omega
-  have edgeBound (L : Edges) (h : L.Sublist E) :
-      (bitEncode L).length ≤ m * (2 * (5 * m + 2) + 1) := by
-    refine (length_encode_list_le _ L ?_).trans (Nat.mul_le_mul_right _
-      (h.length_le.trans (hE.trans (Nat.le_succ _))))
-    intro e he
-    obtain ⟨ha, hb, -⟩ := hs.2 e (h.subset he)
-    have hu := Nat.size_le.mpr ((ha.trans_le hn).trans Nat.lt_two_pow_self)
-    have hv := Nat.size_le.mpr ((hb.trans_le hn).trans Nat.lt_two_pow_self)
-    have hz := hsize e (h.subset he)
-    change (delimit (bitEncode e.1) ++ (delimit (bitEncode e.2.1) ++ bitEncode e.2.2)).length ≤ _
-    simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
-    omega
-  have cutBound : (bitEncode C).length ≤ T.length * (2 * (n * (2 * n + 1)) + 1) := by
-    rw [← show C.length = T.length from List.length_map cut]
-    refine length_encode_list_le _ _ fun s h => ?_
+  have hC : (bitEncode (T.map cut)).length ≤ T.length * (2 * (n * (2 * n + 1)) + 1) := by
+    rw [← List.length_map cut]
+    refine length_bitEncode_list_le fun s h => ?_
     obtain ⟨e, he, rfl⟩ := List.mem_map.mp h
     exact bounded_nat_list_encode_length_le _ n (hcut e he).2.1 (hcut e he).2.2
-  have hz := sum_bound T htl fun e he => hsize e (hT.subset he)
-  have sw := sums_bound T hz
-  change (delimit (bitEncode D) ++ (delimit (bitEncode T) ++ (delimit (bitEncode C) ++
-    (delimit (bitEncode (weight T)) ++ bitEncode (sums T))))).length ≤ 100 * m ^ 3
-  simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
-  have hc := cutBound.trans (show T.length * (2 * (n * (2 * n + 1)) + 1) ≤
-      m * (2 * (m * (2 * m + 1)) + 1) by gcongr)
-  have hw' := sw.trans (Nat.mul_le_mul_right _ htl)
-  have hm : 1 ≤ m := Nat.succ_pos _
-  have hm₂ : m ≤ m ^ 2 := by nlinarith
-  have hm₃ : m ^ 2 ≤ m ^ 3 := by nlinarith
-  linarith [edgeBound D hD, edgeBound T hT]
+  have hDE := length_bitEncode_sublist hD
+  have hTE := length_bitEncode_sublist hT
+  have hE := hT.length_le.trans (length_le_length_bitEncode E)
+  simp only [length_bitEncode_prod]
+  generalize (bitEncode E).length = b at *
+  generalize hN : 2 * (bitEncode n).length + 1 + (2 * b + 1 +
+    (2 * (bitEncode k).length + 1 + (bitEncode K).length)) = N
+  have hC' : T.length * (2 * (n * (2 * n + 1)) + 1) ≤
+      N * (2 * ((N + 1) * (2 * (N + 1) + 1)) + 1) := by
+    gcongr <;> omega
+  have h₁ : 2 * b + 2 ≤ N := by omega
+  nlinarith
 
 /-! ### Polynomial-time checks on raw payloads
 
 `Reads` and `Tests` keep the decoding invariant when composing the frame operations. The
 operations run in polynomial time even outside their specified (successfully decoded) inputs.
+Verifiers in other modules use them; the membership proof below does not.
 -/
 
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
+open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 
 public abbrev Bits := List Bool
@@ -500,32 +424,6 @@ public theorem Reads.pre {f : α → β} (h : Reads f) : Reads (fun a : α × γ
   obtain ⟨F, hp, hf⟩ := h
   exact ⟨_, polyFirstFrame.comp hp, fun hx => hf (decode_pair_fields hx).1⟩
 
-private theorem Reads.pair {f : α → β} {g : α → γ} (h : Reads f) (k : Reads g) :
-    Reads (fun a => (f a, g a)) := by
-  obtain ⟨F, hp, hf⟩ := h
-  obtain ⟨G, hq, hg⟩ := k
-  exact ⟨_, polyPack hp hq, fun hx => pack_ok (hf hx) (hg hx)⟩
-
-private theorem Reads.cons {f : α → β} {g : α → List β} (h : Reads f) (k : Reads g) :
-    Reads (fun a => f a :: g a) := by
-  obtain ⟨F, hp, hf⟩ := h
-  obtain ⟨G, hq, hg⟩ := k
-  refine ⟨_, polyPack hp hq, fun hx => ?_⟩
-  rw [decode_list_delimit, hf hx, Option.bind_some, hg hx, Option.map_some]
-
-private theorem Reads.snoc {f : α → List β} (h : Reads f) (b : β) :
-    Reads (fun a => f a ++ [b]) := by
-  obtain ⟨F, hp, hf⟩ := h
-  refine ⟨_, StreamScan.polyAppend hp (polyConst (delimit (bitEncode b))), ?_⟩
-  intro x a hx
-  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp (hf hx)
-  have he : F x ++ delimit (bitEncode b) = ((bs ++ [bitEncode b]).map delimit).flatten := by
-    rw [blocks_decode_sound hb]; simp
-  change (undelimitBlocks (F x ++ delimit (bitEncode b))).bind (List.mapM bitDecode) = _
-  rw [he, undelimitBlocks_flatten_delimit, Option.bind_some]
-  exact List.mapM_eq_some_iff_forall₂.mpr (List.rel_append (List.mapM_eq_some_iff_forall₂.mp hm)
-    (.cons (bitDecode_bitEncode b) .nil))
-
 variable {p q : α → Prop}
 
 public theorem Tests.congr (h : Tests p) (he : ∀ a, p a ↔ q a) : Tests q := by
@@ -540,13 +438,7 @@ public theorem Tests.neg (h : Tests p) : Tests fun a => ¬ p a := by
   obtain ⟨_, hp, hf⟩ := h
   exact ⟨_, polyNotB hp, fun hx => by simp [← hf hx]⟩
 
-private theorem Tests.imp (h : Tests p) (k : Tests q) : Tests fun a => p a → q a :=
-  (h.and k.neg).neg.congr fun _ => by tauto
-
-private theorem Tests.iff (h : Tests p) (k : Tests q) : Tests fun a => p a ↔ q a :=
-  ((h.imp k).and (k.imp h)).congr fun _ => iff_def.symm
-
-variable {f g j : α → ℕ}
+variable {f g : α → ℕ}
 
 public theorem Reads.eq (h : Reads f) (k : Reads g) : Tests fun a => f a = g a := by
   obtain ⟨_, hp, hf⟩ := h
@@ -562,14 +454,6 @@ public theorem Reads.lt (h : Reads f) (k : Reads g) : Tests fun a => f a < g a :
 
 public theorem Reads.le (h : Reads f) (k : Reads g) : Tests fun a => f a ≤ g a :=
   (k.lt h).neg.congr fun _ => not_lt
-
-private theorem Reads.addEq (h : Reads f) (k : Reads g) (l : Reads j) :
-    Tests fun a => f a + g a = j a := by
-  obtain ⟨_, hp, hf⟩ := h
-  obtain ⟨_, hq, hg⟩ := k
-  obtain ⟨_, hr, hj⟩ := l
-  refine ⟨_, polyNatAdd hp hq hr, fun hx => ?_⟩
-  rw [decide_eq_true_eq, Option.some.inj (hf hx), Option.some.inj (hg hx), Option.some.inj (hj hx)]
 
 variable {l : α → List β} {r : α → β → Prop}
 
@@ -597,23 +481,13 @@ public theorem Reads.existsMem (hl : Reads l) (hr : Tests fun x : α × β => r 
   classical
   exact (hl.all (r := fun a b => ¬ r a b) hr.neg).neg.congr fun _ => by simp
 
-private theorem Reads.zip {u : α → List γ} {s : β → γ → Prop} (hl : Reads l) (hu : Reads u)
-    (hs : Tests (fun x : β × γ => s x.1 x.2)) : Tests fun a => List.Forall₂ s (l a) (u a) := by
-  classical
-  obtain ⟨_, hp, h⟩ := hl
-  obtain ⟨_, hq, k⟩ := hu
-  obtain ⟨F, ht, t⟩ := hs
-  refine ⟨_, polyAll2 (P := fun _ x y => F (delimit x ++ y))
-    ((polyPack (polyAfterFrame.comp polyFirstFrame) (polyAfterFrame.comp polyAfterFrame)).comp ht)
-    (polyConst []) hp hq, ?_⟩
-  intro x a hx
-  rw [all2_decode (Q := fun b c => decide (s b c)) (h hx) (k hx) (fun _ _ _ _ hb hc =>
-    Bool.eq_iff_iff.mpr ((t (pack_ok hb hc)).trans decide_eq_true_iff.symm))]
-  simp [List.forall₂_iff_zip, Prod.forall]
-
-/-- At a nonempty list, test its head against its entire tail. On failure leave the state
-unchanged, so that it will still be nonempty when the iteration budget expires. -/
-private theorem Reads.pairwise {s : β → β → Prop} (hl : Reads l)
+/-- **Testing a relation between the entries of a list.** Let `α` and `β` be types with bit string
+encodings, let `l` assign to each `a : α` a list of elements of `β`, and let `s` be a relation on
+`β`. Suppose that a polynomial-time map sends every bit string that decodes to some `a` to one that
+decodes to `l a`, and that a polynomial-time test decides `s b c` on every bit string that decodes
+to some `(b, c)`. Then a polynomial-time test decides, on every bit string that decodes to some `a`,
+whether `s b c` holds for each entry `b` of `l a` and each later entry `c`. -/
+public theorem Reads.pairwise {s : β → β → Prop} (hl : Reads l)
     (hs : Tests fun x : β × β => s x.1 x.2) : Tests fun a => (l a).Pairwise s := by
   have test : Tests fun x : β × List β => ∀ b ∈ x.2, s x.1 b := by
     apply Reads.all (r := fun (x : β × List β) b => s x.1 b) Reads.input.snd
@@ -622,6 +496,8 @@ private theorem Reads.pairwise {s : β → β → Prop} (hl : Reads l)
       fun hx => h (pack_ok (decode_pair_fields (decode_pair_fields hx).1).1
         (decode_pair_fields hx).2)⟩
   obtain ⟨F, hp, h⟩ := test
+  -- At a nonempty list, test its head against its entire tail. On failure leave the state
+  -- unchanged, so that it will still be nonempty when the iteration budget expires.
   let step (x : Bits) := if F x then afterFrame x else x
   have hi : IsPolyTime (fun x : Bits => x) := ⟨Turing.idComputableInPolyTime bitEncode⟩
   have hstep : IsPolyTime step := polyIte hp polyAfterFrame hi
@@ -668,30 +544,6 @@ private theorem Reads.pairwise {s : β → β → Prop} (hl : Reads l)
   rw [blocks_decode_sound hb] at hn ⊢
   exact loop (List.mapM_eq_some_iff_forall₂.mp hm) _ (by omega)
 
-/-! ### Applying the raw checks to the certificate -/
-
-private theorem Reads.eqEdge {a b : α → Edge} (ha : Reads a) (hb : Reads b) :
-    Tests fun x => a x = b x :=
-  ((ha.fst.eq hb.fst).and ((ha.snd.fst.eq hb.snd.fst).and (ha.snd.snd.eq hb.snd.snd))).congr
-    fun _ => by simp [Prod.ext_iff]
-
-private theorem Reads.memEdge {a : α → Edge} {L : α → Edges} (ha : Reads a) (hL : Reads L) :
-    Tests fun x => a x ∈ L x := by
-  have h := hL.existsMem (r := fun x e => e = a x) (Reads.input.snd.eqEdge ha.pre)
-  exact h.congr fun _ => by simp
-
-private theorem Reads.memNat {a : α → ℕ} {L : α → List ℕ} (ha : Reads a) (hL : Reads L) :
-    Tests fun x => a x ∈ L x := by
-  have h := hL.existsMem (r := fun x e => e = a x) (Reads.input.snd.eq ha.pre)
-  exact h.congr fun _ => by simp
-
-private theorem Reads.cross {a : α → Edge} {S : α → List ℕ} (ha : Reads a) (hs : Reads S) :
-    Tests fun x => Cross (S x) (a x) :=
-  ((ha.fst.memNat hs).iff (ha.snd.fst.memNat hs)).neg
-
-private theorem Reads.nodup {L : α → Edges} (hl : Reads L) : Tests fun x => (L x).Nodup :=
-  hl.pairwise (s := (· ≠ ·)) (Reads.input.fst.eqEdge Reads.input.snd).neg
-
 public theorem Reads.simple {L : α → Edges} (hl : Reads L) (hn : Reads f) :
     Tests fun x => Simple (f x) (L x) := by
   have h : Reads (fun p : Edge × Edge => p) := Reads.input
@@ -709,94 +561,45 @@ public theorem Reads.simple {L : α → Edges} (hl : Reads L) (hn : Reads f) :
     ((he.fst.eq he.snd.fst).neg.and (rev.congr fun _ => by
       simp only [List.mem_map, not_exists, not_and, ne_eq])))
 
-private theorem Reads.good {A B D : α → Edges} {a : α → Edge} {S : α → List ℕ}
-    (ha : Reads a) (hs : Reads S) (hA : Reads A) (hB : Reads B) (hD : Reads D) :
-    Tests fun x => GoodCut (A x) ((B x).filter (· ∉ D x)) (a x) (S x) := by
-  have he : Reads (fun p : α × Edge => p.2) := Reads.input.snd
-  have hc := he.cross hs.pre
-  refine (ha.cross hs).and (Tests.and ?_ ?_)
-  · exact hA.all (r := fun x b => Cross (S x) b → b = a x) (hc.imp (he.eqEdge ha.pre))
-  · have h := hB.all (r := fun x b => b ∉ D x → Cross (S x) b → (a x).2.2 ≤ b.2.2)
-      ((he.memEdge hD.pre).neg.imp (hc.imp (ha.pre.snd.snd.le he.snd.snd)))
-    exact h.congr fun _ => by simp
-
-private theorem Reads.trace {A : α → Edges} {W : α → Sums} (hA : Reads A) (hz : Reads f)
-    (hw : Reads W) : Tests fun x => Trace (A x) (f x) (W x) := by
-  have h : Reads (fun p : Edge × ℕ × ℕ => p) := Reads.input
-  have k : Reads (fun p : (ℕ × ℕ) × (ℕ × ℕ) => p) := Reads.input
-  exact (hA.zip (s := fun e p => e.2.2 + p.2 = p.1) hw
-    (h.fst.snd.snd.addEq h.snd.snd h.snd.fst)).and
-    ((((Reads.const 0).pair hz).cons hw).zip (s := fun p q => p.2 = q.1) (hw.snoc (0, 0))
-      (k.fst.snd.eq k.snd.fst))
-
 end
 
-private theorem polyCheck : Tests (fun p : Instance × Cert => check p.1 p.2) := by
-  have h : Reads (fun p : Instance × Cert => p) := Reads.input
-  have hn := h.fst.fst
-  have hE := h.fst.snd.fst
-  have hk := h.fst.snd.snd.fst
-  have hK := h.fst.snd.snd.snd
-  have hD := h.snd.fst
-  have hT := h.snd.snd.fst
-  have hC := h.snd.snd.snd.fst
-  have hz := h.snd.snd.snd.snd.fst
-  have hW := h.snd.snd.snd.snd.snd
-  have he : Reads (fun p : (Instance × Cert) × Edge => p.2) := Reads.input.snd
-  unfold check
-  refine (hE.simple hn).and (((Reads.const 0).lt hK).and (hD.nodup.and (Tests.and ?_
-    ((hD.count hk).and (hT.nodup.and (Tests.and ?_ (Tests.and ?_ (Tests.and ?_
-      ((hK.le hz).and (hT.trace hz hW))))))))))
-  · exact hD.all (r := fun x e => e ∈ x.1.2.1) (he.memEdge hE.pre)
-  · exact hT.all (r := fun x e => e ∈ x.1.2.1 ∧ e ∉ x.2.1)
-      ((he.memEdge hE.pre).and (he.memEdge hD.pre).neg)
-  · exact ((Reads.const (0, 0, 0)).cons hT).count hn
-  · apply hT.all (r := fun x e => ∃ s ∈ x.2.2.2.1,
-      GoodCut x.2.2.1 (x.1.2.1.filter (· ∉ x.2.1)) e s)
-    exact hC.pre.existsMem (r := fun (p : (Instance × Cert) × Edge) s =>
-      GoodCut p.1.2.2.1 (p.1.1.2.1.filter (· ∉ p.1.2.1)) p.2 s)
-      (he.pre.good Reads.input.snd hT.pre.pre hE.pre.pre hD.pre.pre)
+/-! ### The check on decoded data -/
+
+attribute [local fun_prop] PolyRaw.le PolyRaw.listSum
+
+open Classical in
+/-- The Boolean value of `check` is computed by a raw polynomial-time map. -/
+private theorem polyRaw_check : PolyRaw fun p : Instance × Cert => decide (check p.1 p.2) := by
+  have hall {α : Type} (l : List α) (p : α → Prop) [DecidablePred p]
+      [Decidable (∀ a ∈ l, p a)] : decide (∀ a ∈ l, p a) = l.all fun a => decide (p a) := by
+    rw [Bool.eq_iff_iff]; simp
+  have hany {α : Type} (l : List α) (p : α → Prop) [DecidablePred p]
+      [Decidable (∃ a ∈ l, p a)] : decide (∃ a ∈ l, p a) = l.any fun a => decide (p a) := by
+    rw [Bool.eq_iff_iff]; simp
+  simp only [check, Simple, GoodCut, Cross, weight, ← List.dedup_eq_self, Bool.decide_and, hall,
+    hany, decide_not, decide_implies, dite_eq_ite, ite_not, ← decide_eq_decide]
+  fun_prop
 
 /-- **MINIMUM SPANNING TREE DELETING K EDGES belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/
 public theorem minimumSpanningTreeDeletingKEdges_mem_NP :
     minimumSpanningTreeDeletingKEdgesDec ∈ Cslib.Complexity.NP := by
   classical
-  obtain ⟨F, hF, spec⟩ := polyCheck
-  let verify (q : Bits × Bits) := (bitDecode (α := Instance) q.1).isSome &&
-    (bitDecode (α := Cert) q.2).isSome && F (delimit q.1 ++ q.2)
-  have poly : IsPolyTime verify := by
-    have nat := polyDecodable_nat
-    have pair := polyDecodable_prod nat nat
-    have edges := polyDecodable_list (polyDecodable_prod nat pair)
-    have inst : PolyDecodable Instance := polyDecodable_prod nat (polyDecodable_prod edges pair)
-    have cert : PolyDecodable Cert := polyDecodable_prod edges (polyDecodable_prod edges
-      (polyDecodable_prod (polyDecodable_list (polyDecodable_list nat))
-        (polyDecodable_prod nat (polyDecodable_list pair))))
-    have hu : IsPolyTime StreamScan.unframeBits := StreamScan.polyBlocks _ _ _
-    have hx := polyFirstFrame.comp hu
-    have hw := polyAfterFrame.comp hu
-    refine polyFromRaw (combine Bool.and (combine Bool.and (inst _ hx) (cert _ hw))
-      ((polyPack hx hw).comp hF)) ?_
-    rintro ⟨x, w⟩
-    simp only [show bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w from rfl,
-      Function.comp_apply, firstFrame_delimit, afterFrame_delimit, StreamScan.unframeBits_encode,
-      verify]
-  refine ⟨Polynomial.C 100 * (Polynomial.X + 1) ^ 3, verify, poly, fun x => ?_⟩
-  cases hx : bitDecode (α := Instance) x with
-  | none => simp [minimumSpanningTreeDeletingKEdgesDec, hx, verify]
-  | some i =>
-    simp only [minimumSpanningTreeDeletingKEdgesDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨c, hc, hl⟩ := complete hx hw hf
-      refine ⟨bitEncode c, by simpa using hl, ?_⟩
-      simpa [verify, hx] using (spec (pack_ok hx (bitDecode_bitEncode c))).mpr hc
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := Cert) w with
-      | none => simp [verify, hw] at hv
-      | some c =>
-        apply sound (c := c)
-        exact (spec (pack_ok hx hw)).mp (by simpa [verify, hx, hw] using hv)
+  have cn := polyCanonical_nat
+  have dn := polyDecodable_nat
+  have ce := polyCanonical_list (polyCanonical_prod cn (polyCanonical_prod cn cn))
+  have de := polyDecodable_list (polyDecodable_prod dn (polyDecodable_prod dn dn))
+  refine mem_NP_of_polyRaw (α := Instance) (β := Cert)
+    (polyCanonical_prod cn (polyCanonical_prod ce (polyCanonical_prod cn cn)))
+    (polyDecodable_prod dn (polyDecodable_prod de (polyDecodable_prod dn dn)))
+    (polyCanonical_prod ce (polyCanonical_prod ce (polyCanonical_list (polyCanonical_list cn))))
+    (polyDecodable_prod de (polyDecodable_prod de (polyDecodable_list (polyDecodable_list dn))))
+    (P := fun i => WellFormed i ∧ MinimumSpanningTreeDeletingKEdgesFeasible i) (fun x => ?_)
+    polyRaw_check (fun _ _ h => sound (of_decide_eq_true h))
+    (Polynomial.C 4 * (Polynomial.X + 1) ^ 3) fun i hi => ?_
+  · unfold minimumSpanningTreeDeletingKEdgesDec
+    cases bitDecode (α := Instance) x <;> simp
+  · obtain ⟨c, hc, hl⟩ := complete hi.1 hi.2
+    exact ⟨c, decide_eq_true hc, by simpa using hl⟩
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumSpanningTreeDeletingKEdges

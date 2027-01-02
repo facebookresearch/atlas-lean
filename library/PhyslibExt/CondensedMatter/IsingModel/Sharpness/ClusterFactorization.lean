@@ -533,7 +533,7 @@ lemma mem_notConnComp {m : Current V} {g v : V} :
     v ∈ notConnComp G m g ↔ ¬ CurrentConnected G m g v := by
   classical simp [notConnComp]
 
-lemma noCrossing_of_event (m : Current V) (S : Finset V) (g : V) (_hg : g ∉ S)
+lemma noCrossing_of_event (m : Current V) (S : Finset V) (g : V)
     (hev : notConnComp G m g = S) : NoCrossing G m S := by
   intro e he hpos
   obtain ⟨⟨u, v⟩, huv⟩ := e.exists_rep
@@ -588,7 +588,7 @@ lemma notConnComp_congr (m m' : Current V) (S : Finset V) (g : V) (hg : g ∉ S)
     (hev : notConnComp G m g = S)
     (hagree : ∀ i ∈ G.edgeFinset, ¬ edgeInside S i → m i = m' i) :
     notConnComp G m' g = S := by
-  have hnm : NoCrossing G m S := noCrossing_of_event G m S g hg hev
+  have hnm : NoCrossing G m S := noCrossing_of_event G m S g hev
   have hnm' : NoCrossing G m' S := noCrossing_congr G m m' S hnm hagree
   have hsub := currentSubgraph_restrictCompl_congr G m m' S hagree
   rw [← hev]
@@ -620,7 +620,7 @@ lemma claim2_ising (β : ℝ) (J : Sym2 V → ℝ) (S : Finset V) (g : V) (hg : 
     (partitionJ_pos G β (couplingIn J S)).ne' (by rw [partitionJ_eq_currentSum, h, mul_zero])
   classical
   exact claim2_abstract G β J S (fun m => notConnComp G m g = S)
-    (fun m hm => noCrossing_of_event G m S g hg hm)
+    (fun m hm => noCrossing_of_event G m S g hm)
     (fun m m' hagree => ⟨fun hm => notConnComp_congr G m m' S g hg hm hagree,
       fun hm' => notConnComp_congr G m' m S g hg hm' (fun i hi hni => (hagree i hi hni).symm)⟩)
     zero x h0 hx hZ

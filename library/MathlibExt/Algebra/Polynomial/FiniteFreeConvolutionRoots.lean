@@ -16,6 +16,7 @@ import Mathlib.Algebra.BigOperators.NatAntidiagonal
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import Mathlib.Analysis.Complex.Convex
 import Mathlib.Analysis.Complex.Polynomial.GaussLucas
 import Mathlib.Data.Nat.Factorial.Basic
 import Mathlib.Tactic.FieldSimp
@@ -154,24 +155,12 @@ private lemma natDegree_splitSlot_le {n : ℕ} {p : K[X]} (hp : p.natDegree ≤ 
   · rw [coeff_eq_zero_of_natDegree_lt (show p.natDegree < j + 1 by omega)]
     simp
 
-omit [CharZero K] in
-private lemma iterate_derivative_add' (i : ℕ) (p q : K[X]) :
-    derivative^[i] (p + q) = derivative^[i] p + derivative^[i] q := by
-  induction i with
-  | zero => rfl
-  | succ i ih => simp only [Function.iterate_succ_apply', ih, derivative_add]
-
-omit [CharZero K] in
-private lemma iterate_derivative_comm (i : ℕ) (p : K[X]) :
-    derivative^[i] p.derivative = derivative (derivative^[i] p) :=
-  (Function.iterate_succ_apply _ _ _).symm.trans (Function.iterate_succ_apply' _ _ _)
-
 private lemma iterate_splitSlot (n i : ℕ) (w z : K) (p : K[X]) :
     (derivative^[i] (splitSlot n w p)).eval z =
       (((n + 1 : K) - (i : K)) * (derivative^[i] p).eval z +
         (w - z) * (derivative^[i + 1] p).eval z) / (n + 1 : K) := by
   have hn : (n + 1 : K) ≠ 0 := by exact_mod_cast n.succ_ne_zero
-  simp only [splitSlot, iterate_derivative_add', iterate_derivative_C_mul,
+  simp only [splitSlot, iterate_map_add, iterate_derivative_C_mul,
     iterate_derivative_sub, mul_comm p.derivative (C w),
     iterate_derivative_derivative_mul_X, ← Function.iterate_succ_apply _ i p,
     eval_add, eval_sub, eval_mul, eval_C, eval_X, nsmul_eq_mul, eval_natCast]
@@ -257,7 +246,7 @@ private lemma convolution_add_left {n : ℕ} {p r : K[X]} (hp : p.natDegree ≤ 
       ((natDegree_add_le p r).trans (max_le hp hr)),
     finiteFreeAdditiveConvolution_eq_sum_derivative hp,
     finiteFreeAdditiveConvolution_eq_sum_derivative hr]
-  simp only [iterate_derivative_add', mul_add, Finset.sum_add_distrib]
+  simp only [iterate_map_add, mul_add, Finset.sum_add_distrib]
 
 private lemma convolution_C_mul_left {n : ℕ} {p : K[X]} (hp : p.natDegree ≤ n) (c : K)
     (q : K[X]) : finiteFreeAdditiveConvolution n (C c * p) q =
@@ -281,19 +270,9 @@ private lemma convolution_sub_C_mul_derivative_left {n : ℕ} {p : K[X]}
   simp only [iterate_derivative_sub, iterate_derivative_C_mul, derivative_mul, derivative_C,
     zero_mul, zero_add, mul_sub]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
-  rw [iterate_derivative_comm, mul_left_comm]
+  rw [← Function.iterate_succ_apply derivative i p, Function.iterate_succ_apply', mul_left_comm]
 
 end Algebra
-
-private lemma multiset_sum_eq_indexed {α β : Type*} [AddCommMonoid β]
-    (s : Multiset α) (f : α → β) :
-    (s.map f).sum = ∑ j : Fin s.toList.length, f (s.toList.get j) := by
-  calc
-    (s.map f).sum = (s.toList.map f).sum := by
-      conv_lhs => rw [← Multiset.coe_toList s, Multiset.map_coe, Multiset.sum_coe]
-    _ = ∑ j : Fin s.toList.length, f (s.toList.get j) := by
-      rw [← List.sum_ofFn]
-      exact congrArg List.sum (List.ofFn_getElem_eq_map s.toList f).symm
 
 -- Suppose `p` has no root in the open upper half-plane and `deg p ≤ n + 1`.
 -- If `z.im > 0` and `p′(z) ≠ 0`, then `z - (n + 1) * p(z) / p′(z)` has nonpositive
@@ -302,78 +281,57 @@ private lemma upper_splitSlot {n : ℕ} {p : ℂ[X]} (hd : p.natDegree ≤ n + 1
     (hp : ∀ z : ℂ, 0 < z.im → p.eval z ≠ 0) {w : ℂ} (hw : 0 < w.im) :
     ∀ z : ℂ, 0 < z.im → (splitSlot n w p).eval z ≠ 0 := by
   intro z hz he
-  have hcn : ((n + 1 : ℕ) : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.succ_ne_zero n)
-  let N : ℂ := ((n + 1 : ℕ) : ℂ)
   have hpz := hp z hz
   have hp0 : p ≠ 0 := by rintro rfl; exact hpz (by simp)
-  have he' : p.eval z + N⁻¹ * (p.derivative.eval z * w - p.derivative.eval z * z) = 0 := by
-    simpa [splitSlot, N, Nat.cast_add] using he
-  have hm := congrArg (N * ·) he'
-  rw [mul_add, ← mul_assoc N, mul_inv_cancel₀ hcn, one_mul, mul_zero] at hm
-  have hdz : p.derivative.eval z * (z - w) = N * p.eval z := by
-    linear_combination -hm
-  have hzw : z - w ≠ 0 := by
-    intro hh
-    rw [hh, mul_zero] at hdz
-    exact (mul_ne_zero hcn hpz) hdz.symm
-  let I := Fin p.roots.toList.length
-  let r (i : I) : ℂ := p.roots.toList.get i
-  let v (i : I) : ℂ := (z - r i)⁻¹
-  let S : ℂ := ∑ j : I, v j
-  have hS : S = N / (z - w) := by
-    have hlog := (IsAlgClosed.splits p).eval_derivative_div_eval_of_ne_zero hpz
-    rw [multiset_sum_eq_indexed] at hlog
-    change p.derivative.eval z / p.eval z = ∑ j : I, 1 / (z - r j) at hlog
-    simp only [one_div] at hlog
-    rw [show S = p.derivative.eval z / p.eval z from hlog.symm]
-    exact (div_eq_div_iff hpz hzw).2 hdz
-  have hpoint (i : I) : z.im * Complex.normSq (v i) ≤ -(v i).im := by
-    have hr : r i ∈ p.roots := Multiset.mem_toList.mp (List.get_mem _ _)
-    have hr' : (r i).im ≤ 0 := le_of_not_gt fun hp' ↦ hp _ hp' ((mem_roots hp0).mp hr)
-    have hh : z.im ≤ (z - r i).im := by rw [Complex.sub_im]; linarith
-    change z.im * Complex.normSq ((z - r i)⁻¹) ≤ -((z - r i)⁻¹).im
-    rw [Complex.normSq_inv, Complex.inv_im, neg_div, neg_neg, ← div_eq_mul_inv]
-    exact div_le_div_of_nonneg_right hh (Complex.normSq_nonneg _)
-  have him : S.im = ∑ j : I, (v j).im := by
-    exact map_sum Complex.imLm _ _
-  have hcard : (Fintype.card I : ℝ) ≤ (n : ℝ) + 1 := by
-    have h' : Fintype.card I ≤ n + 1 := by
-      simpa [I, Multiset.length_toList, ← (IsAlgClosed.splits p).natDegree_eq_card_roots] using hd
-    exact_mod_cast h'
-  have hnorm : Complex.normSq S ≤ (Fintype.card I : ℝ) * ∑ j : I, Complex.normSq (v j) := by
-    have htriangle : ‖S‖ ≤ ∑ j : I, ‖v j‖ := norm_sum_le _ _
-    have hcs := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ (fun _ : I ↦ (1 : ℝ)) (fun j ↦ ‖v j‖)
-    simp only [one_mul, one_pow, Finset.sum_const, nsmul_eq_mul,
-      Finset.card_univ, mul_one] at hcs
-    simp only [Complex.normSq_eq_norm_sq]
-    exact (pow_le_pow_left₀ (norm_nonneg _) htriangle 2).trans hcs
-  have hsum : z.im * Complex.normSq S ≤ ((n : ℝ) + 1) * (-S.im) := by
-    have hs : 0 ≤ -S.im := by
-      rw [him, ← Finset.sum_neg_distrib]
-      exact Finset.sum_nonneg fun i _ ↦
-        (mul_nonneg hz.le (Complex.normSq_nonneg _)).trans (hpoint i)
-    calc
-      _ ≤ z.im * ((Fintype.card I : ℝ) * ∑ j : I, Complex.normSq (v j)) :=
-        mul_le_mul_of_nonneg_left hnorm hz.le
-      _ = (Fintype.card I : ℝ) * ∑ j : I, z.im * Complex.normSq (v j) := by
-        rw [← Finset.mul_sum]; ring
-      _ ≤ (Fintype.card I : ℝ) * (-S.im) := by
-        rw [him, ← Finset.sum_neg_distrib]
-        exact mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun i _ ↦ hpoint i) (by positivity)
-      _ ≤ _ := mul_le_mul_of_nonneg_right hcard hs
-  rw [hS, Complex.normSq_div, Complex.div_im, Complex.normSq_natCast] at hsum
-  have hb : 0 < Complex.normSq (z - w) := Complex.normSq_pos.mpr hzw
-  simp only [N, Nat.cast_add, Nat.cast_one, Complex.add_im, Complex.add_re, Complex.natCast_im,
-    Complex.natCast_re, Complex.one_im, Complex.one_re, add_zero, zero_mul, zero_div, zero_sub,
-    neg_neg, Complex.sub_im] at hsum
-  rw [← mul_div_assoc, ← mul_div_assoc, div_le_div_iff_of_pos_right hb] at hsum
-  have hpos : 0 < ((n : ℝ) + 1) * ((n : ℝ) + 1) := by positivity
-  have hle : z.im ≤ z.im - w.im := by
-    exact le_of_mul_le_mul_right (show z.im * (((n : ℝ) + 1) * ((n : ℝ) + 1)) ≤
-      (z.im - w.im) * (((n : ℝ) + 1) * ((n : ℝ) + 1)) from calc
-        _ ≤ ((n : ℝ) + 1) * (((n : ℝ) + 1) * (z.im - w.im)) := hsum
-        _ = _ := by ring) hpos
-  linarith
+  have hN : (n + 1 : ℂ) ≠ 0 := by exact_mod_cast n.succ_ne_zero
+  let S : ℂ := (p.roots.map fun r ↦ 1 / (z - r)).sum
+  have hS : S * (z - w) = n + 1 := by
+    simp only [splitSlot, eval_add, eval_mul, eval_sub, eval_C, eval_X,
+      (IsAlgClosed.splits p).eval_derivative_eq_eval_mul_sum hpz] at he
+    change p.eval z + (n + 1 : ℂ)⁻¹ * (p.eval z * S * w - p.eval z * S * z) = 0 at he
+    apply mul_left_cancel₀ hpz
+    field_simp at he
+    linear_combination -he
+  have hconj (r : ℂ) : ‖starRingEnd ℂ z - r‖ ≤ ‖z - r‖ ↔ r.im ≤ 0 := by
+    rw [← sq_le_sq₀ (norm_nonneg _) (norm_nonneg _), Complex.sq_norm, Complex.sq_norm]
+    simp only [Complex.normSq_apply, Complex.sub_re, Complex.sub_im, Complex.conj_re,
+      Complex.conj_im]
+    constructor <;> intro h <;> nlinarith only [h, hz]
+  -- For each root `r`, the quotient `(conj z - r) / (z - r)` has norm at most one.
+  have hsum : ‖(p.roots.card : ℂ) + (starRingEnd ℂ z - z) * S‖ ≤ p.roots.card := by
+    have heq : (p.roots.card : ℂ) + (starRingEnd ℂ z - z) * S =
+        (p.roots.map fun r ↦ (starRingEnd ℂ z - r) / (z - r)).sum := by
+      rw [← nsmul_one, ← Multiset.sum_replicate, ← Multiset.map_const', ← Multiset.sum_map_mul_left,
+        ← Multiset.sum_map_add]
+      refine congrArg _ (Multiset.map_congr rfl fun r hr ↦ ?_)
+      have : z - r ≠ 0 := sub_ne_zero.mpr fun h ↦ hpz (h ▸ (mem_roots hp0).mp hr)
+      field_simp
+      ring
+    rw [heq, ← nsmul_one, ← Multiset.card_map fun r ↦ ‖(starRingEnd ℂ z - r) / (z - r)‖]
+    refine (norm_multiset_sum_le _).trans ?_
+    rw [Multiset.map_map]
+    refine Multiset.sum_le_card_nsmul _ _ fun x hx ↦ ?_
+    obtain ⟨r, hr, rfl⟩ := Multiset.mem_map.mp hx
+    rw [Function.comp_apply, norm_div]
+    exact div_le_one_of_le₀ ((hconj r).mpr (le_of_not_gt fun h ↦ hp r h ((mem_roots hp0).mp hr)))
+      (norm_nonneg _)
+  have hcard : (p.roots.card : ℝ) ≤ n + 1 := by exact_mod_cast (card_roots' p).trans hd
+  have hall : ‖(n + 1 : ℂ) + (starRingEnd ℂ z - z) * S‖ ≤ n + 1 := by
+    have h := norm_add_le ((n + 1 - p.roots.card : ℝ) : ℂ)
+      (p.roots.card + (starRingEnd ℂ z - z) * S)
+    rw [Complex.norm_of_nonneg (sub_nonneg.mpr hcard)] at h
+    push_cast at h
+    rw [← add_assoc, sub_add_cancel] at h
+    linarith
+  have hw' : (starRingEnd ℂ z - w) * (n + 1) =
+      ((n + 1 : ℂ) + (starRingEnd ℂ z - z) * S) * (z - w) := by
+    linear_combination (z - starRingEnd ℂ z) * hS
+  have hw'' := congrArg norm hw'
+  rw [norm_mul, norm_mul, show ‖(n + 1 : ℂ)‖ = n + 1 by exact_mod_cast Complex.norm_natCast (n + 1)]
+    at hw''
+  have h := mul_le_mul_of_nonneg_right hall (norm_nonneg (z - w))
+  rw [← hw'', mul_comm] at h
+  exact hw.not_ge ((hconj w).mp (le_of_mul_le_mul_left h (by positivity)))
 
 private lemma eval_convolution_product_nonzero (s : Multiset ℂ) (p : ℂ[X])
     (hd : p.natDegree ≤ s.card) (hp : ∀ z : ℂ, 0 < z.im → p.eval z ≠ 0)
@@ -477,12 +435,7 @@ private theorem monic_finiteFreeRootTransform (hp : p.Monic) (α : ℝ) :
 
 private theorem sum_map_pos_of_ne_zero {ι : Type*} {s : Multiset ι} {f : ι → ℝ}
     (hs : s ≠ 0) (hf : ∀ i ∈ s, 0 < f i) : 0 < (s.map f).sum := by
-  obtain ⟨i, hi⟩ := Multiset.exists_mem_of_ne_zero hs
-  have hf' : ∀ y ∈ s.map f, 0 ≤ y := by
-    intro y hy
-    obtain ⟨j, hj, rfl⟩ := Multiset.mem_map.mp hy
-    exact (hf j hj).le
-  exact (hf i hi).trans_le (Multiset.single_le_sum hf' (f i) (Multiset.mem_map.mpr ⟨i, hi, rfl⟩))
+  simpa using Multiset.sum_lt_sum_of_nonempty hs hf
 
 private theorem eval_derivative_eq_eval_mul_inv_sum {z : ℂ} (hz : p.eval z ≠ 0) :
     p.derivative.eval z = p.eval z * (p.roots.map fun r ↦ (z - r)⁻¹).sum := by
@@ -501,34 +454,22 @@ private theorem isRealRooted_finiteFreeRootTransform (hp : p.Monic) (hr : p.IsRe
   have heq : (α : ℂ) * (p.roots.map fun r ↦ (z - r)⁻¹).sum = 1 := by
     apply mul_left_cancel₀ hz0
     linear_combination -heval
-  let w : ℂ → ℝ := fun r ↦ (Complex.normSq (z - r))⁻¹
-  have hw : ∀ r ∈ p.roots, 0 < w r := by
-    intro r hrp
-    apply inv_pos.mpr (Complex.normSq_pos.mpr (sub_ne_zero.mpr ?_))
-    intro h
-    exact hzi (h.symm ▸ hr r hrp)
   have hroots : p.roots ≠ 0 := by
     intro h
     simp [h] at heq
-  have hsum : ((p.roots.map fun r ↦ (z - r)⁻¹).sum).im =
-      -z.im * (p.roots.map w).sum := by
-    calc
-      _ = (p.roots.map fun r ↦ ((z - r)⁻¹).im).sum := by
-        simpa only [Complex.coe_imAddGroupHom, Multiset.map_map, Function.comp_apply] using
-          map_multiset_sum Complex.imAddGroupHom (p.roots.map fun r ↦ (z - r)⁻¹)
-      _ = (p.roots.map fun r ↦ -z.im * w r).sum := by
-        congr 1
-        exact Multiset.map_congr rfl fun r h ↦ by
-          rw [Complex.inv_im, Complex.sub_im, hr r h, sub_zero, div_eq_mul_inv]
-      _ = _ := Multiset.sum_map_mul_left
   have ha : α ≠ 0 := by
     intro ha
     simp [ha] at heq
-  have him := congrArg Complex.im heq
-  simp only [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul, add_zero,
-    Complex.one_im, hsum] at him
-  exact (mul_ne_zero ha (mul_ne_zero (neg_ne_zero.mpr hzi)
-    (sum_map_pos_of_ne_zero hroots hw).ne')) him
+  have him : (p.roots.map fun r ↦ ((z - r)⁻¹).im).sum = 0 := by
+    have h := map_multiset_sum Complex.imAddGroupHom (p.roots.map fun r ↦ (z - r)⁻¹)
+    rw [Multiset.map_map] at h
+    exact h.symm.trans (by simpa [ha] using congrArg Complex.im heq)
+  have hpos := sum_map_pos_of_ne_zero hroots (f := fun r ↦ ((z - r)⁻¹).im * -z.im) fun r hrp ↦ by
+    rw [Complex.inv_im, Complex.sub_im, hr r hrp, sub_zero, div_mul_eq_mul_div, neg_mul_neg]
+    exact div_pos (mul_self_pos.mpr hzi)
+      (Complex.normSq_pos.mpr (sub_ne_zero.mpr fun h ↦ hzi (h.symm ▸ hr r hrp)))
+  rw [Multiset.sum_map_mul_right, him, zero_mul] at hpos
+  exact lt_irrefl _ hpos
 
 private theorem rootBarrier_term_pos {r : ℂ} (hx : p.maxRealRoot < x) (hr : r ∈ p.roots) :
     0 < (x - r.re)⁻¹ := inv_pos.mpr (sub_pos.mpr ((root_re_le_maxRealRoot hr).trans_lt hx))
@@ -549,21 +490,10 @@ private theorem rootBarrier_strictAntiOn (hd : 0 < p.natDegree) :
 
 /-- To the right of the largest root the barrier is continuous. -/
 private theorem continuousOn_rootBarrier (p : ℂ[X]) :
-    ContinuousOn p.rootBarrier (Set.Ioi p.maxRealRoot) := by
-  let S := Set.Ioi p.maxRealRoot
-  have haux (s : Multiset ℂ) (hs : ∀ r ∈ s, r.re ≤ p.maxRealRoot) :
-      ContinuousOn (fun x ↦ (s.map fun r ↦ (x - r.re)⁻¹).sum) S := by
-    induction s using Multiset.induction_on with
-    | empty => simpa only [Multiset.map_zero, Multiset.sum_zero] using
-        (continuousOn_const : ContinuousOn (fun _ ↦ (0 : ℝ)) S)
-    | cons r s ih =>
-      have hc : ContinuousOn (fun x : ℝ ↦ (x - r.re)⁻¹) S := by
-        apply (continuous_id.sub continuous_const).continuousOn.inv₀
-        intro x hx
-        exact (sub_pos.mpr ((hs r (Multiset.mem_cons_self _ _)).trans_lt hx)).ne'
-      simpa only [Multiset.map_cons, Multiset.sum_cons] using
-        hc.fun_add (ih (fun z hz ↦ hs z (Multiset.mem_cons_of_mem hz)))
-  exact haux p.roots (fun _ hr ↦ root_re_le_maxRealRoot hr)
+    ContinuousOn p.rootBarrier (Set.Ioi p.maxRealRoot) :=
+  continuousOn_multiset_sum p.roots fun _ hr ↦
+    (continuous_id.sub continuous_const).continuousOn.inv₀ fun _ hx ↦
+      (sub_pos.mpr ((root_re_le_maxRealRoot hr).trans_lt hx)).ne'
 
 private theorem eval_ne_zero_to_right (hp : p ≠ 0) (hx : p.maxRealRoot < x) :
     p.eval (x : ℂ) ≠ 0 := by
@@ -725,31 +655,14 @@ private theorem roots_finiteFreeNormalizedDerivative (hd : 0 < p.natDegree) :
 
 private theorem derivative_root_im_eq_zero_and_re_le (hr : p.IsRealRooted) (hd : 0 < p.natDegree)
     {r : ℂ} (hm : r ∈ p.derivative.roots) : r.im = 0 ∧ r.re ≤ p.maxRealRoot := by
-  let S : Set ℂ := {z | z.im = 0 ∧ z.re ≤ p.maxRealRoot}
-  have hc : Convex ℝ S := by
-    intro u hu v hv a b ha hb hab
-    obtain ⟨hui, hur⟩ := hu
-    obtain ⟨hvi, hvr⟩ := hv
-    change (a • u + b • v).im = 0 ∧ (a • u + b • v).re ≤ p.maxRealRoot
-    simp only [Complex.add_im, Complex.add_re, Complex.smul_im, Complex.smul_re, smul_eq_mul]
-    refine ⟨by simp [hui, hvi], ?_⟩
-    calc
-      a * u.re + b * v.re ≤ a * p.maxRealRoot + b * p.maxRealRoot :=
-        add_le_add (mul_le_mul_of_nonneg_left hur ha) (mul_le_mul_of_nonneg_left hvr hb)
-      _ = p.maxRealRoot := by rw [← add_mul, hab, one_mul]
-  have hs : p.rootSet ℂ ⊆ S := by
-    intro z hz
-    rw [mem_rootSet, coe_aeval_eq_eval] at hz
+  refine convexHull_min (t := {z : ℂ | z.im = 0 ∧ z.re ≤ p.maxRealRoot}) (fun z hz ↦ ?_)
+    (Complex.imCLM.ker.convex.inter (convex_halfSpace_re_le p.maxRealRoot))
+    (rootSet_derivative_subset_convexHull_rootSet (natDegree_pos_iff_degree_pos.mp hd) ?_)
+  · rw [mem_rootSet, coe_aeval_eq_eval] at hz
     have hz' := (mem_roots hz.1).mpr hz.2
     exact ⟨hr z hz', root_re_le_maxRealRoot hz'⟩
-  have hr' : r ∈ p.derivative.rootSet ℂ := by
-    have hn : p.derivative ≠ 0 := by
-      intro h
-      simp [h] at hm
-    rw [mem_rootSet, coe_aeval_eq_eval]
-    exact ⟨hn, (mem_roots hn).mp hm⟩
-  exact (convexHull_min hs hc)
-    (rootSet_derivative_subset_convexHull_rootSet (natDegree_pos_iff_degree_pos.mp hd) hr')
+  · rw [mem_rootSet, coe_aeval_eq_eval]
+    exact ⟨ne_zero_of_mem_roots hm, isRoot_of_mem_roots hm⟩
 
 /-- The normalized derivative of a real-rooted polynomial is real-rooted. -/
 private theorem isRealRooted_finiteFreeNormalizedDerivative (hr : p.IsRealRooted)
@@ -834,33 +747,14 @@ private theorem rootBarrier_finiteFreeNormalizedDerivative (hp : p.Monic) (hr : 
   ring
 
 private theorem weighted_sum_sq_le {ι : Type*} (s : Multiset ι) (a b : ι → ℝ)
-    (hb : ∀ i ∈ s, 0 ≤ b i) (hB : 0 < (s.map b).sum) :
+    (hb : ∀ i ∈ s, 0 ≤ b i) :
     (s.map fun i ↦ a i * b i).sum ^ 2 ≤
       (s.map b).sum * (s.map fun i ↦ a i ^ 2 * b i).sum := by
-  let B := (s.map b).sum
-  let C := (s.map fun i ↦ a i * b i).sum
-  let D := (s.map fun i ↦ a i ^ 2 * b i).sum
-  let f := fun i ↦ b i * (B * a i - C) ^ 2
-  have hf : 0 ≤ (s.map f).sum := by
-    apply Multiset.sum_nonneg
-    intro y hy
-    obtain ⟨i, hi, rfl⟩ := Multiset.mem_map.mp hy
-    exact mul_nonneg (hb i hi) (sq_nonneg _)
-  have hexpand : (s.map f).sum = B * (B * D - C ^ 2) := by
-    calc
-      _ = (s.map fun i ↦ (B ^ 2 * (a i ^ 2 * b i) + -(2 * B * C) * (a i * b i)) +
-          C ^ 2 * b i).sum := by
-        congr 1
-        exact Multiset.map_congr rfl fun i _ ↦ by dsimp only [f]; ring
-      _ = _ := by
-        simp only [Multiset.sum_map_add, Multiset.sum_map_mul_left]
-        change B ^ 2 * D + -(2 * B * C) * C + C ^ 2 * B = _
-        ring
-  change C ^ 2 ≤ B * D
-  apply sub_nonneg.mp
-  apply (mul_le_mul_iff_of_pos_left hB).mp
-  rw [mul_zero, ← hexpand]
-  exact hf
+  classical
+  rw [← Multiset.map_univ s fun i ↦ a i * b i, ← Multiset.map_univ s b,
+    ← Multiset.map_univ s fun i ↦ a i ^ 2 * b i]
+  exact Finset.sum_sq_le_sum_mul_sum_of_sq_le_mul Finset.univ (fun i _ ↦ hb i Multiset.coe_mem)
+    (fun i _ ↦ mul_nonneg (sq_nonneg _) (hb i Multiset.coe_mem)) fun i _ ↦ le_of_eq (by ring)
 
 private theorem maxRealRoot_lt_shifted_transform (hp : p.Monic) (hr : p.IsRealRooted)
     (hd : 2 ≤ p.natDegree) (hα : 0 < α) :
@@ -909,7 +803,6 @@ private theorem maxRealRoot_transform_normalizedDerivative_add_le (hp : p.Monic)
   have hB : B = α⁻¹ := rootBarrier_maxRealRoot_transform hp hr hd₀ hα
   have hαB : α * B = 1 := by rw [hB, mul_inv_cancel₀ hα.ne']
   have hApos : 0 < A := rootBarrier_pos hd₀ hx
-  have hBpos : 0 < B := rootBarrier_pos hd₀ ht
   have hpoint (r : ℂ) (hm : r ∈ p.roots) : a r = b r + α * (a r * b r) := by
     have hxr : 0 < x - r.re := sub_pos.mpr ((root_re_le_maxRealRoot hm).trans_lt hx)
     have htr : 0 < t - r.re := sub_pos.mpr ((root_re_le_maxRealRoot hm).trans_lt ht)
@@ -932,7 +825,7 @@ private theorem maxRealRoot_transform_normalizedDerivative_add_le (hp : p.Monic)
       _ = a r * (b r + α * (a r * b r)) := congrArg (a r * ·) (hpoint r hm)
       _ = _ := by ring
   have hCS : M ^ 2 ≤ B * D :=
-    weighted_sum_sq_le p.roots a b (fun _ h ↦ (rootBarrier_term_pos ht h).le) hBpos
+    weighted_sum_sq_le p.roots a b fun _ h ↦ (rootBarrier_term_pos ht h).le
   have hD : α * M ^ 2 ≤ D := by
     simpa only [← mul_assoc, hαB, one_mul] using mul_le_mul_of_nonneg_left hCS hα.le
   have hbound : (A - B) * A ≤ S := by
@@ -965,10 +858,6 @@ private theorem maxRealRoot_transform_normalizedDerivative_add_le (hp : p.Monic)
 private noncomputable def gapPolynomialOn {ι : Type*} (t : ℝ) (s : Finset ι) (a : ι → ℝ) : ℂ[X] :=
   ∏ i ∈ s, (X - C ((t - a i : ℝ) : ℂ))
 
-/-- The monic polynomial whose roots are `t - a i`, with multiplicity. -/
-private noncomputable def gapPolynomial {n : ℕ} (t : ℝ) (a : Fin n → ℝ) : ℂ[X] :=
-  gapPolynomialOn t Finset.univ a
-
 private theorem monic_gapPolynomialOn {ι : Type*} (t : ℝ) (s : Finset ι) (a : ι → ℝ) :
     (gapPolynomialOn t s a).Monic :=
   monic_prod_X_sub_C _ _
@@ -978,13 +867,6 @@ private theorem natDegree_gapPolynomialOn {ι : Type*} (t : ℝ) (s : Finset ι)
   rw [gapPolynomialOn, natDegree_prod_of_monic s _ (fun _ _ ↦ monic_X_sub_C _)]
   simp only [natDegree_X_sub_C]
   simp
-
-private theorem monic_gapPolynomial {n : ℕ} (t : ℝ) (a : Fin n → ℝ) :
-    (gapPolynomial t a).Monic := monic_gapPolynomialOn _ _ _
-
-private theorem natDegree_gapPolynomial {n : ℕ} (t : ℝ) (a : Fin n → ℝ) :
-    (gapPolynomial t a).natDegree = n := by
-  simp [gapPolynomial, natDegree_gapPolynomialOn]
 
 private theorem roots_gapPolynomialOn {ι : Type*} (t : ℝ) (s : Finset ι) (a : ι → ℝ) :
     (gapPolynomialOn t s a).roots = s.val.map (fun i ↦ ((t - a i : ℝ) : ℂ)) := by
@@ -1015,14 +897,6 @@ private theorem maxRealRoot_gapPolynomialOn_lt {ι : Type*} {t : ℝ} {s : Finse
   rw [Complex.ofReal_re]
   exact sub_lt_self t (ha i hi)
 
-private theorem isRealRooted_gapPolynomial {n : ℕ} (t : ℝ) (a : Fin n → ℝ) :
-    (gapPolynomial t a).IsRealRooted :=
-  isRealRooted_gapPolynomialOn t Finset.univ a
-
-private theorem maxRealRoot_gapPolynomial_lt {n : ℕ} {t : ℝ} {a : Fin n → ℝ} (hn : 0 < n)
-    (ha : ∀ i, 0 < a i) : (gapPolynomial t a).maxRealRoot < t :=
-  maxRealRoot_gapPolynomialOn_lt ⟨⟨0, hn⟩, Finset.mem_univ _⟩ (fun i _ ↦ ha i)
-
 /-- The root reciprocal sum of a gap product, counting every occurrence. -/
 private theorem sum_inv_roots_gapPolynomialOn {ι : Type*} (t : ℝ) (s : Finset ι) (a : ι → ℝ) :
     ((gapPolynomialOn t s a).roots.map (fun z ↦ (t - z.re)⁻¹)).sum =
@@ -1030,80 +904,42 @@ private theorem sum_inv_roots_gapPolynomialOn {ι : Type*} (t : ℝ) (s : Finset
   rw [roots_gapPolynomialOn, Multiset.map_map]
   simp
 
-private theorem sum_inv_roots_gapPolynomial {n : ℕ} (t : ℝ) (a : Fin n → ℝ) :
-    ((gapPolynomial t a).roots.map (fun z ↦ (t - z.re)⁻¹)).sum = ∑ k, (a k)⁻¹ :=
-  sum_inv_roots_gapPolynomialOn t Finset.univ a
-
-private theorem gapPolynomial_const {n : ℕ} (t g : ℝ) :
-    gapPolynomial t (fun _ : Fin n ↦ g) = (X - C ((t - g : ℝ) : ℂ)) ^ n := by
-  simp [gapPolynomial, gapPolynomialOn]
+private theorem gapPolynomialOn_const {n : ℕ} (t g : ℝ) :
+    gapPolynomialOn t Finset.univ (fun _ : Fin n ↦ g) = (X - C ((t - g : ℝ) : ℂ)) ^ n := by
+  simp [gapPolynomialOn]
 
 /-- Coefficients depend continuously on the gap coordinates. -/
 private theorem continuous_gapPolynomialOn_coeff {ι : Type*} (t : ℝ) (s : Finset ι) (m : ℕ) :
     Continuous (fun a : ι → ℝ ↦ (gapPolynomialOn t s a).coeff m) := by
   classical
+  unfold gapPolynomialOn
   induction s using Finset.induction_on generalizing m with
-  | empty =>
-    simp only [gapPolynomialOn, Finset.prod_empty]
-    exact continuous_const
+  | empty => simpa only [Finset.prod_empty] using continuous_const
   | @insert i s hi ih =>
-    simp only [gapPolynomialOn, Finset.prod_insert hi, coeff_mul, coeff_sub, coeff_X, coeff_C]
-    refine continuous_finsetSum _ (fun j _ ↦ ?_)
-    have h : Continuous (fun a : ι → ℝ ↦ ((t - a i : ℝ) : ℂ)) :=
-      Complex.continuous_ofReal.comp (continuous_const.sub (continuous_apply i))
-    have hj : Continuous (fun a : ι → ℝ ↦ (gapPolynomialOn t s a).coeff j.2) := ih j.2
-    change Continuous (fun a : ι → ℝ ↦
-      ((if 1 = j.1 then (1 : ℂ) else 0) - (if j.1 = 0 then ((t - a i : ℝ) : ℂ) else 0)) *
-        (gapPolynomialOn t s a).coeff j.2)
-    have hz : Continuous (fun a : ι → ℝ ↦
-        if j.1 = 0 then ((t - a i : ℝ) : ℂ) else 0) := by
-      by_cases hzero : j.1 = 0
-      · simpa only [ite_eq_left hzero] using h
-      · simp only [ite_eq_right hzero]
-        exact continuous_const
-    exact (continuous_const.sub hz).mul hj
-
-private theorem continuous_gapPolynomial_coeff {n : ℕ} (t : ℝ) (m : ℕ) :
-    Continuous (fun a : Fin n → ℝ ↦ (gapPolynomial t a).coeff m) :=
-  continuous_gapPolynomialOn_coeff t Finset.univ m
-
-private theorem exists_gapPolynomial_of_multiset (t : ℝ) (s : Multiset ℂ)
-    (hs : ∀ z ∈ s, z.im = 0 ∧ z.re < t) :
-    ∃ a : Fin s.card → ℝ, (∀ i, 0 < a i) ∧
-      (s.map (fun z ↦ X - C z)).prod = gapPolynomial t a := by
-  induction s using Multiset.induction_on with
-  | empty =>
-    rw [Multiset.card_zero]
-    refine ⟨Fin.elim0, fun i ↦ Fin.elim0 i, ?_⟩
-    simp only [Multiset.map_zero, Multiset.prod_zero, gapPolynomial, gapPolynomialOn,
-      Fin.prod_univ_zero]
-  | cons z s ih =>
-    obtain ⟨a, ha, hprod⟩ := ih (fun w hw ↦ hs w (by simp [hw]))
-    have hz := hs z (by simp)
-    have hroot : ((t - (t - z.re) : ℝ) : ℂ) = z := by
-      rw [show t - (t - z.re) = z.re by ring]
-      apply Complex.ext <;> simp [hz.1]
-    rw [Multiset.card_cons, Multiset.map_cons, Multiset.prod_cons]
-    refine ⟨Fin.cases (t - z.re) a, ?_, ?_⟩
-    · intro i
-      refine Fin.cases ?_ (fun j ↦ ?_) i
-      · simpa using sub_pos.mpr hz.2
-      · simpa using ha j
-    · rw [hprod]
-      change (X - C z) * (∏ i : Fin s.card, (X - C ((t - a i : ℝ) : ℂ))) =
-        ∏ i : Fin (s.card + 1), (X - C ((t - Fin.cases (t - z.re) a i : ℝ) : ℂ))
-      rw [Fin.prod_univ_succ]
-      simp only [Fin.cases_zero, Fin.cases_succ, hroot]
+    have h : Continuous (fun a : ι → ℝ ↦ ((t - a i : ℝ) : ℂ)) := by fun_prop
+    simp only [Finset.prod_insert hi]
+    cases m with
+    | zero =>
+      simpa only [mul_coeff_zero, coeff_sub, coeff_X_zero, coeff_C_zero, zero_sub] using
+        h.fun_neg.fun_mul (ih 0)
+    | succ m => simpa only [coeff_X_sub_C_mul] using (ih m).fun_sub (h.fun_mul (ih (m + 1)))
 
 /-- Monic real-rooted polynomials below `t` admit a positive gap representation. -/
 private theorem exists_gapPolynomial {n : ℕ} {p : ℂ[X]} {t : ℝ} (hp : p.Monic)
     (hr : p.IsRealRooted) (hd : p.natDegree = n) (ht : p.maxRealRoot < t) :
-    ∃ a : Fin n → ℝ, (∀ i, 0 < a i) ∧ p = gapPolynomial t a := by
+    ∃ a : Fin n → ℝ, (∀ i, 0 < a i) ∧ p = gapPolynomialOn t Finset.univ a := by
   have hcard := ((IsAlgClosed.splits p).natDegree_eq_card_roots).symm.trans hd
-  have h := exists_gapPolynomial_of_multiset t p.roots
-    (fun z hz ↦ ⟨hr z hz, (root_re_le_maxRealRoot hz).trans_lt ht⟩)
-  rw [hcard, ← (IsAlgClosed.splits p).eq_prod_roots_of_monic hp] at h
-  exact h
+  obtain ⟨l, hl⟩ : ∃ l : List ℂ, (l : Multiset ℂ) = p.roots := ⟨_, p.roots.coe_toList⟩
+  rw [← hl, Multiset.coe_card] at hcard
+  subst hcard
+  have hmem (i : Fin l.length) : l[i.1] ∈ p.roots := hl ▸ List.getElem_mem i.2
+  refine ⟨fun i ↦ t - l[i.1].re,
+    fun i ↦ sub_pos.mpr ((root_re_le_maxRealRoot (hmem i)).trans_lt ht), ?_⟩
+  rw [(IsAlgClosed.splits p).eq_prod_roots_of_monic hp, ← hl, Multiset.map_coe, Multiset.prod_coe,
+    ← Fin.prod_univ_fun_getElem]
+  refine Finset.prod_congr rfl fun i _ ↦ ?_
+  rw [sub_sub_cancel, show ((l[i.1].re : ℝ) : ℂ) = l[i.1] from
+    Complex.ext (Complex.ofReal_re _) ((Complex.ofReal_im _).trans (hr _ (hmem i)).symm)]
 
 /-- The harmonic mean of the two gaps being pinched. -/
 private noncomputable def harmonicGap (a b : ℝ) : ℝ := 2 * a * b / (a + b)
@@ -1144,19 +980,16 @@ private theorem harmonicGap_slack_pos {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (hab
   rw [h]
   exact div_pos (sq_pos_of_ne_zero (sub_ne_zero.mpr hab)) (add_pos ha hb)
 
-private theorem inv_harmonicGap_add_inv_harmonicGap {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
-    (harmonicGap a b)⁻¹ + (harmonicGap a b)⁻¹ = a⁻¹ + b⁻¹ := by
-  have hab : 0 < a + b := add_pos ha hb
-  unfold harmonicGap
-  field_simp
-  ring
-
 private theorem inv_half_harmonicGap {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     (harmonicGap a b / 2)⁻¹ = a⁻¹ + b⁻¹ := by
   have hab : 0 < a + b := add_pos ha hb
   unfold harmonicGap
   field_simp
   ring
+
+private theorem inv_harmonicGap_add_inv_harmonicGap {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
+    (harmonicGap a b)⁻¹ + (harmonicGap a b)⁻¹ = a⁻¹ + b⁻¹ := by
+  rw [← inv_half_harmonicGap ha hb, inv_div, ← two_mul, div_eq_mul_inv]
 
 /-- Replace the two gaps at `i` and `j` by their harmonic mean. -/
 private noncomputable def pinchGaps {ι : Type*} [DecidableEq ι] (a : ι → ℝ) (i j : ι) : ι → ℝ :=
@@ -1205,48 +1038,58 @@ private theorem dropGaps_pos (hi : i ∈ s) (hj : j ∈ s) (ha : ∀ k ∈ s, 0 
   · rw [dropGaps_other hkj]
     exact ha k (Finset.mem_of_mem_erase hk)
 
+@[to_additive]
 private theorem prod_pair_erase {M : Type*} [CommMonoid M] (f : ι → M) (hi : i ∈ s)
     (hj : j ∈ s) (hij : i ≠ j) :
     ∏ k ∈ s, f k = (f i * f j) * ∏ k ∈ (s.erase i).erase j, f k := by
   have hj' := Finset.mem_erase.mpr ⟨hij.symm, hj⟩
   rw [← Finset.mul_prod_erase s f hi, ← Finset.mul_prod_erase (s.erase i) f hj', mul_assoc]
 
-private theorem sum_pair_erase (f : ι → ℝ) (hi : i ∈ s) (hj : j ∈ s) (hij : i ≠ j) :
-    ∑ k ∈ s, f k = (f i + f j) + ∑ k ∈ (s.erase i).erase j, f k := by
-  have hj' := Finset.mem_erase.mpr ⟨hij.symm, hj⟩
-  rw [← Finset.add_sum_erase s f hi, ← Finset.add_sum_erase (s.erase i) f hj', add_assoc]
+/-- For distinct `i, j ∈ s` and `f` from the reals to a commutative monoid, the product over `s` of
+`f` at the pinched gaps is the square of `f` at the harmonic mean of `a i` and `a j` times the
+product of `f (a k)` over the other `k ∈ s`. -/
+@[to_additive /-- For distinct `i, j ∈ s` and `f` from the reals to an additive commutative monoid,
+the sum over `s` of `f` at the pinched gaps is twice `f` at the harmonic mean of `a i` and `a j`
+plus the sum of `f (a k)` over the other `k ∈ s`. -/]
+private theorem prod_pinchGaps {M : Type*} [CommMonoid M] (f : ℝ → M) (hi : i ∈ s) (hj : j ∈ s)
+    (hij : i ≠ j) : ∏ k ∈ s, f (pinchGaps a i j k) =
+      (f (harmonicGap (a i) (a j)) * f (harmonicGap (a i) (a j))) *
+        ∏ k ∈ (s.erase i).erase j, f (a k) := by
+  rw [prod_pair_erase _ hi hj hij, pinchGaps_left hij, pinchGaps_right]
+  congr 1
+  refine Finset.prod_congr rfl fun k hk ↦ ?_
+  rw [pinchGaps_other (Finset.mem_erase.mp (Finset.mem_of_mem_erase hk)).1
+    (Finset.mem_erase.mp hk).1]
+
+/-- For `j ∈ s` distinct from `i` and `f` from the reals to a commutative monoid, the product over
+`s.erase i` of `f` at the reduced gaps is `f` at half the harmonic mean of `a i` and `a j` times
+the product of `f (a k)` over the `k ∈ s` other than `i` and `j`. -/
+@[to_additive /-- For `j ∈ s` distinct from `i` and `f` from the reals to an additive commutative
+monoid, the sum over `s.erase i` of `f` at the reduced gaps is `f` at half the harmonic mean of
+`a i` and `a j` plus the sum of `f (a k)` over the `k ∈ s` other than `i` and `j`. -/]
+private theorem prod_dropGaps {M : Type*} [CommMonoid M] (f : ℝ → M) (hj : j ∈ s) (hij : i ≠ j) :
+    ∏ k ∈ s.erase i, f (dropGaps a i j k) =
+      f (harmonicGap (a i) (a j) / 2) * ∏ k ∈ (s.erase i).erase j, f (a k) := by
+  rw [← Finset.mul_prod_erase _ _ (Finset.mem_erase.mpr ⟨hij.symm, hj⟩), dropGaps_right]
+  congr 1
+  exact Finset.prod_congr rfl fun k hk ↦ congrArg f (dropGaps_other (Finset.mem_erase.mp hk).1)
 
 private theorem sum_pinchGaps_lt (hi : i ∈ s) (hj : j ∈ s) (hij : i ≠ j)
     (hai : 0 < a i) (haj : 0 < a j) (haij : a i ≠ a j) :
     (∑ k ∈ s, pinchGaps a i j k) < ∑ k ∈ s, a k := by
-  rw [sum_pair_erase _ hi hj hij, sum_pair_erase a hi hj hij, pinchGaps_left hij, pinchGaps_right]
-  have hrest : ∑ k ∈ (s.erase i).erase j, pinchGaps a i j k =
-      ∑ k ∈ (s.erase i).erase j, a k := by
-    refine Finset.sum_congr rfl fun k hk ↦ ?_
-    exact pinchGaps_other (Finset.mem_erase.mp (Finset.mem_of_mem_erase hk)).1
-      (Finset.mem_erase.mp hk).1
-  rw [hrest]
+  rw [sum_pinchGaps (fun x ↦ x) hi hj hij, sum_pair_erase a hi hj hij]
   linarith only [harmonicGap_slack_pos hai haj haij]
 
 private theorem sum_inv_pinchGaps (hi : i ∈ s) (hj : j ∈ s) (hij : i ≠ j)
     (hai : 0 < a i) (haj : 0 < a j) :
     (∑ k ∈ s, (pinchGaps a i j k)⁻¹) = ∑ k ∈ s, (a k)⁻¹ := by
-  rw [sum_pair_erase _ hi hj hij, sum_pair_erase (fun k ↦ (a k)⁻¹) hi hj hij,
-    pinchGaps_left hij, pinchGaps_right, inv_harmonicGap_add_inv_harmonicGap hai haj]
-  congr 1
-  refine Finset.sum_congr rfl fun k hk ↦ ?_
-  rw [pinchGaps_other (Finset.mem_erase.mp (Finset.mem_of_mem_erase hk)).1
-    (Finset.mem_erase.mp hk).1]
+  rw [sum_pinchGaps (fun x ↦ x⁻¹) hi hj hij, sum_pair_erase (fun k ↦ (a k)⁻¹) hi hj hij,
+    inv_harmonicGap_add_inv_harmonicGap hai haj]
 
 private theorem sum_inv_dropGaps (hi : i ∈ s) (hj : j ∈ s) (hij : i ≠ j)
     (hai : 0 < a i) (haj : 0 < a j) :
     (∑ k ∈ s.erase i, (dropGaps a i j k)⁻¹) = ∑ k ∈ s, (a k)⁻¹ := by
-  have hj' := Finset.mem_erase.mpr ⟨hij.symm, hj⟩
-  rw [← Finset.add_sum_erase (s.erase i) (fun k ↦ (dropGaps a i j k)⁻¹) hj',
-    sum_pair_erase _ hi hj hij, dropGaps_right, inv_half_harmonicGap hai haj]
-  congr 1
-  exact Finset.sum_congr rfl fun k hk ↦ congrArg (fun x : ℝ ↦ x⁻¹)
-    (dropGaps_other (Finset.mem_erase.mp hk).1)
+  rw [sum_dropGaps (fun x ↦ x⁻¹) hj hij, sum_pair_erase _ hi hj hij, inv_half_harmonicGap hai haj]
 
 private noncomputable def gapC : ℝ →+* ℂ[X] := C.comp Complex.ofRealHom
 
@@ -1258,34 +1101,18 @@ private theorem gapFactor_eq (t a : ℝ) : gapFactor t a = X - gapC t + gapC a :
   ring
 
 private theorem gapFactor_pair (t : ℝ) {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
-    let u := harmonicGap a b
-    let c := a + b - 2 * u
     gapFactor t a * gapFactor t b =
-      gapFactor t u * gapFactor t u + gapC c * gapFactor t (u / 2) := by
-  let u := harmonicGap a b
-  let c := a + b - 2 * u
-  change gapFactor t a * gapFactor t b =
-    gapFactor t u * gapFactor t u + gapC c * gapFactor t (u / 2)
-  have hm : a * b = (a + b) * (u / 2) := by
+      gapFactor t (harmonicGap a b) * gapFactor t (harmonicGap a b) +
+        gapC (a + b - 2 * harmonicGap a b) * gapFactor t (harmonicGap a b / 2) := by
+  have hm : a * b = (a + b) * (harmonicGap a b / 2) := by
     have hab : 0 < a + b := add_pos ha hb
-    dsimp [u, harmonicGap]
+    unfold harmonicGap
     field_simp
-  have h₀ : a * b - u * u = c * (u / 2) := by
-    dsimp only [c]
-    nlinarith only [hm]
-  have hconstant := congrArg gapC h₀
-  simp only [map_sub, map_mul] at hconstant
-  have hlinear := congrArg gapC (show a + b - (u + u) = c by dsimp [c]; ring)
-  simp only [map_sub, map_add] at hlinear
-  simp only [gapFactor_eq]
-  let y : ℂ[X] := X - gapC t
-  change (y + gapC a) * (y + gapC b) =
-    (y + gapC u) * (y + gapC u) + gapC c * (y + gapC (u / 2))
-  calc
-    _ = (y + gapC u) * (y + gapC u) +
-        ((gapC a + gapC b - (gapC u + gapC u)) * y + (gapC a * gapC b - gapC u * gapC u)) := by
-      ring
-    _ = _ := by rw [hlinear, hconstant]; ring
+  obtain ⟨v, hv⟩ : ∃ v, harmonicGap a b = 2 * v := ⟨harmonicGap a b / 2, by ring⟩
+  rw [hv, mul_div_cancel_left₀ v two_ne_zero] at hm ⊢
+  have hm' := congrArg gapC hm
+  simp only [gapFactor_eq, map_sub, map_add, map_mul, map_ofNat] at hm' ⊢
+  linear_combination hm'
 
 /-- A gap product is the sum of its pinched product and a positive multiple (for unequal
 positive gaps) of the reduced product. The constant multiplier is the decrease in gap sum. -/
@@ -1294,30 +1121,11 @@ private theorem gapPolynomialOn_pinch (t : ℝ) (hi : i ∈ s) (hj : j ∈ s) (h
     gapPolynomialOn t s a = gapPolynomialOn t s (pinchGaps a i j) +
       C ((a i + a j - 2 * harmonicGap (a i) (a j) : ℝ) : ℂ) *
         gapPolynomialOn t (s.erase i) (dropGaps a i j) := by
-  have hj' := Finset.mem_erase.mpr ⟨hij.symm, hj⟩
   change (∏ k ∈ s, gapFactor t (a k)) = (∏ k ∈ s, gapFactor t (pinchGaps a i j k)) +
     gapC (a i + a j - 2 * harmonicGap (a i) (a j)) * ∏ k ∈ s.erase i, gapFactor t (dropGaps a i j k)
-  rw [prod_pair_erase _ hi hj hij, prod_pair_erase _ hi hj hij, pinchGaps_left hij, pinchGaps_right,
-    ← Finset.mul_prod_erase (s.erase i) (fun k ↦ gapFactor t (dropGaps a i j k)) hj',
-    dropGaps_right]
-  have hp : ∏ k ∈ (s.erase i).erase j, gapFactor t (pinchGaps a i j k) =
-      ∏ k ∈ (s.erase i).erase j, gapFactor t (a k) := by
-    refine Finset.prod_congr rfl (fun k hk ↦ ?_)
-    rw [pinchGaps_other (Finset.mem_erase.mp (Finset.mem_of_mem_erase hk)).1
-      (Finset.mem_erase.mp hk).1]
-  have hd : ∏ k ∈ (s.erase i).erase j, gapFactor t (dropGaps a i j k) =
-      ∏ k ∈ (s.erase i).erase j, gapFactor t (a k) := by
-    exact Finset.prod_congr rfl fun k hk ↦ congrArg (gapFactor t)
-      (dropGaps_other (Finset.mem_erase.mp hk).1)
-  rw [hp, hd, gapFactor_pair t hai haj]
+  rw [prod_pair_erase _ hi hj hij, prod_pinchGaps _ hi hj hij, prod_dropGaps _ hj hij,
+    gapFactor_pair t hai haj]
   ring
-
-private theorem gapPolynomial_pinch {n : ℕ} {a : Fin n → ℝ} {i j : Fin n} (t : ℝ) (hij : i ≠ j)
-    (hai : 0 < a i) (haj : 0 < a j) :
-    gapPolynomial t a = gapPolynomial t (pinchGaps a i j) +
-      C ((a i + a j - 2 * harmonicGap (a i) (a j) : ℝ) : ℂ) *
-        gapPolynomialOn t (Finset.univ.erase i) (dropGaps a i j) :=
-  gapPolynomialOn_pinch t (Finset.mem_univ i) (Finset.mem_univ j) hij hai haj
 
 end Pinch
 
@@ -1334,13 +1142,13 @@ private theorem inv_sum_inv_le_gap {n : ℕ} {a : Fin n → ℝ} {b : ℝ} (hb :
 a minimizer of the gap sum exists if the feasible set is nonempty and applying `F` to the gap
 polynomial is continuous in the gap coordinates. -/
 private theorem exists_gapPolynomial_minimizer {n : ℕ} {l r b t : ℝ} (hl : 0 < l)
-    {F : ℂ[X] → ℝ} (hF : Continuous (fun a : Fin n → ℝ ↦ F (gapPolynomial t a)))
+    {F : ℂ[X] → ℝ} (hF : Continuous (fun a : Fin n → ℝ ↦ F (gapPolynomialOn t Finset.univ a)))
     {a₀ : Fin n → ℝ} (ha₀ : ∀ i, a₀ i ∈ Set.Icc l r) (hb₀ : ∑ i, (a₀ i)⁻¹ = b)
-    (hF₀ : F (gapPolynomial t a₀) ≤ 0) :
+    (hF₀ : F (gapPolynomialOn t Finset.univ a₀) ≤ 0) :
     ∃ a : Fin n → ℝ, (∀ i, a i ∈ Set.Icc l r) ∧ (∑ i, (a i)⁻¹ = b) ∧
-      F (gapPolynomial t a) ≤ 0 ∧
+      F (gapPolynomialOn t Finset.univ a) ≤ 0 ∧
         ∀ a' : Fin n → ℝ, (∀ i, a' i ∈ Set.Icc l r) → (∑ i, (a' i)⁻¹ = b) →
-          F (gapPolynomial t a') ≤ 0 → (∑ i, a i) ≤ ∑ i, a' i := by
+          F (gapPolynomialOn t Finset.univ a') ≤ 0 → (∑ i, a i) ≤ ∑ i, a' i := by
   let B : Set (Fin n → ℝ) := Set.Icc (fun _ ↦ l) (fun _ ↦ r)
   -- Replacing each gap by its maximum with `l` removes reciprocal poles off the box.
   let clipped (a : Fin n → ℝ) : ℝ := ∑ i, (max l (a i))⁻¹
@@ -1348,7 +1156,8 @@ private theorem exists_gapPolynomial_minimizer {n : ℕ} {l r b t : ℝ} (hl : 0
     refine continuous_finsetSum _ (fun i _ ↦ ?_)
     exact (continuous_const.max (continuous_apply i)).inv₀
       (fun a ↦ (hl.trans_le (le_max_left l (a i))).ne')
-  let S := B ∩ (clipped ⁻¹' ({b} : Set ℝ) ∩ (fun a ↦ F (gapPolynomial t a)) ⁻¹' Set.Iic 0)
+  let S := B ∩ (clipped ⁻¹' ({b} : Set ℝ) ∩
+    (fun a ↦ F (gapPolynomialOn t Finset.univ a)) ⁻¹' Set.Iic 0)
   have hS : IsCompact S :=
     isCompact_Icc.inter_right ((isClosed_singleton.preimage hclip).inter (isClosed_Iic.preimage hF))
   have hbox (a : Fin n → ℝ) : a ∈ B ↔ ∀ i, a i ∈ Set.Icc l r := by
@@ -1358,8 +1167,8 @@ private theorem exists_gapPolynomial_minimizer {n : ℕ} {l r b t : ℝ} (hl : 0
       clipped a = ∑ i, (a i)⁻¹ :=
     Finset.sum_congr rfl (fun i _ ↦ by rw [max_eq_right (ha i).1])
   have hmem (a : Fin n → ℝ) : a ∈ S ↔
-      (∀ i, a i ∈ Set.Icc l r) ∧ (∑ i, (a i)⁻¹ = b) ∧ F (gapPolynomial t a) ≤ 0 := by
-    change (a ∈ B ∧ clipped a = b ∧ F (gapPolynomial t a) ≤ 0) ↔ _
+      (∀ i, a i ∈ Set.Icc l r) ∧ (∑ i, (a i)⁻¹ = b) ∧ F (gapPolynomialOn t Finset.univ a) ≤ 0 := by
+    change (a ∈ B ∧ clipped a = b ∧ F (gapPolynomialOn t Finset.univ a) ≤ 0) ↔ _
     rw [hbox]
     constructor
     · rintro ⟨ha, hb, hf⟩
@@ -1378,37 +1187,24 @@ private lemma continuous_coeff_convolution {ι : Type*} [TopologicalSpace ι] {f
     Continuous fun x ↦ (finiteFreeAdditiveConvolution n (f x) q).coeff k := by
   simp only [finiteFreeAdditiveConvolution, finsetSum_coeff, coeff_C_mul_X_pow]
   refine continuous_finsetSum _ fun j _ ↦ ?_
-  by_cases hj : k = n - j
-  · simp only [ite_eq_left hj]
-    exact continuous_finsetSum _ fun ij _ ↦
+  split_ifs
+  · exact continuous_finsetSum _ fun ij _ ↦
       (continuous_const.mul (hf (n - ij.1))).mul continuous_const
-  · simp only [ite_eq_right hj]
-    exact continuous_const
+  · exact continuous_const
 
 private lemma continuous_re_eval_U_convolution {ι : Type*} [TopologicalSpace ι] {f : ι → ℂ[X]}
     (hf : ∀ i, Continuous fun x ↦ (f x).coeff i) (n : ℕ) (q : ℂ[X]) (a z : ℂ) :
     Continuous fun x ↦ ((finiteFreeAdditiveConvolution n (f x) q -
       C a * (finiteFreeAdditiveConvolution n (f x) q).derivative).eval z).re := by
-  let r (x : ι) := finiteFreeAdditiveConvolution n (f x) q
-  have hr (x : ι) := natDegree_convolution_le n (f x) q
-  have hrd (x : ι) : (r x).derivative.natDegree < n + 1 :=
-    ((natDegree_derivative_le (r x)).trans (Nat.sub_le _ _)).trans_lt (Nat.lt_succ_of_le (hr x))
-  have hev (u : ι) : (r u).eval z = ∑ k ∈ Finset.range (n + 1), (r u).coeff k * z ^ k :=
-    eval_eq_sum_range' (Nat.lt_succ_of_le (hr u)) z
-  have hder (u : ι) : (r u).derivative.eval z =
-      ∑ k ∈ Finset.range (n + 1), ((r u).coeff (k + 1) * (k + 1)) * z ^ k := by
-    rw [eval_eq_sum_range' (hrd u) z]
-    simp only [coeff_derivative]
-  have h₁ : Continuous fun u ↦ (r u).eval z := by
-    simp_rw [hev]
-    exact continuous_finsetSum _ fun k _ ↦
-      (continuous_coeff_convolution hf n k q).mul continuous_const
-  have h₂ : Continuous fun u ↦ (r u).derivative.eval z := by
-    simp_rw [hder]
-    exact continuous_finsetSum _ fun k _ ↦
-      ((continuous_coeff_convolution hf n (k + 1) q).mul continuous_const).mul continuous_const
-  simpa only [Function.comp_def, Pi.sub_apply, Pi.mul_apply, r, eval_sub, eval_mul, eval_C] using
-    Complex.continuous_re.comp (h₁.sub (continuous_const.mul (f := fun _ : ι ↦ a) h₂))
+  have hd (x : ι) : (finiteFreeAdditiveConvolution n (f x) q -
+      C a * (finiteFreeAdditiveConvolution n (f x) q).derivative).natDegree < n + 1 := by
+    have h := natDegree_convolution_le n (f x) q
+    exact Nat.lt_succ_of_le ((natDegree_sub_le _ _).trans (max_le h ((natDegree_C_mul_le _ _).trans
+      ((natDegree_derivative_le _).trans ((Nat.sub_le _ _).trans h)))))
+  simp only [fun x ↦ eval_eq_sum_range' (hd x) z, coeff_sub, coeff_C_mul, coeff_derivative]
+  have hc := fun k ↦ continuous_coeff_convolution hf n k q
+  exact Complex.continuous_re.comp (continuous_finsetSum _ fun k _ ↦ ((hc k).sub
+    (continuous_const.mul ((hc (k + 1)).mul continuous_const))).mul continuous_const)
 
 private lemma power_mem_root_iff {n : ℕ} (hn : 0 < n) (a : ℂ) (z : ℂ) :
     z ∈ ((X - C a) ^ n).roots ↔ z = a := by
@@ -1437,9 +1233,7 @@ private lemma transform_power_max {n : ℕ} (hn : 0 < n) {α : ℝ} (hα : 0 < �
     unfold rootBarrier
     rw [Multiset.map_congr rfl (fun z hz ↦ show (a + (n : ℝ) * α - z.re)⁻¹ =
         ((n : ℝ) * α)⁻¹ by rw [hr z hz, Complex.ofReal_re, add_sub_cancel_left])]
-    rw [multiset_sum_eq_indexed]
-    simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, Multiset.length_toList,
-      hcard, nsmul_eq_mul]
+    rw [Multiset.map_const', Multiset.sum_replicate, hcard, nsmul_eq_mul]
     field_simp
 
 private lemma eval_transform_convolution_power_pos {n : ℕ} {α x a : ℝ}
@@ -1486,22 +1280,23 @@ private theorem eval_transform_convolution_pos {α : ℝ} (hα : 0 < α) (n : �
     have hb₀ : ∑ i, (a₀ i)⁻¹ = α⁻¹ := by
       have hbar : p.rootBarrier t = α⁻¹ :=
         rootBarrier_maxRealRoot_transform pm pr (by simpa only [pd] using hn) hα
-      rw [hpa₀, rootBarrier, sum_inv_roots_gapPolynomial] at hbar
+      rw [hpa₀, rootBarrier, sum_inv_roots_gapPolynomialOn] at hbar
       exact hbar
     let M := ∑ i, a₀ i
     have hbox₀ (i : Fin n) : a₀ i ∈ Set.Icc α M :=
       ⟨by simpa using inv_sum_inv_le_gap (inv_pos.mpr hα) ha₀ hb₀ i,
         Finset.single_le_sum (fun j _ ↦ (ha₀ j).le) (Finset.mem_univ i)⟩
-    have hFc : Continuous (fun a : Fin n → ℝ ↦ F (gapPolynomial t a)) :=
-      continuous_re_eval_U_convolution (continuous_gapPolynomial_coeff t) n q (α : ℂ) (x : ℂ)
+    have hFc : Continuous (fun a : Fin n → ℝ ↦ F (gapPolynomialOn t Finset.univ a)) :=
+      continuous_re_eval_U_convolution (continuous_gapPolynomialOn_coeff t _) n q (α : ℂ) (x : ℂ)
     obtain ⟨a, ha, hba, hFa, hmin⟩ :=
       exists_gapPolynomial_minimizer hα hFc hbox₀ hb₀ (hpa₀ ▸ hFp)
     have hap (i : Fin n) : 0 < a i := hα.trans_le (ha i).1
-    have hta : (finiteFreeRootTransform α (gapPolynomial t a)).maxRealRoot = t := by
-      apply maxRealRoot_transform_eq_of_rootBarrier (monic_gapPolynomial t a)
-        (isRealRooted_gapPolynomial t a) (by rwa [natDegree_gapPolynomial]) hα
-        (maxRealRoot_gapPolynomial_lt hn hap)
-      exact (sum_inv_roots_gapPolynomial t a).trans hba
+    have hta : (finiteFreeRootTransform α (gapPolynomialOn t Finset.univ a)).maxRealRoot = t := by
+      apply maxRealRoot_transform_eq_of_rootBarrier (monic_gapPolynomialOn t _ a)
+        (isRealRooted_gapPolynomialOn t _ a)
+        (by rwa [natDegree_gapPolynomialOn, Finset.card_fin]) hα
+        (maxRealRoot_gapPolynomialOn_lt ⟨⟨0, hn⟩, Finset.mem_univ _⟩ fun i _ ↦ hap i)
+      exact (sum_inv_roots_gapPolynomialOn t _ a).trans hba
     by_cases hdistinct : ∃ i j : Fin n, a i ≠ a j
     · obtain ⟨i, j, hijGap⟩ := hdistinct
       have hij : i ≠ j := fun h ↦ hijGap (congrArg a h)
@@ -1517,8 +1312,9 @@ private theorem eval_transform_convolution_pos {α : ℝ} (hα : 0 < α) (n : �
       let r := gapPolynomialOn t s (dropGaps a i j)
       let c := a i + a j - 2 * harmonicGap (a i) (a j)
       have hc : 0 < c := harmonicGap_slack_pos (hap i) (hap j) hijGap
-      have hra : gapPolynomial t a = gapPolynomial t a' + C (c : ℂ) * r :=
-        gapPolynomial_pinch t hij (hap i) (hap j)
+      have hra : gapPolynomialOn t Finset.univ a =
+          gapPolynomialOn t Finset.univ a' + C (c : ℂ) * r :=
+        gapPolynomialOn_pinch t hi hj hij (hap i) (hap j)
       have hrm : r.Monic := monic_gapPolynomialOn _ _ _
       have hrr : r.IsRealRooted := isRealRooted_gapPolynomialOn _ _ _
       have hrd : r.natDegree = n - 1 := (natDegree_gapPolynomialOn _ _ _).trans hsc
@@ -1558,10 +1354,11 @@ private theorem eval_transform_convolution_pos {α : ℝ} (hα : 0 < α) (n : �
         rw [hdrop]
         exact ih (n - 1) (by omega) hn' hrm (monic_finiteFreeNormalizedDerivative qm hq0)
           hrr (isRealRooted_finiteFreeNormalizedDerivative qr hq0) hrd hqd' hx'
-      have hFsum : F (gapPolynomial t a) = F (gapPolynomial t a') + c * F r := by
+      have hFsum : F (gapPolynomialOn t Finset.univ a) =
+          F (gapPolynomialOn t Finset.univ a') + c * F r := by
         have hrd' : (C (c : ℂ) * r).natDegree ≤ n :=
           (natDegree_C_mul_le _ _).trans (hrd.le.trans (Nat.sub_le _ _))
-        have hpa' := (natDegree_gapPolynomial t a').le
+        have hpa' := (natDegree_gapPolynomialOn t _ a').trans (Finset.card_fin n) |>.le
         dsimp [F]
         conv_lhs => rw [hra, convolution_add_left hpa' hrd', convolution_C_mul_left
           (hrd.le.trans (Nat.sub_le _ _))]
@@ -1569,7 +1366,7 @@ private theorem eval_transform_convolution_pos {α : ℝ} (hα : 0 < α) (n : �
           eval_mul, eval_C, Complex.add_re, Complex.sub_re, Complex.mul_re, Complex.ofReal_re,
           Complex.ofReal_im, zero_mul, sub_zero]
         ring
-      have hFa' : F (gapPolynomial t a') ≤ 0 := by
+      have hFa' : F (gapPolynomialOn t Finset.univ a') ≤ 0 := by
         linarith [mul_pos hc hFr]
       have hbox (k : Fin n) : a' k ∈ Set.Icc α M :=
         pinchGaps_mem_Icc hα hi hj (fun l _ ↦ ha l) k (Finset.mem_univ k)
@@ -1583,7 +1380,8 @@ private theorem eval_transform_convolution_pos {α : ℝ} (hα : 0 < α) (n : �
       have hea : a = fun _ ↦ a i₀ := by
         funext i
         exact hsame i i₀
-      have hep := (congrArg (gapPolynomial t) hea).trans (gapPolynomial_const t (a i₀))
+      have hep := (congrArg (gapPolynomialOn t Finset.univ) hea).trans
+        (gapPolynomialOn_const t (a i₀))
       rw [hep, transform_power_max hn hα] at hta
       have hpos := eval_transform_convolution_power_pos qm qr qd
         (a := t - a i₀) (x := x) (α := α) (by change t + _ < _ at hx; linarith)

@@ -43,7 +43,7 @@ motif (`Motif.poly`). The theorems are stated as targets in
 
 * `quadratic_of_system`: the generating-function system of the grammar gives the quadratic
   equation of `S(z)`.
-* `polyR_one`: `R(1) = q₃ (p₂ - q₁ q₂)²` when `pᵢ + qᵢ = 1`.
+* `polyR_one`: `R(1) = q₃ (p₂ - q₁ q₂)²` when `pᵢ + qᵢ = 1` and `pᵢ, qᵢ > 0`.
 * `cBasePair_one`, `cHelix_one`, `cHairpin_one`, `cBulge_one`, `cInternal_one`, `cMulti_one`: the
   factorizations of the polynomials `C⋆(z, 1)` through `R(z)`.
 * `size_eq_ruleCount`: the number of nucleotides of a derivation is the number of unpaired
@@ -455,7 +455,8 @@ theorem expect_def (θ : Params) (n : ℕ) (X : Derivation .S → ℕ) :
 
 /-- **The generating function** `N(z) = ∑ p(M) z^{n(M)}` of the derivations `M` from the
 nonterminal `N`, as a formal power series; for rule probabilities (`Params.IsValid`), the
-probability generating function of the number of nucleotides.
+coefficient of `zⁿ` is the probability that the grammar, started from `N`, terminates with `n`
+nucleotides, and the coefficients sum to the probability that it terminates, which need not be `1`.
 
 Source: [S. Poznanović and C. E. Heitsch, *Asymptotic distribution of motifs in a stochastic
 context-free grammar model of RNA folding* (§2, p. 4)][poznanovic2012asymptotic]. -/
@@ -881,12 +882,17 @@ theorem quadratic_of_system {R : Type*} [CommRing R] {p₁ p₂ p₃ q₁ q₂ q
   linear_combination (p₂ * q₃ * z ^ 2 * S - (1 - p₃ * z ^ 2)) * hS -
     (p₁ * S + q₁) * (1 - p₃ * z ^ 2) * hL - (p₁ * S + q₁) * p₂ * z ^ 2 * hF
 
-/-- **The value of `R` at `1`.** If `pᵢ + qᵢ = 1` for `i = 1, 2, 3`, then `R(1) = q₃ (p₂ - q₁q₂)²`.
+/-- **The value of `R` at `1`.** If `pᵢ + qᵢ = 1` and `pᵢ, qᵢ > 0` for `i = 1, 2, 3`, then
+`R(1) = q₃ (p₂ - q₁q₂)²`. The hypothesis `pᵢ, qᵢ > 0` is kept from the page; the proof here does
+not use it.
 
 Source: the ATLAS roadmap page *Asymptotic normality of motif counts under the Knudsen–Hein RNA
-grammar*. -/
+grammar*, which states it for `pᵢ, qᵢ > 0` with `pᵢ + qᵢ = 1`; the form with `pᵢ + qᵢ = 1` only is
+derived here. -/
 theorem polyR_one {θ : Params} (h₁ : θ.p₁ + θ.q₁ = 1) (h₂ : θ.p₂ + θ.q₂ = 1)
-    (h₃ : θ.p₃ + θ.q₃ = 1) : polyR θ 1 = θ.q₃ * (θ.p₂ - θ.q₁ * θ.q₂) ^ 2 := by
+    (h₃ : θ.p₃ + θ.q₃ = 1)
+    (_hpos : 0 < θ.p₁ ∧ 0 < θ.p₂ ∧ 0 < θ.p₃ ∧ 0 < θ.q₁ ∧ 0 < θ.q₂ ∧ 0 < θ.q₃) :
+    polyR θ 1 = θ.q₃ * (θ.p₂ - θ.q₁ * θ.q₂) ^ 2 := by
   obtain ⟨p₁, p₂, p₃, q₁, q₂, q₃⟩ := θ
   simp only at h₁ h₂ h₃ ⊢
   rw [polyR]

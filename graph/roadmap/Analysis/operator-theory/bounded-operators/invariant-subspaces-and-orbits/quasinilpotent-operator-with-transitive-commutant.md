@@ -4,9 +4,13 @@ This is the statement that on every separable infinite-dimensional complex Hilbe
 
 Foiaş, Jung, Ko and Pearcy (2005) obtained hyperinvariant-subspace theorems for some quasinilpotent operators and "reduce the hyperinvariant subspace problem for quasinilpotent operators to a special subcase". An operator as in the statement here, answering the hyperinvariant-subspace problem negatively, has been claimed in an OpenAI preprint, "Backward intertwiners and a transitive commutant" (27 September 2026).
 
+## Depends on
+
+- [The commutant of a bounded operator](commutant-of-a-bounded-operator.md)
+
 ## Expansion
 
-- Add pages, each with its source (the challenge file and the OpenAI preprint cited below), for the definitions this statement uses and for the intermediate results of the preprint's proof.
+The [commutant definition](commutant-of-a-bounded-operator.md) supplies the meaning of $T'$. The [universality and quasiaffinity criterion](hyperinvariant-subspace-outside-universal-quasiaffinities.md) and the [compact-restriction reduction](quasinilpotent-hyperinvariant-compact-restriction-reduction.md) explain the settled background, not the proof of the claimed example. Separate pages for quasinilpotence, strong operator closure and transitivity, and for the preprint's backward-intertwiner construction and its intermediate results, remain to be added from the cited challenge files and preprint.
 
 ## Sources
 
@@ -15,3 +19,4 @@ Foiaş, Jung, Ko and Pearcy (2005) obtained hyperinvariant-subspace theorems for
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/293.md)
 - C. Foiaş, I. B. Jung, E. Ko and C. Pearcy, *On quasinilpotent operators. III*, J. Operator Theory 54 (2005), 401–414: abstract; read at the journal's site, <https://jot.theta.ro/jot/archive/2005-054-002/2005-054-002-013.pdf>.
 - OpenAI, *Backward intertwiners and a transitive commutant* (27 September 2026, released in the openai/math repository), [paper](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Backward-intertwiners-and-a-transitive-commutant-September-27-2026/paper.pdf). The source is a preprint; no published version is listed.
+- One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read, so we have not checked the statement against it.

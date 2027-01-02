@@ -8,7 +8,8 @@ change the untimed language of a timed automaton.
 ## Depends on
 
 - [Timed Büchi automata and timed regular languages](timed-buchi-automata.md)
-- [Timed words and timed languages](timed-words-and-timed-languages.md)
+- [Time sequence](timed-words/time-sequence.md)
+- [Membership in Untime](mem-untime-iff.md)
 
 ## Sources
 

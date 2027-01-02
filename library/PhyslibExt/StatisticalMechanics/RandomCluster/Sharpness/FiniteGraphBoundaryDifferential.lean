@@ -91,31 +91,6 @@ lemma openCrossEvent_isIncreasing
 
 /-! ## B. Finite-energy and covariance bounds -/
 
-omit [Fintype V] [DecidableEq E] in
-lemma closedProd_incident_le_openCross_complement
-    (endU endV : E → V) (o : V) (B : Set V) (hoB : o ∉ B)
-    (omega : ConfigSpace E) :
-    FK.closedProd (openIncidentEdges endU endV o) omega ≤
-      1 - (openCrossEvent endU endV o B).indicator
-        (fun _ => (1 : Real)) omega := by
-  by_cases hc : ConnOpenSet endU endV omega o B
-  · have hm : omega ∈ openCrossEvent endU endV o B := hc
-    rw [Set.indicator_of_mem hm, sub_self]
-    obtain ⟨b, hbB, hr⟩ := hc
-    have hbo : b ≠ o := fun h => hoB (h ▸ hbB)
-    obtain ⟨e, hopen, heo⟩ := reachOpen_first_incident hr hbo.symm
-    have heI : e ∈ openIncidentEdges endU endV o := by
-      unfold openIncidentEdges
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      exact heo
-    unfold FK.closedProd
-    exact (Finset.prod_eq_zero heI (by simp [hopen])).le
-  · have hm : omega ∉ openCrossEvent endU endV o B := hc
-    rw [Set.indicator_of_notMem hm, sub_zero]
-    unfold FK.closedProd
-    exact Finset.prod_le_one₀ (fun e he => by positivity) (fun e he => by
-      split <;> norm_num)
-
 -- The unused instance binder is part of the signature; removing it changes the statement.
 set_option linter.unusedFintypeInType false in
 omit [Fintype V] in
@@ -143,6 +118,17 @@ lemma closedProd_reindexedIncident_le_openCross_complement
     unfold FK.closedProd
     exact Finset.prod_le_one₀ (fun e he => by positivity) (fun e he => by
       split <;> norm_num)
+
+omit [Fintype V] [DecidableEq E] in
+lemma closedProd_incident_le_openCross_complement
+    (endU endV : E → V) (o : V) (B : Set V) (hoB : o ∉ B)
+    (omega : ConfigSpace E) :
+    FK.closedProd (openIncidentEdges endU endV o) omega ≤
+      1 - (openCrossEvent endU endV o B).indicator
+        (fun _ => (1 : Real)) omega := by
+  classical
+  simpa only [reindexedOpenIncidentEdges, Finset.image_id] using!
+    closedProd_reindexedIncident_le_openCross_complement id endU endV o B hoB omega
 
 -- The unused instance binder is part of the signature; removing it changes the statement.
 set_option linter.unusedFintypeInType false in
@@ -227,147 +213,9 @@ lemma activeBC_openCross_one_sub_lower
       1 - Lindeberg.mean
         (FK.activeBCProb G C (FK.betaParams J beta) q)
         ((openCrossEvent endU endV o B).indicator fun _ => (1 : Real)) := by
-  let I := openIncidentEdges endU endV o
-  let mu := FK.activeBCProb G C (FK.betaParams J beta) q
-  have hq0 : 0 < q := zero_lt_one.trans_le hq
-  have hmu0 : ∀ omega, 0 ≤ mu omega := fun omega =>
-    (FK.activeBCProb_pos G C (FK.betaParams_pos hJ hbeta)
-      (FK.betaParams_lt_one J beta) hq0 omega).le
-  have hmu1 : ∑ omega, mu omega = 1 :=
-    FK.activeBCProb_sum_eq_one G C (FK.betaParams_pos hJ hbeta)
-      (FK.betaParams_lt_one J beta) hq0
-  have hparam : I.prod (fun e => Real.exp (-(beta0 * J e.1))) ≤
-      I.prod (fun e => 1 - FK.betaParams J beta e.1) := by
-    apply Finset.prod_le_prod₀
-    · intro e he
-      exact (Real.exp_pos _).le
-    · intro e he
-      rw [FK.betaParams]
-      simp only [sub_sub_cancel]
-      apply Real.exp_le_exp.mpr
-      have h := mul_le_mul_of_nonneg_right hbeta0 (hJ e.1).le
-      linarith
-  have hclosed := FK.activeBC_prod_closed_param_le G C
-    (FK.betaParams_pos hJ hbeta) (FK.betaParams_lt_one J beta) hq I
-  have hpoint : ∀ omega, mu omega * FK.closedProd I omega ≤
-      mu omega * (1 - (openCrossEvent endU endV o B).indicator
-        (fun _ => (1 : Real)) omega) := by
-    intro omega
-    exact mul_le_mul_of_nonneg_left
-      (closedProd_incident_le_openCross_complement endU endV o B hoB omega)
-      (hmu0 omega)
-  calc
-    I.prod (fun e => Real.exp (-(beta0 * J e.1))) ≤
-        I.prod (fun e => 1 - FK.betaParams J beta e.1) := hparam
-    _ ≤ ∑ omega, mu omega * FK.closedProd I omega := hclosed
-    _ ≤ ∑ omega, mu omega *
-        (1 - (openCrossEvent endU endV o B).indicator
-          (fun _ => (1 : Real)) omega) :=
-      Finset.sum_le_sum fun omega _ => hpoint omega
-    _ = 1 - Lindeberg.mean mu
-        ((openCrossEvent endU endV o B).indicator fun _ => (1 : Real)) := by
-      unfold Lindeberg.mean
-      rw [show (fun omega => mu omega *
-          (1 - (openCrossEvent endU endV o B).indicator
-            (fun _ => (1 : Real)) omega)) =
-          (fun omega => mu omega - mu omega *
-            (openCrossEvent endU endV o B).indicator
-              (fun _ => (1 : Real)) omega) by
-        funext omega
-        ring]
-      rw [Finset.sum_sub_distrib, hmu1]
-      congr 1
-      exact Finset.sum_congr rfl fun omega _ => by ring
-
-open Classical in
-omit [DecidableEq V] [Fintype V] in
-lemma hcov_openCross_mass
-    (mu : ConfigSpace E → Real) (hpos : ∀ omega, 0 < mu omega)
-    (hmu1 : ∑ omega, mu omega = 1) (hFKG : FKGLatticeCondition mu)
-    (endU endV : E → V) (o : V) (l : List E) (hl : ∀ e, e ∈ l)
-    (shell disc : Nat → Finset V)
-    (hdiscSub : ∀ k, ∀ x ∈ disc k, x ∈ shell k)
-    (hshellDisc : ∀ k, ∀ x ∈ shell k, x ∈ disc k)
-    (hoDisc : ∀ k, o ∉ disc k)
-    (hcross : ∀ k n, 1 ≤ k → k ≤ n → ∀ omega,
-      ConnOpenSet endU endV omega o (shell n) →
-        ConnOpenSet endU endV omega o (shell k))
-    (n : Nat) (hn : 1 ≤ n) (D : Real) (hD : 0 < D)
-    (hsum : ∀ e : E,
-      (∑ k : ↑(Finset.Icc 1 n),
-        (Lindeberg.mean mu (fun omega =>
-          if ConnOpenSet endU endV omega (endU e) (shell k) then (1 : Real)
-          else 0) +
-        Lindeberg.mean mu (fun omega =>
-          if ConnOpenSet endU endV omega (endV e) (shell k) then (1 : Real)
-          else 0))) ≤
-        (Fintype.card (↑(Finset.Icc 1 n)) : Real) * D) :
-    let f : ConfigSpace E → Real :=
-      (openCrossEvent endU endV o (shell n)).indicator (fun _ => 1)
-    Lindeberg.mean mu f * (1 - Lindeberg.mean mu f) / D ≤
-      ∑ e, Lindeberg.cov mu f (Lindeberg.coord e) := by
-  classical
-  let f : ConfigSpace E → Real :=
-    (openCrossEvent endU endV o (shell n)).indicator (fun _ => 1)
-  let T : ↑(Finset.Icc 1 n) → DecisionTree E := fun k =>
-    crossTree endU endV o (shell n) l (disc k)
-  let R : ↑(Finset.Icc 1 n) → E → Real := fun k e =>
-    Lindeberg.mean mu (fun omega =>
-      if ConnOpenSet endU endV omega (endU e) (shell k) then 1 else 0) +
-    Lindeberg.mean mu (fun omega =>
-      if ConnOpenSet endU endV omega (endV e) (shell k) then 1 else 0)
-  have hf : Monotone f :=
-    (openCrossEvent_isIncreasing endU endV o (shell n)).indicator_monotone
-  have hidem : ∀ omega, f omega * f omega = f omega := by
-    intro omega
-    unfold f
-    rw [Set.indicator_apply]
-    split_ifs <;> norm_num
-  have hT : ∀ k, (T k).evalR = f := by
-    intro k
-    funext omega
-    have hk1 := (Finset.mem_Icc.mp k.2).1
-    have hkn := (Finset.mem_Icc.mp k.2).2
-    have heval := evalR_crossTree endU endV o (shell k) (shell n) l hl
-      (disc k) (hshellDisc k) (hoDisc k)
-      (hcross k n hk1 hkn) omega
-    rw [show T k = crossTree endU endV o (shell n) l (disc k) by rfl,
-      heval]
-    by_cases hc : ConnOpenSet endU endV omega o (shell n)
-    · rw [ite_eq_left hc]
-      simp [f, openCrossEvent, hc]
-    · rw [ite_eq_right hc]
-      simp [f, openCrossEvent, hc]
-  have hreach : ∀ k e, revealmentMu mu (T k) e ≤ R k e := by
-    intro k e
-    exact frf_mean_reveal_crossTree_le_connOpen
-      (fun omega => (hpos omega).le) endU endV o (shell k) (shell n)
-      l (disc k) (hdiscSub k) e
-  let : Nonempty (↑(Finset.Icc 1 n)) :=
-    ⟨⟨1, Finset.mem_Icc.mpr ⟨le_rfl, hn⟩⟩⟩
-  have havg : ∀ e,
-      (1 / (Fintype.card (↑(Finset.Icc 1 n)) : Real)) *
-        ∑ k, revealmentMu mu (T k) e ≤ D := by
-    intro e
-    have hle : (∑ k, revealmentMu mu (T k) e) ≤ ∑ k, R k e :=
-      Finset.sum_le_sum fun k _ => hreach k e
-    have hb := hle.trans (hsum e)
-    have hcard : 0 < (Fintype.card (↑(Finset.Icc 1 n)) : Real) := by
-      exact_mod_cast Fintype.card_pos
-    calc
-      (1 / (Fintype.card (↑(Finset.Icc 1 n)) : Real)) *
-          ∑ k, revealmentMu mu (T k) e ≤
-        (1 / (Fintype.card (↑(Finset.Icc 1 n)) : Real)) *
-          ((Fintype.card (↑(Finset.Icc 1 n)) : Real) * D) := by gcongr
-      _ = D := by field_simp
-  have hmain := var_le_avg_adaptive_reveal_mul_sum_cov_unconditional
-    hpos hmu1 hFKG T hf hT D havg
-  have hvar : Lindeberg.var mu f =
-      Lindeberg.mean mu f * (1 - Lindeberg.mean mu f) :=
-    RevealmentBoundAssembly.var_eq_theta_one_sub_theta hidem
-  rw [hvar] at hmain
-  rw [div_le_iff₀ hD]
-  simpa [f, mul_comm] using hmain
+  simpa only [reindexedOpenIncidentEdges, Finset.image_id] using!
+    activeBC_reindexed_openCross_one_sub_lower G C J hJ q beta beta0 hq hbeta hbeta0
+      id endU endV o B hoB
 
 -- The unused instance binder is part of the signature; removing it changes the statement.
 set_option linter.unusedFintypeInType false in
@@ -499,6 +347,36 @@ lemma hcov_reindexed_openCross_mass
   rw [hvar] at hmain
   exact (div_le_iff₀ hD).2
     (by simpa [mul_assoc, mul_comm, mul_left_comm] using hmain)
+
+open Classical in
+omit [DecidableEq V] [Fintype V] in
+lemma hcov_openCross_mass
+    (mu : ConfigSpace E → Real) (hpos : ∀ omega, 0 < mu omega)
+    (hmu1 : ∑ omega, mu omega = 1) (hFKG : FKGLatticeCondition mu)
+    (endU endV : E → V) (o : V) (l : List E) (hl : ∀ e, e ∈ l)
+    (shell disc : Nat → Finset V)
+    (hdiscSub : ∀ k, ∀ x ∈ disc k, x ∈ shell k)
+    (hshellDisc : ∀ k, ∀ x ∈ shell k, x ∈ disc k)
+    (hoDisc : ∀ k, o ∉ disc k)
+    (hcross : ∀ k n, 1 ≤ k → k ≤ n → ∀ omega,
+      ConnOpenSet endU endV omega o (shell n) →
+        ConnOpenSet endU endV omega o (shell k))
+    (n : Nat) (hn : 1 ≤ n) (D : Real) (hD : 0 < D)
+    (hsum : ∀ e : E,
+      (∑ k : ↑(Finset.Icc 1 n),
+        (Lindeberg.mean mu (fun omega =>
+          if ConnOpenSet endU endV omega (endU e) (shell k) then (1 : Real)
+          else 0) +
+        Lindeberg.mean mu (fun omega =>
+          if ConnOpenSet endU endV omega (endV e) (shell k) then (1 : Real)
+          else 0))) ≤
+        (Fintype.card (↑(Finset.Icc 1 n)) : Real) * D) :
+    let f : ConfigSpace E → Real :=
+      (openCrossEvent endU endV o (shell n)).indicator (fun _ => 1)
+    Lindeberg.mean mu f * (1 - Lindeberg.mean mu f) / D ≤
+      ∑ e, Lindeberg.cov mu f (Lindeberg.coord e) := by
+  exact hcov_reindexed_openCross_mass mu hpos hmu1 hFKG id Function.injective_id
+    endU endV o l hl shell disc hdiscSub hshellDisc hoDisc hcross n hn D hD hsum
 
 /-! ## C. Differential inequality -/
 

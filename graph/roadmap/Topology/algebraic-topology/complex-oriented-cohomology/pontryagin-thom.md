@@ -18,7 +18,12 @@ corresponds to the multiplication of $MU$.
 
 ## Expansion
 
-Develop the relative embedding and tubular neighborhood constructions needed for bordisms, and the compatibility of collapse with stabilization. Construct an inverse by making a representative transverse to the zero section of the universal bundle over a finite Grassmannian and taking its inverse image. Relative transversality for a homotopy gives the bordism that proves independence of this representative. Finally, compare the collapse for a product embedding with the smash of the two collapse maps.
+The linked pages on collapse classes give the collapse class of a closed submanifold, its independence of the tubular neighbourhood, and its behaviour under stabilization and products. The next pieces are:
+
+- embeddings and tubular neighbourhoods of a bordism in $\mathbb R^{d+2r}\times[0,1]$ relative to its ends, so that the class in $\pi_d(MU)$ does not depend on the embedding or on the choice within a bordism class;
+- an inverse, by making a representative transverse to the zero section of the universal bundle over a finite Grassmannian and taking its inverse image;
+- relative transversality for a homotopy, which gives the bordism that proves independence of this representative;
+- the compatibility of the classifying maps of normal bundles with the multiplication of $MU$, which turns the smash product of two collapse classes into the product in $\pi_*(MU)$.
 
 ## Depends on
 
@@ -26,6 +31,13 @@ Develop the relative embedding and tubular neighborhood constructions needed for
 - [Classifying complex vector bundles](complex-vector-bundle-classification.md)
 - [Thom space of a complex vector bundle](thom-space.md)
 - [Homotopy groups of a spectrum](../stable-homotopy-theory/stable-homotopy-groups.md)
+
+## Proof depends on
+
+- [Collapse class of a closed submanifold of Euclidean space](../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/collapse-class-of-a-closed-submanifold.md)
+- [Collapse class of a product of submanifolds](../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/collapse-class-of-a-product-of-submanifolds.md)
+- [Collapse of a product embedding under compactification](../stable-homotopy-theory/spectra-and-framed-bordism/collapse-of-a-product-embedding-under-compactification.md), for products and stabilization
+- [Joint continuity of collapse in an interval family](../stable-homotopy-theory/spectra-and-framed-bordism/joint-continuity-of-collapse-in-an-interval-family.md), for homotopies of collapse maps
 
 ## Sources
 

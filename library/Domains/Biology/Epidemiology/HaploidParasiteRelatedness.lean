@@ -106,8 +106,16 @@ structure LocusModel (ι α : Type) where
 
 attribute [instance] LocusModel.fintype LocusModel.nonempty
 
--- The balanced allele patterns of the four products of one meiosis: the set of products that
--- carry the first parent's allele copy, which holds exactly two of them.
+/-- **Balanced patterns of the products of one meiosis.** For the four products $0, 1, 2, 3$ of
+one meiosis, a balanced pattern is a set $t$ of exactly two products: the products that carry the
+allele copy of the first parent, the other two carrying that of the second.
+
+Source: as defined on the repository page `meiosis.md` in the folder
+`genealogical-relatedness-of-malaria-parasites/` of
+`graph/roadmap/Biology/epidemiology/parasite-relatedness-and-genomic-epidemiology/`, which credits
+W. Wong et al., *MalKinID*, Genetics 229 (2025), iyae197 (Introduction: meiotic siblings are
+distinct haploid products of meiosis in the same oocyst), and gives no full reference for it
+(not read; unverified). -/
 abbrev Tetrad : Type := {t : Finset (Fin 4) // t.card = 2}
 
 instance : Nonempty Tetrad := ⟨⟨{0, 1}, by decide⟩⟩

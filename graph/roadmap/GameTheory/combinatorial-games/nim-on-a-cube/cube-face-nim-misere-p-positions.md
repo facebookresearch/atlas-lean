@@ -7,7 +7,7 @@ $\oplus$ be the Nim-sum (bitwise exclusive or) of natural numbers. Let $\mathcal
 of positions such that a position lies in $\mathcal P$ if and only if it has a face move and
 every face move from it leads to a position outside $\mathcal P$; this is the set of
 P-positions under misère play, where the player making the last move loses. Let $p$ be a
-position in which every entry is at most $C$, and $a \le A$, $b \le B$ and $a \le b$. Then
+position in which every entry is at most $C$. Then
 $p \in \mathcal P$ if and only if either $C \ge 2$ and $a \oplus b \oplus c \oplus A \oplus B
 \oplus C = 0$, or $C < 2$ and $a \oplus b \oplus c \oplus A \oplus B \oplus C = 1$.
 

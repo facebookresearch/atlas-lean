@@ -286,6 +286,64 @@ theorem totalScore_sufficient_rasch {ι : Type*} [Fintype ι]
     ENNReal.coe_toNNReal (hh _)]
   exact raschPMF_factor_eq b x θ
 
+/-- **Rasch pattern probability given the raw score.** For `k ≥ 1` items with centered
+difficulties `b`, the patterns of any score `r ≤ k` have a positive normalizing sum `Z`.
+At every ability the score has positive probability. Conditional on that score, each
+pattern has probability `w x / Z`, independent of ability, where `w x` is the exponential
+of minus the sum of difficulties of the items answered correctly. This includes both
+extreme scores. The item count and centering hypotheses specify the model convention.
+The cancellation itself also holds for zero items and uncentered difficulties.
+
+Source: [Helmut Strasser, *The covariance structure of cml-estimates in the Rasch model*
+(manuscript of 23 August 2012, §1, p. 2 and §3, p. 10, definitions
+of γ and q)][strasser2012covariance] (not read; unverified). Item easiness is the
+negative of the difficulty used here.
+
+Source: [Patrick Mair and Reinhold Hatzinger, *Extended Rasch Modeling: The eRm Package
+for the Application of IRT Models in R* (§2.2, (3), p. 3)][mair2007extended]
+(not read; unverified). -/
+theorem raschPMF_given_totalScore {k : ℕ} (_hk : 1 ≤ k) (b : Fin k → ℝ)
+    (_hb : ∑ i, b i = 0) (r : ℕ) (hr : r ≤ k) :
+    let D := Finset.univ.filter (fun x : Fin k → Bool => totalScore x = r)
+    let w := fun x : Fin k → Bool =>
+      Real.exp (-∑ i ∈ Finset.univ.filter (fun i => x i = true), b i)
+    let Z := ∑ y ∈ D, w y
+    0 < Z ∧ ∀ θ : ℝ, 0 < ((raschPMF b θ).map totalScore r).toReal ∧
+      ∀ x : Fin k → Bool, totalScore x = r →
+        (raschPMF b θ x / (raschPMF b θ).map totalScore r).toReal = w x / Z := by
+  intro D w Z
+  have hZ : 0 < Z := by
+    obtain ⟨s, _, hs⟩ := Finset.exists_subset_card_eq
+      (show r ≤ (Finset.univ : Finset (Fin k)).card by simpa using hr)
+    refine Finset.sum_pos (fun _ _ => Real.exp_pos _) ?_
+    refine ⟨fun i => decide (i ∈ s), Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩⟩
+    simpa [totalScore] using hs
+  refine ⟨hZ, fun θ => ?_⟩
+  let c := Real.exp (θ * r) * ∏ i, (1 + Real.exp (θ - b i))⁻¹
+  have hc : 0 < c := by unfold c; positivity
+  have mass (x : Fin k → Bool) (hx : totalScore x = r) :
+      (raschPMF b θ x).toReal = c * w x := by
+    rw [raschPMF_factor_eq, hx, ENNReal.toReal_mul, ENNReal.toReal_mul, ENNReal.toReal_prod]
+    have hd (i) := ENNReal.toReal_ofReal (show 0 ≤ (1 + Real.exp (θ - b i))⁻¹ by positivity)
+    simp only [ENNReal.toReal_ofReal (Real.exp_nonneg _), hd]
+    rfl
+  have score : ((raschPMF b θ).map totalScore r).toReal = c * Z := by
+    have event : (raschPMF b θ).map totalScore r = ∑ y ∈ D, raschPMF b θ y := by
+      unfold D
+      rw [PMF.map_apply, tsum_fintype, Finset.sum_filter]
+      apply Finset.sum_congr rfl
+      intro y _
+      by_cases hy : totalScore y = r
+      · rw [ite_eq_left hy.symm, ite_eq_left hy]
+      · rw [ite_eq_right (Ne.symm hy), ite_eq_right hy]
+    rw [event, ENNReal.toReal_sum (fun y _ => PMF.apply_ne_top _ y)]
+    unfold Z
+    rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl fun y hy => mass y (Finset.mem_filter.mp hy).2
+  rw [score]
+  refine ⟨mul_pos hc hZ, fun x hx => ?_⟩
+  rw [ENNReal.toReal_div, mass x hx, score, mul_div_mul_left _ _ hc.ne']
+
 /-- Invariance of the locally independent 2PL law under the change of ability
 scale `θ ↦ A * θ + B` with the corresponding slope and difficulty
 transformation (Weeks 2010, (7), (8a), (8b)); the algebra needs only `A ≠ 0`.

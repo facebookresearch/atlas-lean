@@ -8,10 +8,6 @@ least $L$ vertical edges, one in each of the $L$ rows, or at least $L$ horizonta
 on the dual lattice. These cycles are the supports of the $Z$-type (respectively $X$-type) logical operators of the
 [toric code](toric-code.md).
 
-## Depends on
-
-- [Toric code](toric-code.md)
-
 ## Sources
 
 - A. Yu. Kitaev, *Fault-tolerant quantum computation by anyons*, Ann. Physics 303 (2003), 2–30, arXiv:quant-ph/9707021, Section 1 (the code and its logical operators along nontrivial cycles).

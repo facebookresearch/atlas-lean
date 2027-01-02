@@ -6,14 +6,22 @@ This page states the statistic built from these moments. A sibship whose sibs al
 
 ## Depends on
 
+- [Affected allele count](sib-transmission-disequilibrium/affected-allele-count.md)
+- [Expectation under complete randomization](../../../../Probability/nonparametric-survival/potential-outcomes-and-causal-identification/rand-exp.md)
 - [Null mean of the S-TDT count](sib-transmission-disequilibrium/rand-exp-affected-allele-count.md)
 - [Null variance of the S-TDT count](sib-transmission-disequilibrium/rand-exp-sq-sub-mean.md)
+- [Row variance of a triangular array](../../../../Probability/linear-models-multivariate/panel-data-models/generalized-estimating-equations/row-variance.md)
+
+## Proof depends on
+
+- [Triangular-array central limit theorem for cluster scores](../../../../Probability/linear-models-multivariate/panel-data-models/generalized-estimating-equations/triangular-cluster-clt.md)
 
 ## Expansion
 
 1. The model: sibships, marker genotypes, affection status, and the null hypothesis as within-sibship exchangeability of genotypes with respect to affection.
 2. The standardized statistic, for positive total conditional variance, and its asymptotic normality under bounded sibship sizes and diverging total conditional variance.
-3. Robustness to population stratification, and the combination with the parental transmission/disequilibrium test (whose [one-sided exact test is valid](is-valid-pvalue-tdt-pvalue.md)), as separate statements.
+3. Robustness of the conditional S-TDT null law to population stratification.
+4. The combination of the S-TDT with the parental transmission/disequilibrium test (whose [one-sided exact test is valid](is-valid-pvalue-tdt-pvalue.md)).
 
 ## Sources
 

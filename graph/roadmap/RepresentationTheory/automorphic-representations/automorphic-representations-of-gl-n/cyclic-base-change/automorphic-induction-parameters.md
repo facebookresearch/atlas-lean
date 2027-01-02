@@ -23,8 +23,9 @@ case it is the direct sum of the parameters over $w\mid v$ using $E_w\cong F_v$.
 
 ## Expansion
 
-Separate the split and inert formulas (6.1)–(6.2) from the description by unramified Weil
-representations in §6(i)–(ii).
+The split and inert formulas are the definition. The description by unramified Weil representations
+rests on the [induction of unramified representations along an unramified extension](../../../../NumberTheory/algebraic-number-theory/galois-representations/weil-deligne-representations/induction-of-unramified-representations-along-an-unramified-extension.md),
+with the identification of Satake parameters with Frobenius classes on the page on Weil groups. No further steps need pages.
 
 ## Depends on
 
@@ -34,6 +35,8 @@ representations in §6(i)–(ii).
 - [Weil groups of local fields and the archimedean local Langlands correspondence for GLₙ](../../../reductive-groups-over-local-fields/weil-groups-and-the-archimedean-local-langlands-correspondence.md), for unramified Weil representations and induction
 
 ## Proof depends on
+
+- [Induction of unramified representations along an unramified extension](../../../../NumberTheory/algebraic-number-theory/galois-representations/weil-deligne-representations/induction-of-unramified-representations-along-an-unramified-extension.md), for the inert case of the description by Weil representations
 
 ## Sources
 

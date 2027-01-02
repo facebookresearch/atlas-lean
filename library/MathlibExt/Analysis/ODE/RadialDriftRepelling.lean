@@ -399,9 +399,10 @@ open MathlibExt.Analysis.ODE.PlanarFlowStability (IsPeriodicOrbit)
 open MathlibExt.Topology.ConwayKnotShared.KnotTheory (circle1)
 open MathlibExt.Analysis.ODE.RadialDriftRepelling
 
-/-- **A periodic unit circle that repels on both sides.** Consider instead the real planar
-system
+/-- **A periodic unit circle that repels on both sides.** Consider the real planar system
+
 $$x' = y + (x^2 + y^2 - 1) x, \qquad y' = -x + (x^2 + y^2 - 1) y,$$
+
 and write $r = \sqrt{x^2 + y^2}$ for the distance of a point $(x, y)$ to the origin. A solution
 on an interval of times $t \ge 0$ containing $0$ is a curve whose velocity at each time of the
 interval is the field, one-sided at the ends of the interval.

@@ -13,21 +13,16 @@ where $n(\Gamma;z)$ is the winding number of $\Gamma$ about $z$, and the integra
 
 ## Proof depends on
 
+- [Joint continuity of the divided difference](../../divided-differences/continuous-on-uncurry-dslope.md)
+- [The divided differences of a holomorphic function are holomorphic](../../isolated-singularities-laurent-series-and-residues/isolated-singularities/differentiable-on-iterate-dslope.md)
+- [Holomorphic dependence after integration over a planar chain](../../cauchy-integral-theorem-and-formula/holomorphic-parameter-integrals/chain-integral-holomorphic-in-the-parameter.md)
 - [Cauchy-type integral of a continuous density](../../winding-numbers-of-closed-piecewise-c1-paths/cauchy-type-integral-of-a-continuous-density.md)
 - [First derivative of a Cauchy-type integral](../../winding-numbers-of-closed-piecewise-c1-paths/first-derivative-of-a-cauchy-type-integral.md)
-- [Winding numbers vanish near infinity](../../winding-numbers-of-closed-piecewise-c1-paths/eventually-winding-number-eq-zero.md)
+- [Fundamental theorem of contour integration](../../contour-integrals-and-antiderivatives/contour-integral-of-has-deriv-at.md)
+- [Lagrange interpolation over a field](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/lagrange-interpolation-over-a-field.md): a polynomial with prescribed values at the endpoints of the paths of $\Gamma$, which need not be closed.
+- [A function with zero derivative on a region is constant](../../cauchy-riemann-equations/zero-derivative-on-region-is-constant.md)
+- [Cauchy-type integrals vanish at infinity](../../winding-numbers-of-closed-piecewise-c1-paths/tendsto-curve-integral-div-sub-cocompact.md)
 - [An entire function of sublinear growth is constant](../../../entire-functions/liouville-type-theorems/exists-const-of-differentiable-of-tendst.md)
-
-## Expansion
-
-Write $g(\zeta,z)=\frac{f(\zeta)-f(z)}{\zeta-z}$ for $\zeta\ne z$ and $g(z,z)=f'(z)$, on $U\times U$.
-
-- Prove that $z\mapsto\int_\Gamma g(\zeta,z)\,d\zeta$ is holomorphic on $U$ (stated without proof in Lebl, 2026, §4.2, proof of Theorem 4.2.2 and Exercise 4.2.1, p. 97).
-- Prove that $z\mapsto\int_\Gamma\frac{f(\zeta)}{\zeta-z}\,d\zeta$ is holomorphic on $\mathbb C\setminus\Gamma$ (Lebl, 2026, §4.2, proof of Theorem 4.2.2, p. 97, with Corollary 3.4.2).
-- Prove that if $z\in U\setminus\Gamma$ and $n(\Gamma;z)=0$, then $\int_\Gamma g(\zeta,z)\,d\zeta=\int_\Gamma\frac{f(\zeta)}{\zeta-z}\,d\zeta$ (Lebl, 2026, §4.2, proof of Theorem 4.2.2, p. 97).
-- Prove that the set of $z\in\mathbb C\setminus\Gamma$ with $n(\Gamma;z)=0$ is open and contains the unbounded component of $\mathbb C\setminus\Gamma$ (Lebl, 2026, §4.2, proof of Theorem 4.2.2, p. 97, with Proposition 4.1.3).
-- Prove that if $|f|\le M$ on the paths of $\Gamma$ and $\ell$ is the total length of $\Gamma$, then $\left|\int_\Gamma\frac{f(\zeta)}{\zeta-z}\,d\zeta\right|\le\frac{M\ell}{d(z,\Gamma)}$ for every $z\notin\Gamma$ (Lebl, 2026, §4.2, proof of Theorem 4.2.2, p. 97).
-- Prove that an entire function $h$ with $h(z)\to0$ as $|z|\to\infty$ is identically zero (Lebl, 2026, §4.2, proof of Theorem 4.2.2, pp. 97–98, with Theorem 3.3.10).
 
 ## Sources
 

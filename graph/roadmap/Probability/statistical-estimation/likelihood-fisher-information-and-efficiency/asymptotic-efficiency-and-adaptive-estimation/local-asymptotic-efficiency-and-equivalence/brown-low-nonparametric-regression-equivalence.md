@@ -1,33 +1,27 @@
 # Brown–Low asymptotic equivalence of nonparametric regression and Gaussian white noise
 
-Over a Hölder ball $\Sigma(\beta, L, M)$ on $[0, 1]$ with smoothness $\beta > 1/2$, the fixed-design Gaussian nonparametric regression experiment $Y_{n,i} = f(i/n) + \sigma(i/n)\varepsilon_i$ ($i = 1, \dots, n$) is asymptotically equivalent in global Le Cam distance to the Gaussian white noise experiment $dY_t = f(t)\,dt + n^{-1/2}\sigma(t)\,dW_t$.
+Let $\Theta$ be a nonempty, uniformly bounded family of Borel functions $f:[0,1]\to\mathbb R$, with $M=\sup_{f\in\Theta}\sup_{t\in[0,1]}|f(t)|<\infty$. Let the known function $\sigma:[0,1]\to(0,\infty)$ have absolutely continuous square and satisfy $| (\log\sigma)' |\le K$ almost everywhere for some $K\ge0$. Write $\sigma_{\min}=\min_{[0,1]}\sigma>0$.
 
-Let $\beta > 1/2$, $L > 0$, $M > 0$, and let $\Sigma(\beta, L, M)$ be the Hölder ball of functions $f : [0, 1] \to \mathbb{R}$ satisfying $\|f\|_\infty \le M$ and, writing $k = \lceil \beta \rceil - 1$ for the largest integer strictly less than $\beta$ (so $k = 0$ when $1/2 < \beta \le 1$), $f$ is $k$-times differentiable with $|f^{(k)}(x) - f^{(k)}(y)| \le L |x - y|^{\beta - k}$ for all $x, y \in [0, 1]$. Let $\sigma : [0, 1] \to [\sigma_{\min}, \sigma_{\max}]$ ($0 < \sigma_{\min} \le \sigma_{\max} < \infty$) be a known variance function satisfying a Hölder condition of order $\gamma > 1/2$.
-
-For each $n \ge 1$, define two statistical experiments indexed by the common infinite-dimensional parameter space $\Theta = \Sigma(\beta, L, M)$:
-
-1. $\mathcal{E}_n$: observation of $Y_{n,1}, \dots, Y_{n,n}$ with $Y_{n,i} = f(i/n) + \sigma(i/n)\varepsilon_i$ where $\varepsilon_1, \dots, \varepsilon_n \stackrel{\mathrm{i.i.d.}}{\sim} N(0, 1)$.
-2. $\mathcal{G}_n$: the Gaussian white noise experiment observing $(Y_t)_{t \in [0, 1]}$ solving $dY_t = f(t)\,dt + n^{-1/2}\sigma(t)\,dW_t$, where $(W_t)_{t \in [0, 1]}$ is standard Brownian motion on $[0, 1]$.
-
-Then $\mathcal{E}_n$ and $\mathcal{G}_n$ are globally asymptotically equivalent in Le Cam distance:
+For each integer $n\ge1$, put $x_{n,i}=i/(n+1)$ for $1\le i\le n$, and let $I_{n,i}=[(i-1)/n,i/n)$, with $1$ included in the last cell. Set $f_n(t)=f(x_{n,i})$ for $t\in I_{n,i}$. Assume
 
 $$
-\lim_{n \to \infty} \Delta(\mathcal{E}_n, \mathcal{G}_n) = 0.
+\lim_{n\to\infty}\sup_{f\in\Theta} n\int_0^1 |f(t)-f_n(t)|^2\,dt=0.
 $$
 
-The threshold $\beta > 1/2$ is sharp: Brown and Low (1996, Section 5) show that asymptotic equivalence fails for $\beta \le 1/2$ because discrete sampling at $i/n$ misses local spikes of width $o(1/n)$ that white noise detects.
+Let $\mathcal E_n$ observe the independent variables $Y_{n,i}=f(x_{n,i})+\sigma(x_{n,i})\varepsilon_i$, where each $\varepsilon_i$ has the standard normal law. Let $\mathcal G_n$ observe the continuous path $Z$ on $[0,1]$ given by $Z_0=0$ and $dZ_t=f(t)\,dt+n^{-1/2}\sigma(t)\,dW_t$, with $W$ standard Brownian motion. Both experiments are indexed by the same $f\in\Theta$. Then their global Le Cam distance satisfies $\Delta(\mathcal E_n,\mathcal G_n)\to0$. This is Theorem 4.1 of Brown and Low for the uniform design distribution.
 
 ## Proof sketch
 
-Construct an intermediate piecewise-constant Gaussian experiment $\tilde{\mathcal{E}}_n$ by projecting the white noise path onto the $n$ uniform bins $I_{n,i} = [(i-1)/n, i/n]$ via $\bar{Y}_{n,i} = n \int_{I_{n,i}} dY_t \sim N(\bar{f}_{n,i}, \bar{\sigma}_{n,i}^2)$, where $\bar{f}_{n,i} = n \int_{I_{n,i}} f(t)\,dt$ and $\bar{\sigma}_{n,i}^2 = n \int_{I_{n,i}} \sigma(t)^2\,dt$. Comparing $\mathcal{E}_n$ with $\tilde{\mathcal{E}}_n$ via exact Hellinger / KL distance between independent Gaussians bounds $\Delta(\mathcal{E}_n, \tilde{\mathcal{E}}_n)$ by $O\bigl(\sqrt{\sum_{i=1}^n (f(i/n) - \bar{f}_{n,i})^2} + \sqrt{\sum_{i=1}^n (\sigma(i/n)^2 - \bar{\sigma}_{n,i}^2)^2}\bigr) = O(n^{1/2 - \min(\beta, 1)} + n^{1/2 - \min(\gamma, 1)}) \to 0$ for $\beta, \gamma > 1/2$. Meanwhile, comparing $\tilde{\mathcal{E}}_n$ to $\mathcal{G}_n$ reconstructs the orthogonal Brownian bridge increments inside each bin $I_{n,i}$ with zero mean, incurring total-variation error controlled by the $L^2$-projection residual $\sqrt{n \|f - \bar{f}_n\|_{L^2}^2} = O(n^{1/2 - \min(\beta, 1)}) \to 0$ via the Cameron–Martin formula.
+First replace $f$ by $f_n$ in the path experiment, keeping the same diffusion. The total variation distance between the two path laws is at most $\sqrt n\,\|(f-f_n)/\sigma\|_{L^2([0,1])}/\sqrt{2\pi}$. This tends to zero uniformly over $\Theta$ by the assumed approximation condition and the positive lower bound on $\sigma$.
 
-## Expansion
+In the step-drift experiment, put $A_{n,i}=\int_{I_{n,i}}\sigma(t)^{-2}\,dt$. The variance-matched sufficient coordinates have independent laws $N(f(x_{n,i})\sigma(x_{n,i})\sqrt{nA_{n,i}},\sigma(x_{n,i})^2)$, where the second argument is the variance. The step-drift path can be reconstructed from these coordinates by a parameter-independent kernel. The logarithmic derivative bound gives $e^{-K/n}\le\sigma(x_{n,i})\sqrt{nA_{n,i}}\le e^{K/n}$: the square of the middle quantity is the cell average of $(\sigma(x_{n,i})/\sigma(t))^2$.
 
-A good expansion breaks this high-level equivalence theorem into three prerequisite sub-results:
+The sufficient vector and the regression vector have the same covariance. For two such Gaussian product laws, let $D$ be the Euclidean distance between their means after division in each coordinate by its common standard deviation. Brown and Low's product and normal Hellinger formulas give squared Hellinger distance $2(1-e^{-D^2/8})$ in their normalization; their $L^1$ bound therefore gives total variation at most $D/2$. Here $D\le (M/\sigma_{\min})\sqrt n\,(e^{K/n}-1)\to0$, uniformly over $f$. The identity kernels on the common sample spaces, exact equivalence of the step-drift path and sufficient vector, and the triangle inequality give the result.
 
-1. *Bin-averaged white noise sufficiency and orthogonal Brownian bridge decomposition:* exact equivalence between observing the bin-averaged Gaussian vector $\bar{Y}_{n,i} = n\int_{(i-1)/n}^{i/n} dY_t$ and the full white noise path for piecewise-constant drifts on the uniform grid.
-2. *Hölder discretization $L^2$ error bound for $\beta > 1/2$:* uniform estimate $\sup_{f \in \Sigma(\beta, L, M)} n \|f - \bar{f}_n\|_{L^2([0,1])}^2 = O(n^{1 - 2\min(\beta, 1)}) \to 0$ and the matching variance discretization bound for $\gamma > 1/2$.
-3. *Cameron–Martin Hellinger/total-variation bound for shifted Gaussian white noise:* exact formula $d_{\mathrm{Hell}}(P_{f, \varepsilon}, P_{g, \varepsilon})^2 = 1 - \exp(-\frac{1}{8\varepsilon^2}\|(f - g)/\sigma\|_{L^2}^2)$ yielding global Le Cam convergence $\Delta(\mathcal{E}_n, \mathcal{G}_n) \to 0$.
+## Remarks
+
+- For a bounded Hölder ball of smoothness $\beta>1/2$, the sampling error is $O(n^{1-2\min(\beta,1)})$ after multiplication by $n$. The same proof also gives the uniform-grid variant with $x_{n,i}=i/n$ and known $\sigma$ bounded above and away from zero and satisfying $|\sigma(t)-\sigma(s)|\le C|t-s|^\gamma$ for all $s,t\in[0,1]$, with $C\ge0$ and $\gamma>1/2$. Indeed the proof only uses that each design point belongs to the closure of its cell and that $|\log\sigma(t)-\log\sigma(x_{n,i})|=O(n^{-\gamma})$ there, uniformly in $i$. This variant is a consequence of the argument, not the grid or variance hypothesis stated in Theorem 4.1.
+- The smoothness threshold cannot be lowered for the full Hölder ball, even with $\sigma\equiv1$. In Remark 4.6, Brown and Low compare zero drift with $g_n(t)=c\,\operatorname{dist}(t,\{x_{n,1},\ldots,x_{n,n}\})^{1/2}$, where $c>0$ can be chosen to fit any fixed positive bound on the supremum and Hölder seminorm for $0<\beta\le1/2$. Both drifts give identical regression laws, but $\sqrt n\int_0^1 g_n(t)\,dt\to c\sqrt2/3$, so the laws of $\sqrt n Z_1$ stay separated in total variation. Any kernel from regression to white noise gives the same output law for these two drifts and must incur at least half that separation for one of them.
 
 ## Depends on
 
@@ -36,11 +30,11 @@ A good expansion breaks this high-level equivalence theorem into three prerequis
 
 ## Proof depends on
 
-- [Comparison of linear Gaussian experiments](../../../minimax-lower-bounds/comparison-of-statistical-experiments/le-cam-deficiency-and-torgersen-comparison/linear-gaussian-experiment-comparison.md)
-- [Subadditivity and tensorization of Le Cam deficiency for product experiments](../../../minimax-lower-bounds/comparison-of-statistical-experiments/le-cam-deficiency-and-torgersen-comparison/product-experiment-deficiency-subadditivity.md)
-- [Gaussian shift and white noise limit experiments](gaussian-shift-limit-experiment.md)
+- [Total variation for Gaussian white noise with common diffusion](gaussian-white-noise-drift-total-variation.md)
+- [Weighted sufficient statistics for step-drift white noise](weighted-step-drift-white-noise-sufficiency.md)
+- [Hölder sampling error for uniform step approximations](holder-uniform-grid-step-approximation.md) for the Hölder-ball application.
+- The Gaussian product Hellinger identity and its total variation bound, given in Brown and Low, equations (3.5)–(3.7).
 
 ## Sources
 
-- L. D. Brown and M. G. Low, "Asymptotic equivalence of nonparametric regression and white noise", *Annals of Statistics* 24(6) (1996), 2384–2398, Theorem 4.1 and Section 5, [DOI:10.1214/aos/1032181159](https://doi.org/10.1214/aos/1032181159).
-- I. Grama and M. Nussbaum, "Asymptotic equivalence for nonparametric generalized linear models", *Probability Theory and Related Fields* 111(2) (1998), 167–214, [DOI:10.1007/s004400050166](https://doi.org/10.1007/s004400050166).
+- L. D. Brown and M. G. Low, [Asymptotic equivalence of nonparametric regression and white noise](https://doi.org/10.1214/aos/1032181159), *Annals of Statistics* 24 (1996), 2384–2398. The deterministic design is specified in (1.1) and (1.3), pp. 2385–2386; the uniform-design specialization uses (4.1)–(4.5) and Theorem 4.1, pp. 2389–2391. The counterexample is Remark 4.6, pp. 2394–2395.

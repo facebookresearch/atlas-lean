@@ -232,51 +232,21 @@ private lemma pizza_exp_term (n : ℕ) (γ : ℝ) (j : ℕ) :
     ring
   rw [hsplit, Complex.exp_add, Complex.exp_nat_mul]
 
+private lemma pizza_sum_exp (n : ℕ) (hn : 2 ≤ n) (γ : ℝ) :
+    ∑ j ∈ Finset.range n,
+      Complex.exp ((γ + 2 * Real.pi * (j : ℝ) / (n : ℝ) : ℝ) * Complex.I) = 0 := by
+  simp_rw [pizza_exp_term]
+  rw [← Finset.mul_sum, pizza_geom_sum_zero n hn, mul_zero]
+
 private lemma pizza_sum_cos (n : ℕ) (hn : 2 ≤ n) (γ : ℝ) :
     ∑ j ∈ Finset.range n, Real.cos (γ + 2 * Real.pi * (j : ℝ) / (n : ℝ)) = 0 := by
-  have hzero : (∑ j ∈ Finset.range n,
-      Complex.exp (((γ + 2 * Real.pi * (j : ℝ) / (n : ℝ) : ℝ)) * Complex.I)).re = 0 := by
-    have hfactor : (∑ j ∈ Finset.range n,
-        Complex.exp (((γ + 2 * Real.pi * (j : ℝ) / (n : ℝ) : ℝ)) * Complex.I))
-        = Complex.exp (((γ : ℝ)) * Complex.I) *
-          (∑ j ∈ Finset.range n, (Complex.exp ((2 * Real.pi / (n : ℝ) : ℝ) * Complex.I)) ^ j) := by
-      rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro j _
-      rw [pizza_exp_term]
-    rw [hfactor, pizza_geom_sum_zero n hn, mul_zero]
-    rfl
-  rw [Complex.re_sum] at hzero
-  calc ∑ j ∈ Finset.range n, Real.cos (γ + 2 * Real.pi * (j : ℝ) / (n : ℝ))
-      = ∑ j ∈ Finset.range n,
-        (Complex.exp (((γ + 2 * Real.pi * (j : ℝ) / (n : ℝ) : ℝ)) * Complex.I)).re := by
-        apply Finset.sum_congr rfl
-        intro j _
-        exact (Complex.exp_ofReal_mul_I_re _).symm
-    _ = 0 := hzero
+  simpa only [Complex.re_sum, Complex.exp_ofReal_mul_I_re, Complex.zero_re] using
+    congrArg Complex.re (pizza_sum_exp n hn γ)
 
 private lemma pizza_sum_sin (n : ℕ) (hn : 2 ≤ n) (γ : ℝ) :
     ∑ j ∈ Finset.range n, Real.sin (γ + 2 * Real.pi * (j : ℝ) / (n : ℝ)) = 0 := by
-  have hzero : (∑ j ∈ Finset.range n,
-      Complex.exp (((γ + 2 * Real.pi * (j : ℝ) / (n : ℝ) : ℝ)) * Complex.I)).im = 0 := by
-    have hfactor : (∑ j ∈ Finset.range n,
-        Complex.exp (((γ + 2 * Real.pi * (j : ℝ) / (n : ℝ) : ℝ)) * Complex.I))
-        = Complex.exp (((γ : ℝ)) * Complex.I) *
-          (∑ j ∈ Finset.range n, (Complex.exp ((2 * Real.pi / (n : ℝ) : ℝ) * Complex.I)) ^ j) := by
-      rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro j _
-      rw [pizza_exp_term]
-    rw [hfactor, pizza_geom_sum_zero n hn, mul_zero]
-    rfl
-  rw [Complex.im_sum] at hzero
-  calc ∑ j ∈ Finset.range n, Real.sin (γ + 2 * Real.pi * (j : ℝ) / (n : ℝ))
-      = ∑ j ∈ Finset.range n,
-        (Complex.exp (((γ + 2 * Real.pi * (j : ℝ) / (n : ℝ) : ℝ)) * Complex.I)).im := by
-        apply Finset.sum_congr rfl
-        intro j _
-        exact (Complex.exp_ofReal_mul_I_im _).symm
-    _ = 0 := hzero
+  simpa only [Complex.im_sum, Complex.exp_ofReal_mul_I_im, Complex.zero_im] using
+    congrArg Complex.im (pizza_sum_exp n hn γ)
 
 private lemma pizza_q_continuous (c p : ℝ × ℝ) : Continuous (pizza_q c p) := by
   unfold pizza_q
@@ -358,51 +328,73 @@ private lemma pizza_pair_integral (c p : ℝ × ℝ) (R a L : ℝ)
   · exact hcont.intervalIntegrable a (a + L)
   · exact hcont2.intervalIntegrable a (a + L)
 
-private lemma pizza_sum_even {M : Type*} [AddCommMonoid M]
-    (n : ℕ) (f : ℕ → M) :
-    ∑ k ∈ Finset.filter (fun k => k % 2 = 0)
-      (Finset.range (4 * n)), f k
-      = ∑ j ∈ Finset.range (2 * n), f (2 * j) := by
-  apply Finset.sum_bij (fun k _ => k / 2)
-  · intro k hk
-    simp only [Finset.mem_filter, Finset.mem_range] at hk ⊢
+private lemma pizza_sum_parity {M : Type*} [inst : AddCommMonoid M]
+    (n b : ℕ) (hb : b < 2) (f : ℕ → M) :
+    ∑ k ∈ Finset.filter (fun k => k % 2 = b) (Finset.range (4 * n)), f k
+      = ∑ j ∈ Finset.range (2 * n), f (2 * j + b) := by
+  symm
+  refine Finset.sum_nbij' (fun j => 2 * j + b) (fun k => k / 2) ?_ ?_ ?_ ?_ (fun _ _ => rfl)
+  all_goals
+    simp only [Finset.mem_filter, Finset.mem_range]
+    intros
     omega
-  · intro k1 hk1 k2 hk2 h
-    simp only [Finset.mem_filter, Finset.mem_range] at hk1 hk2
-    omega
-  · intro j hj
-    simp only [Finset.mem_range] at hj
-    refine ⟨2 * j, ?_, ?_⟩
-    · simp only [Finset.mem_filter, Finset.mem_range]
-      constructor <;> omega
-    · omega
-  · intro k hk
-    simp only [Finset.mem_filter, Finset.mem_range] at hk
-    have hk2 : 2 * (k / 2) = k := by omega
-    rw [hk2]
 
-private lemma pizza_sum_odd {M : Type*} [AddCommMonoid M]
-    (n : ℕ) (f : ℕ → M) :
-    ∑ k ∈ Finset.filter (fun k => k % 2 = 1)
-      (Finset.range (4 * n)), f k
-      = ∑ j ∈ Finset.range (2 * n), f (2 * j + 1) := by
-  apply Finset.sum_bij (fun k _ => k / 2)
-  · intro k hk
-    simp only [Finset.mem_filter, Finset.mem_range] at hk ⊢
-    omega
-  · intro k1 hk1 k2 hk2 h
-    simp only [Finset.mem_filter, Finset.mem_range] at hk1 hk2
-    omega
-  · intro j hj
-    simp only [Finset.mem_range] at hj
-    refine ⟨2 * j + 1, ?_, ?_⟩
-    · simp only [Finset.mem_filter, Finset.mem_range]
-      constructor <;> omega
-    · omega
-  · intro k hk
-    simp only [Finset.mem_filter, Finset.mem_range] at hk
-    have hk2 : 2 * (k / 2) + 1 = k := by omega
-    rw [hk2]
+-- At either endpoint of the paired sectors, the doubled angles are spaced by 2π/n.
+private lemma pizza_sum_pair_integrals (n : ℕ) (hn : 2 ≤ n) (θ α : ℝ)
+    (hπ : 2 * (n : ℝ) * α = Real.pi) (R A B : ℝ) :
+    (∑ j ∈ Finset.range n, ∫ φ in θ + 2 * (j : ℝ) * α..θ + 2 * (j : ℝ) * α + α,
+      (R ^ 2 + A * Real.cos (2 * φ) + B * Real.sin (2 * φ))) =
+      ∑ _j ∈ Finset.range n, R ^ 2 * α := by
+  have hstart (j : ℕ) : 2 * (θ + 2 * (j : ℝ) * α) =
+      2 * θ + 2 * Real.pi * (j : ℝ) / n := by
+    have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast (by omega : n ≠ 0)
+    rw [mul_add]
+    congr 1
+    rw [eq_div_iff hn0, ← hπ]
+    ring
+  have hend (j : ℕ) : 2 * (θ + 2 * (j : ℝ) * α + α) =
+      2 * (θ + α) + 2 * Real.pi * (j : ℝ) / n := by
+    rw [mul_add, hstart]
+    ring
+  have hsplit (a : ℝ) :
+      (∫ φ in a..a + α, (R ^ 2 + A * Real.cos (2 * φ) + B * Real.sin (2 * φ))) =
+        R ^ 2 * α + A * ((Real.sin (2 * (a + α)) - Real.sin (2 * a)) / 2) +
+          B * ((Real.cos (2 * a) - Real.cos (2 * (a + α))) / 2) := by
+    have h₁ : IntervalIntegrable (fun _ => R ^ 2) MeasureTheory.volume a (a + α) :=
+      continuous_const.intervalIntegrable _ _
+    have h₂ : IntervalIntegrable (fun φ => A * Real.cos (2 * φ)) MeasureTheory.volume a (a + α) :=
+      Continuous.intervalIntegrable (by fun_prop) _ _
+    have h₃ : IntervalIntegrable (fun φ => B * Real.sin (2 * φ)) MeasureTheory.volume a (a + α) :=
+      Continuous.intervalIntegrable (by fun_prop) _ _
+    rw [intervalIntegral.integral_add (h₁.add h₂) h₃, intervalIntegral.integral_add h₁ h₂,
+      intervalIntegral.integral_const, intervalIntegral.integral_const_mul,
+      intervalIntegral.integral_const_mul, pizza_integral_cos_two, pizza_integral_sin_two,
+      add_sub_cancel_left, smul_eq_mul, mul_comm α]
+  simp_rw [hsplit, hend, hstart]
+  simp only [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.sum_div, Finset.sum_sub_distrib,
+    pizza_sum_sin n hn, pizza_sum_cos n hn, sub_self, zero_div, mul_zero, add_zero]
+
+-- The initial angle is arbitrary: shifting it by α exchanges the two parities.
+private lemma pizza_sum_alternate (n : ℕ) (hn : 2 ≤ n) (c p : ℝ × ℝ) (R : ℝ)
+    (hp : (p.1 - c.1) ^ 2 + (p.2 - c.2) ^ 2 < R ^ 2) (θ α : ℝ)
+    (hα : 0 < α) (hπ : 2 * (n : ℝ) * α = Real.pi) :
+    (∑ j ∈ Finset.range (2 * n), ENNReal.ofReal
+      (∫ φ in θ + 2 * (j : ℝ) * α..θ + 2 * (j : ℝ) * α + α, (pizza_rho c p R φ) ^ 2 / 2)) =
+      ENNReal.ofReal (∑ _j ∈ Finset.range n, R ^ 2 * α) := by
+  have hnonneg (a : ℝ) : 0 ≤ ∫ φ in a..a + α, (pizza_rho c p R φ) ^ 2 / 2 :=
+    intervalIntegral.integral_nonneg (le_add_of_nonneg_right hα.le)
+      (fun _ _ => div_nonneg (sq_nonneg _) (by norm_num))
+  rw [← ENNReal.ofReal_sum_of_nonneg (fun (j : ℕ) _ => hnonneg (θ + 2 * (j : ℝ) * α))]
+  congr 1
+  rw [two_mul n, Finset.sum_range_add, ← Finset.sum_add_distrib]
+  refine Eq.trans (Finset.sum_congr rfl ?_) (pizza_sum_pair_integrals n hn θ α hπ R
+    ((p.1 - c.1) ^ 2 - (p.2 - c.2) ^ 2) (2 * (p.1 - c.1) * (p.2 - c.2)))
+  intro j _
+  have hopposite : θ + 2 * ((n + j : ℕ) : ℝ) * α = θ + 2 * (j : ℝ) * α + Real.pi := by
+    rw [Nat.cast_add, ← hπ]
+    ring
+  rw [hopposite]
+  exact pizza_pair_integral c p R _ α hp
 
 private lemma pizza_polar_re (r φ : ℝ) :
     (Complex.polarCoord.symm (r, φ)).re = r * Real.cos φ := by
@@ -422,11 +414,7 @@ private lemma pizza_arg_eq (r φ : ℝ) (hr : 0 < r)
     (hφ : φ ∈ Set.Ioc (-Real.pi) Real.pi) :
     Complex.arg ((r : ℂ) * ((Real.cos φ : ℂ)
       + (Real.sin φ : ℂ) * Complex.I)) = φ := by
-  have hcos : ((Real.cos φ : ℂ)) = Complex.cos (φ : ℂ) :=
-    Complex.ofReal_cos φ
-  have hsin : ((Real.sin φ : ℂ)) = Complex.sin (φ : ℂ) :=
-    Complex.ofReal_sin φ
-  rw [hcos, hsin]
+  rw [Complex.ofReal_cos, Complex.ofReal_sin]
   exact Complex.arg_mul_cos_add_sin_mul_I hr hφ
 
 private lemma pizza_arg_neg_pi (r : ℝ) (hr : 0 < r) :
@@ -542,12 +530,7 @@ private lemma pizza_cone_mem_target (L : ℝ) (hL1 : 0 < L) (hL2 : L ≤ 2 * Rea
     ⟨hφ.1, le_of_lt hφ.2⟩
   have harg : Complex.arg (Complex.polarCoord.symm (r, φ)) = φ := by
     rw [Complex.polarCoord_symm_apply]
-    have hcos : ((Real.cos φ : ℂ)) = Complex.cos (φ : ℂ) :=
-      Complex.ofReal_cos φ
-    have hsin : ((Real.sin φ : ℂ)) = Complex.sin (φ : ℂ) :=
-      Complex.ofReal_sin φ
-    rw [hcos, hsin]
-    exact Complex.arg_mul_cos_add_sin_mul_I hr hIoc
+    exact pizza_arg_eq r φ hr hIoc
   simp only [Set.mem_ofPred_eq]
   constructor
   · intro h
@@ -989,68 +972,14 @@ private lemma pizza_sector_area (c p : ℝ × ℝ) (R : ℝ) (hR : 0 < R)
             v = (r : ℂ)
               * ((Real.cos φ : ℂ)
                 + (Real.sin φ : ℂ) * Complex.I)}) := by
+    rw [hD1_eq, hD2_eq]
     ext w
-    simp only [Set.mem_inter_iff, Set.mem_preimage,
-      Set.mem_ofPred_eq,
-      LinearIsometryEquiv.coe_toMeasurableEquiv]
-    constructor
-    · rintro ⟨hd, hc⟩
-      have hd_ball : w ∈ Metric.ball (C - P) R := by
-        rw [← hD1_eq]
-        exact hd
-      have hd2 : rot w ∈ Metric.ball C2 R :=
-        (hrot_disc w).mp hd_ball
-      have hd2_coord : ((rot w).re - C2.re) ^ 2
-          + ((rot w).im - C2.im) ^ 2 < R ^ 2 := by
-        have : rot w ∈ {v : ℂ | (v.re - C2.re) ^ 2
-            + (v.im - C2.im) ^ 2 < R ^ 2} := by
-          rw [hD2_eq]
-          exact hd2
-        exact this
-      have hc2 : ∃ r φ : ℝ, 0 ≤ r ∧ -Real.pi ≤ φ ∧ φ < -Real.pi + L ∧
-          rot w = (r : ℂ)
-            * ((Real.cos φ : ℂ) + (Real.sin φ : ℂ) * Complex.I) :=
-        (hcone_corr w).mp hc
-      exact ⟨hd2_coord, hc2⟩
-    · rintro ⟨hd, hc⟩
-      have hd_ball : rot w ∈ Metric.ball C2 R := by
-        have : rot w ∈ {v : ℂ | (v.re - C2.re) ^ 2
-            + (v.im - C2.im) ^ 2 < R ^ 2} := hd
-        rw [hD2_eq] at this
-        exact this
-      have hd1_ball : w ∈ Metric.ball (C - P) R :=
-        (hrot_disc w).mpr hd_ball
-      have hd1 : (w.re + p.1 - c.1) ^ 2
-          + (w.im + p.2 - c.2) ^ 2 < R ^ 2 := by
-        have : w ∈ {w : ℂ | (w.re + p.1 - c.1) ^ 2
-            + (w.im + p.2 - c.2) ^ 2 < R ^ 2} := by
-          rw [hD1_eq]
-          exact hd1_ball
-        exact this
-      have hc1 : ∃ r θ : ℝ, 0 ≤ r ∧ a ≤ θ ∧ θ < a + L ∧
-          w = (r : ℂ)
-            * ((Real.cos θ : ℂ) + (Real.sin θ : ℂ) * Complex.I) :=
-        (hcone_corr w).mpr hc
-      exact ⟨hd1, hc1⟩
+    exact and_congr (hrot_disc w) (hcone_corr w)
   have hmp : MeasureTheory.MeasurePreserving
       ⇑(rot.toMeasurableEquiv)
       MeasureTheory.volume MeasureTheory.volume :=
     LinearIsometryEquiv.measurePreserving rot
-  have hvol3 : MeasureTheory.volume
-      ({w : ℂ | (w.re + p.1 - c.1) ^ 2
-        + (w.im + p.2 - c.2) ^ 2 < R ^ 2} ∩
-        {w : ℂ | ∃ r θ : ℝ, 0 ≤ r ∧ a ≤ θ ∧ θ < a + L ∧
-          w = (r : ℂ)
-            * ((Real.cos θ : ℂ) + (Real.sin θ : ℂ) * Complex.I)})
-      = MeasureTheory.volume
-        ({v : ℂ | (v.re - C2.re) ^ 2 + (v.im - C2.im) ^ 2 < R ^ 2} ∩
-          {v : ℂ | ∃ r φ : ℝ, 0 ≤ r ∧ -Real.pi ≤ φ ∧ φ < -Real.pi + L ∧
-            v = (r : ℂ)
-              * ((Real.cos φ : ℂ)
-                + (Real.sin φ : ℂ) * Complex.I)}) := by
-    rw [hT_eq]
-    exact hmp.measure_preimage_equiv _
-  rw [hvol3]
+  rw [hT_eq, hmp.measure_preimage_equiv]
   have hDisc_meas : MeasurableSet
       {v : ℂ | (v.re - C2.re) ^ 2 + (v.im - C2.im) ^ 2 < R ^ 2} := by
     rw [hD2_eq]
@@ -1355,571 +1284,17 @@ theorem pizza_theorem (n : ℕ) (hn : 2 ≤ n)
     have h2n : 0 < 2 * (n : ℝ) := by positivity
     rw [div_le_iff₀ h2n]
     nlinarith [hpi, hn2]
-  have hp' : (p.1 - c.1) ^ 2 + (p.2 - c.2) ^ 2 < R ^ 2 := hp
-  have hsec : ∀ k : ℕ,
-      MeasureTheory.volume
-        ({x : ℝ × ℝ | (x.1 - c.1) ^ 2 + (x.2 - c.2) ^ 2 < R ^ 2} ∩
-        {x | ∃ r θ : ℝ, 0 ≤ r ∧ θ₀ + (k : ℝ) * α ≤ θ ∧
-          θ < θ₀ + ((k : ℝ) + 1) * α ∧
-          x = p + r • (Real.cos θ, Real.sin θ)})
-      = ENNReal.ofReal
-        (∫ φ in θ₀ + (k : ℝ) * α..θ₀ + ((k : ℝ) + 1) * α,
-          (pizza_rho c p R φ) ^ 2 / 2) := by
-    intro k
-    have hvol := pizza_sector_area c p R hR hp
-      (θ₀ + (k : ℝ) * α) α hα_pos hα_le
-    have heq : θ₀ + (k : ℝ) * α + α
-        = θ₀ + ((k : ℝ) + 1) * α := by ring
-    rw [heq] at hvol
-    exact hvol
-  have hI_nonneg : ∀ k : ℕ,
-      0 ≤ ∫ φ in θ₀ + (k : ℝ) * α..θ₀ + ((k : ℝ) + 1) * α,
-        (pizza_rho c p R φ) ^ 2 / 2 := by
-    intro k
-    apply intervalIntegral.integral_nonneg
-    · have : (θ₀ + (k : ℝ) * α)
-          ≤ θ₀ + ((k : ℝ) + 1) * α := by
-        have : (k : ℝ) * α ≤ ((k : ℝ) + 1) * α := by
-          apply mul_le_mul_of_nonneg_right
-          · linarith
-          · exact le_of_lt hα_pos
-        linarith
-      exact this
-    · intro u _
-      apply div_nonneg (sq_nonneg _) (by norm_num)
-  have heven : (∑ k ∈ Finset.filter (fun k => k % 2 = 0)
-      (Finset.range (4 * n)),
-      MeasureTheory.volume
-        ({x : ℝ × ℝ | (x.1 - c.1) ^ 2 + (x.2 - c.2) ^ 2 < R ^ 2} ∩
-        {x | ∃ r θ : ℝ, 0 ≤ r ∧ θ₀ + (k : ℝ) * α ≤ θ ∧
-          θ < θ₀ + ((k : ℝ) + 1) * α ∧
-          x = p + r • (Real.cos θ, Real.sin θ)}))
-      = ∑ k ∈ Finset.filter (fun k => k % 2 = 0)
-        (Finset.range (4 * n)),
-        ENNReal.ofReal
-          (∫ φ in θ₀ + (k : ℝ) * α..θ₀ + ((k : ℝ) + 1) * α,
-            (pizza_rho c p R φ) ^ 2 / 2) :=
-    Finset.sum_congr rfl (fun k _ => hsec k)
-  have hodd : (∑ k ∈ Finset.filter (fun k => k % 2 = 1)
-      (Finset.range (4 * n)),
-      MeasureTheory.volume
-        ({x : ℝ × ℝ | (x.1 - c.1) ^ 2 + (x.2 - c.2) ^ 2 < R ^ 2} ∩
-        {x | ∃ r θ : ℝ, 0 ≤ r ∧ θ₀ + (k : ℝ) * α ≤ θ ∧
-          θ < θ₀ + ((k : ℝ) + 1) * α ∧
-          x = p + r • (Real.cos θ, Real.sin θ)}))
-      = ∑ k ∈ Finset.filter (fun k => k % 2 = 1)
-        (Finset.range (4 * n)),
-        ENNReal.ofReal
-          (∫ φ in θ₀ + (k : ℝ) * α..θ₀ + ((k : ℝ) + 1) * α,
-            (pizza_rho c p R φ) ^ 2 / 2) :=
-    Finset.sum_congr rfl (fun k _ => hsec k)
-  rw [heven, hodd]
-  rw [← ENNReal.ofReal_sum_of_nonneg
-    (fun k _ => hI_nonneg k)]
-  rw [← ENNReal.ofReal_sum_of_nonneg
-    (fun k _ => hI_nonneg k)]
-  congr 1
-  have h2n : 2 * n = n + n := by ring
-  have hevenR := pizza_sum_even n (fun k : ℕ =>
-    ∫ φ in θ₀ + (k : ℝ) * α..θ₀ + ((k : ℝ) + 1) * α,
-      (pizza_rho c p R φ) ^ 2 / 2)
-  have hoddR := pizza_sum_odd n (fun k : ℕ =>
-    ∫ φ in θ₀ + (k : ℝ) * α..θ₀ + ((k : ℝ) + 1) * α,
-      (pizza_rho c p R φ) ^ 2 / 2)
-  rw [hevenR, hoddR]
-  rw [h2n, Finset.sum_range_add, Finset.sum_range_add]
-  rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
   have hpi_eq : 2 * (n : ℝ) * α = Real.pi := by
     rw [hα]
     field_simp
-  have hcast_even : ∀ j : ℕ,
-      ((2 * (n + j) : ℕ) : ℝ) = ((2 * j : ℕ) : ℝ) + 2 * (n : ℝ) := by
-    intro j
+  have hend (k : ℕ) : θ₀ + ((k : ℝ) + 1) * α = θ₀ + (k : ℝ) * α + α := by ring
+  have hstart (b j : ℕ) : θ₀ + ((2 * j + b : ℕ) : ℝ) * α =
+      θ₀ + (b : ℝ) * α + 2 * (j : ℝ) * α := by
     push_cast
     ring
-  have hcast_odd : ∀ j : ℕ,
-      ((2 * (n + j) + 1 : ℕ) : ℝ)
-        = ((2 * j + 1 : ℕ) : ℝ) + 2 * (n : ℝ) := by
-    intro j
-    push_cast
-    ring
-  have hpair_even : ∀ j : ℕ,
-      (∫ φ in (θ₀ + ((2 * j : ℕ) : ℝ) * α)..
-          (θ₀ + (((2 * j : ℕ) : ℝ) + 1) * α),
-          (pizza_rho c p R φ) ^ 2 / 2)
-        + (∫ φ in (θ₀ + ((2 * (n + j) : ℕ) : ℝ) * α)..
-          (θ₀ + (((2 * (n + j) : ℕ) : ℝ) + 1) * α),
-          (pizza_rho c p R φ) ^ 2 / 2)
-      = ∫ φ in (θ₀ + ((2 * j : ℕ) : ℝ) * α)..
-          (θ₀ + ((2 * j : ℕ) : ℝ) * α + α),
-          (R ^ 2 + ((p.1 - c.1) ^ 2 - (p.2 - c.2) ^ 2)
-            * Real.cos (2 * φ)
-            + 2 * (p.1 - c.1) * (p.2 - c.2)
-              * Real.sin (2 * φ)) := by
-    intro j
-    have h1 : θ₀ + ((2 * (n + j) : ℕ) : ℝ) * α
-        = θ₀ + ((2 * j : ℕ) : ℝ) * α + Real.pi := by
-      rw [hcast_even j]
-      have : (((2 * j : ℕ) : ℝ) + 2 * (n : ℝ)) * α
-          = ((2 * j : ℕ) : ℝ) * α + Real.pi := by
-        have h2 : (2 * (n : ℝ)) * α = Real.pi := by
-          linarith [hpi_eq]
-        linarith [h2]
-      linarith [this]
-    have h2 : θ₀ + (((2 * (n + j) : ℕ) : ℝ) + 1) * α
-        = θ₀ + ((2 * j : ℕ) : ℝ) * α + Real.pi + α := by
-      rw [hcast_even j]
-      have : ((((2 * j : ℕ) : ℝ) + 2 * (n : ℝ)) + 1) * α
-          = ((2 * j : ℕ) : ℝ) * α + Real.pi + α := by
-        have h3 : (2 * (n : ℝ)) * α = Real.pi := by
-          linarith [hpi_eq]
-        linarith [h3]
-      linarith [this]
-    have h3 : θ₀ + (((2 * j : ℕ) : ℝ) + 1) * α
-        = θ₀ + ((2 * j : ℕ) : ℝ) * α + α := by ring
-    rw [h1, h2, h3]
-    exact pizza_pair_integral c p R
-      (θ₀ + ((2 * j : ℕ) : ℝ) * α) α hp'
-  have hpair_odd : ∀ j : ℕ,
-      (∫ φ in (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α)..
-          (θ₀ + (((2 * j + 1 : ℕ) : ℝ) + 1) * α),
-          (pizza_rho c p R φ) ^ 2 / 2)
-        + (∫ φ in (θ₀ + ((2 * (n + j) + 1 : ℕ) : ℝ) * α)..
-          (θ₀ + (((2 * (n + j) + 1 : ℕ) : ℝ) + 1) * α),
-          (pizza_rho c p R φ) ^ 2 / 2)
-      = ∫ φ in (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α)..
-          (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α + α),
-          (R ^ 2 + ((p.1 - c.1) ^ 2 - (p.2 - c.2) ^ 2)
-            * Real.cos (2 * φ)
-            + 2 * (p.1 - c.1) * (p.2 - c.2)
-              * Real.sin (2 * φ)) := by
-    intro j
-    have h1 : θ₀ + ((2 * (n + j) + 1 : ℕ) : ℝ) * α
-        = θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α + Real.pi := by
-      rw [hcast_odd j]
-      have : (((2 * j + 1 : ℕ) : ℝ) + 2 * (n : ℝ)) * α
-          = ((2 * j + 1 : ℕ) : ℝ) * α + Real.pi := by
-        have h2 : (2 * (n : ℝ)) * α = Real.pi := by
-          linarith [hpi_eq]
-        linarith [h2]
-      linarith [this]
-    have h2 : θ₀ + (((2 * (n + j) + 1 : ℕ) : ℝ) + 1) * α
-        = θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α + Real.pi + α := by
-      rw [hcast_odd j]
-      have : ((((2 * j + 1 : ℕ) : ℝ) + 2 * (n : ℝ)) + 1) * α
-          = ((2 * j + 1 : ℕ) : ℝ) * α + Real.pi + α := by
-        have h3 : (2 * (n : ℝ)) * α = Real.pi := by
-          linarith [hpi_eq]
-        linarith [h3]
-      linarith [this]
-    have h3 : θ₀ + (((2 * j + 1 : ℕ) : ℝ) + 1) * α
-        = θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α + α := by ring
-    rw [h1, h2, h3]
-    exact pizza_pair_integral c p R
-      (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α) α hp'
-  have heq_even : (∑ j ∈ Finset.range n,
-      ((∫ φ in (θ₀ + ((2 * j : ℕ) : ℝ) * α)..
-        (θ₀ + (((2 * j : ℕ) : ℝ) + 1) * α),
-        (pizza_rho c p R φ) ^ 2 / 2)
-      + (∫ φ in (θ₀ + ((2 * (n + j) : ℕ) : ℝ) * α)..
-        (θ₀ + (((2 * (n + j) : ℕ) : ℝ) + 1) * α),
-        (pizza_rho c p R φ) ^ 2 / 2)))
-      = ∑ j ∈ Finset.range n,
-        ∫ φ in (θ₀ + ((2 * j : ℕ) : ℝ) * α)..
-          (θ₀ + ((2 * j : ℕ) : ℝ) * α + α),
-          (R ^ 2 + ((p.1 - c.1) ^ 2 - (p.2 - c.2) ^ 2)
-            * Real.cos (2 * φ)
-            + 2 * (p.1 - c.1) * (p.2 - c.2)
-              * Real.sin (2 * φ)) :=
-    Finset.sum_congr rfl (fun j _ => hpair_even j)
-  have heq_odd : (∑ j ∈ Finset.range n,
-      ((∫ φ in (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α)..
-        (θ₀ + (((2 * j + 1 : ℕ) : ℝ) + 1) * α),
-        (pizza_rho c p R φ) ^ 2 / 2)
-      + (∫ φ in (θ₀ + ((2 * (n + j) + 1 : ℕ) : ℝ) * α)..
-        (θ₀ + (((2 * (n + j) + 1 : ℕ) : ℝ) + 1) * α),
-        (pizza_rho c p R φ) ^ 2 / 2)))
-      = ∑ j ∈ Finset.range n,
-        ∫ φ in (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α)..
-          (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α + α),
-          (R ^ 2 + ((p.1 - c.1) ^ 2 - (p.2 - c.2) ^ 2)
-            * Real.cos (2 * φ)
-            + 2 * (p.1 - c.1) * (p.2 - c.2)
-              * Real.sin (2 * φ)) :=
-    Finset.sum_congr rfl (fun j _ => hpair_odd j)
-  rw [heq_even, heq_odd]
-  set A : ℝ := (p.1 - c.1) ^ 2 - (p.2 - c.2) ^ 2 with hA
-  set B : ℝ := 2 * (p.1 - c.1) * (p.2 - c.2) with hB
-  have hcos_cont : Continuous (fun φ : ℝ => Real.cos (2 * φ)) :=
-    Real.continuous_cos.comp (continuous_const.mul continuous_id)
-  have hsin_cont : Continuous (fun φ : ℝ => Real.sin (2 * φ)) :=
-    Real.continuous_sin.comp (continuous_const.mul continuous_id)
-  have hsplit : ∀ a : ℝ,
-      (∫ φ in a..a + α,
-        (R ^ 2 + A * Real.cos (2 * φ)
-          + B * Real.sin (2 * φ)))
-      = R ^ 2 * α + A * (∫ φ in a..a + α, Real.cos (2 * φ))
-        + B * (∫ φ in a..a + α, Real.sin (2 * φ)) := by
-    intro a
-    have h1 : IntervalIntegrable (fun _ : ℝ => R ^ 2)
-        MeasureTheory.volume a (a + α) :=
-      continuous_const.intervalIntegrable a (a + α)
-    have h2 : IntervalIntegrable
-        (fun φ : ℝ => A * Real.cos (2 * φ))
-        MeasureTheory.volume a (a + α) :=
-      (continuous_const.mul hcos_cont).intervalIntegrable a (a + α)
-    have h3 : IntervalIntegrable
-        (fun φ : ℝ => B * Real.sin (2 * φ))
-        MeasureTheory.volume a (a + α) :=
-      (continuous_const.mul hsin_cont).intervalIntegrable a (a + α)
-    have heq1 : (fun φ : ℝ => R ^ 2 + A * Real.cos (2 * φ)
-        + B * Real.sin (2 * φ))
-        = fun φ => (R ^ 2 + A * Real.cos (2 * φ))
-          + B * Real.sin (2 * φ) := rfl
-    have heq2 : (fun φ : ℝ => R ^ 2 + A * Real.cos (2 * φ))
-        = fun φ => R ^ 2 + A * Real.cos (2 * φ) := rfl
-    rw [heq1, intervalIntegral.integral_add
-      ((h1.add h2)) h3]
-    rw [heq2, intervalIntegral.integral_add h1 h2]
-    rw [intervalIntegral.integral_const]
-    rw [intervalIntegral.integral_const_mul]
-    rw [intervalIntegral.integral_const_mul]
-    simp [smul_eq_mul]
-    ring
-  have heven_split : (∑ j ∈ Finset.range n,
-      ∫ φ in (θ₀ + ((2 * j : ℕ) : ℝ) * α)..
-        (θ₀ + ((2 * j : ℕ) : ℝ) * α + α),
-        (R ^ 2 + A * Real.cos (2 * φ)
-          + B * Real.sin (2 * φ)))
-      = ∑ j ∈ Finset.range n,
-        (R ^ 2 * α + A * (∫ φ in (θ₀ + ((2 * j : ℕ) : ℝ) * α)..
-          (θ₀ + ((2 * j : ℕ) : ℝ) * α + α), Real.cos (2 * φ))
-          + B * (∫ φ in (θ₀ + ((2 * j : ℕ) : ℝ) * α)..
-            (θ₀ + ((2 * j : ℕ) : ℝ) * α + α), Real.sin (2 * φ))) :=
-    Finset.sum_congr rfl (fun j _ => hsplit _)
-  have hodd_split : (∑ j ∈ Finset.range n,
-      ∫ φ in (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α)..
-        (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α + α),
-        (R ^ 2 + A * Real.cos (2 * φ)
-          + B * Real.sin (2 * φ)))
-      = ∑ j ∈ Finset.range n,
-        (R ^ 2 * α + A * (∫ φ in (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α)..
-          (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α + α), Real.cos (2 * φ))
-          + B * (∫ φ in (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α)..
-            (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α + α), Real.sin (2 * φ))) :=
-    Finset.sum_congr rfl (fun j _ => hsplit _)
-  rw [heven_split, hodd_split]
-  have hang_even_a : ∀ j : ℕ,
-      2 * (θ₀ + ((2 * j : ℕ) : ℝ) * α)
-        = 2 * θ₀ + 2 * Real.pi * (j : ℝ) / (n : ℝ) := by
-    intro j
-    rw [hα]
-    push_cast
-    field_simp
-    try ring
-  have hang_even_b : ∀ j : ℕ,
-      2 * (θ₀ + ((2 * j : ℕ) : ℝ) * α + α)
-        = (2 * θ₀ + Real.pi / (n : ℝ))
-          + 2 * Real.pi * (j : ℝ) / (n : ℝ) := by
-    intro j
-    rw [hα]
-    push_cast
-    field_simp
-    try ring
-  have hang_odd_a : ∀ j : ℕ,
-      2 * (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α)
-        = (2 * θ₀ + Real.pi / (n : ℝ))
-          + 2 * Real.pi * (j : ℝ) / (n : ℝ) := by
-    intro j
-    rw [hα]
-    push_cast
-    field_simp
-    try ring
-  have hang_odd_b : ∀ j : ℕ,
-      2 * (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α + α)
-        = (2 * θ₀ + 2 * Real.pi / (n : ℝ))
-          + 2 * Real.pi * (j : ℝ) / (n : ℝ) := by
-    intro j
-    rw [hα]
-    push_cast
-    field_simp
-    try ring
-  have hsin_even_a : ∑ j ∈ Finset.range n,
-      Real.sin (2 * (θ₀ + ((2 * j : ℕ) : ℝ) * α)) = 0 := by
-    have h1 : ∀ j : ℕ,
-        Real.sin (2 * (θ₀ + ((2 * j : ℕ) : ℝ) * α))
-          = Real.sin
-            (2 * θ₀ + 2 * Real.pi * (j : ℝ) / (n : ℝ)) := by
-      intro j
-      rw [hang_even_a j]
-    simp only [h1]
-    exact pizza_sum_sin n hn (2 * θ₀)
-  have hsin_even_b : ∑ j ∈ Finset.range n,
-      Real.sin (2 * (θ₀ + ((2 * j : ℕ) : ℝ) * α + α)) = 0 := by
-    have h1 : ∀ j : ℕ,
-        Real.sin (2 * (θ₀ + ((2 * j : ℕ) : ℝ) * α + α))
-          = Real.sin
-            ((2 * θ₀ + Real.pi / (n : ℝ))
-              + 2 * Real.pi * (j : ℝ) / (n : ℝ)) := by
-      intro j
-      rw [hang_even_b j]
-    simp only [h1]
-    exact pizza_sum_sin n hn (2 * θ₀ + Real.pi / (n : ℝ))
-  have hsin_odd_a : ∑ j ∈ Finset.range n,
-      Real.sin (2 * (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α)) = 0 := by
-    have h1 : ∀ j : ℕ,
-        Real.sin (2 * (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α))
-          = Real.sin
-            ((2 * θ₀ + Real.pi / (n : ℝ))
-              + 2 * Real.pi * (j : ℝ) / (n : ℝ)) := by
-      intro j
-      rw [hang_odd_a j]
-    simp only [h1]
-    exact pizza_sum_sin n hn (2 * θ₀ + Real.pi / (n : ℝ))
-  have hsin_odd_b : ∑ j ∈ Finset.range n,
-      Real.sin (2 * (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α + α)) = 0 := by
-    have h1 : ∀ j : ℕ,
-        Real.sin (2 * (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α + α))
-          = Real.sin
-            ((2 * θ₀ + 2 * Real.pi / (n : ℝ))
-              + 2 * Real.pi * (j : ℝ) / (n : ℝ)) := by
-      intro j
-      rw [hang_odd_b j]
-    simp only [h1]
-    exact pizza_sum_sin n hn (2 * θ₀ + 2 * Real.pi / (n : ℝ))
-  have hcos_even_a : ∑ j ∈ Finset.range n,
-      Real.cos (2 * (θ₀ + ((2 * j : ℕ) : ℝ) * α)) = 0 := by
-    have h1 : ∀ j : ℕ,
-        Real.cos (2 * (θ₀ + ((2 * j : ℕ) : ℝ) * α))
-          = Real.cos
-            (2 * θ₀ + 2 * Real.pi * (j : ℝ) / (n : ℝ)) := by
-      intro j
-      rw [hang_even_a j]
-    simp only [h1]
-    exact pizza_sum_cos n hn (2 * θ₀)
-  have hcos_even_b : ∑ j ∈ Finset.range n,
-      Real.cos (2 * (θ₀ + ((2 * j : ℕ) : ℝ) * α + α)) = 0 := by
-    have h1 : ∀ j : ℕ,
-        Real.cos (2 * (θ₀ + ((2 * j : ℕ) : ℝ) * α + α))
-          = Real.cos
-            ((2 * θ₀ + Real.pi / (n : ℝ))
-              + 2 * Real.pi * (j : ℝ) / (n : ℝ)) := by
-      intro j
-      rw [hang_even_b j]
-    simp only [h1]
-    exact pizza_sum_cos n hn (2 * θ₀ + Real.pi / (n : ℝ))
-  have hcos_odd_a : ∑ j ∈ Finset.range n,
-      Real.cos (2 * (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α)) = 0 := by
-    have h1 : ∀ j : ℕ,
-        Real.cos (2 * (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α))
-          = Real.cos
-            ((2 * θ₀ + Real.pi / (n : ℝ))
-              + 2 * Real.pi * (j : ℝ) / (n : ℝ)) := by
-      intro j
-      rw [hang_odd_a j]
-    simp only [h1]
-    exact pizza_sum_cos n hn (2 * θ₀ + Real.pi / (n : ℝ))
-  have hcos_odd_b : ∑ j ∈ Finset.range n,
-      Real.cos (2 * (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α + α)) = 0 := by
-    have h1 : ∀ j : ℕ,
-        Real.cos (2 * (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α + α))
-          = Real.cos
-            ((2 * θ₀ + 2 * Real.pi / (n : ℝ))
-              + 2 * Real.pi * (j : ℝ) / (n : ℝ)) := by
-      intro j
-      rw [hang_odd_b j]
-    simp only [h1]
-    exact pizza_sum_cos n hn (2 * θ₀ + 2 * Real.pi / (n : ℝ))
-  have heven_C0 : (∑ j ∈ Finset.range n,
-      ∫ φ in (θ₀ + ((2 * j : ℕ) : ℝ) * α)..
-        (θ₀ + ((2 * j : ℕ) : ℝ) * α + α), Real.cos (2 * φ)) = 0 := by
-    have hC : ∀ j : ℕ,
-        (∫ φ in (θ₀ + ((2 * j : ℕ) : ℝ) * α)..
-          (θ₀ + ((2 * j : ℕ) : ℝ) * α + α), Real.cos (2 * φ))
-        = (Real.sin (2 * (θ₀ + ((2 * j : ℕ) : ℝ) * α + α))
-          - Real.sin (2 * (θ₀ + ((2 * j : ℕ) : ℝ) * α))) / 2 := by
-      intro j
-      exact pizza_integral_cos_two _ _
-    have hsum : (∑ j ∈ Finset.range n,
-        ∫ φ in (θ₀ + ((2 * j : ℕ) : ℝ) * α)..
-          (θ₀ + ((2 * j : ℕ) : ℝ) * α + α), Real.cos (2 * φ))
-        = ∑ j ∈ Finset.range n,
-          (Real.sin (2 * (θ₀ + ((2 * j : ℕ) : ℝ) * α + α))
-            - Real.sin (2 * (θ₀ + ((2 * j : ℕ) : ℝ) * α))) / 2 :=
-      Finset.sum_congr rfl (fun j _ => hC j)
-    rw [hsum]
-    have hdiv : (∑ j ∈ Finset.range n,
-        (Real.sin (2 * (θ₀ + ((2 * j : ℕ) : ℝ) * α + α))
-          - Real.sin (2 * (θ₀ + ((2 * j : ℕ) : ℝ) * α))) / 2)
-        = ((∑ j ∈ Finset.range n,
-          Real.sin (2 * (θ₀ + ((2 * j : ℕ) : ℝ) * α + α)))
-          - (∑ j ∈ Finset.range n,
-            Real.sin (2 * (θ₀ + ((2 * j : ℕ) : ℝ) * α)))) / 2 := by
-      simp only [div_eq_mul_inv]
-      rw [← Finset.sum_mul]
-      congr 1
-      exact Finset.sum_sub_distrib _ _
-    rw [hdiv, hsin_even_b, hsin_even_a]
-    simp
-  have heven_S0 : (∑ j ∈ Finset.range n,
-      ∫ φ in (θ₀ + ((2 * j : ℕ) : ℝ) * α)..
-        (θ₀ + ((2 * j : ℕ) : ℝ) * α + α), Real.sin (2 * φ)) = 0 := by
-    have hS : ∀ j : ℕ,
-        (∫ φ in (θ₀ + ((2 * j : ℕ) : ℝ) * α)..
-          (θ₀ + ((2 * j : ℕ) : ℝ) * α + α), Real.sin (2 * φ))
-        = (Real.cos (2 * (θ₀ + ((2 * j : ℕ) : ℝ) * α))
-          - Real.cos (2 * (θ₀ + ((2 * j : ℕ) : ℝ) * α + α))) / 2 := by
-      intro j
-      exact pizza_integral_sin_two _ _
-    have hsum : (∑ j ∈ Finset.range n,
-        ∫ φ in (θ₀ + ((2 * j : ℕ) : ℝ) * α)..
-          (θ₀ + ((2 * j : ℕ) : ℝ) * α + α), Real.sin (2 * φ))
-        = ∑ j ∈ Finset.range n,
-          (Real.cos (2 * (θ₀ + ((2 * j : ℕ) : ℝ) * α))
-            - Real.cos (2 * (θ₀ + ((2 * j : ℕ) : ℝ) * α + α))) / 2 :=
-      Finset.sum_congr rfl (fun j _ => hS j)
-    rw [hsum]
-    have hdiv : (∑ j ∈ Finset.range n,
-        (Real.cos (2 * (θ₀ + ((2 * j : ℕ) : ℝ) * α))
-          - Real.cos (2 * (θ₀ + ((2 * j : ℕ) : ℝ) * α + α))) / 2)
-        = ((∑ j ∈ Finset.range n,
-          Real.cos (2 * (θ₀ + ((2 * j : ℕ) : ℝ) * α)))
-          - (∑ j ∈ Finset.range n,
-            Real.cos (2 * (θ₀ + ((2 * j : ℕ) : ℝ) * α + α)))) / 2 := by
-      simp only [div_eq_mul_inv]
-      rw [← Finset.sum_mul]
-      congr 1
-      exact Finset.sum_sub_distrib _ _
-    rw [hdiv, hcos_even_a, hcos_even_b]
-    simp
-  have hodd_C0 : (∑ j ∈ Finset.range n,
-      ∫ φ in (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α)..
-        (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α + α),
-        Real.cos (2 * φ)) = 0 := by
-    have hC : ∀ j : ℕ,
-        (∫ φ in (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α)..
-          (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α + α),
-          Real.cos (2 * φ))
-        = (Real.sin (2 * (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α + α))
-          - Real.sin (2 * (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α))) / 2 := by
-      intro j
-      exact pizza_integral_cos_two _ _
-    have hsum : (∑ j ∈ Finset.range n,
-        ∫ φ in (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α)..
-          (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α + α),
-          Real.cos (2 * φ))
-        = ∑ j ∈ Finset.range n,
-          (Real.sin (2 * (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α + α))
-            - Real.sin (2 * (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α))) / 2 :=
-      Finset.sum_congr rfl (fun j _ => hC j)
-    rw [hsum]
-    have hdiv : (∑ j ∈ Finset.range n,
-        (Real.sin (2 * (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α + α))
-          - Real.sin (2 * (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α))) / 2)
-        = ((∑ j ∈ Finset.range n,
-          Real.sin (2 * (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α + α)))
-          - (∑ j ∈ Finset.range n,
-            Real.sin (2 * (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α)))) / 2 := by
-      simp only [div_eq_mul_inv]
-      rw [← Finset.sum_mul]
-      congr 1
-      exact Finset.sum_sub_distrib _ _
-    rw [hdiv, hsin_odd_b, hsin_odd_a]
-    simp
-  have hodd_S0 : (∑ j ∈ Finset.range n,
-      ∫ φ in (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α)..
-        (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α + α),
-        Real.sin (2 * φ)) = 0 := by
-    have hS : ∀ j : ℕ,
-        (∫ φ in (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α)..
-          (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α + α),
-          Real.sin (2 * φ))
-        = (Real.cos (2 * (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α))
-          - Real.cos (2 * (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α + α))) / 2 := by
-      intro j
-      exact pizza_integral_sin_two _ _
-    have hsum : (∑ j ∈ Finset.range n,
-        ∫ φ in (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α)..
-          (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α + α),
-          Real.sin (2 * φ))
-        = ∑ j ∈ Finset.range n,
-          (Real.cos (2 * (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α))
-            - Real.cos (2 * (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α + α))) / 2 :=
-      Finset.sum_congr rfl (fun j _ => hS j)
-    rw [hsum]
-    have hdiv : (∑ j ∈ Finset.range n,
-        (Real.cos (2 * (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α))
-          - Real.cos (2 * (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α + α))) / 2)
-        = ((∑ j ∈ Finset.range n,
-          Real.cos (2 * (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α)))
-          - (∑ j ∈ Finset.range n,
-            Real.cos
-              (2 * (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α + α)))) / 2 := by
-      simp only [div_eq_mul_inv]
-      rw [← Finset.sum_mul]
-      congr 1
-      exact Finset.sum_sub_distrib _ _
-    rw [hdiv, hcos_odd_a, hcos_odd_b]
-    simp
-  have heven_final : (∑ j ∈ Finset.range n,
-      (R ^ 2 * α + A * (∫ φ in (θ₀ + ((2 * j : ℕ) : ℝ) * α)..
-        (θ₀ + ((2 * j : ℕ) : ℝ) * α + α), Real.cos (2 * φ))
-        + B * (∫ φ in (θ₀ + ((2 * j : ℕ) : ℝ) * α)..
-          (θ₀ + ((2 * j : ℕ) : ℝ) * α + α), Real.sin (2 * φ))))
-      = ∑ j ∈ Finset.range n, R ^ 2 * α := by
-    rw [Finset.sum_add_distrib]
-    have h2 : (∑ j ∈ Finset.range n,
-        (R ^ 2 * α + A * (∫ φ in (θ₀ + ((2 * j : ℕ) : ℝ) * α)..
-          (θ₀ + ((2 * j : ℕ) : ℝ) * α + α), Real.cos (2 * φ))))
-        = (∑ j ∈ Finset.range n, R ^ 2 * α)
-          + A * (∑ j ∈ Finset.range n,
-            ∫ φ in (θ₀ + ((2 * j : ℕ) : ℝ) * α)..
-              (θ₀ + ((2 * j : ℕ) : ℝ) * α + α),
-              Real.cos (2 * φ)) := by
-      rw [Finset.sum_add_distrib]
-      congr 1
-      exact (Finset.mul_sum _ _ _).symm
-    rw [h2, heven_C0]
-    have h3 : (∑ j ∈ Finset.range n,
-        B * (∫ φ in (θ₀ + ((2 * j : ℕ) : ℝ) * α)..
-          (θ₀ + ((2 * j : ℕ) : ℝ) * α + α), Real.sin (2 * φ)))
-        = B * (∑ j ∈ Finset.range n,
-          ∫ φ in (θ₀ + ((2 * j : ℕ) : ℝ) * α)..
-            (θ₀ + ((2 * j : ℕ) : ℝ) * α + α),
-            Real.sin (2 * φ)) := by
-      rw [← Finset.mul_sum]
-    rw [h3, heven_S0]
-    simp
-  have hodd_final : (∑ j ∈ Finset.range n,
-      (R ^ 2 * α + A * (∫ φ in (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α)..
-        (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α + α), Real.cos (2 * φ))
-        + B * (∫ φ in (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α)..
-          (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α + α), Real.sin (2 * φ))))
-      = ∑ j ∈ Finset.range n, R ^ 2 * α := by
-    rw [Finset.sum_add_distrib]
-    have h2 : (∑ j ∈ Finset.range n,
-        (R ^ 2 * α + A * (∫ φ in (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α)..
-          (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α + α), Real.cos (2 * φ))))
-        = (∑ j ∈ Finset.range n, R ^ 2 * α)
-          + A * (∑ j ∈ Finset.range n,
-            ∫ φ in (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α)..
-              (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α + α),
-              Real.cos (2 * φ)) := by
-      rw [Finset.sum_add_distrib]
-      congr 1
-      exact (Finset.mul_sum _ _ _).symm
-    rw [h2, hodd_C0]
-    have h3 : (∑ j ∈ Finset.range n,
-        B * (∫ φ in (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α)..
-          (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α + α), Real.sin (2 * φ)))
-        = B * (∑ j ∈ Finset.range n,
-          ∫ φ in (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α)..
-            (θ₀ + ((2 * j + 1 : ℕ) : ℝ) * α + α),
-            Real.sin (2 * φ)) := by
-      rw [← Finset.mul_sum]
-    rw [h3, hodd_S0]
-    simp
-  rw [heven_final, hodd_final]
+  rw [pizza_sum_parity n 0 (by decide), pizza_sum_parity n 1 (by decide)]
+  simp_rw [hend, hstart, fun a => pizza_sector_area c p R hR hp a α hα_pos hα_le,
+    fun θ => pizza_sum_alternate n hn c p R hp θ α hα_pos hpi_eq]
 
 end
 end MetaMathlibExt

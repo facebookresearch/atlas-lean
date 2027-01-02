@@ -1,6 +1,6 @@
 # Van der Corput oscillatory integral lemma
 
-If a smooth real phase $\phi$ on a bounded interval $[a, b]$ has $k$-th derivative bounded below in magnitude by $1$, then the oscillatory integral of $e^{i\lambda\phi}$ decays at rate $\lambda^{-1/k}$ uniformly in $[a, b]$.
+If a smooth real phase $\phi$ on a bounded interval $[a, b]$ has $k$-th derivative bounded below in magnitude by $1$ (with $\phi'$ monotone when $k = 1$), then the oscillatory integral of $e^{i\lambda\phi}$ decays at rate $\lambda^{-1/k}$ uniformly in $[a, b]$.
 
 Let $a < b$ be real numbers, let $k \ge 1$ be an integer, and let $\phi \in C^k([a, b]; \mathbb{R})$ satisfy $|\phi^{(k)}(x)| \ge 1$ for every $x \in [a, b]$, with the $k$-th derivative taken within $[a, b]$. When $k = 1$, assume in addition that $\phi'$, with the derivative taken within $[a, b]$, is monotonic on $[a, b]$.
 

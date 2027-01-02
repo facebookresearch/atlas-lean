@@ -21,7 +21,9 @@ so the ideal increment is reduced by the gravity loss and the drag loss, both no
 ## Proof depends on
 
 - [Derivative of the real logarithm of a function](derivative-of-the-real-logarithm-of-a-function.md)
+- [Continuity on a closed interval gives interval integrability](../../../harmonic-analysis/fourier-series/convergence-of-fourier-series/regularity-and-divergence-of-fourier-sums/interval-integrability-from-continuity-on-the-segment.md): the continuous loss rates $g\sin\gamma$ and $D/m$, and their sum, are interval-integrable on $[0,t_b]$ since $m$ is positive.
 - [Integral of a derivative on an ordered interval](../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
+- [Additivity of the oriented interval integral](additivity-of-interval-integration.md): the integral of $g\sin\gamma+D/m$ splits into the gravity and drag losses.
 - [The logarithm of a ratio is a difference of logarithms](../../../../Physics/quantities-and-measurement/quantity-calculus-and-dimensionless-groups/log-ratio-eq-log-sub-log.md)
 - [Nonnegativity of sine on the closed upper semicircle](sine-on-the-closed-upper-semicircle.md)
 - [Nonnegativity of an integral on an ordered interval](nonnegativity-of-an-integral-on-an-ordered-interval.md)

@@ -307,27 +307,8 @@ def diagonalSecond (a : ι) :
 theorem diagonalSecond_tmul_of (a b : ι) (x : M a) (y : N b) :
     diagonalSecond f g a (x ⊗ₜ[R] Module.DirectLimit.of R ι N g b y) =
       diagonalStage f g a b (x ⊗ₜ[R] y) := by
-  let p : Module.DirectLimit (fun b => M a ⊗[R] N b)
-      (fun b c h => LinearMap.lTensor (M a) (g b c h)) →ₗ[R] diagonalLimit f g :=
-    Module.DirectLimit.lift R ι (fun b => M a ⊗[R] N b)
-      (fun b c h => LinearMap.lTensor (M a) (g b c h))
-      (fun b => diagonalStage f g a b) (by
-        intro b c h z
-        exact LinearMap.congr_fun (diagonalStage_comp_right f g a b c h) z)
-  change p (TensorProduct.directLimitRight g (M a)
-    (x ⊗ₜ[R] Module.DirectLimit.of R ι N g b y)) = _
-  have he := TensorProduct.directLimitRight_tmul_of (f := g) (M := M a) (i := b) x y
-  have hp : p (Module.DirectLimit.of R ι (fun b => M a ⊗[R] N b)
-      (fun b c h => LinearMap.lTensor (M a) (g b c h)) b (x ⊗ₜ[R] y)) =
-      diagonalStage f g a b (x ⊗ₜ[R] y) := by
-    exact Module.DirectLimit.lift_of (R := R) (ι := ι)
-      (G := fun b => M a ⊗[R] N b)
-      (f := fun b c h => LinearMap.lTensor (M a) (g b c h))
-      (fun b => diagonalStage f g a b) (by
-        intro b c h z
-        exact LinearMap.congr_fun (diagonalStage_comp_right f g a b c h) z)
-      (i := b) (x ⊗ₜ[R] y)
-  exact (congrArg p he).trans hp
+  simp only [diagonalSecond, LinearMap.comp_apply, LinearEquiv.coe_coe,
+    TensorProduct.directLimitRight_tmul_of, Module.DirectLimit.lift_of]
 
 /-- Let R be a commutative semiring, ι a preorder with decidable
 equality, and M_a, N_a R-modules with additive commutative monoid structures.
@@ -340,23 +321,12 @@ satisfy s_c ∘ (f_ac ⊗ id_(lim N)) = s_a. -/
 theorem diagonalSecond_comp (a c : ι) (h : a ≤ c) :
     (diagonalSecond f g c).comp (LinearMap.rTensor (Module.DirectLimit N g) (f a c h)) =
       diagonalSecond f g a := by
-  apply TensorProduct.ext'
-  intro x z
-  have hx :
-      TensorProduct.curry
-          ((diagonalSecond f g c).comp
-            (LinearMap.rTensor (Module.DirectLimit N g) (f a c h))) x =
-        TensorProduct.curry (diagonalSecond f g a) x := by
-    apply Module.DirectLimit.hom_ext (R := R) (ι := ι) (G := N) (f := g)
-    intro b
-    apply LinearMap.ext
-    intro y
-    change diagonalSecond f g c
-        (f a c h x ⊗ₜ[R] Module.DirectLimit.of R ι N g b y) =
-      diagonalSecond f g a (x ⊗ₜ[R] Module.DirectLimit.of R ι N g b y)
-    rw [diagonalSecond_tmul_of, diagonalSecond_tmul_of]
-    exact LinearMap.congr_fun (diagonalStage_comp_left f g a b c h) (x ⊗ₜ[R] y)
-  exact LinearMap.congr_fun hx z
+  apply TensorProduct.ext
+  ext x b y : 3
+  simp only [LinearMap.comp_apply, LinearMap.compr₂ₛₗ_apply, TensorProduct.mk_apply]
+  rw [LinearMap.rTensor_tmul, diagonalSecond_tmul_of,
+    diagonalSecond_tmul_of]
+  exact LinearMap.congr_fun (diagonalStage_comp_left f g a b c h) (x ⊗ₜ[R] y)
 
 /-- Let R be a commutative semiring, ι a preorder with decidable
 equality, and M_a, N_a R-modules with additive commutative monoid structures.
@@ -390,24 +360,8 @@ theorem tensorToDiagonal_of_tmul_of (a b : ι) (x : M a) (y : N b) :
     tensorToDiagonal f g
         (Module.DirectLimit.of R ι M f a x ⊗ₜ[R] Module.DirectLimit.of R ι N g b y) =
       diagonalStage f g a b (x ⊗ₜ[R] y) := by
-  let p : Module.DirectLimit (fun a => M a ⊗[R] Module.DirectLimit N g)
-      (fun a c h => LinearMap.rTensor (Module.DirectLimit N g) (f a c h)) →ₗ[R]
-        diagonalLimit f g :=
-    Module.DirectLimit.lift R ι (fun a => M a ⊗[R] Module.DirectLimit N g)
-      (fun a c h => LinearMap.rTensor (Module.DirectLimit N g) (f a c h))
-      (fun a => diagonalSecond f g a) (by
-        intro a c h z
-        exact LinearMap.congr_fun (diagonalSecond_comp f g a c h) z)
-  change p (TensorProduct.directLimitLeft f (Module.DirectLimit N g)
-    (Module.DirectLimit.of R ι M f a x ⊗ₜ[R] Module.DirectLimit.of R ι N g b y)) = _
-  have he := TensorProduct.directLimitLeft_tmul_of (f := f)
-    (M := Module.DirectLimit N g) (i := a) x (Module.DirectLimit.of R ι N g b y)
-  have hp : p (Module.DirectLimit.of R ι (fun a => M a ⊗[R] Module.DirectLimit N g)
-      (fun a c h => LinearMap.rTensor (Module.DirectLimit N g) (f a c h)) a
-        (x ⊗ₜ[R] Module.DirectLimit.of R ι N g b y)) =
-      diagonalStage f g a b (x ⊗ₜ[R] y) := by
-    simp only [p, Module.DirectLimit.lift_of, diagonalSecond_tmul_of]
-  exact (congrArg p he).trans hp
+  simp only [tensorToDiagonal, LinearMap.comp_apply, LinearEquiv.coe_coe,
+    TensorProduct.directLimitLeft_tmul_of, Module.DirectLimit.lift_of, diagonalSecond_tmul_of]
 
 
 /-- Let R be a commutative semiring, ι a preorder with decidable
@@ -436,27 +390,11 @@ The common-upper-stage map followed by the stage comparison is the identity
 of (lim M) ⊗[R] (lim N). -/
 theorem diagonalToTensor_comp_tensorToDiagonal :
     (diagonalToTensor f g).comp (tensorToDiagonal f g) = LinearMap.id := by
-  apply TensorProduct.ext'
-  intro x y
-  have he :
-      TensorProduct.curry ((diagonalToTensor f g).comp (tensorToDiagonal f g)) =
-        TensorProduct.curry
-          (LinearMap.id : Module.DirectLimit M f ⊗[R] Module.DirectLimit N g →ₗ[R]
-            Module.DirectLimit M f ⊗[R] Module.DirectLimit N g) := by
-    apply Module.DirectLimit.hom_ext (R := R) (ι := ι) (G := M) (f := f)
-    intro a
-    apply LinearMap.ext
-    intro u
-    apply Module.DirectLimit.hom_ext (R := R) (ι := ι) (G := N) (f := g)
-    intro b
-    apply LinearMap.ext
-    intro v
-    change diagonalToTensor f g
-        (tensorToDiagonal f g
-          (Module.DirectLimit.of R ι M f a u ⊗ₜ[R] Module.DirectLimit.of R ι N g b v)) =
-      Module.DirectLimit.of R ι M f a u ⊗ₜ[R] Module.DirectLimit.of R ι N g b v
-    rw [tensorToDiagonal_of_tmul_of, diagonalToTensor_diagonalStage]
-  exact LinearMap.congr_fun (LinearMap.congr_fun he x) y
+  apply TensorProduct.ext
+  ext a x b y : 4
+  simp only [LinearMap.comp_apply, LinearMap.compr₂ₛₗ_apply, TensorProduct.mk_apply]
+  rw [LinearMap.id_apply, tensorToDiagonal_of_tmul_of,
+    diagonalToTensor_diagonalStage]
 
 /-- Let R be a commutative semiring, ι a preorder with decidable
 equality, and M_a, N_a R-modules with additive commutative monoid structures.

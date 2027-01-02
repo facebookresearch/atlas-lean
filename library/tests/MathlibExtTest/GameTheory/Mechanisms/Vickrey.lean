@@ -25,7 +25,7 @@ example (b : Fin 2 → ℝ) :
 /-- Boundary check: truthful bidding never loses money for a
 nonnegative valuation. -/
 example (b : Fin 2 → ℝ) : 0 ≤ vickreyUtility 5 (Function.update b 0 5) 0 :=
-  vickrey_ir (by norm_num) 0 (by norm_num) b
+  vickrey_ir (by norm_num) 0 b
 
 /-- Concrete tied bids `![2, 2, 1]`: bidder `0` is a maximal bidder. -/
 private theorem tied_zero_mem :

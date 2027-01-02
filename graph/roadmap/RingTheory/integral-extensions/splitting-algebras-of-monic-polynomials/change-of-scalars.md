@@ -8,21 +8,18 @@ It extends the map $S\to S_B$ given by the ordered universal factorization over 
 
 ## Depends on
 
-- [Maps out of the splitting algebra classify complete ordered factorizations](ordered-factorizations.md)
+- [Maps out of the splitting algebra classify complete ordered factorizations](splitting-algebra-maps-and-ordered-roots.md)
 - [Extend Scalars](../../../Algebra/categories-of-algebraic-structures/rings-and-algebras/tensor-scalar-extension-of-commutative-algebras/extend-scalars.md)
 - [Extend Scalars Unit](../../../Algebra/categories-of-algebraic-structures/rings-and-algebras/tensor-scalar-extension-of-commutative-algebras/extend-scalars-unit.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 
 ## Proof depends on
 
-- [Maps out of the splitting algebra classify complete ordered factorizations](ordered-factorizations.md)
+- [Maps out of the splitting algebra classify complete ordered factorizations](splitting-algebra-maps-and-ordered-roots.md)
 - [Uniqueness with the universal roots fixed in order](uniqueness.md)
 - [Extend Scalars](../../../Algebra/categories-of-algebraic-structures/rings-and-algebras/tensor-scalar-extension-of-commutative-algebras/extend-scalars.md)
 - [Extend Scalars Unit](../../../Algebra/categories-of-algebraic-structures/rings-and-algebras/tensor-scalar-extension-of-commutative-algebras/extend-scalars-unit.md)
-
-## Expansion
-
-The missing input is the mapping property of scalar extension for commutative algebras, applied to the universal factorization with coefficients transported to the new base.
+- [Scalar extension and restriction of commutative algebras](../../../Algebra/categories-of-algebraic-structures/rings-and-algebras/extend-restrict-scalars-adj.md)
 
 ## Sources
 

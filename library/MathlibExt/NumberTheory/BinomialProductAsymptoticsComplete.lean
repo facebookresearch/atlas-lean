@@ -36,7 +36,7 @@ Multinomial Coefficients Revisited*, INTEGERS 24 (2024), Article A59:
 * `tendsto_prod_choose_div` (Theorem 6): for `1 ≤ b < a`,
   `(∏ n ∈ Icc 1 m, (a * n).choose (b * n)) / P_{a, b}(m)` tends to
   `(F_a / (F_b * F_{a - b})) * (2π)^(-1/4)` together with the constant bounds.
-* `tendsto_binomialProduct_limit_row` (Theorem 11): for `1 ≤ n` and `0 < x`, the `a → ∞`
+* `tendsto_binomialProduct_limit_row` (Theorem 11): for `n : ℕ` and `0 < x`, the `a → ∞`
   limits of the constant, the rescaled product `a^(-n(n+1)/2) ∏_{ν=1}^n (aν).choose ν`, and
   the rescaled comparison function `a^(-x(x+1)/2) P_{a,1}(x)`.
 -/
@@ -62,16 +62,6 @@ private theorem stirlingRemainder_eq (n : ℕ) (hn : 0 < n) :
   rw [Real.log_mul (by positivity) hn0.ne',
     Real.log_mul (by norm_num) Real.pi_pos.ne'] at hfac
   linarith
-
-private theorem stirlingRemainder_limit_aux : Tendsto stirlingRemainder atTop (𝓝 0) := by
-  have h : Tendsto (fun n : ℕ =>
-      Real.log (Stirling.stirlingSeq n) - Real.log (Real.sqrt Real.pi)) atTop (𝓝 0) := by
-    simpa only [sub_self] using
-      ((Stirling.tendsto_stirlingSeq_sqrt_pi.log (by positivity)).sub_const
-        (Real.log (Real.sqrt Real.pi)))
-  refine h.congr' ?_
-  filter_upwards [eventually_gt_atTop 0] with n hn
-  exact (stirlingRemainder_eq n hn).symm
 
 private theorem stirlingRemainder_lower_cube_step (n : ℕ) (hn : 0 < n) :
     (1 / (12 * (n : ℝ)) - 1 / (360 * (n : ℝ) ^ 3)) -
@@ -139,7 +129,7 @@ private theorem stirlingRemainder_lower_cube (n : ℕ) (hn : 0 < n) :
   have hi3 : Tendsto (fun m : ℕ => (1 : ℝ) / (360 * ((m : ℝ) + 1) ^ 3)) atTop (𝓝 0) := by
     simpa only [Function.comp_def, one_div] using tendsto_inv_atTop_zero.comp ht3
   have hsr : Tendsto (fun m : ℕ => stirlingRemainder (m + 1)) atTop (𝓝 0) :=
-    stirlingRemainder_limit_aux.comp (tendsto_add_atTop_nat 1)
+    tendsto_stirlingRemainder_zero.comp (tendsto_add_atTop_nat 1)
   have hlim : Tendsto (fun m : ℕ => stirlingRemainder (m + 1) -
       (1 / (12 * ((m : ℝ) + 1)) - 1 / (360 * ((m : ℝ) + 1) ^ 3))) atTop (𝓝 0) := by
     simpa only [sub_zero] using hsr.sub (hi1.sub hi3)
@@ -163,71 +153,6 @@ private theorem sum_Icc_cast_aux (n : ℕ) :
     rw [Finset.sum_Icc_succ_top (by omega), ih]
     push_cast
     ring
-
-private theorem sum_Icc_log_aux (n : ℕ) :
-    (∑ ν ∈ Finset.Icc 1 n, Real.log (ν : ℝ)) = Real.log (n.factorial : ℝ) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [Finset.sum_Icc_succ_top (by omega), ih, Nat.factorial_succ, Nat.cast_mul,
-      Real.log_mul (by positivity) (by positivity), add_comm]
-
-private theorem sum_stirlingRemainder_limit_aux (k : ℕ) (hk : 0 < k) :
-    Tendsto (fun n : ℕ => (∑ ν ∈ Finset.Icc 1 n, stirlingRemainder (k * ν)) -
-        Real.log n / (12 * k)) atTop (𝓝 (Real.log (factorialProductConstant k))) := by
-  have hk0 : (0 : ℝ) < k := by exact_mod_cast hk
-  have hbase := (tendsto_prod_factorial_mul_div k hk).log (factorialProductConstant_pos k).ne'
-  have hi : Tendsto (fun n : ℕ => 1 / (24 * (n : ℝ))) atTop (𝓝 0) := by
-    have ht : Tendsto (fun n : ℕ => (24 * (n : ℝ))) atTop atTop :=
-      tendsto_atTop_mono (fun n => by
-        have : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-        nlinarith) tendsto_natCast_atTop_atTop
-    simpa only [Function.comp_def, one_div] using tendsto_inv_atTop_zero.comp ht
-  have h := (((hbase.sub (error_limits.2.const_mul (k : ℝ))).sub
-    (factorialError_limit.div_const 2)).sub hi)
-  simp only [mul_zero, zero_div, sub_zero] at h
-  refine h.congr' ?_
-  filter_upwards [eventually_gt_atTop 0] with n hn
-  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
-  have hprod_pos : 0 < ∏ ν ∈ Finset.Icc 1 n, ((k * ν).factorial : ℝ) :=
-    Finset.prod_pos (fun _ _ => by positivity)
-  have hA : 0 < glaisherKinkelinConstant := glaisherKinkelinConstant_pos
-  have hden_pos : 0 < glaisherKinkelinConstant ^ k * (2 * Real.pi) ^ ((1 : ℝ) / 4) *
-      ((k : ℝ) * Real.exp (-3 / 2) * n) ^ ((k : ℝ) * ((n : ℝ) * (n + 1) / 2)) *
-      (2 * Real.pi * k * Real.exp ((k : ℝ) / 2 - 1) * n) ^ ((n : ℝ) / 2) *
-      (n : ℝ) ^ (((k : ℝ) ^ 2 + 3 * k + 1) / (12 * k)) := by
-    positivity
-  rw [Real.log_div hprod_pos.ne' hden_pos.ne',
-    Real.log_prod (fun _ _ => by positivity)]
-  have hlog_den :
-      Real.log (glaisherKinkelinConstant ^ k * (2 * Real.pi) ^ ((1 : ℝ) / 4) *
-          ((k : ℝ) * Real.exp (-3 / 2) * n) ^ ((k : ℝ) * ((n : ℝ) * (n + 1) / 2)) *
-          (2 * Real.pi * k * Real.exp ((k : ℝ) / 2 - 1) * n) ^ ((n : ℝ) / 2) *
-          (n : ℝ) ^ (((k : ℝ) ^ 2 + 3 * k + 1) / (12 * k))) =
-        k * Real.log glaisherKinkelinConstant + Real.log (2 * Real.pi) / 4 +
-          (k : ℝ) * ((n : ℝ) * (n + 1) / 2) * (Real.log k - 3 / 2 + Real.log n) +
-          (n : ℝ) / 2 * (Real.log (2 * Real.pi) + Real.log k + ((k : ℝ) / 2 - 1) + Real.log n) +
-          ((k : ℝ) ^ 2 + 3 * k + 1) / (12 * k) * Real.log n := by
-    simp (disch := positivity) only [Real.log_mul, Real.log_pow, Real.log_rpow, Real.log_exp]
-    ring
-  rw [hlog_den]
-  have ht : ∀ ν ∈ Finset.Icc 1 n, Real.log ((k * ν).factorial : ℝ) =
-      k * Real.log k * ν + k * ((ν : ℝ) * Real.log ν) - k * ν +
-        Real.log (2 * Real.pi) / 2 + Real.log k / 2 + Real.log ν / 2 +
-        stirlingRemainder (k * ν) := by
-    intro ν hν
-    have hν0 : 0 < ν := (Finset.mem_Icc.mp hν).1
-    rw [log_factorial_stirlingRemainder (k * ν) (Nat.mul_pos hk hν0)]
-    push_cast
-    simp (disch := positivity) only [Real.log_mul]
-    ring
-  rw [Finset.sum_congr rfl ht]
-  simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum,
-    ← Finset.sum_div, sum_Icc_cast_aux, sum_Icc_log_aux, Finset.sum_const,
-    Nat.card_Icc, nsmul_eq_mul, Nat.add_sub_cancel]
-  unfold weightedError weightedMain weightedLog factorialError factorialMain
-  field_simp
-  ring
 
 private theorem sum_Icc_inv_cube_bound (n : ℕ) :
     (∑ ν ∈ Finset.Icc 1 n, (1 : ℝ) / (ν : ℝ) ^ 3) ≤ 2 := by
@@ -263,7 +188,7 @@ private theorem log_factorialProductConstant_euler_bounds (k : ℕ) (hk : 0 < k)
         Real.eulerMascheroniConstant / (12 * (k : ℝ)) := by
   have hk0 : (0 : ℝ) < k := by exact_mod_cast hk
   have hg := Real.tendsto_harmonic_sub_log.div_const (12 * (k : ℝ))
-  have hF := sum_stirlingRemainder_limit_aux k hk
+  have hF := tendsto_sum_stirlingRemainder_mul_sub_log_div k hk
   have hinv (n : ℕ) : (∑ ν ∈ Finset.Icc 1 n, (1 : ℝ) / ν) = harmonic n := by
     rw [harmonic_eq_sum_Icc]
     push_cast
@@ -727,17 +652,18 @@ private theorem tendsto_one_add_inv_pow_exp_aux :
   rw [← Real.log_pow, Real.exp_log (pow_pos hpos m)]
 
 /-- **Pascal-row asymptotics as a limit of binomial-product asymptotics.** Let $F_k$ denote the
-factorial product constants and $P_{a,b}$ the binomial comparison functions, and let $n \ge 1$
-be a natural number and $x > 0$ a real number. Then, as $a \to \infty$ through the natural
+factorial product constants and $P_{a,b}$ the binomial comparison functions, and let
+$n \in \mathbb{N}$ and $x > 0$ be real. Then, as $a \to \infty$ through the natural
 numbers, $\frac{F_a}{F_1 F_{a-1}} (2\pi)^{-1/4} \to \left(F_1 (2\pi)^{1/4}\right)^{-1}$,
 $a^{-n(n+1)/2} \prod_{\nu=1}^{n} \binom{a\nu}{\nu} \to \prod_{\nu=1}^{n} \binom{n}{\nu}$, and
 $a^{-x(x+1)/2} P_{a,1}(x) \to e^{x^2/2 + x} / \left((2\pi)^{x/2} x^{x/2 + 1/3}\right)$.
 
-The source does not state the range of $x$; the hypothesis $x > 0$ is added here.
+Kellner (Theorem 11) states $n \ge 1$ and does not state the range of $x$; the statement for
+all $n \in \mathbb{N}$ (including $n = 0$) and $x > 0$ is derived here.
 
 Source: Bernd C. Kellner, *Asymptotic Products of Binomial and Multinomial Coefficients
 Revisited*, INTEGERS 24 (2024), Article A59, Theorem 11. -/
-public theorem tendsto_binomialProduct_limit_row (n : ℕ) (_hn : 1 ≤ n) (x : ℝ)
+public theorem tendsto_binomialProduct_limit_row (n : ℕ) (x : ℝ)
     (hx : 0 < x) :
     Tendsto (fun a : ℕ => factorialProductConstant a /
         (factorialProductConstant 1 * factorialProductConstant (a - 1)) *

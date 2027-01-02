@@ -24,10 +24,9 @@ These are identities of rational functions. The change at the output need not be
 
 - [The polynomial shift is the Taylor shift](../../../Analysis/special-functions/bernoulli-polylog-clausen/inverting-shift-and-difference-operators/chapter5-polynomial-shift-eq-taylor.md), for the effect of translation on the quadratic and linear coefficients.
 - [Bézout’s identity for a greatest common divisor](../../../RingTheory/factorization-domains/euclidean-domains/bezout.md), in $K[x]$, to rule out a common zero of the reduced numerator and denominator.
-
-## Expansion
-
-Formalize the two-sided reduction in Mattarei–Pizzato, Theorem 2 (v2, pp. 4–5), treating the characteristic-two case with vanishing linear coefficients separately from the reduction to a linear denominator.
+- [Quadratic ratios without linear terms reduce to the square map in characteristic two](quadratic-ratio-square-map.md)
+- [Reduction to a linear denominator outside the characteristic-two square case](quadratic-ratio-linear-denominator.md)
+- [Normalizing a quadratic numerator over a linear denominator](normalize-quadratic-over-linear.md)
 
 ## Sources
 

@@ -218,19 +218,18 @@ private theorem weighted_diff_eq (r k m : ℕ) :
   rw [show k + r = (r - j) + (k + j) by omega, pow_add (2 : ℚ) (r - j)]
   field_simp
 
-set_option linter.unusedVariables false in
-/-- **Bernoulli numbers via forward differences at $1$.** Let $n$ and $r$ be positive integers
-with $n \ge r + 1$, let $B_n$ be the $n$-th Bernoulli number, let $S(a, b)$ denote the Stirling
-numbers of the second kind and let $\Delta^k 1^m$ be the $k$-th forward difference of
-$y \mapsto y^m$ at $1$. For $k \ge 0$ write
+/-- **Bernoulli numbers via forward differences at $1$.** Let $n$ and $r$ be natural numbers
+with $n \ge r + 1$ (so $n \ge 1$), let $B_n$ be the $n$-th Bernoulli number, let $S(a, b)$ denote
+the Stirling numbers of the second kind, and let $\Delta^k 1^m$ be the $k$-th forward difference
+of $y \mapsto y^m$ at $1$. For $k \ge 0$ write
 $e_k = \sum_{j=0}^{r} (-1)^{k+j+r} \, 2^{r-j} \, \frac{(k+j)!}{k!} \, S(r, j)$. Then
 $(-1)^n B_n = \frac{n}{2^n - 1} \sum_{k=0}^{n-1-r} e_k \, \frac{\Delta^k 1^{n-1-r}}{2^{k+1+r}}$.
 
 Source: Schehrazade Zerroukhat and Laala Khaldi, "A Note
 on Explicit Formulas for Bernoulli and Genocchi Numbers",
-Corollary 2. -/
+Corollary 2. The source assumes $r \ge 1$; the case $r = 0$ is derived here. -/
 theorem neg_one_pow_mul_bernoulli_eq_sum_one
-    (n r : ℕ) (hn : 1 ≤ n) (hr : 1 ≤ r) (hnr : r + 1 ≤ n) :
+    (n r : ℕ) (hnr : r + 1 ≤ n) :
     (-1 : ℚ) ^ n * bernoulli n =
       (n : ℚ) / (2 ^ n - 1) *
         ∑ k ∈ Finset.range (n - r),
@@ -241,7 +240,7 @@ theorem neg_one_pow_mul_bernoulli_eq_sum_one
           (diffPowEval 1 k (n - 1 - r) / 2 ^ (k + 1 + r)) := by
   have hrow := stirlingSum_eq_base r (n - r) (by omega)
   rw [Nat.sub_add_cancel (by omega : r ≤ n)] at hrow
-  rw [signed_bernoulli_eq_base n hn, ← hrow]
+  rw [signed_bernoulli_eq_base n (by omega), ← hrow]
   congr 1
   rw [show n - r = n - 1 - r + 1 by omega]
   simp only [weighted_diff_eq, stirlingSum, Finset.sum_range_succ' _ (n - 1 - r + 1),
@@ -277,19 +276,18 @@ private theorem weighted_diff_zero_eq (r k m : ℕ) (hk : 1 ≤ k) :
   rw [show k + 1 + r = (r - j) + (k + j) + 1 by omega, pow_succ, pow_add (2 : ℚ) (r - j)]
   field_simp
 
-set_option linter.unusedVariables false in
-/-- **Bernoulli numbers via forward differences at $0$.** Let $n$ and $r$ be positive integers
-with $n \ge r + 1$, let $B_n$ be the $n$-th Bernoulli number, let $S(a, b)$ denote the Stirling
-numbers of the second kind and let $\Delta^k 0^m$ be the $k$-th forward difference of
-$y \mapsto y^m$ at $0$. For $k \ge 1$ write
+/-- **Bernoulli numbers via forward differences at $0$.** Let $n$ and $r$ be natural numbers
+with $n \ge r + 1$ (so $n \ge 1$), let $B_n$ be the $n$-th Bernoulli number, let $S(a, b)$ denote
+the Stirling numbers of the second kind, and let $\Delta^k 0^m$ be the $k$-th forward difference
+of $y \mapsto y^m$ at $0$. For $k \ge 1$ write
 $d_k = \sum_{j=0}^{r} (-1)^{k+j+r+1} \, 2^{r-j} \, \frac{(k+j-1)!}{k!} \, S(r, j)$. Then
 $(-1)^n B_n = \frac{n}{2^n - 1} \sum_{k=1}^{n-r} d_k \, \frac{\Delta^k 0^{n-r}}{2^{k+r}}$.
 
 Source: Schehrazade Zerroukhat and Laala Khaldi, "A Note
 on Explicit Formulas for Bernoulli and Genocchi Numbers",
-Corollary 2. -/
+Corollary 2. The source assumes $r \ge 1$; the case $r = 0$ is derived here. -/
 theorem neg_one_pow_mul_bernoulli_eq_sum_zero
-    (n r : ℕ) (hn : 1 ≤ n) (hr : 1 ≤ r) (hnr : r + 1 ≤ n) :
+    (n r : ℕ) (hnr : r + 1 ≤ n) :
     (-1 : ℚ) ^ n * bernoulli n =
       (n : ℚ) / (2 ^ n - 1) *
         ∑ k ∈ Finset.Icc 1 (n - r),
@@ -300,7 +298,7 @@ theorem neg_one_pow_mul_bernoulli_eq_sum_zero
           (diffPowEval 0 k (n - r) / 2 ^ (k + r)) := by
   have hrow := stirlingSum_eq_base r (n - r) (by omega)
   rw [Nat.sub_add_cancel (by omega : r ≤ n)] at hrow
-  rw [signed_bernoulli_eq_base n hn, ← hrow]
+  rw [signed_bernoulli_eq_base n (by omega), ← hrow]
   congr 1
   -- The row sum starts at k = 0, where the Stirling number S(n - r, 0) vanishes.
   obtain ⟨m, hm⟩ : ∃ m, n - r = m + 1 := ⟨n - r - 1, by omega⟩

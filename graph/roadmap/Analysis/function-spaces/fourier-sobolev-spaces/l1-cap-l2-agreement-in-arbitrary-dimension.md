@@ -24,13 +24,16 @@ for $p\in\mathbb R^n$.
 
 ## Proof depends on
 
-None.
+- [$L^p$ membership under truncation to a set](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/indicators-in-lp-spaces/lp-membership-under-truncation-to-a-set.md), for $f\chi_{B_m(0)}$ in both spaces.
+- [$L^p$ convergence through representatives](../../../MeasureTheory/lp-spaces/completeness-of-lp-spaces/lp-convergence-through-representatives.md), for convergence of the truncations in $L^1$ and $L^2$.
+- [Dominated convergence theorem for nonnegative functions](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md), for the first and second powers of the truncation error.
+- [Comparison of $L^p$ seminorms for $p \le q$](../../../MeasureTheory/lp-spaces/inclusions-between-lp-spaces/finite-measure-spaces/e-lp-norm-le-e-lp-norm-mul-rpow-measure-univ.md), for the continuous inclusion $L^2(X)\subseteq L^1(X)$ on bounded measurable sets $X$.
+- [Smooth compactly supported functions are dense in $L^p$](../../../MeasureTheory/lp-spaces/density-of-smooth-functions-in-l/dense-has-compact-support-cont-diff.md), for $L^2$ approximation with restricted Lebesgue measure.
 
 ## Expansion
 
-- Prove that $C_c^\infty$ functions are dense in $L^2(X)$ for every bounded $X\subset\mathbb R^n$ (used without proof in Teschl, 2014, §7.1, proof of Lemma 7.6, p. 190).
-- Prove that $L^2(X)$ embeds continuously in $L^1(X)$ for every bounded $X\subset\mathbb R^n$ (used without proof in Teschl, 2014, §7.1, proof of Lemma 7.6, p. 190).
-- Prove that for $f\in L^1(\mathbb R^n)\cap L^2(\mathbb R^n)$ the truncations $f\chi_{B_m(0)}$ converge to $f$ in both $L^1(\mathbb R^n)$ and $L^2(\mathbb R^n)$ (Teschl, 2014, §7.1, proof of Lemma 7.6, p. 190).
+- Simultaneous $L^1$ and $L^2$ approximation by smooth compactly supported functions, with support control for each ball truncation.
+- Almost-everywhere agreement of the two Fourier limits in the normalization $(2\pi)^{-n/2}$.
 
 ## Sources
 

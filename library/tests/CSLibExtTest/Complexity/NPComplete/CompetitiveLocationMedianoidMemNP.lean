@@ -24,26 +24,29 @@ private abbrev network : CompetitiveLocationMedianoidInstance :=
 
 private theorem accepted : competitiveLocationMedianoidDec (bitEncode network) = true := by
   simp only [competitiveLocationMedianoidDec, bitDecode_bitEncode, decide_eq_true_eq]
-  apply sound (c := ([0], [8, 8, 0], [15], [(0, 0, 3), (1, 7, 8)], 8))
-  simp [check, WellFormed, endpoints, potential, slope, customers, joins,
-    List.forall₂_cons, running, network]
+  apply sound (c := ([0], [8, 8, 0], [(0, 0), (1, 7)]))
+  simp [check, WellFormed, endpoints, potential, customers, joins]
+
+-- Leaving out the customer at 1 leaves the captured weight 3, below the target 8.
+example : ¬ check network ([0], [8, 8, 0], [(0, 0)]) := by
+  simp [check, network]
 
 -- Equal labels do not certify a strict victory, even if the parent step is correct.
-example : ¬ customers network [0] [7, 7, 0] [(0, 0, 3), (1, 7, 8)] := by
+example : ¬ customers network [0] [7, 7, 0] [(0, 0), (1, 7)] := by
   simp [customers]
 
 -- A potential that drops by more than the edge length is invalid.
-example : ¬ potential network [8, 0, 0] [7, 15] := by
-  simp [potential, slope]
+example : ¬ potential network [8, 0, 0] := by
+  simp [potential]
 
 -- Duplicate endpoints are malformed even when the two lengths disagree.
 example : ¬ WellFormed ((2, [(0, 1, 2), (0, 1, 3)], [1, 1], [], 0, 0) :
     CompetitiveLocationMedianoidInstance) := by
   simp [WellFormed, endpoints]
 
--- No customers and no facilities: only the zero-weight sentinel is checked.
-example : check (0, [], [], [], 0, 0) ([], [], [], [], 0) := by
-  simp [check, WellFormed, endpoints, potential, customers, running]
+-- No customers and no facilities: the empty certificate reaches the target weight 0.
+example : check (0, [], [], [], 0, 0) ([], [], []) := by
+  simp [check, WellFormed, endpoints, potential, customers]
 
 -- The extracted verifier has a short accepting certificate for the disconnected example.
 example : ∃ (p : Polynomial ℕ) (R : List Bool × List Bool → Bool),

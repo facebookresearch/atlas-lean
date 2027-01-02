@@ -62,14 +62,18 @@ lemma intModPresentation_shortExact (m : ℕ) (hm : 0 < m) : (intModPresentation
     simpa only [nsmul_eq_mul, mul_right_inj' (Int.natCast_ne_zero.mpr hm.ne')] using h)
 
 /-- **Reduction modulo a nonnegative integer is a cokernel.** Let $m\ge0$ and let an additive
-endomorphism of $\mathbb Z$ take $1$ to $m$. Reduction $\mathbb Z\to\mathbb Z/m$ is its
-cokernel in abelian groups, including when $m=0$.
+endomorphism of $\mathbb Z$ take $1$ to $m$. Its composite with reduction
+$\mathbb Z\to\mathbb Z/m$ is zero, and the reduction is its cokernel in abelian groups,
+including when $m=0$.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §3.1, pp. 195–196, for the positive-modulus cyclic free resolution. The
 universal property in this formulation, including zero modulus, is derived here. -/
-def intModIsCokernel (m : ℕ) (a : of ℤ ⟶ of ℤ) (ha : a (1 : ℤ) = m)
-    (h : a ≫ (intModPresentation m).g = 0) : IsColimit (CokernelCofork.ofπ _ h) := by
+def intModIsCokernel (m : ℕ) (a : of ℤ ⟶ of ℤ) (ha : a (1 : ℤ) = m) :
+    IsColimit (CokernelCofork.ofπ (f := a) (intModPresentation m).g (by
+      apply int_hom_ext
+      change ((a (1 : ℤ) : ℤ) : ZMod m) = 0
+      rw [ha]; simp)) := by
   have e : a = (intModPresentation m).f := by
     apply int_hom_ext
     change a (1 : ℤ) = m • (1 : ℤ)

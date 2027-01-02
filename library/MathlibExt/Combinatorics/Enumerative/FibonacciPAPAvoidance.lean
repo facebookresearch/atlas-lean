@@ -211,60 +211,24 @@ private lemma front_val {N : ℕ} (π : Equiv.Perm (Fin (N + 1))) (h : IsGood (N
   simp only at this
   omega
 
-private lemma front_symm {N : ℕ} (π : Equiv.Perm (Fin (N + 1))) (h : IsGood (N + 1) π)
-    (i : Fin (N + 1))
-    (hi : i.val < (π (Fin.last N)).val) : (π.symm i).val < (π (Fin.last N)).val := by
-  set c := (π (Fin.last N)).val with hc
-  by_contra hge
-  push Not at hge
-  have hbv := block_val π h (π.symm i) hge
-  rw [Equiv.apply_symm_apply] at hbv
-  have hb : (π.symm i).val ≤ N := Nat.lt_succ_iff.mp (π.symm i).isLt
-  omega
+/-- If `π : Equiv.Perm (Fin (N + 1))` satisfies `IsGood` and `π` sends `Fin.last N` to `b`, then
+`π` restricts to a permutation of the positions below `b`. -/
+private noncomputable def frontFixed {N : ℕ} (b : Fin (N + 1)) (π : Equiv.Perm (Fin (N + 1)))
+    (h : IsGood (N + 1) π) (hπ : π (Fin.last N) = b) : Equiv.Perm (Fin b.val) :=
+  .ofBijective (fun i => ⟨(π ⟨i.val, by omega⟩).val, by subst hπ; exact front_val π h _ i.isLt⟩)
+    (Finite.injective_iff_bijective.mp fun _ _ hij =>
+      Fin.ext (Fin.mk.inj (π.injective (Fin.ext (Fin.mk.inj hij)))))
 
+private lemma frontFixed_apply {N : ℕ} (b : Fin (N + 1)) (π : Equiv.Perm (Fin (N + 1)))
+    (h : IsGood (N + 1) π)
+    (hπ : π (Fin.last N) = b) (i : Fin b.val) (hlt : i.val < N + 1) :
+    (frontFixed b π h hπ i).val = (π ⟨i.val, hlt⟩).val := rfl
 
-private def frontPerm {N : ℕ} (π : Equiv.Perm (Fin (N + 1))) (h : IsGood (N + 1) π) :
-    Equiv.Perm (Fin (π (Fin.last N)).val) where
-  toFun i := ⟨(π ⟨i.val, by have := i.isLt; have := (π (Fin.last N)).isLt; omega⟩).val,
-              front_val π h ⟨i.val, by have := i.isLt; have := (π (Fin.last N)).isLt; omega⟩ i.isLt⟩
-  invFun i := ⟨(π.symm ⟨i.val, by have := i.isLt; have := (π (Fin.last N)).isLt; omega⟩).val,
-               front_symm π h
-                 ⟨i.val, by have := i.isLt; have := (π (Fin.last N)).isLt; omega⟩ i.isLt⟩
-  left_inv i := by apply Fin.ext; simp only [Fin.eta, Equiv.symm_apply_apply]
-  right_inv i := by apply Fin.ext; simp only [Fin.eta, Equiv.apply_symm_apply]
-
-private lemma frontPerm_apply {N : ℕ} (π : Equiv.Perm (Fin (N + 1))) (h : IsGood (N + 1) π)
-    (i : Fin (π (Fin.last N)).val) (hlt : i.val < N + 1) :
-    (frontPerm π h i).val = (π ⟨i.val, hlt⟩).val := rfl
-
-private lemma frontPerm_good {N : ℕ} (π : Equiv.Perm (Fin (N + 1))) (h : IsGood (N + 1) π) :
-    IsGood (π (Fin.last N)).val (frontPerm π h) := by
-  have hcN : (π (Fin.last N)).val ≤ N := Nat.lt_succ_iff.mp (Fin.is_lt _)
-  obtain ⟨hpar, h312, h231⟩ := h
-  refine ⟨?_, ?_, ?_⟩
-  · intro i
-    have hlt : i.val < N + 1 := by have := i.isLt; omega
-    rw [frontPerm_apply π ⟨hpar, h312, h231⟩ i hlt]
-    exact hpar ⟨i.val, hlt⟩
-  · intro i j k hij hjk ⟨hjk', hki'⟩
-    have hli : i.val < N + 1 := by have := i.isLt; omega
-    have hlj : j.val < N + 1 := by have := j.isLt; omega
-    have hlk : k.val < N + 1 := by have := k.isLt; omega
-    rw [frontPerm_apply π ⟨hpar, h312, h231⟩ j hlj, frontPerm_apply π ⟨hpar, h312, h231⟩ k hlk]
-        at hjk'
-    rw [frontPerm_apply π ⟨hpar, h312, h231⟩ k hlk, frontPerm_apply π ⟨hpar, h312, h231⟩ i hli]
-        at hki'
-    exact h312 ⟨i.val, hli⟩ ⟨j.val, hlj⟩ ⟨k.val, hlk⟩ hij hjk ⟨hjk', hki'⟩
-  · intro i j k hij hjk ⟨hki', hij'⟩
-    have hli : i.val < N + 1 := by have := i.isLt; omega
-    have hlj : j.val < N + 1 := by have := j.isLt; omega
-    have hlk : k.val < N + 1 := by have := k.isLt; omega
-    rw [frontPerm_apply π ⟨hpar, h312, h231⟩ k hlk, frontPerm_apply π ⟨hpar, h312, h231⟩ i hli]
-        at hki'
-    rw [frontPerm_apply π ⟨hpar, h312, h231⟩ i hli, frontPerm_apply π ⟨hpar, h312, h231⟩ j hlj]
-        at hij'
-    exact h231 ⟨i.val, hli⟩ ⟨j.val, hlj⟩ ⟨k.val, hlk⟩ hij hjk ⟨hki', hij'⟩
-
+private lemma frontFixed_good {N : ℕ} (b : Fin (N + 1)) (π : Equiv.Perm (Fin (N + 1)))
+    (h : IsGood (N + 1) π)
+    (hπ : π (Fin.last N) = b) : IsGood b.val (frontFixed b π h hπ) :=
+  ⟨fun _ => h.1 _, fun _ _ _ hij hjk => h.2.1 _ _ _ hij hjk,
+    fun _ _ _ hij hjk => h.2.2 _ _ _ hij hjk⟩
 
 private def recon {m n : ℕ} (ρ : Equiv.Perm (Fin m)) (L : ℕ) (hn : m + L = n) : Equiv.Perm
     (Fin n) :=
@@ -302,13 +266,13 @@ private lemma parity_c {N : ℕ} (π : Equiv.Perm (Fin (N + 1))) (h : IsGood (N 
   omega
 
 private lemma recon_front {N : ℕ} (π : Equiv.Perm (Fin (N + 1))) (h : IsGood (N + 1) π) :
-    π = recon (frontPerm π h) (N + 1 - (π (Fin.last N)).val)
+    π = recon (frontFixed _ π h rfl) (N + 1 - (π (Fin.last N)).val)
           (by have := Nat.lt_succ_iff.mp (Fin.is_lt (π (Fin.last N))); omega) := by
   apply Equiv.ext
   intro x
   apply Fin.ext
   by_cases hx : x.val < (π (Fin.last N)).val
-  · rw [recon_lt _ _ _ x hx, frontPerm_apply π h
+  · rw [recon_lt _ _ _ x hx, frontFixed_apply _ π h rfl
       ⟨x.val, by have := x.isLt; omega⟩ (by have := x.isLt; omega)]
   · have hxge : (π (Fin.last N)).val ≤ x.val := by omega
     have hcN : (π (Fin.last N)).val ≤ N := Nat.lt_succ_iff.mp (Fin.is_lt _)
@@ -316,33 +280,6 @@ private lemma recon_front {N : ℕ} (π : Equiv.Perm (Fin (N + 1))) (h : IsGood 
     rw [recon_ge _ _ _ x hxge, block_val π h x hxge]
     omega
 
-
-private def frontFixed {N : ℕ} (b : Fin (N + 1)) (π : Equiv.Perm (Fin (N + 1)))
-    (h : IsGood (N + 1) π)
-    (hπ : π (Fin.last N) = b) : Equiv.Perm (Fin b.val) where
-  toFun i := ⟨(π ⟨i.val, by have := i.isLt; have := b.isLt; omega⟩).val, by
-    have hbv : (π (Fin.last N)).val = b.val := by rw [hπ]
-    have hlt := front_val π h ⟨i.val, by have := i.isLt; have := b.isLt; omega⟩
-      (by rw [hbv]; exact i.isLt)
-    rw [hbv] at hlt; exact hlt⟩
-  invFun i := ⟨(π.symm ⟨i.val, by have := i.isLt; have := b.isLt; omega⟩).val, by
-    have hbv : (π (Fin.last N)).val = b.val := by rw [hπ]
-    have hlt := front_symm π h ⟨i.val, by have := i.isLt; have := b.isLt; omega⟩
-      (by rw [hbv]; exact i.isLt)
-    rw [hbv] at hlt; exact hlt⟩
-  left_inv i := by apply Fin.ext; simp only [Fin.eta, Equiv.symm_apply_apply]
-  right_inv i := by apply Fin.ext; simp only [Fin.eta, Equiv.apply_symm_apply]
-
-private lemma frontFixed_apply {N : ℕ} (b : Fin (N + 1)) (π : Equiv.Perm (Fin (N + 1)))
-    (h : IsGood (N + 1) π)
-    (hπ : π (Fin.last N) = b) (i : Fin b.val) (hlt : i.val < N + 1) :
-    (frontFixed b π h hπ i).val = (π ⟨i.val, hlt⟩).val := rfl
-
-private lemma frontFixed_good {N : ℕ} (b : Fin (N + 1)) (π : Equiv.Perm (Fin (N + 1)))
-    (h : IsGood (N + 1) π)
-    (hπ : π (Fin.last N) = b) : IsGood b.val (frontFixed b π h hπ) := by
-  subst hπ
-  exact frontPerm_good π h
 
 private lemma recon_last {N : ℕ} (b : Fin (N + 1)) (ρ : Equiv.Perm (Fin b.val))
     (hn : b.val + (N + 1 - b.val) = N + 1) :
@@ -354,7 +291,7 @@ private lemma recon_last {N : ℕ} (b : Fin (N + 1)) (ρ : Equiv.Perm (Fin b.val
   omega
 
 
-private def fiberEquiv {N : ℕ} (b : Fin (N + 1)) (hb : (N - b.val) % 2 = 0) :
+private noncomputable def fiberEquiv {N : ℕ} (b : Fin (N + 1)) (hb : (N - b.val) % 2 = 0) :
     {π : Equiv.Perm (Fin (N+1)) // IsGood (N+1) π ∧ π (Fin.last N) = b} ≃
       {ρ : Equiv.Perm (Fin b.val) // IsGood b.val ρ} where
   toFun π := ⟨frontFixed b π.1 π.2.1 π.2.2, frontFixed_good b π.1 π.2.1 π.2.2⟩

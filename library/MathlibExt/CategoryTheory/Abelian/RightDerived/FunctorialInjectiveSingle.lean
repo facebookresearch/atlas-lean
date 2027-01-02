@@ -19,6 +19,7 @@ public import MathlibExt.CategoryTheory.Abelian.RightDerived.FunctorialInjective
 public import MathlibExt.Algebra.Homology.Embedding.MapExtend
 public import Mathlib.Algebra.Homology.Embedding.ExtendHomology
 public import Mathlib.CategoryTheory.Abelian.Injective.Extend
+import MathlibExt.Algebra.Homology.Embedding.ExtendHomologyFunctor
 
 /-!
 # Ordinary right-derived values of a single coefficient
@@ -171,43 +172,6 @@ private def mappedExtendedHomologyIso (K : CochainComplex C ℕ) (n : ℕ) :
     ((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj K).extendHomologyIso
       ComplexShape.embeddingUpNat (j := n) (j' := (n : ℤ)) rfl
 
-omit [HasInjectiveResolutions C] [HasDerivedCategory C] [HasDerivedCategory D] in
-private lemma mappedExtendedHomologyIso_naturality
-    {K L : CochainComplex C ℕ} (f : K ⟶ L) (n : ℕ) :
-    homologyMap ((F.mapHomologicalComplex (ComplexShape.up ℤ)).map
-        (HomologicalComplex.extendMap f ComplexShape.embeddingUpNat)) (n : ℤ) ≫
-      (mappedExtendedHomologyIso F L n).hom =
-    (mappedExtendedHomologyIso F K n).hom ≫
-      homologyMap ((F.mapHomologicalComplex (ComplexShape.up ℕ)).map f) n := by
-  have hn := (F.mapHomologicalComplexExtendIso ComplexShape.embeddingUpNat).inv.naturality f
-  have hh := congrArg (HomologicalComplex.homologyFunctor D (ComplexShape.up ℤ) (n : ℤ)).map hn
-  simp only [Functor.map_comp] at hh
-  change homologyMap ((F.mapHomologicalComplex (ComplexShape.up ℤ)).map
-      (HomologicalComplex.extendMap f ComplexShape.embeddingUpNat)) (n : ℤ) ≫
-      ((HomologicalComplex.homologyFunctor D (ComplexShape.up ℤ) (n : ℤ)).map
-        ((F.mapHomologicalComplexExtendIso ComplexShape.embeddingUpNat).inv.app L) ≫
-        (((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj L).extendHomologyIso
-          ComplexShape.embeddingUpNat rfl).hom) =
-    ((HomologicalComplex.homologyFunctor D (ComplexShape.up ℤ) (n : ℤ)).map
-        ((F.mapHomologicalComplexExtendIso ComplexShape.embeddingUpNat).inv.app K) ≫
-        (((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj K).extendHomologyIso
-          ComplexShape.embeddingUpNat rfl).hom) ≫
-      homologyMap ((F.mapHomologicalComplex (ComplexShape.up ℕ)).map f) n
-  simp only [Functor.comp_map] at hh
-  calc
-    _ = ((HomologicalComplex.homologyFunctor D (ComplexShape.up ℤ) (n : ℤ)).map
-        (((F.mapHomologicalComplexExtendIso ComplexShape.embeddingUpNat).inv.app K)) ≫
-        homologyMap (HomologicalComplex.extendMap
-          ((F.mapHomologicalComplex (ComplexShape.up ℕ)).map f)
-          ComplexShape.embeddingUpNat) (n : ℤ)) ≫
-        (((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj L).extendHomologyIso
-          ComplexShape.embeddingUpNat rfl).hom := by
-      erw [← Category.assoc, hh]
-      rfl
-    _ = _ := by
-      erw [Category.assoc, HomologicalComplex.extendHomologyIso_hom_naturality]
-      exact (Category.assoc _ _ _).symm
-
 /-- If the ordinary right-derived values of an additive `F` vanish above
 `d`, and `ρ` gives functorial injective replacements with natural
 quasi-isomorphism `ι` on all integer complexes, then for `RF` with universal
@@ -243,7 +207,10 @@ lemma rightDerivedSingleIsoOfResolution_naturality
   simp only [Functor.map_comp] at h₁
   have h₂ := (DerivedCategory.homologyFunctorFactors D (n : ℤ)).hom.naturality
     ((F.mapHomologicalComplex (ComplexShape.up ℤ)).map φ.hom')
-  have h₃ := mappedExtendedHomologyIso_naturality F φ.hom n
+  have h₃ := (whiskerRight (F.mapHomologicalComplexExtendIso ComplexShape.embeddingUpNat).inv
+      (HomologicalComplex.homologyFunctor D (ComplexShape.up ℤ) (n : ℤ)) ≫
+    whiskerLeft (F.mapHomologicalComplex (ComplexShape.up ℕ))
+      (extendHomologyFunctorIso ComplexShape.embeddingUpNat n (n : ℤ) rfl).hom).naturality φ.hom
   have h₄ := InjectiveResolution.isoRightDerivedObj_inv_naturality f I J φ.hom
     (by
       have hcomm := φ.ι_f_zero_comp_hom_f_zero

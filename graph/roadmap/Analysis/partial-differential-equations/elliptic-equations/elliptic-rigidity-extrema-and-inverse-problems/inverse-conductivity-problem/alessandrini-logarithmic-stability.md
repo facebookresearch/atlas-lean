@@ -12,18 +12,38 @@ where $\omega(t) := |\log t|^{-\sigma}$ for $0 < t < e^{-1}$, $\omega(0) := 0$, 
 
 ## Expansion
 
-Split the proof into four quantitative components: (1) Hölder-stable boundary determination $\|\gamma_1 - \gamma_2\|_{L^\infty(\partial\Omega)} + \|\partial_\nu(\gamma_1 - \gamma_2)\|_{L^\infty(\partial\Omega)} \le C \|\Lambda_{\gamma_1} - \Lambda_{\gamma_2}\|^{\theta}$ via singular solutions; (2) low-frequency Fourier estimate $|\widehat{q_1 - q_2}(\xi)| \le C (e^{c \rho} \|\Lambda_{q_1} - \Lambda_{q_2}\| + \rho^{-1})$ for $|\xi| \le R$ obtained by inserting Sylvester–Uhlmann CGO solutions of parameter $\rho = |\zeta| \ge R$ into Alessandrini's identity; (3) high-frequency tail control via the a priori $H^s(\Omega)$ bound $\|q_1 - q_2\|_{H^{s-2}} \le C(E, \lambda)$; and (4) optimization over $R$ and $\rho$ balancing $e^{c\rho} t$ against $\rho^{-\alpha}$ to produce $|\log t|^{-\sigma}$, followed by elliptic interpolation back from $q_1 - q_2$ to $\gamma_1 - \gamma_2$.
+Here $H^s(\Omega)$ carries the restriction norm from $H^s(\mathbb R^d)$. Write $t$ for the operator norm in the theorem and $q_j = \gamma_j^{-1/2}\Delta(\gamma_j^{1/2})$ for the Liouville potentials. The following estimates are needed uniformly over the stated Sobolev ball:
+
+- Hölder stability of the boundary values and outward normal derivatives,
+
+    $$
+    \|\gamma_1 - \gamma_2\|_{L^\infty(\partial\Omega)} + \|\partial_\nu(\gamma_1 - \gamma_2)\|_{L^\infty(\partial\Omega)} \le C t^\theta \qquad (\theta>0),
+    $$
+
+    and Hölder control of $\|\Lambda_{q_1}-\Lambda_{q_2}\|$ in terms of $t$.
+- Logarithmic stability of $q_1-q_2$ in $H^{-1}(\Omega)$ in terms of $t$.
+- An elliptic interpolation estimate controlling $\|\gamma_1-\gamma_2\|_{L^\infty(\Omega)}$ by the potential and boundary errors.
 
 ## Depends on
 
+- [Smooth boundary of an open set in $\mathbb R^d$](../../../../function-spaces/sobolev-spaces-and-variational-foundations/ck-and-holder-boundary-regularity-on-rn.md)
+- [The ambient Fourier Sobolev space $H^s(\mathbb R^d)$](../../../../function-spaces/fourier-sobolev-spaces/sobolev-space-of-real-order.md)
+- [The $L^\infty$ norm as an essential supremum](../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Weak Dirichlet-to-Neumann map for electrical impedance tomography](dirichlet-to-neumann-map.md)
+- [Operator norm of a bounded linear map](../../../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/operator-norm-of-a-bounded-linear-map/the-operator-norm-as-the-infimum-of-uniform-boun.md)
 
 ## Proof depends on
 
+- [Continuous embedding of $H^s(\mathbb R^d)$ into $C_\infty^2(\mathbb R^d)$ for $s>d/2+2$](../../../../function-spaces/fourier-sobolev-spaces/embedding-into-classical-functions-vanishing-at-infinity.md)
+- [Liouville reduction and the transformation of the Dirichlet-to-Neumann map](liouville-reduction-to-schrodinger.md)
 - [Alessandrini's identity for conductivity Dirichlet-to-Neumann maps](alessandrini-identity.md)
 - [Boundary determination of conductivity and normal derivatives](boundary-determination-of-conductivity.md)
 - [Existence and asymptotics of Sylvester–Uhlmann CGO solutions](complex-geometrical-optics-solutions.md)
 - [Schrödinger Dirichlet-to-Neumann map and Alessandrini identity](schrodinger-dtn-map-and-alessandrini.md)
+- [Operator norm bound for a bilinear pairing](../../../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/operator-norm-bound-for-a-bilinear-map/evaluating-in-two-slots-costs-the-product-of-the.md)
+- [Agreement of the Fourier integral and the $L^2$ transform on $L^1\cap L^2$ in arbitrary dimension](../../../../function-spaces/fourier-sobolev-spaces/l1-cap-l2-agreement-in-arbitrary-dimension.md)
+- [Plancherel's inner-product identity on $L^2$](../../../../harmonic-analysis/time-frequency-representations/plancherel-inner-product-identity.md)
+- [The dual Sobolev norm on $H^{-1}(\Omega)$](../../../../function-spaces/sobolev-spaces-and-variational-foundations/dual-sobolev-space-h-minus-one.md)
 
 ## Sources
 

@@ -13,6 +13,7 @@ public import Mathlib.Analysis.Complex.Exponential
 public import Mathlib.Analysis.Normed.Group.AddTorsor
 public import Mathlib.Analysis.Normed.Ring.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+import Mathlib.Combinatorics.Additive.SubsetSum
 
 /-!
 # Counting the sets of line-incidence numbers (Erdős Problem 607)
@@ -283,53 +284,18 @@ private lemma sum_le_aux (P : Finset (ℝ × ℝ)) :
 open Classical in
 private lemma two_mul_sum_ge_card_mul_pred (s : Finset ℕ) :
     s.card * (s.card - 1) ≤ 2 * ∑ k ∈ s, k := by
-  induction s using Finset.strongInductionOn with
-  | _ s ih =>
-    by_cases hs : s = ∅
-    · simp [hs]
-    · have hne : s.Nonempty := Finset.nonempty_iff_ne_empty.mpr hs
-      set a := s.max' hne with ha
-      have hamem : a ∈ s := Finset.max'_mem s hne
-      have hcard : (s.erase a).card = s.card - 1 := Finset.card_erase_of_mem hamem
-      have hlt : (s.erase a).card ≤ a := by
-        calc (s.erase a).card ≤ (Finset.range a).card :=
-              Finset.card_le_card (by
-                intro k hk
-                rw [Finset.mem_erase] at hk
-                rw [Finset.mem_range]
-                exact lt_of_le_of_ne (Finset.le_max' s k hk.2) hk.1)
-          _ = a := Finset.card_range a
-      have ihs := ih (s.erase a) (Finset.erase_ssubset hamem)
-      rw [hcard] at ihs
-      have hsum : ∑ k ∈ s, k = a + ∑ k ∈ s.erase a, k := by
-        rw [← Finset.add_sum_erase s _ hamem]
-      have h1 : s.card * (s.card - 1) ≤
-          (s.card - 1) * (s.card - 1 - 1) + 2 * a := by
-        by_cases hc : s.card ≤ 1
-        · rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hc with h | h
-          · rw [h]; simp
-          · rw [h]; simp
-        · have hc' : 2 ≤ s.card := by omega
-          obtain ⟨k, hk⟩ : ∃ k, s.card = k + 2 := ⟨s.card - 2, by omega⟩
-          have hlt2 : k + 1 ≤ a := by
-            have h2 := hlt
-            rw [hcard, hk] at h2
-            have h2' : (k + 2) - 1 = k + 1 := by omega
-            rw [h2'] at h2
-            exact h2
-          rw [hk]
-          have e1 : (k + 2) - 1 = k + 1 := by omega
-          have e2 : (k + 1) - 1 = k := by omega
-          rw [e1, e2]
-          calc (k + 2) * (k + 1)
-              = (k + 1) * k + 2 * (k + 1) := by ring
-            _ ≤ (k + 1) * k + 2 * a :=
-                Nat.add_le_add_left (Nat.mul_le_mul_left 2 hlt2) _
-      calc s.card * (s.card - 1)
-          ≤ (s.card - 1) * (s.card - 1 - 1) + 2 * a := h1
-        _ ≤ 2 * ∑ k ∈ s.erase a, k + 2 * a :=
-            Nat.add_le_add_right ihs _
-        _ = 2 * ∑ k ∈ s, k := by rw [hsum]; ring
+  have hsub : s.subsetSum ⊆ Finset.range ((∑ k ∈ s, k) + 1) := by
+    intro x hx
+    obtain ⟨t, ht, rfl⟩ := Finset.mem_subsetSum_iff.mp hx
+    exact Finset.mem_range.mpr (Nat.lt_succ_of_le (Finset.sum_le_sum_of_subset ht))
+  have hle : s.card.choose 2 ≤ ∑ k ∈ s, k := by
+    have h := Finset.card_choose_two_lt_card_subsetSum_of_nonneg (A := s) fun x _ => Nat.zero_le x
+    simpa using h.trans_le (Finset.card_le_card hsub)
+  calc
+    s.card * (s.card - 1) = s.card.choose 2 * 2 := by
+      simpa using (Nat.choose_succ_right_eq s.card 1).symm
+    _ ≤ (∑ k ∈ s, k) * 2 := Nat.mul_le_mul_right 2 hle
+    _ = _ := Nat.mul_comm _ _
 
 open Classical in
 private lemma realizable_sum_le (P : Finset (ℝ × ℝ)) :
@@ -386,9 +352,6 @@ private lemma card_filter_sum_le_exp (n N : ℕ) (hN : 1 ≤ N) :
   have hspos : (0 : ℝ) < s := by
     rw [hsdef]
     exact add_pos_of_nonneg_of_pos (Real.sqrt_nonneg _) one_pos
-  have hs1 : (1 : ℝ) ≤ s := by
-    rw [hsdef]
-    exact le_add_of_nonneg_left (Real.sqrt_nonneg _)
   have htpos : (0 : ℝ) < t := Real.exp_pos _
   have htlt : t < 1 := by
     rw [htdef, Real.exp_lt_one_iff]
@@ -437,7 +400,7 @@ private lemma card_filter_sum_le_exp (n N : ℕ) (hN : 1 ≤ N) :
           · exact Finset.filter_subset _ _
           · intro A hA _
             exact pow_nonneg htpos.le _
-  -- bound the product by splitting the log sum at s
+  -- bound the product by the exponential of the geometric sum
   have hgeom : ∑ k ∈ Finset.range (n + 1), t ^ k ≤ 1 / (1 - t) := by
     have hmul : (∑ k ∈ Finset.range (n + 1), t ^ k) * (1 - t) ≤ 1 := by
       have h := geom_sum_mul t (n + 1)
@@ -466,77 +429,9 @@ private lemma card_filter_sum_le_exp (n N : ℕ) (hN : 1 ≤ N) :
     have hpos1 : (0 : ℝ) < 1 / (s + 1) := by positivity
     have h3 := one_div_le_one_div_of_le hpos1 h1t
     rwa [one_div_one_div] at h3
-  have hlogsum : ∑ k ∈ Finset.range (n + 1), Real.log (1 + t ^ k) ≤
-      (s + 1) * (Real.log 2 + 1) := by
-    have hsplit := Finset.sum_filter_add_sum_filter_not (Finset.range (n + 1))
-      (fun k : ℕ => (k : ℝ) < s) (fun k : ℕ => Real.log (1 + t ^ k))
-    have hhead : ∑ k ∈ (Finset.range (n + 1)).filter (fun k : ℕ => (k : ℝ) < s),
-        Real.log (1 + t ^ k) ≤ (s + 1) * Real.log 2 := by
-      have hterm : ∀ k ∈ (Finset.range (n + 1)).filter (fun k : ℕ => (k : ℝ) < s),
-          Real.log (1 + t ^ k) ≤ Real.log 2 := by
-        intro k hk
-        apply Real.log_le_log (by positivity)
-        have htk : t ^ k ≤ 1 := pow_le_one₀ htpos.le ht1le
-        linarith
-      have hcard : (((Finset.range (n + 1)).filter
-          (fun k : ℕ => (k : ℝ) < s)).card : ℝ) ≤ s + 1 := by
-        have hsub : (Finset.range (n + 1)).filter (fun k : ℕ => (k : ℝ) < s) ⊆
-            Finset.range (Nat.ceil s) := by
-          intro k hk
-          rw [Finset.mem_filter, Finset.mem_range] at hk
-          rw [Finset.mem_range]
-          exact Nat.cast_lt.mp (lt_of_lt_of_le hk.2 (Nat.le_ceil s))
-        have hle : ((Finset.range (n + 1)).filter (fun k : ℕ => (k : ℝ) < s)).card ≤
-            Nat.ceil s := by
-          calc ((Finset.range (n + 1)).filter (fun k : ℕ => (k : ℝ) < s)).card
-              ≤ (Finset.range (Nat.ceil s)).card := Finset.card_le_card hsub
-            _ = Nat.ceil s := Finset.card_range _
-        have hceil : (Nat.ceil s : ℝ) ≤ s + 1 :=
-          (Nat.ceil_lt_add_one (show (0 : ℝ) ≤ s by positivity)).le
-        exact le_trans (by exact_mod_cast hle) hceil
-      calc ∑ k ∈ (Finset.range (n + 1)).filter (fun k : ℕ => (k : ℝ) < s),
-            Real.log (1 + t ^ k)
-          ≤ ((Finset.range (n + 1)).filter (fun k : ℕ => (k : ℝ) < s)).card •
-              Real.log 2 :=
-            Finset.sum_le_card_nsmul _ _ _ hterm
-        _ = (((Finset.range (n + 1)).filter (fun k : ℕ => (k : ℝ) < s)).card : ℝ) *
-              Real.log 2 := by rw [nsmul_eq_mul]
-        _ ≤ (s + 1) * Real.log 2 :=
-            mul_le_mul_of_nonneg_right hcard (Real.log_nonneg (by norm_num))
-    have htail : ∑ k ∈ (Finset.range (n + 1)).filter (fun k : ℕ => ¬ (k : ℝ) < s),
-        Real.log (1 + t ^ k) ≤ s + 1 := by
-      calc ∑ k ∈ (Finset.range (n + 1)).filter (fun k : ℕ => ¬ (k : ℝ) < s),
-              Real.log (1 + t ^ k)
-          ≤ ∑ k ∈ (Finset.range (n + 1)).filter (fun k : ℕ => ¬ (k : ℝ) < s), t ^ k := by
-            apply Finset.sum_le_sum
-            intro k hk
-            have hpos : (0 : ℝ) < 1 + t ^ k :=
-              add_pos_of_pos_of_nonneg one_pos (pow_nonneg htpos.le k)
-            have hle := Real.log_le_sub_one_of_pos hpos
-            have htk : (0 : ℝ) ≤ t ^ k := pow_nonneg htpos.le k
-            linarith
-        _ ≤ ∑ k ∈ Finset.range (n + 1), t ^ k := by
-            apply Finset.sum_le_sum_of_subset_of_nonneg
-            · exact Finset.filter_subset _ _
-            · intro k _ _
-              exact pow_nonneg htpos.le k
-        _ ≤ 1 / (1 - t) := hgeom
-        _ ≤ s + 1 := hone
-    have heq : (s + 1) * Real.log 2 + (s + 1) = (s + 1) * (Real.log 2 + 1) := by ring
-    linarith [hsplit, hhead, htail, heq]
-  have hprodbound : ∏ k ∈ Finset.range (n + 1), (1 + t ^ k) ≤
-      Real.exp ((s + 1) * (Real.log 2 + 1)) := by
-    have hpos : ∀ k ∈ Finset.range (n + 1), (0 : ℝ) < 1 + t ^ k := by
-      intro k hk
-      exact add_pos_of_pos_of_nonneg one_pos (pow_nonneg htpos.le k)
-    have hlog : Real.log (∏ k ∈ Finset.range (n + 1), (1 + t ^ k)) =
-        ∑ k ∈ Finset.range (n + 1), Real.log (1 + t ^ k) := by
-      rw [Real.log_prod]
-      intro k hk
-      exact ne_of_gt (hpos k hk)
-    rw [← Real.exp_log (Finset.prod_pos hpos)]
-    rw [hlog]
-    exact Real.exp_le_exp.mpr hlogsum
+  have hprodbound : ∏ k ∈ Finset.range (n + 1), (1 + t ^ k) ≤ Real.exp (s + 1) :=
+    (Real.prod_one_add_le_exp_sum _ fun k => pow_nonneg htpos.le k).trans
+      (Real.exp_le_exp.mpr (hgeom.trans hone))
   have htNpos : (0 : ℝ) < t ^ N := pow_pos htpos N
   have hcard2 : (((Finset.range (n + 1)).powerset.filter fun A : Finset ℕ =>
       ∑ k ∈ A, (k : ℝ) ≤ (N : ℝ)).card : ℝ) ≤
@@ -561,19 +456,16 @@ private lemma card_filter_sum_le_exp (n N : ℕ) (hN : 1 ≤ N) :
       ≤ (∏ k ∈ Finset.range (n + 1), (1 + t ^ k)) / t ^ N := hcard2
     _ = (∏ k ∈ Finset.range (n + 1), (1 + t ^ k)) * (t ^ N)⁻¹ := by
         rw [div_eq_mul_inv]
-    _ ≤ Real.exp ((s + 1) * (Real.log 2 + 1)) * Real.exp (Real.sqrt (N : ℝ)) :=
+    _ ≤ Real.exp (s + 1) * Real.exp (Real.sqrt (N : ℝ)) :=
         mul_le_mul hprodbound htNinv (by positivity) (Real.exp_pos _).le
-    _ = Real.exp ((s + 1) * (Real.log 2 + 1) + Real.sqrt (N : ℝ)) := by
+    _ = Real.exp (s + 1 + Real.sqrt (N : ℝ)) := by
         rw [← Real.exp_add]
     _ ≤ Real.exp (7 * Real.sqrt (N : ℝ)) := by
         apply Real.exp_le_exp.mpr
         have hsqrt1 : (1 : ℝ) ≤ Real.sqrt (N : ℝ) := by
           rw [← Real.sqrt_one]
           exact Real.sqrt_le_sqrt (by exact_mod_cast hN)
-        have hlog2 : Real.log 2 ≤ 1 := by
-          have hle := Real.log_le_sub_one_of_pos (show (0 : ℝ) < 2 by norm_num)
-          linarith
-        nlinarith [hsdef, hsqrt1, hlog2, Real.sqrt_nonneg (N : ℝ)]
+        linarith
 
 open Classical in
 /--

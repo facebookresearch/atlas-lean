@@ -115,10 +115,11 @@ Source: I. Adan and J. Resing, *Queueing Systems* (2015),
 [§7.2, pp. 62–63, departure recursion, transition matrix and (7.2)](https://www.win.tue.nl/~iadan/queueing.pdf#page=62).
 The notes give the embedded chain for Poisson arrivals and use a service density in (7.2).
 Here the embedded count law is an input; the result allows atoms in $B$ and any fixed initial
-count without a stationarity assumption. The queue interpretation uses $\lambda>0$ so service
-can resume from an empty system. -/
+count without a stationarity assumption. Adan and Resing assume $\lambda > 0$ so service can
+resume from an empty system; the statement
+for any arrival rate $\lambda \ge 0$ is proved here. -/
 theorem mg1_embedded_departure_chain {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
-    (rate : ℝ≥0) (_hrate : 0 < rate) (B : Measure ℝ≥0)
+    (rate : ℝ≥0) (B : Measure ℝ≥0)
     [IsProbabilityMeasure B] (A : ℕ → Ω → ℕ) (hmA : ∀ n, Measurable (A n))
     (hindA : iIndepFun A P) (hlaw : ∀ n, HasLaw (A n) (B.bind fun t ↦ poissonMeasure (rate * t)) P)
     (initial : ℕ) (total : ℕ → Ω → ℕ) (h₀ : ∀ ω, total 0 ω = initial)

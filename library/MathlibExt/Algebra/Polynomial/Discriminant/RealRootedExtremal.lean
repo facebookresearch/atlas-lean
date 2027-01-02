@@ -163,22 +163,9 @@ private lemma weight_recurrence {K : Type*} [Field K] [CharZero K]
       ((2 * k + 1 : ℕ) : K) =
       (d.choose (2 * k) : K) * ((d - 2 * k : ℕ) : K) *
       ((d - 2 * k - 1 : ℕ) : K) := by
-    have h₁ := congrArg (Nat.cast : ℕ → K) (Nat.choose_succ_right_eq d (2 * k))
-    have h₂ := congrArg (Nat.cast : ℕ → K) (Nat.choose_succ_right_eq d (2 * k + 1))
-    push_cast at h₁ h₂
-    rw [show d - (2 * k + 1) = d - 2 * k - 1 by omega] at h₂
-    calc
-      _ = (d.choose (2 * k + 1) : K) * ((d - 2 * k - 1 : ℕ) : K) *
-          ((2 * k + 1 : ℕ) : K) := by
-        convert congrArg (fun x : K => x * ((2 * k + 1 : ℕ) : K)) h₂ using 1
-        push_cast
-        ring
-      _ = _ := by
-        calc
-          _ = ((d.choose (2 * k + 1) : K) * ((2 * k + 1 : ℕ) : K)) *
-            ((d - 2 * k - 1 : ℕ) : K) := by ring
-          _ = _ := by rw [show (d.choose (2 * k + 1) : K) * ((2 * k + 1 : ℕ) : K) =
-              (d.choose (2 * k) : K) * ((d - 2 * k : ℕ) : K) by simpa using h₁]
+    norm_cast
+    rw [Nat.choose_succ_right_eq d (2 * k + 1), mul_right_comm,
+      Nat.choose_succ_right_eq, Nat.sub_add_eq]
   simp only [pseudoJacobiWeight, Finset.prod_range_succ, show 2 * (k + 1) = 2 * k + 2 by omega]
   rw [div_mul_eq_div_mul_one_div]
   calc
@@ -912,36 +899,49 @@ private lemma endpoint_small (d : ℕ) (hd : 2 ≤ d) (x : Fin d → ℝ)
 
 private lemma value_strictAnti (d : ℕ) (hd : 2 ≤ d) :
     StrictAntiOn (pseudoJacobiWeightSum d) (Set.Ioi (2 * (d : ℝ) - 3)) := by
-  intro l hl r hr hlr
+  intro l hl r _ hlr
   change 2 * (d : ℝ) - 3 < l at hl
-  change 2 * (d : ℝ) - 3 < r at hr
-  apply Finset.sum_lt_sum
-  · intro k hk
-    by_cases hk0 : k = 0
-    · simp [hk0, weight_zero]
-    have hk' : k ≤ d / 2 := by simpa only [Finset.mem_range, Nat.lt_succ_iff] using hk
-    apply le_of_lt
+  have hpos (j : ℕ) : 0 < l - 2 * d + 2 * (j : ℝ) + 3 := by
+    linarith [Nat.cast_nonneg (α := ℝ) j]
+  have hlt (k : ℕ) (hk : k ≤ d / 2) (hk0 : 0 < k) :
+      pseudoJacobiWeight d r k < pseudoJacobiWeight d l k := by
     unfold pseudoJacobiWeight
     apply div_lt_div_of_pos_left
     · apply mul_pos
       · exact_mod_cast Nat.choose_pos (show 2 * k ≤ d by omega)
       · exact Finset.prod_pos (by intro j hj; positivity)
-    · exact Finset.prod_pos (by intro j hj; have : (0 : ℝ) ≤ j := Nat.cast_nonneg _; linarith)
-    · apply Finset.prod_lt_prod_of_nonempty₀
-      · intro j hj
-        have : (0 : ℝ) ≤ j := Nat.cast_nonneg _
-        linarith
-      · intro j hj
-        linarith
-      · exact ⟨0, Finset.mem_range.mpr (Nat.pos_of_ne_zero hk0)⟩
-  · refine ⟨1, Finset.mem_range.mpr (by omega), ?_⟩
-    simp only [pseudoJacobiWeight, Finset.prod_range_succ, Finset.prod_range_zero,
-      Nat.cast_zero, mul_zero, add_zero, Nat.reduceAdd, Nat.cast_one,
-      mul_one, one_mul]
-    apply div_lt_div_of_pos_left
-    · exact_mod_cast Nat.choose_pos hd
-    · linarith
-    · linarith
+    · exact Finset.prod_pos (fun j _ => hpos j)
+    · exact Finset.prod_lt_prod_of_nonempty₀ (fun j _ => hpos j)
+        (by intro j hj; linarith) ⟨0, Finset.mem_range.mpr hk0⟩
+  apply Finset.sum_lt_sum
+  · intro k hk
+    rcases Nat.eq_zero_or_pos k with rfl | hk0
+    · simp [weight_zero]
+    · exact (hlt k (Nat.le_of_lt_succ (Finset.mem_range.mp hk)) hk0).le
+  · exact ⟨1, Finset.mem_range.mpr (by omega), hlt 1 (by omega) one_pos⟩
+
+/-- For $d > 0$ and any $d$ elements $x_i$ of a field, the discriminant of
+$\prod_i (X-x_i)$ times $(-1)^{d(d-1)/2}$ is the product of $x_i-x_j$ over ordered
+pairs of distinct indices. -/
+private lemma rootPolynomial_signed_discr {K : Type*} [inst : Field K] {d : ℕ}
+    (hd : 0 < d) (x : Fin d → K) :
+    (-1) ^ (d * (d - 1) / 2) * (rootPolynomial x).discr =
+      ∏ i, ∏ j ∈ Finset.univ.erase i, (x i - x j) := by
+  have hdeg := natDegree_derivative_le (rootPolynomial x)
+  have hr := resultant_prod_left Finset.univ (fun i => X - C (x i))
+    (rootPolynomial x).derivative _ (by simp) hdeg
+  change (rootPolynomial x).resultant _ (rootPolynomial x).natDegree _ = _ at hr
+  rw [resultant_deriv (natDegree_pos_iff_degree_pos.mp (by rwa [rootPolynomial_degree])),
+    (rootPolynomial_monic x).leadingCoeff, mul_one] at hr
+  rw [rootPolynomial_degree] at hr hdeg
+  simpa only [natDegree_X_sub_C, resultant_X_sub_C_left _ _ _ hdeg,
+    rootPolynomial_deriv_root] using hr
+
+private lemma root_discriminant_square {d : ℕ} (hd : 0 < d) (x : Fin d → ℝ) :
+    (rootPolynomial x).discr ^ 2 = rootObjective x := by
+  have h := congrArg (fun r : ℝ => r ^ 2) (rootPolynomial_signed_discr hd x)
+  simpa [rootObjective, Finset.prod_pow, mul_pow, ← pow_mul,
+    mul_comm (d * (d - 1) / 2) 2] using h
 
 private lemma normalized_extremal (d : ℕ) (hd : 2 ≤ d) (m : ℝ)
     (hm : 1 < m) (hm' : m ≤ (2 : ℝ) ^ (d - 1)) :
@@ -960,26 +960,22 @@ private lemma normalized_extremal (d : ℕ) (hd : 2 ≤ d) (m : ℝ)
       (fun y hy => hmax y (hy.trans hxv))
     have hl := multiplier_lower hd x hxi l he
     have hs := multiplier_spectral hd x hxi l he
-    by_cases heq : l = 2 * d - 2
-    · subst l
-      have hf := endpoint_small d hd x (by rw [hxv]; nlinarith [pow_pos (by norm_num : (0 : ℝ) < 2) (d - 1)]) hs
-      have hv : pseudoJacobiWeightSum d (2 * d - 2) = m := by
-        have h := rootPolynomial_eval_I x
-        rw [hxv, hf, extremal_norm_eval_I d _ hl] at h
-        nlinarith [value_pos d _ hl]
-      exact ⟨_, le_rfl, hv, hf⟩
-    · have hf := spectral_classify hd l hl heq (rootPolynomial x)
-        (rootPolynomial_monic x) (rootPolynomial_degree x) hs
-      have hv : pseudoJacobiWeightSum d l = m := by
-        have h := rootPolynomial_eval_I x
-        rw [hxv, hf, extremal_norm_eval_I d l hl] at h
-        nlinarith [value_pos d l hl]
-      have hbound : 2 * (d : ℝ) - 2 ≤ l := by
-        by_contra! hb
-        have h := value_strictAnti d hd hl (by change 2 * (d : ℝ) - 3 < 2 * d - 2; linarith) hb
-        rw [value_endpoint d hd, hv] at h
-        linarith
-      exact ⟨l, hbound, hv, hf⟩
+    have hf : rootPolynomial x = pseudoJacobi d 1 l := by
+      by_cases heq : l = 2 * d - 2
+      · subst l
+        apply endpoint_small d hd x _ hs
+        rw [hxv]
+        exact pow_le_pow_left₀ (by linarith) hm' _
+      · exact spectral_classify hd l hl heq _ (rootPolynomial_monic x) (rootPolynomial_degree x) hs
+    have hv : pseudoJacobiWeightSum d l = m := by
+      have h := rootPolynomial_eval_I x
+      rw [hxv, hf, extremal_norm_eval_I d l hl] at h
+      exact (sq_eq_sq₀ (value_pos d l hl).le (by linarith)).mp h
+    refine ⟨l, ?_, hv, hf⟩
+    by_contra! hb
+    have h := value_strictAnti d hd hl (by change 2 * (d : ℝ) - 3 < 2 * d - 2; linarith) hb
+    rw [value_endpoint d hd, hv] at h
+    exact h.not_ge hm'
   obtain ⟨x, hx, hxi, hmax⟩ := exists_rootMaximum d (by omega) m hm
   obtain ⟨l, hl, hv, hf⟩ := classify x hx hxi hmax
   have unique (r : ℝ) (hr : 2 * d - 2 ≤ r) (hrv : pseudoJacobiWeightSum d r = m) : r = l :=
@@ -993,18 +989,8 @@ private lemma normalized_extremal (d : ℕ) (hd : 2 ≤ d) (m : ℝ)
     rwa [unique r hr hrv] at hrf
   · intro h
     have hpoly : rootPolynomial y = rootPolynomial x := h.trans hf.symm
-    have hres (z : Fin d → ℝ) :
-        rootObjective z = ((rootPolynomial z).resultant (rootPolynomial z).derivative d (d - 1)) ^ 2 := by
-      have hdeg : (rootPolynomial z).derivative.natDegree ≤ d - 1 := by
-        simpa only [rootPolynomial_degree] using natDegree_derivative_le (rootPolynomial z)
-      have hr := resultant_prod_left Finset.univ (fun i => X - C (z i))
-        (rootPolynomial z).derivative (d - 1) (by simp) hdeg
-      change (rootPolynomial z).resultant _ (rootPolynomial z).natDegree _ = _ at hr
-      rw [rootPolynomial_degree] at hr
-      rw [hr]
-      simp only [natDegree_X_sub_C, resultant_X_sub_C_left _ _ _ hdeg,
-        rootPolynomial_deriv_root, rootObjective, Finset.prod_pow]
-    rw [hres, hres, hpoly]
+    have hd0 : 0 < d := by omega
+    rw [← root_discriminant_square hd0 y, ← root_discriminant_square hd0 x, hpoly]
 
 private noncomputable def pairDiscriminant {K : Type*} [CommRing K] {d : ℕ}
     (x : Fin d → K) : K := ∏ i, ∏ j ∈ Finset.Iio i, (x i - x j) ^ 2
@@ -1048,43 +1034,14 @@ private lemma offdiag_product {K : Type*} [CommRing K] {d : ℕ} (x : Fin d → 
 private lemma root_discriminant {K : Type*} [Field K] [CharZero K]
     {d : ℕ} (hd : 0 < d) (x : Fin d → K) :
     (rootPolynomial x).discr = pairDiscriminant x := by
-  have hp := rootPolynomial_monic x
-  have hdeg : (rootPolynomial x).derivative.natDegree ≤ d - 1 := by
-    simpa only [rootPolynomial_degree] using natDegree_derivative_le (rootPolynomial x)
-  have hr := resultant_prod_left Finset.univ (fun i => X - C (x i))
-    (rootPolynomial x).derivative (d - 1) (by simp) hdeg
-  change (rootPolynomial x).resultant _ (rootPolynomial x).natDegree _ = _ at hr
-  have he := resultant_deriv (f := rootPolynomial x) (by
-    rw [← natDegree_pos_iff_degree_pos, rootPolynomial_degree]
-    exact hd)
-  rw [rootPolynomial_degree] at hr he
-  simp only [natDegree_X_sub_C, resultant_X_sub_C_left _ _ _ hdeg,
-    rootPolynomial_deriv_root, offdiag_product] at hr
-  rw [he, hp.leadingCoeff, mul_one] at hr
+  have hr := rootPolynomial_signed_discr hd x
+  rw [offdiag_product] at hr
   exact mul_left_cancel₀ (pow_ne_zero _ (neg_ne_zero.mpr one_ne_zero)) hr
 
 private lemma root_discriminant_nonneg {d : ℕ} (hd : 0 < d) (x : Fin d → ℝ) :
     0 ≤ (rootPolynomial x).discr := by
   rw [root_discriminant hd]
   exact Finset.prod_nonneg (by intro i hi; exact Finset.prod_nonneg (by intros; positivity))
-
-private lemma root_discriminant_square {d : ℕ} (hd : 0 < d) (x : Fin d → ℝ) :
-    (rootPolynomial x).discr ^ 2 = rootObjective x := by
-  have he := resultant_deriv (f := rootPolynomial x) (by
-    rw [← natDegree_pos_iff_degree_pos, rootPolynomial_degree]
-    exact hd)
-  have hdeg : (rootPolynomial x).derivative.natDegree ≤ d - 1 := by
-    simpa only [rootPolynomial_degree] using natDegree_derivative_le (rootPolynomial x)
-  have hr := resultant_prod_left Finset.univ (fun i => X - C (x i))
-    (rootPolynomial x).derivative (d - 1) (by simp) hdeg
-  change (rootPolynomial x).resultant _ (rootPolynomial x).natDegree _ = _ at hr
-  rw [rootPolynomial_degree] at hr he
-  simp only [natDegree_X_sub_C, resultant_X_sub_C_left _ _ _ hdeg,
-    rootPolynomial_deriv_root] at hr
-  rw [he, (rootPolynomial_monic x).leadingCoeff, mul_one] at hr
-  have h := congrArg (fun r : ℝ => r ^ 2) hr
-  simpa [rootObjective, Finset.prod_pow, mul_pow, ← pow_mul,
-    mul_comm (d * (d - 1) / 2) 2] using h
 
 private lemma derivative_scale {K : Type*} [Field K] [CharZero K] (f : K[X]) (a : K) :
     (f.scaleRoots a).derivative = f.derivative.scaleRoots a := by
@@ -1154,14 +1111,14 @@ private lemma real_extremal (d : ℕ) (hd : 2 ≤ d) (a m : ℝ) (ha : 0 < a)
     ((div_le_iff₀ had).mpr hm')
   have hg : (rootPolynomial x).scaleRoots a = pseudoJacobi d a l := by
     rw [hxf, extremal_scale]
+  have scaled_norm (z : Fin d → ℝ) :
+      ‖((rootPolynomial z).scaleRoots a).eval₂ Complex.ofRealHom ((a : ℂ) * Complex.I)‖ =
+        a ^ d * ‖(rootPolynomial z).eval₂ Complex.ofRealHom Complex.I‖ := by
+    have cast : Complex.ofRealHom a = (a : ℂ) := rfl
+    rw [← cast, scaleRoots_eval₂_mul, rootPolynomial_degree, cast, norm_mul, norm_pow,
+      Complex.norm_real, Real.norm_eq_abs, abs_of_pos ha]
   have hgeval : ‖(pseudoJacobi d a l).eval₂ Complex.ofRealHom ((a : ℂ) * Complex.I)‖ = m := by
-    rw [← hg]
-    change ‖(rootPolynomial x).scaleRoots a |>.eval₂ Complex.ofRealHom (Complex.ofRealHom a * Complex.I)‖ = m
-    rw [scaleRoots_eval₂_mul, rootPolynomial_degree]
-    change ‖(a : ℂ) ^ d * (rootPolynomial x).eval₂ Complex.ofRealHom Complex.I‖ = m
-    rw [norm_mul, norm_pow,
-      Complex.norm_real, Real.norm_eq_abs, abs_of_pos ha, hxf,
-      extremal_norm_eval_I d l (by linarith), hv]
+    rw [← hg, scaled_norm x, hxf, extremal_norm_eval_I d l (by linarith), hv]
     exact mul_div_cancel₀ m had.ne'
   refine ⟨l, hl, hv, hu, ?_, hgeval, ?_⟩
   · rw [← hg]
@@ -1175,41 +1132,27 @@ private lemma real_extremal (d : ℕ) (hd : 2 ≤ d) (a m : ℝ) (ha : 0 < a)
       funext i
       exact mul_div_cancel₀ _ ha.ne'
     have hyn : ‖(rootPolynomial y).eval₂ Complex.ofRealHom Complex.I‖ = m / a ^ d := by
-      rw [← hyf] at heval
-      change ‖(rootPolynomial y).scaleRoots a |>.eval₂ Complex.ofRealHom (Complex.ofRealHom a * Complex.I)‖ = m at heval
-      rw [scaleRoots_eval₂_mul, rootPolynomial_degree] at heval
-      change ‖(a : ℂ) ^ d * (rootPolynomial y).eval₂ Complex.ofRealHom Complex.I‖ = m at heval
-      rw [norm_mul, norm_pow,
-        Complex.norm_real, Real.norm_eq_abs, abs_of_pos ha] at heval
-      exact (eq_div_iff had.ne').mpr (by nlinarith [heval])
+      rw [← hyf, scaled_norm y] at heval
+      exact (eq_div_iff had.ne').mpr ((mul_comm _ _).trans heval)
     have hyv : rootProduct y = (m / a ^ d) ^ 2 := by rw [← rootPolynomial_eval_I y, hyn]
     obtain ⟨hle, heq⟩ := hmax y hyv
     have hd0 : 0 < d := by omega
     have hxnon := root_discriminant_nonneg hd0 x
     have hynon := root_discriminant_nonneg hd0 y
-    have hdisc : (rootPolynomial y).discr ≤ (rootPolynomial x).discr := by
-      rw [← root_discriminant_square hd0 y, ← root_discriminant_square hd0 x] at hle
-      nlinarith
+    rw [← root_discriminant_square hd0 y, ← root_discriminant_square hd0 x] at hle heq
+    rw [sq_le_sq₀ hynon hxnon] at hle
+    rw [sq_eq_sq₀ hynon hxnon] at heq
     have hscale : 0 < a ^ (d * (d - 1)) := pow_pos ha _
-    have hdY := monic_discr_scale (rootPolynomial y) (rootPolynomial_monic y)
-      (by rw [rootPolynomial_degree]; exact hd0) a
-    have hdX := monic_discr_scale (rootPolynomial x) (rootPolynomial_monic x)
-      (by rw [rootPolynomial_degree]; exact hd0) a
-    rw [rootPolynomial_degree, hyf] at hdY
-    rw [rootPolynomial_degree, hg] at hdX
-    refine ⟨?_, ?_⟩
-    · rw [hdY, hdX]
-      exact mul_le_mul_of_nonneg_left hdisc hscale.le
-    · constructor
-      · intro h
-        rw [hdY, hdX] at h
-        have hdEq := mul_left_cancel₀ hscale.ne' h
-        have hoEq : rootObjective y = rootObjective x := by
-          rw [← root_discriminant_square hd0 y, ← root_discriminant_square hd0 x, hdEq]
-        have hp := heq.mp hoEq
-        rw [← hyf, hp, extremal_scale]
-      · intro h
-        rw [h]
+    have scaled_discr (v : Fin d → ℝ) : ((rootPolynomial v).scaleRoots a).discr =
+        a ^ (d * (d - 1)) * (rootPolynomial v).discr := by
+      simpa only [rootPolynomial_degree] using
+        monic_discr_scale _ (rootPolynomial_monic v) (by rwa [rootPolynomial_degree]) a
+    rw [← hyf, ← hg]
+    refine ⟨?_, ?_, fun h => congrArg Polynomial.discr h⟩
+    all_goals rw [scaled_discr, scaled_discr]
+    · exact mul_le_mul_of_nonneg_left hle hscale.le
+    · intro h
+      rw [heq.mp (mul_left_cancel₀ hscale.ne' h), hxf]
 
 private lemma spectral_derivative {K : Type*} [Field K]
     (d : ℕ) (hd : 0 < d) (a l : K) (f : K[X]) (hf : spectralOp d a l f = 0) :
@@ -1222,20 +1165,25 @@ private lemma spectral_derivative {K : Type*} [Field K]
   simp only [map_sub, map_mul, map_add, map_ofNat, map_natCast, map_one] at h
   linear_combination h
 
+private lemma generic_shift (l : ℂ) (hl : ∀ r : ℤ, l ≠ (r : ℂ)) :
+    ∀ r : ℤ, l - 2 ≠ (r : ℂ) := by
+  intro r hr
+  apply hl (r + 2)
+  push_cast
+  linear_combination hr
+
+private lemma generic_den (d : ℕ) (l : ℂ) (hl : ∀ r : ℤ, l ≠ (r : ℂ)) :
+    ∀ j < d / 2, l - 2 * d + 2 * (j : ℂ) + 3 ≠ 0 := by
+  intro j hj h
+  apply hl (2 * (d : ℤ) - 2 * j - 3)
+  push_cast
+  linear_combination h
+
 private lemma extremal_derivative (d : ℕ) (hd : 2 ≤ d) (l : ℂ)
     (hl : ∀ r : ℤ, l ≠ (r : ℂ)) :
     (pseudoJacobi d 1 l).derivative = C (d : ℂ) * pseudoJacobi (d - 1) 1 (l - 2) := by
-  have hden : ∀ j < d / 2, l - 2 * (d : ℂ) + 2 * (j : ℂ) + 3 ≠ 0 := by
-    intro j hj h
-    apply hl (2 * d - 2 * j - 3)
-    push_cast
-    linear_combination h
-  have hden' : ∀ j < (d - 1) / 2,
-      l - 2 - 2 * ((d - 1 : ℕ) : ℂ) + 2 * (j : ℂ) + 3 ≠ 0 := by
-    intro j hj
-    rw [Nat.cast_sub (by omega : 1 ≤ d), Nat.cast_one]
-    convert hden j (by omega) using 1
-    ring
+  have hden := generic_den d l hl
+  have hden' := generic_den (d - 1) (l - 2) (generic_shift l hl)
   apply spectral_unique (d - 1) 1 (l - 2)
   · rw [natDegree_derivative, extremal_degree]
   · exact (natDegree_C_mul_le _ _).trans (extremal_degree_le _ _ _)
@@ -1285,13 +1233,6 @@ private noncomputable def rawDisc (d : ℕ) (l : ℂ) : ℂ :=
     (∏ j ∈ Finset.range d, (l - 2 * (j : ℂ)) ^ (2 * j)) /
     ∏ j ∈ Finset.range d, (l - d + 1 - (j : ℂ)) ^ (d + j - 1)
 
-private lemma generic_shift (l : ℂ) (hl : ∀ r : ℤ, l ≠ (r : ℂ)) :
-    ∀ r : ℤ, l - 2 ≠ (r : ℂ) := by
-  intro r hr
-  apply hl (r + 2)
-  push_cast
-  linear_combination hr
-
 private lemma generic_sub (l : ℂ) (hl : ∀ r : ℤ, l ≠ (r : ℂ)) (d j : ℕ) :
     l - d + 1 - j ≠ 0 := by
   intro h
@@ -1303,13 +1244,6 @@ private lemma generic_even_sub (l : ℂ) (hl : ∀ r : ℤ, l ≠ (r : ℂ)) (j 
     l - 2 * (j : ℂ) ≠ 0 := by
   intro h
   apply hl (2 * (j : ℤ))
-  push_cast
-  linear_combination h
-
-private lemma generic_den (d : ℕ) (l : ℂ) (hl : ∀ r : ℤ, l ≠ (r : ℂ)) :
-    ∀ j < d / 2, l - 2 * d + 2 * (j : ℂ) + 3 ≠ 0 := by
-  intro j hj h
-  apply hl (2 * (d : ℤ) - 2 * j - 3)
   push_cast
   linear_combination h
 
@@ -1518,59 +1452,23 @@ private lemma consecutive_product_parity {M : Type*} [CommMonoid M]
     (∏ j ∈ Finset.range d, u (d + j - 1)) =
       (∏ k ∈ Finset.Ico (d / 2) d, u (2 * k)) *
       ∏ k ∈ Finset.Ico ((d + 1) / 2) d, u (2 * k - 1) := by
-  classical
+  have part (b : ℕ) (hb : b ≤ 1) :
+      (∏ j ∈ (Finset.range d).filter (fun j => (d + j - 1) % 2 = b), u (d + j - 1)) =
+        ∏ k ∈ Finset.Ico ((d + b) / 2) d, u (2 * k - b) := by
+    apply Finset.prod_bij' (fun j _ => (d + j - 1 + b) / 2) (fun k _ => 2 * k - b + 1 - d)
+    all_goals
+      intro j hj
+      simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_Ico] at hj ⊢
+    · omega
+    · omega
+    · omega
+    · omega
+    · exact congrArg u (by omega)
   rw [← Finset.prod_filter_mul_prod_filter_not (Finset.range d)
     (fun j => (d + j - 1) % 2 = 0)]
-  congr 1
-  · apply Finset.prod_bij (fun j _ => (d + j - 1) / 2)
-    · intro j hj
-      simp only [Finset.mem_filter, Finset.mem_range] at hj
-      simp only [Finset.mem_Ico]
-      omega
-    · intro j hj k hk he
-      simp only [Finset.mem_filter, Finset.mem_range] at hj hk
-      omega
-    · intro k hk
-      simp only [Finset.mem_Ico] at hk
-      refine ⟨2 * k + 1 - d, ?_, ?_⟩
-      · simp only [Finset.mem_filter, Finset.mem_range]
-        omega
-      · omega
-    · intro j hj
-      simp only [Finset.mem_filter, Finset.mem_range] at hj
-      congr 1
-      omega
-  · apply Finset.prod_bij (fun j _ => (d + j) / 2)
-    · intro j hj
-      simp only [Finset.mem_filter, Finset.mem_range] at hj
-      simp only [Finset.mem_Ico]
-      omega
-    · intro j hj k hk he
-      simp only [Finset.mem_filter, Finset.mem_range] at hj hk
-      omega
-    · intro k hk
-      simp only [Finset.mem_Ico] at hk
-      refine ⟨2 * k - d, ?_, ?_⟩
-      · simp only [Finset.mem_filter, Finset.mem_range]
-        omega
-      · omega
-    · intro j hj
-      simp only [Finset.mem_filter, Finset.mem_range] at hj
-      congr 1
-      omega
-
-private lemma range_product_from_one {M : Type*} [CommMonoid M] (n : ℕ) (u : ℕ → M)
-    (h : u 0 = 1) : (∏ j ∈ Finset.range n, u j) = ∏ j ∈ Finset.Icc 1 (n - 1), u j := by
-  symm
-  apply Finset.prod_subset
-  · intro j hj
-    simp only [Finset.mem_Icc] at hj
-    simp only [Finset.mem_range]
-    omega
-  · intro j hj hn
-    simp only [Finset.mem_Icc, not_and, Finset.mem_range] at hj hn
-    have : j = 0 := by omega
-    simpa [this] using h
+  have odd (n : ℕ) : n % 2 = 1 ↔ ¬ n % 2 = 0 := by omega
+  simpa only [Nat.add_zero, Nat.sub_zero, odd] using
+    congrArg₂ (· * ·) (part 0 (by omega)) (part 1 le_rfl)
 
 private lemma rawDisc_simplify (d : ℕ) (hd : 2 ≤ d) (l : ℂ)
     (hl : ∀ r : ℤ, l ≠ (r : ℂ)) : rawDisc d l = pseudoJacobiDiscrFormula d 1 l := by
@@ -1605,15 +1503,14 @@ private lemma rawDisc_simplify (d : ℕ) (hd : 2 ≤ d) (l : ℂ)
     (fun k => (l - 2 * (k : ℂ)) ^ (2 * k)) (show d / 2 ≤ d by omega)
   have htail : (∏ k ∈ Finset.Ico (d / 2) d, (l - 2 * (k : ℂ)) ^ (2 * k)) ≠ 0 := by
     exact Finset.prod_ne_zero_iff.mpr (fun k hk => pow_ne_zero _ (generic_even_sub l hl k))
-  have hrange := range_product_from_one (d / 2)
-    (fun k => (l - 2 * (k : ℂ)) ^ (2 * k)) (by simp)
-  have hinterval : Finset.Ico ((d + 1) / 2) d = Finset.Icc ((d + 1) / 2) (d - 1) := by
-    ext k
-    simp only [Finset.mem_Ico, Finset.mem_Icc]
-    omega
+  have hrange := Finset.prod_range_mul_prod_Ico
+    (fun k => (l - 2 * (k : ℂ)) ^ (2 * k)) (show 1 ≤ d / 2 by omega)
+  have hinterval (m n : ℕ) (hn : 0 < n) : Finset.Icc m (n - 1) = Finset.Ico m n := by
+    simpa only [Nat.pred_eq_pred, Nat.pred_eq_sub_one] using
+      Finset.Icc_pred_right_eq_Ico_of_not_isMin (not_isMin_of_lt hn) m
   unfold rawDisc pseudoJacobiDiscrFormula
-  rw [← hnum, hden, hrange, hinterval]
-  simp only [one_pow, one_mul]
+  rw [← hnum, hden, ← hrange, hinterval 1 (d / 2) (by omega), hinterval _ d (by omega)]
+  simp only [Finset.prod_range_one, mul_zero, pow_zero, one_pow, one_mul]
   field_simp
 
 private lemma admissible_den (d : ℕ) (l : ℂ)

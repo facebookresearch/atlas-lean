@@ -15,14 +15,23 @@ Minimizing a cost $C(q)$ of the delivered quantity over raw orders is then the s
 
 ## Depends on
 
+- [Real square root](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
+- [Expected value of a random variable](../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
+- [Critical-fractile optimality in the newsvendor model](../newsvendor-model/critical-fractile-optimality.md): the cost and the two distribution-function inequalities.
+
 ## Proof depends on
+
+- [A minimum bound under precomposition](minimum-bound-under-precomposition.md)
 
 ## Expansion
 
-Link the economic-order-quantity and critical-fractile newsvendor results once their pages are in the graph, and state this page
-as their instance under a deterministic yield.
+- The correspondence between optimal raw orders and optimal delivered quantities for positive yield.
+- The [economic order quantity](../economic-order-quantity/README.md) for positive costs and the boundary cases with zero setup or holding cost.
+- The optimal orders for two-point demand, including the interval of optima at the critical probability.
 
 ## Sources
 
-- F. W. Harris, How many parts to make at once, *Factory, The Magazine of Management* 10 (1913) 135–136.
-- K. J. Arrow, T. Harris and J. Marschak, Optimal inventory policy, *Econometrica* 19 (1951) 250–272.
+The deterministic-yield result and its two applications are derived here. The following references concern the inventory models only.
+
+- F. W. Harris, How many parts to make at once, *Factory, The Magazine of Management* 10 (1913) 135–136 (not read; unverified).
+- K. J. Arrow, T. Harris and J. Marschak, Optimal inventory policy, *Econometrica* 19 (1951) 250–272 (not read; unverified).

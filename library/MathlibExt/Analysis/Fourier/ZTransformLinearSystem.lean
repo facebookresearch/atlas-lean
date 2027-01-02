@@ -65,7 +65,7 @@ private theorem mem_oneSidedRoc_of_summable {f : ℕ → ℂ} {z : ℂ} (hz : z 
 /-- On its region of absolute convergence, the one-sided transform is the sum of its series. -/
 private theorem hasSum_zTransformOneSided {f : ℕ → ℂ} {z : ℂ} (hz : z ∈ oneSidedRoc f) :
     HasSum (fun k : ℕ => z ^ (-(k : ℤ)) * f k) (zTransformOneSided f z) := by
-  rw [zTransformOneSided_eq_tsum hz]
+  rw [zTransformOneSided_eq_tsum]
   have hs : Summable fun k : ℕ => f k * z ^ (-(k : ℤ)) := (mem_oneSidedRoc_iff.mp hz).2.of_norm
   simpa only [mul_comm] using hs.hasSum
 

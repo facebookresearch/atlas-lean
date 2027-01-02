@@ -20,4 +20,4 @@ Higher-dimensional finite-element theory: conforming simplicial Lagrange element
 - [D. Boffi, F. Brezzi, and M. Fortin, *Mixed Finite Element Methods and Applications*, Springer, 2013](https://doi.org/10.1007/978-3-642-36519-5).
 - [M. Ainsworth and J. T. Oden, *A Posteriori Error Estimation in Finite Element Analysis*, Wiley, 2000](https://doi.org/10.1002/9781118032824).
 - D. N. Arnold, *Lecture notes on Numerical Analysis of Partial Differential Equations*, 2017–2018 (last modified 22 March 2018), University of Minnesota, MATH 8445–8446, Chapter 4, Sections 7–8. <https://www-users.cse.umn.edu/~arnold/8445-8446.17-18/notes.pdf>
-- T. A. Driscoll and R. J. Braun, *Fundamentals of Numerical Computation*, online edition, Section 10.6, "The Galerkin method". <https://fncbook.com/galerkin>
+- T. A. Driscoll and R. J. Braun, *Fundamentals of Numerical Computation*, online edition, Section 10.6, "The Galerkin method".

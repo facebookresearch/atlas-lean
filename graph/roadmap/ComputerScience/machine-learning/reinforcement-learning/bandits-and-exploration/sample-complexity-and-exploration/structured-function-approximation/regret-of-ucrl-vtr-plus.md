@@ -1,16 +1,28 @@
 # Regret of UCRL-VTR+ in linear mixture MDPs
 
-UCRL-VTR+ combines optimistic value iteration with variance-weighted value-targeted regression. In an inhomogeneous episodic $B$-bounded linear mixture MDP it has regret $\tilde O\big(\sqrt{d^2H^2 + dH^3}\,\sqrt T + d^2H^3 + d^3H^2\big)$ over $T = KH$ steps with probability $1-5\delta$, which is $\tilde O(dH\sqrt T)$ when $d \ge H$ and $T \ge d^4H^2 + d^3H^3$.
+UCRL-VTR+ combines optimistic value iteration with variance-weighted value-targeted regression. In an inhomogeneous episodic $B$-bounded linear mixture MDP it has regret $\tilde O\big(\sqrt{d^2H^2 + dH^3}\,\sqrt T + d^2H^3 + d^3H^2\big)$ over $T = KH$ steps with probability at least $1-5\delta$, which is $\tilde O(dH\sqrt T)$ when $d \ge H$ and $T \ge d^4H^2 + d^3H^3$.
 
-**Setting.** $M_{\Theta^\star}$ is an inhomogeneous, episodic, $B$-bounded [linear mixture MDP](linear-mixture-mdp.md) with known admissible features $\phi(s' \mid s,a) \in \mathbb{R}^d$, unknown $\theta^\star_h$ with $\lVert\theta^\star_h\rVert_2 \le B$, known deterministic rewards $r_h \in [0,1]$, countable states and finitely many actions. In episode $k$ the environment picks $s^k_1$ and the agent follows $\pi^k$; the regret after $K$ episodes is $\mathrm{Regret}(M_{\Theta^\star}, K) = \sum_{k=1}^K [V^\ast_1(s^k_1) - V^{\pi^k}_1(s^k_1)]$.
+**Setting.** Let $d,H,K$ be positive integers and $B>0$. The inhomogeneous episodic $B$-bounded [linear mixture MDP](linear-mixture-mdp.md) $M_{\Theta^\star}$ has a nonempty countable state space $\mathcal S$, a nonempty finite action set $\mathcal A$, horizon $H$ and known deterministic rewards $r_h(s,a)\in[0,1]$. The transition law $P_h(\cdot\mid s,a)$ has known admissible features $\phi(s'\mid s,a)\in\mathbb R^d$ and unknown parameter $\theta_h^\star$ of Euclidean norm at most $B$. Write $P_h f$ for the next-state expectation of $f$ and $\phi_f(s,a)=\sum_{s'}\phi(s'\mid s,a)f(s')$.
 
-**Algorithm (UCRL-VTR+), in outline.** For each $h$ it keeps two ridge estimates: a weighted first-moment estimate $\hat\theta_{k,h}$, from regressing $V_{j,h+1}(s^j_{h+1})$ on $\phi_{V_{j,h+1}}(s^j_h,a^j_h)$ with weights $\bar\sigma_{j,h}^{-2}$, and an unweighted second-moment estimate $\tilde\theta_{k,h}$, from regressing $V^2_{j,h+1}(s^j_{h+1})$ on $\phi_{V^2_{j,h+1}}(s^j_h,a^j_h)$. The variance estimate (the source's Eq. (5.6)) is
+In episode $k$ the environment chooses the initial state $s_1^k$ and the agent follows the greedy policy $\pi^k$. Write $V_h^\pi(s)$ for the expected reward from stage $h$ through $H$ under $\pi$ starting at $s$, and $V_h^*(s)$ for its optimum over policies. Both terminal values at $H+1$ are zero. Regret compares values in the true model, not the sampled returns:
 
 $$
-(\bar{\mathbb{V}}_{k,h}V_{k,h+1})(s^k_h,a^k_h) = \big[\langle \phi_{V^2_{k,h+1}}(s^k_h,a^k_h), \tilde\theta_{k,h}\rangle\big]_{[0,H^2]} - \big[\langle \phi_{V_{k,h+1}}(s^k_h,a^k_h), \hat\theta_{k,h}\rangle\big]_{[0,H]}^2,
+\mathrm{Regret}(M_{\Theta^\star},K)=\sum_{k=1}^K\big[V_1^*(s_1^k)-V_1^{\pi^k}(s_1^k)\big].
 $$
 
-where $[x]_{[a,b]}$ clips $x$ to $[a,b]$. With an error allowance $E_{k,h}$ (the source's Eq. (5.8)), the algorithm sets $\bar\sigma_{k,h}^2 = \max\{H^2/d,\ (\bar{\mathbb{V}}_{k,h}V_{k,h+1})(s^k_h,a^k_h) + E_{k,h}\}$. The optimistic values are $Q_{k,h} = \min\{H,\ r_h + \langle\hat\theta_{k,h}, \phi_{V_{k,h+1}}\rangle + \hat\beta_k \lVert \hat\Sigma_{k,h}^{-1/2}\phi_{V_{k,h+1}} \rVert_2\}$, where $\hat\Sigma_{k,h}$ is the weighted Gram matrix and $\hat\beta_k$ the confidence radius of the source's Eq. (5.7). The policy is greedy.
+**Algorithm.** Use the fits, radii and variance weights specified in [Joint confidence and variance error for UCRL-VTR+](ucrl-vtr-variance-confidence.md). For each stage $h$, the two ridge fits at episode $k$ use only episodes $j<k$ at that stage. The first regresses the observed continuation value on its value feature with weight $\bar\sigma_{j,h}^{-2}$; the second regresses its square on the feature of the squared function without weighting. The first fit has parameter $\hat\theta_{k,h}$ and Gram matrix $\hat\Sigma_{k,h}$. Starting from $V_{k,H+1}=0$, the greedy policy maximizes the following action values, with a fixed rule for ties:
+
+$$
+\begin{aligned}
+Q_{k,h}(s,a)&=\min\big\{H,\ r_h(s,a)+\langle\hat\theta_{k,h},\phi_{V_{k,h+1}}(s,a)\rangle
+  +\hat\beta_k\lVert\hat\Sigma_{k,h}^{-1/2}\phi_{V_{k,h+1}}(s,a)\rVert_2\big\},\\
+V_{k,h}(s)&=\max_{a\in\mathcal A} Q_{k,h}(s,a).
+\end{aligned}
+$$
+
+The action-value bonus uses $\hat\beta_k$. At the visited pair $(s_h^k,a_h^k)$, the weight denominator is $\bar\sigma_{k,h}^2=\max\{H^2/d,\bar v_{k,h}+E_{k,h}\}$. Here $\bar v_{k,h}$ is the predicted second moment clipped to $[0,H^2]$ minus the square of the predicted first moment clipped to $[0,H]$. The allowance $E_{k,h}$ uses the first-moment radius $\check\beta_k$ and the second-moment radius $\tilde\beta_k$.
+
+Remark 5.1 writes $\check\theta_{k,h}$ for the first-moment estimate; Algorithm 2 and equation (5.6) use the weighted estimate $\hat\theta_{k,h}$. The target follows arXiv:2012.08507v2, which caps $Q_{k,h}$ at $H$; the published version clips it to $[0,H]$ and uses different equation numbers.
 
 **Theorem.** For every $\delta \in (0,1)$, UCRL-VTR+ with confidence parameter $\delta$ and $\lambda = 1/B^2$ has, with probability at least $1 - 5\delta$,
 
@@ -18,35 +30,62 @@ $$
 \mathrm{Regret}(M_{\Theta^\star}, K) = \tilde O\Big(\sqrt{d^2H^2 + dH^3}\,\sqrt{T} + d^2H^3 + d^3H^2\Big), \qquad T = KH .
 $$
 
-**Reading and scope.** For $d \ge H$ and $T \ge d^4H^2 + d^3H^3$ this is $\tilde O(dH\sqrt T)$, matching the [lower bound for linear mixture MDPs](regret-lower-bound-for-linear-mixture-mdps.md) up to logarithmic factors. The guarantee needs only $0 \le \sum_h r_h \le H$ along trajectories. The horizon dependence is for stage-dependent kernels; the source notes that earlier $\tilde O(dH\sqrt T)$ bounds for UCRL-VTR were for time-homogeneous kernels. Computational cost depends on the feature family. For $\phi(s'\mid s,a) = \psi(s') \odot \mu(s,a)$, with an oracle evaluating $\sum_{s'}\psi(s')V(s')$ through $p(d)$ evaluations of $V$, the total cost is $O(\mathrm{poly}(d)|\mathcal{A}|T)$.
+**Reading and scope.** For $d \ge H$ and $T \ge d^4H^2 + d^3H^3$ this is $\tilde O(dH\sqrt T)$, matching the [lower bound for linear mixture MDPs](regret-lower-bound-for-linear-mixture-mdps.md) up to logarithmic factors where its hypotheses also hold. The per-stage reward assumption here gives $0 \le \sum_h r_h \le H$ along trajectories. The horizon dependence is for stage-dependent kernels; the source notes that earlier $\tilde O(dH\sqrt T)$ bounds for UCRL-VTR were for time-homogeneous kernels. Computational cost depends on the feature family. For $\phi(s'\mid s,a) = \psi(s') \odot \mu(s,a)$, with an oracle evaluating $\sum_{s'}\psi(s')V(s')$ through $p(d)$ evaluations of $V$, the total cost is $O(\mathrm{poly}(d)|\mathcal{A}|T)$.
 
 ## Depends on
 
 - [Linear mixture MDP](linear-mixture-mdp.md)
+- [Ridge estimate](../../../../supervised-learning/least-squares-ridge-and-lasso-regression/ridge-estimate.md)
 
 ## Proof depends on
 
-
+- [One-step moments in a linear mixture MDP](../linear-mixture-moments.md)
 - [Bernstein-type self-normalized bound for vector-valued martingales](bernstein-self-normalized-bound.md)
+- [Pointwise error of the UCRL-VTR+ clipped variance estimate](ucrl-vtr-clipped-variance-error.md)
+- [Joint confidence and variance error for UCRL-VTR+](ucrl-vtr-variance-confidence.md)
 - [Elliptical potential lemma](../../multi-armed-bandits/linear-bandits/elliptical-potential-lemma.md)
 - [Azuma's inequality](../../../../../../Probability/concentration-inequalities/azuma-s-inequality/azuma-inequality.md)
-- [Joint confidence and variance error for UCRL-VTR+](ucrl-vtr-variance-confidence.md)
+- [Markov's inequality](../../../../../../Probability/stochastic-calculus/realized-quadratic-variation-from-predictable-qu/measure-ge-le-of-real-integral-div.md)
 
 ## Expansion
 
-The pointwise clipping inequality (Lemma C.1) and the joint confidence bound (Lemma 5.2) give the variance-error allowance. The two coarse ellipsoids use $\check\beta_k$ around $\hat\theta_{k,h}$ in the $\hat\Sigma_{k,h}$-norm and $\tilde\beta_k$ around $\tilde\theta_{k,h}$ in the $\tilde\Sigma_{k,h}$-norm. The leading term of $\check\beta_k$ is $\sqrt d$ times that of $\hat\beta_k$.
+The remaining bounds concern the same run, with $1\le k\le K$ and $1\le h\le H$. Write $g_{k,h}=V_{k,h}-V_h^{\pi^k}$, $g_{k,H+1}=0$, and $S=\sum_{k,h}\bar\sigma_{k,h}^2$. The joint confidence event is the simultaneous event of probability at least $1-3\delta$ in the [confidence bound](ucrl-vtr-variance-confidence.md).
 
-For the upper-cap-only recursion, the $[0,H]$ range is established on the confidence event, not assumed almost surely. In the Bernstein argument, multiply the regression features and centered responses in episode $i$ by the indicator that every $V_{j,h+1}$ with $j\le i$ and $1\le h\le H$ takes values in $[0,H]$ on the whole state space. This indicator is determined before sampling the next state. In the tight first-moment regression, also multiply the centered response divided by $\bar\sigma_{i,h}$ by the predictable indicator of membership in both coarse ellipsoids. The pointwise clipping inequality and the definition of $\bar\sigma_{i,h}$ give conditional variance at most one when both indicators are one; otherwise the masked noise is zero.
+**Optimism (Lemma C.4).** On the joint confidence event, for every state and action,
 
-On the intersection of the three Bernstein events for all stages, induct on the episode. At the first episode the fits are zero and the Gram matrices are $\lambda I_d$; thereafter the masked regressions through episode $k-1$ agree with the actual regressions if all earlier indicators are one. Thus the tight and coarse confidence bounds at episode $k$ hold before any range claim for that episode is needed. The tight ellipsoid makes the uncapped backup at least $r_h+(\mathbb P_h V_{k,h+1})$. Starting from $V_{k,H+1}=0$, backward induction makes this backup nonnegative, and the upper cap gives $V_{k,h}\in[0,H]$ pointwise. The indicators in episode $k$ are therefore one as well. On this joint event the variance-error inequality implies that $\bar\sigma_{k,h}^2$ dominates the true conditional variance. The backward induction establishing $Q_{k,h}\ge Q_h^*$ and $V_{k,h}\ge V_h^*$ is the separate step of Lemma C.4.
+$$
+0\le Q_h^*(s,a)\le Q_{k,h}(s,a)\le H,\qquad
+0\le V_h^*(s)\le V_{k,h}(s)\le H,
+$$
 
-The Bellman telescoping argument of Lemma C.5 controls regret and the cumulative expected gap by bonuses and martingale differences. The bonus term uses clipped weighted feature norms: Cauchy–Schwarz and the elliptical potential lemma bound it up to constants by $\hat\beta_K\sqrt{dH\log(1+K/\lambda)\sum_{k,h}\bar\sigma_{k,h}^2}$. For the simultaneous stage-suffix bound of equation (C.8), multiply each martingale difference in episode $k$ by the indicator that $V_{k,h'}$ takes values in $[0,H]$ on the whole state space for every $1\le h'\le H+1$. This indicator is determined before episode $k$, so the masked differences remain conditionally centered and are bounded in absolute value by $4H$ almost surely. Apply Azuma–Hoeffding to the masked differences and take a union bound over the starting stages. On the joint confidence event every indicator is one, so the masked and actual sums agree.
+where $Q_h^*=r_h+P_hV_{h+1}^*$. The range is part of the conclusion on this event, not an almost-sure assumption on the regression targets.
 
-The episodic policy-variance bound of Lemma C.3 is a separate prerequisite: with probability at least $1-\delta$, $\sum_{k,h}(\mathbb V_h V^{\pi^k}_{h+1})(s_h^k,a_h^k)\le 3(HT+H^3\log(1/\delta))$. This concerns the executed policies' own continuation values, not the optimistic values. Zhou, Gu, and Szepesvári cite it as Lemma C.5 of Jin et al. (2018) and credit the use of total variance to Lattimore and Hutter (2012) and Azar et al. (2013).
+**Policy variance.** The episodic policy-variance bound of Lemma C.3 is a separate prerequisite: with probability at least $1-\delta$, $\sum_{k,h}(\mathbb V_h V^{\pi^k}_{h+1})(s_h^k,a_h^k)\le 3(HT+H^3\log(1/\delta))$. This concerns the executed policies' own continuation values, not the optimistic values. Zhou, Gu, and Szepesvári cite it as Lemma C.5 of Jin et al. (2018) and credit the use of total variance to Lattimore and Hutter (2012) and Azar et al. (2013).
 
-Lemma C.6 compares $\sum_{k,h}\bar\sigma_{k,h}^2$ with that policy-variance bound, the floor contribution $H^2T/d$, the gap $2H\sum_{k,h}(\mathbb P_h(V_{k,h+1}-V^{\pi^k}_{h+1}))(s_h^k,a_h^k)$, and the two accumulated confidence-width terms. The proof sketch summarizes the variance sum as $\tilde O(HT+H^2T/d+dH^3\sqrt T)$. The full proof instead combines the comparison and gap bounds, solves the resulting square-root inequality in equations (C.18)–(C.19), and substitutes $\tilde O(d^2H^5+d^4H^3+HT+H^2T/d)$ into the regret bound.
+Here $\mathbb V_h f=P_h(f^2)-(P_h f)^2$. The [episodic total-variance identity](../../online-regret-and-exploration/law-of-total-variance-for-episodic-returns.md) is for a single episode in a finite state space; the required bound is on the realized sum over episodes in the countable-state model.
 
-Remark 5.1 writes $\check\theta_{k,h}$ for the first-moment estimate; Algorithm 2 and equation (5.6) use the weighted estimate $\hat\theta_{k,h}$. The target follows arXiv:2012.08507v2, which caps $Q_{k,h}$ at $H$; the published version clips it to $[0,H]$ and uses different equation numbers.
+**Regret and continuation gaps (Lemma C.5).** The two quantities to control on the joint confidence event, outside an additional exceptional set of probability at most $\delta$, are
+
+$$
+\mathrm{Regret}(M_{\Theta^\star},K)\quad\text{and}\quad
+\frac1H\sum_{k,h}(P_h g_{k,h+1})(s_h^k,a_h^k).
+$$
+
+The required common upper bound is of order $\hat\beta_K\sqrt{dH\log(1+K/\lambda)\,S}+H\sqrt{T\log(H/\delta)}$.
+
+**Variance sum (Lemma C.6 and equations (C.18)–(C.19)).** The comparison required on the joint confidence event is
+
+$$
+S\le \frac{H^2T}{d}+\sum_{k,h}\Big[
+(\mathbb V_h V^{\pi^k}_{h+1})(s_h^k,a_h^k)
++2H(P_h g_{k,h+1})(s_h^k,a_h^k)+2E_{k,h}\Big].
+$$
+
+The remaining estimates are the bounds on the two accumulated confidence widths in $\sum_{k,h} E_{k,h}$ and, on the intersection of the preceding events,
+
+$$
+S=\tilde O\big(d^2H^5+d^4H^3+HT+H^2T/d\big).
+$$
 
 ## Sources
 

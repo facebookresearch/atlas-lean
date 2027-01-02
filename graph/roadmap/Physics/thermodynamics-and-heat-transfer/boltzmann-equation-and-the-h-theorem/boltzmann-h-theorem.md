@@ -23,7 +23,7 @@ Let $Q$ be the [elastic Boltzmann collision operator](elastic-boltzmann-collisio
 
 4. (Monotonicity.) If $f : [0, T] \times \mathbb R^3 \to (0, \infty)$ is a classical solution of $\partial_tf = Q(f, f)$ for which parts 1–3 apply uniformly in $t$ and differentiation under $\int f\log f\,dv$ is justified, then $\frac{d}{dt}H(f(t)) = -D(f(t)) \le 0$.
 
-**Scope.** This is a statement about the Boltzmann equation, a kinetic model whose derivation assumes molecular chaos (uncorrelated velocities before collisions); it does not claim that reversible microscopic dynamics are irreversible. That equality forces a Maxwellian is the separate page [equality in the H-theorem](h-theorem-equality-is-maxwellian.md).
+**Scope.** This is a statement about the Boltzmann equation, a kinetic model whose derivation assumes molecular chaos (uncorrelated velocities before collisions); it does not claim that reversible microscopic dynamics are irreversible. That equality forces a Maxwellian is the separate page [equality in the H-theorem](maxwellians-and-equality-in-the-h-theorem.md).
 
 ## Depends on
 

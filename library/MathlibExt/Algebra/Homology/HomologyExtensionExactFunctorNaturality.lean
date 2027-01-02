@@ -41,18 +41,6 @@ variable {C : Type u₁} {D : Type u₂}
   {ι : Type w} {c : ComplexShape ι}
   {S : ShortComplex (HomologicalComplex C c)}
 
-private theorem homology_comparison_inv_transformation (F G : C ⥤ D)
-    [F.PreservesZeroMorphisms] [G.PreservesZeroMorphisms]
-    [PreservesFiniteLimits F] [PreservesFiniteColimits F]
-    [PreservesFiniteLimits G] [PreservesFiniteColimits G]
-    (τ : F ⟶ G) (K : HomologicalComplex C c) (i : ι) :
-    τ.app (K.homology i) ≫ ((HomologicalComplex.mapHomologyFunctorIso i G).app K).inv =
-      ((HomologicalComplex.mapHomologyFunctorIso i F).app K).inv ≫
-        HomologicalComplex.homologyMap ((τ.mapHomologicalComplex c).app K) i := by
-  change τ.app ((K.sc i).homology) ≫ ((K.sc i).mapHomologyIso G).inv =
-    ((K.sc i).mapHomologyIso F).inv ≫ ShortComplex.homologyMap ((K.sc i).mapNatTrans τ)
-  exact NatTrans.app_homology_comp_mapHomologyIso_inv τ (K.sc i)
-
 /-- Let C,D be abelian, S a short exact sequence of c-complexes, F,G:C→D preserve
 zero morphisms and finite limits and colimits, and k→i→j be shape arrows.
 For τ:F⇒G put S_F=S.map(F.mapHomologicalComplex c), S_G=S.map(G.mapHomologicalComplex c)
@@ -97,7 +85,7 @@ theorem homologyExtensionMapFunctorIso_naturality_τ₁ (hS : S.ShortExact) (F G
     homologyExtensionSequenceMap_π φ hF hG k i j hki hij
   have hτ : τ.app (S.X₁.homology i) ≫ eHG.inv =
       eHF.inv ≫ HomologicalComplex.homologyMap φ.τ₁ i :=
-    homology_comparison_inv_transformation F G τ S.X₁ i
+    NatTrans.app_homology_comp_mapHomologyIso_inv τ (S.X₁.sc i)
   have hn : q ≫ τ.app (cokernel (hS.δ k i hki)) =
       τ.app (S.X₁.homology i) ≫ G.map (cokernel.π (hS.δ k i hki)) :=
     τ.naturality (cokernel.π (hS.δ k i hki))
@@ -154,7 +142,7 @@ theorem homologyExtensionMapFunctorIso_naturality_τ₃ (hS : S.ShortExact) (F G
     homologyExtensionSequenceMap_ι φ hF hG k i j hki hij
   have hτ : τ.app (S.X₃.homology i) ≫ eHG.inv =
       eHF.inv ≫ HomologicalComplex.homologyMap φ.τ₃ i :=
-    homology_comparison_inv_transformation F G τ S.X₃ i
+    NatTrans.app_homology_comp_mapHomologyIso_inv τ (S.X₃.sc i)
   have hn : F.map (kernel.ι (hS.δ i j hij)) ≫ τ.app (S.X₃.homology i) =
       τ.app (kernel (hS.δ i j hij)) ≫ G.map (kernel.ι (hS.δ i j hij)) :=
     τ.naturality (kernel.ι (hS.δ i j hij))
@@ -192,27 +180,10 @@ theorem homologyExtensionMapFunctorIso_naturality_transformation
   · simp only [ShortComplex.comp_τ₂, ShortComplex.mapNatTrans_τ₂,
       homologyExtensionMapFunctorIso_hom_τ₂, homologyExtensionSequence_X₂,
       homologyExtensionSequenceMap_τ₂]
-    exact homology_comparison_inv_transformation F G τ S.X₂ i
+    exact NatTrans.app_homology_comp_mapHomologyIso_inv τ (S.X₂.sc i)
   · simp only [ShortComplex.comp_τ₃, ShortComplex.mapNatTrans_τ₃,
       homologyExtensionMapFunctorIso_hom_τ₃, homologyExtensionSequence_X₃]
     exact homologyExtensionMapFunctorIso_naturality_τ₃ hS F G τ k i j hki hij
-
-private theorem pointwise_complex_transformation_comp (F G H : C ⥤ D)
-    [F.PreservesZeroMorphisms] [G.PreservesZeroMorphisms] [H.PreservesZeroMorphisms]
-    (τ : F ⟶ G) (σ : G ⟶ H) :
-    S.mapNatTrans ((τ ≫ σ).mapHomologicalComplex c) =
-      S.mapNatTrans (τ.mapHomologicalComplex c) ≫
-        S.mapNatTrans (σ.mapHomologicalComplex c) := by
-  apply ShortComplex.hom_ext
-  · apply HomologicalComplex.hom_ext
-    intro n
-    rfl
-  · apply HomologicalComplex.hom_ext
-    intro n
-    rfl
-  · apply HomologicalComplex.hom_ext
-    intro n
-    rfl
 
 /-- Let C,D be abelian, S a short exact sequence of c-complexes, F,G,H:C→D
 preserve zero morphisms and finite limits and colimits, and k→i→j be shape
@@ -241,12 +212,7 @@ theorem homologyExtensionMapFunctorIso_naturality_transformation_comp
           (hS.map_of_exact (G.mapHomologicalComplex c))
           (hS.map_of_exact (H.mapHomologicalComplex c)) k i j hki hij) := by
   rw [homologyExtensionMapFunctorIso_naturality_transformation hS F H (τ ≫ σ),
-    pointwise_complex_transformation_comp F G H τ σ,
-    homologyExtensionSequenceMap_comp
-      (S.mapNatTrans (τ.mapHomologicalComplex c))
-      (S.mapNatTrans (σ.mapHomologicalComplex c))
-      (hS.map_of_exact (F.mapHomologicalComplex c))
-      (hS.map_of_exact (G.mapHomologicalComplex c))
-      (hS.map_of_exact (H.mapHomologicalComplex c)) k i j hki hij]
+    NatTrans.mapHomologicalComplex_comp, ← homologyExtensionSequenceMap_comp]
+  rfl
 
 end CategoryTheory.ShortComplex.ShortExact

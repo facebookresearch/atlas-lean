@@ -45,50 +45,33 @@ private lemma two_segments_after_tail_swap {l r : List α} (hl : l ≠ []) (hr :
     (l ++ r).formPerm * swap (l.getLast hl) (r.getLast hr) = l.formPerm * r.formPerm := by
   rw [formPerm_append_last l r hl hr hn, mul_assoc, swap_mul_self, mul_one]
 
-omit [DecidableEq α] in
-private lemma getLast_append_right' (p q : List α) (hq : q ≠ []) (hpq : p ++ q ≠ []) :
-    (p ++ q).getLast hpq = q.getLast hq :=
-  List.getLast_append_of_right_ne_nil p q hq
-
 private lemma formPerm_exchange_pieces (P X M Y T : List α)
     (hp : P ≠ []) (hx : X ≠ []) (hy : Y ≠ []) (hn : (P ++ X ++ M ++ Y ++ T).Nodup) :
     (P ++ X ++ M ++ Y ++ T).formPerm *
       swap (P.getLast hp) ((X ++ M).getLast (by simp [hx])) *
       swap (X.getLast hx) (Y.getLast hy) = (P ++ Y ++ M ++ X ++ T).formPerm := by
+  have h0 : ((P ++ (X ++ M)) ++ (Y ++ T)).Nodup := by simpa [List.append_assoc] using hn
   have hn1 : ((Y ++ T ++ P) ++ (X ++ M)).Nodup := by
-    have h0 : ((P ++ (X ++ M)) ++ (Y ++ T)).Nodup := by simpa [List.append_assoc] using hn
-    have h1 := List.nodup_append_comm.mp h0
-    simpa [List.append_assoc] using h1
-  have h0 : (P ++ X ++ M ++ Y ++ T).formPerm = ((Y ++ T ++ P) ++ (X ++ M)).formPerm := by
-    have h1 : (P ++ X ++ M ++ Y ++ T).formPerm = ((P ++ (X ++ M)) ++ (Y ++ T)).formPerm := by
-      simp [List.append_assoc]
-    rw [h1, formPerm_rotate_append (P ++ (X ++ M)) (Y ++ T) (by
-      simpa [List.append_assoc] using hn)]
-    simp [List.append_assoc]
+    simpa only [List.append_assoc] using List.nodup_append_comm.mp h0
+  have rot := formPerm_rotate_append _ _ h0
+  simp only [List.append_assoc] at rot
   have hA : (Y ++ T ++ P) ≠ [] := by simp [hp]
   have hB : (X ++ M) ≠ [] := by simp [hx]
   have hs := two_segments_after_tail_swap hA hB hn1
-  rw [getLast_append_right' (Y ++ T) P hp hA] at hs
-  rw [h0, hs]
+  rw [List.getLast_append_of_right_ne_nil _ _ hp] at hs
+  simp only [List.append_assoc] at hs ⊢
+  rw [rot, hs]
   have hq : ((T ++ P ++ Y) ++ (M ++ X)).Nodup := by
     have h1 : ((Y ++ (T ++ P)) ++ (X ++ M)).Nodup := by
-      simpa [List.append_assoc] using hn1
-    exact ((List.nodup_append'.1 h1).1 |> fun u => List.nodup_append_comm.mp u).append
-      (List.nodup_append_comm.mp (List.nodup_append'.1 h1).2.1) (by
-        intro a ha hb
-        apply h1.disjoint (a := a)
-        · simp only [List.mem_append] at ha ⊢
-          tauto
-        · simpa only [List.mem_append, or_comm] using hb)
+      simpa only [List.append_assoc] using hn1
+    exact (List.perm_append_comm.append List.perm_append_comm).nodup_iff.mp h1
   have hC : (T ++ P ++ Y) ≠ [] := by simp [hy]
   have hD : (M ++ X) ≠ [] := by simp [hx]
-  have hAeq : (Y ++ T ++ P).formPerm = (T ++ P ++ Y).formPerm := by
-    simpa [List.append_assoc] using formPerm_rotate_append Y (T ++ P) (by
-      simpa [List.append_assoc] using hn1.of_append_left)
-  have hBeq := formPerm_rotate_append X M hn1.of_append_right
-  rw [hAeq, hBeq]
+  have hAeq := formPerm_rotate_append Y (T ++ P) (by
+    simpa only [List.append_assoc] using hn1.of_append_left)
+  rw [hAeq, formPerm_rotate_append X M hn1.of_append_right]
   have hJ := formPerm_append_last _ _ hC hD hq
-  rw [getLast_append_right' (T ++ P) Y hy hC, getLast_append_right' M X hx hD,
+  rw [List.getLast_append_of_right_ne_nil _ _ hy, List.getLast_append_of_right_ne_nil _ _ hx,
     swap_comm (Y.getLast hy) (X.getLast hx)] at hJ
   rw [← hJ]
   simpa [List.append_assoc] using formPerm_rotate_append T (P ++ Y ++ M ++ X) (by
@@ -139,26 +122,17 @@ lemma extract_append_drop (w : List α) {a b : ℕ} (h : a ≤ b) :
   simpa only [he] using List.drop_take_append_drop w a (b - a)
 
 omit [DecidableEq α] in
-private lemma extract_last (w : List α) {a b : ℕ} (h : a < b) (hb : b ≤ w.length) :
-    (w.extract a b).getLast (by
-      intro hnil
-      have := extract_length w h.le hb
-      rw [hnil, List.length_nil] at this
-      omega) = w[b - 1]'(by omega) := by
-  simp only [List.getLast_eq_getElem, List.extract_eq_take_drop, List.getElem_take,
-    List.getElem_drop]
-  have he : a + (((w.drop a).take (b - a)).length - 1) = b - 1 := by
-    change a + ((w.extract a b).length - 1) = b - 1
-    rw [extract_length w h.le hb]
-    omega
-  congr
-
-omit [DecidableEq α] in
 private lemma extract_nonempty (w : List α) {a b : ℕ} (h : a < b) (hb : b ≤ w.length) :
     w.extract a b ≠ [] := by
-  intro hn
-  have hh := extract_length w h.le hb
-  rw [hn, List.length_nil] at hh
+  rw [← List.length_pos_iff, extract_length w h.le hb]
+  omega
+
+omit [DecidableEq α] in
+private lemma extract_last (w : List α) {a b : ℕ} (h : a < b) (hb : b ≤ w.length) :
+    (w.extract a b).getLast (extract_nonempty w h hb) = w[b - 1]'(by omega) := by
+  simp only [List.getLast_eq_getElem, List.extract_eq_take_drop, List.getElem_take,
+    List.getElem_drop, List.length_take, List.length_drop]
+  congr 1
   omega
 
 -- The linear order retains the prefix through cut a and the suffix after cut d.
@@ -184,16 +158,10 @@ omit [DecidableEq α] in
 multiset of letters. -/
 lemma exchange_pieces_perm (P X M Y T : List α) :
     (P ++ Y ++ M ++ X ++ T).Perm (P ++ X ++ M ++ Y ++ T) := by
-  apply List.Perm.append_right
   simp only [List.append_assoc]
-  apply List.Perm.append_left
-  calc
-    (Y ++ (M ++ X)).Perm ((M ++ X) ++ Y) := List.perm_append_comm
-    ((M ++ X) ++ Y).Perm (M ++ (Y ++ X)) := by
-      rw [List.append_assoc]
-      exact List.Perm.append_left M List.perm_append_comm
-    (M ++ (Y ++ X)).Perm ((M ++ Y) ++ X) := by rw [List.append_assoc]
-    ((M ++ Y) ++ X).Perm (X ++ (M ++ Y)) := List.perm_append_comm
+  exact .append_left P ((List.perm_append_comm_assoc Y M _).trans
+    (((List.perm_append_comm_assoc Y X T).append_left M).trans
+      (List.perm_append_comm_assoc M X _)))
 
 section Permutations
 
@@ -212,25 +180,18 @@ lemma indexedExchange_formPerm (w : List α) (hn : w.Nodup) {a b c d : Fin w.len
   have hp : P ≠ [] := extract_nonempty w (by omega) (by omega)
   have hx : X ≠ [] := extract_nonempty w (by omega) (by omega)
   have hy : Y ≠ [] := extract_nonempty w (by omega) (by omega)
-  have hpx : P.getLast hp = w[a.val] := by
-    simpa only [P, Nat.add_sub_cancel] using extract_last w (a := 0) (b := a.val + 1)
-      (by omega) (by omega)
-  have hxx : X.getLast hx = w[b.val] := by
-    simpa only [X, Nat.add_sub_cancel] using extract_last w (a := a.val + 1) (b := b.val + 1)
-      (by omega) (by omega)
-  have hyy : Y.getLast hy = w[d.val] := by
-    simpa only [Y, Nat.add_sub_cancel] using extract_last w (a := c.val + 1) (b := d.val + 1)
-      (by omega) (by omega)
+  have hxx : X.getLast hx = w[b.val] :=
+    extract_last w (a := a.val + 1) (b := b.val + 1) (by omega) (by omega)
   have hxm : (X ++ M).getLast (by simp [hx]) = w[c.val] := by
     by_cases heq : b = c
     · subst c
       simpa [M, List.extract_eq_take_drop] using hxx
     · have hm : M ≠ [] := extract_nonempty w (by omega) (by omega)
-      rw [getLast_append_right' X M hm]
-      simpa only [M, Nat.add_sub_cancel] using
-        extract_last w (a := b.val + 1) (b := c.val + 1) (by omega) (by omega)
+      rw [List.getLast_append_of_right_ne_nil _ _ hm]
+      exact extract_last w (a := b.val + 1) (b := c.val + 1) (by omega) (by omega)
   have h := formPerm_exchange_pieces P X M Y T hp hx hy (hk ▸ hn)
-  rw [hk, hpx, hxm, hxx, hyy] at h
+  rw [hk, hxm, hxx, extract_last w (a := 0) (b := a.val + 1) (by omega) (by omega),
+    extract_last w (a := c.val + 1) (b := d.val + 1) (by omega) (by omega)] at h
   exact h.symm
 
 omit [DecidableEq α] in
@@ -241,55 +202,15 @@ private lemma index_mem_slice_iff {w : List α} (hn : w.Nodup) (k : Fin w.length
   constructor
   · intro h
     obtain ⟨i, hi, he⟩ := List.getElem_of_mem h
-    have ht : a + i < w.length := by omega
-    have he' : w[a + i]'ht = w[k.val] := by
-      simpa only [List.extract_eq_take_drop, List.getElem_take, List.getElem_drop] using he
-    have eq := (List.nodup_iff_injective_getElem.mp hn) (a₁ := ⟨a + i, ht⟩) (a₂ := k) he'
-    have ee : a + i = k.val := Fin.mk.inj eq
+    simp only [List.extract_eq_take_drop, List.getElem_take, List.getElem_drop] at he
+    have := Fin.mk.inj ((List.nodup_iff_injective_getElem.mp hn)
+      (a₁ := ⟨a + i, by omega⟩) (a₂ := k) he)
     omega
   · rintro ⟨ha, hk⟩
     refine List.mem_iff_getElem.mpr ⟨k.val - a, by omega, ?_⟩
     simp only [List.extract_eq_take_drop, List.getElem_take, List.getElem_drop]
     congr
     omega
-
-private lemma formPerm_split_indexed (w : List α) (hn : w.Nodup)
-    {i j : Fin w.length} (hij : i < j) :
-    w.formPerm * swap w[i.val] w[j.val] =
-      (w.drop (j.val + 1) ++ w.take (i.val + 1)).formPerm *
-        (w.extract (i.val + 1) (j.val + 1)).formPerm := by
-  let P := w.take (i.val + 1)
-  let X := w.extract (i.val + 1) (j.val + 1)
-  let T := w.drop (j.val + 1)
-  have hW : P ++ (X ++ T) = w := by
-    simp only [P, X, T, extract_append_drop w (by omega : i.val + 1 ≤ j.val + 1),
-      List.take_append_drop]
-  have hn'' : (P ++ (X ++ T)).Nodup := hW ▸ hn
-  have hn' : ((T ++ P) ++ X).Nodup := by
-    have h0 : ((X ++ T) ++ P).Nodup := List.nodup_append_comm.mp hn''
-    have h1 : (X ++ (T ++ P)).Nodup := by simpa only [List.append_assoc] using h0
-    exact List.nodup_append_comm.mp h1
-  have rot : w.formPerm = ((T ++ P) ++ X).formPerm := by
-    calc
-      w.formPerm = (P ++ (X ++ T)).formPerm := congrArg List.formPerm hW.symm
-      _ = ((X ++ T) ++ P).formPerm := formPerm_rotate_append _ _ hn''
-      _ = (X ++ (T ++ P)).formPerm := by rw [List.append_assoc]
-      _ = _ := formPerm_rotate_append _ _ (List.nodup_append_comm.mp hn')
-  have hp : P ≠ [] := by
-    change w.extract 0 (i.val + 1) ≠ []
-    exact extract_nonempty w (by omega) (by omega)
-  have ha : T ++ P ≠ [] := by simp [hp]
-  have hb : X ≠ [] := extract_nonempty w (by omega) (by omega)
-  have hpa : (T ++ P).getLast ha = w[i.val] := by
-    rw [getLast_append_right' T P hp]
-    change (w.extract 0 (i.val + 1)).getLast _ = _
-    simpa only [Nat.add_sub_cancel] using
-      extract_last w (a := 0) (b := i.val + 1) (by omega) (by omega)
-  have hxb : X.getLast hb = w[j.val] := by
-    simpa only [X, Nat.add_sub_cancel] using extract_last w
-      (a := i.val + 1) (b := j.val + 1) (by omega) (by omega)
-  rw [rot, ← hpa, ← hxb]
-  exact two_segments_after_tail_swap ha hb hn'
 
 end Permutations
 
@@ -304,36 +225,35 @@ private lemma cut_crosses_arcs {w : List α} (hn : w.Nodup) {i j k l : Fin w.len
   have hW : P ++ (X ++ T) = w := by
     simp only [P, X, T, extract_append_drop w (by omega : i.val + 1 ≤ j.val + 1),
       List.take_append_drop]
-  have hn0 : (P ++ (X ++ T)).Nodup := hW ▸ hn
-  have hn1 : ((X ++ T) ++ P).Nodup := List.nodup_append_comm.mp hn0
-  have hn2 : (X ++ (T ++ P)).Nodup := by simpa only [List.append_assoc] using hn1
-  have hU : ((T ++ P) ++ X).Nodup := List.nodup_append_comm.mp hn2
+  have hpt : ((P ++ X) ++ T).Nodup := by rwa [List.append_assoc, hW]
+  have hU : ((T ++ P) ++ X).Nodup := by
+    rwa [List.append_assoc, List.nodup_append_comm]
   have hfull (x : Fin w.length) : w[x.val] ∈ T ++ P ∨ w[x.val] ∈ X := by
-    have hp : w[x.val] ∈ P ++ (X ++ T) := by
-      rw [hW]
-      exact List.getElem_mem x.isLt
+    have hp : w[x.val] ∈ P ++ (X ++ T) := hW.symm ▸ List.getElem_mem x.isLt
     simp only [List.mem_append] at hp ⊢
     tauto
   have hArc (x : Fin w.length) : w[x.val] ∈ X ↔ i < x ∧ x ≤ j := by
-    change w[x.val] ∈ w.extract (i.val + 1) (j.val + 1) ↔ _
-    rw [index_mem_slice_iff hn _ (by omega) (by omega)]
-    constructor <;> intro hh <;> omega
-  change ¬(w.formPerm * swap w[i.val] w[j.val]).SameCycle w[k.val] w[l.val] at hc
-  rw [formPerm_split_indexed w hn hij] at hc
-  change ¬((T ++ P).formPerm * X.formPerm).SameCycle w[k.val] w[l.val] at hc
+    rw [show X = w.extract (i.val + 1) (j.val + 1) from rfl,
+      index_mem_slice_iff hn _ (by omega) (by omega)]
+    omega
+  have rot := formPerm_rotate_append _ _ hpt
+  rw [List.append_assoc, hW, ← List.append_assoc T] at rot
+  have hp : P ≠ [] := extract_nonempty w (a := 0) (b := i.val + 1) (by omega) (by omega)
+  have hx : X ≠ [] := extract_nonempty w (by omega) (by omega)
+  have hs := two_segments_after_tail_swap (by simp [hp]) hx hU
+  have ep : P.getLast hp = w[i.val] :=
+    extract_last w (a := 0) (b := i.val + 1) (by omega) (by omega)
+  have ex : X.getLast hx = w[j.val] :=
+    extract_last w (a := i.val + 1) (b := j.val + 1) (by omega) (by omega)
+  rw [List.getLast_append_of_right_ne_nil _ _ hp, ep, ex] at hs
+  rw [rot, hs] at hc
   have ha (x : α) (_ : x ∈ (T ++ P) ++ X) : (1 : Perm α) x = x := rfl
   by_cases hk : w[k.val] ∈ X <;> by_cases hl : w[l.val] ∈ X
-  · exfalso
-    apply hc
-    have := (formPerm_mul_pair_cycle_right hU ha hk).2 hl
-    simpa only [one_mul] using this
-  · exact Or.inl ⟨(hArc k).1 hk, fun h => hl ((hArc l).2 h)⟩
-  · exact Or.inr ⟨(hArc l).1 hl, fun h => hk ((hArc k).2 h)⟩
-  · exfalso
-    apply hc
-    have := (formPerm_mul_pair_cycle_left hU ha ((hfull k).resolve_right hk)).2
-      ((hfull l).resolve_right hl)
-    simpa only [one_mul] using this
+  · exact absurd (by simpa only [one_mul] using (formPerm_mul_pair_cycle_right hU ha hk).2 hl) hc
+  · exact Or.inl ⟨(hArc k).1 hk, mt (hArc l).2 hl⟩
+  · exact Or.inr ⟨(hArc l).1 hl, mt (hArc k).2 hk⟩
+  · exact absurd (by simpa only [one_mul] using (formPerm_mul_pair_cycle_left hU ha
+      ((hfull k).resolve_right hk)).2 ((hfull l).resolve_right hl)) hc
 
 /- If the second cut joins opposite arcs of the first cut, the product
 of the two swaps is a block exchange, provided the swaps are nontrivial and distinct. -/

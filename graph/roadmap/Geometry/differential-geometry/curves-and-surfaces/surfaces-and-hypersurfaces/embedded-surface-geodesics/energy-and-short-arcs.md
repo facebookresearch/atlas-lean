@@ -4,26 +4,26 @@ Fix two endpoints on a smooth embedded surface and the time $[a,b]$, $a<b$, allo
 
 ## Expansion
 
-- Show that fixed-endpoint length stationarity is invariant under a smooth, orientation-preserving change of parameter with smooth inverse. Deduce that a regular path is stationary for length exactly when its unit-speed arclength traversal is geodesic. The regular length derivative does not test a constant path.
-- For continuous paths that are $C^1$ on the closed pieces of a finite partition, show that $L^2\le 2(b-a)E$, with equality precisely when the speed is constant almost everywhere. Deduce that a length-minimizing path run at constant speed minimizes energy on the fixed time interval.
-- For this same piecewise $C^1$ path class, establish the equivalence between local length minimization with accumulated arclength linear in time, local fixed-time energy minimization, and being a smooth affine geodesic. Here local minimization means that around every time, every sufficiently short subinterval minimizes among paths in the surface with the same endpoints, not merely among small variations of the original path.
-- For the direct short-arc comparison, use Taylor's formula on a graph patch with bounded second derivatives to bound the normal projection of $y-x$ at $x$ by $C|y-x|^2$, uniformly on a smaller patch. For a geodesic $c$ and a competitor $d$ with the same endpoints in the patch, put $W=d-c$. Integrate by parts to obtain $2(E(d)-E(c))=\int_a^b |W'|^2\,dt-2\int_a^b\langle c'',W\rangle\,dt$. Normality and boundedness of $c''$ bound the absolute value of the second term by $C'\int_a^b |W|^2\,dt\le C'(b-a)^2\int_a^b |W'|^2\,dt$. Use this estimate to prove energy minimality for short intervals. By shortening the interval, keep any competitor no longer than the arc in the patch: its distance from the starting point is at most its length. To rule out a shorter competitor, use a strictly increasing clock proportional to the accumulated integral of $|d'|+\epsilon$, and let $\epsilon$ decrease to zero to obtain energy approaching that of a constant-speed traversal. Make the comparison uniform for starting points in a smaller patch and bounded geodesic speeds.
-- For the converse, vary a fixed-time minimizer in chart coordinates across the joints. The weak Euler–Lagrange equation identifies the derivative of the momentum $g(u)u'$ with the position derivative of the energy integrand, where $u$ is the coordinate path and $g$ is the matrix of the induced metric. The right-hand side is piecewise continuous, so the momentum has no jump. Invertibility of $g$ then gives continuity of $u'$. The equation now gives continuously differentiable momentum, the classical geodesic equation, and smoothness.
-- On the unit cylinder $x^2+y^2=1$, verify that $t\mapsto(\cos t,\sin t,t)$ on $[0,2\pi]$ has normal acceleration and is stationary for energy, yet its length $2\pi\sqrt{2}$ exceeds the length $2\pi$ of the vertical segment with the same endpoints.
+- Invariance of fixed-endpoint length stationarity under orientation-preserving smooth reparametrization with smooth inverse, the unit-speed geodesic criterion for regular paths and the exclusion of constant paths from the regular first variation.
+- The length–energy inequality for continuous paths that are $C^1$ on the closed pieces of a finite partition, its equality criterion of almost everywhere constant speed and fixed-time energy minimality of constant-speed length minimizers.
+- Equivalence for these paths of local length minimality with arclength linear in time, local fixed-time energy minimality and the smooth affine geodesic condition, with comparison against all fixed-endpoint competitors on sufficiently short subintervals around each time.
+- Uniform short-arc minimality for starting points in a smaller surface patch and bounded geodesic speeds, including the quadratic bound on normal displacement, the energy difference estimate, confinement of competitors of no greater length and approximation of constant-speed energy by reparametrization.
+- The weak Euler–Lagrange equation, continuity of momentum across joints and smooth geodesic regularity of piecewise $C^1$ energy minimizers.
+- Energy stationarity and failure of global length minimality for one turn of the unit-cylinder helix.
 
 ## Depends on
 
 - [The ambient acceleration test](tangent-acceleration.md)
 - [Length of a continuously differentiable curve](../../../../../Analysis/real-functions/multivariable-calculus/integration-in-several-variables/length-of-a-curve/curve-length-eq-integral-norm-deriv.md)
-- [Distance as an infimum of integrated speeds](../../../differentiable-manifolds/finsler-metrics/edist.md) (use the reversible norm induced from Euclidean space; a finite piecewise smooth joining can be flattened at its joints)
+- [Distance as an infimum of integrated speeds](../../../differentiable-manifolds/finsler-metrics/edist.md)
 
 ## Proof depends on
 
-
-- [A smooth graph from an implicit equation](../../../../../Analysis/real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md) (choose the vertical axis normal at the centre and shrink the smooth graph to bound its second derivatives)
+- [A smooth graph from an implicit equation](../../../../../Analysis/real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md)
 - [First variation of fixed-endpoint energy](fixed-endpoint-energy-variation.md)
 - [Stationary energy characterizes affine geodesics](stationary-energy-affine-geodesic.md)
 - [First variation of length at a regular path](fixed-endpoint-length-variation.md)
+- [Strict Jensen inequality for averages](../../../../../MeasureTheory/integration/jensen-s-inequality-for-integrals/strict-jensen-for-integrals.md)
 
 ## Sources
 

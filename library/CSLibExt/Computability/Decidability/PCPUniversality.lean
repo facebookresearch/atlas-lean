@@ -382,12 +382,7 @@ theorem mem_singleton_mul {T : Type*} {u w : List T} {L : Language T} :
 
 theorem mem_mul_eq {T : Type*} {w : List T} {L M : Language T} :
     w ∈ L * M ↔ ∃ a ∈ L, ∃ b ∈ M, w = a ++ b := by
-  rw [Language.mem_mul]
-  constructor
-  · rintro ⟨a, ha, b, hb, rfl⟩
-    exact ⟨a, ha, b, hb, rfl⟩
-  · rintro ⟨a, ha, b, hb, rfl⟩
-    exact ⟨a, ha, b, hb, rfl⟩
+  simp only [Language.mem_mul, eq_comm]
 
 theorem mem_singleton_lang {T : Type*} {u w : List T} : w ∈ ({u} : Language T) ↔ w = u :=
   Iff.rfl
@@ -399,13 +394,7 @@ some $z \in V(A)$. -/
 theorem mem_evalForm_one {T N : Type*} {V : N → Language T} {u v w : List T} {A : N} :
     w ∈ evalForm V (u.map Symbol.terminal ++ Symbol.nonterminal A :: v.map Symbol.terminal) ↔
       ∃ z ∈ V A, w = u ++ z ++ v := by
-  simp only [evalForm_append, evalForm_cons, evalSymbol_nonterminal, evalForm_map_terminal,
-    mem_mul_eq, mem_singleton_lang, exists_eq_left]
-  constructor
-  · rintro ⟨_, ⟨z, hz, rfl⟩, rfl⟩
-    exact ⟨z, hz, by simp⟩
-  · rintro ⟨z, hz, rfl⟩
-    exact ⟨_, ⟨z, hz, rfl⟩, by simp⟩
+  simp [evalForm_append, evalForm_map_terminal, mem_mul_eq, mem_singleton_lang]
 
 /-- **Evaluating a form with two nonterminals.** Let $V$ assign a language over $T$ to each
 nonterminal. For terminal words $u$, $v$ and $x$, nonterminals $A$ and $B$ and a word $w$, the
@@ -415,13 +404,8 @@ theorem mem_evalForm_two {T N : Type*} {V : N → Language T} {u v x w : List T}
     w ∈ evalForm V (u.map Symbol.terminal ++ Symbol.nonterminal A ::
       (v.map Symbol.terminal ++ Symbol.nonterminal B :: x.map Symbol.terminal)) ↔
       ∃ z₁ ∈ V A, ∃ z₂ ∈ V B, w = u ++ z₁ ++ v ++ z₂ ++ x := by
-  simp only [evalForm_append, evalForm_cons, evalSymbol_nonterminal, evalForm_map_terminal,
-    mem_mul_eq, mem_singleton_lang, exists_eq_left]
-  constructor
-  · rintro ⟨_, ⟨z₁, hz₁, _, ⟨_, ⟨z₂, hz₂, rfl⟩, rfl⟩, rfl⟩, rfl⟩
-    exact ⟨z₁, hz₁, z₂, hz₂, by simp⟩
-  · rintro ⟨z₁, hz₁, z₂, hz₂, rfl⟩
-    exact ⟨_, ⟨z₁, hz₁, _, ⟨_, ⟨z₂, hz₂, rfl⟩, rfl⟩, rfl⟩, by simp⟩
+  simp [evalForm_append, evalForm_map_terminal, mem_mul_eq, mem_singleton_lang,
+    and_assoc, ← exists_and_left]
 
 /-! ### Upper bounds: every production is sound for `univVal` -/
 
@@ -445,88 +429,50 @@ theorem baseRules_sound {e : ℕ × List (ℕ ⊕ (α ⊕ Bool))} (he : e ∈ ba
   simp only [baseRules, List.mem_append, List.mem_cons, List.mem_flatMap, List.mem_map,
     List.mem_range, List.not_mem_nil, or_false] at he
   rcases he with ((rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl) |
-    ⟨a, -, rfl | rfl | rfl | rfl | rfl⟩) | ⟨i, hi, rfl⟩ <;> intro w hw
+    ⟨a, -, rfl | rfl | rfl | rfl | rfl⟩) | ⟨i, hi, rfl⟩ <;> intro w hw <;>
+    change w ∈ evalForm _ _ at hw <;>
+    simp only [EncodedCFG.decodeRule, List.map_nil, List.map_cons, List.map_append,
+      decodeSymbol_uNt, decodeSymbol_uBit, decodeSymbol_uLetter, map_decodeSymbol_uBit,
+      evalForm_nil, evalForm_cons, evalForm_append, evalForm_map_terminal, evalSymbol_terminal,
+      evalSymbol_nonterminal, mul_one, Language.mem_one, mem_mul_eq, mem_singleton_lang,
+      exists_eq_left, List.cons_append, List.nil_append, ↓existsAndEq, and_true] at hw
   · -- `3 → ε`
-    obtain rfl : w = [] := hw
-    exact ⟨[], rfl⟩
-  · obtain rfl : w = [] := hw
-    exact ⟨[], rfl⟩
+    exact ⟨[], hw⟩
+  · exact ⟨[], hw⟩
   · trivial
-  · obtain rfl : w = [] := hw
-    exact ⟨[], by simp, rfl⟩
-  · -- `5 → 1 5`
-    change w ∈ evalForm _ ([Sum.inr true].map Symbol.terminal ++ Symbol.nonterminal 5 ::
-      ([] : List (α ⊕ Bool)).map Symbol.terminal) at hw
-    obtain ⟨_, ⟨y, rfl⟩, rfl⟩ := mem_evalForm_one.mp hw
-    exact ⟨true :: y, by simp⟩
-  · change w ∈ evalForm _ ([Sum.inr false].map Symbol.terminal ++ Symbol.nonterminal 5 ::
-      ([] : List (α ⊕ Bool)).map Symbol.terminal) at hw
-    obtain ⟨_, ⟨y, rfl⟩, rfl⟩ := mem_evalForm_one.mp hw
-    exact ⟨false :: y, by simp⟩
+  · exact ⟨[], by simp, hw⟩
+  · -- `5 → | 5`
+    obtain ⟨_, ⟨y, rfl⟩, rfl⟩ := hw
+    exact ⟨true :: y, rfl⟩
+  · obtain ⟨_, ⟨y, rfl⟩, rfl⟩ := hw
+    exact ⟨false :: y, rfl⟩
   · trivial
   · trivial
   · -- `0 → 3`: no bits
-    change w ∈ evalForm _ (([] : List (α ⊕ Bool)).map Symbol.terminal ++ Symbol.nonterminal 3 ::
-      ([] : List (α ⊕ Bool)).map Symbol.terminal) at hw
-    obtain ⟨_, ⟨x, rfl⟩, rfl⟩ := mem_evalForm_one.mp hw
-    exact Or.inl (Or.inl ⟨x, by simp⟩)
+    exact Or.inl (Or.inl hw)
   · -- `0 → 3 1 5`: the bits start with a `1`
-    change w ∈ evalForm _ (([] : List (α ⊕ Bool)).map Symbol.terminal ++ Symbol.nonterminal 3 ::
-      ([Sum.inr false].map Symbol.terminal ++ Symbol.nonterminal 5 ::
-        ([] : List (α ⊕ Bool)).map Symbol.terminal)) at hw
-    obtain ⟨_, ⟨x, rfl⟩, _, ⟨y, rfl⟩, rfl⟩ := mem_evalForm_two.mp hw
-    exact Or.inl (Or.inr (Or.inl ⟨x, y, by simp⟩))
+    obtain ⟨_, ⟨x, rfl⟩, _, ⟨y, rfl⟩, rfl⟩ := hw
+    exact Or.inl (Or.inr (Or.inl ⟨x, y, rfl⟩))
   · -- `0 → 6 code(k) 6`: a code with at least `k` ones
-    simp only [EncodedCFG.decodeRule, List.map_cons, List.map_append, decodeSymbol_uNt,
-      map_decodeSymbol_uBit, List.map_nil] at hw
-    change w ∈ evalForm _ (([] : List (α ⊕ Bool)).map Symbol.terminal ++ Symbol.nonterminal 6 ::
-      (((bitCode P.length).map Sum.inr).map Symbol.terminal ++ Symbol.nonterminal 6 ::
-        ([] : List (α ⊕ Bool)).map Symbol.terminal)) at hw
-    obtain ⟨u, -, v, -, rfl⟩ := mem_evalForm_two.mp hw
-    exact Or.inl (Or.inr (Or.inr (Or.inr ⟨u, v, by simp⟩)))
-  · change w ∈ evalForm _ (([] : List (α ⊕ Bool)).map Symbol.terminal ++ Symbol.nonterminal 1 ::
-      ([] : List (α ⊕ Bool)).map Symbol.terminal) at hw
-    obtain ⟨_, h, rfl⟩ := mem_evalForm_one.mp hw
-    rw [List.nil_append, List.append_nil]
-    exact Or.inr (Or.inl h)
-  · change w ∈ evalForm _ (([] : List (α ⊕ Bool)).map Symbol.terminal ++ Symbol.nonterminal 2 ::
-      ([] : List (α ⊕ Bool)).map Symbol.terminal) at hw
-    obtain ⟨_, h, rfl⟩ := mem_evalForm_one.mp hw
-    rw [List.nil_append, List.append_nil]
-    exact Or.inr (Or.inr h)
+    obtain ⟨u, -, v, -, rfl⟩ := hw
+    exact Or.inl (Or.inr (Or.inr (Or.inr ⟨u, v, (List.append_assoc _ _ _).symm⟩)))
+  · exact Or.inr (Or.inl hw)
+  · exact Or.inr (Or.inr hw)
   · -- `3 → a 3`
-    change w ∈ evalForm _ ([Sum.inl a].map Symbol.terminal ++ Symbol.nonterminal 3 ::
-      ([] : List (α ⊕ Bool)).map Symbol.terminal) at hw
-    obtain ⟨_, ⟨x, rfl⟩, rfl⟩ := mem_evalForm_one.mp hw
-    exact ⟨a :: x, by simp⟩
+    obtain ⟨_, ⟨x, rfl⟩, rfl⟩ := hw
+    exact ⟨a :: x, rfl⟩
   · -- `4 → a 3`
-    change w ∈ evalForm _ ([Sum.inl a].map Symbol.terminal ++ Symbol.nonterminal 3 ::
-      ([] : List (α ⊕ Bool)).map Symbol.terminal) at hw
-    obtain ⟨_, ⟨x, rfl⟩, rfl⟩ := mem_evalForm_one.mp hw
-    exact ⟨a :: x, List.cons_ne_nil _ _, by simp⟩
+    obtain ⟨_, ⟨x, rfl⟩, rfl⟩ := hw
+    exact ⟨a :: x, List.cons_ne_nil _ _, rfl⟩
   · trivial
   · -- `0 → 6 | a 6`: a bit followed by a letter
-    change w ∈ evalForm _ (([] : List (α ⊕ Bool)).map Symbol.terminal ++ Symbol.nonterminal 6 ::
-      ([Sum.inr true, Sum.inl a].map Symbol.terminal ++ Symbol.nonterminal 6 ::
-        ([] : List (α ⊕ Bool)).map Symbol.terminal)) at hw
-    obtain ⟨u, -, v, -, rfl⟩ := mem_evalForm_two.mp hw
-    exact Or.inl (Or.inr (Or.inr (Or.inl ⟨u, v, true, a, by simp⟩)))
-  · change w ∈ evalForm _ (([] : List (α ⊕ Bool)).map Symbol.terminal ++ Symbol.nonterminal 6 ::
-      ([Sum.inr false, Sum.inl a].map Symbol.terminal ++ Symbol.nonterminal 6 ::
-        ([] : List (α ⊕ Bool)).map Symbol.terminal)) at hw
-    obtain ⟨u, -, v, -, rfl⟩ := mem_evalForm_two.mp hw
-    exact Or.inl (Or.inr (Or.inr (Or.inl ⟨u, v, false, a, by simp⟩)))
+    obtain ⟨u, -, v, -, rfl⟩ := hw
+    exact Or.inl (Or.inr (Or.inr (Or.inl ⟨u, v, true, a, rfl⟩)))
+  · obtain ⟨u, -, v, -, rfl⟩ := hw
+    exact Or.inl (Or.inr (Or.inr (Or.inl ⟨u, v, false, a, rfl⟩)))
   · -- `7 → code(i) 7`
-    simp only [EncodedCFG.decodeRule, List.map_append, map_decodeSymbol_uBit, List.map_cons,
-      decodeSymbol_uNt, List.map_nil] at hw
-    change w ∈ evalForm _ (((bitCode i).map Sum.inr).map Symbol.terminal ++
-      Symbol.nonterminal 7 :: ([] : List (α ⊕ Bool)).map Symbol.terminal) at hw
-    obtain ⟨_, ⟨J, hJ, rfl⟩, rfl⟩ := mem_evalForm_one.mp hw
-    refine ⟨i :: J, ?_, by simp [bitCodes]⟩
-    intro j hj
-    rcases List.mem_cons.mp hj with rfl | hj
-    · exact hi
-    · exact hJ j hj
+    obtain ⟨_, ⟨J, hJ, rfl⟩, rfl⟩ := hw
+    exact ⟨i :: J, List.forall_mem_cons.mpr ⟨hi, hJ⟩, by simp [bitCodes]⟩
 
 theorem mismatchRules_sound {side : Domino α → List α} {A : ℕ}
     (hA : univVal P A = mismatchLang side P) {e : ℕ × List (ℕ ⊕ (α ⊕ Bool))}
@@ -534,79 +480,45 @@ theorem mismatchRules_sound {side : Domino α → List α} {A : ℕ}
     evalForm (univVal P) (EncodedCFG.decodeRule e).output ≤ univVal P e.1 := by
   simp only [mismatchRules, List.mem_flatMap, List.mem_range, List.mem_cons, List.mem_map] at he
   obtain ⟨i, hi, rfl | rfl | ⟨m, hm, rfl | ⟨c, hc, a, ha, rfl⟩⟩⟩ := he <;> intro w hw <;>
-    rw [hA]
+    rw [hA] <;>
+    change w ∈ evalForm _ _ at hw <;>
+    simp only [EncodedCFG.decodeRule, List.map_append, List.map_cons, decodeSymbol_uNt,
+      decodeSymbol_uLetter, map_decodeSymbol_uLetter, map_decodeSymbol_uBit, mem_evalForm_one] at hw
   · -- `A → wᵢ A code(i)`
-    simp only [EncodedCFG.decodeRule, List.map_append, map_decodeSymbol_uLetter, List.map_cons,
-      decodeSymbol_uNt, map_decodeSymbol_uBit] at hw
-    obtain ⟨_, hz, rfl⟩ := mem_evalForm_one.mp hw
+    obtain ⟨_, hz, rfl⟩ := hw
     rw [hA] at hz
-    obtain ⟨x, I, hne, hlt, hx, rfl⟩ := hz
-    refine ⟨side (domino P i) ++ x, i :: I, List.cons_ne_nil _ _, ?_, ?_, ?_⟩
-    · intro j hj
-      rcases List.mem_cons.mp hj with rfl | hj
-      · exact hi
-      · exact hlt j hj
-    · intro h
-      exact hx (List.append_cancel_left (h.trans (by simp [flat])))
-    · rw [bitCodes_reverse_cons]
-      simp
+    obtain ⟨x, I, -, hlt, hx, rfl⟩ := hz
+    refine ⟨side (domino P i) ++ x, i :: I, List.cons_ne_nil _ _,
+      List.forall_mem_cons.mpr ⟨hi, hlt⟩, fun h ↦ ?_, by simp [bitCodes]⟩
+    exact hx (List.append_cancel_left (h.trans (by simp [flat])))
   · -- `A → wᵢ L⁺ code(i)`
-    simp only [EncodedCFG.decodeRule, List.map_append, map_decodeSymbol_uLetter, List.map_cons,
-      decodeSymbol_uNt, map_decodeSymbol_uBit] at hw
-    obtain ⟨_, ⟨y, hy, rfl⟩, rfl⟩ := mem_evalForm_one.mp hw
-    refine ⟨side (domino P i) ++ y, [i], List.cons_ne_nil _ _, by simpa using hi, ?_, ?_⟩
-    · intro h
-      exact hy (by simpa [flat] using h)
-    · simp [bitCodes]
+    obtain ⟨_, ⟨y, hy, rfl⟩, rfl⟩ := hw
+    exact ⟨side (domino P i) ++ y, [i], List.cons_ne_nil _ _, by simpa using hi,
+      fun h ↦ hy (by simpa [flat] using h), by simp [bitCodes]⟩
   · -- `A → u codes code(i)`, `u` a proper prefix of `wᵢ`
-    simp only [EncodedCFG.decodeRule, List.map_append, map_decodeSymbol_uLetter, List.map_cons,
-      decodeSymbol_uNt, map_decodeSymbol_uBit] at hw
-    obtain ⟨_, ⟨J, hJ, rfl⟩, rfl⟩ := mem_evalForm_one.mp hw
-    refine ⟨(side (domino P i)).take m, i :: J.reverse, List.cons_ne_nil _ _, ?_, ?_, ?_⟩
-    · intro j hj
-      rcases List.mem_cons.mp hj with rfl | hj
-      · exact hi
-      · exact hJ j (List.mem_reverse.mp hj)
-    · intro h
-      have := congrArg List.length h
-      simp only [flat, List.flatMap_cons, List.length_append, List.length_take] at this
-      omega
-    · rw [bitCodes_reverse_cons]
-      simp
+    obtain ⟨_, ⟨J, hJ, rfl⟩, rfl⟩ := hw
+    refine ⟨(side (domino P i)).take m, i :: J.reverse, List.cons_ne_nil _ _,
+      List.forall_mem_cons.mpr ⟨hi, by simpa using hJ⟩, fun h ↦ ?_, by simp [bitCodes]⟩
+    have := congrArg List.length h
+    simp only [flat, List.flatMap_cons, List.length_append, List.length_take] at this
+    omega
   · -- `A → u a L* codes code(i)`, where `a` is not the next letter of `wᵢ`
     obtain ⟨rest, hrest⟩ : ∃ rest, (side (domino P i)).drop m = c :: rest := by
       cases h : (side (domino P i)).drop m with
       | nil => simp [h] at hc
-      | cons d rest =>
-        rw [h] at hc
-        simp only [List.take_succ_cons, List.take_zero, List.mem_singleton] at hc
-        exact ⟨rest, by rw [hc]⟩
-    have e : ((List.take m (side (domino P i))).map uLetter ++ uLetter a :: uNt 3 :: uNt 7 ::
-        (bitCode i).map uBit).map EncodedCFG.decodeSymbol =
-        ((List.take m (side (domino P i)) ++ [a]).map Sum.inl).map Symbol.terminal ++
-          Symbol.nonterminal 3 :: (([] : List (α ⊕ Bool)).map Symbol.terminal ++
-            Symbol.nonterminal 7 :: ((bitCode i).map Sum.inr).map Symbol.terminal) := by
-      simp [Function.comp_def]
-    change w ∈ evalForm _ (List.map _ _) at hw
-    rw [e] at hw
-    obtain ⟨_, ⟨y, rfl⟩, _, ⟨J, hJ, rfl⟩, rfl⟩ := mem_evalForm_two.mp hw
-    refine ⟨(side (domino P i)).take m ++ a :: y, i :: J.reverse, List.cons_ne_nil _ _, ?_, ?_,
-      ?_⟩
-    · intro j hj
-      rcases List.mem_cons.mp hj with rfl | hj
-      · exact hi
-      · exact hJ j (List.mem_reverse.mp hj)
-    · intro h
-      simp only [flat, List.flatMap_cons] at h
-      have hlen : (List.take m (side (domino P i))).length = m := by
-        rw [List.length_take]
-        omega
-      have := congrArg (List.drop m) h
-      rw [List.drop_left' hlen, List.drop_append_of_le_length (by omega), hrest] at this
-      simp only [List.cons_append, List.cons.injEq] at this
-      exact (mem_others.mp ha) this.1
-    · rw [bitCodes_reverse_cons]
-      simp
+      | cons d rest => exact ⟨rest, by simpa [h, eq_comm] using hc⟩
+    have hform := mem_evalForm_two (V := univVal P) (w := w) (A := 3) (B := 7)
+      (u := ((side (domino P i)).take m ++ [a]).map Sum.inl) (v := [])
+      (x := (bitCode i).map Sum.inr)
+    obtain ⟨_, ⟨y, rfl⟩, _, ⟨J, hJ, rfl⟩, rfl⟩ := hform.mp (by simpa using hw)
+    refine ⟨(side (domino P i)).take m ++ a :: y, i :: J.reverse, List.cons_ne_nil _ _,
+      List.forall_mem_cons.mpr ⟨hi, by simpa using hJ⟩, fun h ↦ ?_, by simp [bitCodes]⟩
+    simp only [flat, List.flatMap_cons] at h
+    have := congrArg (List.drop m) h
+    rw [List.drop_left' (List.length_take_of_le hm.le), List.drop_append_of_le_length hm.le,
+      hrest] at this
+    simp only [List.cons_append, List.cons.injEq] at this
+    exact (mem_others.mp ha) this.1
 
 /-- **The intended languages form a valuation of the universality grammar.** Let $\alpha$ be a
 finite alphabet with decidable equality and let $P$ be a list of dominoes over $\alpha$. The

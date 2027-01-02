@@ -10,6 +10,8 @@ module
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.ComputationalBiology.CherryDistribution
 public import Domains.Biology.Phylogenetics.UnrootedCherryDistributionPitchforkMeanEq
+public import Domains.Biology.Phylogenetics.UnrootedCherryDistributionUniformProbCherryCountSucc
+public import Domains.Biology.Phylogenetics.UnrootedCherryDistributionUniformProbCherryCountStrictLogConcave
 
 @[expose] public section
 
@@ -51,31 +53,6 @@ namespace WantedExt.Biology.Phylogenetics.UnrootedCherryDistributionWanted
 
 open MathlibExt.Biology.Phylogenetics.UnrootedTreeCount
 open WantedExt.Biology.ComputationalBiology.CherryDistributionWanted
-
-/-- **The PDA cherry recursion** (Choi, Thompson and Wu, Theorem 3, Eq. (23)).
-For `n ≥ 4` and `1 < k < n` the uniform cherry probabilities satisfy
-`P(B_{n+1} = k) = (n + 2k - 3)/(2n - 3) P(Bₙ = k) + (n - 2k + 2)/(2n - 3) P(Bₙ = k - 1)`.
-
-Source: K. P. Choi, A. Thompson and T. Wu, "On cherry and pitchfork
-distributions of random rooted and unrooted phylogenetic trees", Theor. Popul.
-Biol. 132 (2020), 1-15; arXiv:2002.12643v1, Theorem 3, Eq. (23). -/
-theorem_wanted uniformProb_cherryCount_succ (n k : ℕ) (hn : 4 ≤ n) (hk : 1 < k)
-    (hkn : k < n) :
-    uniformProb (n + 1) (· = k) =
-      ((n : ℝ) + 2 * k - 3) / (2 * n - 3) * uniformProb n (· = k) +
-        ((n : ℝ) - 2 * k + 2) / (2 * n - 3) * uniformProb n (· = k - 1)
-
-/-- **Strict log-concavity of the PDA cherry law** (Choi, Thompson and Wu,
-Theorem 7, Eq. (54)). For `n ≥ 4` and `2 ≤ k ≤ n / 2` the uniform cherry
-probability mass function satisfies `P(Bₙ = k)² > P(Bₙ = k-1) P(Bₙ = k+1)`.
-
-Source: K. P. Choi, A. Thompson and T. Wu, "On cherry and pitchfork
-distributions of random rooted and unrooted phylogenetic trees", Theor. Popul.
-Biol. 132 (2020), 1-15; arXiv:2002.12643v1, Theorem 7, Eq. (54). -/
-theorem_wanted uniformProb_cherryCount_strictLogConcave (n k : ℕ) (hn : 4 ≤ n)
-    (hk : 2 ≤ k) (hkn : 2 * k ≤ n) :
-    uniformProb n (· = k - 1) * uniformProb n (· = k + 1) <
-      uniformProb n (· = k) ^ 2
 
 /-- **The mode of the PDA cherry law** (Choi, Thompson and Wu, Theorem 7).
 For `n > 8` the uniform cherry probabilities increase up to `⌈n/4⌉` and

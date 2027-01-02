@@ -3416,7 +3416,7 @@ def run_declarations() -> int:
     return 1 if report["unlisted"] else 0
 
 
-# What the Lean index leaves out (see run_declarations): the archived release, and AutoformBot's own tree, whose
+# What the Lean index leaves out (see run_declarations): the archived release, and autoform's own tree, whose
 # Lean files are test fixtures and probe templates.
 EXCLUDED = ("v1", "autoform")
 # The graph's files outside its folder, graph/ or blueprint/ (docs/graph/rules.md), and the folders of them: the move

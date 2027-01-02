@@ -1,9 +1,8 @@
 # MathlibExtTest
 
-`MathlibExtTest` contains tests, benchmarks, and diagnostics for public
-`MathlibExt` APIs. It may import `MathlibExt`, but production libraries must
-not import it.
+Tests, benchmarks and diagnostics for the public API of
+[`MathlibExt`](../../MathlibExt/README.md). Cover what a plausible regression would
+break: boundary values, typeclass inference, simplification, and code that should
+fail to elaborate.
 
-Tests should exercise meaningful public behavior, including boundary values,
-typeclass inference, simplification, and expected elaboration failures when
-those protect against plausible regressions.
+`lake test` builds this library, but not the other test libraries.

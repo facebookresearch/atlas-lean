@@ -31,7 +31,7 @@ public import MathlibExt.Probability.Statistics.Sufficiency.Complete
 /-!
 # Binomial-count completeness on an interior interval
 
-For fixed `n ≥ 1`, the family `{Binomial(n,p) : p ∈ Set.Ioo a b}` with `0 < a < b < 1`
+For fixed `n : ℕ`, the family `{Binomial(n,p) : p ∈ Set.Ioo a b}` with `0 < a < b < 1`
 is complete in the count statistic: the Bernstein-polynomial identity on a nontrivial
 interval forces every zero-mean function to vanish almost everywhere under each law.
 
@@ -128,13 +128,12 @@ theorem binomial_ae_eq_zero_of_eq_zero_on_Iic (n : ℕ) (p : ↥unitInterval)
     exact hk (hu k (le_of_not_gt hle))
   exact mem_ae_iff.mpr (measure_mono_null hsub hnull)
 
-set_option linter.unusedVariables false in
-/-- **Binomial-count completeness on an interior interval.** For fixed `n ≥ 1`, the family
+/-- **Binomial-count completeness on an interior interval.** For fixed `n : ℕ`, the family
 `{Binomial(n,p) : p ∈ Set.Ioo a b}` with `0 < a < b < 1` is complete in the count
 statistic: the Bernstein-polynomial identity on a nontrivial interval forces every
-zero-mean `u` to vanish almost everywhere under each law. The hypothesis `hn` is not
-needed by this proof; it records the finite-sample regime of the pinned statement. -/
-theorem isCompleteStatistic_binomial_count (n : ℕ) (hn : 1 ≤ n)
+zero-mean `u` to vanish almost everywhere under each law. The sources state this for `n ≥ 1`;
+the degenerate case `n = 0` (Dirac mass at `0`) is derived here. -/
+theorem isCompleteStatistic_binomial_count (n : ℕ)
     {a b : ℝ} (ha : 0 < a) (hab : a < b) (hb : b < 1) :
     IsCompleteStatistic
       (fun p : Set.Ioo a b =>

@@ -10,124 +10,14 @@ module
 
 public import Mathlib.Combinatorics.Enumerative.Partition.Basic
 import Mathlib.Algebra.Order.Ring.Nat
+import Mathlib.Combinatorics.Enumerative.InclusionExclusion
+import Mathlib.Data.Fintype.Lattice
 import Mathlib.Tactic.Ring
 
 @[expose] public section
 
 section
 namespace MetaMathlibExt
-
-private theorem avoid_card_eq_of_inter_eq
-    {α : Type*}
-    (A B : Finset α) (s : Finset ℕ)
-    (EA EB : ℕ → α → Prop) [∀ j, DecidablePred (EA j)] [∀ j, DecidablePred (EB j)]
-    (h : ∀ t ∈ s.powerset, (A.filter fun a => ∀ j ∈ t, EA j a).card =
-      (B.filter fun a => ∀ j ∈ t, EB j a).card) :
-    (A.filter fun a => ∀ j ∈ s, ¬ EA j a).card =
-      (B.filter fun a => ∀ j ∈ s, ¬ EB j a).card := by
-  classical
-  induction s using Finset.induction_on generalizing A B with
-  | empty =>
-    have h0 := h ∅ (by simp)
-    simpa using h0
-  | insert a s _ ih =>
-    have hsub : ∀ t ∈ s.powerset, (A.filter fun x => ∀ j ∈ t, EA j x).card =
-        (B.filter fun x => ∀ j ∈ t, EB j x).card := by
-      intro t ht
-      exact h t (Finset.mem_powerset.mpr
-        (Finset.Subset.trans (Finset.mem_powerset.mp ht) (Finset.subset_insert a s)))
-    have e1 := ih A B hsub
-    have insA : ∀ (t : Finset ℕ), (A.filter fun x => ∀ j ∈ insert a t, EA j x) =
-        ((A.filter (EA a ·)).filter fun x => ∀ j ∈ t, EA j x) := by
-      intro t
-      ext x
-      simp only [Finset.mem_filter]
-      constructor
-      · intro hx
-        exact ⟨⟨hx.1, hx.2 a (Finset.mem_insert_self a t)⟩,
-          fun j hj => hx.2 j (Finset.mem_insert_of_mem hj)⟩
-      · intro hx
-        exact ⟨hx.1.1, fun j hj => by
-          rw [Finset.mem_insert] at hj
-          rcases hj with rfl | hj
-          · exact hx.1.2
-          · exact hx.2 j hj⟩
-    have insB : ∀ (t : Finset ℕ), (B.filter fun x => ∀ j ∈ insert a t, EB j x) =
-        ((B.filter (EB a ·)).filter fun x => ∀ j ∈ t, EB j x) := by
-      intro t
-      ext x
-      simp only [Finset.mem_filter]
-      constructor
-      · intro hx
-        exact ⟨⟨hx.1, hx.2 a (Finset.mem_insert_self a t)⟩,
-          fun j hj => hx.2 j (Finset.mem_insert_of_mem hj)⟩
-      · intro hx
-        exact ⟨hx.1.1, fun j hj => by
-          rw [Finset.mem_insert] at hj
-          rcases hj with rfl | hj
-          · exact hx.1.2
-          · exact hx.2 j hj⟩
-    have hsub' : ∀ t ∈ s.powerset,
-        (((A.filter (EA a ·)).filter fun x => ∀ j ∈ t, EA j x)).card =
-        (((B.filter (EB a ·)).filter fun x => ∀ j ∈ t, EB j x)).card := by
-      intro t ht
-      rw [← insA t, ← insB t]
-      exact h (insert a t) (Finset.mem_powerset.mpr
-        (Finset.insert_subset_insert a (Finset.mem_powerset.mp ht)))
-    have e2 := ih (A.filter (EA a ·)) (B.filter (EB a ·)) hsub'
-    have rshA : ((A.filter (EA a ·)).filter fun x => ∀ j ∈ s, ¬ EA j x) =
-        ((A.filter fun x => ∀ j ∈ s, ¬ EA j x).filter (EA a ·)) := by
-      ext x
-      simp only [Finset.mem_filter]
-      constructor
-      · rintro ⟨⟨hxA, hxa⟩, hxav⟩
-        exact ⟨⟨hxA, hxav⟩, hxa⟩
-      · rintro ⟨⟨hxA, hxav⟩, hxa⟩
-        exact ⟨⟨hxA, hxa⟩, hxav⟩
-    have rshB : ((B.filter (EB a ·)).filter fun x => ∀ j ∈ s, ¬ EB j x) =
-        ((B.filter fun x => ∀ j ∈ s, ¬ EB j x).filter (EB a ·)) := by
-      ext x
-      simp only [Finset.mem_filter]
-      constructor
-      · rintro ⟨⟨hxB, hxb⟩, hxbv⟩
-        exact ⟨⟨hxB, hxbv⟩, hxb⟩
-      · rintro ⟨⟨hxB, hxbv⟩, hxb⟩
-        exact ⟨⟨hxB, hxb⟩, hxbv⟩
-    rw [rshA, rshB] at e2
-    have splitA : (A.filter fun x => ∀ j ∈ insert a s, ¬ EA j x) =
-        ((A.filter fun x => ∀ j ∈ s, ¬ EA j x).filter fun x => ¬ EA a x) := by
-      ext x
-      simp only [Finset.mem_filter]
-      constructor
-      · intro hx
-        exact ⟨⟨hx.1, fun j hj => hx.2 j (Finset.mem_insert_of_mem hj)⟩,
-          hx.2 a (Finset.mem_insert_self a s)⟩
-      · rintro ⟨⟨hxA, hxav⟩, hxa⟩
-        exact ⟨hxA, fun j hj => by
-          rw [Finset.mem_insert] at hj
-          rcases hj with rfl | hj
-          · exact hxa
-          · exact hxav j hj⟩
-    have splitB : (B.filter fun x => ∀ j ∈ insert a s, ¬ EB j x) =
-        ((B.filter fun x => ∀ j ∈ s, ¬ EB j x).filter fun x => ¬ EB a x) := by
-      ext x
-      simp only [Finset.mem_filter]
-      constructor
-      · intro hx
-        exact ⟨⟨hx.1, fun j hj => hx.2 j (Finset.mem_insert_of_mem hj)⟩,
-          hx.2 a (Finset.mem_insert_self a s)⟩
-      · rintro ⟨⟨hxA, hxav⟩, hxa⟩
-        exact ⟨hxA, fun j hj => by
-          rw [Finset.mem_insert] at hj
-          rcases hj with rfl | hj
-          · exact hxa
-          · exact hxav j hj⟩
-    rw [splitA, splitB]
-    have cA := Finset.card_filter_add_card_filter_not
-      (s := (A.filter fun x => ∀ j ∈ s, ¬ EA j x)) (EA a ·)
-    have cB := Finset.card_filter_add_card_filter_not
-      (s := (B.filter fun x => ∀ j ∈ s, ¬ EB j x)) (EB a ·)
-    omega
 
 private theorem count_sum_replicate_four (t : Finset ℕ) (a : ℕ) :
     (∑ j ∈ t, Multiset.replicate 4 (2 * j + 1)).count a =
@@ -481,9 +371,27 @@ theorem card_odd_countRestricted_four_eq_card_mod_four_pair_excluding
           ∀ j ∈ Finset.range (n + 1),
             ¬ (4 * j + 1 ∈ p.parts ∧ 4 * j + 3 ∈ p.parts)).card := by
   rw [left_eq n, right_eq n]
-  exact avoid_card_eq_of_inter_eq (Nat.Partition.odds n) (Nat.Partition.odds n)
-    (Finset.range (n + 1)) (fun j p => 4 ≤ p.parts.count (2 * j + 1))
-    (fun j p => 4 * j + 1 ∈ p.parts ∧ 4 * j + 3 ∈ p.parts) (fun t _ => inter_eq n t)
+  let s := Finset.range (n + 1)
+  let A := Nat.Partition.odds n
+  -- Weight each partition by membership in A, so the empty intersection counts all of A.
+  have count (E : ℕ → Nat.Partition n → Prop) [∀ j, DecidablePred (E j)] :
+      ((A.filter fun p => ∀ j ∈ s, ¬ E j p).card : ℤ) =
+        ∑ t ∈ s.powerset, (-1 : ℤ) ^ t.card • ((A.filter fun p => ∀ j ∈ t, E j p).card : ℤ) := by
+    let S (j : ℕ) := Finset.univ.filter (E j)
+    have avoid : (s.inf fun j => (S j)ᶜ).filter (· ∈ A) =
+        A.filter fun p => ∀ j ∈ s, ¬ E j p := by
+      ext p
+      simp [Finset.mem_inf, S, and_comm]
+    have meet (t : Finset ℕ) : (t.inf S).filter (· ∈ A) =
+        A.filter fun p => ∀ j ∈ t, E j p := by
+      ext p
+      simp [Finset.mem_inf, S, and_comm]
+    simpa only [Finset.sum_boole, avoid, meet] using
+      Finset.inclusion_exclusion_sum_inf_compl s S (fun p => if p ∈ A then (1 : ℤ) else 0)
+  apply Int.ofNat_inj.mp
+  rw [count (fun j p => 4 ≤ p.parts.count (2 * j + 1)),
+    count (fun j p => 4 * j + 1 ∈ p.parts ∧ 4 * j + 3 ∈ p.parts)]
+  simp only [A, inter_eq n]
 
 end MetaMathlibExt
 end

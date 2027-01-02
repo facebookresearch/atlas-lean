@@ -169,11 +169,9 @@ theorem googleMatrix_mulVec {S : Type*} [Fintype S]
 /-- The Google matrix contracts the `ℓ¹` norm of zero-sum vectors by `α`. -/
 theorem googleMatrix_l1_contraction {S : Type*} [Fintype S] [DecidableEq S]
     {P : Matrix S S ℝ} {v : S → ℝ} {α : ℝ}
-    (hP : P ∈ colStochastic ℝ S) (hv : IsProbVec v) (hα0 : 0 < α) (hα1 : α < 1)
+    (hP : P ∈ colStochastic ℝ S) (hα0 : 0 < α)
     {w : S → ℝ} (hw : ∑ j, w j = 0) :
     l1Norm (googleMatrix P v α *ᵥ w) ≤ α * l1Norm w := by
-  have _ : IsProbVec v := hv
-  have _ : α < 1 := hα1
   have hG : googleMatrix P v α *ᵥ w = α • (P *ᵥ w) := by
     rw [googleMatrix_mulVec, hw, mul_zero, zero_smul, add_zero]
   rw [hG]
@@ -380,7 +378,7 @@ theorem googleMatrix_stationary_unique {S : Type*} [Fintype S] [DecidableEq S]
     rw [Finset.sum_sub_distrib, hπ.2, hπ'.2, sub_self]
   have hw_fixed : googleMatrix P v α *ᵥ (π - π') = π - π' := by
     rw [Matrix.mulVec_sub, hstat, hstat']
-  have h_cont := googleMatrix_l1_contraction hP hv hα0 hα1 (w := π - π') hw_sum
+  have h_cont := googleMatrix_l1_contraction (v := v) hP hα0 (w := π - π') hw_sum
   rw [hw_fixed] at h_cont
   have h_nonneg : 0 ≤ l1Norm (π - π') := by
     unfold l1Norm
@@ -443,7 +441,7 @@ theorem googleMatrix_pow_rate {S : Type*} [Fintype S] [DecidableEq S]
     rw [hstep]
     calc l1Norm (googleMatrix P v α *ᵥ ((googleMatrix P v α) ^ k *ᵥ x₀ - π))
         ≤ α * l1Norm ((googleMatrix P v α) ^ k *ᵥ x₀ - π) :=
-          googleMatrix_l1_contraction hP hv hα0 hα1 hw_sum
+          googleMatrix_l1_contraction (v := v) hP hα0 hw_sum
       _ ≤ α * (α ^ k * l1Norm (x₀ - π)) :=
           mul_le_mul_of_nonneg_left ih (le_of_lt hα0)
       _ = α ^ (k + 1) * l1Norm (x₀ - π) := by ring

@@ -129,18 +129,13 @@ public noncomputable def diracDown (β : Fin 2 → (Fin 4 → ℝ) → ℂ) : Fi
 
 /-! ## B. Calculus of the spinor derivatives -/
 
-/-- A coordinate partial equals the Fréchet derivative applied to the basis vector. -/
-private lemma firstPartial_eq_fderiv (ψ : (Fin 4 → ℝ) → ℂ) (y : Fin 4 → ℝ) (i : Fin 4)
-    (hψ : DifferentiableAt ℝ ψ y) :
-    firstPartial i ψ y = fderiv ℝ ψ y (Pi.single i 1) := by
-  unfold firstPartial
-  have hself : (fun s : ℝ => Function.update y i s) (y i) = y :=
-    Function.update_eq_self i y
-  have hl : HasFDerivAt ψ (fderiv ℝ ψ y) ((fun s : ℝ => Function.update y i s) (y i)) := by
-    rw [hself]
-    exact hψ.hasFDerivAt
-  have hcomp := HasFDerivAt.comp_hasDerivAt (y i) hl (hasDerivAt_update y i (y i))
-  exact hcomp.deriv
+/-- Along the coordinate line through `x`, a differentiable field has derivative its Fréchet
+derivative at `x` applied to the basis vector. -/
+private lemma hasDerivAt_comp_update {ψ : (Fin 4 → ℝ) → ℂ} {x : Fin 4 → ℝ}
+    (hψ : DifferentiableAt ℝ ψ x) (a : Fin 4) :
+    HasDerivAt (fun s => ψ (Function.update x a s)) (fderiv ℝ ψ x (Pi.single a 1)) (x a) :=
+  hψ.hasFDerivAt.comp_hasDerivAt_of_eq (x a) (hasDerivAt_update x a (x a))
+    (Function.update_eq_self a x).symm
 
 /-- A coordinate partial of a `C^2` field, as a Fréchet derivative. -/
 private lemma firstPartial_eq_fderiv_apply (φ : (Fin 4 → ℝ) → ℂ) (hφ : ContDiff ℝ 2 φ)
@@ -148,7 +143,7 @@ private lemma firstPartial_eq_fderiv_apply (φ : (Fin 4 → ℝ) → ℂ) (hφ :
     (fun y => firstPartial i φ y)
       = fun y => fderiv ℝ φ y (Pi.single i (1 : ℝ) : Fin 4 → ℝ) := by
   funext y
-  exact firstPartial_eq_fderiv φ y i ((hφ.differentiable (by decide)) y)
+  exact (hasDerivAt_comp_update (hφ.differentiable (by decide) y) i).deriv
 
 /-- A coordinate partial of a `C^2` field is differentiable. -/
 private lemma differentiableAt_firstPartial (φ : (Fin 4 → ℝ) → ℂ) (hφ : ContDiff ℝ 2 φ)
@@ -162,32 +157,17 @@ private lemma differentiableAt_firstPartial (φ : (Fin 4 → ℝ) → ℂ) (hφ 
   rw [firstPartial_eq_fderiv_apply φ hφ i]
   exact hdiff
 
-/-- The Fréchet derivative of a coordinate partial is the flipped second derivative. -/
-private lemma fderiv_firstPartial (φ : (Fin 4 → ℝ) → ℂ) (hφ : ContDiff ℝ 2 φ)
-    (i : Fin 4) (x : Fin 4 → ℝ) :
-    fderiv ℝ (fun y => firstPartial i φ y) x
-      = (fderiv ℝ (fderiv ℝ φ) x).flip (Pi.single i (1 : ℝ) : Fin 4 → ℝ) := by
-  have hφ1 : ContDiffAt ℝ 1 (fderiv ℝ φ) x :=
-    (hφ.contDiffAt).fderiv_right (by decide)
-  have hc : DifferentiableAt ℝ (fderiv ℝ φ) x := hφ1.differentiableAt one_ne_zero
-  have hu : DifferentiableAt ℝ
-      (fun _ : Fin 4 → ℝ => (Pi.single i (1 : ℝ) : Fin 4 → ℝ)) x :=
-    differentiableAt_const _
-  rw [firstPartial_eq_fderiv_apply φ hφ i, fderiv_clm_apply hc hu]
-  have h0 : fderiv ℝ (fun _ : Fin 4 → ℝ => (Pi.single i (1 : ℝ) : Fin 4 → ℝ)) x = 0 :=
-    (hasFDerivAt_const _ x).fderiv
-  rw [h0]
-  simp
-
 /-- Iterated coordinate partials equal the iterated Fréchet derivative. -/
 private lemma firstPartial_firstPartial (φ : (Fin 4 → ℝ) → ℂ) (hφ : ContDiff ℝ 2 φ)
     (a b : Fin 4) (x : Fin 4 → ℝ) :
     firstPartial a (fun y => firstPartial b φ y) x
       = fderiv ℝ (fderiv ℝ φ) x (Pi.single a (1 : ℝ) : Fin 4 → ℝ)
         (Pi.single b (1 : ℝ) : Fin 4 → ℝ) := by
-  rw [firstPartial_eq_fderiv _ _ _ (differentiableAt_firstPartial φ hφ b x),
-    fderiv_firstPartial φ hφ b x]
-  rfl
+  refine (hasDerivAt_comp_update (differentiableAt_firstPartial φ hφ b x) a).deriv.trans ?_
+  rw [firstPartial_eq_fderiv_apply φ hφ b, fderiv_clm_apply
+    ((hφ.fderiv_right (m := 1) (by decide)).differentiable one_ne_zero x)
+    (differentiableAt_const _)]
+  simp
 
 /-- Mixed coordinate partials of a `C^2` field commute. -/
 private lemma firstPartial_comm (φ : (Fin 4 → ℝ) → ℂ) (hφ : ContDiff ℝ 2 φ)
@@ -197,40 +177,12 @@ private lemma firstPartial_comm (φ : (Fin 4 → ℝ) → ℂ) (hφ : ContDiff �
   rw [firstPartial_firstPartial φ hφ a b x, firstPartial_firstPartial φ hφ b a x]
   exact ContDiffAt.isSymmSndFDerivAt (hφ.contDiffAt) (by simp) _ _
 
-/-- The diagonal second partial equals `secondPartial`. -/
-private lemma firstPartial_diag (φ : (Fin 4 → ℝ) → ℂ) (a : Fin 4) (x : Fin 4 → ℝ) :
-    firstPartial a (fun y => firstPartial a φ y) x = secondPartial a φ x := by
-  have hpt : ∀ s : ℝ, firstPartial a φ (Function.update x a s)
-      = deriv (fun s' => φ (Function.update x a s')) s := by
-    intro s
-    simp only [firstPartial, Function.update_idem, Function.update_self]
-  change deriv (fun s : ℝ => (fun y : Fin 4 → ℝ => firstPartial a φ y) (Function.update x a s))
-      (x a)
-    = deriv (fun t : ℝ => deriv (fun s : ℝ => φ (Function.update x a s)) t) (x a)
-  have hfun : (fun s : ℝ => (fun y : Fin 4 → ℝ => firstPartial a φ y) (Function.update x a s))
-      = fun t : ℝ => deriv (fun s : ℝ => φ (Function.update x a s)) t := by
-    funext s
-    exact hpt s
-  rw [hfun]
-
-/-- Restriction of a differentiable field to a coordinate line is differentiable. -/
-private lemma differentiableAt_restrict (ψ : (Fin 4 → ℝ) → ℂ) (a : Fin 4) (x : Fin 4 → ℝ)
-    (hψ : DifferentiableAt ℝ ψ x) :
-    DifferentiableAt ℝ (fun s : ℝ => ψ (Function.update x a s)) (x a) := by
-  have hself : (fun s : ℝ => Function.update x a s) (x a) = x :=
-    Function.update_eq_self a x
-  have hl : HasFDerivAt ψ (fderiv ℝ ψ x)
-      ((fun s : ℝ => Function.update x a s) (x a)) := by
-    rw [hself]
-    exact hψ.hasFDerivAt
-  exact (HasFDerivAt.comp_hasDerivAt (x a) hl (hasDerivAt_update x a (x a))).differentiableAt
-
 /-- `firstPartial` commutes with complex scalar multiples. -/
 private lemma firstPartial_smul (c : ℂ) (ψ : (Fin 4 → ℝ) → ℂ) (a : Fin 4) (x : Fin 4 → ℝ)
     (hψ : DifferentiableAt ℝ ψ x) :
     firstPartial a (c • ψ) x = c • firstPartial a ψ x := by
   unfold firstPartial
-  exact (HasDerivAt.const_smul c (differentiableAt_restrict ψ a x hψ).hasDerivAt).deriv
+  exact ((hasDerivAt_comp_update hψ a).differentiableAt.hasDerivAt.const_smul c).deriv
 
 /-- `firstPartial` distributes over finite sums of fields. -/
 private lemma firstPartial_sum {ι : Type*} (s : Finset ι) (f : ι → (Fin 4 → ℝ) → ℂ)
@@ -242,7 +194,7 @@ private lemma firstPartial_sum {ι : Type*} (s : Finset ι) (f : ι → (Fin 4 �
     funext s_
     exact Finset.sum_apply _ _ _
   rw [e]
-  exact deriv_fun_sum (fun i hi => differentiableAt_restrict (f i) a x (hf i hi))
+  exact deriv_fun_sum (fun i hi => (hasDerivAt_comp_update (hf i hi) a).differentiableAt)
 
 /-- `nablaDown`, as a sum of scalar multiples of partials. -/
 private lemma nablaDown_eq_sum (A A' : Fin 2) (φ : (Fin 4 → ℝ) → ℂ) :
@@ -574,7 +526,8 @@ private lemma key1 (φ : (Fin 4 → ℝ) → ℂ) (hφ : ContDiff ℝ 2 φ) (A B
     rw [M1_symm]
   have hdiag : ∀ a : Fin 4, firstPartial a (fun y => firstPartial a φ y) x
       = secondPartial a φ x :=
-    fun a => firstPartial_diag φ a x
+    fun a => by
+      simp only [firstPartial, secondPartial, Function.update_idem, Function.update_self]
   have heval : (∑ a : Fin 4, ∑ b : Fin 4, (M1 a b A B + M1 b a A B)
           * firstPartial a (fun y => firstPartial b φ y) x)
       = (if A = B then dalambertian φ x else 0) := by
@@ -760,7 +713,8 @@ private lemma key2 (φ : (Fin 4 → ℝ) → ℂ) (hφ : ContDiff ℝ 2 φ) (A' 
     rw [M2_symm]
   have hdiag : ∀ c : Fin 4, firstPartial c (fun y => firstPartial c φ y) x
       = secondPartial c φ x :=
-    fun c => firstPartial_diag φ c x
+    fun c => by
+      simp only [firstPartial, secondPartial, Function.update_idem, Function.update_self]
   have heval : (∑ c : Fin 4, ∑ d : Fin 4, (M2 c d B' A' + M2 d c B' A')
           * firstPartial c (fun y => firstPartial d φ y) x)
       = (if A' = B' then dalambertian φ x else 0) := by

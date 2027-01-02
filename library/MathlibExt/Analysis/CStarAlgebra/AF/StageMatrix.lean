@@ -17,12 +17,13 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 
 /-!
-# Matrix approximation in a dense increasing C-star exhaustion
+# Matrix approximation in a dense directed family of star subalgebras
 
-The coefficient stages are actual closed star subalgebras of the original
-complete nonunital coefficient algebra. All matrix norms and entry values
-are inherited from those original dictionaries. A finite collection of
-entry approximations is placed in one actual common stage.
+The coefficient stages are actual star subalgebras, directed under
+inclusion and not necessarily closed, of the original complete nonunital
+coefficient algebra. All matrix norms and entry values are inherited from
+those original dictionaries. A finite collection of entry approximations
+is placed in one actual common stage.
 -/
 
 @[expose] public section
@@ -39,14 +40,15 @@ universe uA uM uN
 variable {A : Type uA} [NonUnitalCStarAlgebra A]
 variable {m : Type uM} {n : Type uN} [Fintype m] [Fintype n]
 
-/-- **Matrix approximation in a dense increasing family.** Let `A` be a nonunital complex C*-algebra and
-let `Aₖ ⊆ A`, for `k ∈ ℕ`, be increasing closed nonunital star subalgebras with norm-dense union.
-For finite index types `m,n`, every `M ∈ Mₘ,ₙ(A)` and `ε > 0` admit a matrix in one `Mₘ,ₙ(Aₖ)` whose
-image is within `ε` of `M` in the C*-matrix norm. Empty indices and the zero algebra are included. -/
+/-- **Matrix approximation in a dense directed family.** Let `A` be a nonunital complex
+C*-algebra and let `Aₖ ⊆ A`, for `k ∈ ℕ`, be nonunital star subalgebras with norm-dense union
+that are directed under inclusion (any two lie in a common third); they need not be closed. For
+finite index types `m,n`, every `M ∈ Mₘ,ₙ(A)` and `ε > 0` admit a matrix in one `Mₘ,ₙ(Aₖ)` whose
+image is within `ε` of `M` in the C*-matrix norm. The case of an increasing sequence of closed star
+subalgebras is a special case. Empty indices and the zero algebra are included. -/
 theorem exists_stage_matrix_near
     (stage : ℕ → NonUnitalStarSubalgebra ℂ A)
-    [∀ k, IsClosed (stage k : Set A)]
-    (hmono : Monotone stage)
+    (hdir : Directed (· ≤ ·) stage)
     (hdense : Dense (⋃ k, (stage k : Set A)))
     (M : CStarMatrix m n A) (ε : ℝ) (hε : 0 < ε) :
     letI : PartialOrder A := CStarAlgebra.spectralOrder A
@@ -57,8 +59,6 @@ theorem exists_stage_matrix_near
   classical
   letI : PartialOrder A := CStarAlgebra.spectralOrder A
   letI : StarOrderedRing A := CStarAlgebra.spectralOrderedRing A
-  let : ∀ k, NonUnitalCStarAlgebra (stage k) := fun k =>
-    NonUnitalStarSubalgebra.nonUnitalCStarAlgebra (stage k)
   let C : ℝ := (Fintype.card n : ℝ) * (Fintype.card m : ℝ)
   let δ : ℝ := ε / (C + 1)
   have hC : 0 ≤ C := by positivity
@@ -71,9 +71,9 @@ theorem exists_stage_matrix_near
   let value (p : m × n) : A := Classical.choose (Classical.choose_spec (hchoice p))
   have hvalue (p : m × n) : value p ∈ stage (index p) ∧ ‖M p.1 p.2 - value p‖ < δ :=
     Classical.choose_spec (Classical.choose_spec (hchoice p))
-  let k := Finset.univ.sup index
+  obtain ⟨k, hk⟩ := hdir.finset_le (Finset.univ.image index)
   have hmem (p : m × n) : value p ∈ stage k :=
-    hmono (Finset.le_sup (f := index) (Finset.mem_univ p)) (hvalue p).1
+    hk (index p) (Finset.mem_image_of_mem _ (Finset.mem_univ p)) (hvalue p).1
   let X : CStarMatrix m n (stage k) :=
     CStarMatrix.ofMatrix (fun i j => ⟨value (i, j), hmem (i, j)⟩)
   refine ⟨k, X, ?_⟩

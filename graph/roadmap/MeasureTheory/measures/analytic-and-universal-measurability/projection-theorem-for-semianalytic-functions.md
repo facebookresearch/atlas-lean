@@ -1,6 +1,6 @@
 # Projection theorem for semianalytic functions
 
-Let $X$ and $Y$ be Polish spaces, let $D \subseteq X \times Y$ be [analytic](analytic-set.md), and let $f : D \to [-\infty, \infty]$ be [lower semianalytic](semianalytic-functions.md). For $x$ in the projection $\mathrm{proj}_X(D)$ let $D_x = \{y : (x, y) \in D\}$. Then the function $f^* : \mathrm{proj}_X(D) \to [-\infty, \infty]$,
+Let $X$ and $Y$ be Polish spaces, let $D \subseteq X \times Y$ be [analytic](analytic-set.md), and let $f : D \to [-\infty, \infty]$ be [lower semianalytic](../semianalytic-functions/lower-semianalytic-functions.md). For $x$ in the projection $\mathrm{proj}_X(D)$ let $D_x = \{y : (x, y) \in D\}$. Then the function $f^* : \mathrm{proj}_X(D) \to [-\infty, \infty]$,
 
 $$f^*(x) = \inf_{y \in D_x} f(x, y),$$
 
@@ -9,7 +9,7 @@ is lower semianalytic.
 ## Depends on
 
 - [Analytic sets](analytic-set.md)
-- [Lower and upper semianalytic functions](semianalytic-functions.md)
+- [Lower semianalytic functions](../semianalytic-functions/lower-semianalytic-functions.md)
 
 ## Proof depends on
 

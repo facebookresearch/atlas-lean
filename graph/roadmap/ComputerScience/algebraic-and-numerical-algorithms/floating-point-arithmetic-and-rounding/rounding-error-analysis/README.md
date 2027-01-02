@@ -16,7 +16,7 @@ A sum of $n$ rounded products is accurate to $\gamma_n = nu/(1 - nu)$ relative t
 - [Column of a matrix as a sequence](col-seq.md)
 - [Floating-point LU of a $1 \times 1$ matrix](is-fl-lu-one-by-one.md)
 - [Row of a matrix as a sequence](row-seq.md)
-- [Floating-point evaluation of $c - \sum_{k<m} a_k b_k$](sub-dot-fl.md)
+- [Floating-point evaluation of $c - \sum_{k < m} a_k b_k$](sub-dot-fl.md)
 - [Backward error of floating-point LU factorization](exists-mul-eq-add-abs-le-gamma.md)
 - [No element growth, max form](sum-abs-mul-abs-le-of-diag-le.md)
 - [No element growth in Cholesky factorization](sum-abs-mul-abs-le-sqrt-mul-sqrt.md)
@@ -43,17 +43,29 @@ A sum of $n$ rounded products is accurate to $\gamma_n = nu/(1 - nu)$ relative t
 
 - [Forward error bounded by condition times backward error](forward-error-bounded-by-condition-times-backward-error.md)
 - [Forward error, backward error and conditioning interface](forward-error-backward-error-and-conditioning-interface.md)
+- [Mixed forward–backward error](mixed-forward-backward-error.md)
 
 ## Compensated summation and iterative refinement
 
 - [Mixed-precision iterative refinement: error recursion and limiting accuracy](mixed-precision-iterative-refinement-convergence-contract.md)
-- [Forward error of recursive summation with gradual underflow](recursive-summation-error.md)
+- [Exactness of tiny sums with gradual underflow](exactness-of-tiny-sums.md)
+- [Relative error of one addition with gradual underflow](relative-error-of-one-addition.md)
+- [Accumulation of local errors from an exact first term](summation-from-an-exact-first-term.md)
+- [Forward error of recursive summation with gradual underflow](recursive-summation-with-gradual-underflow.md)
 - [Forward error of Sum2](sum2-error.md)
 - [Forward error of Dot2](dot2-error.md)
 - [Forward error of DotK](dotk-error.md)
-- [Kahan compensated summation error bound](kahan-compensated-summation-error-bound.md)
+- [Floating-point summation error bound in any order](floating-point-summation-error-bound-in-any-order.md)
 - [Kahan compensated summation](kahan-compensated-summation/README.md)
 - [Pairwise (tree) summation and reduction-order contracts](pairwise-summation-and-reduction-order-contracts.md)
+
+Sum2, Dot2 and DotK are the accurate summation and dot-product algorithms of Ogita, Rump and Oishi, each with its exact
+
+error bound, in binary floating-point arithmetic with round-to-nearest, no overflow, and the underflow conventions of the
+
+source. "As if computed in $K$-fold precision" describes the form of these bounds; it does not mean bitwise agreement with
+
+a higher-precision computation.
 
 ## Probabilistic error analysis
 

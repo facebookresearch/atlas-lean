@@ -18,7 +18,7 @@ and is the stationary distribution of a Markov chain on $\mathcal H$. Plugging $
 
 ## Expansion
 
-By Bayes, the optimal backward transition is the forward transition reweighted by the ratio of likelihoods of the configurations before and after the event, and likelihood ratios of configurations differing by a few lineages are CSDs; the forward rates of the $\Lambda$-coalescent with mutation give the combinatorial prefactors. Exact CSDs are intractable, so they are replaced by approximations that mimic the genealogy of one extra lineage: the trunk ancestry freezes the sample, and the absorption rate equals the rate at which a new lineage joins a merger with the $n$ existing ones. These approximations also feed product-of-approximate-conditionals (PAC) likelihoods and extend to $\Xi$-coalescents with simultaneous multiple mergers.
+By Bayes, the optimal backward transition is the forward transition reweighted by the ratio of likelihoods of the configurations before and after the event, and likelihood ratios of configurations differing by a few lineages are CSDs; the forward rates of the $\Lambda$-coalescent with mutation give the combinatorial prefactors. Exact CSDs are intractable, so they are replaced by approximations that mimic the genealogy of one extra lineage: the trunk ancestry freezes the sample, and the absorption rate is a tractable choice motivated by this trunk interpretation of the mergers involving the extra lineage. These approximations also feed product-of-approximate-conditionals (PAC) likelihoods and extend to $\Xi$-coalescents with simultaneous multiple mergers.
 
 ## Sources
 

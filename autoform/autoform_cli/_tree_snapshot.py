@@ -28,7 +28,7 @@ from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import Callable, Iterator
 
-from ._directory_binding import close_quietly, lexical_absolute_path
+from ._fs import close_quietly, lexical_absolute_path
 
 _FILE_FLAGS = (
     os.O_RDONLY
@@ -170,7 +170,6 @@ class TreeSnapshot:
     symlinks: tuple[tuple[str, str], ...]
     special: tuple[tuple[str, int], ...]
     omitted: tuple[tuple[str, str], ...]
-    identities: tuple[tuple[str, tuple[int, ...]], ...]
 
     @property
     def revision(self) -> str:
@@ -187,22 +186,6 @@ class TreeSnapshot:
             _update_digest(digest, b"special", relative, str(mode).encode("ascii"))
         for relative, kind in self.omitted:
             _update_digest(digest, b"omitted", relative, kind.encode("ascii"))
-        return digest.hexdigest()
-
-    @property
-    def generation_revision(self) -> str:
-        """Return a digest that also distinguishes filesystem generations."""
-
-        digest = hashlib.sha256(self.revision.encode("ascii"))
-        directory_paths = set(self.directories)
-        for relative, identity in self.identities:
-            stable_identity = (
-                _stable_entry_identity(identity)
-                if relative in directory_paths
-                else identity
-            )
-            encoded = ",".join(str(field) for field in stable_identity).encode("ascii")
-            _update_digest(digest, b"identity", relative, encoded)
         return digest.hexdigest()
 
     def unsupported_entries(self) -> tuple[tuple[str, str], ...]:
@@ -427,12 +410,6 @@ def _capture(
         symlinks=tuple(sorted(first.symlinks)),
         special=tuple(sorted(first.special)),
         omitted=tuple(sorted(first.omitted)),
-        identities=tuple(
-            sorted(
-                [(relative, signature) for relative, (signature, _names) in first.directories.items()]
-                + list(first.entries.items())
-            )
-        ),
     )
 
 

@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.Statistics.WaldInequalities
-public import Mathlib.InformationTheory.KullbackLeibler.Basic
 import MathlibExt.Topology.Instances.ENNReal
 
 /-!
@@ -21,9 +20,8 @@ from `Γ` on. `MeasureTheory.shiryaevTime_optimal` states that the Shiryaev rule
 `τ_S = inf {n ≥ 1 : pₙ ≥ A}` of `MathlibExt.Probability.Statistics.SequentialAnalysis`, whose
 false-alarm probability is `α`, minimises the average detection delay `E[(τ - Γ)⁺]` among all
 stopping times `τ` of the observations with false-alarm probability at most `α`
-(Veeravalli–Banerjee, Theorem 3.1, crediting Shiryaev 1963 and 1978). The standing assumptions
-`P₀ ≠ P₁` and `D(P₁ ‖ P₀) < ∞` of the survey are hypotheses of the statement but are not used by
-the proof.
+(Veeravalli–Banerjee, Theorem 3.1, crediting Shiryaev 1963 and 1978). The survey's standing
+assumptions `P₀ ≠ P₁` and `D(P₁ ‖ P₀) < ∞` are not needed and are omitted from the theorem.
 
 ## Proof outline
 
@@ -967,20 +965,17 @@ private theorem adapted_shiryaevPosterior (P₀ P₁ : Measure X) [IsProbability
 
 /-! ### Shiryaev's theorem -/
 
--- The statement keeps the standing assumptions `P₀ ≠ P₁` and `D(P₁ ‖ P₀) < ∞` of the source;
--- the proof does not use them.
-set_option linter.unusedVariables false in
-/-- **Shiryaev's theorem: Bayesian optimality of the Shiryaev rule.** Let `P₀ ≠ P₁` be mutually
-absolutely continuous with `D(P₁ ‖ P₀) < ∞`, let the change point have the geometric prior
+/-- **Shiryaev's theorem: Bayesian optimality of the Shiryaev rule.** Let `P₀` and `P₁` be
+mutually absolutely continuous probability measures, let the change point have the geometric prior
 `ρ (1 - ρ)^{n-1}` with `0 < ρ < 1`, and let `0 < A < 1` be a threshold whose Shiryaev rule
 `τ_S = inf {n ≥ 1 : pₙ ≥ A}` has false-alarm probability exactly `α`. Then `τ_S` minimises the
 average detection delay `E[(τ - Γ)⁺]` among all stopping times `τ` with false-alarm probability
-`P(τ < Γ) ≤ α` (Veeravalli–Banerjee, Theorem 3.1, crediting Shiryaev 1963 and 1978; the
-hypotheses `P₀ ≠ P₁` and `D(P₁ ‖ P₀) < ∞` are that survey's standing assumption
-`0 < D(f₁ ‖ f₀) < ∞`). -/
+`P(τ < Γ) ≤ α` (Veeravalli–Banerjee, Theorem 3.1, crediting Shiryaev 1963 and 1978; the survey
+assumes `0 < D(f₁ ‖ f₀) < ∞`, i.e., `P₀ ≠ P₁` and `D(P₁ ‖ P₀) < ∞`, and the version without those
+two assumptions is derived here). -/
 theorem shiryaevTime_optimal {P₀ P₁ : Measure X} [IsProbabilityMeasure P₀]
-    [IsProbabilityMeasure P₁] (h₁₀ : P₁ ≪ P₀) (h₀₁ : P₀ ≪ P₁) (hne : P₀ ≠ P₁)
-    (hkl : InformationTheory.klDiv P₁ P₀ ≠ ∞) {ρ : ℝ} (hρ₀ : 0 < ρ) (hρ₁ : ρ < 1) {A : ℝ}
+    [IsProbabilityMeasure P₁] (h₁₀ : P₁ ≪ P₀) (h₀₁ : P₀ ≪ P₁) {ρ : ℝ} (hρ₀ : 0 < ρ)
+    (hρ₁ : ρ < 1) {A : ℝ}
     (hA₀ : 0 < A) (hA₁ : A < 1) {α : ℝ≥0∞}
     (hα : falseAlarmProb P₀ P₁ ρ hρ₀ hρ₁.le (shiryaevTime P₀ P₁ h₁₀ h₀₁ ρ hρ₀ hρ₁.le A) = α)
     {τ : (ℕ → X) → WithTop ℕ} (hτ : IsStoppingTime (observationFiltration X) τ)

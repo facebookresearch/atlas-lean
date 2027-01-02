@@ -9,9 +9,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicGeometry.ToricCoxCoordinates
+import MathlibExt.AlgebraicGeometry.ComplexPointsAffine
+import MathlibExt.AlgebraicGeometry.ComplexPointsTopology
 import Mathlib.Algebra.Module.Submodule.Union
 import Mathlib.AlgebraicGeometry.AffineScheme
-import Mathlib.AlgebraicGeometry.OpenImmersion
 import Mathlib.LinearAlgebra.StdBasis
 import Mathlib.Topology.Algebra.Field
 
@@ -37,97 +38,20 @@ public noncomputable section
 
 namespace MathlibExt.AlgebraicGeometry.ComplexAnalytification
 
-open CategoryTheory _root_.AlgebraicGeometry TopologicalSpace Filter
-open scoped Topology
-
-private lemma mem_basicOpen_iff_eval_ne_zero {X : Scheme.{0}} {y : X ⟶ Spec (.of ℂ)}
-    (p : ComplexPoints y) (r : Γ(X, ⊤)) :
-    p.Mem (X.basicOpen r) ↔ ComplexPoints.eval r p p.mem_top ≠ 0 := by
-  change p.hom ⁻¹ᵁ X.basicOpen r = ⊤ ↔ _
-  rw [Scheme.preimage_basicOpen_top, basicOpen_eq_of_affine']
-  let c := (Scheme.ΓSpecIso (.of ℂ)).hom (p.hom.appTop r)
-  change PrimeSpectrum.basicOpen c = ⊤ ↔ c ≠ 0
-  by_cases h : c = 0
-  · simp [h]
-  · refine iff_of_true (eq_top_iff.mpr fun x _ => ?_) h
-    intro hc
-    exact x.isPrime.ne_top (Ideal.eq_top_of_isUnit_mem _ hc (isUnit_iff_ne_zero.mpr h))
-
-private lemma affine_continuous_of_global {X : Scheme.{0}} [IsAffine X]
-    {y : X ⟶ Spec (.of ℂ)} {B : Type*} [TopologicalSpace B] (f : B → ComplexPoints y)
-    (hf : ∀ r : Γ(X, ⊤), Continuous fun b => ComplexPoints.eval r (f b) (f b).mem_top) :
-    Continuous f := by
-  rw [ComplexPoints.continuous_iff]
-  intro U s V hV
-  apply isOpen_iff_mem_nhds.mpr
-  rintro b ⟨hb, hs⟩
-  obtain ⟨r, hrU, hbr⟩ := (isAffineOpen_top X).exists_basicOpen_le
-    ⟨(f b).schemePoint, ((f b).schemePoint_mem_iff U).mpr hb⟩ (by trivial)
-  let ev (t : Γ(X, ⊤)) (x : B) := ComplexPoints.eval t (f x) (f x).mem_top
-  have h₀ : ev r b ≠ 0 := (mem_basicOpen_iff_eval_ne_zero _ r).mp
-    (((f b).schemePoint_mem_iff _).mp hbr)
-  let s' := X.presheaf.map (homOfLE hrU).op s
-  obtain ⟨k, a, ha⟩ := IsLocalization.Away.surj r s'
-  have eq_val (x : B) (hx : ev r x ≠ 0) (h : (f x).Mem U) :
-      ComplexPoints.eval s (f x) h = ev a x / ev r x ^ k := by
-    have hm := (mem_basicOpen_iff_eval_ne_zero _ r).mpr hx
-    have ha' := congrArg (ComplexPoints.evalHom (f x) hm) ha
-    change ComplexPoints.evalHom (f x) hm (s' * _ ^ k) = _ at ha'
-    simp only [map_mul, map_pow, ComplexPoints.evalHom_apply] at ha'
-    apply (eq_div_iff (pow_ne_zero k hx)).mpr
-    change ComplexPoints.eval s' (f x) hm *
-        ComplexPoints.eval (X.presheaf.map (homOfLE (X.basicOpen_le r)).op r) (f x) hm ^ k =
-        ComplexPoints.eval (X.presheaf.map (homOfLE (X.basicOpen_le r)).op a) (f x) hm at ha'
-    simpa only [s', ComplexPoints.eval_map, ev] using ha'
-  have hh : ContinuousAt (fun x => ev a x / ev r x ^ k) b :=
-    (hf a).continuousAt.div ((hf r).continuousAt.pow k) (pow_ne_zero k h₀)
-  have hval : ev a b / ev r b ^ k ∈ V := by rw [← eq_val b h₀ hb]; exact hs
-  have hv := hh (hV.mem_nhds hval)
-  have hn : ∀ᶠ x in 𝓝 b, ev r x ≠ 0 := (hf r).continuousAt.eventually_ne h₀
-  filter_upwards [hn, hv] with x hx hvx
-  have h := ((mem_basicOpen_iff_eval_ne_zero _ r).mpr hx).mono hrU
-  exact ⟨h, (eq_val x hx h).symm ▸ hvx⟩
+open CategoryTheory _root_.AlgebraicGeometry ComplexPointsTopology
 
 private def openLift {X Y : Over (Spec (.of ℂ))} (f : X ⟶ Y) [IsOpenImmersion f.left]
-    (p : {p : space Y // p.Mem f.left.opensRange}) : space X := by
-  let l := IsOpenImmersion.lift f.left p.1.hom (by
-    rintro _ ⟨t, rfl⟩; exact (ComplexPoints.mem_iff t).mp p.2)
-  have hl : l ≫ f.left = p.1.hom := IsOpenImmersion.lift_fac _ _ _
-  exact ⟨l, by rw [← f.w, ← Category.assoc, hl, p.1.hom_comp]⟩
+    (p : {p : space Y // p.Mem f.left.opensRange}) : space X :=
+  ((range_spaceMap f).ge ((ComplexPoints.schemePoint_mem_iff _ _).mpr p.2)).choose
 
 private lemma spaceMap_openLift {X Y : Over (Spec (.of ℂ))} (f : X ⟶ Y) [IsOpenImmersion f.left]
-    (p : {p : space Y // p.Mem f.left.opensRange}) : spaceMap f (openLift f p) = p.val := by
-  apply ComplexPoints.ext
-  exact IsOpenImmersion.lift_fac _ _ _
-
-private lemma continuous_of_continuous_spaceMap {X Y : Over (Spec (.of ℂ))} (f : X ⟶ Y)
-    [IsOpenImmersion f.left] {B : Type*} [TopologicalSpace B] {g : B → space X}
-    (hg : Continuous fun b => spaceMap f (g b)) : Continuous g := by
-  apply (ComplexPoints.continuous_iff (f := fun b => (g b : ComplexPoints X.hom))).mpr
-  intro U s V hV
-  let W := f.left ''ᵁ U
-  let t := (f.left.appIso U).inv s
-  have he := f.left.preimage_image_eq U
-  have eqs : f.left.app W t = X.left.presheaf.map (homOfLE he.le).op s :=
-    congrArg (fun k : Γ(X.left, U) ⟶ Γ(X.left, f.left ⁻¹ᵁ W) => k s) (f.left.appIso_inv_app U)
-  have hm (p : space X) : (spaceMap f p).Mem W ↔ p.Mem U := by
-    change p.Mem (f.left ⁻¹ᵁ W) ↔ p.Mem U
-    rw [he]
-  have hv (p : space X) (hp : (spaceMap f p).Mem W) :
-      ComplexPoints.eval t (spaceMap f p) hp = ComplexPoints.eval s p ((hm p).mp hp) := by
-    exact (ComplexPoints.eval_map_point (U := W) f.left f.w t p hp).trans
-      ((congrArg (fun a : Γ(X.left, f.left ⁻¹ᵁ W) => ComplexPoints.eval a p hp) eqs).trans
-        (ComplexPoints.eval_map he.le s p hp))
-  convert (ComplexPoints.isOpen_basicSet (y := Y.hom) W t hV).preimage hg using 1
-  ext b
-  constructor
-  · rintro ⟨hb, h⟩; exact ⟨(hm _).mpr hb, (hv _ _).symm ▸ h⟩
-  · rintro ⟨hb, h⟩; exact ⟨(hm _).mp hb, hv _ _ ▸ h⟩
+    (p : {p : space Y // p.Mem f.left.opensRange}) : spaceMap f (openLift f p) = p.val :=
+  ((range_spaceMap f).ge ((ComplexPoints.schemePoint_mem_iff _ _).mpr p.2)).choose_spec
 
 private lemma continuous_openLift {X Y : Over (Spec (.of ℂ))} (f : X ⟶ Y)
     [IsOpenImmersion f.left] : Continuous (openLift f) := by
-  apply continuous_of_continuous_spaceMap f
-  simpa only [spaceMap_openLift] using
+  apply (isEmbedding_spaceMap f).continuous_iff.mpr
+  simpa only [Function.comp_def, spaceMap_openLift] using
     (continuous_subtype_val : Continuous
       (Subtype.val : {p : space Y // p.Mem f.left.opensRange} → _))
 
@@ -209,10 +133,7 @@ private lemma characterValue_chartPoint {σ : Cone n} (z : CoxOpen R) (hz : OnCh
 
 private lemma prod_powers {ι : Type*} (s : Finset ι) (g : ℂˣ) (a : ι → ℤ) :
     g ^ (∑ i ∈ s, a i) = ∏ i ∈ s, g ^ a i := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert i s hi ih => simp only [Finset.sum_insert hi, Finset.prod_insert hi, zpow_add, ih]
+  simpa [← ofAdd_sum] using map_prod (zpowersHom ℂˣ g) (fun i => .ofAdd (a i)) s
 
 private lemma gaugePairing (g : CoxGroup R) (u : Lattice n) :
     ∏ i, g.val i ^ rayPairing R u i = 1 := by
@@ -289,13 +210,9 @@ private lemma coxPoint_smul (T : Realization ℂ F) (g : CoxGroup R) (z : CoxOpe
   have hg : OnChart R σ.val (g • z) := fun i hi => mul_ne_zero (g.val i).ne_zero (hσ i hi)
   rw [coxPoint_eq R T _ σ hg, coxPoint_eq R T _ σ hσ]
   apply congrArg (spaceMap (T.chartMap σ))
-  have h : chartEvaluation R _ hg = chartEvaluation R z hσ := by
-    apply AddMonoidAlgebra.algHom_ext
-    · intro m
-      simp [chartEvaluation, chartMonomial, coxMonomial_smul]
-    · exact Subsingleton.elim _ _
-  apply ComplexPoints.ext
-  exact congrArg (fun f => Spec.map (CommRingCat.ofHom f)) (congrArg AlgHom.toRingHom h)
+  have h : chartMonomial R _ hg = chartMonomial R z hσ :=
+    MonoidHom.ext fun _ => coxMonomial_smul R g z _
+  exact ComplexPoints.ext (by simp only [chartPoint, chartEvaluation, h])
 
 private def orbitPoint (T : Realization ℂ F) : CoxQuotient R → space T.scheme :=
   Quotient.lift (coxPoint R T) (by
@@ -340,22 +257,12 @@ private lemma char_ext {σ : Cone n} {p q : space (affineChart ℂ σ)}
   apply ComplexPoints.ext
   rw [← alg_spec p, ← alg_spec q, he]
 
-private lemma continuous_topEval {X : Scheme.{0}} (y : X ⟶ Spec (.of ℂ)) (t : Γ(X, ⊤)) :
-    Continuous fun p : ComplexPoints y => ComplexPoints.eval t p p.mem_top := by
-  rw [continuous_def]
-  intro V hV
-  have e : (fun p : ComplexPoints y => ComplexPoints.eval t p p.mem_top) ⁻¹' V =
-      ComplexPoints.basicSet ⊤ t V := by
-    ext p
-    exact ⟨fun h => ⟨p.mem_top, h⟩, fun ⟨_, h⟩ => h⟩
-  rw [e]
-  exact ComplexPoints.isOpen_basicSet ⊤ t hV
-
 private lemma continuous_characterValue {σ : Cone n} (u : dualSemigroup σ) :
     Continuous fun p : space (affineChart ℂ σ) => pointChar p (.ofAdd u) := by
   let t : Γ((affineChart ℂ σ).left, ⊤) :=
     (Scheme.ΓSpecIso (.of (CoordinateRing ℂ σ))).inv (AddMonoidAlgebra.single u 1)
-  exact (continuous_topEval (affineChart ℂ σ).hom t).congr fun p => (pointChar_val p u).symm
+  exact ((ComplexPoints.continuous_eval ⊤ t).comp
+    (continuous_id.subtype_mk ComplexPoints.mem_top)).congr fun p => (pointChar_val p u).symm
 
 private lemma continuous_chartEval (σ : Cone n) (t : CoordinateRing ℂ σ) :
     Continuous fun z : {z : CoxOpen R // OnChart R σ z} =>
@@ -382,8 +289,10 @@ private lemma continuous_chartPoint (σ : Cone n) :
     Continuous fun z : {z : CoxOpen R // OnChart R σ z} => chartPoint R z.val z.property := by
   let : IsAffine (affineChart ℂ σ).left :=
     inferInstanceAs (IsAffine (Spec (.of (CoordinateRing ℂ σ))))
-  apply affine_continuous_of_global (y := (affineChart ℂ σ).hom)
-  intro r
+  refine continuous_iff_continuousAt.mpr fun z => ComplexPoints.continuousAt_of_affine
+    (isAffineOpen_top (affineChart ℂ σ).left) _
+    (.of_forall fun z => ⟨(chartPoint R z.val z.property).mem_top, fun _ => rfl⟩)
+    fun r => Continuous.continuousAt ?_
   change Continuous fun z : {z : CoxOpen R // OnChart R σ z} =>
     ((Spec.map (CommRingCat.ofHom (chartEvaluation R z.val z.property).toRingHom)).appTop ≫
       (Scheme.ΓSpecIso (.of ℂ)).hom) r
@@ -440,13 +349,7 @@ private lemma dual_mem_iff (sm : SmoothComplete R) (σ : F.Face) (u : Lattice n)
   have hcast (v : Lattice n) : character n u (latticeCast n v) = (duality n u v : ℝ) := by
     simp [character, latticeCast, duality, Module.piEquiv_apply_apply, mul_comm]
   constructor
-  · intro hu i
-    have hm : latticeCast n (R.generator i.val) ∈ R.cone i.val := by
-      rw [R.cone_eq]; exact PointedCone.subset_hull (Set.mem_singleton _)
-    have h := hu (latticeCast n (R.generator i.val)) (i.property hm)
-    rw [hcast] at h
-    rw [pairing_linear]
-    exact_mod_cast h
+  · exact fun hu i => pairing_nonneg R ⟨u, hu⟩ i.property
   · intro h x hx
     rw [(sm.smooth σ.val σ.property).2] at hx
     induction hx using Submodule.span_induction with
@@ -753,27 +656,15 @@ private lemma fiber_orbit (sm : SmoothComplete R) {σ : F.Face} (D : LocalFrame 
   let c (i : InRay R σ.val) := H (.ofAdd (D.d i).val)
   have balance (u : Lattice n) : H (.ofAdd u) =
       ∏ i : InRay R σ.val, c i ^ pairingForm R i.val u := by
-    have hu : residualLinear R D u +
-        ∑ i : InRay R σ.val, pairingForm R i.val u • (D.d i).val = u := by
-      rw [residual_eq, sub_add_cancel]
-    calc
-      _ = H (.ofAdd (residualLinear R D u +
-          ∑ i : InRay R σ.val, pairingForm R i.val u • (D.d i).val)) :=
-        congrArg (fun x => H (.ofAdd x)) hu.symm
-      _ = _ := by rw [ofAdd_add, map_mul, hres, one_mul, char_product]
+    conv_lhs => rw [← sub_add_cancel u (∑ i : InRay R σ.val, pairingForm R i.val u • (D.d i).val),
+      ← residual_eq, ofAdd_add, map_mul, hres, one_mul, char_product]
   let g := (t' / t) * insertOn (incRay R σ.val) c
   have hg : g ∈ CoxGroup R := by
     apply kernel_of_char
     intro u
-    change torusChar R ((t' / t) * insertOn (incRay R σ.val) c) (.ofAdd u) = 1
-    rw [torusChar_mul, torusChar_ratio]
-    change _ * (∏ i, insertOn (incRay R σ.val) c i ^ pairingForm R i u) = 1
-    rw [prod_insert (incRay R σ.val) c (fun i x => x ^ pairingForm R i u) (by simp)]
-    change _ * (∏ i : InRay R σ.val, c i ^ pairingForm R i.val u) = 1
-    rw [← balance u]
-    change (torusChar R t' (.ofAdd u) / torusChar R t (.ofAdd u)) *
-      (torusChar R t (.ofAdd u) / torusChar R t' (.ofAdd u)) = 1
-    simp [div_eq_mul_inv, mul_assoc]
+    have hc : torusChar R (insertOn (incRay R σ.val) c) (.ofAdd u) = H (.ofAdd u) :=
+      (prod_insert _ c (fun i x => x ^ pairingForm R i u) (by simp)).trans (balance u).symm
+    simp [g, H, torusChar_mul, torusChar_ratio, hc]
   suffices h : (⟨g, hg⟩ : CoxGroup R) • z = w from
     (Quotient.sound (s := MulAction.orbitRel (CoxGroup R) (CoxOpen R))
       ⟨(⟨g, hg⟩ : CoxGroup R), h⟩).symm

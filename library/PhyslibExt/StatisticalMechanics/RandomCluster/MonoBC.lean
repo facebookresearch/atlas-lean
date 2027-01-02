@@ -133,7 +133,9 @@ lemma bcWeight_nonneg {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q)
     (ω : ConfigSpace (Sym2 V)) : 0 ≤ bcWeight G C p q ω :=
   (bcWeight_pos G C hp hp1 hq ω).le
 
-/-- The partition function with boundary wiring `C`. -/
+/-- The ambient normalizer with boundary wiring `C`: the sum of `bcWeight` over all bit assignments
+on `Sym2 V`. Each loop or nonedge contributes a factor of two relative to the edge partition
+function `activeBCZ` defined in `ActiveBoundaryEdges`. -/
 noncomputable def bcZ (p q : ℝ) : ℝ :=
   ∑ ω : ConfigSpace (Sym2 V), bcWeight G C p q ω
 

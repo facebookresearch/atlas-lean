@@ -12,5 +12,6 @@
 - [Walk weights for Poisson offspring](walk-weight-poisson.md)
 - [Borel–Tanner law](nat-cast-mul-hitting-weight-poisson.md)
 - [Borel law](hitting-weight-poisson-one.md)
+- [The generating function of the total progeny is a least solution](generating-function-of-the-total-progeny.md)
 - [Mean total progeny of a Galton–Watson process](mean-total-progeny.md)
 - [Mean total progeny equals $1/(1-m)$](mean-total-progeny-eq.md)

@@ -8,11 +8,13 @@ $$\lambda x + (1-\lambda) z = \{\lambda\beta' + (1-\lambda)\beta'' : \beta' \in 
 
 **Theorem.** There is a function $V : X \to \mathbb R$ such that $x \succ y$ if and only if $V(x) > V(y)$, and $V(\lambda x + (1-\lambda) y) = \lambda V(x) + (1-\lambda) V(y)$ for all menus $x, y$ and all $\lambda \in [0, 1]$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None beyond the definitions on this page.
 
-## Proof depends on
+Proof prerequisites:
 
 Dekel, Lipman and Rustichini (2009, Appendix B, p. 961) attribute the result to Dekel, Lipman and Rustichini (2001).
 

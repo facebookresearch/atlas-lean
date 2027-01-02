@@ -39,11 +39,6 @@ noncomputable def conjRepresentation (H : Subgroup G) (ρ : Representation R H V
     Representation R (MulAut.conj g • H : Subgroup G) V :=
   ρ.comp (Subgroup.equivSMul (MulAut.conj g) H).symm.toMonoidHom
 
--- The conjugate `g h g⁻¹` of `h ∈ H` lies in `gHg⁻¹`.
-theorem conj_mem (H : Subgroup G) (g h : G) (hh : h ∈ H) :
-    g * h * g⁻¹ ∈ (MulAut.conj g • H : Subgroup G) :=
-  Subgroup.smul_mem_pointwise_smul h (MulAut.conj g) H hh
-
 -- The element `g⁻¹ x g` of `H` for `x` in the conjugate subgroup `gHg⁻¹`.
 theorem conj_inv_mul_mem (H : Subgroup G) (g : G) (x : (MulAut.conj g • H : Subgroup G)) :
     g⁻¹ * (x : G) * g ∈ H := by

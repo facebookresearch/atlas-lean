@@ -10,13 +10,13 @@ module
 
 public import CSLibExt.Complexity.NPComplete.FeasibleBasisExtensionDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.BanksWinnerMemNP
-import CSLibExt.Complexity.NPComplete.KAnonymityMemNP
-import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
 import CSLibExt.Computability.Complexity.Karp.PartitionMembership
 import CSLibExt.Computability.Complexity.MapFirst
-import CSLibExt.Computability.Complexity.PolynomialEncoding.LogTwoCeil
+import CSLibExt.Computability.Complexity.PolyTimeKit.Basic
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.List.FinRange
 import Mathlib.Data.List.GetD
@@ -39,15 +39,14 @@ namespace MetaMathlibExt.Complexity.NPComplete.FeasibleBasisExtension
 
 open BitstringEncoding ComplexityTheory Computability
 open Cslib.Complexity.PolynomialEncoding FrameLoop PolyRaw
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
-open MinimumEquivalentDigraph (length_encode_list_le)
+open Cslib.Complexity.PolyTimeKit DecodedInputTests
+open Decoded (listSize pairSize list_bound pair_bound)
 
 private abbrev Inst := FeasibleBasisExtensionInstance
 private abbrev Z := ℕ × ℕ
 private abbrev Row := List Z
 private abbrev Entry := ℕ × Row
 private abbrev Cert := Z × List Entry
-private abbrev Bits := List Bool
 
 /-! ### Signed arithmetic on pairs -/
 
@@ -105,40 +104,11 @@ private theorem polyNonneg : PolyRaw (fun z : Z => decide (0 ≤ intVal z)) := b
 
 /-! ### Operations on the lists in the instance and the certificate -/
 
-private theorem polyAll {α β : Type} [encA : BitstringEncoding α] [encB : BitstringEncoding β]
-    {l : α → List β} {p : α → β → Bool} (hl : PolyRaw l)
-    (hp : PolyRaw fun x : α × β => p x.1 x.2) : PolyRaw fun a => (l a).all (p a) := by
-  have h := PolyRaw.foldl (boolOp Bool.and (fst (α := Bool) (β := Bool)) snd) 1
-    (by intro c bs; simp [encode_bool])
-  have he (bs : List Bool) (b : Bool) : bs.foldl Bool.and b = (b && bs.all id) := by
-    induction bs generalizing b with
-    | nil => simp
-    | cons a bs ih => simp [ih, Bool.and_assoc]
-  refine (comp (pair (const true) (listMap (f := p) hl hp)) h).congr fun a => ?_
-  change ((l a).map (p a)).foldl Bool.and true = _
-  simp [he]
-
-private theorem polyDistinct : PolyRaw (fun l : List ℕ => decide l.Nodup) := by
-  refine ⟨_, polyBit (BanksWinner.polyNodupNat polyId), fun l => ?_⟩
-  simp [bitDecode_bitEncode, encode_bool]
-
 private def column (a : List Row) (j : ℕ) : Row := a.map fun r => r.getD j (0, 0)
 
 private theorem polyColumn : PolyRaw (fun p : List Row × ℕ => column p.1 p.2) := by
-  -- Read the selected frame of each row. On short rows supply the encoding of integer zero.
-  have h : PolyRaw (fun p : (List Row × ℕ) × Row => p.2.getD p.1.2 (0, 0)) := by
-    have hj := polyFirstFrame.comp polyAfterFrame
-    refine ⟨_, polyIte (polyFrameLt hj polyAfterFrame) (polyFrameAt hj polyAfterFrame)
-      (polyConst (bitEncode ((0, 0) : Z))), fun ⟨⟨a, j⟩, r⟩ => ?_⟩
-    have hr : undelimitBlocks (bitEncode r) = some (r.map bitEncode) :=
-      undelimitBlocks_flatten_delimit _
-    simp only [encode_pair, firstFrame_delimit, afterFrame_delimit, Function.comp_apply,
-      frameLt, frameAt, hr, encode_nat, decode_encodeNat, List.length_map, decide_eq_true_eq]
-    split
-    next hj' => rw [List.getD_eq_getElem _ _ (by simpa using hj'), List.getElem_map,
-      List.getD_eq_getElem _ _ hj']
-    next hj' => rw [List.getD_eq_default _ _ (le_of_not_gt hj')]; rfl
-  exact listMap (f := fun (p : List Row × ℕ) (r : Row) => r.getD p.2 (0, 0)) fst h
+  unfold column
+  fun_prop
 
 private def shape (i : Inst) : Bool :=
   decide (i.2.2.1.length = i.1) && i.2.2.1.all (fun r => decide (r.length = i.2.1)) &&
@@ -148,34 +118,8 @@ private def shape (i : Inst) : Bool :=
 private theorem shape_iff (i : Inst) : shape i = true ↔ WellFormed i := by
   simp only [shape, WellFormed, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, and_assoc]
 
-private theorem polyShape : PolyRaw shape := by
-  have hm : PolyRaw (fun i : Inst => i.1) := fst
-  have hn : PolyRaw (fun i : Inst => i.2.1) := snd_fst
-  have ha : PolyRaw (fun i : Inst => i.2.2.1) := comp snd_snd fst
-  have ht : PolyRaw (fun i : Inst => i.2.2.2) := comp snd_snd snd
-  have hb := comp ht fst
-  have hs := comp ht snd
-  have hr := polyAll (p := fun i r => decide (r.length = i.2.1)) ha
-    (comp (pair (comp snd PolyRaw.length) (comp fst hn)) natEq)
-  have hc := polyAll (p := fun i j => decide (j < i.2.1)) hs (comp (pair snd (comp fst hn)) natLt)
-  have hrows := boolOp Bool.and (comp (pair (comp ha PolyRaw.length) hm) natEq) hr
-  have hdims := boolOp Bool.and hrows (comp (pair hm hn) natLt)
-  have hvec := boolOp Bool.and hdims (comp (pair (comp hb PolyRaw.length) hm) natEq)
-  have hcols := boolOp Bool.and (boolOp Bool.and hvec (comp hs polyDistinct)) hc
-  exact boolOp Bool.and hcols (comp (pair (comp hs PolyRaw.length) hm) natLt)
-
 private def covers (s js : List ℕ) : Bool :=
   s.all fun j => !(js.all fun k => !decide (k = j))
-
-private theorem polyCovers : PolyRaw (fun p : List ℕ × List ℕ => covers p.1 p.2) := by
-  have hn : PolyRaw (fun b : Bool => !b) :=
-    (PolyRaw.ite (PolyRaw.id (α := Bool)) (const false) (const true)).congr (by decide +revert)
-  have he : PolyRaw fun p : ((List ℕ × List ℕ) × ℕ) × ℕ => !decide (p.2 = p.1.2) :=
-    comp (comp (pair snd (comp fst snd)) natEq) hn
-  have ha := polyAll (l := fun p : (List ℕ × List ℕ) × ℕ => p.1.2)
-    (p := fun p k => !decide (k = p.2)) (comp fst snd) he
-  exact polyAll (p := fun (p : List ℕ × List ℕ) j => !(p.2.all fun k => !decide (k = j)))
-    fst (comp ha hn)
 
 -- Since the selected columns are distinct, equality of their labels picks out the diagonal
 -- of `N B`. Thus each row can be checked without maintaining a position counter.
@@ -205,7 +149,7 @@ private theorem polyRowTest : PolyRaw fun p : (Inst × Cert) × Entry =>
   have ht := PolyRaw.ite (comp (pair (comp (fst (β := Entry)) hj) snd_fst) natEq)
     (comp fst hd) (const (0, 0))
   have hprod := comp (pair (comp (pair (comp fst hr) hcol) polyDot) ht) polyEqual
-  have hp := polyAll (p := fun p t => decide (intVal (dot p.2.2 (column p.1.1.2.2.1 t.1)) =
+  have hp := all_comp (p := fun p t => decide (intVal (dot p.2.2 (column p.1.1.2.2.1 t.1)) =
     intVal (if decide (p.2.1 = t.1) then p.1.2.1 else (0, 0)))) (comp hc snd) hprod
   have hsign := comp (comp (pair (comp (pair hr hb) polyDot) hd) polyTimes) polyNonneg
   have hl := comp (pair (comp hr PolyRaw.length) (comp hi fst)) natEq
@@ -213,54 +157,17 @@ private theorem polyRowTest : PolyRaw fun p : (Inst × Cert) × Entry =>
   exact boolOp Bool.and (boolOp Bool.and (boolOp Bool.and hn hl) hsign) hp
 
 private theorem polySelection : PolyRaw selection := by
-  have hi : PolyRaw (fun p : Inst × Cert => p.1) := fst
-  have hl : PolyRaw (fun p : Inst × Cert => p.2.2) := snd_snd
-  have hj := listMap (f := fun _ e => e.1) hl (comp snd fst)
-  have hw := boolOp Bool.and (comp hi polyShape) (comp (pair (comp hl PolyRaw.length)
-    (comp hi fst)) natEq)
-  have hc := comp (pair (comp hi (comp snd_snd snd_snd)) hj) polyCovers
-  exact boolOp Bool.and (boolOp Bool.and hw (comp hj polyDistinct)) hc
+  have nd (l : List ℕ) : decide l.Nodup = decide (l.dedup = l) := by
+    rw [Bool.eq_iff_iff, decide_eq_true_eq, decide_eq_true_eq, List.dedup_eq_self]
+  unfold selection shape covers
+  simp only [nd]
+  fun_prop
 
 private theorem polyCheck : PolyRaw check := by
-  have hd : PolyRaw (fun p : Inst × Cert => p.2.1) := snd_fst
-  have hz := comp (pair hd (const ((0, 0) : Z))) polyEqual
-  have hne := boolOp (fun b _ => !b) hz (const false)
-  have hr := polyAll (p := fun (p : Inst × Cert) => rowTest p.1 p.2) snd_snd polyRowTest
-  exact boolOp Bool.and (boolOp Bool.and polySelection hne) hr
-
-private def verify (p : Bits × Bits) : Bool :=
-  (bitDecode (α := Inst × Cert) (delimit p.1 ++ p.2)).elim false check
-
-private theorem canonInst : PolyCanonical Inst := by
-  have hr := polyCanonical_list (polyCanonical_prod polyCanonical_nat polyCanonical_nat)
-  exact polyCanonical_prod polyCanonical_nat (polyCanonical_prod polyCanonical_nat
-    (polyCanonical_prod (polyCanonical_list hr) (polyCanonical_prod hr
-      (polyCanonical_list polyCanonical_nat))))
-
-private theorem polyVerify : IsPolyTime verify := by
-  have hz := polyCanonical_prod polyCanonical_nat polyCanonical_nat
-  have hc : PolyCanonical Cert := polyCanonical_prod hz (polyCanonical_list
-    (polyCanonical_prod polyCanonical_nat (polyCanonical_list hz)))
-  have hd := polyDecodable_prod polyDecodable_nat polyDecodable_nat
-  have hr := polyDecodable_list hd
-  have hi : PolyDecodable Inst := polyDecodable_prod polyDecodable_nat
-    (polyDecodable_prod polyDecodable_nat (polyDecodable_prod (polyDecodable_list hr)
-      (polyDecodable_prod hr (polyDecodable_list polyDecodable_nat))))
-  have hw : PolyDecodable Cert := polyDecodable_prod hd (polyDecodable_list
-    (polyDecodable_prod polyDecodable_nat hr))
-  have hv := decodeElim (polyCanonical_prod canonInst hc) (polyDecodable_prod hi hw) polyCheck false
-  have hu : IsPolyTime StreamScan.unframeBits := StreamScan.polyBlocks _ _ _
-  refine polyFromRaw ((polyPack (polyFirstFrame.comp hu) (polyAfterFrame.comp hu)).comp hv)
-    fun ⟨x, w⟩ => ?_
-  simp only [encode_pair, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    StreamScan.unframeBits_encode, verify]
-
-private theorem verify_eq (x w : Bits) : verify (x, w) =
-    match bitDecode (α := Inst) x, bitDecode (α := Cert) w with
-    | some i, some c => check (i, c)
-    | _, _ => false := by
-  simp only [verify, KAnonymity.bitDecode_pair]
-  cases bitDecode (α := Inst) x <;> cases bitDecode (α := Cert) w <;> rfl
+  have hz : PolyRaw (fun p : Inst × Cert => decide (intVal p.2.1 = intVal (0, 0))) :=
+    comp (pair snd_fst (const (0, 0))) polyEqual
+  have hr := all_comp (p := fun (p : Inst × Cert) => rowTest p.1 p.2) snd_snd polyRowTest
+  exact and_comp (and_comp polySelection (not_comp hz)) hr
 
 /-! ### Correctness of the scaled inverse test -/
 
@@ -384,19 +291,12 @@ private theorem complete {i : Inst} (hi : WellFormed i) {σ : Fin i.1 → Fin i.
 
 /-! ### Bit bounds for the determinant and the entries of the adjugate -/
 
-private theorem length_member {α : Type} [enc : BitstringEncoding α] {a : α} {l : List α}
-    (ha : a ∈ l) : (bitEncode a).length ≤ (bitEncode l).length := by
-  obtain ⟨u, v, rfl⟩ := List.mem_iff_append.mp ha
-  rw [encode_append, encode_cons, List.length_append, List.length_append, length_delimit]
-  omega
-
-private theorem input_bounds {i : Inst} (hi : WellFormed i) (σ : Fin i.1 → Fin i.2.1)
+private theorem basis_bounds {i : Inst} (hi : WellFormed i) (σ : Fin i.1 → Fin i.2.1)
     {n : ℕ} (hn : (bitEncode i).length ≤ n) :
     i.1 ≤ n ∧ i.2.1.size ≤ n ∧ ∀ r j, |basis i σ r j| ≤ (2 : ℤ) ^ n := by
-  rw [encode_prod i, encode_prod i.2, encode_prod i.2.2] at hn
-  simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode] at hn
+  simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode] at hn
   have hA : (bitEncode i.2.2.1).length ≤ n := by omega
-  refine ⟨hi.1.symm.le.trans ((length_le_encode_list _).trans hA), by omega, fun r j => ?_⟩
+  refine ⟨hi.1.symm.le.trans ((length_le_length_bitEncode _).trans hA), by omega, fun r j => ?_⟩
   have hr : i.2.2.1.getD r [] ∈ i.2.2.1 := by
     rw [List.getD_eq_getElem _ _ (by rw [hi.1]; exact r.isLt)]
     exact List.getElem_mem _
@@ -405,7 +305,8 @@ private theorem input_bounds {i : Inst} (hi : WellFormed i) (σ : Fin i.1 → Fi
     unfold z
     rw [List.getD_eq_getElem (i.2.2.1.getD r []) _ (by rw [hi.2.1 _ hr]; exact (σ j).isLt)]
     exact List.getElem_mem _
-  have h := (length_member hz).trans ((length_member hr).trans hA)
+  have hrow := length_bitEncode_le_of_mem hr
+  have h := length_bitEncode_le_of_mem hz
   rw [BinaryNatEncoding.bitEncode_pair_nat_length] at h
   have hp : (z.1 : ℤ) < 2 ^ n := by exact_mod_cast Nat.size_le.mp (show z.1.size ≤ n by omega)
   have hq : (z.2 : ℤ) < 2 ^ n := by exact_mod_cast Nat.size_le.mp (show z.2.size ≤ n by omega)
@@ -435,17 +336,15 @@ private theorem det_length {m n : ℕ} (hm : m ≤ n) {A : Matrix (Fin m) (Fin m
   dsimp only [signed]
   omega
 
-private noncomputable def budget : Polynomial ℕ :=
-  let x := Polynomial.X (R := ℕ)
-  let z := Polynomial.C 3 * ((x + x) * x + 1) + 1
-  let row := Polynomial.C 2 * x + 1 + x * (Polynomial.C 2 * z + 1)
-  Polynomial.C 2 * z + 1 + x * (Polynomial.C 2 * row + 1)
+private def budget {R : Type} [Semiring R] (x : R) :=
+  let z := 3 * ((x + x) * x + 1) + 1
+  pairSize z (listSize x (pairSize x (listSize x z)))
 
 private theorem short {i : Inst} (hi : WellFormed i) (σ : Fin i.1 → Fin i.2.1)
     {n : ℕ} (hn : (bitEncode i).length ≤ n) :
-    (bitEncode (witness i σ)).length ≤ budget.eval n := by
+    (bitEncode (witness i σ)).length ≤ budget n := by
   let B := basis i σ
-  obtain ⟨hm, hs, hB⟩ := input_bounds hi σ hn
+  obtain ⟨hm, hs, hB⟩ := basis_bounds hi σ hn
   let z := 3 * ((n + n) * n + 1) + 1
   have hd : (bitEncode (signed B.det)).length ≤ z := det_length hm hB
   have ha (k r : Fin i.1) : (bitEncode (signed (B.adjugate k r))).length ≤ z := by
@@ -457,49 +356,33 @@ private theorem short {i : Inst} (hi : WellFormed i) (σ : Fin i.1 → Fin i.2.1
     · rw [abs_one]; exact one_le_pow₀ (by decide)
     · rw [abs_zero]; exact pow_nonneg (by decide) _
     · exact hB a b
-  let f (k : Fin i.1) : Entry := ((σ k).val, List.ofFn fun r => signed (B.adjugate k r))
-  have he (k : Fin i.1) : (bitEncode (f k)).length ≤ 2 * n + 1 + n * (2 * z + 1) := by
-    unfold f
-    rw [encode_pair, List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
-    apply Nat.add_le_add
-    · exact Nat.add_le_add_right (Nat.mul_le_mul_left _
-        ((Nat.size_le_size (σ k).isLt.le).trans hs)) _
-    · refine (length_encode_list_le _ z (List.forall_mem_ofFn_iff.mpr (ha k))).trans ?_
-      rw [List.length_ofFn]
-      exact Nat.mul_le_mul_right _ hm
-  have hl := length_encode_list_le (List.ofFn f) _ (List.forall_mem_ofFn_iff.mpr he)
-  rw [List.length_ofFn] at hl
-  change (bitEncode (signed B.det, List.ofFn f)).length ≤ _
-  rw [encode_pair, List.length_append, length_delimit]
-  simp only [budget, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_X,
-    Polynomial.eval_C, Polynomial.eval_one]
-  exact Nat.add_le_add (Nat.add_le_add_right (Nat.mul_le_mul_left _ hd) _)
-    (hl.trans (Nat.mul_le_mul_right _ hm))
+  unfold witness budget
+  refine pair_bound hd (list_bound (by simpa using hm) (List.forall_mem_ofFn_iff.mpr ?_))
+  intro k
+  refine pair_bound ?_ (list_bound (by simpa using hm) (List.forall_mem_ofFn_iff.mpr (ha k)))
+  rw [BinaryNatEncoding.length_bitEncode]
+  exact (Nat.size_le_size (σ k).isLt.le).trans hs
 
 /-- **FEASIBLE BASIS EXTENSION belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem feasibleBasisExtension_mem_NP :
     feasibleBasisExtensionDec ∈ Cslib.Complexity.NP := by
-  classical
-  -- Canonicalization also bounds the canonical size for noncanonical, decodable inputs.
-  obtain ⟨normalize, hp, he⟩ := canonInst
+  -- Bound the canonical encoding even when the input is noncanonical.
+  obtain ⟨_, hp, he⟩ := Decodable.canon (α := Inst)
   obtain ⟨q, hq⟩ := hp.length_bound
-  refine ⟨budget.comp q, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := Inst) x with
-  | none => simp [feasibleBasisExtensionDec, hx, verify_eq]
-  | some i =>
-    simp only [feasibleBasisExtensionDec, hx, decide_eq_true_eq, Polynomial.eval_comp]
-    constructor
-    · rintro ⟨hi, σ, hinj, hc, hdet, hv⟩
-      have hn := hq x
-      rw [he x i hx] at hn
-      refine ⟨bitEncode (witness i σ), short hi σ hn, ?_⟩
-      rw [verify_eq, hx, bitDecode_bitEncode]
-      exact complete hi hinj hc hdet hv
-    · rintro ⟨w, -, hw⟩
-      rw [verify_eq, hx] at hw
-      cases h : bitDecode (α := Cert) w with
-      | none => simp [h] at hw
-      | some c => exact sound (c := c) (by simpa only [h] using hw)
+  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ FeasibleBasisExtensionFeasible i)
+    (check := fun i c => check (i, c) = true)
+    (fun _ h => h.comp (Decodable.isSome (α := Inst)))
+    (fun _ h => h.comp (Decodable.isSome (α := Cert))) (budget q)
+    (fun x => ?_) ?_ (fun _ _ h => sound h) (fun x i hx hg => ?_)
+  · cases hx : bitDecode (α := Inst) x <;> simp [feasibleBasisExtensionDec, hx]
+  · refine ⟨_, polyDecodeThen polyCheck.isPolyTime false, ?_⟩
+    intro s p h
+    rw [h, Option.elim_some]
+  · obtain ⟨hi, σ, hinj, hc, hdet, hv⟩ := hg
+    have hn := hq x
+    rw [he x i hx] at hn
+    exact ⟨witness i σ, complete hi hinj hc hdet hv,
+      by simpa [budget, pairSize, listSize] using short hi σ hn⟩
 
 end MetaMathlibExt.Complexity.NPComplete.FeasibleBasisExtension

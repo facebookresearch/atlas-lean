@@ -8,7 +8,7 @@ A direct computation for the normalized dictator gives fourth moment $\frac{(1-p
 
 ## Depends on
 
-- [Global functions on the p-biased cube](pbiased-global-function.md)
+- [Measure globalness on the p-biased cube](pbiased-global-function.md)
 
 ## Proof depends on
 

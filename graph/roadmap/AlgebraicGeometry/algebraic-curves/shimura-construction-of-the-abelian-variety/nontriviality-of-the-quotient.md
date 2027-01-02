@@ -25,7 +25,7 @@ side contains $\mathfrak{K}_1 \mathfrak{R}^q$, a contradiction.
 - [Weight-two cusp forms are free of rank one over the Hecke algebra](cusp-forms-free-of-rank-one-over-the-hecke-algebra.md)
 - [Decomposition of the Hecke algebra of the modular Jacobian](decomposition-of-the-hecke-algebra.md), for $\mathfrak{T} = \mathfrak{R} \oplus \mathfrak{K}_1 \oplus \dots \oplus \mathfrak{K}_r$
 - [The ideal $\mathfrak{U}$ of the Hecke algebra attached to an eigenform](ideal-of-the-hecke-algebra-attached-to-an-eigenform.md), for $\mathfrak{U}$
-- [Holomorphic $1$-forms and tangent space of a complex abelian variety](holomorphic-one-forms-and-tangent-space.md), for the injectivity of $\delta$ of a surjective homomorphism
+- [Injectivity of pullback along a surjective homomorphism](surjections-and-pullback.md)
 - [Quotient of an abelian variety by an abelian subvariety](../../abelian-varieties/rigidity-line-bundles-and-duality/quotient-by-an-abelian-subvariety.md), for $\dim A = \dim J - \dim C$
 
 ## Expansion
@@ -45,3 +45,6 @@ This node is still to be broken down. A good expansion states and links:
 
 - G. Shimura, *On the factors of the jacobian variety of a modular function field*, J. Math. Soc.
   Japan 25 (1973), 523–544, <https://doi.org/10.2969/jmsj/02530523>: §1, pp. 526–527, proof of Theorem 1 (from "To prove $J \neq C$" on, with the displayed condition $(*)$ and the integer $q$).
+- H. Darmon, F. Diamond and R. Taylor, *Fermat's Last Theorem*, in Current Developments in Mathematics, 1995,
+  International Press, 1994, pp. 1–154; read in the authors' version of 9 September 2007: §1.6, Lemma 1.34; §1.7,
+  opening paragraph and Lemma 1.46 (the quotient has dimension $[K:\mathbb{Q}]$).

@@ -16,20 +16,26 @@ Here $DP$ differentiates the map on the open region, not just its restriction to
 
 ## Depends on
 
-- [The two tangent choices on a Poncelet circle](poncelet-map-on-concentric-levels.md): specify the branch and its domain.
-- [Power of a point with respect to a sphere](power-of-a-point/power-of-a-point.md): $g$ is the power with respect to $D$.
-- [Jacobian matrix](../../../Analysis/real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix.md): take the two coordinate derivatives of the planar map.
-- [Determinant of a linear map](../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-linear-maps/determinant-of-a-linear-map/det.md): use the signed determinant of the differential.
+- [The two tangent choices on a Poncelet circle](poncelet-map-on-concentric-levels.md)
+- [Power of a point with respect to a sphere](power-of-a-point/power-of-a-point.md)
+- [Jacobian matrix](../../../Analysis/real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix.md)
+- [Determinant of a linear map](../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-linear-maps/determinant-of-a-linear-map/det.md)
 
 ## Proof depends on
 
-- [Tangent length and the power of a point](power-of-a-point/tangent-length-and-power.md): identify the positive square roots of the powers at the two endpoints with their distances to the contact point.
+- [The Jacobian of a chord map with moving contact](jacobian-of-a-chord-map-with-moving-contact.md)
+- [Tangent length and the power of a point](power-of-a-point/tangent-length-and-power.md)
+- [Strict derivative of the squared distance to a point](../../../Analysis/hilbert-spaces/derivatives-of-the-norm/has-strict-fderiv-at-dist-sq.md)
+- [Fréchet derivative of a composition](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/fr-chet-differentiability/composition.md)
+- [Locally polynomial maps have all differentiability orders](../../../Analysis/calculus-in-normed-spaces/smooth-maps/smoothness-of-polynomial-maps/locally-polynomial-maps-have-all-differentiabili.md)
+- [Composition of continuously differentiable maps on sets](../../../Analysis/calculus-in-normed-spaces/smooth-maps/composition-on-sets.md)
 
 ## Expansion
 
-- Express the second intersection using the direction of the tangent and the equation of the outer circle. Verify that the chosen square root selects the forward branch on the full region, including when $a=0$.
-- Differentiate in the two planar coordinates and simplify the determinant. Keep track of the sign and justify division by each tangent length using strict nesting.
+- The contact point of the chosen tangent, its position on the chord and its differential on the open region.
+- Positivity and smoothness of $\mu$ and the signed multiplier identity, including $a=0$.
 
 ## Sources
 
-- A. Cima, A. Gasull and V. Mañosa, [*On Poncelet’s Maps*](https://arxiv.org/abs/0812.2588v1), *Computers & Mathematics with Applications* 60 (2010), 1457–1464, arXiv v1, §3.4, equation (2), p. 10, and §4, equation (3) and the multiplier calculation, pp. 11–12, with the inner quadratic specialized to a circle.
+- [The two tangent choices on a Poncelet circle](poncelet-map-on-concentric-levels.md) and [Power of a point with respect to a sphere](power-of-a-point/power-of-a-point.md), for the branch and power conventions. The proof of the multiplier identity for circles is derived here.
+- Original attribution: A. Cima, A. Gasull and V. Mañosa, *On Poncelet’s Maps*, *Computers & Mathematics with Applications* 60 (2010), 1457–1464, arXiv:0812.2588v1, §3.4, equation (2), p. 10, and §4, equation (3) and the multiplier calculation, pp. 11–12 (not read; unverified).

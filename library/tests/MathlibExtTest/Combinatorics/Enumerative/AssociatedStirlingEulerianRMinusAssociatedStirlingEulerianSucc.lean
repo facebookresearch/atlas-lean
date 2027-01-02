@@ -16,57 +16,6 @@ open MetaMathlibExt
 
 namespace MathlibExtTest.Combinatorics.Enumerative.AssociatedStirlingEulerianRMinusAssociatedStirlingEulerianSucc
 
-/-- Cycle-length characterization of `IsRMinusAssociatedCyclePerm`, in a form `decide`
-can evaluate: `cycleType` does not reduce in the kernel, so values are computed
-through `SameCycle` classes. Adapted from the proof module's private `isRMinus_iff`. -/
-private theorem isRMinus_iff_computable {r n : ℕ} (σ : Equiv.Perm (Fin n)) :
-    IsRMinusAssociatedCyclePerm r n σ ↔
-      ∀ i : Fin n, (Finset.univ.filter (σ.SameCycle i)).card ≤ r := by
-  have key : ∀ i, σ i ≠ i →
-      Finset.univ.filter (σ.SameCycle i) = (σ.cycleOf i).support := by
-    intro i hi
-    ext j
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    rw [Equiv.Perm.mem_support_cycleOf_iff]
-    exact ⟨fun h => ⟨h, Equiv.Perm.mem_support.mpr hi⟩, fun h => h.1⟩
-  have fixed : ∀ i, σ i = i → Finset.univ.filter (σ.SameCycle i) = {i} := by
-    intro i hi
-    ext j
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
-    constructor
-    · intro h
-      exact (h.eq_of_left hi).symm
-    · rintro rfl
-      exact Equiv.Perm.SameCycle.refl σ j
-  constructor
-  · rintro ⟨h1, h2⟩ i
-    by_cases hi : σ i = i
-    · rw [fixed i hi, Finset.card_singleton]
-      exact h1 i hi
-    · rw [key i hi]
-      apply h2
-      rw [Multiset.mem_toFinset, Equiv.Perm.cycleType_def, Multiset.mem_map]
-      exact ⟨σ.cycleOf i, Finset.mem_val.mpr
-        (Equiv.Perm.cycleOf_mem_cycleFactorsFinset_iff.mpr (Equiv.Perm.mem_support.mpr hi)),
-        rfl⟩
-  · intro h
-    constructor
-    · intro i hi
-      have hle := h i
-      rw [fixed i hi, Finset.card_singleton] at hle
-      exact hle
-    · intro k hk
-      rw [Multiset.mem_toFinset, Equiv.Perm.cycleType_def, Multiset.mem_map] at hk
-      obtain ⟨c, hc, rfl⟩ := hk
-      have hc' : c ∈ σ.cycleFactorsFinset := Finset.mem_val.mp hc
-      obtain ⟨a, ha⟩ := (Equiv.Perm.mem_cycleFactorsFinset_iff.mp hc').1.nonempty_support
-      have hca : c = σ.cycleOf a := Equiv.Perm.cycle_is_cycleOf ha hc'
-      have hσa : σ a ≠ a :=
-        Equiv.Perm.mem_support.mp (Equiv.Perm.mem_cycleFactorsFinset_support_le hc' ha)
-      simp only [Function.comp_apply]
-      rw [hca, ← key a hσa]
-      exact h a
-
 /-- Computable form of `rMinusAssociatedStirlingEulerian`. -/
 private theorem rMinus_eq_computable_card (r n m : ℕ) :
     rMinusAssociatedStirlingEulerian r n m =
@@ -76,7 +25,16 @@ private theorem rMinus_eq_computable_card (r n m : ℕ) :
   unfold rMinusAssociatedStirlingEulerian
   congr 1
   congr 1
-  exact Finset.filter_congr (fun σ _ => isRMinus_iff_computable σ)
+  exact Finset.filter_congr (fun σ _ => isRMinusAssociatedCyclePerm_iff_card_sameCycle_le σ)
+
+-- A transposition of three points has cycles of sizes `2` and `1`.
+example : IsRMinusAssociatedCyclePerm 2 3 (Equiv.swap 0 1) := by
+  rw [isRMinusAssociatedCyclePerm_iff_card_sameCycle_le]
+  decide
+
+example : ¬ IsRMinusAssociatedCyclePerm 1 3 (Equiv.swap 0 1) := by
+  rw [isRMinusAssociatedCyclePerm_iff_card_sameCycle_le]
+  decide
 
 -- Circular factors in the `r = 3`, `n = 2`, `m = 1` instance below: the `j = 1`
 -- summand uses `C_{2,0}` and `C_{2,1}`, the `j = 2` summand `C_{3,0}` and `C_{3,1}`.
@@ -153,7 +111,7 @@ example : (∑ j ∈ Finset.Icc 1 (4 - 1), (1 : ℕ).choose j *
 example : (∑ σ ∈ Finset.univ.filter (fun σ => IsRMinusAssociatedCyclePerm 2 3 σ ∧
     FirstPointsInDistinctCycles 2 3 σ), (2 : ℕ) ^ excedanceCount 3 σ) = 5 := by
   rw [rMinusFirstPoints_weight_succ (2 : ℕ) 2 1 1]
-  simp only [isRMinus_iff_computable]
+  simp only [isRMinusAssociatedCyclePerm_iff_card_sameCycle_le]
   decide
 
 end MathlibExtTest.Combinatorics.Enumerative.AssociatedStirlingEulerianRMinusAssociatedStirlingEulerianSucc

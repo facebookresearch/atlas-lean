@@ -18,12 +18,12 @@ The root $\zeta_m$ is supplied at the start; $i$ is the point whose constructibi
 
 ## Proof depends on
 
-- Alperin's field criterion (Theorem 2.11, p. 125) applied to the real and imaginary parts of $\zeta_m$.
-- [Minimal polynomial of $2\cos(2\pi k/n)$ for $k$ coprime to $n$](../../../../../NumberTheory/algebraic-number-theory/cyclotomic-fields/real-cyclotomic-polynomials-and-2cos-2-k-n/real-cyclotomic-polynomial-eq-minpoly-tw.md) and [Real cyclotomic polynomial has degree half the totient](../../../../../NumberTheory/algebraic-number-theory/cyclotomic-fields/real-cyclotomic-polynomials-and-2cos-2-k-n/nat-degree-real-cyclotomic-polynomial.md), for the cosine-field degree in the proof. Alperin credits D. H. Lehmer for the degree of $\sin(2\pi/m)$ when $4\nmid m$.
+- [A field criterion for constructing the imaginary unit](field-criterion-for-the-imaginary-unit.md), applied to the real and imaginary parts of $\zeta_m$
+- [sin(2π/m) lies in Q(cos(2π/m)) exactly when 4 divides m](../../../../../NumberTheory/algebraic-number-theory/cyclotomic-fields/real-cyclotomic-polynomials-and-2cos-2-k-n/sine-of-2pi-over-m-in-the-cosine-field.md), whose proof uses the [minimal polynomial of $2\cos(2\pi k/n)$](../../../../../NumberTheory/algebraic-number-theory/cyclotomic-fields/real-cyclotomic-polynomials-and-2cos-2-k-n/real-cyclotomic-polynomial-eq-minpoly-tw.md) and its [degree](../../../../../NumberTheory/algebraic-number-theory/cyclotomic-fields/real-cyclotomic-polynomials-and-2cos-2-k-n/nat-degree-real-cyclotomic-polynomial.md). Alperin credits D. H. Lehmer for the degree of $\sin(2\pi/m)$ when $4\nmid m$.
 
 ## Expansion
 
-Formalize Corollary 2.14 for the specified root and starting set, keeping $m>2$ explicit.
+The two steps of the proof have pages: the field criterion and the fact on $\sin(2\pi/m)$. A formal statement of Corollary 2.14 keeps the root, the starting set and $m>2$ explicit.
 
 ## Sources
 

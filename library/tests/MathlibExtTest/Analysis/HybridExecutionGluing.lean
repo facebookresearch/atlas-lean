@@ -85,12 +85,12 @@ private theorem last_of_pos (i : Fin 3) (hi : 0 < i) (hpos : start i < stop i) :
 example : ∃ z : ℝ → State, ∃ σ : ℝ → Fin 3,
     z 1 = v ∧ σ 1 = 2 ∧
     HasDerivWithinAt z v (Iic 1) 1 ∧ HasDerivWithinAt z ((2 : ℝ) • v) (Ici 1) 1 := by
-  have hclosed (i : Fin 3) : True ∧ ((stop i : ℝ) : WithTop ℝ) = stop i := ⟨trivial, rfl⟩
+  have hclosed (i : Fin 3) : ((stop i : ℝ) : WithTop ℝ) = stop i := rfl
   have hp0 : start 0 < stop 0 := by norm_num [start, stop]
   have hp2 : start 2 < stop 2 := by norm_num [start, stop]
   obtain ⟨_, _, _, z, σ, hagree, hσ, _, _, _, _, hswitch⟩ :=
     hybrid_execution_gluing trajectory (fun i _ => rate i) stop hclosed ⟨0, hp0⟩
-      (fun _ => continuous_const) (fun i => (smooth i).contDiffOn)
+      (fun i => (smooth i).contDiffOn)
       (fun i t _ => (derivative i t).hasDerivWithinAt) matching
   have htotal : (1 : ℝ) ∈ Icc (start 0) (stop (Fin.last 2)) := by
     norm_num [start, stop, show Fin.last 2 = 2 from rfl]

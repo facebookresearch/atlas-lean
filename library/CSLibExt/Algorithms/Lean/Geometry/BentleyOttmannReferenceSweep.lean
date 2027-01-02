@@ -185,20 +185,6 @@ private structure PatchSpec {n : ℕ} (old : List (Fin n)) (patch : Patch n) : P
   disj : ∀ k ∈ patch.added, k ∈ adjacentKeys old → k ∈ patch.removed
   added_nodup : patch.added.Nodup
 
-private theorem start_logic {P₁ N₁ N₂ P₄ Q : Prop} (h1 : P₁ → ¬Q) (h2 : P₄ → ¬Q) :
-    (P₁ ∨ N₁ ∨ N₂ ∨ P₄) ↔ ((P₁ ∨ Q ∨ P₄) ∧ ¬Q) ∨ (N₁ ∨ N₂) := by
-  tauto
-
-private theorem finish_logic {P₁ N P₄ Q₁ Q₂ : Prop} (h1 : P₁ → ¬Q₁ ∧ ¬Q₂)
-    (h2 : P₄ → ¬Q₁ ∧ ¬Q₂) :
-    (P₁ ∨ N ∨ P₄) ↔ ((P₁ ∨ Q₁ ∨ Q₂ ∨ P₄) ∧ ¬(Q₁ ∨ Q₂)) ∨ N := by
-  tauto
-
-private theorem crossing_logic {P₁ N₁ K N₂ P₄ Q₁ Q₂ : Prop} (h1 : P₁ → ¬Q₁ ∧ ¬Q₂)
-    (h2 : P₄ → ¬Q₁ ∧ ¬Q₂) (h3 : K → ¬Q₁ ∧ ¬Q₂) :
-    (P₁ ∨ N₁ ∨ K ∨ N₂ ∨ P₄) ↔ ((P₁ ∨ Q₁ ∨ K ∨ Q₂ ∨ P₄) ∧ ¬(Q₁ ∨ Q₂)) ∨ (N₁ ∨ N₂) := by
-  tauto
-
 /-- A link from the last entry of a list to a given index. -/
 private theorem mem_link_getLast? {n : ℕ} {B : List (Fin n)} {x : Fin n} {k : Fin n × Fin n}
     (hk : k ∈ link B.getLast? (some x)) : ∃ a ∈ B, k = pairKey a x := by
@@ -218,82 +204,73 @@ private theorem mem_link_getLast?_head? {n : ℕ} {B A : List (Fin n)} {k : Fin 
   obtain ⟨a, ha, b, hb, rfl⟩ := mem_link.mp hk
   exact ⟨a, List.mem_of_getLast? ha, b, List.mem_of_head? hb, rfl⟩
 
+/-- Let `B ++ A` be duplicate-free and let neither `u` nor `v` occur in it. Then the links that join
+a block with first entry `u` and last entry `v` to its neighbours `B` and `A` are pairwise distinct,
+and each of them differs from the adjacent pairs of `B ++ A` and from the pair of `u` and `v`. The
+case `u = v` is a block with one entry. -/
+private theorem blockLinks_fresh {n : ℕ} {B A : List (Fin n)} {u v : Fin n}
+    (hnd : (B ++ A).Nodup) (hu : u ∉ B ++ A) (hv : v ∉ B ++ A) :
+    (link B.getLast? (some u) ++ link (some v) A.head?).Nodup ∧
+      ∀ k ∈ link B.getLast? (some u) ++ link (some v) A.head?,
+        k ∉ adjacentKeys (B ++ A) ∧ k ≠ pairKey u v := by
+  constructor
+  · refine List.nodup_append.mpr ⟨link_nodup _ _, link_nodup _ _, ?_⟩
+    rintro k hk _ hk' rfl
+    obtain ⟨a, ha, rfl⟩ := mem_link_getLast? hk
+    obtain ⟨b, hb, hab⟩ := mem_link_head? hk'
+    rcases mem_of_pairKey_eq hab with h | h
+    · exact hv (h ▸ List.mem_append_left _ ha)
+    · exact (List.nodup_append.mp hnd).2.2 a ha b hb h
+  · intro k hk
+    rcases List.mem_append.mp hk with hk | hk
+    · obtain ⟨a, ha, rfl⟩ := mem_link_getLast? hk
+      refine ⟨fun h => hu (mem_of_pairKey_mem_adjacentKeys h).2, fun h => ?_⟩
+      rcases mem_of_pairKey_eq h with rfl | rfl <;> simp_all
+    · obtain ⟨b, hb, rfl⟩ := mem_link_head? hk
+      refine ⟨fun h => hv (mem_of_pairKey_mem_adjacentKeys h).1, fun h => ?_⟩
+      rw [pairKey_comm] at h
+      rcases mem_of_pairKey_eq h with rfl | rfl <;> simp_all
+
+/-- If `B ++ A` is duplicate-free, then a link from the last entry of `B` to the first entry of `A`
+is an adjacent pair of neither `B` nor `A`. -/
+private theorem link_getLast?_head?_notMem {n : ℕ} {B A : List (Fin n)} (hnd : (B ++ A).Nodup)
+    {k : Fin n × Fin n} (hk : k ∈ link B.getLast? A.head?) :
+    k ∉ adjacentKeys B ∧ k ∉ adjacentKeys A := by
+  have hdis := (List.nodup_append.mp hnd).2.2
+  obtain ⟨a, ha, b, hb, rfl⟩ := mem_link_getLast?_head? hk
+  exact ⟨fun h => hdis b (mem_of_pairKey_mem_adjacentKeys h).2 b hb rfl,
+    fun h => hdis a ha a (mem_of_pairKey_mem_adjacentKeys h).1 rfl⟩
+
 private theorem patchSpec_start {n : ℕ} {B A : List (Fin n)} {i : Fin n} (hnd : (B ++ A).Nodup)
     (hi : i ∉ B ++ A) :
     PatchSpec (B ++ A) ⟨B ++ i :: A, link B.getLast? A.head?,
       link B.getLast? (some i) ++ link (some i) A.head?⟩ := by
-  have hdis := (List.nodup_append.mp hnd).2.2
-  refine ⟨List.nodup_middle.mpr (List.nodup_cons.mpr ⟨hi, hnd⟩), fun k => ?_, ?_, ?_⟩
-  · have hB : k ∈ adjacentKeys B → k ∉ link B.getLast? A.head? := by
-      intro hk hk'
-      obtain ⟨a, -, b, hb, rfl⟩ := mem_link_getLast?_head? hk'
-      exact hdis b (mem_of_pairKey_mem_adjacentKeys hk).2 b hb rfl
-    have hA : k ∈ adjacentKeys A → k ∉ link B.getLast? A.head? := by
-      intro hk hk'
-      obtain ⟨a, ha, b, -, rfl⟩ := mem_link_getLast?_head? hk'
-      exact hdis a ha a (mem_of_pairKey_mem_adjacentKeys hk).1 rfl
-    change k ∈ adjacentKeys (B ++ i :: A) ↔
-      (k ∈ adjacentKeys (B ++ A) ∧ k ∉ link B.getLast? A.head?) ∨
-        k ∈ link B.getLast? (some i) ++ link (some i) A.head?
-    rw [mem_adjacentKeys_append, mem_adjacentKeys_cons, mem_adjacentKeys_append, List.mem_append,
-      List.head?_cons]
-    exact start_logic hB hA
-  · intro k hk hold
-    exfalso
-    rcases List.mem_append.mp hk with hk | hk
-    · obtain ⟨a, -, rfl⟩ := mem_link_getLast? hk
-      exact hi (mem_of_pairKey_mem_adjacentKeys hold).2
-    · obtain ⟨b, -, rfl⟩ := mem_link_head? hk
-      exact hi (mem_of_pairKey_mem_adjacentKeys hold).1
-  · refine List.nodup_append.mpr ⟨link_nodup _ _, link_nodup _ _, ?_⟩
-    intro k hk k' hk' hkk
-    subst hkk
-    obtain ⟨a, ha, rfl⟩ := mem_link_getLast? hk
-    obtain ⟨b, hb, hab⟩ := mem_link_head? hk'
-    rcases mem_of_pairKey_eq hab with h | h
-    · exact hi (h ▸ List.mem_append_left _ ha)
-    · exact hdis a ha b hb h
+  obtain ⟨hlinks, hfresh⟩ := blockLinks_fresh hnd hi hi
+  refine ⟨List.nodup_middle.mpr (List.nodup_cons.mpr ⟨hi, hnd⟩), fun k => ?_,
+    fun k hk hold => absurd hold (hfresh k hk).1, hlinks⟩
+  have hbridge := link_getLast?_head?_notMem hnd (k := k)
+  change k ∈ adjacentKeys (B ++ i :: A) ↔
+    (k ∈ adjacentKeys (B ++ A) ∧ k ∉ link B.getLast? A.head?) ∨
+      k ∈ link B.getLast? (some i) ++ link (some i) A.head?
+  rw [mem_adjacentKeys_append, mem_adjacentKeys_cons, mem_adjacentKeys_append, List.mem_append,
+    List.head?_cons]
+  tauto
 
 private theorem patchSpec_finish {n : ℕ} {B A : List (Fin n)} {i : Fin n}
     (hnd : (B ++ i :: A).Nodup) :
     PatchSpec (B ++ i :: A) ⟨B ++ A, link B.getLast? (some i) ++ link (some i) A.head?,
       link B.getLast? A.head?⟩ := by
   obtain ⟨hi, hnd'⟩ := List.nodup_cons.mp (List.nodup_middle.mp hnd)
-  have hdis := (List.nodup_append.mp hnd').2.2
-  have hiB : i ∉ B := fun h => hi (List.mem_append_left _ h)
-  have hiA : i ∉ A := fun h => hi (List.mem_append_right _ h)
-  refine ⟨hnd', fun k => ?_, ?_, link_nodup _ _⟩
-  · have hB : k ∈ adjacentKeys B →
-        k ∉ link B.getLast? (some i) ∧ k ∉ link (some i) A.head? := by
-      intro hk
-      constructor <;> intro hk'
-      · obtain ⟨a, -, rfl⟩ := mem_link_getLast? hk'
-        exact hiB (mem_of_pairKey_mem_adjacentKeys hk).2
-      · obtain ⟨b, -, rfl⟩ := mem_link_head? hk'
-        exact hiB (mem_of_pairKey_mem_adjacentKeys hk).1
-    have hA : k ∈ adjacentKeys A →
-        k ∉ link B.getLast? (some i) ∧ k ∉ link (some i) A.head? := by
-      intro hk
-      constructor <;> intro hk'
-      · obtain ⟨a, -, rfl⟩ := mem_link_getLast? hk'
-        exact hiA (mem_of_pairKey_mem_adjacentKeys hk).2
-      · obtain ⟨b, -, rfl⟩ := mem_link_head? hk'
-        exact hiA (mem_of_pairKey_mem_adjacentKeys hk).1
-    change k ∈ adjacentKeys (B ++ A) ↔
-      (k ∈ adjacentKeys (B ++ i :: A) ∧
-          k ∉ link B.getLast? (some i) ++ link (some i) A.head?) ∨
-        k ∈ link B.getLast? A.head?
-    rw [mem_adjacentKeys_append, mem_adjacentKeys_append, mem_adjacentKeys_cons, List.mem_append,
-      List.head?_cons]
-    exact finish_logic hB hA
-  · intro k hk hold
-    obtain ⟨a, ha, b, hb, rfl⟩ := mem_link_getLast?_head? hk
-    rw [mem_adjacentKeys_append, mem_adjacentKeys_cons, List.head?_cons] at hold
-    rcases hold with h | h | h | h
-    · exact absurd rfl (hdis b (mem_of_pairKey_mem_adjacentKeys h).2 b hb)
-    · exact List.mem_append_left _ h
-    · exact List.mem_append_right _ h
-    · exact absurd rfl (hdis a ha a (mem_of_pairKey_mem_adjacentKeys h).1)
+  -- Finishing `i` undoes the patch that starts it.
+  obtain ⟨-, hadj, hdisj, -⟩ := patchSpec_start hnd' hi
+  refine ⟨hnd', fun k => ?_, fun k hk hold => ?_, link_nodup _ _⟩
+  · have hadj := hadj k
+    have hdisj := hdisj k
+    have hbridge := link_getLast?_head?_notMem hnd' (k := k)
+    dsimp only at hadj hdisj ⊢
+    rw [mem_adjacentKeys_append (l₁ := B) (l₂ := A)] at hadj hdisj ⊢
+    tauto
+  · exact ((hadj k).mp hold).resolve_left fun h => h.2 hk
 
 private theorem patchSpec_crossing {n : ℕ} {B A : List (Fin n)} {u v : Fin n}
     (hnd : (B ++ u :: v :: A).Nodup) :
@@ -302,87 +279,25 @@ private theorem patchSpec_crossing {n : ℕ} {B A : List (Fin n)} {u v : Fin n}
       link B.getLast? (some v) ++ link (some u) A.head?⟩ := by
   obtain ⟨hu, hnd₁⟩ := List.nodup_cons.mp (List.nodup_middle.mp hnd)
   obtain ⟨hv, hnd₂⟩ := List.nodup_cons.mp (List.nodup_middle.mp hnd₁)
-  have hdis := (List.nodup_append.mp hnd₂).2.2
-  have huv : u ≠ v := fun h => hu (by simp [h])
-  have huB : u ∉ B := fun h => hu (by simp [h])
-  have huA : u ∉ A := fun h => hu (by simp [h])
-  have hvB : v ∉ B := fun h => hv (List.mem_append_left _ h)
-  have hvA : v ∉ A := fun h => hv (List.mem_append_right _ h)
-  have hperm : (B ++ v :: u :: A).Perm (B ++ u :: v :: A) :=
-    List.Perm.append_left B (List.Perm.swap u v A)
-  have hold (k : Fin n × Fin n) : k ∈ adjacentKeys (B ++ u :: v :: A) ↔
-      k ∈ adjacentKeys B ∨ k ∈ link B.getLast? (some u) ∨ k = pairKey u v ∨
-        k ∈ link (some v) A.head? ∨ k ∈ adjacentKeys A := by
+  have hu' : u ∉ B ++ A := fun h => hu (by simp_all)
+  obtain ⟨-, hold⟩ := blockLinks_fresh hnd₂ hu' hv
+  obtain ⟨hlinks, hnew⟩ := blockLinks_fresh hnd₂ hv hu'
+  have hkeys (x y : Fin n) (k : Fin n × Fin n) : k ∈ adjacentKeys (B ++ x :: y :: A) ↔
+      (k ∈ adjacentKeys B ∨ k = pairKey x y ∨ k ∈ adjacentKeys A) ∨
+        k ∈ link B.getLast? (some x) ++ link (some y) A.head? := by
     rw [mem_adjacentKeys_append, mem_adjacentKeys_cons, mem_adjacentKeys_cons, List.head?_cons,
-      List.head?_cons, link_some_some, List.mem_singleton]
-  refine ⟨hperm.nodup_iff.mpr hnd, fun k => ?_, ?_, ?_⟩
-  · have hnew : k ∈ adjacentKeys (B ++ v :: u :: A) ↔
-        k ∈ adjacentKeys B ∨ k ∈ link B.getLast? (some v) ∨ k = pairKey u v ∨
-          k ∈ link (some u) A.head? ∨ k ∈ adjacentKeys A := by
-      rw [mem_adjacentKeys_append, mem_adjacentKeys_cons, mem_adjacentKeys_cons, List.head?_cons,
-        List.head?_cons, link_some_some, List.mem_singleton, pairKey_comm v u]
-    have h1 : k ∈ adjacentKeys B → k ∉ link B.getLast? (some u) ∧ k ∉ link (some v) A.head? := by
-      intro hk
-      constructor <;> intro hk'
-      · obtain ⟨a, -, rfl⟩ := mem_link_getLast? hk'
-        exact huB (mem_of_pairKey_mem_adjacentKeys hk).2
-      · obtain ⟨b, -, rfl⟩ := mem_link_head? hk'
-        exact hvB (mem_of_pairKey_mem_adjacentKeys hk).1
-    have h2 : k ∈ adjacentKeys A → k ∉ link B.getLast? (some u) ∧ k ∉ link (some v) A.head? := by
-      intro hk
-      constructor <;> intro hk'
-      · obtain ⟨a, -, rfl⟩ := mem_link_getLast? hk'
-        exact huA (mem_of_pairKey_mem_adjacentKeys hk).2
-      · obtain ⟨b, -, rfl⟩ := mem_link_head? hk'
-        exact hvA (mem_of_pairKey_mem_adjacentKeys hk).1
-    have h3 : k = pairKey u v → k ∉ link B.getLast? (some u) ∧ k ∉ link (some v) A.head? := by
-      rintro rfl
-      constructor <;> intro hk'
-      · obtain ⟨a, ha, hka⟩ := mem_link_getLast? hk'
-        rw [pairKey_comm] at hka
-        rcases mem_of_pairKey_eq hka with h | h
-        · exact hvB (h ▸ ha)
-        · exact huv h.symm
-      · obtain ⟨b, hb, hkb⟩ := mem_link_head? hk'
-        rcases mem_of_pairKey_eq hkb with h | h
-        · exact huv h
-        · exact huA (h ▸ hb)
-    change k ∈ adjacentKeys (B ++ v :: u :: A) ↔
-      (k ∈ adjacentKeys (B ++ u :: v :: A) ∧
-          k ∉ link B.getLast? (some u) ++ link (some v) A.head?) ∨
-        k ∈ link B.getLast? (some v) ++ link (some u) A.head?
-    rw [hnew, hold, List.mem_append, List.mem_append]
-    exact crossing_logic h1 h2 h3
-  · intro k hk hk'
-    rw [hold] at hk'
-    rcases List.mem_append.mp hk with hk | hk
-    · obtain ⟨a, ha, rfl⟩ := mem_link_getLast? hk
-      rcases hk' with h | h | h | h | h
-      · exact absurd (mem_of_pairKey_mem_adjacentKeys h).2 hvB
-      · exact List.mem_append_left _ h
-      · rcases mem_of_pairKey_eq h with h' | h'
-        · exact absurd (h' ▸ ha) huB
-        · exact absurd (h' ▸ ha) hvB
-      · exact List.mem_append_right _ h
-      · exact absurd (mem_of_pairKey_mem_adjacentKeys h).2 hvA
-    · obtain ⟨b, hb, rfl⟩ := mem_link_head? hk
-      rcases hk' with h | h | h | h | h
-      · exact absurd (mem_of_pairKey_mem_adjacentKeys h).1 huB
-      · exact List.mem_append_left _ h
-      · rw [pairKey_comm] at h
-        rcases mem_of_pairKey_eq h with h' | h'
-        · exact absurd (h' ▸ hb) huA
-        · exact absurd (h' ▸ hb) hvA
-      · exact List.mem_append_right _ h
-      · exact absurd (mem_of_pairKey_mem_adjacentKeys h).1 huA
-  · refine List.nodup_append.mpr ⟨link_nodup _ _, link_nodup _ _, ?_⟩
-    intro k hk k' hk' hkk
-    subst hkk
-    obtain ⟨a, ha, rfl⟩ := mem_link_getLast? hk
-    obtain ⟨b, hb, hab⟩ := mem_link_head? hk'
-    rcases mem_of_pairKey_eq hab with h | h
-    · exact huB (h ▸ ha)
-    · exact hdis a ha b hb h
+      List.head?_cons, link_some_some, List.mem_singleton, List.mem_append]
+    tauto
+  refine ⟨((List.Perm.swap u v A).append_left B).nodup_iff.mpr hnd, fun k => ?_,
+    fun k hk hk' => ?_, hlinks⟩
+  · have hold := hold k
+    rw [mem_adjacentKeys_append] at hold
+    dsimp only
+    rw [hkeys, hkeys, pairKey_comm v u]
+    tauto
+  · have hnew := hnew k hk
+    rw [mem_adjacentKeys_append, pairKey_comm] at hnew
+    exact ((hkeys u v k).mp hk').resolve_left (by tauto)
 
 private theorem dropWhile_ne_eq {n : ℕ} {L : List (Fin n)} {i : Fin n} (hi : i ∈ L) :
     ∃ A, L.dropWhile (· != i) = i :: A :=
@@ -428,7 +343,7 @@ private theorem statusPatch_crossing {n : ℕ} (S : Fin n → (ℝ × ℝ) × (�
 /-! ### The interpreter -/
 
 /-- The point reported by an event, if any. -/
-private def reportOf {n : ℕ} : Event ℝ n → Option (ℝ × ℝ)
+@[expose] public def reportOf {n : ℕ} : Event ℝ n → Option (ℝ × ℝ)
   | .crossing _ z => some z
   | _ => none
 
@@ -823,23 +738,12 @@ private theorem Inv.evPt_inj {n : ℕ} {S : Fin n → (ℝ × ℝ) × (ℝ × �
       obtain ⟨hlt₂, hcp₂⟩ := key kl z he₂
       have hz₁ := crossingPoint_sound S hcp₁
       have hz₂ := crossingPoint_sound S hcp₂
-      have h1 : kl.1 = ij.1 ∨ kl.1 = ij.2 := by
-        by_contra hc
-        rw [not_or] at hc
-        exact no_triple h hc.1 hlt₁.ne hc.2 hz₂.1 hz₁.1 hz₁.2
-      have h2 : kl.2 = ij.1 ∨ kl.2 = ij.2 := by
-        by_contra hc
-        rw [not_or] at hc
-        exact no_triple h hc.1 hlt₁.ne hc.2 hz₂.2 hz₁.1 hz₁.2
-      have hkl : ij = kl := by
-        rcases h1 with h1 | h1 <;> rcases h2 with h2 | h2
-        · rw [h1, h2] at hlt₂
-          exact absurd hlt₂ (lt_irrefl _)
-        · exact Prod.ext h1.symm h2.symm
-        · rw [h1, h2] at hlt₂
-          exact absurd (hlt₁.trans hlt₂) (lt_irrefl _)
-        · rw [h1, h2] at hlt₂
-          exact absurd hlt₂ (lt_irrefl _)
+      have unique (i : Fin n) (hi : z ∈ segment ℝ (S i).1 (S i).2) : i = ij.1 ∨ i = ij.2 := by
+        by_contra! hc
+        exact no_triple h hc.1 hlt₁.ne hc.2 hi hz₁.1 hz₁.2
+      have h1 := unique _ hz₂.1
+      have h2 := unique _ hz₂.2
+      have hkl : ij = kl := by ext <;> grind
       rw [hkl]
 
 /-- No event point lies strictly between the sweep position and the next queued event. This is
@@ -1471,25 +1375,6 @@ private theorem exists_inv_of_reachable {n : ℕ} {S : Fin n → (ℝ × ℝ) ×
     obtain ⟨c, out, hI⟩ := ih
     exact hI.of_step h hstep
 
-private theorem nodup_filterMap_of_inj {α β : Type*} {f : α → Option β} {l : List α}
-    (hl : l.Nodup) (hf : ∀ a ∈ l, ∀ a' ∈ l, ∀ b, f a = some b → f a' = some b → a = a') :
-    (l.filterMap f).Nodup := by
-  induction l with
-  | nil => simp
-  | cons a l ih =>
-    obtain ⟨ha, hl⟩ := List.nodup_cons.mp hl
-    have ih' := ih hl fun x hx y hy =>
-      hf x (List.mem_cons_of_mem _ hx) y (List.mem_cons_of_mem _ hy)
-    cases hfa : f a with
-    | none =>
-      rw [List.filterMap_cons_none hfa]
-      exact ih'
-    | some b =>
-      rw [List.filterMap_cons_some hfa]
-      refine List.nodup_cons.mpr ⟨fun hb => ?_, ih'⟩
-      obtain ⟨a', ha', hfa'⟩ := List.mem_filterMap.mp hb
-      exact ha ((hf a (List.mem_cons_self ..) a' (List.mem_cons_of_mem _ ha') b hfa hfa') ▸ ha')
-
 private theorem Inv.live_slots {n : ℕ} {S : Fin n → (ℝ × ℝ) × (ℝ × ℝ)} {c : ℝ}
     {s : State ℝ n} {out : List (ℝ × ℝ)} (hI : Inv S c s out) :
     s.status.length + s.queue.length ≤ 4 * n := by
@@ -1504,7 +1389,8 @@ private theorem Inv.live_slots {n : ℕ} {S : Fin n → (ℝ × ℝ) × (ℝ × 
     have hlen := (hI.queue_nodup.filter _).length_le_of_subset hsub
     rw [initial_queue_length] at hlen
     exact hlen
-  · refine nodup_filterMap_of_inj hI.queue_nodup fun a ha a' ha' k hk hk' => ?_
+  · refine List.pairwise_filterMap.mpr (hI.queue_nodup.imp_of_mem ?_)
+    rintro a a' ha ha' hne k hk _ hk' rfl
     cases a with
     | start i => simp [Event.crossingKey] at hk
     | finish i => simp [Event.crossingKey] at hk
@@ -1518,7 +1404,7 @@ private theorem Inv.live_slots {n : ℕ} {S : Fin n → (ℝ × ℝ) × (ℝ × 
         have h1 := ((hI.crossing_mem _ z).mp ha).2.1
         have h2 := ((hI.crossing_mem _ z').mp ha').2.1
         rw [h1, Option.some.injEq] at h2
-        rw [h2]
+        exact hne (by rw [h2])
   · intro k hk
     obtain ⟨e, he, hek⟩ := List.mem_filterMap.mp hk
     cases e with
@@ -1590,5 +1476,80 @@ public theorem bentleyOttmann_referenceSweep {n : ℕ} (S : Fin n → (ℝ × �
     rw [exec_runFuel hexec _ _ (by rw [hlen]; exact Nat.add_le_add_left hcount _)]
     simp
   · congr 1
+
+/-- Both lists at a reachable state in general position are duplicate-free. The queue has
+unique abscissas and sound crossings. A successful extraction and patch have open gaps on
+either side of the event on which the respective status lists increase in height. For a
+crossing the two adjacent indices and both outside links describe the entire patch. -/
+public theorem reachable_geometry {n : ℕ} {S : Fin n → (ℝ × ℝ) × (ℝ × ℝ)}
+    (h : GeneralPosition S) {s : State ℝ n} (hs : Reachable S s) :
+    s.status.Nodup ∧ s.queue.Nodup ∧
+    (∀ e ∈ s.queue, ∀ f ∈ s.queue, eventX S e = eventX S f → e = f) ∧
+    CrossingQueueSound S s.queue ∧
+    ∀ e rest patch, extractNext S s.queue = some (e, rest) →
+      statusPatch S s.status e = some patch →
+      ∃ c d, c < eventX S e ∧ eventX S e < d ∧
+        (∀ t, c < t → t < eventX S e → s.status.Pairwise (fun u v => height S u t < height S v t)) ∧
+        (∀ t, eventX S e < t → t < d →
+          patch.status.Pairwise (fun u v => height S u t < height S v t)) ∧
+        (∀ ij z, e = .crossing ij z → ∃ B u v A, ij = pairKey u v ∧
+          s.status = B ++ u :: v :: A ∧
+          patch = ⟨B ++ v :: u :: A, link B.getLast? (some u) ++ link (some v) A.head?,
+            link B.getLast? (some v) ++ link (some u) A.head?⟩) := by
+  obtain ⟨c, out, hi⟩ := exists_inv_of_reachable h hs
+  refine ⟨hi.nodup, hi.queue_nodup, ?_, fun ij z hz => ((hi.crossing_mem ij z).mp hz).2.1, ?_⟩
+  · intro e he f hf heq
+    apply hi.evPt_inj h he hf
+    apply h.distinctEventX (hi.evPt_mem he) (hi.evPt_mem hf)
+    simpa only [eventX_eq_evPt] using heq
+  intro e rest patch hex hp
+  have hq : s.queue ≠ [] := by intro ht; simp [ht, extractNext] at hex
+  obtain ⟨e', rest', patch', hx, hp', hc, _, hi'⟩ := hi.advance h hq
+  rw [hex, Option.some.injEq, Prod.mk.injEq] at hx
+  obtain ⟨rfl, rfl⟩ := hx
+  rw [hp, Option.some.injEq] at hp'
+  subst patch'
+  obtain ⟨hperm, hmin⟩ := extractNext_spec S hex
+  have hn := hi.nextEvent h (hperm.mem_iff.mp List.mem_cons_self) hmin
+  have before (t : ℝ) (ht : c < t) (hte : t < eventX S e) :=
+    hi.sorted t ht fun q hq => (hn.gap q hq).imp_right (fun z => hte.trans_le z)
+  obtain ⟨d, hd, hgap⟩ : ∃ d, eventX S e < d ∧
+      ∀ q ∈ segmentSweepEvents S, q.1 ≤ eventX S e ∨ d ≤ q.1 := by
+    let F := {q | q ∈ segmentSweepEvents S ∧ eventX S e < q.1}
+    by_cases hF : F.Nonempty
+    · obtain ⟨p, hpe, hleast⟩ := Set.exists_min_image F Prod.fst
+        ((events_finite h).subset fun _ hq => hq.1) hF
+      exact ⟨p.1, hpe.2, fun q hq => or_iff_not_imp_left.mpr fun he =>
+        hleast q ⟨hq, not_le.mp he⟩⟩
+    obtain ⟨d, hd⟩ := exists_gt (eventX S e)
+    exact ⟨d, hd, fun q hq => Or.inl (le_of_not_gt fun hlt => hF ⟨q, hq, hlt⟩)⟩
+  refine ⟨c, d, hc, hd, before, fun t hxt ht => hi'.sorted t hxt fun q hq =>
+    (hgap q hq).imp_right (fun z => ht.trans_le z), ?_⟩
+  rintro ij z rfl
+  obtain ⟨hk, hcp, -⟩ := (hi.crossing_mem ij z).mp hn.mem
+  have he : pairKey ij.1 ij.2 = ij := by
+    have hl := fst_le_snd_of_mem_adjacentKeys hk
+    simp only [pairKey, min_eq_left hl, max_eq_right hl]
+  have hne := ne_of_crossingPoint hcp
+  obtain ⟨a, ⟨_, ha, hadj⟩, -⟩ := crossing_segments_adjacent_before_meeting S
+    h.nonvertical h.endpoints h.noTriple h.distinctEventX hne (crossingPoint_sound S hcp)
+  obtain ⟨t, hlt, htz⟩ := exists_between (max_lt (show c < z.1 from hc)
+    (show a.1 < z.1 from ha.1.2))
+  obtain ⟨hct, hat⟩ := max_lt_iff.mp hlt
+  obtain ⟨y, y', hy, hy', _, hno⟩ := hadj t ⟨hat, htz⟩
+  have hm := mem_of_pairKey_mem_adjacentKeys
+    (he.symm ▸ hk : pairKey ij.1 ij.2 ∈ adjacentKeys s.status)
+  have hkey : pairKey ij.1 ij.2 ∈ adjacentKeys s.status := by
+    refine pairKey_mem_adjacentKeys_of_between (before t hct htz) hm.1 hm.2 hne ?_
+    intro w hw
+    obtain ⟨hl, hr⟩ := (hi.mem_status w).mp hw
+    have htr : t ≤ (right S w).1 := htz.le.trans (hmin _ ((hi.finish_mem w).mpr hr))
+    rw [← ((mem_seg h ij.1 _).mp hy).2.2, ← ((mem_seg h ij.2 _).mp hy').2.2]
+    exact hno w _ ((mem_seg h w _).mpr ⟨hl.trans hct.le, htr, rfl⟩)
+  rw [he] at hkey
+  obtain ⟨B, u, v, A, hst, rfl⟩ := mem_adjacentKeys.mp hkey
+  refine ⟨B, u, v, A, rfl, hst, ?_⟩
+  rw [hst, statusPatch_crossing S z (hst ▸ hi.nodup)] at hp
+  exact (Option.some.inj hp).symm
 
 end Cslib.Algorithms.Lean.Geometry.BentleyOttmann

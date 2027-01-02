@@ -55,10 +55,31 @@ theorem mem_adom {r : Finset (Tuple A D)} {d : D} :
   simp only [adom, Finset.mem_biUnion, Finset.mem_univ, true_and, Option.mem_toFinset,
     Option.mem_def]
 
-private theorem adom_mono {r s : Finset (Tuple A D)} (h : r ⊆ s) : adom r ⊆ adom s := by
+theorem adom_project_subset [decA : DecidableEq A] (T : Finset A)
+    (r : Finset (Tuple A D)) : adom (project T r) ⊆ adom r := by
   intro d hd
   obtain ⟨t, ht, a, ha⟩ := mem_adom.mp hd
-  exact mem_adom.mpr ⟨t, h ht, a, ha⟩
+  obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp ht
+  rw [Tuple.restrict_apply] at ha
+  split_ifs at ha
+  exact mem_adom.mpr ⟨u, hu, a, ha⟩
+
+theorem adom_join_subset (r s : Finset (Tuple A D)) :
+    adom (join r s) ⊆ adom r ∪ adom s := by
+  intro d hd
+  obtain ⟨t, ht, a, ha⟩ := mem_adom.mp hd
+  obtain ⟨u, hu, v, hv, -, rfl⟩ := mem_join.mp ht
+  rw [Tuple.merge, Option.or_eq_some_iff] at ha
+  rcases ha with h | ⟨-, h⟩
+  · exact Finset.mem_union_left _ (mem_adom.mpr ⟨u, hu, a, h⟩)
+  · exact Finset.mem_union_right _ (mem_adom.mpr ⟨v, hv, a, h⟩)
+
+theorem adom_rename_subset (f : A ≃ A) (r : Finset (Tuple A D)) :
+    adom (rename f r) ⊆ adom r := by
+  intro d hd
+  obtain ⟨t, ht, a, ha⟩ := mem_adom.mp hd
+  obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp ht
+  exact mem_adom.mpr ⟨u, hu, f.symm a, ha⟩
 
 end adom
 
@@ -88,57 +109,16 @@ queries. -/
 theorem adom_eval_subset [Fintype N] [Fintype A] [DecidableEq A] [DecidableEq D]
     (db : N → Finset (Tuple A D)) (e : Expr N A D) : adom (e.eval db) ⊆ adomDB db := by
   induction e with
-  | rel n =>
-      simp only [Expr.eval]
-      intro d hd
-      obtain ⟨t, ht, a, ha⟩ := Databases.mem_adom.mp hd
-      exact mem_adomDB.mpr ⟨n, t, ht, a, ha⟩
+  | rel n => exact Finset.subset_biUnion_of_mem (fun i => adom (db i)) (Finset.mem_univ n)
   | select c e ih =>
-      simp only [Expr.eval, Databases.select]
-      exact (Databases.adom_mono (Finset.filter_subset _ _)).trans ih
-  | project T e ih =>
-      simp only [Expr.eval, Databases.project]
-      intro d hd
-      obtain ⟨t, ht, a, ha⟩ := Databases.mem_adom.mp hd
-      obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp ht
-      have hua : u a = some d := by
-        rw [Tuple.restrict_apply] at ha
-        split_ifs at ha with hT
-        exact ha
-      exact ih (Databases.mem_adom.mpr ⟨u, hu, a, hua⟩)
-  | join e e' ih ih' =>
-      simp only [Expr.eval]
-      intro d hd
-      obtain ⟨t, ht, a, ha⟩ := Databases.mem_adom.mp hd
-      obtain ⟨u, hu, v, hv, -, rfl⟩ := Databases.mem_join.mp ht
-      simp only [Tuple.merge] at ha
-      cases hua : u a with
-      | none =>
-          rw [hua] at ha
-          have h2 : v a = some d := ha
-          exact ih' (Databases.mem_adom.mpr ⟨v, hv, a, h2⟩)
-      | some x =>
-          rw [hua] at ha
-          have h2 : some x = some d := ha
-          simp only [Option.some.injEq] at h2
-          have hua' : u a = some d := hua.trans (congrArg some h2)
-          exact ih (Databases.mem_adom.mpr ⟨u, hu, a, hua'⟩)
+      exact (Finset.biUnion_subset_biUnion_of_subset_left _ (Finset.filter_subset _ _)).trans ih
+  | project T e ih => exact (adom_project_subset T _).trans ih
+  | join e e' ih ih' => exact (adom_join_subset _ _).trans (Finset.union_subset ih ih')
   | union e e' ih ih' =>
-      simp only [Expr.eval]
-      intro d hd
-      obtain ⟨t, ht, a, ha⟩ := Databases.mem_adom.mp hd
-      rcases Finset.mem_union.mp ht with h | h
-      · exact ih (Databases.mem_adom.mpr ⟨t, h, a, ha⟩)
-      · exact ih' (Databases.mem_adom.mpr ⟨t, h, a, ha⟩)
+      rw [Expr.eval, adom, Finset.union_biUnion]
+      exact Finset.union_subset ih ih'
   | diff e e' ih _ =>
-      simp only [Expr.eval]
-      exact (Databases.adom_mono Finset.sdiff_subset).trans ih
-  | rename f e ih =>
-      simp only [Expr.eval, Databases.rename]
-      intro d hd
-      obtain ⟨t, ht, a, ha⟩ := Databases.mem_adom.mp hd
-      obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp ht
-      simp only [Function.comp_apply] at ha
-      exact ih (Databases.mem_adom.mpr ⟨u, hu, f.symm a, ha⟩)
+      exact (Finset.biUnion_subset_biUnion_of_subset_left _ Finset.sdiff_subset).trans ih
+  | rename f e ih => exact (adom_rename_subset f _).trans ih
 
 end Cslib.Databases

@@ -1,13 +1,13 @@
 # Concurrency logics
 
-- [Step-indexed safety for concurrent separation logic](step-indexed-safety-for-concurrent-separation.md)
-- [Soundness of concurrent separation logic](soundness-of-concurrent-separation-logic.md)
+- [Step-indexed safety for concurrent separation logic](concurrent-ptr/README.md)
+- [Trace semantics of concurrent separation logic](csl-traces/README.md)
 - [Resource algebras](resource-algebras.md)
 - [Composition of a constructed resource algebra](mul-mk.md)
 - [Validity descends along extension](valid-of-dvd.md)
 - [Mul Frame](mul-frame.md)
 - [Frame-preserving updates](frame-preserving-updates.md)
-- [Proof outlines and interference freedom](proof-outlines-and-interference-freedom.md)
+- [Proof outlines and interference freedom](owicki-gries-proof-outlines/README.md)
 - [Soundness of rely-guarantee reasoning](soundness-of-rely-guarantee-reasoning.md)
 - [Rely-guarantee trace model](rely-guarantee-trace-semantics/README.md)
 - [Trace model of rely-guarantee reasoning](trace-model-of-rely-guarantee-reasoning.md)

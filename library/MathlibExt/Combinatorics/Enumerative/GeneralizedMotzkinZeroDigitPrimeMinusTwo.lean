@@ -76,7 +76,7 @@ public theorem generalizedMotzkin_zero_digit_prime_minus_two
   have hq : T q ≠ 0 := by
     simpa only [T, ← ZMod.intCast_eq_intCast_iff, Int.cast_zero] using
       centralTrinomial_mod_prime_ne_zero a b p q hp hT
-  have hcarry := generalizedMotzkin_digit_prime_minus_two a b p q m k n hp hp2 hdisc hm hn
+  have hcarry := generalizedMotzkin_digit_prime_minus_two a b p q m k n hp hp2 hm hn
   rw [← ZMod.intCast_eq_intCast_iff] at hcarry
   push_cast at hcarry
   change 2 * A ^ 2 * (generalizedMotzkin a b n : ZMod p) =

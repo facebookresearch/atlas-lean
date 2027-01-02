@@ -11,7 +11,7 @@ module
 public import MathlibExt.Combinatorics.Enumerative.InversionSequencePatternSets
 import Mathlib.Data.List.OfFn
 import Mathlib.Data.List.TakeWhile
-import Mathlib.Data.List.Triplewise
+public import Mathlib.Data.List.Triplewise
 
 /-!
 # Exchanging 201 and 210 in inversion sequences
@@ -36,40 +36,11 @@ entry must exceed `a` or continue in the prescribed order strictly below `a`. -/
 private def Allowed (asc : Bool) (a x y : ℕ) : Prop :=
   (a < x → a < y) ∧ (x < a → a < y ∨ (y < a ∧ Ordered asc x y))
 
-private def Bounded (offset : ℕ) (l : List ℕ) : Prop :=
+/-- **Positional bound on a list.** Every entry `l[i]` is at most `offset + i`. With offset
+zero this is the inversion-sequence bound on a word written as a list. -/
+@[expose]
+public def Bounded (offset : ℕ) (l : List ℕ) : Prop :=
   ∀ i (hi : i < l.length), l[i] ≤ offset + i
-
-private theorem bounded_append {m : ℕ} {p q : List ℕ} :
-    Bounded m (p ++ q) ↔ Bounded m p ∧ Bounded (m + p.length) q := by
-  constructor
-  · intro h
-    constructor
-    · intro i hi
-      have hb := h i (by simp; omega)
-      rwa [List.getElem_append_left hi] at hb
-    · intro i hi
-      have hb := h (p.length + i) (by simpa using hi)
-      rw [List.getElem_append_right (by omega)] at hb
-      simpa [Nat.add_assoc] using hb
-  · rintro ⟨hp, hq⟩ i hi
-    by_cases h : i < p.length
-    · simpa [List.getElem_append_left h] using hp i h
-    · rw [List.getElem_append_right (by omega)]
-      have := hq (i - p.length) (by simp at hi; omega)
-      omega
-
-/-- Split off the initial segment satisfying `P` when failure of `P` persists. -/
-private theorem split_prefix {P : ℕ → Prop} {l : List ℕ}
-    (h : l.Pairwise fun x y => ¬ P x → ¬ P y) :
-    ∃ p q, l = p ++ q ∧ (∀ x ∈ p, P x) ∧ ∀ y ∈ q, ¬ P y := by
-  induction l with
-  | nil => exact ⟨[], [], rfl, by simp, by simp⟩
-  | cons x l ih =>
-    obtain ⟨hx, hl⟩ := List.pairwise_cons.mp h
-    by_cases hp : P x
-    · obtain ⟨p, q, rfl, hp', hq⟩ := ih hl
-      exact ⟨x :: p, q, rfl, by simpa using And.intro hp hp', hq⟩
-    · exact ⟨[], x :: l, rfl, by simp, by simpa using And.intro hp (fun y hy => hx y hy hp)⟩
 
 /-- After the first entry come its remaining copies, a monotone word below it,
 and a suffix lying strictly above it. -/
@@ -77,10 +48,10 @@ private theorem split_block {asc : Bool} {a : ℕ} {r : List ℕ}
     (h : r.Pairwise (Allowed asc a)) :
     ∃ u v w, r = u ++ v ++ w ∧ (∀ x ∈ u, x = a) ∧ (∀ x ∈ v, x < a) ∧
       v.Pairwise (Ordered asc) ∧ ∀ x ∈ w, a < x := by
-  obtain ⟨s, w, rfl, hs, hw⟩ := split_prefix (P := (· ≤ a))
+  obtain ⟨s, w, rfl, hs, hw⟩ := invSeq_split_prefix (P := (· ≤ a))
     (h.imp fun hh hn => not_le_of_gt (hh.1 (lt_of_not_ge hn)))
   have hpair := (List.pairwise_append.mp h).1
-  obtain ⟨u, v, rfl, hu, hv⟩ := split_prefix (P := (· = a)) (hpair.imp_of_mem (by
+  obtain ⟨u, v, rfl, hu, hv⟩ := invSeq_split_prefix (P := (· = a)) (hpair.imp_of_mem (by
     intro x y hx _ hxy hne he
     have := hxy.2 (lt_of_le_of_ne (hs _ hx) hne)
     omega))
@@ -173,7 +144,7 @@ private theorem flip_spec {asc : Bool} {m : ℕ} {l : List ℕ}
     have hpw : (p ++ w).Triplewise (Allowed asc) := h
     have hbw : Bounded m (p ++ w) := hb
     have ⟨hperm, hwtrip, hwbound, hinv⟩ :=
-      flip_spec (List.triplewise_append.mp hpw).2.1 (bounded_append.mp hbw).2
+      flip_spec (List.triplewise_append.mp hpw).2.1 (invSeqBounded_append.mp hbw).2
     have hw' (x) (hx : x ∈ flip w) := hw x (hperm.mem_iff.mp hx)
     have hv' (x) (hx : x ∈ v.reverse) := hv x (List.mem_reverse.mp hx)
     have hrev : v.reverse.Pairwise (Ordered !asc) := by
@@ -190,7 +161,7 @@ private theorem flip_spec {asc : Bool} {m : ℕ} {l : List ℕ}
     change (q ++ flip w).Perm (p ++ w) ∧ (q ++ flip w).Triplewise (Allowed !asc) ∧
       Bounded m (q ++ flip w) ∧ _
     refine ⟨hpq.append hperm, separated_triples (block_triples hu' hv' hrev) hwtrip
-      (fun x hx y hy => (hq x hx).trans_lt (hw' y hy)), bounded_append.mpr ⟨?_, ?_⟩, ?_⟩
+      (fun x hx y hy => (hq x hx).trans_lt (hw' y hy)), invSeqBounded_append.mpr ⟨?_, ?_⟩, ?_⟩
     · have ha : a ≤ m := by simpa using hb 0 (by simp)
       intro i hi
       exact (hq _ (List.getElem_mem hi)).trans (by omega)
@@ -207,10 +178,15 @@ private theorem allowed_iff (asc : Bool) (x y z : ℕ) :
   cases asc <;> simp [Allowed, Ordered, patterns, InvSeqPatternSameOrder, Fin.forall_fin_succ] <;>
     omega
 
-private abbrev Words (R : ℕ → ℕ → ℕ → Prop) (n : ℕ) :=
+/-- **Bounded words with a triplewise rule.** Lists of length `n` whose entries satisfy the
+inversion-sequence bound and whose triples of entries, taken in order, all satisfy `R`. -/
+public abbrev Words (R : ℕ → ℕ → ℕ → Prop) (n : ℕ) :=
   {l : List ℕ // l.Triplewise R ∧ Bounded 0 l ∧ l.length = n}
 
-private noncomputable def listEquiv {R : ℕ → ℕ → ℕ → Prop} {S : Set (Fin 3 → ℕ)}
+/-- **Avoiders as bounded words.** If a triple satisfies `R` exactly when it is order-isomorphic
+to no pattern of `S`, then writing a function `Fin n → ℕ` as a list identifies the inversion
+sequences of length `n` avoiding `S` with `Words R n`. -/
+public noncomputable def listEquiv {R : ℕ → ℕ → ℕ → Prop} {S : Set (Fin 3 → ℕ)}
     (hR : ∀ x y z, R x y z ↔ ∀ p ∈ S, ¬ InvSeqPatternSameOrder x y z p) (n : ℕ) :
     {e : Fin n → ℕ // (∀ i, e i ≤ i) ∧ ∀ p ∈ S, ¬ InvSeqContainsPattern e p} ≃ Words R n := by
   have bound (e : Fin n → ℕ) : Bounded 0 (List.ofFn e) ↔ ∀ i, e i ≤ i := by
@@ -224,17 +200,6 @@ private noncomputable def listEquiv {R : ℕ → ℕ → ℕ → Prop} {S : Set 
       Subtype.ext (List.ofFn_get l)⟩
     · simpa using hb
     · simpa using ht
-
-private def flipWord {asc : Bool} {n : ℕ} (w : Words (Allowed asc) n) :
-    Words (Allowed !asc) n :=
-  let h := flip_spec w.2.1 w.2.2.1
-  ⟨flip w.1, h.2.1, h.2.2.1, h.1.length_eq.trans w.2.2.2⟩
-
-private def flipEquiv (n : ℕ) : Words (Allowed false) n ≃ Words (Allowed true) n where
-  toFun := flipWord
-  invFun := flipWord
-  left_inv w := Subtype.ext (flip_spec w.2.1 w.2.2.1).2.2.2
-  right_inv w := Subtype.ext (flip_spec w.2.1 w.2.2.1).2.2.2
 
 private def No102 (x y z : ℕ) : Prop := y < x → z ≤ x
 
@@ -291,7 +256,7 @@ private theorem flip_preserves_no102 {asc : Bool} {m : ℕ} {l : List ℕ}
       have hbw : Bounded m (p ++ w) := hb
       have hpw102 : (p ++ w).Triplewise No102 := h102
       have hwt := (List.triplewise_append.mp hpw).2.1
-      have hwb := (bounded_append.mp hbw).2
+      have hwb := (invSeqBounded_append.mp hbw).2
       have hw102 := (List.triplewise_append.mp hpw102).2.1
       have hperm := (flip_spec hwt hwb).1
       simpa using no102_append_const hu' (flip_preserves_no102 hwt hwb hw102)
@@ -325,17 +290,12 @@ private theorem triplewise_allowed102 {asc : Bool} {l : List ℕ} :
     l.Triplewise (Allowed102 asc) ↔ l.Triplewise (Allowed asc) ∧ l.Triplewise No102 := by
   simp only [List.triplewise_iff_getElem, Allowed102, forall_and]
 
-private def flipWord102 {asc : Bool} {n : ℕ} (w : Words (Allowed102 asc) n) :
-    Words (Allowed102 !asc) n :=
-  let h := triplewise_allowed102.mp w.2.1
-  let w' := flipWord (⟨w.1, h.1, w.2.2⟩ : Words (Allowed asc) n)
-  ⟨w'.1, triplewise_allowed102.mpr ⟨w'.2.1, flip_preserves_no102 h.1 w.2.2.1 h.2⟩, w'.2.2⟩
-
-private def flipEquiv102 (n : ℕ) : Words (Allowed102 false) n ≃ Words (Allowed102 true) n where
-  toFun := flipWord102
-  invFun := flipWord102
-  left_inv w := Subtype.ext (flip_spec (triplewise_allowed102.mp w.2.1).1 w.2.2.1).2.2.2
-  right_inv w := Subtype.ext (flip_spec (triplewise_allowed102.mp w.2.1).1 w.2.2.1).2.2.2
+private def flipEquiv102 (n : ℕ) : Words (Allowed102 false) n ≃ Words (Allowed102 true) n := by
+  refine invSeqWordEquivOfFlip Allowed102 (Bounded 0) flip ?_ n
+  intro asc l ht hb
+  obtain ⟨h, h102⟩ := triplewise_allowed102.mp ht
+  obtain ⟨hp, ht', hb', hinv⟩ := flip_spec h hb
+  exact ⟨hp, triplewise_allowed102.mpr ⟨ht', flip_preserves_no102 h hb h102⟩, hb', hinv⟩
 
 end invSeq_wilf_010_100_101_120_201_210
 
@@ -353,8 +313,9 @@ public theorem invSeq_wilf_010_100_101_120_201_210 :
       invSeqAvoidCount ({![0, 1, 0], ![1, 0, 0], ![1, 0, 1], ![1, 2, 0], ![2, 1, 0]}
           : Set (Fin 3 → ℕ)) := by
   funext n
+  let e := invSeqWordEquivOfFlip Allowed (Bounded 0) flip (fun ht hb => flip_spec ht hb) n
   exact Nat.card_congr ((listEquiv (allowed_iff false) n).trans
-    ((flipEquiv n).trans (listEquiv (allowed_iff true) n).symm))
+    (e.trans (listEquiv (allowed_iff true) n).symm))
 
 open invSeq_wilf_010_100_101_120_201_210 in
 /-- **Exchanging $201$ and $210$ in $\{010, 100, 101, 102, 120, 201\}$.** Write length-3

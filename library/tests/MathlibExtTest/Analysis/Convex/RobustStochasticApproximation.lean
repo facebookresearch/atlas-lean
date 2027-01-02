@@ -60,12 +60,13 @@ example (N : ℕ) (hN : 0 < N) :
       · rw [min_eq_left h', max_eq_right zero_le_one]; nlinarith
   refine integral_robust_sa_average_sub_le (μ := Measure.dirac ()) (fun x : ℝ => x ^ 2 / 2)
     (fun x => x • ContinuousLinearMap.id ℝ ℝ) one_pos (X := Set.Icc 0 1) (Xo := Set.Icc 0 1)
-    subset_rfl isCompact_Icc (fun x _ u _ => ?_) (P := projStep) ?_ hstep
-    (f := fun x => x) (convexOn_id (convex_Icc 0 1)) continuousOn_id (ν := Measure.dirac ())
+    subset_rfl isCompact_Icc.isBounded (fun x _ u _ => ?_) (P := projStep) ?_ hstep
+    (f := fun x => x) (convex_Icc 0 1) (ν := Measure.dirac ())
     (G := fun _ _ => ContinuousLinearMap.id ℝ ℝ) measurable_const (M := 1)
     (fun _ _ _ => ContinuousLinearMap.norm_id_le) (fun x _ y _ => ?_)
     (ξ := fun _ _ => ()) (fun _ => measurable_const) (iIndepFun_unit _)
-    (fun _ => by simp) (x0 := 1) ⟨zero_le_one, le_rfl⟩ (γ := fun _ => 1 / 2) (fun _ => by norm_num)
+    (fun _ => by simp) (x0 := 1) ⟨zero_le_one, le_rfl⟩ (γ := fun _ => 1 / 2) (N := N)
+    (fun _ _ => by norm_num)
     (x := fun t _ => Nat.rec (1 : ℝ)
       (fun _ y => projStep y ((1 / 2 : ℝ) • ContinuousLinearMap.id ℝ ℝ)) t)
     (fun _ => rfl) (fun _ _ => rfl) (xstar := 0) ⟨le_rfl, zero_le_one⟩ (D := 1) ?_ hN

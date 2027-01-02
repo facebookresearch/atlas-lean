@@ -58,14 +58,10 @@ private theorem modelResult :
   exists_unique_global_solution_and_equilibrium parameters shape activation
     (by norm_num [parameters]) (by norm_num [parameters]) (by norm_num [parameters])
     (by norm_num [parameters, Fin.forall_fin_two]) (by intro i; norm_num [parameters])
-    (by intro i; norm_num [parameters]) rfl (by norm_num [parameters])
-    (by norm_num [parameters, Fin.forall_fin_two]) (by norm_num [parameters])
+    (by intro i; norm_num [parameters]) (by norm_num [parameters])
+    (by norm_num [parameters])
     (continuous_id.sub continuous_const).continuousOn
     (by intro a _ b _ hab; exact sub_le_sub_right hab 1)
-    (by norm_num [shape]) (by norm_num [shape])
-    (by
-      change HasDerivAt (fun u : ℝ => u - 1) 1 1
-      simpa only [id_eq] using (hasDerivAt_id (1 : ℝ)).sub_const 1)
     ((contDiff_id.sub contDiff_const : ContDiff ℝ 1 shape).locallyLipschitz.locallyLipschitzOn)
     ((contDiff_const.sub (Real.contDiff_exp.comp contDiff_id.neg) :
       ContDiff ℝ 1 activation).contDiffOn)
@@ -80,11 +76,6 @@ private theorem modelResult :
       have hp := Real.exp_pos (-u)
       exact ⟨sub_nonneg.mpr he, by dsimp [activation]; linarith⟩)
     (by simp [activation])
-    (by
-      have he : Tendsto (fun u : ℝ => Real.exp (-u)) atTop (𝓝 0) :=
-        Real.tendsto_exp_atBot.comp tendsto_neg_atTop_atBot
-      change Tendsto (fun u : ℝ => 1 - Real.exp (-u)) atTop (𝓝 1)
-      simpa only [sub_zero] using tendsto_const_nhds.sub he)
 
 example : ∃ x : ℝ → ℝ × (Fin 2 → ℝ),
     x 0 = (1, fun _ => 1 / 2) ∧

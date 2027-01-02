@@ -9,14 +9,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.HamiltonianCircuitChordalGraphsDefs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
-import CSLibExt.Complexity.NPComplete.MaximumLeafSpanningTreeMemNP
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
+import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
 import MathlibExt.Combinatorics.SimpleGraph.HamiltonianCycle
 
 /-!
@@ -26,9 +22,9 @@ import MathlibExt.Combinatorics.SimpleGraph.HamiltonianCycle
 `hamiltonianCircuitChordalGraphsDec`, belongs to `Cslib.Complexity.NP`.
 -/
 
--- A certificate lists the vertices in increasing order and in the order of a Hamiltonian cycle,
--- and gives chordality by records `(b, v, ℓ)`: one for each vertex `b` and each vertex `v` other
--- than `b` and not adjacent to it, with labels `ℓ` equal along edges between such vertices `v`.
+-- For a well-formed instance with a Hamiltonian cycle on at least three vertices, `check_complete`
+-- lists the vertices in cycle order and gives chordality records `(b, v, ℓ)`: one for each vertex
+-- `b` and each vertex `v` far from it, with labels `ℓ` equal along edges between such vertices `v`.
 -- No two distinct non-adjacent neighbours of `b` may be adjacent to vertices with a common label
 -- for `b`; this rules out an induced cycle of length at least `4` through `b`
 -- (`chordal_of_labels`). For a chordal graph, the connected components of the graph induced on
@@ -349,15 +345,12 @@ end Labels
 
 /-! ### The check on decoded data -/
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
+open MetaMathlibExt BitstringEncoding
 open HamiltonianCycleUndirected (Graph HamiltonianCycleUndirectedInstance
   HamiltonianCycleUndirectedFeasible)
-open MaximumLeafSpanningTree (ascending ascending_iff mem_of_pairwise gcInst gcCheck_eq natLtRaw
-  natLtRaw_eq inListRaw pairEqRaw decode_shift length_encode_list_le)
-open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
+open Cslib.Complexity.PolynomialEncoding FrameLoop
 
-private abbrev Certificate := List ℕ × List ℕ × List (ℕ × ℕ × ℕ)
+private abbrev Certificate := List ℕ × List (ℕ × ℕ × ℕ)
 
 /-- Adjacency of two numbers in the graph of an edge list. -/
 private def linked (es : List (ℕ × ℕ)) (a b : ℕ) : Bool :=
@@ -389,12 +382,14 @@ private def separated (es : List (ℕ × ℕ)) (vs : List ℕ) (R : List (ℕ ×
   R.all fun r => R.all fun s => !(decide (r.1 = s.1) && decide (r.2.2 = s.2.2)) ||
     vs.all fun a => vs.all fun c => !hole es r.1 r.2.1 s.2.1 a c
 
-/-- The check of a certificate `(l, vs, R)` against an instance `(n, E)`: `n ≥ 3`, the edge list
-is simple, `l` lists `0, …, n - 1` in increasing order and `vs` lists each of them once, in the
-order of a Hamiltonian cycle, and the records `R` pass `closed`, `covered` and `separated`. -/
-private def check (n : ℕ) (es : List (ℕ × ℕ)) (l vs : List ℕ) (R : List (ℕ × ℕ × ℕ)) : Bool :=
-  decide (2 < n) && GraphColoring.Verification.ok n n es es && decide (l.length = n) &&
-    decide (vs.length = n) && ascending id l n && l.all (fun a => vs.any fun v => decide (a = v)) &&
+/-- For an instance `(n, es)` and certificate `(vs, R)`, check that `n ≥ 3`, the edges have
+endpoints below `n` with no loops, duplicates or reversed pairs, `vs` lists all `n` vertices
+once in cycle order, and `R` passes `closed`, `covered` and `separated`. -/
+private def check (n : ℕ) (es : List (ℕ × ℕ)) (vs : List ℕ) (R : List (ℕ × ℕ × ℕ)) : Bool :=
+  decide (2 < n) && decide (es.dedup = es) &&
+    (es.all fun e => decide (e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ es)) &&
+    -- Enumerate up to the tour length: on arbitrary inputs the binary count `n` can be much larger.
+    decide (vs.length = n) && ((List.range vs.length).all fun a => decide (a ∈ vs)) &&
     (decide (vs.length = (vs.tail ++ [vs.headD 0]).length) &&
       (vs.zip (vs.tail ++ [vs.headD 0])).all fun p => linked es p.1 p.2) &&
     closed es R && covered es vs R && separated es vs R
@@ -441,24 +436,17 @@ private theorem vertices_le {n : ℕ} {es : List (ℕ × ℕ)} (hn : 3 ≤ n)
 
 /-- **Soundness of the check.** A passing certificate gives a well-formed instance with a
 Hamiltonian cycle. -/
-private theorem check_sound {n : ℕ} {es : List (ℕ × ℕ)} {l vs : List ℕ} {R : List (ℕ × ℕ × ℕ)}
-    (h : check n es l vs R = true) :
+private theorem check_sound {n : ℕ} {es : List (ℕ × ℕ)} {vs : List ℕ} {R : List (ℕ × ℕ × ℕ)}
+    (h : check n es vs R = true) :
     WellFormed (n, es) ∧ HamiltonianCycleUndirectedFeasible (n, es) := by
-  simp only [check, Bool.and_eq_true, decide_eq_true_eq] at h
-  obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨hn, hok⟩, hl⟩, hv⟩, hasc⟩, hsub⟩, htour⟩, hclo⟩, hcov⟩, hsep⟩ := h
-  have hgc := (GraphColoring.Verification.sound hok).1
-  obtain ⟨-, hpw, hlt⟩ := ascending_iff.1 hasc
-  rw [List.map_id] at hpw
-  have hsub' : ∀ a ∈ l, a ∈ vs := by
-    simpa [List.all_eq_true, List.any_eq_true] using hsub
-  have hrange : ∀ v < n, v ∈ vs := fun v hv =>
-    hsub' v (mem_of_pairwise hpw (fun a ha => hlt a ha) hl hv)
+  simp only [check, Bool.and_eq_true, decide_eq_true_eq, List.dedup_eq_self] at h
+  obtain ⟨⟨⟨⟨⟨⟨⟨⟨hn, hnd⟩, he⟩, hv⟩, hsub⟩, htour⟩, hclo⟩, hcov⟩, hsep⟩ := h
+  simp only [List.all_eq_true, decide_eq_true_eq, hv] at he hsub
   have hperm : (List.range n).Perm vs :=
-    (List.subperm_of_subset List.nodup_range fun v hv =>
-      hrange v (List.mem_range.1 hv)).perm_of_length_le (by simp [hv])
+    (List.subperm_of_subset List.nodup_range fun v => hsub v).perm_of_length_le (by simp [hv])
   have hbound : ∀ v ∈ vs, v < n := fun v hv => List.mem_range.1 (hperm.mem_iff.2 hv)
-  have hall : ∀ v : Fin n, v.val ∈ vs := fun v => hrange v v.isLt
-  refine ⟨⟨⟨by change 0 < n; omega, hgc⟩, ?_⟩, by change 3 ≤ n; omega, ?_⟩
+  have hall : ∀ v : Fin n, v.val ∈ vs := fun v => hsub _ (List.mem_range.2 v.isLt)
+  refine ⟨⟨⟨by change 0 < n; omega, hnd, he⟩, ?_⟩, by change 3 ≤ n; omega, ?_⟩
   · -- Chordality, from the records.
     refine chordal_of_labels (fun b v ℓ => (b.val, v.val, ℓ) ∈ R) ?_ ?_ ?_
     · intro b v hfar
@@ -509,12 +497,12 @@ private theorem check_sound {n : ℕ} {es : List (ℕ × ℕ)} {l vs : List ℕ}
     · simp only [List.length_append, List.length_cons] at hlen ⊢
       omega
 
-/-- **Completeness of the check.** A well-formed instance with a Hamiltonian cycle has a passing
-certificate whose first list is `0, …, n - 1` and whose second list has length `n`, with every
-entry below `n` and at most `n²` records. -/
+/-- A well-formed instance `(n, es)` with `n ≥ 3` and a Hamiltonian cycle has a passing
+certificate with a tour of length `n` and at most `n²` records, with every tour entry and
+all three fields of every record below `n`. -/
 private theorem check_complete {n : ℕ} {es : List (ℕ × ℕ)} (hw : WellFormed (n, es))
     (hf : HamiltonianCycleUndirectedFeasible (n, es)) :
-    ∃ vs R, check n es (List.range n) vs R = true ∧ vs.length = n ∧ (∀ v ∈ vs, v < n) ∧
+    ∃ vs R, check n es vs R = true ∧ vs.length = n ∧ (∀ v ∈ vs, v < n) ∧
       R.length ≤ n * n ∧ ∀ r ∈ R, r.1 < n ∧ r.2.1 < n ∧ r.2.2 < n := by
   obtain ⟨hn, hg⟩ := hf
   change 3 ≤ n at hn
@@ -522,39 +510,20 @@ private theorem check_complete {n : ℕ} {es : List (ℕ × ℕ)} (hw : WellForm
   obtain ⟨a, b, p, hab, hp, -⟩ := SimpleGraph.isHamiltonian_iff_exists_adj_and_isHamiltonian.1 hg
   let G := Graph (n, es)
   have hch := hw.2
-  refine ⟨p.support.map Fin.val, records G, ?_, by simp [hp.length_support], ?_, length_records,
-    ?_⟩
-  rotate_left
-  · intro v hv
-    obtain ⟨v, -, rfl⟩ := List.mem_map.1 hv
-    exact v.isLt
-  · intro r hr
-    obtain ⟨b, v, -, rfl⟩ := mem_records.1 hr
-    exact ⟨b.isLt, v.isLt, label_lt b v⟩
   have hvs : ∀ v ∈ p.support.map Fin.val, v < n := by
     intro v hv
     obtain ⟨v, -, rfl⟩ := List.mem_map.1 hv
     exact v.isLt
-  simp only [check, Bool.and_eq_true, decide_eq_true_eq]
-  refine ⟨⟨⟨⟨⟨⟨⟨⟨⟨by omega, ?_⟩, by simp⟩, by simp [hp.length_support]⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩,
-    ?_⟩, ?_⟩
-  · -- The edge list is simple: color each vertex by itself.
-    obtain ⟨⟨-, hnd, hwf⟩, -⟩ := hw
-    have hr := GraphColoring.Verification.recs_map es id
-    rw [List.map_id] at hr
-    simp only [GraphColoring.Verification.ok, hr, Bool.and_eq_true, beq_iff_eq, Bool.or_eq_true,
-      bne_iff_ne, List.all_eq_true, List.forall_mem_map, GraphColoring.Verification.allPairs_iff,
-      List.pairwise_map, id_eq]
-    refine ⟨⟨⟨trivial, Or.inr (by omega)⟩, fun e he => ?_⟩, ?_⟩
-    · obtain ⟨hu, hv, huv, -⟩ := hwf e he
-      exact (GraphColoring.Verification.single_iff ..).2 ⟨hu, hv, hu, hv, huv, huv⟩
-    · refine hnd.imp_of_mem fun {e f} he hf hne => (GraphColoring.Verification.pairOk_iff ..).2 ?_
-      exact ⟨fun h => hne (Prod.ext h.1 h.2), fun h => (hwf e he).2.2.2
-        (by rw [show (e.2, e.1) = f from Prod.ext h.2 h.1]; exact hf), id, id, id, id⟩
-  · refine ascending_iff.2 ⟨List.ne_nil_of_length_pos (by simp; omega), ?_, ?_⟩
-    · simpa using (List.pairwise_lt_range (n := n))
-    · exact fun _ h => List.mem_range.1 h
-  · simp only [List.all_eq_true, List.any_eq_true, decide_eq_true_eq, exists_eq_right']
+  have hlen : (p.support.map Fin.val).length = n := by simp [hp.length_support]
+  refine ⟨p.support.map Fin.val, records G, ?_, hlen, hvs, length_records, ?fields⟩
+  case fields =>
+    intro r hr
+    obtain ⟨b, v, -, rfl⟩ := mem_records.1 hr
+    exact ⟨b.isLt, v.isLt, label_lt b v⟩
+  simp only [check, Bool.and_eq_true, decide_eq_true_eq, List.dedup_eq_self]
+  refine ⟨⟨⟨⟨⟨⟨⟨⟨by omega, hw.1.2.1⟩, ?_⟩, hlen⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩
+  · simpa only [List.all_eq_true, decide_eq_true_eq] using hw.1.2.2
+  · simp only [List.all_eq_true, decide_eq_true_eq, hlen]
     intro i hi
     exact List.mem_map.2 ⟨⟨i, List.mem_range.1 hi⟩, hp.mem_support _, rfl⟩
   · refine (tour_iff p.support_ne_nil).2 ?_
@@ -620,401 +589,61 @@ private theorem check_complete {n : ℕ} {es : List (ℕ × ℕ)} (hw : WellForm
       · exact Or.inl (Or.inr hlab)
     · exact Or.inl (Or.inl hbb)
 
-/-! ### The check on raw bit strings -/
+/-! ### Polynomial time and membership in NP -/
 
--- A certificate is the triple `(l, vs, R)` of `List ℕ × List ℕ × List (ℕ × ℕ × ℕ)`. The raw
--- check reads the instance `(n, E)` and the certificate frame by frame. The chordality checks
--- run on the raw tuple `E, V, R` and loop over the frames of `V` or `R`, putting each frame in
--- front of the tuple (`allP`); `nth k` and `rest k` read the tuple.
+attribute [local fun_prop] PolyRaw.tail PolyRaw.zip
 
-/-- The frame at position `k` of a raw tuple. -/
-private def nth : ℕ → List Bool → List Bool
-  | 0, c => firstFrame c
-  | k + 1, c => nth k (afterFrame c)
-
-/-- A raw tuple without its first `k + 1` frames. -/
-private def rest : ℕ → List Bool → List Bool
-  | 0, c => afterFrame c
-  | k + 1, c => rest k (afterFrame c)
-
-@[simp] private theorem nth_zero (p r : List Bool) : nth 0 (delimit p ++ r) = p :=
-  firstFrame_delimit p r
-
-@[simp] private theorem nth_succ (k : ℕ) (p r : List Bool) :
-    nth (k + 1) (delimit p ++ r) = nth k r := by
-  simp [nth]
-
-@[simp] private theorem rest_zero (p r : List Bool) : rest 0 (delimit p ++ r) = r :=
-  afterFrame_delimit p r
-
-@[simp] private theorem rest_succ (k : ℕ) (p r : List Bool) :
-    rest (k + 1) (delimit p ++ r) = rest k r := by
-  simp [rest]
-
-private theorem polyNth (k : ℕ) : IsPolyTime (nth k) := by
-  induction k with
-  | zero => exact polyFirstFrame
-  | succ k ih => exact polyAfterFrame.comp ih
-
-private theorem polyRest (k : ℕ) : IsPolyTime (rest k) := by
-  induction k with
-  | zero => exact polyAfterFrame
-  | succ k ih => exact polyAfterFrame.comp ih
-
-/-- The frames `nth 0`, `nth 1` and `rest 1` of a raw record that decodes to `x` decode to its
-three entries. -/
-private theorem decode_rec {r : List Bool} {x : ℕ × ℕ × ℕ} (h : bitDecode r = some x) :
-    decodeNat (nth 0 r) = x.1 ∧ decodeNat (nth 1 r) = x.2.1 ∧ decodeNat (rest 1 r) = x.2.2 := by
-  obtain ⟨h₁, h₂⟩ := decode_pair_fields h
-  obtain ⟨h₃, h₄⟩ := decode_pair_fields h₂
-  exact ⟨Option.some.inj h₁, Option.some.inj h₃, Option.some.inj h₄⟩
-
-/-- Adjacency of the numbers in `u` and `v` in the raw edge list `E`. -/
-private def adj (E u v : List Bool) : Bool :=
-  !decide (decodeNat u = decodeNat v) &&
-    (inListRaw E (delimit u ++ v) || inListRaw E (delimit v ++ u))
-
-private theorem inList_iff {E u v : List Bool} {es : List (ℕ × ℕ)} (he : bitDecode E = some es) :
-    inListRaw E (delimit u ++ v) = true ↔ (decodeNat u, decodeNat v) ∈ es := by
-  rw [inListRaw, anyF_decode (Q := fun e => decide ((decodeNat u, decodeNat v) = e)) he]
-  · simp [List.any_eq_true]
-  · intro f p hp
-    obtain ⟨h₁, h₂⟩ := decode_pair_fields hp
-    simp only [pairEqRaw, firstFrame_delimit, afterFrame_delimit, Option.some.inj h₁,
-      Option.some.inj h₂, Prod.ext_iff, Bool.decide_and]
-
-private theorem adj_eq {E u v : List Bool} {es : List (ℕ × ℕ)} (he : bitDecode E = some es) :
-    adj E u v = linked es (decodeNat u) (decodeNat v) := by
-  rw [Bool.eq_iff_iff]
-  simp only [adj, linked, Bool.and_eq_true, Bool.not_eq_true', decide_eq_false_iff_not,
-    Bool.or_eq_true, inList_iff he, decide_eq_true_eq, ne_eq]
-
-private theorem polyAdj {E u v : List Bool → List Bool} (he : IsPolyTime E) (hu : IsPolyTime u)
-    (hv : IsPolyTime v) : IsPolyTime fun s => adj (E s) (u s) (v s) := by
-  have f := polyFirstFrame
-  have a := polyAfterFrame
-  have hm : IsPolyTime fun s => pairEqRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.and (polyNatEq (f.comp f) (a.comp f)) (polyNatEq (f.comp a) (a.comp a))
-  exact combine Bool.and (polyNotB (polyNatEq hu hv))
-    (combine Bool.or (polyAnyF hm (polyPack hu hv) he) (polyAnyF hm (polyPack hv hu) he))
-
-/-- Check `P` on the raw tuple `c` with each frame of `sel c` put in front of it. -/
-private def allP (sel : List Bool → List Bool) (P : List Bool → Bool) (c : List Bool) : Bool :=
-  allF (fun t v => P (delimit v ++ t)) c (sel c)
-
-private theorem allP_eq {α : Type} [BitstringEncoding α] {sel : List Bool → List Bool}
-    {P : List Bool → Bool}
-    {c : List Bool} {xs : List α} {Q : α → Bool} (hs : bitDecode (sel c) = some xs)
-    (h : ∀ v x, bitDecode v = some x → P (delimit v ++ c) = Q x) : allP sel P c = xs.all Q :=
-  allF_decode hs h
-
-private theorem polyAllP {sel : List Bool → List Bool} {P : List Bool → Bool}
-    (hsel : IsPolyTime sel)
-    (hP : ∀ {g : List Bool → List Bool}, IsPolyTime g → IsPolyTime fun s => P (g s))
-    {g : List Bool → List Bool} (hg : IsPolyTime g) : IsPolyTime fun s => allP sel P (g s) :=
-  polyAllF (hP (polyPack polyAfterFrame polyFirstFrame)) hg (hg.comp hsel)
-
-/-- `closed` for two records, on the raw tuple `s, r, E, …`. -/
-private def closeTop (c : List Bool) : Bool :=
-  !(decide (decodeNat (nth 0 (nth 1 c)) = decodeNat (nth 0 (nth 0 c))) &&
-      adj (nth 2 c) (nth 1 (nth 1 c)) (nth 1 (nth 0 c))) ||
-    decide (decodeNat (rest 1 (nth 1 c)) = decodeNat (rest 1 (nth 0 c)))
-
-/-- `closed`, on the raw tuple `E, V, R`. -/
-private def closedRaw (c : List Bool) : Bool := allP (rest 1) (allP (rest 2) closeTop) c
-
-/-- The record `r` is not `(b, v, ℓ)` for any `ℓ`, on the raw tuple `r, v, b, …`. -/
-private def coverIn (c : List Bool) : Bool :=
-  !(decide (decodeNat (nth 0 (nth 0 c)) = decodeNat (nth 2 c)) &&
-    decide (decodeNat (nth 1 (nth 0 c)) = decodeNat (nth 1 c)))
-
-/-- `covered` for one pair, on the raw tuple `v, b, E, V, R`. -/
-private def coverTop (c : List Bool) : Bool :=
-  adj (nth 2 c) (nth 1 c) (nth 0 c) || decide (decodeNat (nth 1 c) = decodeNat (nth 0 c)) ||
-    !allP (rest 3) coverIn c
-
-/-- `covered`, on the raw tuple `E, V, R`. -/
-private def coveredRaw (c : List Bool) : Bool := allP (nth 1) (allP (nth 2) coverTop) c
-
-/-- `hole` on raw numbers and a raw edge list. -/
-private def holeRaw (E b u w a c : List Bool) : Bool :=
-  adj E a b && adj E c b && !decide (decodeNat a = decodeNat c) && !adj E a c && adj E a u &&
-    adj E c w
-
-/-- `!hole` for two records and two vertices, on the raw tuple `c, a, s, r, E, …`. -/
-private def sepTop (c : List Bool) : Bool :=
-  !holeRaw (nth 4 c) (nth 0 (nth 3 c)) (nth 1 (nth 3 c)) (nth 1 (nth 2 c)) (nth 1 c) (nth 0 c)
-
-/-- `separated` for two records, on the raw tuple `s, r, E, V, R`. -/
-private def sepMid (c : List Bool) : Bool :=
-  !(decide (decodeNat (nth 0 (nth 1 c)) = decodeNat (nth 0 (nth 0 c))) &&
-      decide (decodeNat (rest 1 (nth 1 c)) = decodeNat (rest 1 (nth 0 c)))) ||
-    allP (nth 3) (allP (nth 4) sepTop) c
-
-/-- `separated`, on the raw tuple `E, V, R`. -/
-private def separatedRaw (c : List Bool) : Bool := allP (rest 1) (allP (rest 2) sepMid) c
-
-private theorem closedRaw_eq {E V R : List Bool} {es : List (ℕ × ℕ)} {recs : List (ℕ × ℕ × ℕ)}
-    (hE : bitDecode E = some es) (hR : bitDecode R = some recs) :
-    closedRaw (delimit E ++ (delimit V ++ R)) = closed es recs := by
-  refine allP_eq (by simpa using hR) fun r x hr => allP_eq (by simpa using hR) fun s y hs => ?_
-  obtain ⟨hr₁, hr₂, hr₃⟩ := decode_rec hr
-  obtain ⟨hs₁, hs₂, hs₃⟩ := decode_rec hs
-  simp only [closeTop, nth_zero, nth_succ, adj_eq hE, hr₁, hr₂, hr₃, hs₁, hs₂, hs₃]
-
-private theorem coveredRaw_eq {E V R : List Bool} {es : List (ℕ × ℕ)} {vs : List ℕ}
-    {recs : List (ℕ × ℕ × ℕ)}
-    (hE : bitDecode E = some es) (hV : bitDecode V = some vs) (hR : bitDecode R = some recs) :
-    coveredRaw (delimit E ++ (delimit V ++ R)) = covered es vs recs := by
-  refine allP_eq (by simpa using hV) fun b x hb => allP_eq (by simpa using hV) fun v y hv => ?_
-  have hb' : decodeNat b = x := Option.some.inj hb
-  have hv' : decodeNat v = y := Option.some.inj hv
-  have hin : allP (rest 3) coverIn (delimit v ++ (delimit b ++ (delimit E ++ (delimit V ++ R)))) =
-      recs.all fun r => !(decide (r.1 = x) && decide (r.2.1 = y)) := by
-    refine allP_eq (by simpa using hR) fun r z hr => ?_
-    obtain ⟨hr₁, hr₂, -⟩ := decode_rec hr
-    simp only [coverIn, nth_zero, nth_succ, hr₁, hr₂, hb', hv']
-  simp only [coverTop, nth_zero, nth_succ, adj_eq hE, hb', hv', hin]
-
-private theorem separatedRaw_eq {E V R : List Bool} {es : List (ℕ × ℕ)} {vs : List ℕ}
-    {recs : List (ℕ × ℕ × ℕ)}
-    (hE : bitDecode E = some es) (hV : bitDecode V = some vs) (hR : bitDecode R = some recs) :
-    separatedRaw (delimit E ++ (delimit V ++ R)) = separated es vs recs := by
-  refine allP_eq (by simpa using hR) fun r x hr => allP_eq (by simpa using hR) fun s y hs => ?_
-  obtain ⟨hr₁, hr₂, hr₃⟩ := decode_rec hr
-  obtain ⟨hs₁, hs₂, hs₃⟩ := decode_rec hs
-  have hin : allP (nth 3) (allP (nth 4) sepTop)
-      (delimit s ++ (delimit r ++ (delimit E ++ (delimit V ++ R)))) =
-      vs.all fun a => vs.all fun c => !hole es x.1 x.2.1 y.2.1 a c := by
-    refine allP_eq (by simpa using hV) fun a u ha => allP_eq (by simpa using hV) fun c w hc => ?_
-    simp only [sepTop, holeRaw, hole, nth_zero, nth_succ, adj_eq hE, hr₁, hr₂, hs₂,
-      Option.some.inj ha, Option.some.inj hc]
-  simp only [sepMid, nth_zero, nth_succ, hr₁, hr₃, hs₁, hs₃, hin]
-
-private theorem polyCloseTop {g : List Bool → List Bool} (hg : IsPolyTime g) :
-    IsPolyTime fun s => closeTop (g s) := by
-  have r := hg.comp (polyNth 1)
-  have t := hg.comp (polyNth 0)
-  exact combine Bool.or (polyNotB (combine Bool.and
-      (polyNatEq (r.comp (polyNth 0)) (t.comp (polyNth 0)))
-      (polyAdj (hg.comp (polyNth 2)) (r.comp (polyNth 1)) (t.comp (polyNth 1)))))
-    (polyNatEq (r.comp (polyRest 1)) (t.comp (polyRest 1)))
-
-private theorem polyCoverIn {g : List Bool → List Bool} (hg : IsPolyTime g) :
-    IsPolyTime fun s => coverIn (g s) := by
-  have t := hg.comp (polyNth 0)
-  exact polyNotB (combine Bool.and (polyNatEq (t.comp (polyNth 0)) (hg.comp (polyNth 2)))
-    (polyNatEq (t.comp (polyNth 1)) (hg.comp (polyNth 1))))
-
-private theorem polyCoverTop {g : List Bool → List Bool} (hg : IsPolyTime g) :
-    IsPolyTime fun s => coverTop (g s) :=
-  combine Bool.or (combine Bool.or
-      (polyAdj (hg.comp (polyNth 2)) (hg.comp (polyNth 1)) (hg.comp (polyNth 0)))
-      (polyNatEq (hg.comp (polyNth 1)) (hg.comp (polyNth 0))))
-    (polyNotB (polyAllP (polyRest 3) polyCoverIn hg))
-
-private theorem polySepTop {g : List Bool → List Bool} (hg : IsPolyTime g) :
-    IsPolyTime fun s => sepTop (g s) := by
-  have E := hg.comp (polyNth 4)
-  have r := hg.comp (polyNth 3)
-  have b := r.comp (polyNth 0)
-  have u := r.comp (polyNth 1)
-  have w := (hg.comp (polyNth 2)).comp (polyNth 1)
-  have a := hg.comp (polyNth 1)
-  have c := hg.comp (polyNth 0)
-  have h₁ := combine Bool.and (combine Bool.and (polyAdj E a b) (polyAdj E c b))
-    (polyNotB (polyNatEq a c))
-  exact polyNotB (combine Bool.and (combine Bool.and (combine Bool.and h₁
-    (polyNotB (polyAdj E a c))) (polyAdj E a u)) (polyAdj E c w))
-
-private theorem polySepMid {g : List Bool → List Bool} (hg : IsPolyTime g) :
-    IsPolyTime fun s => sepMid (g s) := by
-  have r := hg.comp (polyNth 1)
-  have t := hg.comp (polyNth 0)
-  exact combine Bool.or (polyNotB (combine Bool.and
-      (polyNatEq (r.comp (polyNth 0)) (t.comp (polyNth 0)))
-      (polyNatEq (r.comp (polyRest 1)) (t.comp (polyRest 1)))))
-    (polyAllP (polyNth 3) (fun h => polyAllP (polyNth 4) polySepTop h) hg)
-
-/-- The frame at index `0` of a raw list of numbers decodes to its first entry, and to `0` when
-the list is empty. -/
-private theorem decode_frameAt {V : List Bool} {vs : List ℕ} (hv : bitDecode V = some vs) :
-    bitDecode (α := ℕ) (frameAt [] V) = some (vs.headD 0) := by
-  have h0 : decodeNat ([] : List Bool) = 0 := (decodeNat_eq_zero_iff _).2 rfl
-  cases vs with
-  | nil =>
-    obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp hv
-    have hl := Cslib.Complexity.PolynomialEncoding.length_eq_of_mapM_eq_some _ hm
-    cases bs with
-    | cons _ _ => simp at hl
-    | nil =>
-      simp only [frameAt, hb, List.getD_nil, List.headD_nil]
-      exact congrArg some h0
-  | cons v vs =>
-    have := frameAt_decode hv (j := []) (by rw [h0]; simp)
-    simpa [h0] using this
-
-/-- The check on the raw fields `N`, `E` of an instance and `L`, `V`, `R` of a certificate. -/
-private def fields (N E L V R : List Bool) : Bool :=
-  decide (decodeNat (bitEncode (2 : ℕ)) < decodeNat N) &&
-    GraphColoring.Verification.gcCheck (gcInst N E) E && frameCountEq N L && frameCountEq N V &&
-    all2 natLtRaw [] L (afterFrame L ++ delimit N) &&
-    allF (fun t a => anyF (fun x y => decide (decodeNat x = decodeNat y)) a t) V L &&
-    all2 adj E V (afterFrame V ++ delimit (frameAt [] V)) &&
-    closedRaw (delimit E ++ (delimit V ++ R)) && coveredRaw (delimit E ++ (delimit V ++ R)) &&
-    separatedRaw (delimit E ++ (delimit V ++ R))
-
-private theorem fields_eq {N E L V R : List Bool} {n : ℕ} {es : List (ℕ × ℕ)} {l vs : List ℕ}
-    {recs : List (ℕ × ℕ × ℕ)}
-    (hN : bitDecode (α := ℕ) N = some n) (hE : bitDecode E = some es)
-    (hL : bitDecode L = some l) (hV : bitDecode V = some vs) (hR : bitDecode R = some recs) :
-    fields N E L V R = check n es l vs recs := by
-  have hn : decodeNat N = n := Option.some.inj hN
-  have htwo : decodeNat (bitEncode (2 : ℕ)) = 2 := rfl
-  have hmem : allF (fun t a => anyF (fun x y => decide (decodeNat x = decodeNat y)) a t) V L =
-      l.all fun a => vs.any fun v => decide (a = v) :=
-    allF_decode hL fun u a hu => anyF_decode hV fun y b hy => by
-      rw [Option.some.inj hu, Option.some.inj hy]
-  have htour : all2 adj E V (afterFrame V ++ delimit (frameAt [] V)) =
-      (decide (vs.length = (vs.tail ++ [vs.headD 0]).length) &&
-        (vs.zip (vs.tail ++ [vs.headD 0])).all fun p => linked es p.1 p.2) :=
-    all2_decode hV (decode_shift hV (decode_frameAt hV))
-      fun u v a b hu hv => by rw [adj_eq hE, Option.some.inj hu, Option.some.inj hv]
-  rw [fields, check, gcCheck_eq hN hE hE, frameCountEq_decode hL, frameCountEq_decode hV, hn,
-    htwo, all2_decode (Q := fun a b => decide (a < b)) hL (decode_shift hL hN)
-      fun u v a b hu hv => natLtRaw_eq [] hu hv, hmem, htour,
-    closedRaw_eq hE hR, coveredRaw_eq hE hV hR, separatedRaw_eq hE hV hR]
-  rfl
-
-/-- **The verifier.** The instance and the certificate decode, and the check passes. -/
-private def verify (q : List Bool × List Bool) : Bool :=
-  (bitDecode (α := HamiltonianCycleUndirectedInstance) q.1).isSome &&
-    (bitDecode (α := Certificate) q.2).isSome &&
-    fields (firstFrame q.1) (afterFrame q.1) (firstFrame q.2) (firstFrame (afterFrame q.2))
-      (afterFrame (afterFrame q.2))
-
-private theorem verify_eq {x w : List Bool} {n : ℕ} {es : List (ℕ × ℕ)} {l vs : List ℕ}
-    {recs : List (ℕ × ℕ × ℕ)}
-    (hx : bitDecode x = some (n, es)) (hw : bitDecode w = some (l, vs, recs)) :
-    verify (x, w) = check n es l vs recs := by
-  obtain ⟨hN, hE⟩ := decode_pair_fields hx
-  obtain ⟨hL, hw₁⟩ := decode_pair_fields hw
-  obtain ⟨hV, hR⟩ := decode_pair_fields hw₁
-  simp only [verify, hx, hw, Option.isSome_some, Bool.true_and]
-  exact fields_eq hN hE hL hV hR
-
-/-- **Completeness of the verifier.** A well-formed instance with a Hamiltonian cycle, encoded
-by `x`, has a passing certificate of at most `200 (|x| + 1)³` bits. -/
-private theorem verify_complete {x : List Bool} {n : ℕ} {es : List (ℕ × ℕ)}
-    (hx : bitDecode x = some (n, es)) (hw : WellFormed (n, es))
-    (hf : HamiltonianCycleUndirectedFeasible (n, es)) :
-    ∃ w : List Bool, w.length ≤ 200 * (x.length + 1) ^ 3 ∧ verify (x, w) = true := by
-  obtain ⟨vs, R, hc, hlen, hvs, hR, hRb⟩ := check_complete hw hf
-  refine ⟨bitEncode (List.range n, vs, R), ?_, by
-    rw [verify_eq hx (bitDecode_bitEncode _)]
-    exact hc⟩
-  have he := Cslib.Complexity.PolynomialEncoding.decoded_snd_list_length_le hx
-  have hnx : n ≤ 2 * x.length := (vertices_le hf.1 hf.2).trans (by omega)
-  have h₁ := Cslib.Complexity.PolynomialEncoding.bounded_nat_list_encode_length_le
-    (List.range n) n (by simp) (fun _ h => List.mem_range.1 h)
-  have h₂ := Cslib.Complexity.PolynomialEncoding.bounded_nat_list_encode_length_le vs n hlen.le hvs
-  have hs : ∀ a : ℕ, a < n → a.size ≤ n := fun a ha =>
-    Nat.size_le.2 (ha.trans Nat.lt_two_pow_self)
-  have h₃ : (bitEncode R).length ≤ R.length * (2 * (5 * n + 2) + 1) := by
-    refine length_encode_list_le R fun r hr => ?_
-    obtain ⟨hr₁, hr₂, hr₃⟩ := hRb r hr
-    change (delimit (bitEncode r.1) ++ (delimit (bitEncode r.2.1) ++ bitEncode r.2.2)).length ≤ _
-    simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
-    have := hs _ hr₁
-    have := hs _ hr₂
-    have := hs _ hr₃
-    omega
-  change (delimit (bitEncode (List.range n)) ++
-    (delimit (bitEncode vs) ++ bitEncode R)).length ≤ _
-  simp only [List.length_append, length_delimit]
-  set m := x.length + 1 with hm
-  have hm1 : 1 ≤ m := by omega
-  have hn2 : n ≤ 2 * m := by omega
-  have k₁ : n * (2 * n + 1) ≤ 10 * m ^ 3 := by
-    have := Nat.mul_le_mul hn2 (show 2 * n + 1 ≤ 4 * m + 1 by omega)
-    nlinarith [Nat.mul_le_mul (Nat.mul_le_mul hm1 hm1) hm1]
-  have k₂ : R.length * (2 * (5 * n + 2) + 1) ≤ 100 * m ^ 3 := by
-    have := Nat.mul_le_mul (hR.trans (Nat.mul_le_mul hn2 hn2))
-      (show 2 * (5 * n + 2) + 1 ≤ 20 * m + 5 by omega)
-    nlinarith [Nat.mul_le_mul (Nat.mul_le_mul hm1 hm1) hm1]
-  have k₃ : 1 ≤ m ^ 3 := Nat.one_le_pow _ _ hm1
-  omega
-
-/-! ### Polynomial time on bit strings -/
-
-open Cslib.Complexity.PolynomialEncoding.StreamScan
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
-
-private theorem polyFields {N E L V R : List Bool → List Bool} (hn : IsPolyTime N)
-    (he : IsPolyTime E)
-    (hl : IsPolyTime L) (hv : IsPolyTime V) (hr : IsPolyTime R) :
-    IsPolyTime fun s => fields (N s) (E s) (L s) (V s) (R s) := by
-  have f := polyFirstFrame
-  have a := polyAfterFrame
-  have hgc : IsPolyTime fun s => GraphColoring.Verification.gcCheck (gcInst (N s) (E s)) (E s) :=
-    (polyPair (polyAppend (polyAppend (hn.comp polyDelimit) (he.comp polyDelimit)) hn) he).comp
-      GraphColoring.Verification.isPolyTime_gcCheck
-  have hlt := polyAll2 (P := natLtRaw) (polyNatLt (a.comp f) (a.comp a)) (polyConst []) hl
-    (polyAppend (hl.comp a) (hn.comp polyDelimit))
-  have hmem := polyAllF (P := fun t v => anyF (fun x y => decide (decodeNat x = decodeNat y)) v t)
-    (polyAnyF (P := fun x y => decide (decodeNat x = decodeNat y)) (polyNatEq f a) a f) hv hl
-  have ht := polyAll2 (P := adj) (polyAdj f (a.comp f) (a.comp a)) he hv
-    (polyAppend (hv.comp a) ((polyFrameAt (polyConst []) hv).comp polyDelimit))
-  have hb : IsPolyTime fun s => delimit (E s) ++ (delimit (V s) ++ R s) :=
-    polyPack he (polyPack hv hr)
-  have hclo := polyAllP (polyRest 1) (fun h => polyAllP (polyRest 2) polyCloseTop h) hb
-  have hcov := polyAllP (polyNth 1) (fun h => polyAllP (polyNth 2) polyCoverTop h) hb
-  have hsep := polyAllP (polyRest 1) (fun h => polyAllP (polyRest 2) polySepMid h) hb
-  have h₀ := combine Bool.and (polyNatLt (polyConst (bitEncode (2 : ℕ))) hn) hgc
-  have h₁ := combine Bool.and (combine Bool.and h₀ (polyFrameCountEq hn hl))
-    (polyFrameCountEq hn hv)
-  have h₂ := combine Bool.and (combine Bool.and (combine Bool.and h₁ hlt) hmem) ht
-  exact combine Bool.and (combine Bool.and (combine Bool.and h₂ hclo) hcov) hsep
-
-private theorem polyVerify : IsPolyTime verify := by
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  have hx := polyFirstFrame.comp hu
-  have hw := polyAfterFrame.comp hu
-  have hlist := polyDecodable_list polyDecodable_nat
-  have hpair := polyDecodable_prod polyDecodable_nat polyDecodable_nat
-  have hi : PolyDecodable HamiltonianCycleUndirectedInstance :=
-    polyDecodable_prod polyDecodable_nat (polyDecodable_list hpair)
-  have hc : PolyDecodable Certificate := polyDecodable_prod hlist (polyDecodable_prod hlist
-    (polyDecodable_list (polyDecodable_prod polyDecodable_nat hpair)))
-  have h := combine Bool.and (combine Bool.and (hi _ hx) (hc _ hw))
-    (polyFields (hx.comp polyFirstFrame) (hx.comp polyAfterFrame) (hw.comp polyFirstFrame)
-      ((hw.comp polyAfterFrame).comp polyFirstFrame) ((hw.comp polyAfterFrame).comp polyAfterFrame))
-  refine polyFromRaw h fun ⟨x, w⟩ => ?_
-  have hpair : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [hpair, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    unframeBits_encode, verify]
+private theorem polyCheck : PolyRaw (fun z : HamiltonianCycleUndirectedInstance × Certificate =>
+    check z.1.1 z.1.2 z.2.1 z.2.2) := by
+  simp only [check, closed, covered, separated, hole, linked, ne_eq, Bool.decide_and,
+    Bool.decide_or, decide_not]
+  fun_prop
 
 /-- **HAMILTONIAN CIRCUIT on chordal graphs belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/
 public theorem hamiltonianCircuitChordalGraphs_mem_NP :
     hamiltonianCircuitChordalGraphsDec ∈ Cslib.Complexity.NP := by
   classical
-  refine ⟨Polynomial.C 200 * (Polynomial.X + 1) ^ 3, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := HamiltonianCycleUndirectedInstance) x with
-  | none => simp [hamiltonianCircuitChordalGraphsDec, hx, verify]
-  | some i =>
-    obtain ⟨n, es⟩ := i
-    simp only [hamiltonianCircuitChordalGraphsDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨w, hbound, hcheck⟩ := verify_complete hx hw hf
-      exact ⟨w, by simpa using hbound, hcheck⟩
-    · rintro ⟨w, -, hcheck⟩
-      cases hw : bitDecode (α := Certificate) w with
-      | none => simp [verify, hw] at hcheck
-      | some c =>
-        obtain ⟨l, vs, R⟩ := c
-        rw [verify_eq hx hw] at hcheck
-        exact check_sound hcheck
+  have hc := polyCanonical_prod polyCanonical_nat polyCanonical_nat
+  have hd := polyDecodable_prod polyDecodable_nat polyDecodable_nat
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ HamiltonianCycleUndirectedFeasible i)
+    (polyCanonical_prod polyCanonical_nat (polyCanonical_list hc))
+    (polyDecodable_prod polyDecodable_nat (polyDecodable_list hd))
+    (polyCanonical_prod (polyCanonical_list polyCanonical_nat)
+      (polyCanonical_list (polyCanonical_prod polyCanonical_nat hc)))
+    (polyDecodable_prod (polyDecodable_list polyDecodable_nat)
+      (polyDecodable_list (polyDecodable_prod polyDecodable_nat hd)))
+    (fun x => ?_) polyCheck (fun _ _ h => check_sound h) ((Polynomial.C 4 * Polynomial.X + 1) ^ 3)
+    ?_
+  · cases hx : bitDecode (α := HamiltonianCycleUndirectedInstance) x <;>
+      simp [hamiltonianCircuitChordalGraphsDec, hx]
+  rintro ⟨n, es⟩ ⟨hw, hf⟩
+  obtain ⟨vs, R, hcheck, hlen, hvs, hR, hfields⟩ := check_complete hw hf
+  refine ⟨(vs, R), hcheck, ?_⟩
+  let m := (bitEncode (n, es)).length
+  have hn : n ≤ 2 * m := (vertices_le hf.1 hf.2).trans
+    (Nat.mul_le_mul_left 2 ((PolyRaw.length_le_encode_list es).trans
+      (PolyRaw.length_encode_snd_le (n, es))))
+  have hentry (a : ℕ) (ha : a < n) : (bitEncode a).length ≤ m :=
+    (PolyRaw.length_encode_nat_mono ha.le).trans (PolyRaw.length_encode_fst_le (n, es))
+  have htour := PolyRaw.length_encode_list_le vs m fun a ha => hentry a (hvs a ha)
+  have hrecs : (bitEncode R).length ≤ R.length * (2 * (5 * m + 2) + 1) := by
+    refine PolyRaw.length_encode_list_le R _ fun r hr => ?_
+    obtain ⟨hb, hv, hl⟩ := hfields r hr
+    rw [PolyRaw.length_encode_prod, PolyRaw.length_encode_prod]
+    have := hentry _ hb
+    have := hentry _ hv
+    have := hentry _ hl
+    omega
+  rw [PolyRaw.length_encode_prod]
+  simp only [Polynomial.eval_pow, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C,
+    Polynomial.eval_X, Polynomial.eval_one]
+  rw [hlen] at htour
+  calc
+    _ ≤ 2 * (2 * m * (2 * m + 1)) + 1 + (2 * m * (2 * m)) * (2 * (5 * m + 2) + 1) := by
+      have ht := htour.trans (Nat.mul_le_mul_right _ hn)
+      have hr := hrecs.trans (Nat.mul_le_mul_right _ (hR.trans (Nat.mul_le_mul hn hn)))
+      exact Nat.add_le_add (Nat.add_le_add_right (Nat.mul_le_mul_left _ ht) _) hr
+    _ ≤ (4 * m + 1) ^ 3 := by nlinarith [Nat.zero_le (m ^ 3)]
 
 end MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitChordalGraphs

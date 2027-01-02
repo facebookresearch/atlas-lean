@@ -121,7 +121,10 @@ The ranges of $\eta$, $\beta$, $c$, $q$, $f$ and $\tilde s$ and the integrabilit
 and $W^h$ are the page's standing assumptions; the proof does not need them. This is
 `worker_recursions_of_sharing_identities` specialized to these assumptions.
 
-Source: Derived here from the [Nash sharing and the first-order conditions reduce the worker recursions](https://github.com/facebookresearch/atlas-lean/blob/adf12ef2541ec281ab7806fdd644fb442d57c3ba/graph/roadmap/Economics/labor-and-distribution/bargained-wages-with-decreasing-returns-to-labor/nash-sharing-and-the-first-order-conditions-reduce-the-worker-recursions.md), which credits [M. W. L. Elsby and R. Michaels,
+Source: Derived here from the repository page
+`nash-sharing-and-the-first-order-conditions-reduce-the-worker-recursions.md` in the folder
+`bargained-wages-with-decreasing-returns-to-labor` under
+`graph/roadmap/Economics/labor-and-distribution`, which credits [M. W. L. Elsby and R. Michaels,
 *Marginal jobs, heterogeneous firms, and unemployment flows*, American Economic Journal:
 Macroeconomics 5(1) (2013) (Mathematical Appendix, proof of Proposition 1,
 (A2)–(A5))][elsby2013marginal] (not read; unverified). -/

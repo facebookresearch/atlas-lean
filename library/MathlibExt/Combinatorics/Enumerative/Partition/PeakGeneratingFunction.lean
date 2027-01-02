@@ -77,6 +77,10 @@ private lemma pgf_G_ne_zero (n : ℕ) : pgf_G n ≠ 0 := by
 private noncomputable def pgf_map (f : pgfR) : pgfK :=
   algebraMap pgfR pgfK f
 
+/-- A nonzero power series `f` stays nonzero in the fraction field. -/
+private lemma pgf_map_ne_zero {f : pgfR} (hf : f ≠ 0) : pgf_map f ≠ 0 :=
+  (map_ne_zero_iff _ (IsFractionRing.injective pgfR pgfK)).2 hf
+
 private noncomputable def pgf_t : pgfK :=
   1 + pgf_map pgf_x ^ 2 * (1 - pgf_map pgf_q) / 2
 
@@ -89,13 +93,8 @@ private lemma pgf_two_ne_zero : (2 : pgfK) ≠ 0 := by
     have hc := congrArg PowerSeries.constantCoeff h
     rw [map_ofNat, map_zero] at hc
     norm_num at hc
-  intro hK
-  have hmap : algebraMap pgfR pgfK (2 : pgfR) = 0 := by
-    rw [map_ofNat]
-    exact hK
-  apply hR
-  apply IsFractionRing.injective pgfR pgfK
-  simpa using hmap
+  have hK := pgf_map_ne_zero hR
+  rwa [pgf_map, map_ofNat] at hK
 
 private lemma pgf_two_mul_t : 2 * pgf_t = 2 + pgf_map pgf_y := by
   unfold pgf_t pgf_y pgf_map
@@ -163,100 +162,48 @@ private lemma pgf_B_add_C : pgf_B + pgf_C = 2 + pgf_y := by
   unfold pgf_B pgf_C pgf_y
   ring
 
-private def pgf_isPeakAt {n m : ℕ} (w : Fin n → Fin m) (i : Fin n) : Prop :=
-  i.val ≠ 0 ∧
-    if h : i.val + 1 < n then
-      w ⟨i.val - 1, lt_of_le_of_lt (Nat.sub_le i.val 1) i.isLt⟩ < w i ∧
-        w ⟨i.val + 1, h⟩ < w i
-    else False
-
-private instance {n m : ℕ} (w : Fin n → Fin m) : DecidablePred (pgf_isPeakAt w) := by
-  intro i
-  unfold pgf_isPeakAt
-  infer_instance
-
+/-- The number of peaks of the word `w`, counted by their three consecutive positions. -/
 private def pgf_peak {n m : ℕ} (w : Fin n → Fin m) : ℕ :=
-  (Finset.univ.filter (pgf_isPeakAt w)).card
-
-private def pgf_peakTriples {n m : ℕ} (w : Fin n → Fin m) : ℕ :=
   (Finset.univ.filter fun s : Fin n × Fin n × Fin n =>
     s.1.val + 1 = s.2.1.val ∧ s.2.1.val + 1 = s.2.2.val ∧
       w s.1 < w s.2.1 ∧ w s.2.2 < w s.2.1).card
 
-private lemma pgf_peakTriples_eq_peak {n m : ℕ} (w : Fin n → Fin m) :
-    pgf_peakTriples w = pgf_peak w := by
-  unfold pgf_peakTriples pgf_peak
-  apply Finset.card_bij (fun s _ => s.2.1)
-  · intro s hs
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hs ⊢
-    rcases hs with ⟨h01, h12, hleft, hright⟩
-    unfold pgf_isPeakAt
-    have hnext : s.2.1.val + 1 < n := by omega
-    refine ⟨by omega, ?_⟩
-    rw [dite_eq_left hnext]
-    have hprev :
-        (⟨s.2.1.val - 1, lt_of_le_of_lt (Nat.sub_le _ _) s.2.1.isLt⟩ : Fin n) = s.1 :=
-      Fin.ext (by
-        change s.2.1.val - 1 = s.1.val
-        omega)
-    have hsucc : (⟨s.2.1.val + 1, hnext⟩ : Fin n) = s.2.2 :=
-      Fin.ext (by
-        change s.2.1.val + 1 = s.2.2.val
-        omega)
-    simpa [hprev, hsucc] using And.intro hleft hright
-  · intro s₁ hs₁ s₂ hs₂ hmid
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hs₁ hs₂
-    apply Prod.ext
-    · exact Fin.ext (by omega)
-    · apply Prod.ext
-      · exact hmid
-      · exact Fin.ext (by omega)
-  · intro i hi
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi
-    unfold pgf_isPeakAt at hi
-    rcases hi with ⟨hi0, hi⟩
-    by_cases hnext : i.val + 1 < n
-    · rw [dite_eq_left hnext] at hi
-      let a : Fin n :=
-        ⟨i.val - 1, lt_of_le_of_lt (Nat.sub_le i.val 1) i.isLt⟩
-      let c : Fin n := ⟨i.val + 1, hnext⟩
-      refine ⟨(a, i, c), ?_, rfl⟩
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      refine ⟨by simp [a]; omega, by simp [c], ?_, ?_⟩
-      · exact hi.1
-      · exact hi.2
-    · rw [dite_eq_right hnext] at hi
-      exact False.elim hi
+/-- The letter of `w : Fin n → Fin m` at position `v`, as a natural number, read as `m` (above
+every letter) when `v` is past the end of `w`. -/
+private def pgf_letter {n m : ℕ} (w : Fin n → Fin m) (v : ℕ) : ℕ :=
+  if h : v < n then (w ⟨v, h⟩).val else m
 
-private noncomputable def pgf_W (m : ℕ) : pgfR :=
-  PowerSeries.mk fun n => ∑ w : Fin n → Fin m, Polynomial.X ^ pgf_peak w
+/-- The peak indicator of the word `w` at position `v`: `1` if `v` has a letter on each side and
+both are smaller than the letter at `v`, and `0` otherwise. -/
+private def pgf_peakNat {n m : ℕ} (w : Fin n → Fin m) (v : ℕ) : ℕ :=
+  if 0 < v ∧ pgf_letter w (v - 1) < pgf_letter w v ∧ pgf_letter w (v + 1) < pgf_letter w v
+  then 1 else 0
 
-private noncomputable def pgf_PP (k : ℕ) : pgfR :=
-  PowerSeries.mk fun n => ∑ w ∈ Finset.univ.filter
-    (fun w : Fin n → Fin k => IsSurjectiveRestrictedGrowthString w),
-    Polynomial.X ^ pgf_peak w
-
-private def pgf_peakNat {m K : ℕ} (w : Fin m → Fin K) (v : ℕ) : ℕ :=
-  if h : v < m then
-    if _ : 0 < v then
-      if hv1 : v + 1 < m then
-        if w ⟨v - 1, lt_of_le_of_lt (Nat.sub_le v 1) h⟩ < w ⟨v, h⟩ ∧
-            w ⟨v + 1, hv1⟩ < w ⟨v, h⟩ then 1 else 0
-      else 0
-    else 0
-  else 0
-
-private lemma pgf_peak_eq_sum {m K : ℕ} (w : Fin m → Fin K) :
-    pgf_peak w = ∑ v ∈ Finset.range m, pgf_peakNat w v := by
-  have hcard : pgf_peak w = ∑ i : Fin m, (if pgf_isPeakAt w i then 1 else 0) := by
-    change (Finset.univ.filter _).card = _
-    rw [Finset.card_filter]
-  rw [hcard, ← Fin.sum_univ_eq_sum_range (pgf_peakNat w) m]
-  apply Finset.sum_congr rfl
-  intro i _
-  unfold pgf_isPeakAt pgf_peakNat
-  split_ifs with h1 h2 h3 h4 h5
-  all_goals simp_all
+/-- The number of peaks of a word `w : Fin n → Fin m` is the sum of its peak indicators
+`pgf_peakNat w v` over the positions `v < n`. -/
+private lemma pgf_peak_eq_sum {n m : ℕ} (w : Fin n → Fin m) :
+    pgf_peak w = ∑ v ∈ Finset.range n, pgf_peakNat w v := by
+  simp only [pgf_peakNat, ← Finset.card_filter]
+  refine Finset.card_bij (fun s _ => s.2.1.val) ?_ ?_ ?_
+  · rintro ⟨⟨a, ha⟩, ⟨b, hb⟩, ⟨c, hc⟩⟩ h
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at h
+    obtain ⟨rfl, rfl, hl, hr⟩ := h
+    refine Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hb, Nat.succ_pos a, ?_⟩
+    simpa [pgf_letter, ha, hb, hc] using And.intro hl hr
+  · rintro ⟨a, b, c⟩ h ⟨a', b', c'⟩ h' e
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at h h' e
+    simp only [Prod.mk.injEq, Fin.ext_iff]
+    omega
+  · intro v hv
+    simp only [Finset.mem_filter, Finset.mem_range] at hv
+    obtain ⟨hvn, h0, hl, hr⟩ := hv
+    have hv1 : v + 1 < n := by
+      by_contra h
+      simp only [pgf_letter, h, hvn, dite_true, dite_false] at hr
+      omega
+    refine ⟨(⟨v - 1, by omega⟩, ⟨v, hvn⟩, ⟨v + 1, hv1⟩), ?_, rfl⟩
+    simpa [pgf_letter, hvn, hv1, show v - 1 < n by omega, Nat.sub_add_cancel h0] using
+      And.intro hl hr
 
 private abbrev pgfFirstData (n m : ℕ) :=
   Σ i : Fin n, (Fin i.val → Fin m) × (Fin (n - 1 - i.val) → Fin (m + 1))
@@ -396,358 +343,174 @@ private noncomputable def pgf_firstTopEquiv (n m : ℕ) :
   Equiv.ofBijective (pgf_decodeFirst n m)
     ⟨pgf_decodeFirst_injective n m, pgf_decodeFirst_surjective n m⟩
 
-@[simp] private lemma pgf_last_not_lt_castSucc {m : ℕ} (a : Fin m) :
-    ¬Fin.last m < a.castSucc :=
-  fun h => (Fin.castSucc_lt_last a).asymm h
+/-- At every position `j ≤ i`, the splice of `u` and `v` at `i` reads as `u` does. At `j = i` both
+read as `m`: there the splice has its first top letter, and `u` has ended. -/
+private lemma pgf_letter_join_le {n m : ℕ} (i : Fin n) (u : Fin i.val → Fin m)
+    (v : Fin (n - 1 - i.val) → Fin (m + 1)) (j : ℕ) (hj : j ≤ i.val) :
+    pgf_letter (pgf_joinFirst ⟨i, u, v⟩) j = pgf_letter u j := by
+  have hjn : j < n := by omega
+  rcases hj.lt_or_eq with h | rfl
+  · simp [pgf_letter, pgf_joinFirst, hjn, h]
+  · simp [pgf_letter, pgf_joinFirst]
 
-@[simp] private lemma pgf_last_not_lt {m : ℕ} (a : Fin (m + 1)) :
-    ¬Fin.last m < a :=
-  not_lt_of_ge (Fin.le_last a)
+/-- From position `i + 1` on, the splice of `u` and `v` at `i` reads as `v` does. -/
+private lemma pgf_letter_join_after {n m : ℕ} (i : Fin n) (u : Fin i.val → Fin m)
+    (v : Fin (n - 1 - i.val) → Fin (m + 1)) (j : ℕ) :
+    pgf_letter (pgf_joinFirst ⟨i, u, v⟩) (i.val + 1 + j) = pgf_letter v j := by
+  unfold pgf_letter
+  by_cases hj : j < n - 1 - i.val
+  · rw [dite_eq_left hj, dite_eq_left (by omega), pgf_joinFirst_after i u v ⟨j, hj⟩]
+  · rw [dite_eq_right hj, dite_eq_right (by omega)]
 
-private lemma pgf_peakNat_join_before {n m : ℕ} (i : Fin n) (u : Fin i.val → Fin m)
-    (v : Fin (n - 1 - i.val) → Fin (m + 1)) (j : ℕ) (hj : j < i.val) :
-    pgf_peakNat (pgf_joinFirst ⟨i, u, v⟩) j = pgf_peakNat u j := by
-  unfold pgf_peakNat pgf_joinFirst
-  dsimp
-  split_ifs <;> simp_all <;> omega
-
-@[simp] private lemma pgf_suffix_index {n : ℕ} (i : Fin n) (j : ℕ)
-    (hj : j < n - 1 - i.val) (h : i.val + 1 + j - i.val - 1 < n - 1 - i.val) :
-    (⟨i.val + 1 + j - i.val - 1, h⟩ : Fin (n - 1 - i.val)) = ⟨j, hj⟩ := by
-  apply Fin.ext
-  change i.val + 1 + j - i.val - 1 = j
-  omega
-
-@[simp] private lemma pgf_suffix_prev_index {n : ℕ} (i : Fin n) (j : ℕ)
-    (hj : j < n - 1 - i.val) (hj0 : 0 < j)
-    (h : i.val + 1 + j - 1 - i.val - 1 < n - 1 - i.val) :
-    (⟨i.val + 1 + j - 1 - i.val - 1, h⟩ : Fin (n - 1 - i.val)) =
-      ⟨j - 1, by omega⟩ := by
-  apply Fin.ext
-  change i.val + 1 + j - 1 - i.val - 1 = j - 1
-  omega
-
-@[simp] private lemma pgf_suffix_next_index {n : ℕ} (i : Fin n) (j : ℕ)
-    (hj1 : j + 1 < n - 1 - i.val)
-    (h : i.val + 1 + j + 1 - i.val - 1 < n - 1 - i.val) :
-    (⟨i.val + 1 + j + 1 - i.val - 1, h⟩ : Fin (n - 1 - i.val)) =
-      ⟨j + 1, hj1⟩ := by
-  apply Fin.ext
-  change i.val + 1 + j + 1 - i.val - 1 = j + 1
-  omega
-
-set_option maxHeartbeats 1000000 in
--- Expanding the dependent peak and splice conditionals produces many arithmetic branches.
-private lemma pgf_peakNat_join_after {n m : ℕ} (i : Fin n) (u : Fin i.val → Fin m)
-    (v : Fin (n - 1 - i.val) → Fin (m + 1)) (j : ℕ)
-    (hj : j < n - 1 - i.val) :
-    pgf_peakNat (pgf_joinFirst ⟨i, u, v⟩) (i.val + 1 + j) = pgf_peakNat v j := by
-  unfold pgf_peakNat pgf_joinFirst
-  dsimp
-  split_ifs <;> simp_all <;> omega
-
-private def pgf_boundary {n m : ℕ} (d : pgfFirstData n m) : ℕ :=
-  if _ : 0 < d.1.val then
-    if hv : 0 < n - 1 - d.1.val then
-      if d.2.2 ⟨0, hv⟩ < Fin.last m then 1 else 0
-    else 0
-  else 0
-
-private lemma pgf_peakNat_join_top {n m : ℕ} (i : Fin n) (u : Fin i.val → Fin m)
-    (v : Fin (n - 1 - i.val) → Fin (m + 1)) :
-    pgf_peakNat (pgf_joinFirst ⟨i, u, v⟩) i.val = pgf_boundary ⟨i, u, v⟩ := by
-  unfold pgf_peakNat pgf_boundary pgf_joinFirst
-  dsimp
-  split_ifs <;> try simp_all [Fin.castSucc_lt_last] <;> try omega
-
+/-- The splice of `u` and `v` at `i` has the peaks of `u` and of `v`, and one more at `i` exactly
+when `i` is not the first position and `v` starts with a letter below the top letter `m`. -/
 private lemma pgf_peak_join {n m : ℕ} (i : Fin n) (u : Fin i.val → Fin m)
     (v : Fin (n - 1 - i.val) → Fin (m + 1)) :
     pgf_peak (pgf_joinFirst ⟨i, u, v⟩) =
-      pgf_peak u + pgf_boundary ⟨i, u, v⟩ + pgf_peak v := by
-  rw [pgf_peak_eq_sum, pgf_peak_eq_sum, pgf_peak_eq_sum]
-  rw [show Finset.range n = Finset.range (i.val + (1 + (n - 1 - i.val))) by
-    congr 1
-    omega]
-  rw [Finset.sum_range_add]
-  conv_lhs =>
-    rhs
-    rw [Finset.sum_range_add]
-  have hprefix :
-      (∑ j ∈ Finset.range i.val, pgf_peakNat (pgf_joinFirst ⟨i, u, v⟩) j) =
-        ∑ j ∈ Finset.range i.val, pgf_peakNat u j := by
-    apply Finset.sum_congr rfl
-    intro j hj
-    exact pgf_peakNat_join_before i u v j (Finset.mem_range.mp hj)
-  have hsuffix :
-      (∑ j ∈ Finset.range (n - 1 - i.val),
-          pgf_peakNat (pgf_joinFirst ⟨i, u, v⟩) (i.val + (1 + j))) =
-        ∑ j ∈ Finset.range (n - 1 - i.val), pgf_peakNat v j := by
-    apply Finset.sum_congr rfl
-    intro j hj
-    simpa [Nat.add_assoc] using
-      pgf_peakNat_join_after i u v j (Finset.mem_range.mp hj)
-  rw [hprefix, hsuffix]
-  simp only [Finset.sum_range_one, add_zero, pgf_peakNat_join_top]
-  omega
+      pgf_peak u + (if 0 < i.val ∧ pgf_letter v 0 < m then 1 else 0) + pgf_peak v := by
+  have hle := pgf_letter_join_le i u v
+  have hafter := pgf_letter_join_after i u v
+  have htop : pgf_letter u i.val = m := by simp [pgf_letter]
+  rw [pgf_peak_eq_sum, pgf_peak_eq_sum, pgf_peak_eq_sum,
+    show Finset.range n = Finset.range (i.val + 1 + (n - 1 - i.val)) by congr 1; omega,
+    Finset.sum_range_add, Finset.sum_range_succ]
+  refine congrArg₂ _ (congrArg₂ _ ?_ ?_) ?_
+  · refine Finset.sum_congr rfl fun j hj => ?_
+    have hj := Finset.mem_range.mp hj
+    simp only [pgf_peakNat]
+    rw [hle _ (by omega), hle _ (by omega), hle _ (by omega)]
+  · have hprev (hi : 0 < i.val) : pgf_letter u (i.val - 1) < m := by simp [pgf_letter, hi]
+    simp only [pgf_peakNat]
+    rw [hle _ (by omega), hle _ le_rfl, htop, hafter 0]
+    exact if_congr ⟨fun h => ⟨h.1, h.2.2⟩, fun h => ⟨h.1, hprev h.1, h.2⟩⟩ rfl rfl
+  · refine Finset.sum_congr rfl fun j hj => ?_
+    rw [pgf_peakNat, pgf_peakNat, hafter,
+      show pgf_letter _ (i.val + 1 + j + 1) = _ from hafter (j + 1)]
+    refine if_congr ?_ rfl rfl
+    rcases j with _ | j
+    · have hprev : pgf_letter (pgf_joinFirst ⟨i, u, v⟩) (i.val + 1 + 0 - 1) = m :=
+        (hle i.val le_rfl).trans htop
+      have hv0 : pgf_letter v 0 ≤ m := by
+        simp [pgf_letter, Finset.mem_range.mp hj, Fin.is_le]
+      omega
+    · simp [hafter j]
 
-private lemma pgf_peakNat_cons_last {n m : ℕ} (v : Fin n → Fin (m + 1)) (j : ℕ)
-    (hj : j < n) :
-    pgf_peakNat (Fin.cons (Fin.last m) v) (j + 1) = pgf_peakNat v j := by
-  have hlast (a : Fin (m + 1)) : ¬Fin.last m < a := not_lt_of_ge (Fin.le_last a)
-  by_cases hj0 : j = 0
-  · subst j
-    unfold pgf_peakNat
-    simp [Fin.cons, hlast]
-  have hjpos : 0 < j := Nat.pos_of_ne_zero hj0
-  have hcur (h : j + 1 < n + 1) :
-      @Fin.cons n (fun _ => Fin (m + 1)) (Fin.last m) v ⟨j + 1, h⟩ = v ⟨j, hj⟩ := by
-    rw [show (⟨j + 1, h⟩ : Fin (n + 1)) = Fin.succ ⟨j, hj⟩ by
-      apply Fin.ext
-      rfl]
-    exact Fin.cons_succ _ _ _
-  have hprev (hj0 : 0 < j) (h : j + 1 - 1 < n + 1) :
-      @Fin.cons n (fun _ => Fin (m + 1)) (Fin.last m) v ⟨j + 1 - 1, h⟩ =
-        v ⟨j - 1, by omega⟩ := by
-    rw [show (⟨j + 1 - 1, h⟩ : Fin (n + 1)) = Fin.succ ⟨j - 1, by omega⟩ by
-      apply Fin.ext
-      simp only [Fin.val_succ]
-      omega]
-    exact Fin.cons_succ _ _ _
-  have hnext (hj1 : j + 1 < n) (h : j + 1 + 1 < n + 1) :
-      @Fin.cons n (fun _ => Fin (m + 1)) (Fin.last m) v ⟨j + 1 + 1, h⟩ =
-        v ⟨j + 1, hj1⟩ := by
-    rw [show (⟨j + 1 + 1, h⟩ : Fin (n + 1)) = Fin.succ ⟨j + 1, hj1⟩ by
-      apply Fin.ext
-      rfl]
-    exact Fin.cons_succ _ _ _
-  unfold pgf_peakNat
-  split_ifs <;> simp_all <;> try omega
-  all_goals
-    have hp := hprev (by omega)
-    simp_all
-    omega
-
+/-- Putting the top letter in front of a word `v` keeps its number of peaks: this is the splice of
+the empty word and `v` at the first position. -/
 private lemma pgf_peak_cons_last {n m : ℕ} (v : Fin n → Fin (m + 1)) :
-    pgf_peak (Fin.cons (Fin.last m) v) = pgf_peak v := by
-  rw [pgf_peak_eq_sum, pgf_peak_eq_sum, Finset.sum_range_succ']
-  have hzero : pgf_peakNat (Fin.cons (Fin.last m) v) 0 = 0 := by
-    unfold pgf_peakNat
-    simp
-  rw [hzero, add_zero]
-  apply Finset.sum_congr rfl
-  intro j hj
-  exact pgf_peakNat_cons_last v j (Finset.mem_range.mp hj)
+    pgf_peak (Fin.cons (Fin.last m) v : Fin (n + 1) → Fin (m + 1)) = pgf_peak v := by
+  have h (i : Fin (n + 1)) (hi : i.val = 0) (u : Fin i.val → Fin m)
+      (v' : Fin (n + 1 - 1 - i.val) → Fin (m + 1)) :
+      pgf_peak (pgf_joinFirst ⟨i, u, v'⟩) = pgf_peak v' := by
+    rw [pgf_peak_join, pgf_peak_eq_sum u]
+    simp [hi]
+  refine (congrArg pgf_peak ?_).trans (h 0 rfl Fin.elim0 v)
+  funext j
+  refine Fin.cases ?_ (fun j => ?_) j <;> simp [pgf_joinFirst]
 
-private lemma pgf_sum_start_last (n m : ℕ) :
-    (∑ w ∈ Finset.univ.filter (fun w : Fin (n + 1) → Fin (m + 1) =>
-        ¬w 0 < Fin.last m), (Polynomial.X : Polynomial ℤ) ^ pgf_peak w) =
-      ∑ v : Fin n → Fin (m + 1), (Polynomial.X : Polynomial ℤ) ^ pgf_peak v := by
-  symm
-  apply Finset.sum_bij (s := Finset.univ)
-    (t := Finset.univ.filter (fun w : Fin (n + 1) → Fin (m + 1) =>
-      ¬w 0 < Fin.last m)) (fun v _ => Fin.cons (Fin.last m) v)
-  · intro v _
-    simp
-  · intro v₁ _ v₂ _ h
-    funext j
-    have hj := congrFun h j.succ
-    simpa only [Fin.cons_succ] using hj
-  · intro w hw
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hw
-    have hw0 : w 0 = Fin.last m :=
-      le_antisymm (Fin.le_last _) (le_of_not_gt hw)
-    refine ⟨Fin.tail w, Finset.mem_univ _, ?_⟩
-    calc
-      Fin.cons (Fin.last m) (Fin.tail w) = Fin.cons (w 0) (Fin.tail w) := by rw [hw0]
-      _ = w := Fin.cons_self_tail w
-  · intro v _
-    simp only [pgf_peak_cons_last]
+/-- The generating function `∑ₙ (∑_{w : Fin n → Fin m, P n w} q ^ peak w) xⁿ` of the words over `m`
+letters that satisfy a decidable predicate `P`, by length and number of peaks. -/
+private noncomputable def pgf_S (m : ℕ) (P : ∀ n, (Fin n → Fin m) → Prop)
+    [∀ n, DecidablePred (P n)] : pgfR :=
+  PowerSeries.mk fun n => ∑ w ∈ Finset.univ.filter (P n), Polynomial.X ^ pgf_peak w
 
+/-- The generating function of all words over `m` letters. -/
+private noncomputable def pgf_W (m : ℕ) : pgfR := pgf_S m fun _ _ => True
+
+/-- The generating function of the surjective restricted-growth strings over `k` letters. -/
+private noncomputable def pgf_PP (k : ℕ) : pgfR :=
+  pgf_S k fun _ => IsSurjectiveRestrictedGrowthString
+
+/-- The generating function of the words over `m + 1` letters that start below the top letter `m`;
+the empty word is not one of them. -/
 private noncomputable def pgf_L (m : ℕ) : pgfR :=
-  PowerSeries.mk fun n =>
-    if h : 0 < n then
-      ∑ w ∈ Finset.univ.filter (fun w : Fin n → Fin (m + 1) =>
-        w ⟨0, h⟩ < Fin.last m), (Polynomial.X : Polynomial ℤ) ^ pgf_peak w
-    else 0
+  pgf_S (m + 1) fun _ w => pgf_letter w 0 < m
 
 private lemma pgf_L_eq (m : ℕ) :
     pgf_L m = pgf_W (m + 1) - 1 - pgf_x * pgf_W (m + 1) := by
   apply PowerSeries.ext
   intro n
   cases n with
-  | zero =>
-      simp [pgf_L, pgf_W, pgf_x, pgf_peak]
+  | zero => simp [pgf_L, pgf_W, pgf_S, pgf_x, pgf_peak, pgf_letter]
   | succ n =>
-      simp only [pgf_L, PowerSeries.coeff_mk, Nat.zero_lt_succ, dite_true,
-        map_sub, PowerSeries.coeff_one, Nat.succ_ne_zero, ite_false, sub_zero,
-        pgf_x, PowerSeries.coeff_succ_X_mul, pgf_W]
-      have hsplit := Finset.sum_filter_add_sum_filter_not
-        (s := Finset.univ) (p := fun w : Fin (n + 1) → Fin (m + 1) =>
-          w 0 < Fin.last m)
-        (f := fun w => (Polynomial.X : Polynomial ℤ) ^ pgf_peak w)
-      rw [pgf_sum_start_last n m] at hsplit
-      rw [← hsplit]
-      ring_nf
-      congr 2
+      simp [pgf_L, pgf_W, pgf_S, pgf_x, PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_one,
+        pgf_letter, Finset.sum_filter, ← (Fin.consEquiv fun _ => Fin (m + 1)).sum_comp,
+        Fintype.sum_prod_type, Fin.sum_univ_castSucc, Fin.consEquiv_apply, pgf_peak_cons_last]
 
-private noncomputable def pgf_H (m : ℕ) : pgfR :=
-  PowerSeries.mk fun n =>
-    ∑ d : pgfFirstData n m, (Polynomial.X : Polynomial ℤ) ^ pgf_peak (pgf_joinFirst d)
-
-private lemma pgf_W_succ_eq (m : ℕ) : pgf_W (m + 1) = pgf_W m + pgf_H m := by
-  apply PowerSeries.ext
-  intro n
-  simp only [pgf_W, pgf_H, map_add, PowerSeries.coeff_mk]
-  rw [← Equiv.sum_comp (pgf_firstTopEquiv n m)
-    (fun w => (Polynomial.X : Polynomial ℤ) ^ pgf_peak w)]
-  rw [Fintype.sum_sum_type]
-  congr 1
-
-private lemma pgf_join_weight {n m : ℕ} (i : Fin n) (u : Fin i.val → Fin m)
-    (v : Fin (n - 1 - i.val) → Fin (m + 1)) :
-    (Polynomial.X : Polynomial ℤ) ^ pgf_peak (pgf_joinFirst ⟨i, u, v⟩) =
-      Polynomial.X ^ pgf_peak u * Polynomial.X ^ pgf_peak v +
-        (Polynomial.X - 1) *
-          (if pgf_boundary ⟨i, u, v⟩ = 1 then
-            Polynomial.X ^ pgf_peak u * Polynomial.X ^ pgf_peak v else 0) := by
-  rw [pgf_peak_join, pow_add, pow_add]
-  by_cases hi : 0 < i.val
-  · by_cases hv : 0 < n - 1 - i.val
-    · by_cases hb : v ⟨0, hv⟩ < Fin.last m
-      · simp [pgf_boundary, hi, hv, hb]
-        ring
-      · simp [pgf_boundary, hi, hv, hb]
-    · simp [pgf_boundary, hi, hv]
-  · simp [pgf_boundary, hi]
-
-private lemma pgf_join_weight_data {n m : ℕ} (d : pgfFirstData n m) :
-    (Polynomial.X : Polynomial ℤ) ^ pgf_peak (pgf_joinFirst d) =
-      Polynomial.X ^ pgf_peak d.2.1 * Polynomial.X ^ pgf_peak d.2.2 +
-        (Polynomial.X - 1) *
-          (if pgf_boundary d = 1 then
-            Polynomial.X ^ pgf_peak d.2.1 * Polynomial.X ^ pgf_peak d.2.2 else 0) := by
-  rcases d with ⟨i, u, v⟩
-  exact pgf_join_weight i u v
-
-private lemma pgf_base_sum (n m : ℕ) :
-    (∑ i : Fin (n + 1), ∑ uv :
-        (Fin i.val → Fin m) × (Fin (n + 1 - 1 - i.val) → Fin (m + 1)),
-      (Polynomial.X : Polynomial ℤ) ^ pgf_peak uv.1 * Polynomial.X ^ pgf_peak uv.2) =
-      ∑ k ∈ Finset.range (n + 1),
-        PowerSeries.coeff k (pgf_W m) * PowerSeries.coeff (n - k) (pgf_W (m + 1)) := by
-  rw [← Fin.sum_univ_eq_sum_range]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  simp only [pgf_W, PowerSeries.coeff_mk]
-  rw [Fintype.sum_prod_type, Finset.sum_mul_sum]
-  rfl
-
-private lemma pgf_coeff_W_sub_one (n m : ℕ) :
-    PowerSeries.coeff n (pgf_W m - 1) =
-      if 0 < n then
-        ∑ u : Fin n → Fin m, (Polynomial.X : Polynomial ℤ) ^ pgf_peak u
-      else 0 := by
-  cases n with
-  | zero => simp [pgf_W, pgf_peak]
-  | succ n => simp [pgf_W]
-
-/-- For a decidable predicate `P` on prefixes `u : Fin i → Fin m`, the sum over splice pairs
-`(u, v)` with `P u` of the boundary-peak weight is the sum of `X ^ peak u` over the prefixes
-satisfying `P` (replaced by `0` when `i = 0`), times the degree-`(n - i)` coefficient of
-`pgf_L m`. -/
-private lemma pgf_filter_boundary_sum_coeff (n m : ℕ) (i : Fin (n + 1))
-    (P : (Fin i.val → Fin m) → Prop) [DecidablePred P] :
-    (∑ uv : (Fin i.val → Fin m) × (Fin (n + 1 - 1 - i.val) → Fin (m + 1)),
-      if P uv.1 then
-        if pgf_boundary ⟨i, uv⟩ = 1 then
+/-- For decidable predicates `P` and `Q` on words, the coefficient of `xⁿ` in
+`pgf_S a P * pgf_S b Q` is the sum of `q ^ peak u * q ^ peak v` over the positions `i ≤ n` and the
+pairs `(u, v)` of words of lengths `i` and `n - i` with `P i u` and `Q (n - i) v`. -/
+private lemma pgf_coeff_S_mul_S (n a b : ℕ) (P : ∀ n, (Fin n → Fin a) → Prop)
+    (Q : ∀ n, (Fin n → Fin b) → Prop) [∀ n, DecidablePred (P n)] [∀ n, DecidablePred (Q n)] :
+    PowerSeries.coeff n (pgf_S a P * pgf_S b Q) =
+      ∑ i : Fin (n + 1), ∑ uv : (Fin i.val → Fin a) × (Fin (n - i.val) → Fin b),
+        if P _ uv.1 ∧ Q _ uv.2 then
           (Polynomial.X : Polynomial ℤ) ^ pgf_peak uv.1 * Polynomial.X ^ pgf_peak uv.2
-        else 0
-      else 0) =
-      (if 0 < i.val then
-        ∑ u ∈ Finset.univ.filter P, (Polynomial.X : Polynomial ℤ) ^ pgf_peak u
-      else 0) * PowerSeries.coeff (n - i.val) (pgf_L m) := by
-  simp only [pgf_L, PowerSeries.coeff_mk]
-  rw [Fintype.sum_prod_type]
-  by_cases hi : 0 < i.val
-  · by_cases hv : 0 < n - i.val
-    · simp only [ite_eq_left hi, dite_eq_left hv]
-      rw [Finset.sum_mul_sum]
-      simp_rw [Finset.sum_filter]
-      apply Finset.sum_congr rfl
-      intro u _
-      by_cases hu : P u
-      · simp only [hu, ↓reduceIte]
-        apply Finset.sum_congr rfl
-        intro v _
-        by_cases hb : v ⟨0, hv⟩ < Fin.last m
-        · simp [pgf_boundary, hi, hv, hb]
-        · simp [pgf_boundary, hi, hv, hb]
-      · simp [hu]
-    · simp [pgf_boundary, hi, hv]
-  · simp [pgf_boundary, hi]
+        else 0 := by
+  rw [PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk,
+    ← Fin.sum_univ_eq_sum_range fun i =>
+      PowerSeries.coeff i (pgf_S a P) * PowerSeries.coeff (n - i) (pgf_S b Q)]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  simp only [pgf_S, PowerSeries.coeff_mk]
+  rw [Finset.sum_mul_sum, ← Finset.sum_product', ← Finset.filter_product,
+    Finset.univ_product_univ, Finset.sum_filter]
 
-private lemma pgf_boundary_sum_coeff (n m : ℕ) (i : Fin (n + 1)) :
-    (∑ uv : (Fin i.val → Fin m) ×
-        (Fin (n + 1 - 1 - i.val) → Fin (m + 1)),
-      if pgf_boundary ⟨i, uv⟩ = 1 then
-        (Polynomial.X : Polynomial ℤ) ^ pgf_peak uv.1 * Polynomial.X ^ pgf_peak uv.2
-      else 0) =
-      PowerSeries.coeff i.val (pgf_W m - 1) *
-        PowerSeries.coeff (n - i.val) (pgf_L m) := by
-  rw [pgf_coeff_W_sub_one]
-  simpa using pgf_filter_boundary_sum_coeff n m i (fun _ => True)
-
-private lemma pgf_boundary_sum (n m : ℕ) :
-    (∑ i : Fin (n + 1), ∑ uv :
-        (Fin i.val → Fin m) × (Fin (n + 1 - 1 - i.val) → Fin (m + 1)),
-      if pgf_boundary ⟨i, uv⟩ = 1 then
-        (Polynomial.X : Polynomial ℤ) ^ pgf_peak uv.1 * Polynomial.X ^ pgf_peak uv.2
-      else 0) =
-      ∑ k ∈ Finset.range (n + 1),
-        PowerSeries.coeff k (pgf_W m - 1) * PowerSeries.coeff (n - k) (pgf_L m) := by
-  rw [← Fin.sum_univ_eq_sum_range]
-  exact Finset.sum_congr rfl fun i _ => pgf_boundary_sum_coeff n m i
-
-/-- A power series with coefficients `c` such that `c 0 = 0` and
-`c (n + 1) = ∑_{k ≤ n} [x^k] A * [x^(n-k)] B + (X - 1) * ∑_{k ≤ n} [x^k] A' * [x^(n-k)] B'`
-for every `n` equals `x * (A * B + (q - 1) * (A' * B'))`. -/
-private lemma pgf_mk_eq_x_mul_of_coeff (c : ℕ → Polynomial ℤ) (A B A' B' : pgfR)
-    (h0 : c 0 = 0)
-    (hsucc : ∀ n, c (n + 1) =
-      ∑ k ∈ Finset.range (n + 1), PowerSeries.coeff k A * PowerSeries.coeff (n - k) B +
-        (Polynomial.X - 1) *
-          ∑ k ∈ Finset.range (n + 1), PowerSeries.coeff k A' * PowerSeries.coeff (n - k) B') :
-    PowerSeries.mk c = pgf_x * (A * B + (pgf_q - 1) * (A' * B')) := by
+/-- **First-occurrence decomposition.** Let `P` and `Q` be decidable predicates on the words over
+`m` and over `m + 1` letters such that a splice `pgf_joinFirst d` satisfies `Q` exactly when its
+first word `d.2.1` satisfies `P`. A word with `Q` either has no top letter (first summand) or is
+the splice of a word `u` with `P` and any word `v` (second summand). The last term adds the extra
+peak that the splice has when `u` is nonempty and `v` starts below the top letter. -/
+private lemma pgf_S_succ (m : ℕ) (P : ∀ n, (Fin n → Fin m) → Prop)
+    (Q : ∀ n, (Fin n → Fin (m + 1)) → Prop) [∀ n, DecidablePred (P n)]
+    [∀ n, DecidablePred (Q n)]
+    (hQ : ∀ n (d : pgfFirstData n m), Q n (pgf_joinFirst d) ↔ P _ d.2.1) :
+    pgf_S (m + 1) Q = pgf_S m (fun n u => Q n (Fin.castSucc ∘ u)) +
+      pgf_x * (pgf_S m P * pgf_W (m + 1) +
+        (pgf_q - 1) * (pgf_S m (fun n u => 0 < n ∧ P n u) * pgf_L m)) := by
   apply PowerSeries.ext
   intro n
+  have hsplit : PowerSeries.coeff n (pgf_S (m + 1) Q) =
+      PowerSeries.coeff n (pgf_S m fun n u => Q n (Fin.castSucc ∘ u)) +
+        ∑ d : pgfFirstData n m,
+          if P _ d.2.1 then (Polynomial.X : Polynomial ℤ) ^ pgf_peak (pgf_joinFirst d) else 0 := by
+    simp only [pgf_S, PowerSeries.coeff_mk, Finset.sum_filter, ← hQ]
+    rw [← (pgf_firstTopEquiv n m).sum_comp, Fintype.sum_sum_type]
+    rfl
+  rw [map_add, hsplit]
+  congr 1
   cases n with
-  | zero => simp [pgf_x, h0]
+  | zero => simp [pgf_x]
   | succ n =>
-      simp only [PowerSeries.coeff_mk, pgf_x, PowerSeries.coeff_succ_X_mul, map_add]
-      rw [show pgf_q - 1 = PowerSeries.C ((Polynomial.X : Polynomial ℤ) - 1) by
-        simp [pgf_q]]
-      rw [PowerSeries.coeff_C_mul]
-      rw [PowerSeries.coeff_mul, PowerSeries.coeff_mul]
-      rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk,
-        Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
-      exact hsucc n
-
-private lemma pgf_H_eq (m : ℕ) :
-    pgf_H m = pgf_x * (pgf_W m * pgf_W (m + 1) +
-      (pgf_q - 1) * ((pgf_W m - 1) * pgf_L m)) := by
-  apply pgf_mk_eq_x_mul_of_coeff
-  · simp
-  · intro n
-    rw [Fintype.sum_sigma, ← pgf_base_sum, ← pgf_boundary_sum]
-    simp_rw [pgf_join_weight_data, Finset.sum_add_distrib, Finset.mul_sum]
+      rw [pgf_x, PowerSeries.coeff_succ_X_mul, map_add,
+        show pgf_q - 1 = PowerSeries.C ((Polynomial.X : Polynomial ℤ) - 1) by simp [pgf_q],
+        PowerSeries.coeff_C_mul, pgf_W, pgf_L, pgf_coeff_S_mul_S, pgf_coeff_S_mul_S,
+        Fintype.sum_sigma, Finset.mul_sum, ← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      rw [Finset.mul_sum, ← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun ⟨u, v⟩ _ => ?_
+      have hweight : (Polynomial.X : Polynomial ℤ) ^ pgf_peak (pgf_joinFirst ⟨i, u, v⟩) =
+          Polynomial.X ^ pgf_peak u * Polynomial.X ^ pgf_peak v +
+            (Polynomial.X - 1) * if 0 < i.val ∧ pgf_letter v 0 < m then
+              Polynomial.X ^ pgf_peak u * Polynomial.X ^ pgf_peak v else 0 := by
+        rw [pgf_peak_join]
+        split_ifs <;> ring
+      by_cases hP : P _ u
+      · simpa [hP] using hweight
+      · simp [hP]
 
 private lemma pgf_W_raw_recurrence (m : ℕ) :
     pgf_W (m + 1) = pgf_W m +
       pgf_x * pgf_W m * pgf_W (m + 1) +
       pgf_x * (pgf_q - 1) * (pgf_W m - 1) *
         (pgf_W (m + 1) - 1 - pgf_x * pgf_W (m + 1)) := by
-  calc
-    pgf_W (m + 1) = pgf_W m + pgf_H m := pgf_W_succ_eq m
-    _ = _ := by rw [pgf_H_eq, pgf_L_eq]; ring
+  have hpos : pgf_S m (fun n _ => 0 < n ∧ True) = pgf_W m - 1 := by
+    apply PowerSeries.ext
+    intro n
+    cases n <;> simp [pgf_W, pgf_S, pgf_peak, PowerSeries.coeff_one]
+  have h := pgf_S_succ m (fun _ _ => True) (fun _ _ => True) (by simp)
+  rw [hpos, pgf_L_eq] at h
+  change pgf_W (m + 1) = pgf_W m + pgf_x * (pgf_W m * pgf_W (m + 1) + _) at h
+  linear_combination h
 
 private lemma pgf_W_recurrence (m : ℕ) :
     (pgf_C + pgf_D * pgf_W m) * pgf_W (m + 1) =
@@ -756,12 +519,17 @@ private lemma pgf_W_recurrence (m : ℕ) :
   unfold pgf_A pgf_B pgf_C pgf_D at ⊢
   linear_combination h
 
-private lemma pgf_W_zero : pgf_W 0 = 1 := by
+/-- Over the empty alphabet the only word is the empty one, so the generating function of a
+decidable predicate `P` that holds for the word of length `0` is `1`. -/
+private lemma pgf_S_zero (P : ∀ n, (Fin n → Fin 0) → Prop) [∀ n, DecidablePred (P n)]
+    (hP : ∀ w, P 0 w) : pgf_S 0 P = 1 := by
   apply PowerSeries.ext
   intro n
   cases n with
-  | zero => simp [pgf_W, pgf_peak]
-  | succ n => simp [pgf_W]
+  | zero => simp [pgf_S, pgf_peak, hP]
+  | succ n => simp [pgf_S, PowerSeries.coeff_one]
+
+private lemma pgf_W_zero : pgf_W 0 = 1 := pgf_S_zero _ fun _ => trivial
 
 private lemma pgf_G_recurrence (m : ℕ) :
     pgf_G (m + 2) = (pgf_B + pgf_C) * pgf_G (m + 1) - pgf_G m := by
@@ -826,390 +594,115 @@ private lemma pgf_den_ne_zero (m : ℕ) : pgf_den m ≠ 0 := by
   rw [hden, mul_zero] at h
   exact (mul_ne_zero pgf_A_ne_zero (pgf_G_ne_zero m)) h.symm
 
-private lemma pgf_map_G_ne_zero (m : ℕ) : pgf_map (pgf_G m) ≠ 0 := by
-  intro h
-  apply pgf_G_ne_zero m
-  apply IsFractionRing.injective pgfR pgfK
-  simpa [pgf_map] using h
+private noncomputable def pgf_r (j : ℕ) : pgfK :=
+  pgf_map (pgf_G (j + 1)) / pgf_map (pgf_G j)
 
-private lemma pgf_map_den_ne_zero (m : ℕ) : pgf_map (pgf_den m) ≠ 0 := by
-  intro h
-  apply pgf_den_ne_zero m
-  apply IsFractionRing.injective pgfR pgfK
-  simpa [pgf_map] using h
+/-- In the fraction field the denominator `pgf_den j` is `(r_j - B) * G_j`. -/
+private lemma pgf_map_den (j : ℕ) :
+    pgf_map (pgf_den j) = (pgf_r j - pgf_map pgf_B) * pgf_map (pgf_G j) := by
+  have hg := pgf_map_ne_zero (pgf_G_ne_zero j)
+  rw [pgf_r, sub_mul, div_mul_cancel₀ _ hg]
+  simp [pgf_map, pgf_den]
+
+private lemma pgf_r_sub_B_ne_zero (j : ℕ) : pgf_r j - pgf_map pgf_B ≠ 0 :=
+  left_ne_zero_of_mul (pgf_map_den j ▸ pgf_map_ne_zero (pgf_den_ne_zero j))
 
 private lemma pgf_W_ratio (m : ℕ) :
-    pgf_map (pgf_W m) =
-      pgf_map pgf_A /
-        (pgf_map (pgf_G (m + 1)) / pgf_map (pgf_G m) - pgf_map pgf_B) := by
-  have h := congrArg pgf_map (pgf_W_G_identity m)
-  unfold pgf_map at h ⊢
-  simp only [map_mul] at h
-  unfold pgf_den at h
-  simp only [map_sub, map_mul] at h
-  have hg := pgf_map_G_ne_zero m
-  unfold pgf_map at hg
-  have hd : algebraMap pgfR pgfK (pgf_G (m + 1)) -
-      algebraMap pgfR pgfK pgf_B * algebraMap pgfR pgfK (pgf_G m) ≠ 0 := by
-    simpa [pgf_map, pgf_den] using pgf_map_den_ne_zero m
-  have hr : algebraMap pgfR pgfK (pgf_G (m + 1)) /
-      algebraMap pgfR pgfK (pgf_G m) - algebraMap pgfR pgfK pgf_B ≠ 0 := by
-    intro hr
-    apply hd
-    calc
-      algebraMap pgfR pgfK (pgf_G (m + 1)) -
-          algebraMap pgfR pgfK pgf_B * algebraMap pgfR pgfK (pgf_G m) =
-          (algebraMap pgfR pgfK (pgf_G (m + 1)) /
-            algebraMap pgfR pgfK (pgf_G m) - algebraMap pgfR pgfK pgf_B) *
-              algebraMap pgfR pgfK (pgf_G m) := by field_simp
-      _ = 0 := by rw [hr, zero_mul]
-  apply (eq_div_iff hr).2
-  field_simp
-  simpa [mul_comm] using h
+    pgf_map (pgf_W m) = pgf_map pgf_A / (pgf_r m - pgf_map pgf_B) := by
+  rw [eq_div_iff (pgf_r_sub_B_ne_zero m)]
+  apply mul_right_cancel₀ (pgf_map_ne_zero (pgf_G_ne_zero m))
+  rw [mul_assoc, ← pgf_map_den]
+  simpa [pgf_map] using congrArg pgf_map (pgf_W_G_identity m)
 
+/-- The splice of `u` and `v` at `i` is a surjective restricted-growth string over `k + 1` letters
+exactly when `u` is one over `k` letters. -/
 private lemma pgf_rg_join_iff {n k : ℕ} (i : Fin n) (u : Fin i.val → Fin k)
     (v : Fin (n - 1 - i.val) → Fin (k + 1)) :
     IsSurjectiveRestrictedGrowthString (pgf_joinFirst ⟨i, u, v⟩) ↔
       IsSurjectiveRestrictedGrowthString u := by
+  have hocc (c : ℕ) (hc : c ≤ i.val) (a : Fin k) :
+      (∃ l : Fin n, l.val < c ∧ pgf_joinFirst ⟨i, u, v⟩ l = a.castSucc) ↔
+        ∃ l : Fin i.val, l.val < c ∧ u l = a := by
+    constructor
+    · rintro ⟨l, hl, h⟩
+      refine ⟨⟨l.val, by omega⟩, hl, Fin.castSucc_injective _ ?_⟩
+      rw [← h, ← pgf_joinFirst_before i u v]
+    · rintro ⟨l, hl, rfl⟩
+      exact ⟨⟨l.val, by omega⟩, hl, pgf_joinFirst_before i u v l⟩
   constructor
   · rintro ⟨_, hgrowth⟩
-    constructor
-    · intro a
-      have halt : a.castSucc < Fin.last k := Fin.castSucc_lt_last a
-      obtain ⟨j, hji, hj⟩ := hgrowth i a.castSucc (by
+    refine ⟨fun a => ?_, fun j a ha => (hocc j.val j.isLt.le a).1
+      (hgrowth ⟨j.val, by omega⟩ a.castSucc ?_)⟩
+    · obtain ⟨l, _, hl⟩ := (hocc i.val le_rfl a).1 (hgrowth i a.castSucc (by
         rw [pgf_joinFirst_top]
-        exact halt)
-      let j' : Fin i.val := ⟨j.val, hji⟩
-      refine ⟨j', ?_⟩
-      apply Fin.castSucc_injective
-      calc
-        (u j').castSucc = pgf_joinFirst ⟨i, u, v⟩
-            ⟨j'.val, lt_trans j'.isLt i.isLt⟩ := (pgf_joinFirst_before i u v j').symm
-        _ = pgf_joinFirst ⟨i, u, v⟩ j := by
-          congr 1
-        _ = a.castSucc := hj
-    · intro j a ha
-      let jg : Fin n := ⟨j.val, lt_trans j.isLt i.isLt⟩
-      have hjg : pgf_joinFirst ⟨i, u, v⟩ jg = (u j).castSucc := by
-        exact pgf_joinFirst_before i u v j
-      obtain ⟨l, hlj, hl⟩ := hgrowth jg a.castSucc (by
-        rw [hjg]
-        exact Fin.castSucc_lt_castSucc_iff.mpr ha)
-      let l' : Fin i.val := ⟨l.val, lt_trans hlj j.isLt⟩
-      refine ⟨l', hlj, ?_⟩
-      apply Fin.castSucc_injective
-      calc
-        (u l').castSucc = pgf_joinFirst ⟨i, u, v⟩
-            ⟨l'.val, lt_trans l'.isLt i.isLt⟩ := (pgf_joinFirst_before i u v l').symm
-        _ = pgf_joinFirst ⟨i, u, v⟩ l := by
-          congr 1
-        _ = a.castSucc := hl
+        exact Fin.castSucc_lt_last a))
+      exact ⟨l, hl⟩
+    · rw [pgf_joinFirst_before]
+      exact ha
   · rintro ⟨hsurj, hgrowth⟩
+    have hbefore (a : Fin k) := (hocc i.val le_rfl a).2
+      ((hsurj a).imp fun l hl => ⟨l.isLt, hl⟩)
     constructor
-    · intro a
-      by_cases ha : a = Fin.last k
-      · exact ⟨i, by simpa [ha] using pgf_joinFirst_top ⟨i, u, v⟩⟩
-      · obtain ⟨j, hj⟩ := hsurj (a.castPred ha)
-        refine ⟨⟨j.val, lt_trans j.isLt i.isLt⟩, ?_⟩
-        rw [show (⟨j.val, lt_trans j.isLt i.isLt⟩ : Fin n) =
-            ⟨j.val, lt_trans j.isLt i.isLt⟩ by rfl,
-          pgf_joinFirst_before]
-        rw [hj, Fin.castSucc_castPred]
+    · refine Fin.lastCases ⟨i, pgf_joinFirst_top _⟩ fun a => ?_
+      exact (hbefore a).imp fun _ => And.right
     · intro j a ha
-      by_cases hji : j.val < i.val
-      · let j' : Fin i.val := ⟨j.val, hji⟩
-        have hj : pgf_joinFirst ⟨i, u, v⟩ j = (u j').castSucc := by
-          calc
-            pgf_joinFirst ⟨i, u, v⟩ j = pgf_joinFirst ⟨i, u, v⟩
-                ⟨j'.val, lt_trans j'.isLt i.isLt⟩ := by
-              congr 1
-            _ = (u j').castSucc := pgf_joinFirst_before i u v j'
-        have hane : a ≠ Fin.last k := by
-          intro hatop
-          rw [hatop, hj] at ha
-          exact (Fin.castSucc_lt_last (u j')).asymm ha
-        let a' : Fin k := a.castPred hane
-        have haj : a' < u j' := by
-          apply Fin.castSucc_lt_castSucc_iff.mp
-          simpa only [a', Fin.castSucc_castPred] using (hj ▸ ha)
-        obtain ⟨l, hlj, hl⟩ := hgrowth j' a' haj
-        refine ⟨⟨l.val, lt_trans (lt_trans hlj j'.isLt) i.isLt⟩, ?_, ?_⟩
-        · exact hlj
-        · rw [pgf_joinFirst_before]
-          simp only [hl, a', Fin.castSucc_castPred]
-      · by_cases haTop : a = Fin.last k
-        · rw [haTop] at ha
-          exact False.elim ((not_lt_of_ge (Fin.le_last _)) ha)
-        · obtain ⟨l, hl⟩ := hsurj (a.castPred haTop)
-          refine ⟨⟨l.val, lt_trans l.isLt i.isLt⟩, ?_, ?_⟩
-          · exact lt_of_lt_of_le l.isLt (Nat.le_of_not_gt hji)
-          · rw [pgf_joinFirst_before, hl, Fin.castSucc_castPred]
+      induction a using Fin.lastCases with
+      | last => exact absurd ha (Fin.le_last _).not_gt
+      | cast a =>
+          by_cases hji : j.val < i.val
+          · refine (hocc j.val hji.le a).2 (hgrowth ⟨j.val, hji⟩ a ?_)
+            rwa [← Fin.val_castSucc (u _), ← pgf_joinFirst_before i u v]
+          · obtain ⟨l, hl, hla⟩ := hbefore a
+            exact ⟨l, by omega, hla⟩
 
-private def pgf_rgJoinMap (n k : ℕ) :
-    {d : pgfFirstData n k // IsSurjectiveRestrictedGrowthString d.2.1} →
-      {w : Fin n → Fin (k + 1) // IsSurjectiveRestrictedGrowthString w} :=
-  fun d => ⟨pgf_joinFirst d.val,
-    (pgf_rg_join_iff d.val.1 d.val.2.1 d.val.2.2).2 d.property⟩
-
-private lemma pgf_rgJoinMap_injective (n k : ℕ) :
-    Function.Injective (pgf_rgJoinMap n k) := by
-  intro d₁ d₂ h
-  apply Subtype.ext
-  apply pgf_joinFirst_injective n k
-  simpa [pgf_rgJoinMap] using congrArg Subtype.val h
-
-private lemma pgf_rgJoinMap_surjective (n k : ℕ) :
-    Function.Surjective (pgf_rgJoinMap n k) := by
-  intro w
-  obtain ⟨z, hz⟩ := pgf_decodeFirst_surjective n k w
-  cases z with
-  | inl u =>
-      obtain ⟨j, hj⟩ := w.property.1 (Fin.last k)
-      have hc := congrFun hz j
-      simp only [pgf_decodeFirst, Function.comp_apply] at hc
-      exact False.elim (Fin.castSucc_ne_last _ (hc.trans hj))
-  | inr d =>
-      have hz' : pgf_joinFirst d = w := by simpa [pgf_decodeFirst] using hz
-      have hdjoin : IsSurjectiveRestrictedGrowthString (pgf_joinFirst d) := by
-        rw [hz']
-        exact w.property
-      let d' : {d : pgfFirstData n k // IsSurjectiveRestrictedGrowthString d.2.1} :=
-        ⟨d, (pgf_rg_join_iff d.1 d.2.1 d.2.2).1 hdjoin⟩
-      refine ⟨d', ?_⟩
-      apply Subtype.ext
-      simpa [pgf_rgJoinMap] using hz'
-
-private noncomputable def pgf_rgJoinEquiv (n k : ℕ) :
-    {d : pgfFirstData n k // IsSurjectiveRestrictedGrowthString d.2.1} ≃
-      {w : Fin n → Fin (k + 1) // IsSurjectiveRestrictedGrowthString w} :=
-  Equiv.ofBijective (pgf_rgJoinMap n k)
-    ⟨pgf_rgJoinMap_injective n k, pgf_rgJoinMap_surjective n k⟩
-
-private noncomputable def pgf_PH (k : ℕ) : pgfR :=
-  PowerSeries.mk fun n =>
-    ∑ d ∈ Finset.univ.filter
-      (fun d : pgfFirstData n k => IsSurjectiveRestrictedGrowthString d.2.1),
-      (Polynomial.X : Polynomial ℤ) ^ pgf_peak (pgf_joinFirst d)
-
-private lemma pgf_PP_succ_eq_PH (k : ℕ) : pgf_PP (k + 1) = pgf_PH k := by
-  apply PowerSeries.ext
-  intro n
-  simp only [pgf_PP, pgf_PH, PowerSeries.coeff_mk]
-  rw [Finset.sum_subtype (p := fun w : Fin n → Fin (k + 1) =>
-      IsSurjectiveRestrictedGrowthString w) (Finset.univ.filter
-    (fun w : Fin n → Fin (k + 1) => IsSurjectiveRestrictedGrowthString w)) (by simp)
-    (fun w => (Polynomial.X : Polynomial ℤ) ^ pgf_peak w)]
-  rw [← Equiv.sum_comp (pgf_rgJoinEquiv n k)
-    (fun w => (Polynomial.X : Polynomial ℤ) ^ pgf_peak w.val)]
-  change (∑ d : {d : pgfFirstData n k // IsSurjectiveRestrictedGrowthString d.2.1},
-    (Polynomial.X : Polynomial ℤ) ^ pgf_peak (pgf_joinFirst d.val)) = _
-  rw [← Finset.sum_subtype (p := fun d : pgfFirstData n k =>
-      IsSurjectiveRestrictedGrowthString d.2.1) (Finset.univ.filter
-    (fun d : pgfFirstData n k => IsSurjectiveRestrictedGrowthString d.2.1)) (by simp)
-    (fun d => (Polynomial.X : Polynomial ℤ) ^ pgf_peak (pgf_joinFirst d))]
-
-private lemma pgf_rg_base_sum (n k : ℕ) :
-    (∑ i : Fin (n + 1), ∑ uv :
-        (Fin i.val → Fin k) × (Fin (n + 1 - 1 - i.val) → Fin (k + 1)),
-      if IsSurjectiveRestrictedGrowthString uv.1 then
-        (Polynomial.X : Polynomial ℤ) ^ pgf_peak uv.1 * Polynomial.X ^ pgf_peak uv.2
-      else 0) =
-      ∑ j ∈ Finset.range (n + 1),
-        PowerSeries.coeff j (pgf_PP k) * PowerSeries.coeff (n - j) (pgf_W (k + 1)) := by
-  rw [← Fin.sum_univ_eq_sum_range]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  simp only [pgf_PP, pgf_W, PowerSeries.coeff_mk]
-  rw [Fintype.sum_prod_type, Finset.sum_mul_sum, Finset.sum_filter]
-  apply Finset.sum_congr rfl
-  intro u _
-  by_cases hu : IsSurjectiveRestrictedGrowthString u <;> simp [hu]
-
-private lemma pgf_rg_domain_pos {n k : ℕ} (u : Fin n → Fin (k + 1))
-    (hu : IsSurjectiveRestrictedGrowthString u) : 0 < n := by
-  obtain ⟨j, _⟩ := hu.1 (0 : Fin (k + 1))
-  exact lt_of_le_of_lt (Nat.zero_le j.val) j.isLt
-
-private lemma pgf_L_zero : pgf_L 0 = 0 := by
-  apply PowerSeries.ext
-  intro n
-  cases n with
-  | zero => simp [pgf_L]
-  | succ n =>
-      simp only [pgf_L, PowerSeries.coeff_mk, Nat.zero_lt_succ, dite_true]
-      apply Finset.sum_eq_zero
-      intro w hw
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hw
-      have hw0 := Fin.eq_zero (w ⟨0, Nat.zero_lt_succ n⟩)
-      have hlast := Fin.eq_zero (Fin.last 0)
-      rw [hw0, hlast] at hw
-      exact False.elim ((lt_irrefl _) hw)
-
-private lemma pgf_rg_boundary_sum_coeff (n k : ℕ) (i : Fin (n + 1)) :
-    (∑ uv : (Fin i.val → Fin (k + 1)) ×
-        (Fin (n + 1 - 1 - i.val) → Fin (k + 2)),
-      if IsSurjectiveRestrictedGrowthString uv.1 then
-        if pgf_boundary ⟨i, uv⟩ = 1 then
-          (Polynomial.X : Polynomial ℤ) ^ pgf_peak uv.1 * Polynomial.X ^ pgf_peak uv.2
-        else 0
-      else 0) =
-      PowerSeries.coeff i.val (pgf_PP (k + 1)) *
-        PowerSeries.coeff (n - i.val) (pgf_L (k + 1)) := by
-  rw [pgf_filter_boundary_sum_coeff n (k + 1) i IsSurjectiveRestrictedGrowthString]
-  congr 1
-  simp only [pgf_PP, PowerSeries.coeff_mk]
-  split_ifs with hi
-  · rfl
-  · symm
-    apply Finset.sum_eq_zero
-    intro u hu
-    exact False.elim (hi (pgf_rg_domain_pos u (Finset.mem_filter.mp hu).2))
-
-private lemma pgf_rg_boundary_sum (n k : ℕ) :
-    (∑ i : Fin (n + 1), ∑ uv :
-        (Fin i.val → Fin (k + 1)) × (Fin (n + 1 - 1 - i.val) → Fin (k + 2)),
-      if IsSurjectiveRestrictedGrowthString uv.1 then
-        if pgf_boundary ⟨i, uv⟩ = 1 then
-          (Polynomial.X : Polynomial ℤ) ^ pgf_peak uv.1 * Polynomial.X ^ pgf_peak uv.2
-        else 0
-      else 0) =
-      ∑ j ∈ Finset.range (n + 1),
-        PowerSeries.coeff j (pgf_PP (k + 1)) *
-          PowerSeries.coeff (n - j) (pgf_L (k + 1)) := by
-  rw [← Fin.sum_univ_eq_sum_range]
-  exact Finset.sum_congr rfl fun i _ => pgf_rg_boundary_sum_coeff n k i
-
-private lemma pgf_rg_join_weight {n k : ℕ} (i : Fin n)
-    (uv : (Fin i.val → Fin k) × (Fin (n - 1 - i.val) → Fin (k + 1))) :
-    (if IsSurjectiveRestrictedGrowthString uv.1 then
-      (Polynomial.X : Polynomial ℤ) ^ pgf_peak (pgf_joinFirst ⟨i, uv⟩)
-    else 0) =
-      (if IsSurjectiveRestrictedGrowthString uv.1 then
-        Polynomial.X ^ pgf_peak uv.1 * Polynomial.X ^ pgf_peak uv.2
-      else 0) +
-      (Polynomial.X - 1) *
-        (if IsSurjectiveRestrictedGrowthString uv.1 then
-          if pgf_boundary ⟨i, uv⟩ = 1 then
-            Polynomial.X ^ pgf_peak uv.1 * Polynomial.X ^ pgf_peak uv.2
-          else 0
-        else 0) := by
-  by_cases hu : IsSurjectiveRestrictedGrowthString uv.1
-  · simp only [hu, ↓reduceIte]
-    exact pgf_join_weight_data ⟨i, uv⟩
-  · simp [hu]
-
-private lemma pgf_PH_positive_recurrence (k : ℕ) :
-    pgf_PH (k + 1) = pgf_x *
-      (pgf_PP (k + 1) * pgf_W (k + 2) +
-        (pgf_q - 1) * (pgf_PP (k + 1) * pgf_L (k + 1))) := by
-  apply pgf_mk_eq_x_mul_of_coeff
-  · simp
-  · intro n
-    rw [Finset.sum_filter, Fintype.sum_sigma, ← pgf_rg_base_sum, ← pgf_rg_boundary_sum]
-    simp_rw [pgf_rg_join_weight, Finset.sum_add_distrib, Finset.mul_sum]
-
-private lemma pgf_peak_fin_one {n : ℕ} (w : Fin n → Fin 1) : pgf_peak w = 0 := by
-  unfold pgf_peak
-  rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
-  intro i _
-  have hnot (a b : Fin 1) : ¬a < b := by
-    rw [Fin.eq_zero a, Fin.eq_zero b]
-    exact lt_irrefl _
-  simp [pgf_isPeakAt, hnot]
-
-private lemma pgf_PP_one : pgf_PP 1 = pgf_x * pgf_W 1 := by
-  apply PowerSeries.ext
-  intro n
-  cases n with
-  | zero =>
-      simp only [pgf_PP, pgf_x, PowerSeries.coeff_mk]
-      rw [PowerSeries.coeff_zero_X_mul]
-      apply Finset.sum_eq_zero
-      intro w hw
-      have hsurj := (Finset.mem_filter.mp hw).2.1
-      obtain ⟨j, _⟩ := hsurj (0 : Fin 1)
-      exact Fin.elim0 j
-  | succ n =>
-      simp only [pgf_x, PowerSeries.coeff_succ_X_mul, pgf_PP, pgf_W,
-        PowerSeries.coeff_mk]
-      rw [Finset.filter_eq_self.mpr]
-      · simp_rw [pgf_peak_fin_one]
-        simp
-      · intro w _
-        constructor
-        · intro b
-          refine ⟨0, ?_⟩
-          exact Fin.eq_zero (w 0) |>.trans (Fin.eq_zero b).symm
-        · intro i a h
-          have ha := Fin.eq_zero a
-          have hwi := Fin.eq_zero (w i)
-          rw [ha, hwi] at h
-          omega
+/-- The empty word is the only surjective restricted-growth string over the empty alphabet. -/
+private lemma pgf_PP_zero : pgf_PP 0 = 1 :=
+  pgf_S_zero _ fun _ => ⟨fun a => a.elim0, fun j => j.elim0⟩
 
 private noncomputable def pgf_F (j : ℕ) : pgfR :=
   1 + pgf_x * (1 - pgf_q) * pgf_W j + pgf_q * (pgf_W j - 1)
 
-private lemma pgf_F_eq (j : ℕ) :
-    pgf_F j = pgf_W j + (pgf_q - 1) *
-      (pgf_W j - 1 - pgf_x * pgf_W j) := by
-  unfold pgf_F
-  ring
-
-private lemma pgf_F_one : pgf_F 1 = pgf_W 1 := by
-  rw [pgf_F_eq, ← pgf_L_eq 0, pgf_L_zero]
-  ring
-
-private lemma pgf_PP_one_factor : pgf_PP 1 = pgf_x * pgf_F 1 := by
-  rw [pgf_PP_one, pgf_F_one]
-
-private lemma pgf_PP_succ_recurrence (k : ℕ) :
-    pgf_PP (k + 2) = pgf_x * pgf_PP (k + 1) * pgf_F (k + 2) := by
-  calc
-    pgf_PP (k + 2) = pgf_PH (k + 1) := by
-      simpa [Nat.add_assoc] using pgf_PP_succ_eq_PH (k + 1)
-    _ = pgf_x * (pgf_PP (k + 1) * pgf_W (k + 2) +
-          (pgf_q - 1) * (pgf_PP (k + 1) * pgf_L (k + 1))) :=
-      pgf_PH_positive_recurrence k
-    _ = pgf_x * pgf_PP (k + 1) * pgf_F (k + 2) := by
-      rw [pgf_F_eq, pgf_L_eq]
-      ring
-
-private lemma pgf_PP_next (k : ℕ) (hk : 1 ≤ k) :
+/-- The surjective restricted-growth strings over `k + 1` letters are the splices whose first word
+is one over `k` letters, which gives the factor `x * F_{k+1}`. -/
+private lemma pgf_PP_next (k : ℕ) :
     pgf_PP (k + 1) = pgf_x * pgf_PP k * pgf_F (k + 1) := by
-  have h1 : k - 1 + 1 = k := by omega
-  have h2 : k - 1 + 2 = k + 1 := by omega
-  simpa only [h1, h2] using pgf_PP_succ_recurrence (k - 1)
+  have h := pgf_S_succ k (fun _ => IsSurjectiveRestrictedGrowthString)
+    (fun _ => IsSurjectiveRestrictedGrowthString) fun _ d => pgf_rg_join_iff d.1 d.2.1 d.2.2
+  have hnone : pgf_S k (fun n u => IsSurjectiveRestrictedGrowthString
+      (Fin.castSucc ∘ u : Fin n → Fin (k + 1))) = 0 := by
+    apply PowerSeries.ext
+    intro n
+    have (u : Fin n → Fin k) :
+        ¬IsSurjectiveRestrictedGrowthString (Fin.castSucc ∘ u : Fin n → Fin (k + 1)) := by
+      rintro ⟨hsurj, _⟩
+      obtain ⟨j, hj⟩ := hsurj (Fin.last k)
+      exact Fin.castSucc_ne_last _ hj
+    simp [pgf_S, this]
+  have hpos : pgf_S k (fun n u => 0 < n ∧ IsSurjectiveRestrictedGrowthString u) * pgf_L k =
+      pgf_PP k * pgf_L k := by
+    cases k with
+    | zero =>
+        have hL : pgf_L 0 = 0 := PowerSeries.ext fun n => by simp [pgf_L, pgf_S]
+        rw [hL, mul_zero, mul_zero]
+    | succ k =>
+        refine congrArg (· * _) (PowerSeries.ext fun n => ?_)
+        simp only [pgf_PP, pgf_S, PowerSeries.coeff_mk]
+        exact Finset.sum_congr (Finset.filter_congr fun u _ =>
+          and_iff_right_of_imp fun hu => (hu.1 0).elim fun j _ => j.pos) fun _ _ => rfl
+  rw [hnone, hpos, pgf_L_eq] at h
+  change pgf_PP (k + 1) = _ + pgf_x * (pgf_PP k * _ + _) at h
+  rw [pgf_F]
+  linear_combination h
 
 private lemma pgf_PP_product (k : ℕ) (hk : 1 ≤ k) :
     pgf_PP k = pgf_x ^ k * ∏ j ∈ Finset.Icc 1 k, pgf_F j := by
   induction k, hk using Nat.le_induction with
-  | base =>
-      rw [pgf_PP_one_factor]
-      simp
+  | base => simp [pgf_PP_next, pgf_PP_zero]
   | succ k hk ih =>
-      rw [pgf_PP_next k hk, ih]
+      rw [pgf_PP_next, ih]
       rw [Finset.prod_Icc_succ_top (by omega)]
       rw [pow_succ]
       ring
-
-private noncomputable def pgf_r (j : ℕ) : pgfK :=
-  pgf_map (pgf_G (j + 1)) / pgf_map (pgf_G j)
-
-private lemma pgf_r_sub_B_ne_zero (j : ℕ) : pgf_r j - pgf_map pgf_B ≠ 0 := by
-  have hg := pgf_map_G_ne_zero j
-  have hd := pgf_map_den_ne_zero j
-  unfold pgf_map at hg hd
-  unfold pgf_den at hd
-  unfold pgf_r pgf_map at ⊢
-  simp only [map_sub, map_mul] at hd
-  intro hr
-  apply hd
-  calc
-    algebraMap pgfR pgfK (pgf_G (j + 1)) -
-        algebraMap pgfR pgfK pgf_B * algebraMap pgfR pgfK (pgf_G j) =
-        (algebraMap pgfR pgfK (pgf_G (j + 1)) /
-          algebraMap pgfR pgfK (pgf_G j) - algebraMap pgfR pgfK pgf_B) *
-            algebraMap pgfR pgfK (pgf_G j) := by field_simp
-    _ = 0 := by rw [hr, zero_mul]
 
 private lemma pgf_map_F (j : ℕ) :
     pgf_map (pgf_F j) =
@@ -1224,8 +717,7 @@ private lemma pgf_map_F (j : ℕ) :
   have hd' : 1 + pgf_map pgf_x * (1 - pgf_map pgf_q) - pgf_r j ≠ 0 := by
     rw [← hB]
     exact sub_ne_zero.mpr (Ne.symm (sub_ne_zero.mp hd))
-  have hW : pgf_map (pgf_W j) = pgf_map pgf_A / (pgf_r j - pgf_map pgf_B) := by
-    simpa only [pgf_r] using pgf_W_ratio j
+  have hW := pgf_W_ratio j
   have hA : pgf_map pgf_A = pgf_map pgf_x * (pgf_map pgf_q - 1) := by
     unfold pgf_A pgf_map
     simp only [map_mul, map_sub, map_one]
@@ -1272,17 +764,6 @@ private lemma pgf_map_PP_closed (k : ℕ) (hk : 1 ≤ k) :
       have hcard : k + 1 - 1 = k := by omega
       rw [hcard]
       ring
-
-private lemma pgf_PP_triples (k : ℕ) :
-    PowerSeries.mk (fun n => ∑ w ∈ Finset.univ.filter
-      (fun w : Fin n → Fin k => IsSurjectiveRestrictedGrowthString w),
-      Polynomial.X ^ pgf_peakTriples w) = pgf_PP k := by
-  apply PowerSeries.ext
-  intro n
-  simp only [pgf_PP, PowerSeries.coeff_mk]
-  apply Finset.sum_congr rfl
-  intro w _
-  rw [pgf_peakTriples_eq_peak]
 
 /--
 **Peak generating function for set partitions.** Let $k \ge 1$. Work in the fraction field of
@@ -1337,10 +818,7 @@ public theorem peak_generating_function_set_partitions
   subst x
   subst q
   subst t
-  change pgf_map (PowerSeries.mk (fun n => ∑ w ∈ Finset.univ.filter
-    (fun w : Fin n → Fin k => IsSurjectiveRestrictedGrowthString w),
-    Polynomial.X ^ pgf_peakTriples w)) = _
-  rw [pgf_PP_triples]
+  change pgf_map (pgf_PP k) = _
   simpa [pgf_map, pgf_x, pgf_q, pgf_t, pgf_U] using pgf_map_PP_closed k hk
 
 end MetaMathlibExt

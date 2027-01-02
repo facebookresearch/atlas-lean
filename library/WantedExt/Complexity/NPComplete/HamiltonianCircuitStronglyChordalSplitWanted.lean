@@ -20,16 +20,11 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.HamiltonianCircuitSplitGraphsWanted
-public import WantedExt.Complexity.NPComplete.StronglyChordalSplitHamiltonianPathWanted
+public import CSLibExt.Complexity.NPComplete.HamiltonianCircuitStronglyChordalSplitDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitStronglyChordalSplit
-
-open MetaMathlibExt.Complexity.NPComplete.HamiltonianCycleUndirected
 
 /-!
 # HAMILTONIAN CIRCUIT on strongly chordal split graphs is NP-complete
@@ -51,9 +46,9 @@ The instance, its well-formedness and the question are those of
 `CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs` ([GT37]: a simple graph on
 `Fin n` given by an edge list; a Hamiltonian circuit needs at least three vertices). The
 restriction conjoins the two class predicates already used for this class by
-`StronglyChordalSplitHamiltonianPathWanted` (HAMILTONIAN PATH on the same class):
+`StronglyChordalSplitHamiltonianPathDefs` (HAMILTONIAN PATH on the same class):
 * the split-graph condition, as `HamiltonianCircuitSplitGraphs.WellFormed` of
-  `HamiltonianCircuitSplitGraphsWanted` (the HAMILTONIAN CIRCUIT instance conditions plus
+  `HamiltonianCircuitSplitGraphsDefs` (the HAMILTONIAN CIRCUIT instance conditions plus
   `DominatingSetSplitGraphs.IsSplitGraph`: a vertex set that is a clique, Mathlib's
   `SimpleGraph.IsClique`, whose complement is independent, `SimpleGraph.IsIndepSet`);
 * strong chordality, `StronglyChordalSplitHamiltonianPath.IsStronglyChordal` (Brandstädt, Le and
@@ -65,35 +60,11 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is split into the two statements that `WantedExt/README.md` ("Splitting an
-NP-completeness proof") describes: membership of `hamiltonianCircuitStronglyChordalSplitDec` in
-`Cslib.Complexity.NP`, and a polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`)
-to `hamiltonianCircuitStronglyChordalSplitDec` from SAT (`Cslib.CookLevin.satDec`), which is already
-proved NP-complete. `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT
-turns the reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with
-membership into NP-completeness.
+This module states the polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`)
+from SAT (`Cslib.CookLevin.satDec`) to `hamiltonianCircuitStronglyChordalSplitDec`. Membership in
+`Cslib.Complexity.NP` is proved in
+`CSLibExt.Complexity.NPComplete.HamiltonianCircuitStronglyChordalSplitMemNP`.
 -/
-
-/-- Well-formedness of an instance: a well-formed HAMILTONIAN CIRCUIT instance on split graphs
-(`HamiltonianCircuitSplitGraphs.WellFormed`) whose graph is strongly chordal. -/
-def WellFormed (i : HamiltonianCycleUndirectedInstance) : Prop :=
-  HamiltonianCircuitSplitGraphs.WellFormed i ∧
-    StronglyChordalSplitHamiltonianPath.IsStronglyChordal (Graph i)
-
-open Classical in
-/-- HAMILTONIAN CIRCUIT on strongly chordal split graphs as a decision problem over
-bitstrings. -/
-noncomputable def hamiltonianCircuitStronglyChordalSplitDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := HamiltonianCycleUndirectedInstance) x with
-  | some i => decide (WellFormed i ∧ HamiltonianCycleUndirectedFeasible i)
-  | none => false
-
-/-- **HAMILTONIAN CIRCUIT on strongly chordal split graphs belongs to NP.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted hamiltonianCircuitStronglyChordalSplit_mem_NP :
-    hamiltonianCircuitStronglyChordalSplitDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to HAMILTONIAN CIRCUIT on strongly chordal split graphs.** The reduction is
 polynomial-time and preserves the decision on every bit string.

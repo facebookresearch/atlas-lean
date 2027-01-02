@@ -93,20 +93,6 @@ private theorem card_clauseCandidates_le (φ : CNF) (s : ℕ) :
       Finset.sum_le_sum fun j _ ↦ Nat.choose_mono j (List.toFinset_card_le φ)
     _ ≤ _ := Finset.sum_le_sum_of_subset (Finset.erase_subset _ _)
 
-open scoped BigOperators in
-private theorem card_literal_choices_le {ψ : Finset CNFClause} {s k : ℕ}
-    (hne : 0 < ψ.card) (hsize : ψ.card ≤ s) (hwidth : ∀ c ∈ ψ, c.length ≤ k) :
-    (ψ.pi fun c ↦ c.toFinset).card ≤ k ^ s := by
-  calc
-    _ = ∏ c ∈ ψ, c.toFinset.card := Finset.card_pi _ _
-    _ ≤ ∏ _c ∈ ψ, k := Finset.prod_le_prod fun c hc ↦
-      (List.toFinset_card_le c).trans (hwidth c hc)
-    _ = k ^ ψ.card := Finset.prod_const _
-    _ ≤ k ^ s := by
-      cases k with
-      | zero => rw [Nat.zero_pow hne, Nat.zero_pow (hne.trans_le hsize)]
-      | succ k => exact Nat.pow_le_pow_right (Nat.succ_pos k) hsize
-
 private def Compatible (τ : ℕ → Option Bool) (x : ℕ) (a : Bool) (ψ : Finset CNFClause)
     (pick : ∀ c ∈ ψ, ℕ × Bool) : Prop :=
   (∀ c (hc : c ∈ ψ), let l := pick c hc

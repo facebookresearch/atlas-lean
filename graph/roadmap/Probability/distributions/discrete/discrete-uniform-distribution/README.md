@@ -13,3 +13,4 @@ The discrete uniform distribution models a choice in which no outcome is favoure
 - [Uniform distribution on the whole finite type](uniform-finset-univ.md): special case: the whole finite type
 - [Outer measure of an event under the uniform distribution](to-outer-measure-uniform-fintype-apply.md): formula for events, outer-measure form
 - [Probability of an event under the uniform distribution](to-measure-uniform-fintype-apply.md): formula for events: favourable over possible cases
+- [Uniform measure on a finite product](uniform-measure-on-a-finite-product.md): the product formula, with zero measure for an empty factor

@@ -8,7 +8,8 @@ In the blinded-exponentiation Diffie–Hellman OPRF protocol over a group $\math
 
 ## Depends on
 
-- [Diffie–Hellman oblivious pseudorandom functions](diffie-hellman-oprf.md)
+- [Diffie–Hellman PRF](diffie-hellman-prf.md)
+- [Blinded-exponentiation protocol](blinded-exponentiation-protocol.md)
 
 ## Sources
 

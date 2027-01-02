@@ -16,7 +16,7 @@ namespace InformationTheory
 open Finset Real ProbabilityTheory
 
 /-- **Exact quadratic risk of empirical frequencies and square-root smoothing.**
-Take $n>0$ independent samples from a law $p$ on $k>0$ categories. Under the sum of squared
+Take $n>0$ and a real vector $p$ summing to $1$ on $k>0$ categories. Under the sum of squared
 coordinate errors, empirical frequencies have expected loss $(1-\sum_i p_i^2)/n$, at most
 $(1-1/k)/n$. Instead add $\sqrt n/k$ to each count and divide by $n+\sqrt n$. The resulting
 law has the same risk $(1-1/k)/(1+\sqrt n)^2$ for every source law, including those with zero
@@ -29,7 +29,7 @@ its upper bound. The remark on p. 584 states the finite minimax value; Exercise 
 smoothed estimator at every law is computed here; no minimax lower bound is proved here.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem multinomial_frequency_risk {J : Type*} [Fintype J] [Nonempty J] [DecidableEq J]
-    {n : ℕ} (hn : 0 < n) (p : J → ℝ) (hp : ∀ j, 0 ≤ p j) (pn : ∑ j, p j = 1) :
+    {n : ℕ} (hn : 0 < n) (p : J → ℝ) (pn : ∑ j, p j = 1) :
     let k := (Fintype.card J : ℝ)
     let est := fun (b : ℝ) (x : J → ℕ) j => ((x j : ℝ)+b/k)/(n+b)
     let risk := fun b => ∑ x ∈ piAntidiag univ n, (∑ j, (est b x j-p j)^2)*multinomialReal n p x

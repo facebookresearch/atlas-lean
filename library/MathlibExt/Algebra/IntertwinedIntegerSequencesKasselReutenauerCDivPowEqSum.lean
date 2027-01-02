@@ -19,11 +19,13 @@ import Mathlib.Tactic.Ring
 /-!
 # $C_n(q)/q^n$ as a sum over the solutions of $h(h + 1 + 2a) = 2n$
 
-For `n ≥ 1`, the Laurent polynomial `C_n(q)/q^n = (q - 2 + q⁻¹) P̄_n(q + q⁻¹)` equals the sum
+For every `n`, the Laurent polynomial `C_n(q)/q^n = (q - 2 + q⁻¹) P̄_n(q + q⁻¹)` equals the sum
 of `(-1)^h (q^a + q^{-a})` over the pairs `(h, a)` with `1 ≤ h ≤ 2n`, `-n ≤ a ≤ n` and
 `h (h + 1 + 2a) = 2n`, and two solutions with the same `|a|` coincide. Each odd divisor `d`
 of `n` contributes the two solutions `(d, r_n(d))` and `(2(n/d), -r_n(d) - 1)` where
-`r_n(d) = n/d - (d+1)/2`, of odd and even length respectively.
+`r_n(d) = n/d - (d+1)/2`, of odd and even length respectively. The source states both
+claims for `n ≥ 1`; at `n = 0` they still hold (the sum side trivially, since `P̄₀ = 0` and the
+range of `h` is empty).
 
 Statements from C. Kassel and C. Reutenauer, *Pairs of Intertwined Integer
 Sequences*, Journal of Integer Sequences 29 (2026), Article 26.4.4
@@ -99,7 +101,7 @@ private theorem emb_product {n : ℕ} {p : ℕ × Bool} (hp : p.1 ∈ oddDivisor
       exact_mod_cast (show 2 * (n / d) * d = 2 * n by linear_combination 2 * hprod)
 
 -- The lengths and offsets from odd divisors lie in the solution range.
-private theorem emb_mem_ranges {n : ℕ} (hn : 1 ≤ n) {p : ℕ × Bool}
+private theorem emb_mem_ranges {n : ℕ} {p : ℕ × Bool}
     (hp : p.1 ∈ oddDivisors n) :
     1 ≤ lenOf n p ∧ lenOf n p ≤ 2 * n ∧ -(n : ℤ) ≤ offOf n p ∧ offOf n p ≤ (n : ℤ) := by
   obtain ⟨d, b⟩ := p
@@ -127,16 +129,16 @@ private theorem emb_mem_ranges {n : ℕ} (hn : 1 ≤ n) {p : ℕ × Bool}
       omega
 
 -- Odd divisors with either parity choice land in the solution set.
-private theorem emb_mem_solSet {n : ℕ} (hn : 1 ≤ n) {p : ℕ × Bool}
+private theorem emb_mem_solSet {n : ℕ} {p : ℕ × Bool}
     (hp : p ∈ oddDivisors n ×ˢ (Finset.univ : Finset Bool)) : emb n p ∈ solSet n := by
   have hp1 : p.1 ∈ oddDivisors n := (Finset.mem_product.mp hp).1
-  have hmem := emb_mem_ranges hn hp1
+  have hmem := emb_mem_ranges hp1
   have hprod := (emb_product hp1).2
   simp only [solSet, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc]
   exact ⟨⟨⟨hmem.1, hmem.2.1⟩, hmem.2.2.1, hmem.2.2.2⟩, hprod⟩
 
 -- Distinct odd divisors or parity choices give distinct solutions.
-private theorem emb_injective {n : ℕ} (hn : 1 ≤ n) {p q : ℕ × Bool}
+private theorem emb_injective {n : ℕ} {p q : ℕ × Bool}
     (hp : p.1 ∈ oddDivisors n) (hq : q.1 ∈ oddDivisors n) (heq : emb n p = emb n q) :
     p = q := by
   obtain ⟨d, b⟩ := p
@@ -148,6 +150,7 @@ private theorem emb_injective {n : ℕ} (hn : 1 ≤ n) {p q : ℕ × Bool}
   obtain ⟨hdvd', ho'⟩ := Finset.mem_filter.mp hq'
   have hdvd'' := Nat.dvd_of_mem_divisors hdvd
   have hdvd''' := Nat.dvd_of_mem_divisors hdvd'
+  have hn0 : 0 < n := Nat.pos_of_ne_zero (Nat.mem_divisors.mp hdvd).2
   cases b <;> cases c <;> simp only [lenOf] at hlen
   · exact Prod.ext hlen rfl
   · rw [Nat.odd_iff] at ho
@@ -159,11 +162,12 @@ private theorem emb_injective {n : ℕ} (hn : 1 ≤ n) {p q : ℕ × Bool}
     exact Prod.ext hde rfl
 
 -- Every solution comes from an odd divisor with a parity choice.
-private theorem emb_surjective {n : ℕ} (hn : 1 ≤ n) {q : ℕ × ℤ} (hq : q ∈ solSet n) :
+private theorem emb_surjective {n : ℕ} {q : ℕ × ℤ} (hq : q ∈ solSet n) :
     ∃ p, ∃ (_ : p ∈ oddDivisors n ×ˢ (Finset.univ : Finset Bool)), emb n p = q := by
   obtain ⟨h, a⟩ := q
   simp only [solSet, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc] at hq
   obtain ⟨⟨⟨hh1, hh2⟩, ⟨ha1, ha2⟩⟩, hprod⟩ := hq
+  have hn : 1 ≤ n := by omega
   have hpos : (0 : ℤ) < (h : ℤ) := by exact_mod_cast hh1
   have h2npos : (0 : ℤ) < 2 * (n : ℤ) := by
     have h2n : 0 < 2 * n := by omega
@@ -244,9 +248,20 @@ private theorem emb_surjective {n : ℕ} (hn : 1 ≤ n) {q : ℕ × ℤ} (hq : q
     exact Prod.ext hlen hoff
 
 -- Two solutions with the same `|a|` coincide.
-private theorem uniq_of_abs_eq {n h h' : ℕ} {a a' : ℤ} (hn : 1 ≤ n) (hh : 1 ≤ h)
+private theorem uniq_of_abs_eq {n h h' : ℕ} {a a' : ℤ} (hh : 1 ≤ h)
     (hh' : 1 ≤ h') (e : (h : ℤ) * (h + 1 + 2 * a) = 2 * n)
     (e' : (h' : ℤ) * (h' + 1 + 2 * a') = 2 * n) (hab : |a| = |a'|) : h = h' ∧ a = a' := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · have hp : (0 : ℤ) < (h : ℤ) := by exact_mod_cast hh
+    have hp' : (0 : ℤ) < (h' : ℤ) := by exact_mod_cast hh'
+    have e0 : (h : ℤ) * (h + 1 + 2 * a) = 0 := by simpa using e
+    have e0' : (h' : ℤ) * (h' + 1 + 2 * a') = 0 := by simpa using e'
+    have f := (mul_eq_zero.mp e0).resolve_left hp.ne'
+    have f' := (mul_eq_zero.mp e0').resolve_left hp'.ne'
+    have ha : a < 0 := by omega
+    have ha' : a' < 0 := by omega
+    rw [abs_of_neg ha, abs_of_neg ha'] at hab
+    constructor <;> omega
   have hpos : (0 : ℤ) < (h : ℤ) := by exact_mod_cast hh
   have hpos' : (0 : ℤ) < (h' : ℤ) := by exact_mod_cast hh'
   have h2npos : (0 : ℤ) < 2 * (n : ℤ) := by
@@ -350,11 +365,15 @@ private theorem laurent_of_partial (k : ℕ) :
   ring
 
 -- `C_n(q)/q^n` as a sum of monomial-pair differences over the odd divisors.
-private theorem lhs_eq_oddDivisor_sum (n : ℕ) (hn : 1 ≤ n) :
+private theorem lhs_eq_oddDivisor_sum (n : ℕ) :
     (LaurentPolynomial.T 1 - 2 + LaurentPolynomial.T (-1)) *
         aeval (LaurentPolynomial.T 1 + LaurentPolynomial.T (-1) : LaurentPolynomial ℤ)
           (kasselReutenauerPoly n) =
       ∑ d ∈ oddDivisors n, (pairLP (-radInt n d - 1) - pairLP (radInt n d)) := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · have h0 : kasselReutenauerPoly 0 = 0 := by
+      simp [kasselReutenauerPoly, kasselReutenauerCoeff]
+    simp [h0, oddDivisors]
   have hodd := kasselReutenauerPoly_eq_oddDivisor_sum n hn
   have hodd' : kasselReutenauerPoly n =
       ∑ d ∈ (Nat.divisors n).filter (fun d => Odd d ∧ 0 ≤ radInt n d),
@@ -437,7 +456,7 @@ private theorem oddDivisor_sum_eq_index_sum (n : ℕ) :
   simp only [Fintype.univ_bool, Finset.sum_pair (show (true : Bool) ≠ false by decide),
     htrue, hfalse, sub_eq_add_neg]
 
-/-- **$C_n(q)/q^n$ as a sum over the solutions of $h(h + 1 + 2a) = 2n$.** Let $n \ge 1$, let
+/-- **$C_n(q)/q^n$ as a sum over the solutions of $h(h + 1 + 2a) = 2n$.** Let $n \ge 0$, let
 $\bar P_n$ be the Kassel–Reutenauer polynomial, and write $C_n(q)/q^n$ for the Laurent polynomial
 $(q - 2 + q^{-1})\,\bar P_n(q + q^{-1})$ in $\mathbb{Z}[q, q^{-1}]$. Then
 $$\frac{C_n(q)}{q^n} = \sum_{(h, a)} (-1)^h \left(q^a + q^{-a}\right),$$
@@ -446,13 +465,17 @@ and $h(h + 1 + 2a) = 2n$. Moreover, if $h, h'$ are positive integers and $a, a'$
 integers with $h(h + 1 + 2a) = 2n$, $h'(h' + 1 + 2a') = 2n$ and $|a| = |a'|$, then $h = h'$
 and $a = a'$.
 
-Every pair of integers $(h, a)$ with $h \ge 1$ and $h(h + 1 + 2a) = 2n$ satisfies $h \le 2n$
-and $|a| \le n$, so the sum runs over all such pairs.
+For $n \ge 1$, every pair of integers $(h, a)$ with $h \ge 1$ and $h(h + 1 + 2a) = 2n$ satisfies
+$h \le 2n$ and $|a| \le n$, so the sum runs over all such pairs.
+
+The source's Lemma 5.2 is the special case $n \ge 1$. At $n = 0$ both sides of the identity are
+$0$, since $\bar P_0 = 0$ by the library's convention and no $h$ satisfies $1 \le h \le 0$; and
+the uniqueness claim holds because $h \ge 1$ and $h(h + 1 + 2a) = 0$ force $a < 0$.
 
 Source: C. Kassel and C. Reutenauer, *Pairs of Intertwined Integer Sequences*,
 Journal of Integer Sequences 29 (2026), Article 26.4.4, Lemma 5.2
 (`jis-2026-26.4.4-lem-22`). -/
-public theorem kasselReutenauer_C_div_pow_eq_sum (n : ℕ) (hn : 1 ≤ n) :
+public theorem kasselReutenauer_C_div_pow_eq_sum (n : ℕ) :
     (LaurentPolynomial.T 1 - 2 + LaurentPolynomial.T (-1)) *
         aeval (LaurentPolynomial.T 1 + LaurentPolynomial.T (-1) : LaurentPolynomial ℤ)
           (kasselReutenauerPoly n) =
@@ -462,15 +485,15 @@ public theorem kasselReutenauer_C_div_pow_eq_sum (n : ℕ) (hn : 1 ≤ n) :
     ∀ h h' : ℕ, ∀ a a' : ℤ, 1 ≤ h → 1 ≤ h' → (h : ℤ) * (h + 1 + 2 * a) = 2 * n →
       (h' : ℤ) * (h' + 1 + 2 * a') = 2 * n → |a| = |a'| → h = h' ∧ a = a' := by
   constructor
-  · rw [lhs_eq_oddDivisor_sum n hn, oddDivisor_sum_eq_index_sum n]
-    refine Finset.sum_bij (fun p _ => emb n p) (fun p hp => emb_mem_solSet hn hp) ?_ ?_
+  · rw [lhs_eq_oddDivisor_sum n, oddDivisor_sum_eq_index_sum n]
+    refine Finset.sum_bij (fun p _ => emb n p) (fun p hp => emb_mem_solSet hp) ?_ ?_
       (fun p _ => rfl)
     · intro p hp q hq heq
-      exact emb_injective hn (Finset.mem_product.mp hp).1 (Finset.mem_product.mp hq).1 heq
+      exact emb_injective (Finset.mem_product.mp hp).1 (Finset.mem_product.mp hq).1 heq
     · intro q hq
-      obtain ⟨p, hp, heq⟩ := emb_surjective hn hq
+      obtain ⟨p, hp, heq⟩ := emb_surjective hq
       exact ⟨p, hp, heq⟩
   · intro h h' a a' hh hh' e e' hab
-    exact uniq_of_abs_eq hn hh hh' e e' hab
+    exact uniq_of_abs_eq hh hh' e e' hab
 
 end MetaMathlibExt

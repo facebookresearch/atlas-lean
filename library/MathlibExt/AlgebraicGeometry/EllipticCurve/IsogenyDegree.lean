@@ -68,7 +68,7 @@ namespace Isogeny
 variable {W₁ W₂ W₃ : WeierstrassCurve F} [W₁.IsElliptic] [W₂.IsElliptic] [W₃.IsElliptic]
 
 /-- Two `F`-algebra maps out of the function field `F(W)` agree when they agree on `x` and `y`. -/
-private theorem functionField_algHom_ext' {W : WeierstrassCurve F} {L : Type*} [Field L]
+private theorem functionField_algHom_ext' {W : WeierstrassCurve F} {L : Type*} [Semiring L]
     [Algebra F L] {f g : (Affine.baseChange W F).FunctionField →ₐ[F] L}
     (hx : f (Affine.genericX W F) = g (Affine.genericX W F))
     (hy : f (Affine.genericY W F) = g (Affine.genericY W F)) : f = g := by

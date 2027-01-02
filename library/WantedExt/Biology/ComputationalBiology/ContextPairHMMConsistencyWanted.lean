@@ -13,6 +13,7 @@ public import CSLibExt.Bioinformatics.HMM.ContextPairHMM
 public import CSLibExt.Bioinformatics.HMM.ContextPairHMMConsistency
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.Topology.ContinuousMap.Bounded.Basic
+public import Domains.Biology.ComputationalBiology.ContextPairHMMConsistencyTendstoPathCriterionDiv
 
 /-!
 # Consistency of maximum likelihood in context-dependent pair HMMs
@@ -67,24 +68,6 @@ open MeasureTheory Filter Topology
 open Cslib.Algorithms.Lean Cslib.Bioinformatics.HMM Cslib.Bioinformatics.HMM.ContextPairHMM
 
 variable {α : Type*}
-
-/-- **Convergence of the normalized criterion** (Arribas-Gil and Matias 2011, Theorem, part i). Let
-`α` be finite, `P` a probability measure, `θ₀` and `θ` parameters in `Θ₀` (`InThetaZero`), and let
-the random steps `e` and letter sequences `x`, `y` have the law of `θ₀` (`IsPathLaw θ₀ P e x y`).
-Write `w_t(θ)` for `θ.pathCriterion (e ω) (x ω) (y ω) t` and `E` for the expectation under `P`. Then
-there is `w : ℝ` such that each `w_t(θ)` is integrable, the normalized expectations `t⁻¹ E w_t(θ)`
-converge to `w`, `t⁻¹ w_t(θ)` converges to `w` almost surely, and `E |t⁻¹ w_t(θ) - w|` tends to `0`.
-
-Source: A. Arribas-Gil and C. Matias, arXiv:1107.2798 (2011), Section 3, Theorem, part i). -/
-public theorem_wanted tendsto_pathCriterion_div [Fintype α] {Ω : Type*} [MeasurableSpace Ω]
-    (P : Measure Ω) [IsProbabilityMeasure P] {θ₀ θ : Param α} (h₀ : InThetaZero θ₀)
-    (hθ : InThetaZero θ) {e : Ω → ℕ → PairState} {x y : Ω → ℕ → α}
-    (hlaw : IsPathLaw θ₀ P e x y) :
-    ∃ w : ℝ, (∀ t, Integrable (fun ω => θ.pathCriterion (e ω) (x ω) (y ω) t) P) ∧
-      Tendsto (fun t : ℕ => (∫ ω, θ.pathCriterion (e ω) (x ω) (y ω) t ∂P) / t) atTop (𝓝 w) ∧
-      (∀ᵐ ω ∂P, Tendsto (fun t : ℕ => θ.pathCriterion (e ω) (x ω) (y ω) t / t) atTop (𝓝 w)) ∧
-      Tendsto (fun t : ℕ => ∫⁻ ω, ENNReal.ofReal |θ.pathCriterion (e ω) (x ω) (y ω) t / t - w| ∂P)
-        atTop (𝓝 0)
 
 /-- **The limit is largest at the true parameter** (Arribas-Gil and Matias 2011, Theorem, part ii).
 Let `α` be finite, `P` a probability measure, `θ₀` and `θ` parameters in `Θ₀` (`InThetaZero`), and

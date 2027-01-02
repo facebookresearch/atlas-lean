@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/b-trees-skip-lists-and-adaptive-trees/splay-tree-locality-theorems/finger-dist.md"}], "id": "af_f76a99c807ee5a821d69adc8", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SplayTree.fingerDist"}}]}

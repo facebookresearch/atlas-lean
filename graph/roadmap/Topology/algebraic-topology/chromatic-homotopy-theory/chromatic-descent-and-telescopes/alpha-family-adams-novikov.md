@@ -33,7 +33,7 @@ Write $\alpha_{k / (1 + v_p(k))}$ for the canonical generator in bidegree $(s, t
 - [Morava change-of-rings theorem](morava-change-of-rings-theorem.md)
 - [Image of the J-homomorphism and Bernoulli denominators](../../stable-homotopy-theory/hopf-and-kervaire-invariants/image-of-j-bernoulli-theorem.md)
 - [Third stable homotopy group of spheres and quaternionic Hopf map](../../stable-homotopy-theory/steenrod-algebra-and-adams-spectral-sequence/third-stable-stem-quaternionic-hopf.md)
-- [Ext of the rational chromatic module and the $0$-line](rational-chromatic-ext-and-zero-line.md)
+- [Rational chromatic Ext and integral degree-zero primitives](rational-chromatic-ext-and-integral-degree-zero-primitives.md)
 - [The chromatic $0$-line and the $1$-line at odd primes](ext-zero-m1-and-one-line-odd-prime.md)
 
 ## Sources

@@ -11,12 +11,15 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.Geometry.Euclidean.Angle.Unoriented.Basic
 public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import Mathlib.LinearAlgebra.LinearIndependent.Defs
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.Topology.OpenPartialHomeomorph.Defs
 
 /-!
 # Magma dynamics and metamorphic phase rules
@@ -259,6 +262,84 @@ public theorem_wanted schreinemakers_metamorphic_phase_diagram_rule
             w = (a * (u i).1 + b * (u j).1, a * (u i).2 + b * (u j).2)) →
           ∃ δ > 0, ∀ t ∈ Ioo 0 δ,
             ¬ IsDivariantStable sys i j (sys.P₀ + t * w.1, sys.T₀ + t * w.2))))
+
+/-- **Schreinemakers's local coexistence curves and divariant sectors.**
+Let $c \ge 1$. The $c+2$ phases have fixed compositions $x_k \in \mathbb{R}^c$ and $C^2$ Gibbs
+energies $G_k : \mathbb{R}^2 \to \mathbb{R}$ in coordinates $(P,T)$. Put $V_k = \partial_P G_k$,
+$S_k = -\partial_T G_k$ and $\mathcal{R} = \{\nu : \sum_k \nu_k x_k = 0\}$. For any phase
+quantity $A$ write $\Delta A = \sum_k \nu_k A_k$ for its change in reaction $\nu$.
+Phases coexist at $p$ if one $\mu \in \mathbb{R}^c$ gives $G_k(p) = \mu \cdot x_k$ for each
+of them. Assume all phases coexist at $p_0 = (P_0,T_0)$, any $c$ compositions are independent,
+and $\nu \mapsto (\Delta V(p_0),\Delta S(p_0))$ is injective on $\mathcal{R}$.
+
+Then $\dim \mathcal{R} = 2$. For each $i$ the reactions with $\nu_i = 0$ are the multiples of
+a reaction $\nu^{(i)}$ whose other coefficients are all nonzero. There are an open neighborhood
+$U$ of $p_0$, a number $\varepsilon > 0$ and curves $\gamma_i$ on $I = (-\varepsilon,\varepsilon)$
+with the following properties.
+
+1. In $U$ the $c+1$ phases other than $i$ coexist exactly where $\Delta G = 0$ for $\nu^{(i)}$.
+   The locus is the image of the regular $C^2$ embedding $\gamma_i$, with $\gamma_i(0)=p_0$.
+   Along it, writing $(P',T')=\gamma_i'$, the Clapeyron slope is $P'/T' = \Delta S/\Delta V$
+   with $T' \ne 0$ when $\Delta V \ne 0$; otherwise $\Delta S \ne 0$ and $T'=0$. The tangent
+   lines at $p_0$ are pairwise distinct.
+2. At $\gamma_i(t)$ the excess $G_i-\mu \cdot x_i$ over the common potential of the other
+   phases is positive exactly for $t>0$ (stable half) and negative exactly for $t<0$
+   (metastable extension). Their tangent rays at $p_0$ point along $\pm\gamma_i'(0)$.
+3. For $i \ne j$, stability means that the remaining phases coexist and both omitted phases
+   have strictly positive excess for the same $\mu$. A $C^2$ diffeomorphism from an open square
+   $(-\delta,\delta)^2$, $0<\delta<\varepsilon$, onto an open neighborhood of $p_0$ in $U$
+   takes $(s,0)$ to $\gamma_i(s)$ and $(0,t)$ to $\gamma_j(t)$. Stability holds precisely on
+   the image of the positive quadrant in the square, a nonempty open sector bounded by the
+   stable half-curves. The Euclidean angle between their outgoing tangents is less than $\pi$.
+
+Source: ATLAS roadmap, *Schreinemakers Phase-Diagram Rule*, preamble and items 1–3
+(`af_12e244a0d1f996042e6ae89f` at `696b1189bef6`). The roadmap credits F. A. H. Schreinemakers,
+*In-, mono- and divariant equilibria. I*, Proceedings of the Section of Sciences, Koninklijke
+Akademie van Wetenschappen te Amsterdam 18 (1915), paper beginning on p. 116, for the arrangement
+of the curves and fields (not read; unverified), and E-an Zen, *Construction of
+Pressure-Temperature Diagrams for Multicomponent Systems After the Method of Schreinemakers:
+A Geometric Approach*, USGS Bulletin 1225 (1966), pp. 10–11 for the half-curves and angle and
+p. 17 for the slopes (not read; unverified). The square chart specifies the curvilinear
+deformation in item 3. -/
+public theorem_wanted schreinemakers_local_coexistence_and_sectors
+    {c : ℕ} (sys : SchreinemakersSystem c) :
+    let p₀ := (sys.P₀, sys.T₀)
+    let excess (p : ℝ × ℝ) (μ : Fin c → ℝ) (k : Fin (c + 2)) :=
+      sys.gibbs k p - ∑ m, μ m * sys.comp k m
+    let common (i : Fin (c + 2)) (p : ℝ × ℝ) (μ : Fin c → ℝ) :=
+      ∀ k, k ≠ i → excess p μ k = 0
+    Module.finrank ℝ (reactionSpace sys.comp) = 2 ∧
+    ∃ (ν : Fin (c + 2) → Fin (c + 2) → ℝ) (ε : ℝ) (U : Set (ℝ × ℝ))
+        (γ : Fin (c + 2) → ℝ → ℝ × ℝ),
+      let I := Ioo (-ε) ε
+      let u (i : Fin (c + 2)) := deriv (γ i) 0
+      let tangent (i : Fin (c + 2)) : EuclideanSpace ℝ (Fin 2) := !₂[(u i).1, (u i).2]
+      0 < ε ∧ IsOpen U ∧ p₀ ∈ U ∧
+      (∀ i : Fin (c + 2),
+        ν i ∈ reactionSpace sys.comp ∧ ν i i = 0 ∧
+        (∀ k, k ≠ i → ν i k ≠ 0) ∧
+        (∀ w ∈ reactionSpace sys.comp, w i = 0 → ∃ a : ℝ, w = a • ν i) ∧
+        (∀ p ∈ U, (∃ μ, common i p μ) ↔ ∑ k, ν i k * sys.gibbs k p = 0) ∧
+        γ i 0 = p₀ ∧ ContDiffOn ℝ 2 (γ i) I ∧
+        Topology.IsEmbedding (fun t : I => γ i t.val) ∧
+        γ i '' I = {p ∈ U | ∃ μ, common i p μ} ∧
+        ∀ t ∈ I,
+          let p := γ i t
+          let v := deriv (γ i) t
+          let ΔV := ∑ k, ν i k * molarVolume (sys.gibbs k) p.1 p.2
+          let ΔS := ∑ k, ν i k * molarEntropy (sys.gibbs k) p.1 p.2
+          v ≠ 0 ∧
+          (ΔV ≠ 0 → v.2 ≠ 0 ∧ v.1 / v.2 = ΔS / ΔV) ∧
+          (ΔV = 0 → ΔS ≠ 0 ∧ v.2 = 0) ∧
+          ∃ μ, common i p μ ∧ (0 < t ↔ 0 < excess p μ i) ∧ (t < 0 ↔ excess p μ i < 0)) ∧
+      ∀ i j : Fin (c + 2), i ≠ j →
+        (u i).1 * (u j).2 - (u i).2 * (u j).1 ≠ 0 ∧
+        InnerProductGeometry.angle (tangent i) (tangent j) < Real.pi ∧
+        ∃ δ ∈ Ioo 0 ε, ∃ Φ : OpenPartialHomeomorph (ℝ × ℝ) (ℝ × ℝ),
+          Φ.source = Ioo (-δ) δ ×ˢ Ioo (-δ) δ ∧ Φ.target ⊆ U ∧
+          ContDiffOn ℝ 2 Φ Φ.source ∧ ContDiffOn ℝ 2 Φ.symm Φ.target ∧
+          (∀ t ∈ Ioo (-δ) δ, Φ (t, 0) = γ i t ∧ Φ (0, t) = γ j t) ∧
+          ∀ q ∈ Φ.source, IsDivariantStable sys i j (Φ q) ↔ 0 < q.1 ∧ 0 < q.2
 
 end
 

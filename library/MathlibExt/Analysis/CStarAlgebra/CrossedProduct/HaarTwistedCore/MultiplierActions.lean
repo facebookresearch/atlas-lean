@@ -17,17 +17,21 @@ public import Mathlib.Topology.ContinuousMap.CocompactMap
 public import Mathlib.Analysis.Normed.Operator.Mul
 public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 public import Mathlib.MeasureTheory.Group.Integral
+public import Mathlib.Analysis.Normed.Module.HahnBanach
 
 /-!
 # Coefficient and group actions on the twisted convolution core
 
-Let G be a locally compact Borel topological group, μ a regular left Haar measure, A a
-nonunital complex C-star algebra and α a point-norm action of G on A. For core coefficients f,
-define L_a f(s)=a*f(s) and R_a f(s)=f(s)*α_s(a). For core coefficients f, define L_g
-f(s)=α_g(f(g⁻¹*s)) and R_g f(s)=δ(g)•f(s*g⁻¹), where δ(g)=Measure.modularCharacter g is
-embedded in ℂ. These are complex-linear actions on compactly supported continuous
-coefficients. They satisfy the covariance and star-exchange identities and the convolution
-centralizer equations (R_a f)*h=f*(L_a h) and (R_g f)*h=f*(L_g h).
+Let G be a locally compact topological group with a measurable structure, μ a measure on G,
+A a nonunital complex C-star algebra and α a point-norm action of G on A. For core
+coefficients f, define L_a f(s)=a*f(s) and R_a f(s)=f(s)*α_s(a). For core coefficients f,
+define L_g f(s)=α_g(f(g⁻¹*s)) and R_g f(s)=δ(g)•f(s*g⁻¹), where δ(g)=Measure.modularCharacter g
+is embedded in ℂ. These are complex-linear actions on compactly supported continuous
+coefficients; L_g needs only separately continuous multiplication on G. They satisfy the
+covariance and star-exchange identities. When open sets of G are measurable and μ is finite on
+compact sets, they satisfy the convolution centralizer equation (R_a f)*h=f*(L_a h); when G is
+Borel and μ is a left Haar measure, also (R_g f)*h=f*(L_g h). A regular left Haar measure on a
+locally compact Borel topological group is a special case.
 -/
 
 @[expose] public section
@@ -123,17 +127,19 @@ variable {G : Type uG} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [LocallyCompactSpace G]
 variable {A : Type uA} [NonUnitalCStarAlgebra A]
 
+omit [IsTopologicalGroup G] [LocallyCompactSpace G] in
 /-- **Left group translation of compact coefficients.**
 
-Let G be a locally compact topological group, A a nonunital complex C-star algebra and α a
-point-norm action of G on A. For g∈G, groupLeftCc α g:C_c(G,A)→ₗ[ℂ]C_c(G,A) sends f to
-s↦α_g(f(g⁻¹*s)).
+Let G be a group with a topology in which multiplication is separately continuous (for
+instance a topological group), A a nonunital complex C-star algebra and α a point-norm action
+of G on A. For g∈G, groupLeftCc α g:C_c(G,A)→ₗ[ℂ]C_c(G,A) sends f to s↦α_g(f(g⁻¹*s)).
 -/
-def groupLeftCc (α : PointNormCStarAction G A) (g : G) : C_c(G, A) →ₗ[ℂ] C_c(G, A) where
+def groupLeftCc [SeparatelyContinuousMul G] (α : PointNormCStarAction G A) (g : G) :
+    C_c(G, A) →ₗ[ℂ] C_c(G, A) where
   toFun f :=
     { toFun s := α g (f (g⁻¹ * s))
       continuous_toFun := α.continuous_apply continuous_const
-        ((map_continuous f).comp (continuous_const.mul continuous_id))
+        ((map_continuous f).comp (Homeomorph.mulLeft g⁻¹).continuous)
       hasCompactSupport' :=
         (f.comp (Homeomorph.mulLeft g⁻¹).toCocompactMap).hasCompactSupport.comp_left
           (α.apply_zero g) }
@@ -149,14 +155,16 @@ def groupLeftCc (α : PointNormCStarAction G A) (g : G) : C_c(G, A) →ₗ[ℂ] 
     change α g (c • f (g⁻¹ * s)) = c • α g (f (g⁻¹ * s))
     exact α.apply_smul _ _ _
 
-omit [LocallyCompactSpace G] in
+omit [IsTopologicalGroup G] [LocallyCompactSpace G] in
 /-- **Pointwise value of the left compact group translate.**
 
-Let G be a topological group, A a nonunital complex C-star algebra and α a point-norm action.
+Let G be a group with a topology in which multiplication is separately continuous (for
+instance a topological group), A a nonunital complex C-star algebra and α a point-norm action.
 For g,s∈G and f∈C_c(G,A), groupLeftCc α g f s=α_g(f(g⁻¹*s)).
 -/
 @[simp]
-theorem groupLeftCc_apply (α : PointNormCStarAction G A) (g : G) (f : C_c(G, A)) (s : G) :
+theorem groupLeftCc_apply [SeparatelyContinuousMul G] (α : PointNormCStarAction G A) (g : G)
+    (f : C_c(G, A)) (s : G) :
     groupLeftCc α g f s = α g (f (g⁻¹ * s)) := rfl
 
 /-- **Modular right translation of compact coefficients.**
@@ -344,13 +352,15 @@ variable {G : Type uG} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
 variable {A : Type uA} [NonUnitalCStarAlgebra A]
 variable (μ : Measure G) (α : PointNormCStarAction G A)
 
+omit [IsTopologicalGroup G] [LocallyCompactSpace G] in
 /-- **Left group action on the indexed core.**
 
-Let G be a locally compact topological group with a measurable structure, μ a measure on G, A
-a nonunital complex C-star algebra and α a point-norm action of G on A. The complex linear map
-groupLeft μ α g on Carrier μ α sends f to s↦α_g(f(g⁻¹*s)).
+Let G be a group with a topology in which multiplication is separately continuous (for
+instance a topological group) and a measurable structure, μ a measure on G, A a nonunital
+complex C-star algebra and α a point-norm action of G on A. The complex linear map groupLeft μ
+α g on Carrier μ α sends f to s↦α_g(f(g⁻¹*s)).
 -/
-def groupLeft (g : G) : Carrier μ α →ₗ[ℂ] Carrier μ α where
+def groupLeft [SeparatelyContinuousMul G] (g : G) : Carrier μ α →ₗ[ℂ] Carrier μ α where
   toFun f := fromCc μ α (groupLeftCc α g (toCc μ α f))
   map_add' f h := by
     apply (equivCc μ α).injective
@@ -364,15 +374,16 @@ def groupLeft (g : G) : Carrier μ α →ₗ[ℂ] Carrier μ α where
       toCc μ α (c • fromCc μ α (groupLeftCc α g (toCc μ α f)))
     simp only [toCc_smul, toCc_fromCc, map_smul]
 
-omit [LocallyCompactSpace G] in
+omit [IsTopologicalGroup G] [LocallyCompactSpace G] in
 /-- **Left group value on the indexed core.**
 
-Let G be a topological group with a measurable structure, μ a measure on G, A a nonunital
+Let G be a group with a topology in which multiplication is separately continuous (for
+instance a topological group) and a measurable structure, μ a measure on G, A a nonunital
 complex C-star algebra and α a point-norm action of G on A. For g,s∈G and f∈Carrier μ α,
 groupLeft μ α g f s=α_g(f(g⁻¹*s)).
 -/
 @[simp]
-theorem groupLeft_apply (g : G) (f : Carrier μ α) (s : G) :
+theorem groupLeft_apply [SeparatelyContinuousMul G] (g : G) (f : Carrier μ α) (s : G) :
     groupLeft μ α g f s = α g (f (g⁻¹ * s)) := rfl
 
 /-- **Modular right group action on the indexed core.**
@@ -406,14 +417,15 @@ f∈Carrier μ α, groupRight μ α g f s=((Measure.modularCharacter g:ℝ):ℂ)
 theorem groupRight_apply (g : G) (f : Carrier μ α) (s : G) :
     groupRight μ α g f s = ((Measure.modularCharacter g : ℝ) : ℂ) • f (s * g⁻¹) := rfl
 
-omit [LocallyCompactSpace G] in
+omit [IsTopologicalGroup G] [LocallyCompactSpace G] in
 /-- **Identity in the left core group action.**
 
-Let G be a topological group with a measurable structure, μ a measure on G, A a nonunital
+Let G be a group with a topology in which multiplication is separately continuous (for
+instance a topological group) and a measurable structure, μ a measure on G, A a nonunital
 complex C-star algebra and α a point-norm action of G on A. For L_g f(s)=α_g(f(g⁻¹*s)), the
 identity group element acts by L_1=id on Carrier μ α.
 -/
-theorem groupLeft_one : groupLeft μ α 1 = LinearMap.id := by
+theorem groupLeft_one [SeparatelyContinuousMul G] : groupLeft μ α 1 = LinearMap.id := by
   apply LinearMap.ext
   intro f
   apply ext μ α
@@ -434,14 +446,15 @@ theorem groupRight_one : groupRight μ α 1 = LinearMap.id := by
   simp only [groupRight_apply, map_one, NNReal.coe_one, Complex.ofReal_one,
     inv_one, mul_one, one_smul, LinearMap.id_apply]
 
-omit [LocallyCompactSpace G] in
+omit [IsTopologicalGroup G] [LocallyCompactSpace G] in
 /-- **Composition of left core group translations.**
 
-Let G be a topological group with a measurable structure, μ a measure on G, A a nonunital
+Let G be a group with a topology in which multiplication is separately continuous (for
+instance a topological group) and a measurable structure, μ a measure on G, A a nonunital
 complex C-star algebra and α a point-norm action of G on A. For L_g f(s)=α_g(f(g⁻¹*s)),
 L_(g*h)=L_g∘L_h on Carrier μ α.
 -/
-theorem groupLeft_mul (g h : G) :
+theorem groupLeft_mul [SeparatelyContinuousMul G] (g h : G) :
     groupLeft μ α (g * h) = (groupLeft μ α g).comp (groupLeft μ α h) := by
   apply LinearMap.ext
   intro f
@@ -466,14 +479,15 @@ theorem groupRight_mul (g h : G) :
   rw [mul_comm (((Measure.modularCharacter g : ℝ) : ℂ))
     (((Measure.modularCharacter h : ℝ) : ℂ))]
 
-omit [LocallyCompactSpace G] in
+omit [IsTopologicalGroup G] [LocallyCompactSpace G] in
 /-- **Covariance of left core group and coefficient actions.**
 
-Let G be a topological group with a measurable structure, μ a measure on G, A a nonunital
+Let G be a group with a topology in which multiplication is separately continuous (for
+instance a topological group) and a measurable structure, μ a measure on G, A a nonunital
 complex C-star algebra and α a point-norm action of G on A. For L_g f(s)=α_g(f(g⁻¹*s)) and L_a
 f(s)=a*f(s), L_g∘L_a=L_(α_g(a))∘L_g.
 -/
-theorem groupLeft_coefficientLeft (g : G) (a : A) :
+theorem groupLeft_coefficientLeft [SeparatelyContinuousMul G] (g : G) (a : A) :
     (groupLeft μ α g).comp (coefficientLeft μ α a) =
       (coefficientLeft μ α (α g a)).comp (groupLeft μ α g) := by
   apply LinearMap.ext
@@ -592,19 +606,20 @@ end CoreStar
 section CoreCompatibility
 
 variable {G : Type uG} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
-  [LocallyCompactSpace G] [MeasurableSpace G] [BorelSpace G]
+  [MeasurableSpace G]
 variable {A : Type uA} [NonUnitalCStarAlgebra A]
-variable (μ : Measure G) [μ.IsHaarMeasure] [μ.Regular] (α : PointNormCStarAction G A)
+variable (μ : Measure G) (α : PointNormCStarAction G A)
 
-omit [LocallyCompactSpace G] [μ.Regular] in
 /-- **Left coefficient action is a convolution left centralizer.**
 
-Let G be a Borel topological group with left Haar measure μ, A a nonunital complex C-star
-algebra and α a point-norm action of G on A. For core coefficients f, define L_a f(s)=a*f(s)
-and R_a f(s)=f(s)*α_s(a). For core coefficients f,h, L_a(f*h)=(L_a f)*h, where (f*h)(s)=∫ t,
-f(t)*α_t(h(t⁻¹*s)) ∂μ.
+Let G be a topological group whose open sets are measurable, μ a measure on G finite on
+compact sets (for instance a left Haar measure on a Borel topological group), A a nonunital
+complex C-star algebra and α a point-norm action of G on A. For core coefficients f, define
+L_a f(s)=a*f(s) and R_a f(s)=f(s)*α_s(a). For core coefficients f,h, L_a(f*h)=(L_a f)*h, where
+(f*h)(s)=∫ t, f(t)*α_t(h(t⁻¹*s)) ∂μ.
 -/
-theorem coefficientLeft_convolution (a : A) (f h : Carrier μ α) :
+theorem coefficientLeft_convolution [OpensMeasurableSpace G] [IsFiniteMeasureOnCompacts μ]
+    (a : A) (f h : Carrier μ α) :
     coefficientLeft μ α a (convolution μ α f h) =
       convolution μ α (coefficientLeft μ α a f) h := by
   apply ext μ α
@@ -625,15 +640,16 @@ theorem coefficientLeft_convolution (a : A) (f h : Carrier μ α) :
       rw [hL, kernel]
       exact (mul_assoc _ _ _).symm
 
-omit [LocallyCompactSpace G] [μ.Regular] in
 /-- **Right coefficient action is a convolution right centralizer.**
 
-Let G be a Borel topological group with left Haar measure μ, A a nonunital complex C-star
-algebra and α a point-norm action of G on A. For core coefficients f, define L_a f(s)=a*f(s)
-and R_a f(s)=f(s)*α_s(a). For core coefficients f,h, R_a(f*h)=f*(R_a h), where * is the μ-Haar
-twisted convolution.
+Let G be a topological group whose open sets are measurable, μ a measure on G finite on
+compact sets (for instance a left Haar measure on a Borel topological group), A a nonunital
+complex C-star algebra and α a point-norm action of G on A. For core coefficients f, define
+L_a f(s)=a*f(s) and R_a f(s)=f(s)*α_s(a). For core coefficients f,h, R_a(f*h)=f*(R_a h), where
+* is the μ-Haar twisted convolution.
 -/
-theorem coefficientRight_convolution (a : A) (f h : Carrier μ α) :
+theorem coefficientRight_convolution [OpensMeasurableSpace G] [IsFiniteMeasureOnCompacts μ]
+    (a : A) (f h : Carrier μ α) :
     coefficientRight μ α a (convolution μ α f h) =
       convolution μ α f (coefficientRight μ α a h) := by
   apply ext μ α
@@ -658,15 +674,16 @@ theorem coefficientRight_convolution (a : A) (f h : Carrier μ α) :
       rw [map_mul (α.aut t), ha]
       exact mul_assoc _ _ _
 
-omit [LocallyCompactSpace G] [μ.Regular] in
 /-- **Coefficient actions form a compatible centralizer pair.**
 
-Let G be a Borel topological group with left Haar measure μ, A a nonunital complex C-star
-algebra and α a point-norm action of G on A. For core coefficients f, define L_a f(s)=a*f(s)
-and R_a f(s)=f(s)*α_s(a). For core coefficients f,h, f*(L_a h)=(R_a f)*h, where * is twisted
-convolution.
+Let G be a topological group whose open sets are measurable, μ a measure on G finite on
+compact sets (for instance a left Haar measure on a Borel topological group), A a nonunital
+complex C-star algebra and α a point-norm action of G on A. For core coefficients f, define
+L_a f(s)=a*f(s) and R_a f(s)=f(s)*α_s(a). For core coefficients f,h, f*(L_a h)=(R_a f)*h,
+where * is twisted convolution.
 -/
-theorem convolution_coefficientLeft (a : A) (f h : Carrier μ α) :
+theorem convolution_coefficientLeft [OpensMeasurableSpace G] [IsFiniteMeasureOnCompacts μ]
+    (a : A) (f h : Carrier μ α) :
     convolution μ α f (coefficientLeft μ α a h) =
       convolution μ α (coefficientRight μ α a f) h := by
   apply ext μ α
@@ -677,14 +694,15 @@ theorem convolution_coefficientLeft (a : A) (f h : Carrier μ α) :
   filter_upwards [] with t
   rw [coefficientLeft_apply, coefficientRight_apply, map_mul (α.aut t), mul_assoc]
 
-omit [LocallyCompactSpace G] [μ.Regular] in
 /-- **Left group action is a convolution left centralizer.**
 
-Let G be a Borel topological group with left Haar measure μ, A a nonunital complex C-star
-algebra and α a point-norm action of G on A. For L_g f(s)=α_g(f(g⁻¹*s)) and twisted
-convolution *, L_g(f*h)=(L_g f)*h for core coefficients f,h.
+Let G be a Borel topological group, μ a left-invariant measure on G finite on compact sets
+(for instance a left Haar measure), A a nonunital complex C-star algebra and α a point-norm
+action of G on A. For L_g f(s)=α_g(f(g⁻¹*s)) and twisted convolution *, L_g(f*h)=(L_g f)*h for
+core coefficients f,h.
 -/
-theorem groupLeft_convolution (g : G) (f h : Carrier μ α) :
+theorem groupLeft_convolution [BorelSpace G] [IsFiniteMeasureOnCompacts μ] [μ.IsMulLeftInvariant]
+    (g : G) (f h : Carrier μ α) :
     groupLeft μ α g (convolution μ α f h) =
       convolution μ α (groupLeft μ α g f) h := by
   apply ext μ α
@@ -712,15 +730,16 @@ theorem groupLeft_convolution (g : G) (f h : Carrier μ α) :
       filter_upwards [] with u
       rw [groupLeft_apply]
 
-omit [μ.Regular] in
 /-- **Modular right group action is a convolution right centralizer.**
 
-Let G be a locally compact Borel topological group with left Haar measure μ, A a nonunital
-complex C-star algebra and α a point-norm action. For R_g f(s)=δ(g)•f(s*g⁻¹), where
-δ(g)=Measure.modularCharacter g, R_g(f*h)=f*(R_g h) for core coefficients f,h and twisted
-convolution *.
+Let G be a locally compact topological group whose open sets are measurable, μ a measure on G
+finite on compact sets (for instance a left Haar measure on a locally compact Borel
+topological group), A a nonunital complex C-star algebra and α a point-norm action. For R_g
+f(s)=δ(g)•f(s*g⁻¹), where δ(g)=Measure.modularCharacter g, R_g(f*h)=f*(R_g h) for core
+coefficients f,h and twisted convolution *.
 -/
-theorem groupRight_convolution (g : G) (f h : Carrier μ α) :
+theorem groupRight_convolution [LocallyCompactSpace G] [OpensMeasurableSpace G]
+    [IsFiniteMeasureOnCompacts μ] (g : G) (f h : Carrier μ α) :
     groupRight μ α g (convolution μ α f h) =
       convolution μ α f (groupRight μ α g h) := by
   apply ext μ α
@@ -739,12 +758,14 @@ theorem groupRight_convolution (g : G) (f h : Carrier μ α) :
 
 /-- **Group translations form a compatible centralizer pair.**
 
-Let G be a locally compact Borel topological group, μ a regular left Haar measure, A a
-nonunital complex C-star algebra and α a point-norm action of G on A. For core coefficients f,
-define L_g f(s)=α_g(f(g⁻¹*s)) and R_g f(s)=δ(g)•f(s*g⁻¹), where δ(g)=Measure.modularCharacter
-g is embedded in ℂ. For core coefficients f,h and twisted convolution *, f*(L_g h)=(R_g f)*h.
+Let G be a locally compact Borel topological group, μ a left Haar measure (a regular one is a
+special case), A a nonunital complex C-star algebra and α a point-norm action of G on A. For
+core coefficients f, define L_g f(s)=α_g(f(g⁻¹*s)) and R_g f(s)=δ(g)•f(s*g⁻¹), where
+δ(g)=Measure.modularCharacter g is embedded in ℂ. For core coefficients f,h and twisted
+convolution *, f*(L_g h)=(R_g f)*h.
 -/
-theorem convolution_groupLeft (g : G) (f h : Carrier μ α) :
+theorem convolution_groupLeft [LocallyCompactSpace G] [BorelSpace G] [μ.IsHaarMeasure]
+    (g : G) (f h : Carrier μ α) :
     convolution μ α f (groupLeft μ α g h) =
       convolution μ α (groupRight μ α g f) h := by
   apply ext μ α
@@ -756,11 +777,33 @@ theorem convolution_groupLeft (g : G) (f h : Carrier μ α) :
     rw [groupLeft_apply]
     simp only [K, α.apply_mul, mul_inv_rev, mul_assoc]
     rw [mul_inv_cancel, mul_one]
+  have hKc : Continuous K :=
+    ((map_continuous (toCc μ α f)).comp (continuous_id.mul continuous_const)).mul
+      (α.continuous_apply continuous_id
+        ((map_continuous (toCc μ α h)).comp (continuous_id.inv.mul continuous_const)))
+  have hKs : HasCompactSupport K :=
+    ((toCc μ α f).comp (Homeomorph.mulRight g⁻¹).toCocompactMap).hasCompactSupport.mul_right
+  have hmod : (∫ t : G, K (t * g) ∂μ) =
+      (Measure.modularCharacter g : ℝ) • ∫ u : G, K u ∂μ := by
+    have he : MeasurableEmbedding (fun t : G => t * g) :=
+      (Homeomorph.mulRight g).measurableEmbedding
+    let ν : Measure G := Measure.map (fun t : G => t * g) μ
+    have hc : (Measure.modularCharacter g : NNReal) = ν.haarScalarFactor μ :=
+      Measure.modularCharacterFun_eq_haarScalarFactor μ g
+    have hKν : Integrable K ν := hKc.integrable_of_hasCompactSupport hKs
+    have hKμ : Integrable K μ := hKc.integrable_of_hasCompactSupport hKs
+    rw [← he.integral_map (μ := μ) K]
+    refine (SeparatingDual.eq_iff_forall_dual_eq (R := ℝ)).2 fun φ => ?_
+    have hint := Measure.integral_isMulLeftInvariant_eq_smul_of_hasCompactSupport ν μ
+      (φ.continuous.comp hKc) (hKs.comp_left φ.map_zero)
+    simp only [Function.comp_def] at hint
+    rw [← φ.integral_comp_comm hKν, map_smul, ← φ.integral_comp_comm hKμ, hint,
+      integral_smul_nnreal_measure, ← hc]
+    rfl
   calc
     (∫ t : G, f t * α t (groupLeft μ α g h (t⁻¹ * s)) ∂μ) =
         ∫ t : G, K (t * g) ∂μ := integral_congr_ae (Eventually.of_forall hPoint)
-    _ = (Measure.modularCharacter g : ℝ) • ∫ u : G, K u ∂μ :=
-      MeasureTheory.integral_mul_right_modular μ K g
+    _ = (Measure.modularCharacter g : ℝ) • ∫ u : G, K u ∂μ := hmod
     _ = ((Measure.modularCharacter g : ℝ) : ℂ) • ∫ u : G, K u ∂μ := rfl
     _ = ∫ u : G, ((Measure.modularCharacter g : ℝ) : ℂ) • K u ∂μ :=
       (integral_smul _ _).symm

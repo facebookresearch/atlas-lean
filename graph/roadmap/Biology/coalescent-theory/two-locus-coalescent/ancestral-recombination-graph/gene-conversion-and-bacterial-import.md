@@ -2,10 +2,18 @@
 
 Gene conversion transfers a short tract of sequence instead of exchanging whole chromosome ends. Wiuf and Hein (2000, abstract) build a coalescent with intralocus gene conversion in which the tract length is geometric, derive a simulation scheme and analytical results, and give the expected number of topology shifts in a sample caused by conversion. In the ancestral process, as described by Baumdicker et al. (2022, section "Gene conversion"), conversion events are initiated at a rate per position along the genome with a geometrically distributed tract length, and a conversion extracts the tract of ancestry into an independent lineage, whereas a crossover splits ancestry to the left and right of a breakpoint. For bacteria, Vaughan et al. (2017, section "The ClonalOrigin genealogical model") describe the full coalescent with gene conversion, in which a conversion chooses its start site uniformly at random and its tract length from a geometric distribution, and the converted sites follow one parental lineage and the unconverted sites the other. The ClonalOrigin model they use labels lineages as clonal or non-clonal: non-clonal lineages neither convert nor coalesce with each other, given the clonal frame $C$ the number of conversions is Poisson with mean $\rho T\sum_{b}(L_b + \delta - 1)$, where $\rho$ is the per-site conversion rate, $\delta$ the expected tract length, $T$ the total branch length of $C$ and $L_b$ the length of locus $b$, and the locus, start site and end site of each conversion are drawn from the laws that enter the ClonalOrigin density, their equation (3). The ClonalOrigin model is a simplification of the coalescent with gene conversion, argued (following Didelot et al. 2010) to approximate it in the limit of small expected tract length, relative to genome length, and low recombination rate.
 
+## Proof depends on
+
+- [Ancestral material in the coalescent with recombination](../coalescent-with-recombination-ancestral-material.md)
+- [Gene conversion on ancestral material](gene-conversion-tract.md)
+- [Start and length of an informative gene conversion](informative-gene-conversion.md)
+- [Time and type of the next ancestral event with conversion and crossover](conversion-and-crossover-event-law.md)
+- [Non-explosion of the unreduced graph in the crossover-only case](../marked-whole-chromosome-unreduced-finite-locus-a.md)
+- [Kingman's marginal genealogy in the crossover-only case](../../partition-valued-kingman-coalescent/marginal-genealogy-at-each-locus-of-the-arg-is-k.md)
+
 ## Expansion
 
-1. The gene-conversion event on ancestral material: initiation rate per position, geometric tract law, and extraction of the tract into a new lineage.
-2. The ancestral graph with conversion and crossover, its non-explosion, and the Kingman law of the marginal genealogy at each position.
+2. The full ancestral graph with conversion and crossover, without a cutoff on initiation gaps to the left, its non-explosion, and the Kingman law of the marginal genealogy at each position.
 3. The expected number of topology shifts caused by conversion in a sample (Wiuf and Hein 2000).
 4. The ClonalOrigin model: the density of a conversion set given the clonal frame (equation (3) of Vaughan et al.), and its relation to the full coalescent with gene conversion.
 

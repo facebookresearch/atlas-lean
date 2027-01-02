@@ -5,4 +5,4 @@ if and only if exactly one cell carries a state. Its tape symbols can be arbitra
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The characterization of encoded rows by a unique marked cell is proved here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. The characterization of encoded rows by a unique marked cell is proved here.

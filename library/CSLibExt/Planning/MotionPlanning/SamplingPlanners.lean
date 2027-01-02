@@ -1245,86 +1245,26 @@ private theorem treeCostsAux_tight {C : Type} [DecidableEq C]
             have hnodup' : (((u, cu) :: acc).map Prod.fst).Nodup := by
               simp only [List.map_cons]
               exact List.nodup_cons.mpr ⟨h, hnodup⟩
-            have hacc' : ∀ kv ∈ (u, cu) :: acc, (kv.1 = start ∧ kv.2 = (0, 1)) ∨
-                ∃ p, (p, kv.1) ∈ edges ∧ p ∈ ((u, cu) :: acc).map Prod.fst ∧
-                  p ≠ kv.1 ∧
-                  kv.2 = ccAdd (costToCome ((u, cu) :: acc) p) (O.cost p kv.1) := by
-              intro kv hmem
-              simp only [List.mem_cons] at hmem
-              cases hmem with
-              | inl heq =>
-                  subst heq
-                  have hhead := hqueue (u, cu) List.mem_cons_self
-                  cases hhead with
-                  | inl hstart => exact Or.inl hstart
-                  | inr hwit =>
-                      obtain ⟨p, hp_edge, hp_mem, hp_ne, hp_eq⟩ := hwit
-                      have hp_mem' : p ∈ ((u, cu) :: acc).map Prod.fst := by
-                        simp only [List.map_cons, List.mem_cons]
-                        exact Or.inr hp_mem
-                      have hne : u ≠ p := by
-                        intro heq
-                        apply h
-                        rw [heq]
-                        exact hp_mem
-                      have hcost : costToCome ((u, cu) :: acc) p =
-                          costToCome acc p :=
-                        costToCome_cons_ne acc u p cu hne
-                      exact Or.inr ⟨p, hp_edge, hp_mem', hp_ne, by
-                        rw [hcost]
-                        exact hp_eq⟩
-              | inr hmem_acc =>
-                  have hold := hacc kv hmem_acc
-                  cases hold with
-                  | inl hstart => exact Or.inl hstart
-                  | inr hwit =>
-                      obtain ⟨p, hp_edge, hp_mem, hp_ne, hp_eq⟩ := hwit
-                      have hp_mem' : p ∈ ((u, cu) :: acc).map Prod.fst := by
-                        simp only [List.map_cons, List.mem_cons]
-                        exact Or.inr hp_mem
-                      have hne : u ≠ p := by
-                        intro heq
-                        apply h
-                        rw [heq]
-                        exact hp_mem
-                      have hcost : costToCome ((u, cu) :: acc) p =
-                          costToCome acc p :=
-                        costToCome_cons_ne acc u p cu hne
-                      exact Or.inr ⟨p, hp_edge, hp_mem', hp_ne, by
-                        rw [hcost]
-                        exact hp_eq⟩
-            have hqueue' : ∀ kv ∈ tail ++ edges.filterMap (fun e =>
-                if e.1 = u then
-                  if e.2 ∈ ((u, cu) :: acc).map Prod.fst then none
-                  else some (e.2, ccAdd cu (O.cost u e.2))
-                else none),
+            have preserve (kv : C × Int × Nat) (hkv : kv ∈ acc ∨ kv ∈ (u, cu) :: tail) :
                 (kv.1 = start ∧ kv.2 = (0, 1)) ∨
                 ∃ p, (p, kv.1) ∈ edges ∧ p ∈ ((u, cu) :: acc).map Prod.fst ∧
-                  p ≠ kv.1 ∧
-                  kv.2 = ccAdd (costToCome ((u, cu) :: acc) p) (O.cost p kv.1) := by
-              intro kv hmem
+                  p ≠ kv.1 ∧ kv.2 = ccAdd (costToCome ((u, cu) :: acc) p) (O.cost p kv.1) := by
+              rcases hkv.elim (hacc kv) (hqueue kv) with hs | ⟨p, he, hp, hne, heq⟩
+              · exact Or.inl hs
+              · have hup : u ≠ p := fun e => h (e.symm ▸ hp)
+                refine Or.inr ⟨p, he, List.mem_cons_of_mem u hp, hne, ?_⟩
+                rw [costToCome_cons_ne _ _ _ _ hup]
+                exact heq
+            refine ih _ _ hnodup' ?_ ?_
+            · intro kv hmem
+              rcases List.mem_cons.mp hmem with rfl | hmem
+              · exact preserve _ (.inr List.mem_cons_self)
+              · exact preserve _ (.inl hmem)
+            · intro kv hmem
               rw [List.mem_append] at hmem
               cases hmem with
               | inl htail =>
-                  have hold := hqueue kv (List.mem_cons_of_mem (u, cu) htail)
-                  cases hold with
-                  | inl hstart => exact Or.inl hstart
-                  | inr hwit =>
-                      obtain ⟨p, hp_edge, hp_mem, hp_ne, hp_eq⟩ := hwit
-                      have hp_mem' : p ∈ ((u, cu) :: acc).map Prod.fst := by
-                        simp only [List.map_cons, List.mem_cons]
-                        exact Or.inr hp_mem
-                      have hne : u ≠ p := by
-                        intro heq
-                        apply h
-                        rw [heq]
-                        exact hp_mem
-                      have hcost : costToCome ((u, cu) :: acc) p =
-                          costToCome acc p :=
-                        costToCome_cons_ne acc u p cu hne
-                      exact Or.inr ⟨p, hp_edge, hp_mem', hp_ne, by
-                        rw [hcost]
-                        exact hp_eq⟩
+                  exact preserve kv (.inr (List.mem_cons_of_mem _ htail))
               | inr hchild =>
                   rw [List.mem_filterMap] at hchild
                   obtain ⟨e, he_mem, he_eq⟩ := hchild
@@ -1355,7 +1295,6 @@ private theorem treeCostsAux_tight {C : Type} [DecidableEq C]
                       exact Or.inr ⟨u, hmem_edge, hu_mem, hne_uv, by rw [hcu]⟩
                   · simp only [he1, ite_false] at he_eq
                     simp at he_eq
-            exact ih _ _ hnodup' hacc' hqueue'
 
 private def unseenEdges {C : Type} [DecidableEq C] :
     List (C × C) → List C → Nat
@@ -2145,8 +2084,6 @@ def IsParentChain {C : Type} (edges : List (C × C)) : List C → Prop
 theorem chain_all_gt {C : Type} [DecidableEq C] (O : Oracles C)
     (verts : List C) (edges : List (C × C)) (start : C)
     (costs : List (C × (Int × Nat)))
-    (hstart : start ∈ verts) (hnd : verts.Nodup)
-    (htgt : ∀ e ∈ edges, e.2 ∈ verts)
     (hnodup : (edges.map Prod.snd).Nodup)
     (hnoself : ∀ e ∈ edges, e.1 ≠ e.2)
     (hnotgt : ∀ e ∈ edges, e.2 ≠ start)
@@ -2187,8 +2124,6 @@ theorem chain_all_gt {C : Type} [DecidableEq C] (O : Oracles C)
 theorem parentChain_nodup {C : Type} [DecidableEq C] (O : Oracles C)
     (verts : List C) (edges : List (C × C)) (start : C)
     (costs : List (C × (Int × Nat)))
-    (hstart : start ∈ verts) (hnd : verts.Nodup)
-    (htgt : ∀ e ∈ edges, e.2 ∈ verts)
     (hnodup : (edges.map Prod.snd).Nodup)
     (hnoself : ∀ e ∈ edges, e.1 ≠ e.2)
     (hnotgt : ∀ e ∈ edges, e.2 ≠ start)
@@ -2204,7 +2139,7 @@ theorem parentChain_nodup {C : Type} [DecidableEq C] (O : Oracles C)
       simp only [List.nodup_cons]
       constructor
       · intro hcon
-        have hlt := chain_all_gt O verts edges start costs hstart hnd htgt
+        have hlt := chain_all_gt O verts edges start costs
           hnodup hnoself hnotgt hfresh u rest hchain hcost u hcon
         exact (lt_self_iff_false _).mp hlt
       · cases rest with
@@ -2502,35 +2437,12 @@ private theorem PPath.mem_source {C : Type} {edges : List (C × C)} {u v : C} {k
       rw [PPath.verts_step]
       exact List.mem_append_left _ ih
 
-/-- Two edges with the same target in a target-nodup list are equal. -/
-private theorem pair_eq_of_snd_mem_of_nodup {C : Type} {edges : List (C × C)}
-    (hnd : (edges.map Prod.snd).Nodup) {e1 e2 : C × C}
-    (h1 : e1 ∈ edges) (h2 : e2 ∈ edges) (hsnd : e1.2 = e2.2) : e1 = e2 := by
-  induction edges generalizing e1 e2 with
-  | nil => simp at h1
-  | cons hd tl ih =>
-      simp only [List.map_cons] at hnd
-      rw [List.nodup_cons] at hnd
-      obtain ⟨hnmem, hnd_tl⟩ := hnd
-      simp only [List.mem_cons] at h1 h2
-      rcases h1 with rfl | h1 <;> rcases h2 with rfl | h2
-      · rfl
-      · exfalso
-        apply hnmem
-        rw [hsnd]
-        exact List.mem_map_of_mem h2
-      · exfalso
-        apply hnmem
-        rw [← hsnd]
-        exact List.mem_map_of_mem h1
-      · exact ih hnd_tl h1 h2 hsnd
-
 /-- Predecessors with the same target coincide. -/
 private theorem pred_eq_of_mem_of_nodup {C : Type} {edges : List (C × C)}
     (hnd : (edges.map Prod.snd).Nodup) {w w' v : C}
     (h1 : (w, v) ∈ edges) (h2 : (w', v) ∈ edges) : w = w' := by
   have hpair : (w, v) = (w', v) :=
-    pair_eq_of_snd_mem_of_nodup hnd h1 h2 rfl
+    List.inj_on_of_nodup_map hnd h1 h2 rfl
   simpa using congrArg Prod.fst hpair
 
 /-- Tail vertex is fresh in a simple path. -/
@@ -2542,8 +2454,8 @@ private theorem not_mem_of_nodup_append_singleton {C : Type} {l : List C} {a : C
   exact hne rfl
 
 private theorem pcost_eq_of_verts_eq_aux {C : Type} (O : Oracles C)
-    {edges : List (C × C)} {u : C} {v : C} {k : Nat} (p : PPath edges u v k) :
-    ∀ {j : Nat} (q : PPath edges u v j),
+    {edges edges' : List (C × C)} {u : C} {v : C} {k : Nat} (p : PPath edges u v k) :
+    ∀ {j : Nat} (q : PPath edges' u v j),
       p.verts = q.verts → pcost O p = pcost O q := by
   induction p with
   | refl =>
@@ -2629,23 +2541,6 @@ theorem pcost_eq_of_simple {C : Type} (O : Oracles C) {edges : List (C × C)}
     (hp : p.verts.Nodup) (hq : q.verts.Nodup) : pcost O p = pcost O q := by
   exact pcost_eq_of_verts_eq O p q (PPath.verts_eq_of_simple hnd p q hp hq)
 
-private theorem start_mem_verts_aux {S : Type} {edges : List (S × S)} {start v : S} {k : Nat}
-    (p : PPath edges start v k) : start ∈ p.verts := by
-  induction p with
-  | refl => simp [PPath.verts_refl]
-  | @step u v k q h ih =>
-      rw [PPath.verts_step]
-      exact List.mem_append.mpr (Or.inl ih)
-
-private theorem recomputeCosts_cost_start_uncond_aux {C : Type} [DecidableEq C]
-    (O : Oracles C) (verts : List C) (edges : List (C × C)) (start : C) :
-    costToCome (recomputeCosts O verts edges start) start = (0, 1) := by
-  unfold recomputeCosts
-  rw [treeCostsAux_cons_new]
-  · refine (treeCostsAux_cost_mem _ _ _ _ _ _ (by simp)).trans ?_
-    first | exact costToCome_cons_eq | simp [costToCome_cons_eq]
-  simp
-
 theorem pairVal_costToCome_recomputeCosts {S : Type} [DecidableEq S]
     (O : Oracles S) (verts : List S) (edges : List (S × S)) (start v : S)
     (h_end : ∀ e ∈ edges, e.1 ∈ verts ∧ e.2 ∈ verts)
@@ -2655,7 +2550,7 @@ theorem pairVal_costToCome_recomputeCosts {S : Type} [DecidableEq S]
     pairVal (costToCome (recomputeCosts O verts edges start) v) = pcost O p := by
   induction p with
   | refl =>
-      have hcost := recomputeCosts_cost_start_uncond_aux O verts edges start
+      have hcost := recomputeCosts_cost_start O verts edges start
       simp [hcost, pairVal_init, pcost_refl]
   | @step u v k q h ih =>
       have hu_mem : u ∈ verts := (h_end _ h).1
@@ -2663,16 +2558,11 @@ theorem pairVal_costToCome_recomputeCosts {S : Type} [DecidableEq S]
       have hq_nodup : q.verts.Nodup := List.Nodup.of_append_left hsimple
       have ih_eq := ih hu_mem hq_nodup
       have v_mem := recomputeCosts_mem_of_path O verts edges start v _ (q.step h)
-      have hv_notmem : v ∉ q.verts := by
-        intro hmem
-        have hdisj := (List.nodup_append.mp hsimple).2.2
-        have hvv : v ≠ v := hdisj v hmem v (by simp)
-        exact hvv rfl
-      have hstart_mem : start ∈ q.verts := start_mem_verts_aux q
+      have hv_notmem : v ∉ q.verts := not_mem_of_nodup_append_singleton hsimple
       have v_ne_start : v ≠ start := by
         intro heq
         subst heq
-        exact hv_notmem hstart_mem
+        exact hv_notmem q.mem_source
       obtain ⟨c, hmem_entry, heq_entry⟩ := costToCome_mem_entry _ v v_mem
       have htight := recomputeCosts_tight_pair O verts edges start v c hmem_entry
       rcases htight with ⟨heq_start, hc0⟩ | ⟨u_tight, h_edge_tight, h_mem_tight, h_ne_tight, h_eq_tight⟩
@@ -2695,50 +2585,14 @@ theorem pairVal_costToCome_recomputeCosts {S : Type} [DecidableEq S]
           pairVal_ccAdd _ _ (ne_of_gt hu_pos)
         rw [h_eq, hadd, ih_eq, pcost_step]
 
-
-private theorem findParent_cons_eq_aux {S : Type} [DecidableEq S]
-    (e : S × S) (rest : List (S × S)) (x : S) (h : e.2 = x) :
-    findParent (e :: rest) x = some e.1 := by
-  simp [findParent, h]
-
-private theorem findParent_cons_ne_aux {S : Type} [DecidableEq S]
-    (e : S × S) (rest : List (S × S)) (x : S) (h : ¬ e.2 = x) :
-    findParent (e :: rest) x = findParent rest x := by
-  simp [findParent, h]
-
 private theorem findParent_some_of_mem_aux {S : Type} [DecidableEq S]
     (edges : List (S × S)) (u x : S)
     (hmem : (u, x) ∈ edges) (hnd : (edges.map Prod.snd).Nodup) :
     findParent edges x = some u := by
-  induction edges with
-  | nil =>
-    simp at hmem
-  | cons e rest ih =>
-    simp only [List.map] at hnd
-    rw [List.nodup_cons] at hnd
-    obtain ⟨hnotin, hndTail⟩ := hnd
-    simp at hmem
-    cases hmem with
-    | inl heq =>
-      have heq2 : e.2 = x := by
-        have h := congrArg Prod.snd heq
-        simp at h
-        exact h.symm
-      have heq1 : e.1 = u := by
-        have h := congrArg Prod.fst heq
-        simp at h
-        exact h.symm
-      rw [findParent_cons_eq_aux _ _ _ heq2, heq1]
-    | inr htail =>
-      have hne : ¬ e.2 = x := by
-        intro heq
-        rw [heq] at hnotin
-        have hmemMap : x ∈ rest.map Prod.snd := by
-          rw [List.mem_map]
-          exact ⟨(u, x), htail, rfl⟩
-        exact hnotin hmemMap
-      rw [findParent_cons_ne_aux _ _ _ hne]
-      exact ih htail hndTail
+  cases h : findParent edges x with
+  | none => exact (findParent_none_notmem edges x u h hmem).elim
+  | some p =>
+    exact congrArg some (pred_eq_of_mem_of_nodup hnd (findParent_some_mem edges x p h) hmem)
 
 private theorem parentChain_zero_aux {S : Type} [DecidableEq S]
     (edges : List (S × S)) (start v : S) :
@@ -2779,52 +2633,6 @@ private theorem parentChain_mem_self_aux {S : Type} [DecidableEq S]
       | some u =>
         rw [parentChain_succ_of_ne_some_aux _ _ _ _ _ h hfind]
         simp
-
-private theorem parentChain_mono_succ_aux {S : Type} [DecidableEq S]
-    (edges : List (S × S)) (start : S) (k : Nat) :
-    ∀ (v w : S), w ∈ parentChain edges start v k → w ∈ parentChain edges start v (k + 1) := by
-  induction k with
-  | zero =>
-    intro v w hmem
-    rw [parentChain_zero_aux] at hmem
-    simp at hmem
-    subst hmem
-    apply parentChain_mem_self_aux
-  | succ k ih =>
-    intro v w hmem
-    by_cases heq : v = start
-    · rw [parentChain_succ_of_eq_aux _ _ _ _ heq] at hmem
-      rw [parentChain_succ_of_eq_aux _ _ _ _ heq]
-      exact hmem
-    · match hfind : findParent edges v with
-      | none =>
-        rw [parentChain_succ_of_ne_none_aux _ _ _ _ heq hfind] at hmem
-        rw [parentChain_succ_of_ne_none_aux _ _ _ _ heq hfind]
-        exact hmem
-      | some u =>
-        rw [parentChain_succ_of_ne_some_aux _ _ _ _ _ heq hfind] at hmem
-        rw [parentChain_succ_of_ne_some_aux _ _ _ _ _ heq hfind]
-        simp [List.mem_cons] at hmem ⊢
-        cases hmem with
-        | inl heq2 => exact Or.inl heq2
-        | inr htail => exact Or.inr (ih u w htail)
-
-private theorem parentChain_mono_le_aux {S : Type} [DecidableEq S]
-    (edges : List (S × S)) (start v w : S) (k n : Nat)
-    (hle : k ≤ n) (hmem : w ∈ parentChain edges start v k) :
-    w ∈ parentChain edges start v n := by
-  induction n generalizing k with
-  | zero =>
-    have heq : k = 0 := Nat.le_zero.mp hle
-    subst heq
-    exact hmem
-  | succ n ih =>
-    by_cases heq : k = n + 1
-    · subst heq
-      exact hmem
-    · have hle' : k ≤ n := by omega
-      have hmid := ih k hle' hmem
-      exact parentChain_mono_succ_aux edges start n v w hmid
 
 private theorem parentChain_stable_succ_aux {S : Type} [DecidableEq S]
     (edges : List (S × S)) (start : S) (k : Nat) :
@@ -2881,53 +2689,6 @@ private theorem parentChain_stable_le_aux {S : Type} [DecidableEq S]
       rw [hstep]
       exact heqMid
 
-private theorem ppath_start_mem_aux {S : Type}
-    {edges : List (S × S)} {start v : S} {k : Nat}
-    (p : PPath edges start v k) : start ∈ p.verts := by
-  induction p with
-  | refl =>
-    rw [PPath.verts_refl]
-    simp
-  | step q _ ih =>
-    rw [PPath.verts_step]
-    simp [List.mem_append, ih]
-
-private theorem nodup_append_singleton_left_aux {S : Type}
-    (l : List S) (a : S) (h : (l ++ [a]).Nodup) : l.Nodup := by
-  induction l with
-  | nil =>
-    exact List.nodup_nil
-  | cons hd tl ih =>
-    simp only [List.cons_append, List.nodup_cons] at h ⊢
-    obtain ⟨hnotin, htail⟩ := h
-    have hnotin_tl : hd ∉ tl := by
-      intro hmem
-      apply hnotin
-      rw [List.mem_append]
-      exact Or.inl hmem
-    exact ⟨hnotin_tl, ih htail⟩
-
-private theorem not_mem_of_nodup_append_singleton_aux {S : Type}
-    (l : List S) (a : S) (h : (l ++ [a]).Nodup) : a ∉ l := by
-  induction l with
-  | nil =>
-    simp
-  | cons hd tl ih =>
-    simp only [List.cons_append, List.nodup_cons] at h
-    obtain ⟨hnotin, htail⟩ := h
-    have hne : hd ≠ a := by
-      intro heq
-      apply hnotin
-      rw [List.mem_append]
-      exact Or.inr (by simp [heq])
-    intro hmem
-    simp [List.mem_cons] at hmem
-    cases hmem with
-    | inl heq =>
-      exact hne heq.symm
-    | inr hmem_tl =>
-      exact (ih htail) hmem_tl
-
 private theorem ppath_verts_reverse_eq_parentChain_aux {S : Type} [DecidableEq S]
     {edges : List (S × S)} {start : S} {v : S} {k : Nat}
     (p : PPath edges start v k)
@@ -2939,14 +2700,12 @@ private theorem ppath_verts_reverse_eq_parentChain_aux {S : Type} [DecidableEq S
   | step q hmem ih =>
     rename_i u w kk
     rw [PPath.verts_step] at hp
-    have hq : q.verts.Nodup := nodup_append_singleton_left_aux _ _ hp
+    have hq : q.verts.Nodup := nodup_of_append_singleton _ _ hp
     have ih' := ih hq
     have hne : w ≠ start := by
       intro heq
       subst heq
-      have hstart := ppath_start_mem_aux q
-      have hnot := not_mem_of_nodup_append_singleton_aux _ _ hp
-      exact hnot hstart
+      exact not_mem_of_nodup_append_singleton hp q.mem_source
     have hfind : findParent edges w = some u := findParent_some_of_mem_aux edges u w hmem hnd
     rw [PPath.verts_step]
     rw [List.reverse_append, List.reverse_singleton]
@@ -2965,20 +2724,11 @@ theorem mem_parentChain_iff_mem_verts {S : Type} [DecidableEq S]
     PPath.simple_length_le verts hstart (fun e he => (h_end e he).2) hvnd p hp
   have hle : k ≤ verts.length := Nat.le_of_succ_le hle1
   have hrev := ppath_verts_reverse_eq_parentChain_aux p hnd hp
-  have hstart_mem := ppath_start_mem_aux p
   have hstart_chain : start ∈ parentChain edges start v k := by
     rw [← hrev]
-    exact List.mem_reverse.mpr hstart_mem
+    exact List.mem_reverse.mpr p.mem_source
   have hstable := parentChain_stable_le_aux edges start v k verts.length hstart_chain hle
-  constructor
-  · intro hmem
-    have hmem_rev : w ∈ p.verts.reverse := List.mem_reverse.mpr hmem
-    rw [hrev] at hmem_rev
-    exact parentChain_mono_le_aux edges start v w k verts.length hle hmem_rev
-  · intro hmemL
-    rw [hstable] at hmemL
-    rw [← hrev] at hmemL
-    exact List.mem_reverse.mp hmemL
+  rw [hstable, ← hrev, List.mem_reverse]
 
 private theorem ppath_split {S : Type} [DecidableEq S] (O : Oracles S)
     {edges : List (S × S)} {start v w : S} {k : ℕ}
@@ -3094,34 +2844,42 @@ theorem shiftCosts_cons_of_notmem {S : Type} [DecidableEq S] (edges : List (S ×
       (a, b) :: shiftCosts edges start w n d tl := by
   rw [shiftCosts_cons, ite_eq_right hmem]
 
+private theorem costToCome_map_shift {S : Type} [DecidableEq S]
+    (edges : List (S × S)) (start w v : S) (n : ℕ) (f : Int × Nat → Int × Nat)
+    (costs : List (S × Int × Nat))
+    (hcosted : w ∈ parentChain edges start v n → v ∈ costs.map Prod.fst) :
+    costToCome (costs.map fun e =>
+      if w ∈ parentChain edges start e.1 n then (e.1, f e.2) else e) v =
+      if w ∈ parentChain edges start v n then f (costToCome costs v) else costToCome costs v := by
+  induction costs with
+  | nil =>
+    have h : w ∉ parentChain edges start v n := fun hw => List.not_mem_nil (hcosted hw)
+    rw [ite_eq_right h]
+    rfl
+  | cons hd tl ih =>
+    obtain ⟨a, b⟩ := hd
+    rw [List.map_cons]
+    by_cases hav : a = v
+    · subst a
+      rw [costToCome_cons_eq]
+      by_cases h : w ∈ parentChain edges start v n
+      · rw [ite_eq_left h, costToCome_cons_eq, ite_eq_left h]
+      · rw [ite_eq_right h, costToCome_cons_eq, ite_eq_right h]
+    · have ht : w ∈ parentChain edges start v n → v ∈ tl.map Prod.fst :=
+        fun hw => (List.mem_cons.mp (hcosted hw)).resolve_left (Ne.symm hav)
+      rw [costToCome_cons_ne _ _ _ _ hav]
+      by_cases h : w ∈ parentChain edges start a n
+      · rw [ite_eq_left h, costToCome_cons_ne _ _ _ _ hav, ih ht]
+      · rw [ite_eq_right h, costToCome_cons_ne _ _ _ _ hav, ih ht]
+
 theorem costToCome_shiftCosts_of_mem {S : Type} [DecidableEq S]
     (edges : List (S × S)) (start w v : S) (n : ℕ) (d : Rat)
     (costs : List (S × Int × Nat)) (hcosted : v ∈ costs.map Prod.fst)
     (hmem : w ∈ parentChain edges start v n) :
     costToCome (shiftCosts edges start w n d costs) v = ccAdd (costToCome costs v) d
   := by
-  induction costs with
-  | nil =>
-    simp at hcosted
-  | cons hd tl ih =>
-    obtain ⟨a, b⟩ := hd
-    have hcc : ∀ (x y : S) (c : Int × Nat) (r : List (S × (Int × Nat))),
-        costToCome ((x, c) :: r) y = (if x = y then c else costToCome r y) :=
-      fun x y c r => rfl
-    by_cases hav : a = v
-    · rw [← hav] at hmem
-      rw [shiftCosts_cons_of_mem _ _ _ _ _ _ _ _ hmem, hcc, hcc, ite_eq_left hav, ite_eq_left hav]
-    · have hne : v ≠ a := fun h => hav h.symm
-      have hcosted_tl : v ∈ tl.map Prod.fst := by
-        have h := hcosted
-        simp only [List.map_cons, List.mem_cons] at h
-        exact h.resolve_left hne
-      by_cases hchain : w ∈ parentChain edges start a n
-      · rw [shiftCosts_cons_of_mem _ _ _ _ _ _ _ _ hchain, hcc, hcc, ite_eq_right hav, ite_eq_right hav]
-        exact ih hcosted_tl
-      · rw [shiftCosts_cons_of_notmem _ _ _ _ _ _ _ _ hchain, hcc, hcc, ite_eq_right hav,
-          ite_eq_right hav]
-        exact ih hcosted_tl
+  exact (costToCome_map_shift edges start w v n (fun c => ccAdd c d) costs
+    (fun _ => hcosted)).trans (ite_eq_left hmem)
 
 theorem costToCome_shiftCosts_of_notmem {S : Type} [DecidableEq S]
     (edges : List (S × S)) (start w v : S) (n : ℕ) (d : Rat)
@@ -3129,23 +2887,8 @@ theorem costToCome_shiftCosts_of_notmem {S : Type} [DecidableEq S]
     (hmem : w ∉ parentChain edges start v n) :
     costToCome (shiftCosts edges start w n d costs) v = costToCome costs v
   := by
-  induction costs with
-  | nil =>
-    rfl
-  | cons hd tl ih =>
-    obtain ⟨a, b⟩ := hd
-    have hcc : ∀ (x y : S) (c : Int × Nat) (r : List (S × (Int × Nat))),
-        costToCome ((x, c) :: r) y = (if x = y then c else costToCome r y) :=
-      fun x y c r => rfl
-    by_cases hav : a = v
-    · rw [← hav] at hmem
-      rw [shiftCosts_cons_of_notmem _ _ _ _ _ _ _ _ hmem, hcc, hcc, ite_eq_left hav, ite_eq_left hav]
-    · by_cases hchain : w ∈ parentChain edges start a n
-      · rw [shiftCosts_cons_of_mem _ _ _ _ _ _ _ _ hchain, hcc, hcc, ite_eq_right hav, ite_eq_right hav]
-        exact ih
-      · rw [shiftCosts_cons_of_notmem _ _ _ _ _ _ _ _ hchain, hcc, hcc, ite_eq_right hav,
-          ite_eq_right hav]
-        exact ih
+  exact (costToCome_map_shift edges start w v n (fun c => ccAdd c d) costs
+    (fun hw => (hmem hw).elim)).trans (ite_eq_right hmem)
 
 theorem shiftCosts_keys {S : Type} [DecidableEq S] (edges : List (S × S))
     (start w : S) (n : ℕ) (d : Rat) (costs : List (S × Int × Nat)) :
@@ -3181,27 +2924,6 @@ def shiftCostsPair {S : Type} [DecidableEq S] (edges : List (S × S)) (start w :
   costs.map (fun e =>
     if w ∈ parentChain edges start e.1 n then (e.1, ccAddPair e.2 d) else e)
 
-private theorem shiftCostsPair_cons {S : Type} [DecidableEq S] (edges : List (S × S))
-    (start w : S) (n : ℕ) (d : Int × Nat) (a : S) (b : Int × Nat)
-    (tl : List (S × Int × Nat)) :
-    shiftCostsPair edges start w n d ((a, b) :: tl) =
-      (if w ∈ parentChain edges start a n then (a, ccAddPair b d) else (a, b)) ::
-        shiftCostsPair edges start w n d tl := rfl
-
-private theorem shiftCostsPair_cons_of_mem {S : Type} [DecidableEq S] (edges : List (S × S))
-    (start w : S) (n : ℕ) (d : Int × Nat) (a : S) (b : Int × Nat)
-    (tl : List (S × Int × Nat)) (hmem : w ∈ parentChain edges start a n) :
-    shiftCostsPair edges start w n d ((a, b) :: tl) =
-      (a, ccAddPair b d) :: shiftCostsPair edges start w n d tl := by
-  rw [shiftCostsPair_cons, ite_eq_left hmem]
-
-private theorem shiftCostsPair_cons_of_notmem {S : Type} [DecidableEq S] (edges : List (S × S))
-    (start w : S) (n : ℕ) (d : Int × Nat) (a : S) (b : Int × Nat)
-    (tl : List (S × Int × Nat)) (hmem : w ∉ parentChain edges start a n) :
-    shiftCostsPair edges start w n d ((a, b) :: tl) =
-      (a, b) :: shiftCostsPair edges start w n d tl := by
-  rw [shiftCostsPair_cons, ite_eq_right hmem]
-
 theorem costToCome_shiftCostsPair_of_mem {S : Type} [DecidableEq S]
     (edges : List (S × S)) (start w v : S) (n : ℕ) (d : Int × Nat)
     (costs : List (S × Int × Nat)) (hcosted : v ∈ costs.map Prod.fst)
@@ -3209,28 +2931,8 @@ theorem costToCome_shiftCostsPair_of_mem {S : Type} [DecidableEq S]
     costToCome (shiftCostsPair edges start w n d costs) v =
       ccAddPair (costToCome costs v) d
   := by
-  induction costs with
-  | nil =>
-    simp at hcosted
-  | cons hd tl ih =>
-    obtain ⟨a, b⟩ := hd
-    have hcc : ∀ (x y : S) (c : Int × Nat) (r : List (S × (Int × Nat))),
-        costToCome ((x, c) :: r) y = (if x = y then c else costToCome r y) :=
-      fun x y c r => rfl
-    by_cases hav : a = v
-    · rw [← hav] at hmem
-      rw [shiftCostsPair_cons_of_mem _ _ _ _ _ _ _ _ hmem, hcc, hcc, ite_eq_left hav, ite_eq_left hav]
-    · have hne : v ≠ a := fun h => hav h.symm
-      have hcosted_tl : v ∈ tl.map Prod.fst := by
-        have h := hcosted
-        simp only [List.map_cons, List.mem_cons] at h
-        exact h.resolve_left hne
-      by_cases hchain : w ∈ parentChain edges start a n
-      · rw [shiftCostsPair_cons_of_mem _ _ _ _ _ _ _ _ hchain, hcc, hcc, ite_eq_right hav, ite_eq_right hav]
-        exact ih hcosted_tl
-      · rw [shiftCostsPair_cons_of_notmem _ _ _ _ _ _ _ _ hchain, hcc, hcc, ite_eq_right hav,
-          ite_eq_right hav]
-        exact ih hcosted_tl
+  exact (costToCome_map_shift edges start w v n (fun c => ccAddPair c d) costs
+    (fun _ => hcosted)).trans (ite_eq_left hmem)
 
 theorem costToCome_shiftCostsPair_of_notmem {S : Type} [DecidableEq S]
     (edges : List (S × S)) (start w v : S) (n : ℕ) (d : Int × Nat)
@@ -3238,23 +2940,8 @@ theorem costToCome_shiftCostsPair_of_notmem {S : Type} [DecidableEq S]
     (hmem : w ∉ parentChain edges start v n) :
     costToCome (shiftCostsPair edges start w n d costs) v = costToCome costs v
   := by
-  induction costs with
-  | nil =>
-    rfl
-  | cons hd tl ih =>
-    obtain ⟨a, b⟩ := hd
-    have hcc : ∀ (x y : S) (c : Int × Nat) (r : List (S × (Int × Nat))),
-        costToCome ((x, c) :: r) y = (if x = y then c else costToCome r y) :=
-      fun x y c r => rfl
-    by_cases hav : a = v
-    · rw [← hav] at hmem
-      rw [shiftCostsPair_cons_of_notmem _ _ _ _ _ _ _ _ hmem, hcc, hcc, ite_eq_left hav, ite_eq_left hav]
-    · by_cases hchain : w ∈ parentChain edges start a n
-      · rw [shiftCostsPair_cons_of_mem _ _ _ _ _ _ _ _ hchain, hcc, hcc, ite_eq_right hav, ite_eq_right hav]
-        exact ih
-      · rw [shiftCostsPair_cons_of_notmem _ _ _ _ _ _ _ _ hchain, hcc, hcc, ite_eq_right hav,
-          ite_eq_right hav]
-        exact ih
+  exact (costToCome_map_shift edges start w v n (fun c => ccAddPair c d) costs
+    (fun hw => (hmem hw).elim)).trans (ite_eq_right hmem)
 
 theorem pairVal_costToCome_shiftCostsPair {S : Type} [DecidableEq S]
     (edges : List (S × S)) (start w v : S) (n : ℕ) (d : Int × Nat)
@@ -3272,44 +2959,23 @@ theorem shiftCostsPair_denoms {S : Type} [DecidableEq S] (edges : List (S × S))
     (hd : 0 < d.2) (h : DenomsPos costs) :
     DenomsPos (shiftCostsPair edges start w n d costs) := by
   induction costs with
-  | nil =>
+  | nil => exact h
+  | cons e tl ih =>
     intro kv hmem
-    simp [shiftCostsPair] at hmem
-  | cons hhead tl ih =>
-    obtain ⟨a, b⟩ := hhead
-    have h_head : 0 < b.2 := h (a, b) (by simp)
-    have h_tail : DenomsPos tl := fun kv hmem => h kv (by simp [hmem])
-    have ih' := ih h_tail
-    by_cases hchain : w ∈ parentChain edges start a n
-    · rw [shiftCostsPair_cons_of_mem _ _ _ _ _ _ _ _ hchain]
-      intro kv hmem
-      simp only [List.mem_cons] at hmem
-      cases hmem with
-      | inl heq =>
-        rw [heq]
-        exact ccAddPair_den_pos b d h_head hd
-      | inr hmem_tl =>
-        exact ih' kv hmem_tl
-    · rw [shiftCostsPair_cons_of_notmem _ _ _ _ _ _ _ _ hchain]
-      intro kv hmem
-      simp only [List.mem_cons] at hmem
-      cases hmem with
-      | inl heq =>
-        rw [heq]
-        exact h_head
-      | inr hmem_tl =>
-        exact ih' kv hmem_tl
-
-private theorem start_mem_verts {S : Type} {edges : List (S × S)} {u v : S}
-    {k : ℕ} (p : PPath edges u v k) : u ∈ p.verts := by
-  induction p with
-  | refl => simp [PPath.verts_refl]
-  | step q _ ih => simp [PPath.verts_step, ih]
+    simp only [shiftCostsPair, List.map_cons, List.mem_cons] at hmem
+    rcases hmem with rfl | hmem
+    · have he := h e List.mem_cons_self
+      by_cases hw : w ∈ parentChain edges start e.1 n
+      · rw [ite_eq_left hw]
+        exact ccAddPair_den_pos _ _ he hd
+      · rw [ite_eq_right hw]
+        exact he
+    · exact ih (fun x hx => h x (List.mem_cons_of_mem e hx)) kv hmem
 
 private theorem step_target_ne_of_nodup {S : Type} {edges : List (S × S)}
     {w u V : S} {k : ℕ} (q' : PPath edges w u k)
     (h : (q'.verts ++ [V]).Nodup) : V ≠ w := by
-  have hw : w ∈ q'.verts := start_mem_verts q'
+  have hw : w ∈ q'.verts := q'.mem_source
   obtain ⟨_, _, hdisj⟩ := List.nodup_append.mp h
   exact Ne.symm (hdisj w hw V (by simp))
 
@@ -3325,39 +2991,6 @@ private theorem tail_append_singleton {S : Type} (l : List S) (V : S)
   | nil => exact absurd rfl hne
   | cons hd tl => rfl
 
-private theorem parentChain_zero_eq {S : Type} [DecidableEq S]
-    (edges : List (S × S)) (start v : S) :
-    parentChain edges start v 0 = [v] := rfl
-
-private theorem parentChain_succ_start_eq {S : Type} [DecidableEq S]
-    (edges : List (S × S)) (start v : S) (n : ℕ) (h : v = start) :
-    parentChain edges start v (n + 1) = [v] := by
-  have hunfold : parentChain edges start v (n + 1) =
-      (if v = start then [v] else match findParent edges v with
-        | none => [v]
-        | some u => v :: parentChain edges start u n) := rfl
-  rw [hunfold, ite_eq_left h]
-
-private theorem parentChain_succ_none_eq {S : Type} [DecidableEq S]
-    (edges : List (S × S)) (start v : S) (n : ℕ)
-    (hne : v ≠ start) (hfp : findParent edges v = none) :
-    parentChain edges start v (n + 1) = [v] := by
-  have hunfold : parentChain edges start v (n + 1) =
-      (if v = start then [v] else match findParent edges v with
-        | none => [v]
-        | some u => v :: parentChain edges start u n) := rfl
-  rw [hunfold, ite_eq_right hne, hfp]
-
-private theorem parentChain_succ_some_eq {S : Type} [DecidableEq S]
-    (edges : List (S × S)) (start v u : S) (n : ℕ)
-    (hne : v ≠ start) (hfp : findParent edges v = some u) :
-    parentChain edges start v (n + 1) = v :: parentChain edges start u n := by
-  have hunfold : parentChain edges start v (n + 1) =
-      (if v = start then [v] else match findParent edges v with
-        | none => [v]
-        | some u => v :: parentChain edges start u n) := rfl
-  rw [hunfold, ite_eq_right hne, hfp]
-
 private theorem parentChain_suffix_and_mem {S : Type} [DecidableEq S]
     (edges : List (S × S)) (start : S) (n : ℕ) (z x : S)
     (hx : x ∈ parentChain edges start z n)
@@ -3366,27 +2999,27 @@ private theorem parentChain_suffix_and_mem {S : Type} [DecidableEq S]
       ∧ start ∈ parentChain edges start x n := by
   induction n generalizing z x with
   | zero =>
-    rw [parentChain_zero_eq] at hx
+    rw [parentChain_zero_aux] at hx
     simp only [List.mem_singleton] at hx
     subst hx
     exact ⟨⟨[], by simp⟩, hz⟩
   | succ n ih =>
     by_cases hzz : z = start
     · subst hzz
-      rw [parentChain_succ_start_eq _ _ _ _ rfl] at hx
+      rw [parentChain_succ_of_eq_aux _ _ _ _ rfl] at hx
       simp only [List.mem_singleton] at hx
       subst hx
       exact ⟨⟨[], by simp⟩, hz⟩
     · cases hfp : findParent edges z with
       | none =>
-        rw [parentChain_succ_none_eq _ _ _ _ hzz hfp] at hx
+        rw [parentChain_succ_of_ne_none_aux _ _ _ _ hzz hfp] at hx
         simp only [List.mem_singleton] at hx
         subst hx
         exact ⟨⟨[], by simp⟩, hz⟩
       | some u =>
         have hchain : parentChain edges start z (n + 1) =
             z :: parentChain edges start u n :=
-          parentChain_succ_some_eq _ _ _ _ _ hzz hfp
+          parentChain_succ_of_ne_some_aux _ _ _ _ _ hzz hfp
         rw [hchain] at hx
         simp only [List.mem_cons] at hx
         rcases hx with rfl | hxmem
@@ -3399,13 +3032,8 @@ private theorem parentChain_suffix_and_mem {S : Type} [DecidableEq S]
             · exact (hzz h.symm).elim
             · exact h
           obtain ⟨⟨pre, hpre⟩, hstart_x⟩ := ih u x hxmem hstart_u
-          have hstab : parentChain edges start x (n + 1) =
-              parentChain edges start x n :=
-            parentChain_stable_le_aux _ _ _ _ _ hstart_x (by omega)
-          have hmono : start ∈ parentChain edges start x (n + 1) :=
-            parentChain_mono_le_aux _ _ _ _ _ _ (by omega) hstart_x
-          refine ⟨⟨z :: pre, ?_⟩, hmono⟩
-          simp only [hchain, hpre, hstab, List.cons_append]
+          rw [parentChain_stable_succ_aux edges start n x hstart_x]
+          exact ⟨⟨z :: pre, by rw [hchain, hpre, List.cons_append]⟩, hstart_x⟩
 
 private theorem parentChain_suffix_of_mem {S : Type} [DecidableEq S]
     (edges : List (S × S)) (start : S) (n : ℕ) (z x : S)
@@ -3467,20 +3095,6 @@ private theorem mem_parentChain_trans {S : Type} [DecidableEq S]
   rw [hpre]
   exact List.mem_append_right pre hy
 
-private theorem mem_parentChain_self {S : Type} [DecidableEq S]
-    (edges : List (S × S)) (start v : S) (n : ℕ) :
-    v ∈ parentChain edges start v n := by
-  cases n with
-  | zero => simp [parentChain]
-  | succ n =>
-    simp only [parentChain]
-    by_cases h : v = start
-    · simp [h]
-    · simp [h]
-      cases hfp : findParent edges v
-      · simp
-      · simp
-
 private theorem end_mem_verts {S : Type} {edges : List (S × S)} {u v : S} {k : Nat}
     (p : PPath edges u v k) : v ∈ PPath.verts p := by
   induction p with
@@ -3501,7 +3115,7 @@ private theorem mem_parentChain_of_ppath_fixed {S : Type} [DecidableEq S]
   | refl =>
     intro hq hm hx hns
     simp only [Nat.zero_add]
-    exact mem_parentChain_self edges start _ m
+    exact parentChain_mem_self_aux edges start _ m
   | step p hmem ih =>
     intro hq hm hx hns
     rename_i u v j'
@@ -4007,8 +3621,6 @@ theorem parentChain_has_start {S : Type} [DecidableEq S] (O : Oracles S)
     (h_parent : ∀ v ∈ verts, v ≠ start → ∃ u, (u, v) ∈ edges)
     (h_end : ∀ e ∈ edges, e.1 ∈ verts ∧ e.2 ∈ verts)
     (h_costs : costs = recomputeCosts O verts edges start)
-    (h_start : start ∈ verts)
-    (h_verts_nodup : verts.Nodup)
     (h_notgt : ∀ e ∈ edges, e.2 ≠ start)
     (hcosted : ∀ x ∈ parentChain edges start v verts.length,
       x ∈ costs.map Prod.fst)
@@ -4029,7 +3641,6 @@ theorem parentChain_has_start {S : Type} [DecidableEq S] (O : Oracles S)
     simp only [List.mem_reverse] at hx
     exact hcosted x hx
   have hnodup := parentChain_nodup O verts edges start costs
-    h_start h_verts_nodup (fun e he => (h_end e he).2)
     h_nodup h_noself h_notgt h_costs
     ((parentChain edges start v verts.length).reverse)
     hchain hcosted_rev
@@ -4088,9 +3699,7 @@ theorem reachable_of_invar {S : Type} [DecidableEq S] (O : Oracles S)
     (h_noself : ∀ e ∈ edges, e.1 ≠ e.2)
     (h_parent : ∀ v ∈ verts, v ≠ start → ∃ u, (u, v) ∈ edges)
     (h_end : ∀ e ∈ edges, e.1 ∈ verts ∧ e.2 ∈ verts)
-    (h_verts_nodup : verts.Nodup)
     (h_costs : costs = recomputeCosts O verts edges start)
-    (h_start : start ∈ verts)
     (h_notgt : ∀ e ∈ edges, e.2 ≠ start)
     (h_all_costed : ∀ v ∈ verts, v ∈ costs.map Prod.fst) :
     ∀ v ∈ verts, ∃ k, Nonempty (PPath edges start v k) := by
@@ -4102,7 +3711,7 @@ theorem reachable_of_invar {S : Type} [DecidableEq S] (O : Oracles S)
       (parentChain_mem_verts edges verts start v verts.length h_end hv x hx)
   have hstart := parentChain_has_start O verts edges costs start v
     h_nodup h_noself h_parent h_end h_costs
-    h_start h_verts_nodup h_notgt hcosted hv
+    h_notgt hcosted hv
   exact parentChain_ppath edges start v verts.length hstart
 
 
@@ -4249,46 +3858,6 @@ private theorem shiftCosts_start_absent_of_source {S : Type} {edges : List (S ×
   · exact hwne heq.symm
   · exact hnostart e he heq
 
-private theorem ppath_verts_rev_head {S : Type} {edges : List (S × S)} {a v : S}
-    {k : ℕ} (p : PPath edges a v k) : p.verts.reverse.head? = some v := by
-  induction p with
-  | refl => simp [PPath.verts_refl]
-  | step p _ ih => simp [PPath.verts_step, List.reverse_append]
-
-private theorem shiftCosts_pcost_of_verts_eq {S : Type} (O : Oracles S)
-    {e₁ e₂ : List (S × S)} {a b : S} {k j : ℕ}
-    (p : PPath e₁ a b k) (q : PPath e₂ a b j)
-    (h : p.verts = q.verts) : pcost O p = pcost O q := by
-  induction p generalizing j with
-  | refl =>
-      cases q with
-      | refl => rfl
-      | step q' hmem =>
-          exfalso
-          have hlen := congrArg List.length h
-          rw [PPath.verts_refl, PPath.verts_step] at hlen
-          simp only [List.length_cons, List.length_nil, List.length_append] at hlen
-          rw [PPath.verts_length] at hlen
-          simp at hlen
-  | @step w _ _ p' hmem' ih =>
-      cases q with
-      | refl =>
-          exfalso
-          have hlen := congrArg List.length h
-          rw [PPath.verts_refl, PPath.verts_step] at hlen
-          simp only [List.length_cons, List.length_nil, List.length_append] at hlen
-          rw [PPath.verts_length] at hlen
-          simp at hlen
-      | step q' hmem'' =>
-          simp only [PPath.verts_step] at h
-          have h' : p'.verts = q'.verts := List.append_cancel_right h
-          have hlast : p'.verts.reverse.head? = q'.verts.reverse.head? := by rw [h']
-          simp only [ppath_verts_rev_head] at hlast
-          replace hlast := Option.some_inj.mp hlast
-          subst hlast
-          have ih' : pcost O p' = pcost O q' := ih _ h'
-          rw [pcost_step O p' hmem', pcost_step O q' hmem'', ih']
-
 private theorem ppath_verts_cons {S : Type} {edges : List (S × S)} {a v : S} {k : ℕ}
     (p : PPath edges a v k) : ∃ t, p.verts = a :: t := by
   induction p with
@@ -4391,9 +3960,9 @@ theorem shiftCosts_exact {S : Type} [DecidableEq S] (O : Oracles S)
         pcost O (PPath.step psT hsw_mem) = pcost O psT + O.cost s w :=
       pcost_step O psT hsw_mem
     have hpcost_psT : pcost O psT = pcost O ps :=
-      shiftCosts_pcost_of_verts_eq O psT ps hpsT_verts
+      pcost_eq_of_verts_eq_aux O psT ps hpsT_verts
     have hpcost_sfxT : pcost O sfxT = pcost O sfx :=
-      shiftCosts_pcost_of_verts_eq O sfxT sfx hsfxT_verts
+      pcost_eq_of_verts_eq_aux O sfxT sfx hsfxT_verts
     have hpcost_r_eq :
         pcost O r = (pcost O ps + O.cost s w) + pcost O sfx := by
       rw [hpcost_r, hpcost_mid, hpcost_psT, hpcost_sfxT]
@@ -4427,7 +3996,7 @@ theorem shiftCosts_exact {S : Type} [DecidableEq S] (O : Oracles S)
       have hL1_w_start := mem_parentChain_iff_mem_verts edges verts start w start
         hnd hvnd h_end hstart kw' pw hpw
       have hm : start ∈ parentChain edges start w verts.length :=
-        hL1_w_start.mp (start_mem_verts pw)
+        hL1_w_start.mp pw.mem_source
       have hns : start ∉ pre.verts :=
         shiftCosts_start_absent_of_source pre hnostart hwne
       have hw_chain_x := mem_parentChain_of_ppath_fixed hnd pre hpre_nodup
@@ -4437,7 +4006,7 @@ theorem shiftCosts_exact {S : Type} [DecidableEq S] (O : Oracles S)
       have hL1_x := mem_parentChain_iff_mem_verts edges verts start x start
         hnd hvnd h_end hstart ix pfx_x hpfx_x_nodup
       have hstart_chain_x : start ∈ parentChain edges start x verts.length :=
-        hL1_x.mp (start_mem_verts pfx_x)
+        hL1_x.mp pfx_x.mem_source
       have hstab := parentChain_stable_le_aux edges start x verts.length
         (jpre + verts.length) hstart_chain_x (Nat.le_add_left _ _)
       have hw_chain_x' : w ∈ parentChain edges start x verts.length := by
@@ -4450,7 +4019,7 @@ theorem shiftCosts_exact {S : Type} [DecidableEq S] (O : Oracles S)
       have hL1_s_start := mem_parentChain_iff_mem_verts edges verts start s start
         hnd hvnd h_end hstart ks' ps hps
       have hstart_chain_s : start ∈ parentChain edges start s verts.length :=
-        hL1_s_start.mp (start_mem_verts ps)
+        hL1_s_start.mp ps.mem_source
       have hw_chain_s : w ∈ parentChain edges start s verts.length :=
         mem_parentChain_trans edges start x w s verts.length hstart_chain_s
           hx_chain_s hw_chain_x'
@@ -4490,7 +4059,7 @@ theorem shiftCosts_exact {S : Type} [DecidableEq S] (O : Oracles S)
       (replaceParent edges s w) start v h_end' hnd' hstart hv _ qv
       hqv_nodup
     have hpcost_qv : pcost O qv = pcost O pv :=
-      shiftCosts_pcost_of_verts_eq O qv pv hqv_verts
+      pcost_eq_of_verts_eq_aux O qv pv hqv_verts
     rw [costToCome_shiftCosts_of_notmem edges start w v verts.length _ _
       hchain_notmem, hchar_v, hchar_v', hpcost_qv]
 
@@ -4621,12 +4190,11 @@ theorem shiftCostsPair_pairVal_eq_recomputeCosts {S : Type} [DecidableEq S] (O :
     (costs : List (S × Int × Nat))
     (h_end : ∀ e ∈ edges, e.1 ∈ verts ∧ e.2 ∈ verts)
     (hnd : (edges.map Prod.snd).Nodup)
-    (hnoself : ∀ e ∈ edges, e.1 ≠ e.2)
     (hnostart : ∀ e ∈ edges, e.2 ≠ start)
     (hparent : ∀ x ∈ verts, x ≠ start → ∃ u, (u, x) ∈ edges)
     (hvnd : verts.Nodup) (hstart : start ∈ verts)
     (hreach : ∀ v ∈ verts, ∃ k, Nonempty (PPath edges start v k))
-    (hs : s ∈ verts) (hw : w ∈ verts) (hwne : w ≠ start) (hsw : s ≠ w)
+    (hs : s ∈ verts) (hw : w ∈ verts) (hwne : w ≠ start)
     (hnotanc : w ∉ parentChain edges start s verts.length)
     (hden : DenomsPos costs)
     (hcosted : ∀ v ∈ verts, v ∈ costs.map Prod.fst)
@@ -4840,7 +4408,7 @@ theorem extendStar_invar {S : Type} [DecidableEq S] (O : Oracles S)
               h.edges_endpoints hp_verts x hx)
           have hstart_chain : start ∈ parentChain edges start p verts.length :=
             parentChain_has_start O verts edges costs start p h.targets_nodup h.no_self h.has_parent
-              h.edges_endpoints h.costs_eq h.start_mem h.verts_nodup
+              h.edges_endpoints h.costs_eq
               h.target_ne_start hcosted hp_verts
           have hchain_eq : parentChain ((p, x) :: edges) start p verts.length =
               parentChain edges start p verts.length :=
@@ -5085,27 +4653,22 @@ theorem rrtStar_verts_subset {S : Type} [DecidableEq S] (O : Oracles S)
       exact Or.inl hv
   | inr hs => exact Or.inr hs
 
+private theorem rrtStar_invar {S : Type} [DecidableEq S] (O : Oracles S)
+    (radiusOf : ℕ → ℚ) (start : S) (samples : List S) :
+    StarInvar O (rrtStar O radiusOf start samples).1 (rrtStar O radiusOf start samples).2.1
+      (rrtStar O radiusOf start samples).2.2 start :=
+  rrtStarAux_invar O radiusOf start samples [start] [] _ (rrtStar_init O radiusOf start)
+
 /-- Output edges have `Nodup` targets (they form a tree). -/
 theorem rrtStar_tree {S : Type} [DecidableEq S] (O : Oracles S)
     (radiusOf : ℕ → ℚ) (start : S) (samples : List S) :
     (((rrtStar O radiusOf start samples).2.1).map Prod.snd).Nodup := by
-  have hinit := rrtStar_init O radiusOf start
-  have hinv := rrtStarAux_invar O radiusOf start samples [start] []
-    (recomputeCosts O [start] [] start) hinit
-  simpa [rrtStar] using hinv.targets_nodup
+  exact (rrtStar_invar O radiusOf start samples).targets_nodup
 
 theorem rrtStar_cost_start {S : Type} [DecidableEq S] (O : Oracles S)
     (radiusOf : ℕ → ℚ) (start : S) (samples : List S) :
     costToCome (rrtStar O radiusOf start samples).2.2 start = (0, 1) := by
-  have hinit := rrtStar_init O radiusOf start
-  have hinv := rrtStarAux_invar O radiusOf start samples [start] []
-    (recomputeCosts O [start] [] start) hinit
-  have hinv' : StarInvar O (rrtStar O radiusOf start samples).1
-      (rrtStar O radiusOf start samples).2.1
-      (rrtStar O radiusOf start samples).2.2 start := by
-    simpa [rrtStar] using hinv
-  rw [hinv'.costs_eq]
-  exact recomputeCosts_cost_start O _ _ start
+  exact rrtStarAux_cost_start O radiusOf start samples [start] [] _ (rrtStar_init O radiusOf start)
 
 /-- Every maintained parent edge attains `pairVal` equality. -/
 theorem rrtStar_parent_tight {S : Type} [DecidableEq S] (O : Oracles S)
@@ -5114,13 +4677,7 @@ theorem rrtStar_parent_tight {S : Type} [DecidableEq S] (O : Oracles S)
     pairVal (ccAdd (costToCome (rrtStar O radiusOf start samples).2.2 p)
         (O.cost p v)) =
       pairVal (costToCome (rrtStar O radiusOf start samples).2.2 v) := by
-  have hinit := rrtStar_init O radiusOf start
-  have hinv := rrtStarAux_invar O radiusOf start samples [start] []
-    (recomputeCosts O [start] [] start) hinit
-  have hinv' : StarInvar O (rrtStar O radiusOf start samples).1
-      (rrtStar O radiusOf start samples).2.1
-      (rrtStar O radiusOf start samples).2.2 start := by
-    simpa [rrtStar] using hinv
+  have hinv' := rrtStar_invar O radiusOf start samples
   have hne : v ≠ start := hinv'.target_ne_start (p, v) hmem
   have hv_verts : v ∈ (rrtStar O radiusOf start samples).1 :=
     (hinv'.edges_endpoints (p, v) hmem).2
@@ -5142,13 +4699,7 @@ theorem rrtStar_parent_cost_lt {S : Type} [DecidableEq S] (O : Oracles S)
     (hmem : (p, v) ∈ (rrtStar O radiusOf start samples).2.1) :
     pairVal (costToCome (rrtStar O radiusOf start samples).2.2 p) <
       pairVal (costToCome (rrtStar O radiusOf start samples).2.2 v) := by
-  have hinit := rrtStar_init O radiusOf start
-  have hinv := rrtStarAux_invar O radiusOf start samples [start] []
-    (recomputeCosts O [start] [] start) hinit
-  have hinv' : StarInvar O (rrtStar O radiusOf start samples).1
-      (rrtStar O radiusOf start samples).2.1
-      (rrtStar O radiusOf start samples).2.2 start := by
-    simpa [rrtStar] using hinv
+  have hinv' := rrtStar_invar O radiusOf start samples
   have hne : v ≠ start := hinv'.target_ne_start (p, v) hmem
   have hv_verts : v ∈ (rrtStar O radiusOf start samples).1 :=
     (hinv'.edges_endpoints (p, v) hmem).2
@@ -5175,20 +4726,13 @@ theorem rrtStar_acyclic {S : Type} [DecidableEq S] (O : Oracles S)
     (hchain : IsParentChain (rrtStar O radiusOf start samples).2.1 l)
     (hverts : ∀ v ∈ l, v ∈ (rrtStar O radiusOf start samples).1) :
     l.Nodup := by
-  have hinit := rrtStar_init O radiusOf start
-  have hinv := rrtStarAux_invar O radiusOf start samples [start] []
-    (recomputeCosts O [start] [] start) hinit
-  have hinv' : StarInvar O (rrtStar O radiusOf start samples).1
-      (rrtStar O radiusOf start samples).2.1
-      (rrtStar O radiusOf start samples).2.2 start := by
-    simpa [rrtStar] using hinv
+  have hinv' := rrtStar_invar O radiusOf start samples
   have hcosted : ∀ x ∈ l,
       x ∈ (rrtStar O radiusOf start samples).2.2.map Prod.fst := by
     intro x hx
     rw [hinv'.costs_eq]
     exact all_costed_of_invar O _ _ _ start hinv' x (hverts x hx)
-  exact parentChain_nodup O _ _ start _ hinv'.start_mem hinv'.verts_nodup
-    (fun e he => (hinv'.edges_endpoints e he).2) hinv'.targets_nodup
+  exact parentChain_nodup O _ _ start _ hinv'.targets_nodup
     hinv'.no_self hinv'.target_ne_start hinv'.costs_eq l hchain hcosted
 
 /-- Two-element parent chains have distinct ends.
@@ -5326,8 +4870,7 @@ theorem rrt_acyclic {C : Type} [DecidableEq C] (O : Oracles C) (start : C)
         start).map Prod.fst := by
     intro x hx
     exact all_costed_of_invar O _ _ _ start hinv' x (hverts x hx)
-  exact parentChain_nodup O _ _ start _ hinv'.start_mem hinv'.verts_nodup
-    (fun e he => (hinv'.edges_endpoints e he).2) hinv'.targets_nodup
+  exact parentChain_nodup O _ _ start _ hinv'.targets_nodup
     hinv'.no_self hinv'.target_ne_start hinv'.costs_eq l hchain hcosted
 
 end Cslib.Planning.MotionPlanning.SamplingPlanners

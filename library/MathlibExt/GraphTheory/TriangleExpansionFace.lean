@@ -43,14 +43,12 @@ namespace EndpointMapMultigraph.TriangleExpansion
 open scoped BigOperators
 
 
-open scoped Classical in
-private theorem edgeAt_tip {V E : Type*} [Fintype E] (end₁ end₂ : E → V) (v : V)
-    (labels : Labels end₁ end₂ v) (e : E)
-    (h : e ∈ incident end₁ end₂ v Finset.univ) :
-    edgeAt end₁ end₂ v labels (tipOfEdge end₁ end₂ v labels e) = e := by
-  classical
-  simp only [tipOfEdge, dite_eq_left h, edgeAt]
-  exact congrArg Subtype.val (labels.toEquiv.apply_symm_apply ⟨e, h⟩)
+/-- For any two endpoint maps on the same edge and vertex types, the labelled
+perfect-matching polytope is convex over the reals. -/
+private theorem convex_matching_polytope {V E : Type*} (end₁ end₂ : E → V) :
+    Convex ℝ (labelledPerfectMatchingPolytope end₁ end₂) := by
+  rw [labelledPerfectMatchingPolytope_eq_convexHull]
+  exact convex_convexHull ℝ _
 
 open scoped Classical in
 private theorem old_tip_iff {V E : Type*} [Fintype E] [DecidableEq V]
@@ -61,20 +59,14 @@ private theorem old_tip_iff {V E : Type*} [Fintype E] [DecidableEq V]
   classical
   have hr (u : V) (j : Fin 3) : reattach v j u = Sum.inr i ↔ u = v ∧ j = i := by
     by_cases h : u = v <;> simp [reattach, h]
-  simp only [first, second, Sum.elim_inl, hr]
+  have hm : e ∈ incident end₁ end₂ v Finset.univ ↔ end₁ e = v ∨ end₂ e = v := by simp
+  simp only [first, second, Sum.elim_inl, hr, ← or_and_right, ← hm]
   constructor
-  · rintro (⟨h, hi⟩ | ⟨h, hi⟩)
-    · have he : e ∈ incident end₁ end₂ v Finset.univ := by simp [h]
-      exact (edgeAt_tip end₁ end₂ v labels e he).symm.trans (congrArg _ hi)
-    · have he : e ∈ incident end₁ end₂ v Finset.univ := by simp [h]
-      exact (edgeAt_tip end₁ end₂ v labels e he).symm.trans (congrArg _ hi)
-  · intro h
-    subst e
-    have he := (labels.toEquiv i).property
-    simp only [mem_incident, Finset.mem_univ, true_and] at he
-    change end₁ (edgeAt end₁ end₂ v labels i) = v ∨
-      end₂ (edgeAt end₁ end₂ v labels i) = v at he
-    simpa only [tipOfEdge_label, and_true] using he
+  · rintro ⟨he, rfl⟩
+    simp only [tipOfEdge, dite_eq_left he, edgeAt]
+    exact congrArg Subtype.val (labels.toEquiv.apply_symm_apply ⟨e, he⟩).symm
+  · rintro rfl
+    exact ⟨(labels.toEquiv i).property, tipOfEdge_label end₁ end₂ v labels i⟩
 
 open scoped Classical in
 private theorem incident_tip {V E : Type*} [Fintype E] [DecidableEq V]
@@ -106,22 +98,6 @@ private theorem incident_survivor {V E : Type*} [Fintype E] [DecidableEq V]
   cases e with
   | inl e => simp [first, second, hr]
   | inr i => simp [first, second]
-
-open scoped Classical in
-private theorem incident_vertex {V E : Type*} [Fintype E]
-    (end₁ end₂ : E → V) (v : V) (labels : Labels end₁ end₂ v) :
-    incident end₁ end₂ v Finset.univ =
-      Finset.univ.map ⟨edgeAt end₁ end₂ v labels, fun _ _ h =>
-        labels.toEquiv.injective (Subtype.ext h)⟩ := by
-  classical
-  ext e
-  constructor
-  · intro he
-    exact Finset.mem_map.mpr ⟨tipOfEdge end₁ end₂ v labels e, Finset.mem_univ _,
-      edgeAt_tip end₁ end₂ v labels e he⟩
-  · rintro h
-    obtain ⟨i, _, rfl⟩ := Finset.mem_map.mp h
-    exact (labels.toEquiv i).property
 
 open scoped Classical in
 private theorem indicator_mass {V E : Type*} [Fintype E] (end₁ end₂ : E → V)
@@ -188,9 +164,8 @@ private theorem sum_vertex {V E : Type*} [Fintype E] (end₁ end₂ : E → V)
     (∑ e ∈ incident end₁ end₂ v Finset.univ, x e) =
       x (edgeAt end₁ end₂ v labels 0) + x (edgeAt end₁ end₂ v labels 1) +
       x (edgeAt end₁ end₂ v labels 2) := by
-  rw [incident_vertex end₁ end₂ v labels, Finset.sum_map]
-  change (∑ i : Fin 3, x (edgeAt end₁ end₂ v labels i)) = _
-  exact Fin.sum_univ_three _
+  rw [← Finset.sum_coe_sort, ← labels.toEquiv.sum_comp, Fin.sum_univ_three]
+  rfl
 
 open scoped Classical in
 private theorem sum_cut {V E : Type*} [Fintype E] [DecidableEq V]
@@ -331,21 +306,13 @@ private theorem hull_supporting_slice {A : Type*} [AddCommGroup A] [Module ℝ A
   apply convexHull_min (fun _ hx => hG _ hx)
   apply convex_iff_forall_pos.mpr
   intro x hx y hy a b ha hb hab
-  have hm : c (a • x + b • y) = a * c x + b * c y := by
-    simp only [map_add, map_smul, smul_eq_mul]
-  refine ⟨?_, ?_⟩
-  · rw [hm]
-    nlinarith [mul_nonneg ha.le (sub_nonneg.mpr hx.1),
-      mul_nonneg hb.le (sub_nonneg.mpr hy.1)]
-  · intro he
-    rw [hm] at he
-    have hcx : c x = 1 := by
-      nlinarith [mul_nonneg ha.le (sub_nonneg.mpr hx.1),
-        mul_nonneg hb.le (sub_nonneg.mpr hy.1)]
-    have hcy : c y = 1 := by
-      nlinarith [mul_nonneg ha.le (sub_nonneg.mpr hx.1),
-        mul_nonneg hb.le (sub_nonneg.mpr hy.1)]
-    exact hT (hx.2 hcx) (hy.2 hcy) ha.le hb.le hab
+  have hle : 1 ≤ c (a • x + b • y) :=
+    convex_halfSpace_ge c.isLinear 1 hx.1 hy.1 ha.le hb.le hab
+  refine ⟨hle, fun he => ?_⟩
+  have hs := extreme_supporting_slice {w | 1 ≤ c w} c (fun _ hw => hw)
+  have hseg : a • x + b • y ∈ openSegment ℝ x y := ⟨a, b, ha, hb, hab, rfl⟩
+  exact hT (hx.2 (hs.left_mem_of_mem_openSegment hx.1 hy.1 ⟨hle, he⟩ hseg).2)
+    (hy.2 (hs.right_mem_of_mem_openSegment hx.1 hy.1 ⟨hle, he⟩ hseg).2) ha.le hb.le hab
 
 open scoped Classical in
 private noncomputable def cutMass {V E : Type*} [Fintype E] [DecidableEq V]
@@ -372,21 +339,10 @@ private theorem polytope_correspondence {V E : Type*} [Fintype E] [DecidableEq V
     let f := extend end₁ end₂ v labels
     f '' P = Q ∧ Convex ℝ Q ∧ IsExtreme ℝ P' Q := by
   classical
-  dsimp only
-  let P := labelledPerfectMatchingPolytope end₁ end₂
-  let P' := labelledPerfectMatchingPolytope
-    (first end₁ end₂ v labels) (second end₁ end₂ v labels)
-  let Q := cutOne end₁ end₂ v labels
-  let f := extend end₁ end₂ v labels
+  intro P P' Q f
   let c := cutMass end₁ end₂ v labels
-  have hP : Convex ℝ P := by
-    dsimp only [P]
-    rw [labelledPerfectMatchingPolytope_eq_convexHull]
-    exact convex_convexHull ℝ _
-  have hP' : Convex ℝ P' := by
-    dsimp only [P']
-    rw [labelledPerfectMatchingPolytope_eq_convexHull]
-    exact convex_convexHull ℝ _
+  have hP : Convex ℝ P := convex_matching_polytope _ _
+  have hP' : Convex ℝ P' := convex_matching_polytope _ _
   have hQ : Q = {y | y ∈ P' ∧ c y = 1} := by
     ext y
     simp only [Q, P', c, mem_cutOne_iff, Set.mem_ofPred_eq, cutMass_apply]
@@ -399,9 +355,10 @@ private theorem polytope_correspondence {V E : Type*} [Fintype E] [DecidableEq V
     apply convexHull_min _ hconv
     rintro _ ⟨x, ⟨M, hM, rfl⟩, rfl⟩
     exact extend_generator end₁ end₂ v labels loopless M hM
-  have hgen : ∀ y ∈ {y | ∃ N, IsLabelledPerfectMatching
-      (first end₁ end₂ v labels) (second end₁ end₂ v labels) N ∧
-        y = labelledEdgeIndicator N}, 1 ≤ c y ∧ (c y = 1 → y ∈ f '' P) := by
+  have hh : ∀ y ∈ P', 1 ≤ c y ∧ (c y = 1 → y ∈ f '' P) := by
+    dsimp only [P']
+    rw [labelledPerfectMatchingPolytope_eq_convexHull]
+    apply hull_supporting_slice _ (f '' P) (hP.linear_image f) c
     rintro _ ⟨N, hN, rfl⟩
     rw [cutMass_apply]
     obtain ⟨hc, hN'⟩ := generator_classification end₁ end₂ v labels loopless N hN
@@ -409,11 +366,6 @@ private theorem polytope_correspondence {V E : Type*} [Fintype E] [DecidableEq V
     obtain ⟨M, hM, hy⟩ := hN' he
     exact ⟨labelledEdgeIndicator M, labelledEdgeIndicator_mem_labelledPerfectMatchingPolytope hM,
       hy.symm⟩
-  have hh : ∀ y ∈ P', 1 ≤ c y ∧ (c y = 1 → y ∈ f '' P) := by
-    dsimp only [P']
-    rw [labelledPerfectMatchingPolytope_eq_convexHull]
-    exact hull_supporting_slice _ (f '' P) (hP.linear_image f) c hgen
-  change f '' P = Q ∧ Convex ℝ Q ∧ IsExtreme ℝ P' Q
   refine ⟨?_, hconv, ?_⟩
   · apply Set.Subset.antisymm hforward
     intro y hy
@@ -427,22 +379,19 @@ private theorem extreme_linear_image {A B : Type*} [AddCommGroup A] [Module ℝ 
     (P F : Set A) (hF : IsExtreme ℝ P F) : IsExtreme ℝ (f '' P) (f '' F) := by
   refine ⟨Set.image_mono hF.subset, ?_⟩
   rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩ _ ⟨z, hz, rfl⟩ hseg
-  obtain ⟨a, b, ha, hb, hab, he⟩ := hseg
-  have he' : a • x + b • y = z := by
-    apply hf
-    simpa only [map_add, map_smul] using he
-  exact ⟨x, hF.left_mem_of_mem_openSegment hx hy hz ⟨a, b, ha, hb, hab, he'⟩, rfl⟩
+  have hxy : f '' openSegment ℝ x y = openSegment ℝ (f x) (f y) :=
+    image_openSegment ℝ f.toAffineMap x y
+  rw [← hxy, hf.mem_set_image] at hseg
+  exact ⟨x, hF.left_mem_of_mem_openSegment hx hy hz hseg, rfl⟩
 
 private theorem extreme_linear_preimage {A B : Type*} [AddCommGroup A] [Module ℝ A]
     [AddCommGroup B] [Module ℝ B] (f : A →ₗ[ℝ] B) (P : Set A) (S H : Set B)
     (hf : f '' P ⊆ S) (hH : IsExtreme ℝ S H) : IsExtreme ℝ P (P ∩ f ⁻¹' H) := by
   refine ⟨Set.inter_subset_left, ?_⟩
   intro x hx y hy z hz hseg
-  obtain ⟨a, b, ha, hb, hab, he⟩ := hseg
-  have he' : a • f x + b • f y = f z := by
-    rw [← map_smul, ← map_smul, ← map_add, he]
-  exact ⟨hx, hH.left_mem_of_mem_openSegment (hf ⟨x, hx, rfl⟩)
-    (hf ⟨y, hy, rfl⟩) hz.2 ⟨a, b, ha, hb, hab, he'⟩⟩
+  refine ⟨hx, hH.left_mem_of_mem_openSegment (hf ⟨x, hx, rfl⟩)
+    (hf ⟨y, hy, rfl⟩) hz.2 ?_⟩
+  exact image_openSegment ℝ f.toAffineMap x y ▸ ⟨z, hseg, rfl⟩
 
 private theorem minimal_face_image {A B : Type*} [AddCommGroup A] [Module ℝ A]
     [AddCommGroup B] [Module ℝ B] (f : A →ₗ[ℝ] B) (hf : Function.Injective f)
@@ -510,17 +459,11 @@ public theorem face_correspondence {V E : Type*} [Fintype V] [DecidableEq V] [Fi
     have hx' : x = fun _ => (1 / 3 : ℝ) := funext hx
     rw [hx', extend_constant]
   · intro x hx
-    have hP : Convex ℝ (labelledPerfectMatchingPolytope end₁ end₂) := by
-      rw [labelledPerfectMatchingPolytope_eq_convexHull]
-      exact convex_convexHull ℝ _
-    have hP' : Convex ℝ (labelledPerfectMatchingPolytope
-        (first end₁ end₂ v labels) (second end₁ end₂ v labels)) := by
-      rw [labelledPerfectMatchingPolytope_eq_convexHull]
-      exact convex_convexHull ℝ _
     have hinj : Function.Injective (extend end₁ end₂ v labels) :=
       Function.LeftInverse.injective (restrict_extend end₁ end₂ v labels)
     rw [← himage] at hext
-    exact minimal_face_image _ hinj _ _ hP hP' hext x hx
+    exact minimal_face_image _ hinj _ _ (convex_matching_polytope _ _)
+      (convex_matching_polytope _ _) hext x hx
 
 
 end EndpointMapMultigraph.TriangleExpansion

@@ -16,11 +16,11 @@ The two parts of the example ask for the following comparison:
 
 ## Proof depends on
 
-None.
+- [Safety by inductive invariants](../../../program-logics-and-verification/safety-verification/safety-by-inductive-invariants.md), for the second part.
 
 ## Expansion
 
-Check the second part against Chakaravarthy's treatment of flow-insensitive analysis, including the initial state and allowed sequences. In particular, verify the exclusion of a state in which $a$ points to $b$ while $b$ points to $c$.
+Check the second part against Chakaravarthy's treatment of flow-insensitive analysis, including the initial state and allowed sequences.
 
 ## Sources
 

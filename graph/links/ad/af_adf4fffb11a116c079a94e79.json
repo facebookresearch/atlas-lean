@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/string-algorithms/run-length-bwt-indexing/run-start-samples.md"}], "id": "af_adf4fffb11a116c079a94e79", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.SuffixArray.runStartSamples"}}]}

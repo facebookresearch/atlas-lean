@@ -64,24 +64,13 @@ private theorem finrank_sup_of_disjoint {U₁ U₂ : Submodule K V} (hd : Disjoi
   have := Submodule.finrank_sup_add_finrank_inf_eq U₁ U₂
   rwa [hd.eq_bot, finrank_bot, add_zero] at this
 
-private theorem finrank_biSup {ι : Type*} {W : ι → Submodule K V} (hW : iSupIndep W)
-    (s : Finset ι) : finrank K ↥(⨆ i ∈ s, W i) = ∑ i ∈ s, finrank K (W i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert i s hi ih =>
-    rw [Finset.iSup_insert, Finset.sum_insert hi, ← ih]
-    refine finrank_sup_of_disjoint ?_
-    simpa using hW.disjoint_biSup (y := (s : Set ι)) (by simpa using hi)
-
 /-- Let $V$ be a finite-dimensional vector space over a division ring $K$. If $V$ is the internal
 direct sum of subspaces $W_i$ (`W i`), indexed by a finite type, then
 $\dim_K V = \sum_i \dim_K W_i$ (`finrank`). -/
 theorem DirectSum.IsInternal.finrank_eq_sum {ι : Type*} [Fintype ι] [DecidableEq ι]
     {W : ι → Submodule K V} (hW : DirectSum.IsInternal W) :
     finrank K V = ∑ i, finrank K (W i) := by
-  have h : (⨆ i ∈ Finset.univ, W i) = ⊤ := by simp [hW.submodule_iSup_eq_top]
-  rw [← finrank_biSup hW.submodule_iSupIndep Finset.univ, h, finrank_top]
+  rw [← finrank_directSum, (LinearEquiv.ofBijective (DirectSum.coeLinearMap W) hW).finrank_eq]
 
 end Finrank
 
@@ -98,26 +87,19 @@ subspace `N` with `sigPos Q + finrank N = finrank V`. -/
 theorem exists_nonpos_sigPos_add_finrank_eq :
     ∃ N : Submodule ℝ V, (∀ x ∈ N, Q x ≤ 0) ∧ sigPos Q + finrank ℝ N = finrank ℝ V := by
   obtain ⟨Vn, hVn, hneg⟩ := exists_finrank_eq_sigNeg_and_negDef Q
-  have hdisj : Vn ⊓ Q.radical = ⊥ := by
-    rw [eq_bot_iff]
-    rintro x ⟨hx₁, hx₂⟩
-    rw [Submodule.mem_bot]
+  replace hneg : ∀ x ∈ Vn, x ≠ 0 → Q x < 0 := fun x hx h => by
+    simpa using hneg ⟨x, hx⟩ (by simpa using h)
+  have hdisj : Disjoint Vn Q.radical := Submodule.disjoint_def.2 fun x hx₁ hx₂ => by
     by_contra h
-    have h1 := hneg ⟨x, hx₁⟩ (by simpa using h)
-    have h2 := (mem_radical_iff'.1 hx₂).1
-    simp [h2] at h1
+    exact (hneg x hx₁ h).ne (mem_radical_iff'.1 hx₂).1
   refine ⟨Vn ⊔ Q.radical, fun x hx => ?_, ?_⟩
   · obtain ⟨n, hn, r, hr, rfl⟩ := Submodule.mem_sup.1 hx
     rw [add_comm, (mem_radical_iff'.1 hr).2]
     rcases eq_or_ne n 0 with rfl | h
     · simp
-    · have := hneg ⟨n, hn⟩ (by simpa using h)
-      simp at this
-      linarith
-  · have h₁ := Submodule.finrank_sup_add_finrank_inf_eq Vn Q.radical
-    rw [hdisj, finrank_bot, add_zero] at h₁
-    have h₂ := sigPos_add_sigNeg_add_radical (Q := Q)
-    omega
+    · exact (hneg n hn h).le
+  · have h := sigPos_add_sigNeg_add_radical (Q := Q)
+    rwa [finrank_sup_of_disjoint hdisj, hVn, ← add_assoc]
 
 variable {Q}
 
@@ -139,13 +121,8 @@ subspaces of $V$ and $0 < Q(x)$ for every nonzero $x \in P$, then $\dim P$ is at
 index $\operatorname{sigPos}(Q|_U)$ of the restriction $Q|_U$ (`Q.restrict U`) of $Q$ to $U$. -/
 theorem finrank_le_sigPos_restrict {U P : Submodule ℝ V} (hPU : P ≤ U)
     (hP : ∀ x ∈ P, x ≠ 0 → 0 < Q x) : finrank ℝ P ≤ sigPos (Q.restrict U) := by
-  have hmap : (P.comap U.subtype).map U.subtype = P := by
-    rw [Submodule.map_comap_subtype, inf_eq_right.mpr hPU]
-  calc finrank ℝ P = finrank ℝ (P.comap U.subtype) := by
-        conv_lhs => rw [← hmap]
-        exact Submodule.finrank_map_subtype_eq _ _
-    _ ≤ sigPos (Q.restrict U) := le_sigPos_of_posDef _ fun x hx => by
-        simpa using hP x.1.1 x.2 (by simpa using hx)
+  rw [← (Submodule.comapSubtypeEquivOfLe hPU).finrank_eq]
+  exact le_sigPos_of_posDef _ fun x hx => by simpa using hP x.1.1 x.2 (by simpa using hx)
 
 /-- For a quadratic form $Q$ on a finite-dimensional real vector space $V$, if $N \le U$ are
 subspaces of $V$ and $Q(x) \le 0$ for every $x \in N$, then
@@ -153,11 +130,8 @@ $\operatorname{sigPos}(Q|_U) + \dim N \le \dim U$, where $\operatorname{sigPos}(
 positive index of the restriction $Q|_U$ (`Q.restrict U`) of $Q$ to $U$. -/
 theorem sigPos_restrict_add_finrank_le {U N : Submodule ℝ V} (hNU : N ≤ U)
     (hN : ∀ x ∈ N, Q x ≤ 0) : sigPos (Q.restrict U) + finrank ℝ N ≤ finrank ℝ U := by
-  have hmap : (N.comap U.subtype).map U.subtype = N := by
-    rw [Submodule.map_comap_subtype, inf_eq_right.mpr hNU]
-  have h := sigPos_add_finrank_le_of_nonpos (Q := Q.restrict U) (V := N.comap U.subtype)
-    fun x hx => by simpa using hN x hx
-  rwa [← Submodule.finrank_map_subtype_eq U (N.comap U.subtype), hmap] at h
+  rw [← (Submodule.comapSubtypeEquivOfLe hNU).finrank_eq]
+  exact sigPos_add_finrank_le_of_nonpos fun x hx => by simpa using hN x hx
 
 /-- For a quadratic form $Q$ on a finite-dimensional real vector space $V$ and a subspace $U$ of
 $V$, there is a subspace $N \le U$ with $\operatorname{sigPos}(Q|_U) + \dim N = \dim U$ such that
@@ -436,17 +410,6 @@ open Filter Topology
 variable {ι : Type*} {l : Filter ι}
 
 omit [FiniteDimensional ℝ V] in
-private theorem apply_sum_smul (R : QuadraticForm ℝ V) {s : ℕ} (w : Fin s → V)
-    (c : Fin s → ℝ) :
-    R (∑ i, c i • w i) = ∑ i, ∑ j, c i * c j * associated R (w i) (w j) := by
-  rw [← associated_eq_self_apply ℝ R]
-  simp only [map_sum, map_smul, LinearMap.sum_apply, LinearMap.smul_apply, smul_eq_mul,
-    Finset.mul_sum]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-  ring
-
-omit [FiniteDimensional ℝ V] in
 private theorem tendsto_associated {Q : ι → QuadraticForm ℝ V} {Q₀ : QuadraticForm ℝ V}
     (h : ∀ x, Tendsto (fun t => Q t x) l (𝓝 (Q₀ x))) (x y : V) :
     Tendsto (fun t => associated (Q t) x y) l (𝓝 (associated Q₀ x y)) := by
@@ -457,75 +420,29 @@ private theorem eventually_pos_of_tendsto {Q : ι → QuadraticForm ℝ V} {Q₀
     (h : ∀ x, Tendsto (fun t => Q t x) l (𝓝 (Q₀ x))) {P : Submodule ℝ V}
     (hP : ∀ x ∈ P, x ≠ 0 → 0 < Q₀ x) : ∀ᶠ t in l, ∀ x ∈ P, x ≠ 0 → 0 < Q t x := by
   let b := Module.finBasis ℝ P
-  let w : Fin (finrank ℝ P) → V := fun i => b i
-  let G : QuadraticForm ℝ V → (Fin (finrank ℝ P) → ℝ) → ℝ := fun R c => R (∑ i, c i • w i)
-  have hG : ∀ R c, G R c = ∑ i, ∑ j, c i * c j * associated R (w i) (w j) :=
-    fun R c => apply_sum_smul R w c
-  have hmem : ∀ c : Fin (finrank ℝ P) → ℝ, ∑ i, c i • w i ∈ P := fun c =>
-    Submodule.sum_mem _ fun i _ => P.smul_mem _ (b i).2
-  have hne : ∀ c : Fin (finrank ℝ P) → ℝ, c ≠ 0 → ∑ i, c i • w i ≠ 0 := by
-    intro c hc h0
-    apply hc
-    have : b.equivFun.symm c = 0 := by
-      ext
-      simpa [Module.Basis.equivFun_symm_apply, w] using h0
-    exact b.equivFun.symm.injective (this.trans (map_zero _).symm)
-  let K := Metric.sphere (0 : Fin (finrank ℝ P) → ℝ) 1
-  have hK : IsCompact K := isCompact_sphere 0 1
-  have hcont : Continuous (G Q₀) := by
-    have : G Q₀ = fun c => ∑ i, ∑ j, c i * c j * associated Q₀ (w i) (w j) := funext (hG Q₀)
-    rw [this]
-    fun_prop
-  obtain ⟨ε, hε, hεK⟩ := hK.exists_forall_le' (f := G Q₀) hcont.continuousOn (a := 0)
-    fun c (hc : c ∈ K) =>
-    hP _ (hmem c) (hne c (by rintro rfl; simp [K] at hc))
-  let D : ι → ℝ := fun t =>
-    ∑ i, ∑ j, |associated (Q t) (w i) (w j) - associated Q₀ (w i) (w j)|
-  have hD : Tendsto D l (𝓝 0) := by
-    have : Tendsto D l (𝓝 (∑ i, ∑ j,
-        |associated Q₀ (w i) (w j) - associated Q₀ (w i) (w j)|)) :=
-      tendsto_finsetSum _ fun i _ => tendsto_finsetSum _ fun j _ =>
-        ((tendsto_associated h _ _).sub_const _).abs
-    simpa using this
-  filter_upwards [(tendsto_order.1 hD).2 ε hε] with t ht x hx hx0
-  have hbound : ∀ c ∈ K, G Q₀ c - D t ≤ G (Q t) c := by
-    intro c hc
-    have hc1 : ∀ i, |c i| ≤ 1 := fun i => by
-      have := norm_le_pi_norm c i
-      simp only [K, mem_sphere_iff_norm, sub_zero] at hc
-      simpa [Real.norm_eq_abs, hc] using this
-    rw [hG, hG]
-    have : |∑ i, ∑ j, c i * c j * associated (Q t) (w i) (w j) -
-        ∑ i, ∑ j, c i * c j * associated Q₀ (w i) (w j)| ≤ D t := by
-      rw [← Finset.sum_sub_distrib]
-      refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ => ?_)
-      rw [← Finset.sum_sub_distrib]
-      refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun j _ => ?_)
-      rw [← mul_sub, abs_mul, abs_mul]
-      calc |c i| * |c j| * |associated (Q t) (w i) (w j) - associated Q₀ (w i) (w j)|
-          ≤ 1 * 1 * |associated (Q t) (w i) (w j) - associated Q₀ (w i) (w j)| := by
-            gcongr
-            exacts [hc1 i, hc1 j]
-        _ = _ := by ring
-    linarith [(abs_le.1 this).1]
-  set c := b.equivFun ⟨x, hx⟩
-  have hxc : ∑ i, c i • w i = x := by
-    calc ∑ i, c i • w i = ((∑ i, c i • b i : P) : V) := by simp [w]
-      _ = x := by rw [b.sum_equivFun]
-  have hc0 : c ≠ 0 := by
-    intro h0
-    apply hx0
-    rw [← hxc, h0]
-    simp
-  have hr : 0 < ‖c‖ := norm_pos_iff.2 hc0
-  have hcK : ‖c‖⁻¹ • c ∈ K := by
-    simp [K, norm_smul, hr.ne']
-  have hpos : 0 < G (Q t) (‖c‖⁻¹ • c) := by linarith [hbound _ hcK, hεK _ hcK]
-  have : G (Q t) (‖c‖⁻¹ • c) = (‖c‖⁻¹ * ‖c‖⁻¹) * Q t x := by
-    simp only [G, Pi.smul_apply, smul_eq_mul, mul_smul, ← Finset.smul_sum, hxc,
-      QuadraticMap.map_smul]
-  rw [this] at hpos
-  exact pos_of_mul_pos_right hpos (by positivity)
+  let A : QuadraticForm ℝ V → Fin (finrank ℝ P) → Fin (finrank ℝ P) → ℝ :=
+    fun R i j => associated R (b j : V) (b i)
+  have hA : ∀ R c, ∑ i, ∑ j, c i * (c j * A R i j) = R (b.equivFun.symm c) := fun R c => by
+    simp only [← associated_eq_self_apply ℝ R, Basis.equivFun_symm_apply, Submodule.coe_sum,
+      Submodule.coe_smul, map_sum, map_smul, LinearMap.sum_apply, LinearMap.smul_apply,
+      smul_eq_mul, Finset.mul_sum, A]
+  have hev : ∀ᶠ M in 𝓝 (A Q₀), ∀ c ∈ Metric.sphere (0 : Fin _ → ℝ) 1,
+      0 < ∑ i, ∑ j, c i * (c j * M i j) :=
+    (isCompact_sphere 0 1).eventually_forall_of_forall_eventually fun c hc =>
+      ContinuousAt.eventually_lt continuousAt_const (by fun_prop) <| by
+        rw [hA]
+        exact hP _ (b.equivFun.symm c).2 <| by
+          rw [Ne, Submodule.coe_eq_zero, LinearEquiv.map_eq_zero_iff]
+          exact Metric.ne_of_mem_sphere hc one_ne_zero
+  have hlim : Tendsto (fun t => A (Q t)) l (𝓝 (A Q₀)) :=
+    tendsto_pi_nhds.2 fun i => tendsto_pi_nhds.2 fun j => tendsto_associated h _ _
+  filter_upwards [hlim.eventually hev] with t ht x hx hx0
+  set c := b.equivFun ⟨x, hx⟩ with hc
+  have hc0 : ‖c‖ ≠ 0 := norm_ne_zero_iff.2 (by simpa [c] using hx0)
+  have := ht (‖c‖⁻¹ • c) (by simp [norm_smul, hc0])
+  rw [hA, map_smul, hc, LinearEquiv.symm_apply_apply, Submodule.coe_smul,
+    QuadraticMap.map_smul] at this
+  exact pos_of_mul_pos_right this (mul_self_nonneg _)
 
 /-- **Lower semicontinuity of `sigPos`**: let $V$ be a finite-dimensional real vector space,
 $(Q_t)_{t \in \iota}$ (`Q`) a family of quadratic forms on $V$, $Q_0$ (`Q₀`) a quadratic form on
@@ -581,16 +498,10 @@ theorem sig_eq_of_isPreconnected {X : Type*} [TopologicalSpace X] {S : Set X}
     (hcont : ∀ x, ContinuousOn (fun t => Q t x) S) (hrad : ∀ t ∈ S, (Q t).radical = ⊥)
     {t₁ t₂ : X} (ht₁ : t₁ ∈ S) (ht₂ : t₂ ∈ S) :
     sigPos (Q t₁) = sigPos (Q t₂) ∧ sigNeg (Q t₁) = sigNeg (Q t₂) := by
-  have key : ∀ t ∈ S, ∀ᶠ u in 𝓝[S] t, sigPos (Q u) = sigPos (Q t) ∧
-      sigNeg (Q u) = sigNeg (Q t) := fun t ht => by
-    filter_upwards [eventually_radical_eq_bot_and_sig_eq_of_tendsto
-      (fun x => hcont x t ht) (hrad t ht)] with u hu using hu.2
-  refine ⟨hS.constant (f := fun t => sigPos (Q t)) (fun t ht => ?_) ht₁ ht₂,
-    hS.constant (f := fun t => sigNeg (Q t)) (fun t ht => ?_) ht₁ ht₂⟩
-  · rw [ContinuousWithinAt, nhds_discrete, tendsto_pure]
-    filter_upwards [key t ht] with u hu using hu.1
-  · rw [ContinuousWithinAt, nhds_discrete, tendsto_pure]
-    filter_upwards [key t ht] with u hu using hu.2
+  refine Prod.ext_iff.1 (hS.constant (f := fun t => (sigPos (Q t), sigNeg (Q t)))
+    (fun t ht => continuousWithinAt_const.congr_of_eventuallyEq ?_ rfl) ht₁ ht₂)
+  filter_upwards [eventually_radical_eq_bot_and_sig_eq_of_tendsto
+    (fun x => hcont x t ht) (hrad t ht)] with u hu using Prod.ext hu.2.1 hu.2.2
 
 end Semicontinuity
 
@@ -751,23 +662,11 @@ theorem sigNeg_eq_sigPos_of_map_eq_mul_of_neg (e : V ≃ₗ[ℝ] V') (hc : c < 0
 is nondegenerate if and only if `B` is. -/
 theorem nondegenerate_iff_of_map_eq_mul (e : V ≃ₗ[ℝ] V') (hc : c ≠ 0)
     (h : ∀ x y, B' (e x) (e y) = c * B x y) : B'.Nondegenerate ↔ B.Nondegenerate := by
-  constructor
-  · rintro ⟨hl, hr⟩
-    refine ⟨fun x hx => ?_, fun y hy => ?_⟩
-    · refine e.map_eq_zero_iff.1 (hl (e x) fun y' => ?_)
-      obtain ⟨y, rfl⟩ := e.surjective y'
-      rw [h, hx, mul_zero]
-    · refine e.map_eq_zero_iff.1 (hr (e y) fun x' => ?_)
-      obtain ⟨x, rfl⟩ := e.surjective x'
-      rw [h, hy, mul_zero]
-  · rintro ⟨hl, hr⟩
-    refine ⟨fun x' hx' => ?_, fun y' hy' => ?_⟩
-    · obtain ⟨x, rfl⟩ := e.surjective x'
-      rw [hl x fun y => (mul_eq_zero.1 ((h x y).symm.trans (hx' (e y)))).resolve_left hc,
-        map_zero]
-    · obtain ⟨y, rfl⟩ := e.surjective y'
-      rw [hr y fun x => (mul_eq_zero.1 ((h x y).symm.trans (hy' (e x)))).resolve_left hc,
-        map_zero]
+  have hB : congr e.symm B' = c • B := by
+    ext x y
+    simp [h]
+  rw [← nondegenerate_congr_iff e.symm, hB]
+  simp [LinearMap.Nondegenerate, LinearMap.SeparatingLeft, LinearMap.SeparatingRight, hc]
 
 end Transport
 

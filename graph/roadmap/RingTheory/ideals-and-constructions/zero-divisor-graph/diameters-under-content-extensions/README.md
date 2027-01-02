@@ -11,6 +11,8 @@ A zero-divisor in a content algebra need not belong to the base ring, but it is 
 - [When zero divisors form an ideal in a content extension](primal-transfer.md)
 - [Minimal primes of a content algebra](minimal-primes-extend.md)
 - [The nilradical of a content algebra](nilradical-extends.md)
+- [Ideals extend and contract along a content algebra](ideals-extend-and-contract-along-a-content-algebra.md)
+- [Prime ideals extend to prime ideals of a content algebra](prime-ideals-extend-to-prime-ideals-of-a-content-algebra.md)
 
 ## The graph on elements
 

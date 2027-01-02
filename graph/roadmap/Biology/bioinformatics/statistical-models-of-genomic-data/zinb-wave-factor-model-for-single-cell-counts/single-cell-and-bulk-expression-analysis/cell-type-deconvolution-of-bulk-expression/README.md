@@ -13,4 +13,7 @@ A bulk expression profile is modelled as a nonnegative mixture of cell-type sign
 - [Reconstruction of a marker profile from its ν-SVR fractions](reconstruction.md)
 - [Monte Carlo null for the goodness of fit of a deconvolution](monte-carlo-null-for-the-goodness-of-fit-of-a-deconvolution.md)
 - [Group-mode expression purification by nonnegative least squares](group-mode-expression-purification-by-nonnegative-least-squares.md)
+- [Exists group Mode Fit](exists-group-mode-fit.md)
+- [Is Group Mode Fit iff of exact](is-group-mode-fit-iff-of-exact.md)
+- [Is Group Mode Fit](is-group-mode-fit-2.md)
 - [High-resolution expression purification is an underdetermined decomposition](high-resolution-expression-purification-is-underdetermined.md)

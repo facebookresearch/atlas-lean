@@ -30,7 +30,7 @@ website or paper prose. Exact source excerpts are kept in private review evidenc
 
 module
 
-public import WantedExt.NumberTheory.AperySumsWanted
+public import MathlibExt.NumberTheory.AperySumsDefs
 public import Mathlib.Data.Nat.ModEq
 public import Mathlib.Data.Nat.Prime.Defs
 public import Batteries.Util.ProofWanted

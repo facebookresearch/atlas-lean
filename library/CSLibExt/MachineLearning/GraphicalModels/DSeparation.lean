@@ -7,8 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Ported from fairinternal/formal-math at `4a7de6097bb263f2effe26503114c03ea2051591`.
-
 Original formalization by Adam Kiezun, except the FactorizesOver definition
 and the moral-graph bridge argument, adapted from MarkovRandomField.lean
 by vonbers (@vonbo); ported with attribution.
@@ -322,8 +320,8 @@ def FactorizesOverDAG (p : (V → α) → ℝ) : Prop :=
 
 /-- `p` **factorizes over the cliques of** `G`: it is a finite product of real factors, each
 depending only on the variables of a clique of `G`. This is the factorization predicate of
-`MarkovRandomField.lean` in formal-math, adapted here because the Atlas development there now
-uses Gibbs factorizations instead; the results below do not need nonnegativity. -/
+`MarkovRandomField.lean` in an earlier development, adapted here because the Atlas development
+there now uses Gibbs factorizations instead; the results below do not need nonnegativity. -/
 def FactorizesOver [Fintype V] [DecidableEq V] [Fintype α] (G : SimpleGraph V)
     (p : (V → α) → ℝ) : Prop :=
   ∃ (ι : Type) (_ : Fintype ι) (C : ι → Set V) (ψ : ι → (V → α) → ℝ),

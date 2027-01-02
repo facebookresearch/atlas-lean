@@ -98,9 +98,17 @@ def IsMergingFunction (F : (Fin K → I) → ℝ) : Prop :=
       (∀ k, HasLaw (fun ω => (U k ω : ℝ)) (volume.restrict (Icc (0 : ℝ) 1)) μ) →
         IsValidPValue μ fun ω => F fun k => U k ω
 
--- The supremum of `ℙ(F(U_1, …, U_K) ≤ ε)` over all probability spaces `Ω : Type` and all
--- families of random variables `U k : Ω → [0, 1]`, each uniform on `[0, 1]`: the left side of
--- Eq. (5) of Vovk and Wang (2020).
+/-- **Worst case over dependence.** For a function
+$F : [0, 1]^K \to \mathbb{R}$ and a real number $\varepsilon$, the worst case is the supremum, in
+$[0, \infty]$, of $\mathbb{P}(F(U_1, \dots, U_K) \le \varepsilon)$ over all probability spaces
+$(\Omega, \mathbb{P})$ and all random variables $U_1, \dots, U_K : \Omega \to [0, 1]$, each
+uniformly distributed on $[0, 1]$, with arbitrary dependence. Here $\Omega$ ranges over the types
+of the lowest universe.
+
+Source: as stated on the repository page `is-merging-function-iff-merging-sup-le.md` in the
+folder `combining-p-values/` of `graph/roadmap/Biology/statistical-genetics/multiple-testing/`,
+which credits Vovk and Wang 2020 (Eq. (5)), and gives no full reference for it (not read;
+unverified). -/
 noncomputable def mergingSup (F : (Fin K → I) → ℝ) (ε : ℝ) : ℝ≥0∞ :=
   ⨆ (Ω : Type) (_ : MeasurableSpace Ω) (μ : Measure Ω) (_ : IsProbabilityMeasure μ)
     (U : Fin K → Ω → I)

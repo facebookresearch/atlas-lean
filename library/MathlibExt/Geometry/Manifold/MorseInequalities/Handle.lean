@@ -165,51 +165,32 @@ theorem exists_morseCutoff {ε : ℝ} (hε : 0 < ε) :
     rw [Real.smoothTransition.one_of_one_le, mul_one]
     have : 2 * t / ε ≤ 3 := by rw [div_le_iff₀ hε]; linarith
     linarith
-  set F : ℝ → ℝ := fun r => ∫ t in (0 : ℝ)..r, ρ t with hFdef
-  have hF : ∀ r, HasDerivAt F (ρ r) r := fun r =>
-    (hρcont.integral_hasStrictDerivAt 0 r).hasDerivAt
-  have hFmono : Monotone F :=
-    monotone_of_deriv_nonneg (fun r => (hF r).differentiableAt) fun r => by
-      rw [(hF r).deriv]; exact hρ0 r
-  have hFconst : ∀ r, 2 * ε ≤ r → F r = F (2 * ε) := by
+  let μ := fun r => ∫ t in r..(2 * ε), ρ t
+  have hd : ∀ r, HasDerivAt μ (-ρ r) r := fun r =>
+    intervalIntegral.integral_hasDerivAt_left (hρcont.intervalIntegrable _ _)
+      (hρcont.stronglyMeasurableAtFilter _ _) hρcont.continuousAt
+  have hμz : ∀ r, 2 * ε ≤ r → μ r = 0 := by
     intro r hr
-    have h := intervalIntegral.integral_interval_sub_left (μ := MeasureTheory.volume)
-      (hρcont.intervalIntegrable 0 r) (hρcont.intervalIntegrable 0 (2 * ε))
-    have h0 : ∫ t in (2 * ε)..r, ρ t = 0 := by
-      rw [intervalIntegral.integral_congr (g := fun _ => (0 : ℝ))]
-      · simp
-      · intro t ht
-        rw [Set.uIcc_of_le hr] at ht
-        exact hρz t ht.1
-    simp only [hFdef]
-    linarith
-  refine ⟨fun r => F (2 * ε) - F r, ?_, ?_, ?_, ?_, ?_⟩
-  · have hd : ∀ r, HasDerivAt (fun r => F (2 * ε) - F r) (-ρ r) r := fun r =>
-      (hF r).const_sub _
-    rw [contDiff_infty_iff_deriv]
-    refine ⟨fun r => (hd r).differentiableAt, ?_⟩
-    rw [show deriv (fun r => F (2 * ε) - F r) = fun r => -ρ r from funext fun r => (hd r).deriv]
+    unfold μ
+    rw [intervalIntegral.integral_symm, intervalIntegral.integral_congr_Ioo_of_le hr
+      (g := fun _ => (0 : ℝ)) (fun t ht => hρz t ht.1.le)]
+    simp
+  refine ⟨μ, ?_, ?_, hμz, ?_, ?_⟩
+  · refine contDiff_infty_iff_deriv.mpr ⟨fun r => (hd r).differentiableAt, ?_⟩
+    rw [show deriv μ = fun r => -ρ r from funext fun r => (hd r).deriv]
     exact hρc.neg
-  · have h1 := intervalIntegral.integral_add_adjacent_intervals (μ := MeasureTheory.volume)
-      (hρcont.intervalIntegrable 0 (3 / 2 * ε)) (hρcont.intervalIntegrable (3 / 2 * ε) (2 * ε))
-    have h2 : ∫ t in (0 : ℝ)..(3 / 2 * ε), ρ t = 3 / 2 * ε * (9 / 10) := by
-      rw [intervalIntegral.integral_congr (g := fun _ => (9 / 10 : ℝ))]
-      · rw [intervalIntegral.integral_const, sub_zero, smul_eq_mul]
-      · intro t ht
-        rw [Set.uIcc_of_le (by positivity)] at ht
-        exact hρone t ht.2
-    have h3 : 0 ≤ ∫ t in (3 / 2 * ε)..(2 * ε), ρ t :=
-      intervalIntegral.integral_nonneg (by linarith) fun t _ => hρ0 t
-    simp only [hFdef, intervalIntegral.integral_same, sub_zero]
-    nlinarith
-  · intro r hr
-    simp only [hFconst r hr, sub_self]
+  · have h : 0 ≤ 3 / 2 * ε := by positivity
+    refine lt_of_lt_of_le ?_ (intervalIntegral.integral_mono_interval le_rfl h (by linarith)
+      (Filter.Eventually.of_forall hρ0) (hρcont.intervalIntegrable _ _))
+    rw [intervalIntegral.integral_congr_Ioo_of_le h (g := fun _ => (9 / 10 : ℝ))
+      (fun t ht => hρone t ht.2.le), intervalIntegral.integral_const, sub_zero, smul_eq_mul]
+    linarith
   · intro r
     rcases le_total r (2 * ε) with h | h
-    · simpa using hFmono h
-    · simp [hFconst r h]
+    · exact intervalIntegral.integral_nonneg_of_forall h hρ0
+    · exact (hμz r h).ge
   · intro r
-    rw [((hF r).const_sub (F (2 * ε))).deriv]
+    rw [(hd r).deriv]
     constructor <;> linarith [hρ0 r, hρle r]
 
 /-! ### Coordinates -/
@@ -340,34 +321,19 @@ private abbrev handleA (d n : ℕ) (ε α β : ℝ) : Set (EuclideanSpace ℝ (F
 private theorem shrinkV_mem_handleX (hμ : Antitone μ) {s : ℝ} (hs0 : 0 ≤ s) (hs1 : s ≤ 1)
     {y : EuclideanSpace ℝ (Fin n)} (hy : y ∈ handleX d n ε α β μ) :
     shrinkV d n s y ∈ handleX d n ε α β μ := by
-  obtain ⟨h1, h2, h3⟩ := hy
-  rw [morseQuadratic_eq_morsePos_sub_morseNeg] at h3
-  have hη := morsePos_nonneg d n y
-  have hle : s ^ 2 * morsePos d n y ≤ morsePos d n y := by
-    have : s ^ 2 ≤ 1 := by nlinarith
-    nlinarith
-  refine ⟨?_, ?_, ?_⟩
-  · rw [morseNeg_shrinkV]; exact h1
-  · rw [morsePos_shrinkV]; linarith
-  · rw [morseQuadratic_eq_morsePos_sub_morseNeg, morseNeg_shrinkV, morsePos_shrinkV]
-    have := hμ (show morseNeg d n y + 2 * (s ^ 2 * morsePos d n y) ≤
-      morseNeg d n y + 2 * morsePos d n y by linarith)
-    linarith
+  have hle : s ^ 2 * morsePos d n y ≤ morsePos d n y :=
+    mul_le_of_le_one_left (morsePos_nonneg d n y) (pow_le_one₀ hs0 hs1)
+  simp only [handleX, Set.mem_ofPred_eq, morseQuadratic_eq_morsePos_sub_morseNeg,
+    morseNeg_shrinkV, morsePos_shrinkV] at hy ⊢
+  refine ⟨hy.1, hle.trans_lt hy.2.1, le_trans ?_ hy.2.2⟩
+  exact sub_le_sub (sub_le_sub hle le_rfl) (hμ (by gcongr))
 
 private theorem shrinkV_mem_handleA {s : ℝ} (hs0 : 0 ≤ s) (hs1 : s ≤ 1)
     {y : EuclideanSpace ℝ (Fin n)} (hy : y ∈ handleA d n ε α β) :
     shrinkV d n s y ∈ handleA d n ε α β := by
-  obtain ⟨h1, h2, h3⟩ := hy
-  rw [morseQuadratic_eq_morsePos_sub_morseNeg] at h3
-  have hη := morsePos_nonneg d n y
-  have hle : s ^ 2 * morsePos d n y ≤ morsePos d n y := by
-    have : s ^ 2 ≤ 1 := by nlinarith
-    nlinarith
-  refine ⟨?_, ?_, ?_⟩
-  · rw [morseNeg_shrinkV]; exact h1
-  · rw [morsePos_shrinkV]; linarith
-  · rw [morseQuadratic_eq_morsePos_sub_morseNeg, morseNeg_shrinkV, morsePos_shrinkV]
-    linarith
+  have h : y ∈ handleX d n ε α β (fun _ => 0) := by
+    simpa only [handleX, sub_zero] using hy
+  simpa only [handleX, sub_zero] using shrinkV_mem_handleX antitone_const hs0 hs1 h
 
 private theorem mem_handleX_of_flat (hβ : 0 < β) (hμε : ∀ r, 0 ≤ r → ε ≤ r + μ r)
     {z : EuclideanSpace ℝ (Fin n)} (hz0 : morsePos d n z = 0) (hzα : morseNeg d n z < α) :

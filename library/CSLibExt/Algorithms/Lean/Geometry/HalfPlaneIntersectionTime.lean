@@ -375,23 +375,6 @@ private theorem length_shapeList {α : Type*} (s : HalfPlaneShape α) :
 private theorem map_congr_shape {α β : Type*} (s : HalfPlaneShape α) (f g : α → β)
     (h : ∀ a ∈ shapeList s, f a = g a) : s.map f = s.map g := by
   cases s with
-  | empty => rfl
-  | point p =>
-    simp only [shapeList, List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp,
-      forall_eq] at h
-    simp [HalfPlaneShape.map, Prod.map, h.1, h.2]
-  | segment p q =>
-    simp only [shapeList, List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp,
-      forall_eq] at h
-    simp [HalfPlaneShape.map, Prod.map, h.1, h.2.1, h.2.2.1, h.2.2.2]
-  | ray p v =>
-    simp only [shapeList, List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp,
-      forall_eq] at h
-    simp [HalfPlaneShape.map, Prod.map, h.1, h.2.1, h.2.2.1, h.2.2.2]
-  | line p v =>
-    simp only [shapeList, List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp,
-      forall_eq] at h
-    simp [HalfPlaneShape.map, Prod.map, h.1, h.2.1, h.2.2.1, h.2.2.2]
   | polygon ps vs =>
     simp only [shapeList, List.mem_flatMap, List.mem_append, List.mem_cons, List.not_mem_nil,
       or_false] at h
@@ -405,6 +388,7 @@ private theorem map_congr_shape {α β : Type*} (s : HalfPlaneShape α) (f g : �
     constructor
     · exact List.map_congr_left fun p hp => key p (List.mem_append_left _ hp)
     · exact List.map_congr_left fun p hp => key p (List.mem_append_right _ hp)
+  | _ => simp_all [shapeList, HalfPlaneShape.map, Prod.map]
 
 private theorem map_map_shape {α β γ : Type*} (s : HalfPlaneShape α) (f : α → β) (g : β → γ) :
     (s.map f).map g = s.map (g ∘ f) := by
@@ -1260,147 +1244,91 @@ private theorem ask_cost_sub {N K : ℕ} (hK : 2 * K + 1 ≤ KT) (a b : BE N K) 
     (esub a.1 b.1).cost ≤ KT := by
   have := a.2; have := b.2; simp; omega
 
-/-- The largest present value, by sign tests. -/
-private def optMaxF {N K : ℕ} (hK : 2 * K + 1 ≤ KT) : Option (BE N K) → List (Option (BE N K)) →
-    Alg N (Option (BE N K))
+/-- Scan a list of optional values, starting from an optional current one: skip absent values, take
+the first present one, and from then on replace the current value `c` by the next present value `v`
+whenever the query program `better v c` answers true. -/
+private def optF {N K : ℕ} (better : BE N K → BE N K → Alg N Bool) :
+    Option (BE N K) → List (Option (BE N K)) → Alg N (Option (BE N K))
   | cur, [] => pure cur
-  | cur, none :: l => optMaxF hK cur l
-  | none, some v :: l => optMaxF hK (some v) l
+  | cur, none :: l => optF better cur l
+  | none, some v :: l => optF better (some v) l
   | some c, some v :: l => do
-      let b ← ask .positive (esub v.1 c.1) (ask_cost_sub hK v c)
-      optMaxF hK (some (if b then v else c)) l
+      let b ← better v c
+      optF better (some (if b then v else c)) l
+
+/-- The largest present value, by sign tests. -/
+private def optMaxF {N K : ℕ} (hK : 2 * K + 1 ≤ KT) :
+    Option (BE N K) → List (Option (BE N K)) → Alg N (Option (BE N K)) :=
+  optF fun v c => ask .positive (esub v.1 c.1) (ask_cost_sub hK v c)
 
 /-- The smallest present value, by sign tests. -/
-private def optMinF {N K : ℕ} (hK : 2 * K + 1 ≤ KT) : Option (BE N K) → List (Option (BE N K)) →
-    Alg N (Option (BE N K))
-  | cur, [] => pure cur
-  | cur, none :: l => optMinF hK cur l
-  | none, some v :: l => optMinF hK (some v) l
-  | some c, some v :: l => do
-      let b ← ask .positive (esub c.1 v.1) (ask_cost_sub hK c v)
-      optMinF hK (some (if b then v else c)) l
+private def optMinF {N K : ℕ} (hK : 2 * K + 1 ≤ KT) :
+    Option (BE N K) → List (Option (BE N K)) → Alg N (Option (BE N K)) :=
+  optF fun v c => ask .positive (esub c.1 v.1) (ask_cost_sub hK c v)
+
+/-- Let `Q` pass from `v` to `c` whenever `better v c` answers true on `x`, and from `c` to `v`
+whenever it answers false. Then the value kept by the scan, if any, satisfies `Q` exactly when every
+present value does, the starting one included. -/
+private theorem optF_spec {N K : ℕ} (x : Fin N → ℝ) (better : BE N K → BE N K → Alg N Bool)
+    (Q : BE N K → Prop) (h1 : ∀ v c, (better v c).eval (orc x) = true → Q v → Q c)
+    (h2 : ∀ v c, (better v c).eval (orc x) = false → Q c → Q v) (l : List (Option (BE N K))) :
+    ∀ cur : Option (BE N K), (∀ c ∈ (optF better cur l).eval (orc x), Q c) ↔
+      (∀ c ∈ cur, Q c) ∧ ∀ o ∈ l, ∀ c ∈ o, Q c := by
+  induction l with
+  | nil => simp [optF]
+  | cons o l ih =>
+    rintro (_ | c) <;> rcases o with _ | v <;>
+      simp only [optF, FreeM.eval_bind, ih, List.forall_mem_cons]
+    · simp
+    · simp
+    · simp
+    · cases hb : (better v c).eval (orc x)
+      · simpa using fun hc _ => h2 v c hb hc
+      · simpa using fun hv _ => h1 v c hb hv
 
 private theorem optMaxF_spec {N K : ℕ} (x : Fin N → ℝ) (hK : 2 * K + 1 ≤ KT)
-    (l : List (Option (BE N K))) :
-    ∀ cur : Option (BE N K), ∀ t : ℝ,
-      (LowOK x ((optMaxF hK cur l).eval (orc x)) t ↔
-        LowOK x cur t ∧ ∀ o ∈ l, LowOK x o t) := by
-  induction l with
-  | nil => intro cur t; simp [optMaxF]
-  | cons o l ih =>
-    intro cur t
-    rcases o with _ | v
-    · simp only [optMaxF, ih, List.mem_cons, forall_eq_or_imp, lowOK_none, true_and]
-    · rcases cur with _ | c
-      · simp only [optMaxF, ih, List.mem_cons, forall_eq_or_imp, lowOK_none, true_and]
-      · have hev : (optMaxF hK (some c) (some v :: l)).eval (orc x) =
-            (optMaxF hK (some (if c.1.eval x < v.1.eval x then v else c)) l).eval (orc x) := by
-          simp only [optMaxF, FreeM.eval_bind, eval_ask, testDec_positive, eval_esub, sub_pos]
-          by_cases h : c.1.eval x < v.1.eval x <;> simp [h]
-        rw [hev, ih]
-        simp only [List.mem_cons, forall_eq_or_imp, lowOK_some]
-        by_cases h : c.1.eval x < v.1.eval x
-        · simp only [h, ↓reduceIte]
-          constructor
-          · rintro ⟨h1, h2⟩; exact ⟨h.le.trans h1, h1, h2⟩
-          · rintro ⟨_, h1, h2⟩; exact ⟨h1, h2⟩
-        · simp only [h, ↓reduceIte]
-          push Not at h
-          constructor
-          · rintro ⟨h1, h2⟩; exact ⟨h1, h.trans h1, h2⟩
-          · rintro ⟨h1, _, h2⟩; exact ⟨h1, h2⟩
+    (l : List (Option (BE N K))) (cur : Option (BE N K)) (t : ℝ) :
+    LowOK x ((optMaxF hK cur l).eval (orc x)) t ↔ LowOK x cur t ∧ ∀ o ∈ l, LowOK x o t :=
+  optF_spec x _ (fun c => c.1.eval x ≤ t) (fun v c h hv => by simp at h; linarith)
+    (fun v c h hc => by simp at h; linarith) l cur
 
 private theorem optMinF_spec {N K : ℕ} (x : Fin N → ℝ) (hK : 2 * K + 1 ≤ KT)
-    (l : List (Option (BE N K))) :
-    ∀ cur : Option (BE N K), ∀ t : ℝ,
-      (HighOK x ((optMinF hK cur l).eval (orc x)) t ↔
-        HighOK x cur t ∧ ∀ o ∈ l, HighOK x o t) := by
-  induction l with
-  | nil => intro cur t; simp [optMinF]
-  | cons o l ih =>
-    intro cur t
-    rcases o with _ | v
-    · simp only [optMinF, ih, List.mem_cons, forall_eq_or_imp, highOK_none, true_and]
-    · rcases cur with _ | c
-      · simp only [optMinF, ih, List.mem_cons, forall_eq_or_imp, highOK_none, true_and]
-      · have hev : (optMinF hK (some c) (some v :: l)).eval (orc x) =
-            (optMinF hK (some (if v.1.eval x < c.1.eval x then v else c)) l).eval (orc x) := by
-          simp only [optMinF, FreeM.eval_bind, eval_ask, testDec_positive, eval_esub, sub_pos]
-          by_cases h : v.1.eval x < c.1.eval x <;> simp [h]
-        rw [hev, ih]
-        simp only [List.mem_cons, forall_eq_or_imp, highOK_some]
-        by_cases h : v.1.eval x < c.1.eval x
-        · simp only [h, ↓reduceIte]
-          constructor
-          · rintro ⟨h1, h2⟩; exact ⟨h1.trans h.le, h1, h2⟩
-          · rintro ⟨_, h1, h2⟩; exact ⟨h1, h2⟩
-        · simp only [h, ↓reduceIte]
-          push Not at h
-          constructor
-          · rintro ⟨h1, h2⟩; exact ⟨h1, h1.trans h, h2⟩
-          · rintro ⟨h1, _, h2⟩; exact ⟨h1, h2⟩
+    (l : List (Option (BE N K))) (cur : Option (BE N K)) (t : ℝ) :
+    HighOK x ((optMinF hK cur l).eval (orc x)) t ↔ HighOK x cur t ∧ ∀ o ∈ l, HighOK x o t :=
+  optF_spec x _ (fun c => t ≤ c.1.eval x) (fun v c h hv => by simp at h; linarith)
+    (fun v c h hc => by simp at h; linarith) l cur
 
-private theorem optMaxF_none {N K : ℕ} (x : Fin N → ℝ) (hK : 2 * K + 1 ≤ KT)
+private theorem optF_none {N K : ℕ} (x : Fin N → ℝ) (better : BE N K → BE N K → Alg N Bool)
     (l : List (Option (BE N K))) :
-    ∀ cur : Option (BE N K), (optMaxF hK cur l).eval (orc x) = none ↔
+    ∀ cur : Option (BE N K), (optF better cur l).eval (orc x) = none ↔
       cur = none ∧ ∀ o ∈ l, o = none := by
   induction l with
-  | nil => intro cur; simp [optMaxF]
-  | cons o l ih =>
-    intro cur
-    rcases o with _ | v
-    · simp [optMaxF, ih]
-    · rcases cur with _ | c
-      · simp [optMaxF, ih]
-      · simp only [optMaxF, FreeM.eval_bind, ih]
-        simp
+  | nil => simp [optF]
+  | cons o l ih => rintro (_ | c) <;> rcases o with _ | v <;> simp [optF, ih]
 
-private theorem optMinF_none {N K : ℕ} (x : Fin N → ℝ) (hK : 2 * K + 1 ≤ KT)
-    (l : List (Option (BE N K))) :
-    ∀ cur : Option (BE N K), (optMinF hK cur l).eval (orc x) = none ↔
-      cur = none ∧ ∀ o ∈ l, o = none := by
+private theorem countQueries_optF_le {N K : ℕ} (x : Fin N → ℝ)
+    (better : BE N K → BE N K → Alg N Bool)
+    (h : ∀ v c, (better v c).countQueries (orc x) = 1) (l : List (Option (BE N K))) :
+    ∀ cur : Option (BE N K), (optF better cur l).countQueries (orc x) ≤ l.length := by
   induction l with
-  | nil => intro cur; simp [optMinF]
+  | nil => simp [optF]
   | cons o l ih =>
-    intro cur
-    rcases o with _ | v
-    · simp [optMinF, ih]
-    · rcases cur with _ | c
-      · simp [optMinF, ih]
-      · simp only [optMinF, FreeM.eval_bind, ih]
-        simp
+    rintro (_ | c) <;> rcases o with _ | v <;>
+      simp only [optF, FreeM.countQueries_bind, h, List.length_cons]
+    · exact (ih _).trans (Nat.le_succ _)
+    · exact (ih _).trans (Nat.le_succ _)
+    · exact (ih _).trans (Nat.le_succ _)
+    · rw [add_comm]; exact Nat.succ_le_succ (ih _)
 
 private theorem countQueries_optMaxF_le {N K : ℕ} (x : Fin N → ℝ) (hK : 2 * K + 1 ≤ KT)
-    (l : List (Option (BE N K))) :
-    ∀ cur : Option (BE N K), (optMaxF hK cur l).countQueries (orc x) ≤ l.length := by
-  induction l with
-  | nil => intro cur; simp [optMaxF]
-  | cons o l ih =>
-    intro cur
-    rcases o with _ | v
-    · simp only [optMaxF, List.length_cons]; have := ih cur; omega
-    · rcases cur with _ | c
-      · simp only [optMaxF, List.length_cons]; have := ih (some v); omega
-      · simp only [optMaxF, FreeM.countQueries_bind, countQueries_ask, List.length_cons]
-        have := ih (some (if (ask .positive (esub v.1 c.1) (ask_cost_sub hK v c)).eval (orc x)
-          then v else c))
-        omega
+    (l : List (Option (BE N K))) (cur : Option (BE N K)) :
+    (optMaxF hK cur l).countQueries (orc x) ≤ l.length :=
+  countQueries_optF_le x _ (fun _ _ => countQueries_ask ..) l cur
 
 private theorem countQueries_optMinF_le {N K : ℕ} (x : Fin N → ℝ) (hK : 2 * K + 1 ≤ KT)
-    (l : List (Option (BE N K))) :
-    ∀ cur : Option (BE N K), (optMinF hK cur l).countQueries (orc x) ≤ l.length := by
-  induction l with
-  | nil => intro cur; simp [optMinF]
-  | cons o l ih =>
-    intro cur
-    rcases o with _ | v
-    · simp only [optMinF, List.length_cons]; have := ih cur; omega
-    · rcases cur with _ | c
-      · simp only [optMinF, List.length_cons]; have := ih (some v); omega
-      · simp only [optMinF, FreeM.countQueries_bind, countQueries_ask, List.length_cons]
-        have := ih (some (if (ask .positive (esub c.1 v.1) (ask_cost_sub hK c v)).eval (orc x)
-          then v else c))
-        omega
+    (l : List (Option (BE N K))) (cur : Option (BE N K)) :
+    (optMinF hK cur l).countQueries (orc x) ≤ l.length :=
+  countQueries_optF_le x _ (fun _ _ => countQueries_ask ..) l cur
 
 end Bounds
 
@@ -1630,86 +1558,46 @@ private theorem dedupF_spec {n : ℕ} (F : Bool) (x : Fin (3 * n) → ℝ) (l : 
     simp [dedupF]
   | cons i l ih =>
     intro prev hs
+    obtain ⟨h1, h2, h3, h4⟩ := ih (some i) (hs.sublist (by simp))
+    -- the conclusions about `i` in front of the lines kept from `l`
+    have k1 : ∀ k ∈ i :: (dedupF F (some i) l).eval (orc x), k ∈ i :: l := fun k hk =>
+      (List.mem_cons.1 hk).elim (fun h => h ▸ List.mem_cons_self) fun h =>
+        List.mem_cons_of_mem _ (h1 k h)
+    have k2 := List.Pairwise.cons (fun k hk => h3 i rfl k hk) h2
+    have k4 : ∀ j ∈ i :: l, ∃ k ∈ i :: (dedupF F (some i) l).eval (orc x),
+        sl F x k = sl F x j ∧ it F x k ≤ it F x j := by
+      intro j hj
+      rcases List.mem_cons.1 hj with rfl | hj
+      · exact ⟨j, List.mem_cons_self, rfl, le_rfl⟩
+      · rcases h4 j hj with ⟨k, hk, hk'⟩ | ⟨q, hq, hq'⟩
+        · exact ⟨k, List.mem_cons_of_mem _ hk, hk'⟩
+        · obtain rfl : i = q := by simpa using hq
+          exact ⟨i, List.mem_cons_self, hq'⟩
     rcases prev with _ | p
-    · simp only [Option.toList_none, List.nil_append] at hs
-      have hs' : ((some i).toList ++ l).Pairwise
-          (fun a b => toLex (dual F x a) ≤ toLex (dual F x b)) := by simpa using hs
-      obtain ⟨h1, h2, h3, h4⟩ := ih (some i) hs'
-      simp only [dedupF, FreeM.eval_bind, FreeM.eval_pure]
-      refine ⟨?_, ?_, by simp, ?_⟩
-      · intro k hk
-        rcases List.mem_cons.1 hk with rfl | hk
-        · exact List.mem_cons_self
-        · exact List.mem_cons_of_mem _ (h1 k hk)
-      · exact List.Pairwise.cons (fun k hk => h3 i rfl k hk) h2
-      · intro j hj
-        rcases List.mem_cons.1 hj with rfl | hj
-        · exact Or.inl ⟨j, List.mem_cons_self, rfl, le_rfl⟩
-        · rcases h4 j hj with ⟨k, hk, hk'⟩ | ⟨q, hq, hq'⟩
-          · exact Or.inl ⟨k, List.mem_cons_of_mem _ hk, hk'⟩
-          · have hqi : q = i := by simpa [eq_comm] using hq
-            rw [hqi] at hq'
-            exact Or.inl ⟨i, List.mem_cons_self, hq'⟩
+    · simp only [dedupF, FreeM.eval_bind, FreeM.eval_pure]
+      exact ⟨k1, k2, by simp, fun j hj => Or.inl (k4 j hj)⟩
     · simp only [Option.toList_some, List.singleton_append] at hs
-      have hpi : toLex (dual F x p) ≤ toLex (dual F x i) :=
-        List.rel_of_pairwise_cons hs List.mem_cons_self
-      have hs' : ((some i).toList ++ l).Pairwise
-          (fun a b => toLex (dual F x a) ≤ toLex (dual F x b)) := by
-        simpa using hs.of_cons
-      obtain ⟨h1, h2, h3, h4⟩ := ih (some i) hs'
-      have hpi' : sl F x p < sl F x i ∨ sl F x p = sl F x i ∧ it F x p ≤ it F x i := by
-        simpa [Prod.Lex.toLex_le_toLex, dual] using hpi
-      simp only [dedupF, FreeM.eval_bind, eval_ask, testDec_zero, eval_esub, FreeM.eval_pure]
+      have hpi : sl F x p < sl F x i ∨ sl F x p = sl F x i ∧ it F x p ≤ it F x i := by
+        simpa [Prod.Lex.toLex_le_toLex, dual] using
+          List.rel_of_pairwise_cons hs List.mem_cons_self
+      simp only [dedupF, FreeM.eval_bind, eval_ask, testDec_zero, eval_esub, eval_slopeE,
+        FreeM.eval_pure, sub_eq_zero, Option.mem_def, Option.some.injEq, forall_eq',
+        exists_eq_left']
       by_cases heq : sl F x i = sl F x p
-      · have : (slopeE F i).eval x - (slopeE F p).eval x = 0 := by
-          simp only [sl] at heq; rw [heq]; ring
-        simp only [this, decide_true, ↓reduceIte]
-        refine ⟨fun k hk => List.mem_cons_of_mem _ (h1 k hk), h2, ?_, ?_⟩
-        · intro q hq k hk
-          have hqp : q = p := by simpa [eq_comm] using hq
-          rw [hqp]
-          have := h3 i rfl k hk
-          linarith
-        · intro j hj
-          rcases List.mem_cons.1 hj with rfl | hj
-          · refine Or.inr ⟨p, rfl, heq.symm, ?_⟩
-            rcases hpi' with h | h
-            · linarith
-            · exact h.2
-          · rcases h4 j hj with ⟨k, hk, hk'⟩ | ⟨q, hq, hq'⟩
-            · exact Or.inl ⟨k, hk, hk'⟩
-            · have hqi : q = i := by simpa [eq_comm] using hq
-              rw [hqi] at hq'
-              refine Or.inr ⟨p, rfl, heq.symm.trans hq'.1, ?_⟩
-              rcases hpi' with h | h
-              · linarith
-              · exact h.2.trans hq'.2
-      · have : (slopeE F i).eval x - (slopeE F p).eval x ≠ 0 := by
-          intro h; apply heq; simp only [sl]; linarith
-        simp only [this, decide_false, Bool.false_eq_true, ↓reduceIte]
-        have hlt : sl F x p < sl F x i := by
-          rcases hpi' with h | h
-          · exact h
-          · exact absurd h.1.symm heq
-        refine ⟨?_, List.Pairwise.cons (fun k hk => h3 i rfl k hk) h2, ?_, ?_⟩
-        · intro k hk
-          rcases List.mem_cons.1 hk with rfl | hk
-          · exact List.mem_cons_self
-          · exact List.mem_cons_of_mem _ (h1 k hk)
-        · intro q hq k hk
-          have hqp : q = p := by simpa [eq_comm] using hq
-          rw [hqp]
-          rcases List.mem_cons.1 hk with rfl | hk
-          · exact hlt
-          · exact hlt.trans (h3 i rfl k hk)
-        · intro j hj
-          rcases List.mem_cons.1 hj with rfl | hj
-          · exact Or.inl ⟨j, List.mem_cons_self, rfl, le_rfl⟩
-          · rcases h4 j hj with ⟨k, hk, hk'⟩ | ⟨q, hq, hq'⟩
-            · exact Or.inl ⟨k, List.mem_cons_of_mem _ hk, hk'⟩
-            · have hqi : q = i := by simpa [eq_comm] using hq
-              rw [hqi] at hq'
-              exact Or.inl ⟨i, List.mem_cons_self, hq'⟩
+      · simp only [heq, decide_true, ↓reduceIte]
+        refine ⟨fun k hk => List.mem_cons_of_mem _ (h1 k hk), h2,
+          fun k hk => heq ▸ h3 i rfl k hk, fun j hj => ?_⟩
+        obtain ⟨k, hk, hk'⟩ := k4 j hj
+        rcases List.mem_cons.1 hk with rfl | hk
+        · exact Or.inr ⟨heq.symm.trans hk'.1,
+            (hpi.resolve_left heq.not_gt).2.trans hk'.2⟩
+        · exact Or.inl ⟨k, hk, hk'⟩
+      · simp only [heq, decide_false, Bool.false_eq_true, ↓reduceIte]
+        have hlt : sl F x p < sl F x i := hpi.resolve_right fun h => heq h.1.symm
+        refine ⟨k1, k2, fun k hk => ?_, fun j hj => Or.inl (k4 j hj)⟩
+        rcases List.mem_cons.1 hk with rfl | hk
+        · exact hlt
+        · exact hlt.trans (h3 i rfl k hk)
 
 private theorem dedupF_ne_nil {n : ℕ} (F : Bool) (x : Fin (3 * n) → ℝ) (i : Fin n)
     (l : List (Fin n)) :
@@ -2236,139 +2124,72 @@ termination_by P L => P.length + L.length
 private def InPiece {n : ℕ} (x : Fin (3 * n) → ℝ) (pc : Piece n) (t : ℝ) : Prop :=
   LowOK x pc.lo t ∧ HighOK x pc.hi t
 
-private theorem walk_spec {n : ℕ} (x : Fin (3 * n) → ℝ) : ∀ (k : ℕ) (P L : List (Piece n)),
-    P.length + L.length ≤ k →
-    (∀ c ∈ (walk P L).eval (orc x), c.1 ∈ P ∧ c.2 ∈ L) ∧
-    ((walk P L).eval (orc x)).length ≤ P.length + L.length ∧
-    (walk P L).countQueries (orc x) ≤ P.length + L.length ∧
+/-- The pairs in `r` take their first piece from `P` and their second from `L`, and they number at
+most the lengths of `P` and `L` together. If `P` and `L` both satisfy `WC`, then each abscissa that
+is not left of the first piece of `P` or of `L` lies in both intervals of some pair in `r`. -/
+private def Sweeps {n : ℕ} (x : Fin (3 * n) → ℝ) (P L : List (Piece n))
+    (r : List (Piece n × Piece n)) : Prop :=
+  (∀ c ∈ r, c.1 ∈ P ∧ c.2 ∈ L) ∧ r.length ≤ P.length + L.length ∧
     (WC P → WC L → ∀ t : ℝ, (∀ p ∈ P.head?, LowOK x p.lo t) → (∀ q ∈ L.head?, LowOK x q.lo t) →
-      ∃ c ∈ (walk P L).eval (orc x), InPiece x c.1 t ∧ InPiece x c.2 t) := by
-  intro k
-  induction k with
-  | zero =>
-    intro P L hk
-    have hP : P = [] := List.eq_nil_of_length_eq_zero (by omega)
-    subst hP
-    simp [walk, WC]
-  | succ k ih =>
-    intro P L hk
-    rcases P with _ | ⟨p, _ | ⟨p', ps⟩⟩ <;> rcases L with _ | ⟨q, _ | ⟨q', qs⟩⟩
-    · simp [walk, WC]
-    · simp [walk, WC]
-    · simp [walk, WC]
-    · simp [walk, WC]
-    · -- [p], [q]
-      refine ⟨by simp [walk], by simp [walk], by simp [walk], ?_⟩
-      intro hP hL t hp hq
-      simp only [WC] at hP hL
-      refine ⟨(p, q), by simp [walk], ⟨hp p rfl, by simp [hP]⟩, ⟨hq q rfl, by simp [hL]⟩⟩
-    · -- [p], q :: q' :: qs
-      obtain ⟨i1, i2, i3, i4⟩ := ih [p] (q' :: qs) (by simp at hk ⊢; omega)
-      have hev : (walk [p] (q :: q' :: qs)).eval (orc x) =
-          (p, q) :: (walk [p] (q' :: qs)).eval (orc x) := by
-        simp [walk]
-      have hcq : (walk [p] (q :: q' :: qs)).countQueries (orc x) =
-          (walk [p] (q' :: qs)).countQueries (orc x) := by
-        simp [walk]
-      rw [hev, hcq]
-      refine ⟨?_, ?_, ?_, ?_⟩
-      · intro c hc
-        rcases List.mem_cons.1 hc with rfl | hc
-        · simp
-        · obtain ⟨h1, h2⟩ := i1 c hc
-          exact ⟨h1, List.mem_cons_of_mem _ h2⟩
-      · simp only [List.length_cons] at i2 ⊢; omega
-      · simp only [List.length_cons] at i3 ⊢; omega
-      · intro hP hL t hp hq
-        simp only [WC] at hP hL
-        by_cases hh : HighOK x q.hi t
-        · exact ⟨(p, q), List.mem_cons_self, ⟨hp p rfl, by simp [hP]⟩, ⟨hq q rfl, hh⟩⟩
-        · have hlo : LowOK x q'.lo t := by rw [← hL.1]; exact lowOK_of_not_highOK hh
-          obtain ⟨c, hc, hc'⟩ := i4 (by simpa [WC] using hP) hL.2 t hp (by simpa using hlo)
-          exact ⟨c, List.mem_cons_of_mem _ hc, hc'⟩
-    · simp [walk, WC]
-    · -- p :: p' :: ps, [q]
-      obtain ⟨i1, i2, i3, i4⟩ := ih (p' :: ps) [q] (by simp at hk ⊢; omega)
-      have hev : (walk (p :: p' :: ps) [q]).eval (orc x) =
-          (p, q) :: (walk (p' :: ps) [q]).eval (orc x) := by
-        simp [walk]
-      have hcq : (walk (p :: p' :: ps) [q]).countQueries (orc x) =
-          (walk (p' :: ps) [q]).countQueries (orc x) := by
-        simp [walk]
-      rw [hev, hcq]
-      refine ⟨?_, ?_, ?_, ?_⟩
-      · intro c hc
-        rcases List.mem_cons.1 hc with rfl | hc
-        · simp
-        · obtain ⟨h1, h2⟩ := i1 c hc
-          exact ⟨List.mem_cons_of_mem _ h1, h2⟩
-      · simp only [List.length_cons] at i2 ⊢; omega
-      · simp only [List.length_cons] at i3 ⊢; omega
-      · intro hP hL t hp hq
-        simp only [WC] at hP hL
-        by_cases hh : HighOK x p.hi t
-        · exact ⟨(p, q), List.mem_cons_self, ⟨hp p rfl, hh⟩, ⟨hq q rfl, by simp [hL]⟩⟩
-        · have hlo : LowOK x p'.lo t := by rw [← hP.1]; exact lowOK_of_not_highOK hh
-          obtain ⟨c, hc, hc'⟩ := i4 hP.2 (by simpa [WC] using hL) t (by simpa using hlo) hq
-          exact ⟨c, List.mem_cons_of_mem _ hc, hc'⟩
-    · -- p :: p' :: ps, q :: q' :: qs
-      obtain ⟨j1, j2, j3, j4⟩ := ih (p' :: ps) (q :: q' :: qs) (by simp at hk ⊢; omega)
-      obtain ⟨k1, k2, k3, k4⟩ := ih (p :: p' :: ps) (q' :: qs) (by simp at hk ⊢; omega)
-      have hleo := leO_spec x p.hi q.hi
-      cases hb : (leO p.hi q.hi).eval (orc x) with
-      | true =>
-        have hev : (walk (p :: p' :: ps) (q :: q' :: qs)).eval (orc x) =
-            (p, q) :: (walk (p' :: ps) (q :: q' :: qs)).eval (orc x) := by
-          simp [walk, hb]
-        have hcq : (walk (p :: p' :: ps) (q :: q' :: qs)).countQueries (orc x) ≤
-            1 + (walk (p' :: ps) (q :: q' :: qs)).countQueries (orc x) := by
-          simp only [walk, FreeM.countQueries_bind, hb, ↓reduceIte, FreeM.countQueries_pure]
-          have := countQueries_leO_le x p.hi q.hi
-          omega
-        rw [hev]
-        refine ⟨?_, ?_, ?_, ?_⟩
-        · intro c hc
-          rcases List.mem_cons.1 hc with rfl | hc
-          · simp
-          · obtain ⟨h1, h2⟩ := j1 c hc
-            exact ⟨List.mem_cons_of_mem _ h1, h2⟩
-        · simp only [List.length_cons] at j2 ⊢; omega
-        · simp only [List.length_cons] at j3 ⊢; omega
-        · intro hP hL t hp hq
-          simp only [WC] at hP
-          by_cases hh : HighOK x p.hi t
-          · exact ⟨(p, q), List.mem_cons_self, ⟨hp p rfl, hh⟩,
-              ⟨hq q rfl, hleo.1 hb t hh⟩⟩
-          · have hlo : LowOK x p'.lo t := by rw [← hP.1]; exact lowOK_of_not_highOK hh
-            obtain ⟨c, hc, hc'⟩ := j4 hP.2 hL t (by simpa using hlo) hq
-            exact ⟨c, List.mem_cons_of_mem _ hc, hc'⟩
-      | false =>
-        have hev : (walk (p :: p' :: ps) (q :: q' :: qs)).eval (orc x) =
-            (p, q) :: (walk (p :: p' :: ps) (q' :: qs)).eval (orc x) := by
-          simp [walk, hb]
-        have hcq : (walk (p :: p' :: ps) (q :: q' :: qs)).countQueries (orc x) ≤
-            1 + (walk (p :: p' :: ps) (q' :: qs)).countQueries (orc x) := by
-          simp only [walk, FreeM.countQueries_bind, hb, Bool.false_eq_true, ↓reduceIte,
-            FreeM.countQueries_pure]
-          have := countQueries_leO_le x p.hi q.hi
-          omega
-        rw [hev]
-        refine ⟨?_, ?_, ?_, ?_⟩
-        · intro c hc
-          rcases List.mem_cons.1 hc with rfl | hc
-          · simp
-          · obtain ⟨h1, h2⟩ := k1 c hc
-            exact ⟨h1, List.mem_cons_of_mem _ h2⟩
-        · simp only [List.length_cons] at k2 ⊢; omega
-        · simp only [List.length_cons] at k3 ⊢; omega
-        · intro hP hL t hp hq
-          simp only [WC] at hL
-          by_cases hh : HighOK x q.hi t
-          · exact ⟨(p, q), List.mem_cons_self, ⟨hp p rfl, hleo.2 hb t hh⟩,
-              ⟨hq q rfl, hh⟩⟩
-          · have hlo : LowOK x q'.lo t := by rw [← hL.1]; exact lowOK_of_not_highOK hh
-            obtain ⟨c, hc, hc'⟩ := k4 hP hL.2 t hp (by simpa using hlo)
-            exact ⟨c, List.mem_cons_of_mem _ hc, hc'⟩
+      ∃ c ∈ r, InPiece x c.1 t ∧ InPiece x c.2 t)
+
+private theorem Sweeps.swap {n : ℕ} {x : Fin (3 * n) → ℝ} {P L : List (Piece n)}
+    {r : List (Piece n × Piece n)} (h : Sweeps x P L r) : Sweeps x L P (r.map Prod.swap) := by
+  obtain ⟨h1, h2, h3⟩ := h
+  refine ⟨fun c hc => ?_, by simpa [add_comm] using h2, fun hL hP t hq hp => ?_⟩
+  · obtain ⟨c', hc', rfl⟩ := List.mem_map.1 hc
+    exact (h1 c' hc').symm
+  · obtain ⟨c, hc, hc'⟩ := h3 hP hL t hp hq
+    exact ⟨c.swap, List.mem_map_of_mem hc, hc'.symm⟩
+
+/-- Let `r` sweep `p' :: ps` and `q :: L`. If, whenever `q :: L` satisfies `WC`, each abscissa not
+right of `p` is not right of `q`, then `(p, q) :: r` sweeps `p :: p' :: ps` and `q :: L`. -/
+private theorem Sweeps.advance {n : ℕ} {x : Fin (3 * n) → ℝ} {p p' q : Piece n}
+    {ps L : List (Piece n)} {r : List (Piece n × Piece n)} (h : Sweeps x (p' :: ps) (q :: L) r)
+    (hpq : WC (q :: L) → ∀ t, HighOK x p.hi t → HighOK x q.hi t) :
+    Sweeps x (p :: p' :: ps) (q :: L) ((p, q) :: r) := by
+  obtain ⟨h1, h2, h3⟩ := h
+  refine ⟨fun c hc => ?_, by simp only [List.length_cons] at h2 ⊢; omega, fun hP hL t hp hq => ?_⟩
+  · rcases List.mem_cons.1 hc with rfl | hc
+    · simp
+    · exact ⟨List.mem_cons_of_mem _ (h1 c hc).1, (h1 c hc).2⟩
+  · by_cases hh : HighOK x p.hi t
+    · exact ⟨(p, q), List.mem_cons_self, ⟨hp p rfl, hh⟩, hq q rfl, hpq hL t hh⟩
+    · have hlo : LowOK x p'.lo t := hP.1 ▸ lowOK_of_not_highOK hh
+      obtain ⟨c, hc, hc'⟩ := h3 hP.2 hL t (by simpa using hlo) hq
+      exact ⟨c, List.mem_cons_of_mem _ hc, hc'⟩
+
+private theorem walk_spec {n : ℕ} (x : Fin (3 * n) → ℝ) (P L : List (Piece n)) :
+    Sweeps x P L ((walk P L).eval (orc x)) ∧
+      (walk P L).countQueries (orc x) ≤ P.length + L.length := by
+  fun_induction walk P L with
+  | case1 p q =>
+    refine ⟨⟨by simp, by simp, fun hP hL t hp hq => ⟨(p, q), by simp, ?_⟩⟩, by simp⟩
+    simp only [WC] at hP hL
+    exact ⟨⟨hp p rfl, by simp [hP]⟩, hq q rfl, by simp [hL]⟩
+  | case2 p q q' qs ih =>
+    have := (ih.1.swap.advance (p := q) fun hp t _ => by simp only [WC] at hp; simp [hp]).swap
+    exact ⟨by simpa using this, by simpa [add_assoc] using Nat.le_succ_of_le ih.2⟩
+  | case3 p p' ps q ih =>
+    have := ih.1.advance (p := p) fun hq t _ => by simp only [WC] at hq; simp [hq]
+    exact ⟨by simpa using this, by simpa [add_assoc] using Nat.le_succ_of_le ih.2⟩
+  | case4 p p' ps q q' qs ih1 ih2 =>
+    have hc := countQueries_leO_le x p.hi q.hi
+    have hle := leO_spec x p.hi q.hi
+    simp only [FreeM.eval_bind, FreeM.countQueries_bind]
+    cases hb : (leO p.hi q.hi).eval (orc x) with
+    | true =>
+      refine ⟨by simpa using ih1.1.advance fun _ => hle.1 hb, ?_⟩
+      have := ih1.2
+      simp at this ⊢; omega
+    | false =>
+      refine ⟨by simpa using (ih2.1.swap.advance fun _ => hle.2 hb).swap, ?_⟩
+      have := ih2.2
+      simp at this ⊢; omega
+  | case5 P L h1 h2 h3 h4 =>
+    refine ⟨⟨by simp, by simp, fun hP hL => ?_⟩, by simp⟩
+    rcases P with _ | ⟨p, _ | ⟨p', ps⟩⟩ <;> rcases L with _ | ⟨q, _ | ⟨q', qs⟩⟩ <;>
+      grind [WC]
 
 end Walk
 
@@ -2617,37 +2438,14 @@ private def cellsF {n : ℕ} (j₀ : Fin (3 * n)) (xlo xhi : Option (BE (3 * n) 
       let b ← cellsF j₀ xlo xhi cs
       pure (a.1 ++ b.1, a.2 ++ b.2)
 
-private theorem cellsF_mem {n : ℕ} (j₀ : Fin (3 * n)) (x : Fin (3 * n) → ℝ)
-    (xlo xhi : Option (BE (3 * n) KE))
-    (cs : List (Piece n × Piece n)) :
-    (∀ a ∈ ((cellsF j₀ xlo xhi cs).eval (orc x)).1,
-      ∃ c ∈ cs, a ∈ ((localF j₀ xlo xhi c).eval (orc x)).1) ∧
-    (∀ r ∈ ((cellsF j₀ xlo xhi cs).eval (orc x)).2,
-      ∃ c ∈ cs, r ∈ ((localF j₀ xlo xhi c).eval (orc x)).2) ∧
-    (∀ c ∈ cs, ∀ a ∈ ((localF j₀ xlo xhi c).eval (orc x)).1,
-      a ∈ ((cellsF j₀ xlo xhi cs).eval (orc x)).1) ∧
-    (∀ c ∈ cs, ∀ r ∈ ((localF j₀ xlo xhi c).eval (orc x)).2,
-      r ∈ ((cellsF j₀ xlo xhi cs).eval (orc x)).2) := by
+private theorem eval_cellsF {n : ℕ} (j₀ : Fin (3 * n)) (x : Fin (3 * n) → ℝ)
+    (xlo xhi : Option (BE (3 * n) KE)) (cs : List (Piece n × Piece n)) :
+    (cellsF j₀ xlo xhi cs).eval (orc x) =
+      (cs.flatMap fun c => ((localF j₀ xlo xhi c).eval (orc x)).1,
+        cs.flatMap fun c => ((localF j₀ xlo xhi c).eval (orc x)).2) := by
   induction cs with
-  | nil => simp [cellsF]
-  | cons c cs ih =>
-    obtain ⟨i1, i2, i3, i4⟩ := ih
-    simp only [cellsF, FreeM.eval_bind, FreeM.eval_pure, List.mem_append, List.mem_cons]
-    refine ⟨?_, ?_, ?_, ?_⟩
-    · rintro a (ha | ha)
-      · exact ⟨c, Or.inl rfl, ha⟩
-      · obtain ⟨c', hc', ha'⟩ := i1 a ha
-        exact ⟨c', Or.inr hc', ha'⟩
-    · rintro r (hr | hr)
-      · exact ⟨c, Or.inl rfl, hr⟩
-      · obtain ⟨c', hc', hr'⟩ := i2 r hr
-        exact ⟨c', Or.inr hc', hr'⟩
-    · rintro c' (rfl | hc') a ha
-      · exact Or.inl ha
-      · exact Or.inr (i3 c' hc' a ha)
-    · rintro c' (rfl | hc') r hr
-      · exact Or.inl hr
-      · exact Or.inr (i4 c' hc' r hr)
+  | nil => rfl
+  | cons c cs ih => simp [cellsF, ih]
 
 private theorem length_cellOut {n : ℕ} (j₀ : Fin (3 * n)) (e f : Option (Fin n))
     (L H : Option (BE (3 * n) KE)) :
@@ -2836,56 +2634,29 @@ private theorem chain_mem {n : ℕ} {K : Set (ℝ × ℝ)} (hK : Convex ℝ K) (
     (hleft : L = none → ∀ k ∈ K, ∀ s : ℝ, 0 ≤ s → k + s • ((-1 : ℝ), -σ) ∈ K)
     (hright : H = none → ∀ k ∈ K, ∀ s : ℝ, 0 ≤ s → k + s • ((1 : ℝ), σ) ∈ K)
     (t : ℝ) (hL : LowOK x L t) (hH : HighOK x H t) : (t, σ * t + τ) ∈ K := by
+  have hord : OrdConnected {s : ℝ | (s, σ * s + τ) ∈ K} := by
+    refine Convex.ordConnected (𝕜 := ℝ) fun a ha b hb u v hu hv huv => ?_
+    change (u • a + v • b, σ * (u • a + v • b) + τ) ∈ K
+    convert hK ha hb hu hv huv using 1
+    ext
+    · rfl
+    · simp only [Prod.snd_add, Prod.smul_snd, smul_eq_mul]
+      linear_combination -τ * huv
+  have hdown : L = none → ∀ s, (s, σ * s + τ) ∈ K → t ≤ s → (t, σ * t + τ) ∈ K := by
+    intro hn s hs hts
+    convert hleft hn _ hs (s - t) (by linarith) using 1
+    ext <;> simp; ring
+  have hup : H = none → ∀ s, (s, σ * s + τ) ∈ K → s ≤ t → (t, σ * t + τ) ∈ K := by
+    intro hn s hs hst
+    convert hright hn _ hs (t - s) (by linarith) using 1
+    ext <;> simp; ring
   rcases L with _ | l <;> rcases H with _ | h
   · have h0 := hbase (zeroKE j₀) (by simp [basePts])
-    simp only [zeroKE, eval_econst, mul_zero, zero_add] at h0
-    rcases le_or_gt 0 t with ht | ht
-    · have := hright rfl _ h0 t ht
-      convert this using 1
-      ext
-      · simp only [Prod.fst_add, Prod.smul_fst, smul_eq_mul]; ring
-      · simp only [Prod.snd_add, Prod.smul_snd, smul_eq_mul]; ring
-    · have := hleft rfl _ h0 (-t) (by linarith)
-      convert this using 1
-      ext
-      · simp only [Prod.fst_add, Prod.smul_fst, smul_eq_mul]; ring
-      · simp only [Prod.snd_add, Prod.smul_snd, smul_eq_mul]; ring
-  · have h0 := hbase h (by simp [basePts])
-    simp only [highOK_some] at hH
-    have := hleft rfl _ h0 (h.1.eval x - t) (by linarith)
-    convert this using 1
-    ext
-    · simp only [Prod.fst_add, Prod.smul_fst, smul_eq_mul]; ring
-    · simp only [Prod.snd_add, Prod.smul_snd, smul_eq_mul]; ring
-  · have h0 := hbase l (by simp [basePts])
-    simp only [lowOK_some] at hL
-    have := hright rfl _ h0 (t - l.1.eval x) (by linarith)
-    convert this using 1
-    ext
-    · simp only [Prod.fst_add, Prod.smul_fst, smul_eq_mul]; ring
-    · simp only [Prod.snd_add, Prod.smul_snd, smul_eq_mul]; ring
-  · have hl := hbase l (by simp [basePts])
-    have hh := hbase h (by simp [basePts])
-    simp only [lowOK_some] at hL
-    simp only [highOK_some] at hH
-    set vl := l.1.eval x
-    set vh := h.1.eval x
-    rcases eq_or_lt_of_le (hL.trans hH) with heq | hlt
-    · have : t = vl := le_antisymm (heq ▸ hH) hL
-      rw [this]
-      exact hl
-    · have hpos : 0 < vh - vl := by linarith
-      have := hK hl hh (a := (vh - t) / (vh - vl)) (b := (t - vl) / (vh - vl))
-        (div_nonneg (by linarith) hpos.le) (div_nonneg (by linarith) hpos.le)
-        (by field_simp; ring)
-      convert this using 1
-      ext
-      · simp only [Prod.fst_add, Prod.smul_fst, smul_eq_mul]
-        field_simp
-        ring
-      · simp only [Prod.snd_add, Prod.smul_snd, smul_eq_mul]
-        field_simp
-        ring
+    exact (le_total t _).elim (hdown rfl _ h0) (hup rfl _ h0)
+  · exact hdown rfl _ (hbase h (by simp [basePts])) (by simpa using hH)
+  · exact hup rfl _ (hbase l (by simp [basePts])) (by simpa using hL)
+  · exact hord.out (hbase l (by simp [basePts])) (hbase h (by simp [basePts]))
+      ⟨by simpa using hL, by simpa using hH⟩
 
 private theorem vert_mem {K : Set (ℝ × ℝ)} (hK : Convex ℝ K) {t y lo hi : ℝ} (hlo : (t, lo) ∈ K)
     (hhi : (t, hi) ∈ K) (h1 : lo ≤ y) (h2 : y ≤ hi) : (t, y) ∈ K := by
@@ -2924,22 +2695,36 @@ private theorem basePts_ok {n : ℕ} (j₀ : Fin (3 * n)) (x : Fin (3 * n) → �
     · simp [this]
     · simp [this]
 
-private theorem mem_bfuns {n : ℕ} {e f φ : Option (Fin n)} (h : φ ∈ bfuns e f) :
-    (∃ i, φ = some i ∧ (e = some i ∨ f = some i)) ∨ (φ = none ∧ e = none ∧ f = none) := by
+/-- Let `φ` be a boundary function of a cell with lines `e` and `f`, and let `v` be at most as large
+at `f` as at `e` if both lines exist. Then `v φ` is at most the value of `v` at `e`, if `e` exists,
+and at least its value at `f`, if `f` exists. -/
+private theorem bfuns_between {n : ℕ} {e f φ : Option (Fin n)} (hφ : φ ∈ bfuns e f)
+    (v : Option (Fin n) → ℝ) (hv : ∀ e' ∈ e, ∀ f' ∈ f, v (some f') ≤ v (some e')) :
+    (∀ e' ∈ e, v φ ≤ v (some e')) ∧ ∀ f' ∈ f, v (some f') ≤ v φ := by
   rcases e with _ | e <;> rcases f with _ | f
-  · simp only [bfuns, List.mem_singleton] at h
-    exact Or.inr ⟨h, rfl, rfl⟩
-  · simp only [bfuns, List.mem_singleton] at h
-    exact Or.inl ⟨f, h, Or.inr rfl⟩
-  · simp only [bfuns, List.mem_singleton] at h
-    exact Or.inl ⟨e, h, Or.inl rfl⟩
-  · simp only [bfuns, List.mem_cons, List.not_mem_nil, or_false] at h
-    rcases h with h | h
-    · exact Or.inl ⟨e, h, Or.inl rfl⟩
-    · exact Or.inl ⟨f, h, Or.inr rfl⟩
+  · simp
+  · obtain rfl : φ = some f := by simpa [bfuns] using hφ
+    simp
+  · obtain rfl : φ = some e := by simpa [bfuns] using hφ
+    simp
+  · have hef := hv e rfl f rfl
+    rcases (by simpa [bfuns] using hφ : φ = some e ∨ φ = some f) with rfl | rfl <;> simp [hef]
 
 private theorem phV_some {n : ℕ} (x : Fin (3 * n) → ℝ) (i : Fin n) (t : ℝ) :
     phS x (some i) * t + phT x (some i) = lv true x i t := rfl
+
+/-- If a piece has the envelope property for a family containing line `j`, then it carries a line
+that is at most line `j` on the interval of the piece, whose slope is at most that of `j` if the
+piece has no right end, and at least that of `j` if it has no left end. -/
+private theorem PieceOK.exists_line {n : ℕ} {F : Bool} {x : Fin (3 * n) → ℝ}
+    {items : List (Fin n)} {pc : Piece n} (h : PieceOK F x items pc) {j : Fin n} (hj : j ∈ items) :
+    ∃ d ∈ pc.line, (∀ t, LowOK x pc.lo t → HighOK x pc.hi t → lv F x d t ≤ lv F x j t) ∧
+      (pc.hi = none → sl F x d ≤ sl F x j) ∧ (pc.lo = none → sl F x j ≤ sl F x d) := by
+  unfold PieceOK at h
+  rcases hd : pc.line with _ | d <;> rw [hd] at h
+  · simp [show items = [] from h] at hj
+  · exact ⟨d, rfl, fun t hl hh => h.2.1 t hl hh j hj, fun hh => h.2.2.1 hh j hj,
+      fun hl => h.2.2.2 hl j hj⟩
 
 /-- The local data of a cell are consistent with the envelopes and the classification. -/
 private structure CellCtx {n : ℕ} (x : Fin (3 * n) → ℝ) (us ls : List (Fin n))
@@ -2973,52 +2758,16 @@ private theorem cell_anchor {n : ℕ} {x : Fin (3 * n) → ℝ} {us ls vp vm : L
     obtain ⟨hlu, hll, hlx, hlr⟩ := hLw
     obtain ⟨hhu, hhl, hhx, hhr⟩ := hHw
     set t := w.1.eval x
-    have hcross := (crossF_spec x c.1.line c.2.line).1
+    have hb := bfuns_between hφ (fun φ => phS x φ * t + phT x φ) fun e he f hf =>
+      ((crossF_spec x c.1.line c.2.line).1 e he f hf t).2 ⟨hlr, hhr, hok⟩
     rw [ev_ptOn, mem_commonX_iff ctx]
-    refine ⟨?_, ?_, hlx, hhx⟩
-    · intro i hi
-      have hU := cc.okU
-      unfold PieceOK at hU
-      rcases hpu : c.1.line with _ | e
-      · rw [hpu] at hU; rw [hU] at hi; simp at hi
-      rw [hpu] at hU
-      have hei := hU.2.1 t hlu hhu i hi
-      rcases mem_bfuns hφ with ⟨k, rfl, hk | hk⟩ | ⟨rfl, he, _⟩
-      · rw [hpu] at hk
-        simp only [Option.some.injEq] at hk
-        subst hk
-        simpa [phV_some] using hei
-      · rcases hpl : c.2.line with _ | f
-        · rw [hpl] at hk; simp at hk
-        rw [hpl] at hk
-        simp only [Option.some.injEq] at hk
-        subst hk
-        have := (hcross e (by rw [hpu]; rfl) f (by rw [hpl]; rfl) t).2 ⟨hlr, hhr, hok⟩
-        rw [phV_some]
-        exact this.trans hei
-      · rw [hpu] at he; simp at he
-    · intro i hi
-      have hLo := cc.okL
-      unfold PieceOK at hLo
-      rcases hpl : c.2.line with _ | f
-      · rw [hpl] at hLo; rw [hLo] at hi; simp at hi
-      rw [hpl] at hLo
-      have hfi := hLo.2.1 t hll hhl i hi
+    refine ⟨fun i hi => ?_, fun i hi => ?_, hlx, hhx⟩
+    · obtain ⟨e, he, hei, -⟩ := cc.okU.exists_line hi
+      exact (hb.1 e he).trans (hei t hlu hhu)
+    · obtain ⟨f, hf, hfi, -⟩ := cc.okL.exists_line hi
+      have hfi := hfi t hll hhl
       rw [lv_false, lv_false, neg_le_neg_iff] at hfi
-      rcases mem_bfuns hφ with ⟨k, rfl, hk | hk⟩ | ⟨rfl, _, hf⟩
-      · rcases hpu : c.1.line with _ | e
-        · rw [hpu] at hk; simp at hk
-        rw [hpu] at hk
-        simp only [Option.some.injEq] at hk
-        subst hk
-        have := (hcross e (by rw [hpu]; rfl) f (by rw [hpl]; rfl) t).2 ⟨hlr, hhr, hok⟩
-        rw [phV_some]
-        exact hfi.trans this
-      · rw [hpl] at hk
-        simp only [Option.some.injEq] at hk
-        subst hk
-        simpa [phV_some] using hfi
-      · rw [hpl] at hf; simp at hf
+      exact hfi.trans (hb.2 f hf)
   · simp at ha
 
 private theorem cell_ray {n : ℕ} {x : Fin (3 * n) → ℝ} {us ls vp vm : List (Fin n)}
@@ -3031,127 +2780,57 @@ private theorem cell_ray {n : ℕ} {x : Fin (3 * n) → ℝ} {us ls vp vm : List
   set r := (crossF c.1.line c.2.line).eval (orc x) with hr
   set L := (optMaxF two_KE_le none [c.1.lo, c.2.lo, xlo, r.1]).eval (orc x) with hL
   set H := (optMinF two_KE_le none [c.1.hi, c.2.hi, xhi, r.2.1]).eval (orc x) with hH
-  have hU := cc.okU
-  have hLo := cc.okL
-  unfold PieceOK at hU hLo
   have hcr := crossF_spec x c.1.line c.2.line
   split at hρ
-  · simp only [cellOut, List.mem_append, List.mem_flatMap] at hρ
-    rcases hρ with (hρ | hρ) | ⟨φ, hφ, hρ⟩
+  · simp only [cellOut, List.mem_append, List.mem_flatMap, List.mem_ite_nil_right,
+      List.mem_singleton, Option.isNone_iff_eq_none] at hρ
+    rcases hρ with (⟨he, rfl⟩ | ⟨hf, rfl⟩) | ⟨φ, hφ, ⟨hLn, rfl⟩ | ⟨hHn, rfl⟩⟩
     · -- upward ray: no upper constraints
-      split at hρ
-      · rename_i he
-        simp only [List.mem_singleton] at hρ
-        subst hρ
-        simp only [ev_vecB, mul_zero, zero_add, mul_one]
-        rcases hpu : c.1.line with _ | e
-        · rw [hpu] at hU
-          have : ¬ 0 < x (ib i) := fun hb => by
-            have := (ctx.hus i).2 hb; rw [hU] at this; simp at this
-          linarith
-        · rw [hpu] at he; simp at he
-      · simp at hρ
-    · split at hρ
-      · rename_i hf
-        simp only [List.mem_singleton] at hρ
-        subst hρ
-        simp only [ev_vecB, mul_zero, zero_add, mul_neg, mul_one, neg_nonpos]
-        rcases hpl : c.2.line with _ | f
-        · rw [hpl] at hLo
-          have : ¬ x (ib i) < 0 := fun hb => by
-            have := (ctx.hls i).2 hb; rw [hLo] at this; simp at this
-          linarith
-        · rw [hpl] at hf; simp at hf
-      · simp at hρ
-    · rcases hρ with hρ | hρ
-      · -- leftward ray
-        split at hρ
-        · rename_i hLn
-          simp only [List.mem_singleton] at hρ
-          subst hρ
-          simp only [ev_leftRay]
-          have hLn' : L = none := Option.isNone_iff_eq_none.1 hLn
-          rw [hL, optMaxF_none] at hLn'
-          simp only [List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp,
-            forall_eq, true_and] at hLn'
-          obtain ⟨hlu, hll, hlx, hlr⟩ := hLn'
-          have hvm := ctx.hxlo0 hlx
-          rcases classify ctx i with hi | hi | hi | hi
-          · rw [dirU_left x i ((ctx.hus i).1 hi)]
-            rcases hpu : c.1.line with _ | e
-            · rw [hpu] at hU; rw [hU] at hi; simp at hi
-            rw [hpu] at hU
-            have hmax := hU.2.2.2 hlu i hi
-            rcases mem_bfuns hφ with ⟨k, rfl, hk | hk⟩ | ⟨rfl, he, _⟩
-            · rw [hpu] at hk; simp only [Option.some.injEq] at hk; subst hk
-              exact hmax
-            · rcases hpl : c.2.line with _ | f
-              · rw [hpl] at hk; simp at hk
-              rw [hpl] at hk; simp only [Option.some.injEq] at hk; subst hk
-              exact hmax.trans (hcr.2.2.1 e (by rw [hpu]; rfl) f (by rw [hpl]; rfl) hlr)
-            · rw [hpu] at he; simp at he
-          · rw [dirL_left x i ((ctx.hls i).1 hi)]
-            rcases hpl : c.2.line with _ | f
-            · rw [hpl] at hLo; rw [hLo] at hi; simp at hi
-            rw [hpl] at hLo
-            have hmin := hLo.2.2.2 hll i hi
-            rw [sl_false, sl_false, neg_le_neg_iff] at hmin
-            rcases mem_bfuns hφ with ⟨k, rfl, hk | hk⟩ | ⟨rfl, _, hf⟩
-            · rcases hpu : c.1.line with _ | e
-              · rw [hpu] at hk; simp at hk
-              rw [hpu] at hk; simp only [Option.some.injEq] at hk; subst hk
-              exact (hcr.2.2.1 e (by rw [hpu]; rfl) f (by rw [hpl]; rfl) hlr).trans hmin
-            · rw [hpl] at hk; simp only [Option.some.injEq] at hk; subst hk
-              exact hmin
-            · rw [hpl] at hf; simp at hf
-          · obtain ⟨hb, ha⟩ := (ctx.hvp i).1 hi
-            rw [hb]; nlinarith
-          · rw [hvm] at hi; simp at hi
-        · simp at hρ
-      · -- rightward ray
-        split at hρ
-        · rename_i hHn
-          simp only [List.mem_singleton] at hρ
-          subst hρ
-          simp only [ev_rightRay]
-          have hHn' : H = none := Option.isNone_iff_eq_none.1 hHn
-          rw [hH, optMinF_none] at hHn'
-          simp only [List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp,
-            forall_eq, true_and] at hHn'
-          obtain ⟨hhu, hhl, hhx, hhr⟩ := hHn'
-          have hvp := ctx.hxhi0 hhx
-          rcases classify ctx i with hi | hi | hi | hi
-          · rw [dirU_right x i ((ctx.hus i).1 hi)]
-            rcases hpu : c.1.line with _ | e
-            · rw [hpu] at hU; rw [hU] at hi; simp at hi
-            rw [hpu] at hU
-            have hmin := hU.2.2.1 hhu i hi
-            rcases mem_bfuns hφ with ⟨k, rfl, hk | hk⟩ | ⟨rfl, he, _⟩
-            · rw [hpu] at hk; simp only [Option.some.injEq] at hk; subst hk
-              exact hmin
-            · rcases hpl : c.2.line with _ | f
-              · rw [hpl] at hk; simp at hk
-              rw [hpl] at hk; simp only [Option.some.injEq] at hk; subst hk
-              exact (hcr.2.1 e (by rw [hpu]; rfl) f (by rw [hpl]; rfl) hhr).trans hmin
-            · rw [hpu] at he; simp at he
-          · rw [dirL_right x i ((ctx.hls i).1 hi)]
-            rcases hpl : c.2.line with _ | f
-            · rw [hpl] at hLo; rw [hLo] at hi; simp at hi
-            rw [hpl] at hLo
-            have hmax := hLo.2.2.1 hhl i hi
-            rw [sl_false, sl_false, neg_le_neg_iff] at hmax
-            rcases mem_bfuns hφ with ⟨k, rfl, hk | hk⟩ | ⟨rfl, _, hf⟩
-            · rcases hpu : c.1.line with _ | e
-              · rw [hpu] at hk; simp at hk
-              rw [hpu] at hk; simp only [Option.some.injEq] at hk; subst hk
-              exact hmax.trans (hcr.2.1 e (by rw [hpu]; rfl) f (by rw [hpl]; rfl) hhr)
-            · rw [hpl] at hk; simp only [Option.some.injEq] at hk; subst hk
-              exact hmax
-            · rw [hpl] at hf; simp at hf
-          · rw [hvp] at hi; simp at hi
-          · obtain ⟨hb, ha⟩ := (ctx.hvm i).1 hi
-            rw [hb]; nlinarith
-        · simp at hρ
+      have : ¬ 0 < x (ib i) := fun hb => by
+        obtain ⟨e, he', -⟩ := cc.okU.exists_line ((ctx.hus i).2 hb)
+        simp [he] at he'
+      simpa using this
+    · -- downward ray: no lower constraints
+      have : ¬ x (ib i) < 0 := fun hb => by
+        obtain ⟨f, hf', -⟩ := cc.okL.exists_line ((ctx.hls i).2 hb)
+        simp [hf] at hf'
+      simpa using this
+    · -- leftward ray
+      rw [hL, optMaxF, optF_none] at hLn
+      simp only [List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp,
+        forall_eq, true_and] at hLn
+      obtain ⟨hlu, hll, hlx, hlr⟩ := hLn
+      have hb := bfuns_between hφ (fun φ => -phS x φ) fun e he f hf =>
+        neg_le_neg (hcr.2.2.1 e he f hf hlr)
+      rw [ev_leftRay]
+      rcases classify ctx i with hi | hi | hi | hi
+      · obtain ⟨e, he, -, -, hei⟩ := cc.okU.exists_line hi
+        exact (dirU_left x i ((ctx.hus i).1 hi) _).2
+          ((hei hlu).trans (neg_le_neg_iff.1 (hb.1 e he)))
+      · obtain ⟨f, hf, -, -, hfi⟩ := cc.okL.exists_line hi
+        have hfi := hfi hll
+        rw [sl_false, sl_false, neg_le_neg_iff] at hfi
+        exact (dirL_left x i ((ctx.hls i).1 hi) _).2 ((neg_le_neg_iff.1 (hb.2 f hf)).trans hfi)
+      · obtain ⟨hb, ha⟩ := (ctx.hvp i).1 hi
+        simpa [hb] using ha.le
+      · simp [ctx.hxlo0 hlx] at hi
+    · -- rightward ray
+      rw [hH, optMinF, optF_none] at hHn
+      simp only [List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp,
+        forall_eq, true_and] at hHn
+      obtain ⟨hhu, hhl, hhx, hhr⟩ := hHn
+      have hb := bfuns_between hφ (phS x) fun e he f hf => hcr.2.1 e he f hf hhr
+      rw [ev_rightRay]
+      rcases classify ctx i with hi | hi | hi | hi
+      · obtain ⟨e, he, -, hei, -⟩ := cc.okU.exists_line hi
+        exact (dirU_right x i ((ctx.hus i).1 hi) _).2 ((hb.1 e he).trans (hei hhu))
+      · obtain ⟨f, hf, -, hfi, -⟩ := cc.okL.exists_line hi
+        have hfi := hfi hhl
+        rw [sl_false, sl_false, neg_le_neg_iff] at hfi
+        exact (dirL_right x i ((ctx.hls i).1 hi) _).2 (hfi.trans (hb.2 f hf))
+      · simp [ctx.hxhi0 hhx] at hi
+      · obtain ⟨hb, ha⟩ := (ctx.hvm i).1 hi
+        simpa [hb] using ha.le
   · simp at hρ
 
 private theorem cell_cover {n : ℕ} {x : Fin (3 * n) → ℝ} {us ls vp vm : List (Fin n)}
@@ -3228,38 +2907,26 @@ private theorem cell_cover {n : ℕ} {x : Fin (3 * n) → ℝ} {us ls vp vm : Li
         refine Or.inr ⟨φ, hφ, Or.inr ?_⟩
         simp [hHn]
       simpa using hray _ hmem k hk s hs
+  have hup : c.1.line = none → ∀ k ∈ K, ∀ s : ℝ, 0 ≤ s → k + s • ((0 : ℝ), (1 : ℝ)) ∈ K :=
+    fun he k hk s hs => by simpa using hray (vecB j₀ 0 1) (by simp [cellOut, he]) k hk s hs
+  have hdn : c.2.line = none → ∀ k ∈ K, ∀ s : ℝ, 0 ≤ s → k + s • ((0 : ℝ), (-1 : ℝ)) ∈ K :=
+    fun hf k hk s hs => by simpa using hray (vecB j₀ 0 (-1)) (by simp [cellOut, hf]) k hk s hs
   have hzeq : z = (t, y) := rfl
   rw [hzeq]
   rcases hpu : c.1.line with _ | e <;> rcases hpl : c.2.line with _ | f
   · have h0 := hchain none (by rw [hpu, hpl]; simp [bfuns])
     simp only [phS, phT, zero_mul, add_zero] at h0
-    have hup : ∀ k ∈ K, ∀ s : ℝ, 0 ≤ s → k + s • ((0 : ℝ), (1 : ℝ)) ∈ K := by
-      intro k hk s hs
-      have := hray (vecB j₀ 0 1) (by simp [cellOut, hpu]) k hk s hs
-      simpa using this
-    have hdn : ∀ k ∈ K, ∀ s : ℝ, 0 ≤ s → k + s • ((0 : ℝ), (-1 : ℝ)) ∈ K := by
-      intro k hk s hs
-      have := hray (vecB j₀ 0 (-1)) (by simp [cellOut, hpl]) k hk s hs
-      simpa using this
     rcases le_total 0 y with hy0 | hy0
-    · exact up_mem hup h0 hy0
-    · exact down_mem hdn h0 hy0
+    · exact up_mem (hup hpu) h0 hy0
+    · exact down_mem (hdn hpl) h0 hy0
   · rw [hpl] at hLo
     have h0 := hchain (some f) (by rw [hpu, hpl]; simp [bfuns])
     rw [phV_some] at h0
-    have hup : ∀ k ∈ K, ∀ s : ℝ, 0 ≤ s → k + s • ((0 : ℝ), (1 : ℝ)) ∈ K := by
-      intro k hk s hs
-      have := hray (vecB j₀ 0 1) (by simp [cellOut, hpu]) k hk s hs
-      simpa using this
-    exact up_mem hup h0 (hzL f hLo.1)
+    exact up_mem (hup hpu) h0 (hzL f hLo.1)
   · rw [hpu] at hU
     have h0 := hchain (some e) (by rw [hpu, hpl]; simp [bfuns])
     rw [phV_some] at h0
-    have hdn : ∀ k ∈ K, ∀ s : ℝ, 0 ≤ s → k + s • ((0 : ℝ), (-1 : ℝ)) ∈ K := by
-      intro k hk s hs
-      have := hray (vecB j₀ 0 (-1)) (by simp [cellOut, hpl]) k hk s hs
-      simpa using this
-    exact down_mem hdn h0 (hzU e hU.1)
+    exact down_mem (hdn hpl) h0 (hzU e hU.1)
   · rw [hpu] at hU
     rw [hpl] at hLo
     have he := hchain (some e) (by rw [hpu, hpl]; simp [bfuns])
@@ -3279,20 +2946,20 @@ private theorem cells_correct {n : ℕ} {x : Fin (3 * n) → ℝ} {us ls vp vm :
       (((cellsF j₀ xlo xhi ((walk P L).eval (orc x))).eval (orc x)).2.map (BP.ev x))).carrier =
       commonX x := by
   set cs := (walk P L).eval (orc x) with hcs
-  obtain ⟨hw1, -, -, hw4⟩ := walk_spec x _ P L le_rfl
+  obtain ⟨⟨hw1, -, hw4⟩, -⟩ := walk_spec x P L
   rw [← hcs] at hw1 hw4
-  obtain ⟨m1, m2, m3, m4⟩ := cellsF_mem j₀ x xlo xhi cs
+  rw [eval_cellsF]
   have hcc : ∀ c ∈ cs, CellCtx x us ls c := fun c hc =>
     ⟨hPok c.1 (hw1 c hc).1, hLok c.2 (hw1 c hc).2⟩
   apply Subset.antisymm
   · apply polygon_subset (convex_commonX x)
     · intro a ha
       obtain ⟨a', ha', rfl⟩ := List.mem_map.1 ha
-      obtain ⟨c, hc, hac⟩ := m1 a' ha'
+      obtain ⟨c, hc, hac⟩ := List.mem_flatMap.1 ha'
       exact cell_anchor ctx j₀ c (hcc c hc) a' hac
     · intro ρ hρ
       obtain ⟨ρ', hρ', rfl⟩ := List.mem_map.1 hρ
-      obtain ⟨c, hc, hρc⟩ := m2 ρ' hρ'
+      obtain ⟨c, hc, hρc⟩ := List.mem_flatMap.1 hρ'
       exact rec_commonX x _ (cell_ray ctx j₀ c (hcc c hc) ρ' hρc)
   · intro z hz
     obtain ⟨c, hc, hin1, hin2⟩ := hw4 hP hL z.1
@@ -3300,9 +2967,9 @@ private theorem cells_correct {n : ℕ} {x : Fin (3 * n) → ℝ} {us ls vp vm :
     have := cell_cover ctx j₀ c (hcc c hc) z hz hin1 hin2
     refine polygon_mono (fun a ha => ?_) (fun ρ hρ => ?_) this
     · obtain ⟨a', ha', rfl⟩ := List.mem_map.1 ha
-      exact List.mem_map_of_mem (m3 c hc a' ha')
+      exact List.mem_map_of_mem (List.mem_flatMap.2 ⟨c, hc, ha'⟩)
     · obtain ⟨ρ', hρ', rfl⟩ := List.mem_map.1 hρ
-      exact List.mem_map_of_mem (m4 c hc ρ' hρ')
+      exact List.mem_map_of_mem (List.mem_flatMap.2 ⟨c, hc, hρ'⟩)
 
 end Correct
 
@@ -3787,11 +3454,11 @@ private theorem algF_correct {n : ℕ} (j₀ : Fin (3 * n)) (x : Fin (3 * n) →
       simp
     · rw [hxhi, optMinF_spec]
       simp
-    · rw [hxlo, optMaxF_none] at h
+    · rw [hxlo, optMaxF, optF_none] at h
       rcases hvm0 : vm with _ | ⟨i, l⟩
       · rfl
       · rw [hvm0] at h; simp at h
-    · rw [hxhi, optMinF_none] at h
+    · rw [hxhi, optMinF, optF_none] at h
       rcases hvp0 : vp with _ | ⟨i, l⟩
       · rfl
       · rw [hvp0] at h; simp at h
@@ -3879,7 +3546,7 @@ private theorem countQueries_algF_le {n : ℕ} (j₀ : Fin (3 * n)) (x : Fin (3 
   have c8' := hclog _ hlls
   have hlP : P.length ≤ n + 1 := (length_envelopeF true x us).trans (by omega)
   have hlL : L.length ≤ n + 1 := (length_envelopeF false x ls).trans (by omega)
-  obtain ⟨-, w2, w3, -⟩ := walk_spec x _ P L le_rfl
+  obtain ⟨⟨-, w2, -⟩, w3⟩ := walk_spec x P L
   rw [← hcs] at w2
   obtain ⟨o1, o2⟩ := cellsF_length j₀ x xlo xhi cs
   rw [← hout] at o1

@@ -81,7 +81,6 @@ example : ∃ N : ℕ, 0 < N ∧
       (19 / 10 : ℝ) * Real.sqrt (∑' k, ‖toLp 2 (u k)‖ ^ 2) <
         Real.sqrt (∑' k, ‖toLp 2 (halfPoleSystem.dtOutput u 0 k)‖ ^ 2) := by
   obtain ⟨N, hN, hu, hratio⟩ := half_pole_unitBlock_exceeds (g := 19 / 10) (by norm_num)
-    (by norm_num)
   refine ⟨N, hN, hu.summable, ?_⟩
   rw [hu.tsum_eq]
   exact (lt_div_iff₀ (Real.sqrt_pos.mpr (by exact_mod_cast hN))).mp hratio

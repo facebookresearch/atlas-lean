@@ -124,19 +124,14 @@ private def collide {A I : Type} (l₁ l₂ : Line A I) : Prop :=
 
 noncomputable section
 
-open Classical in
-private theorem card_fibers {X Y : Type} [Fintype Y] (S : Finset X) (f : X → Y)
-    (b : ℕ) (hb : ∀ y, (S.filter fun x ↦ f x = y).card ≤ b) :
-    S.card ≤ Fintype.card Y * b := by
-  have h := sum_card_fiberwise_eq_card_filter S (univ : Finset Y) f
-  simp only [mem_univ, filter_true] at h
-  rw [← h]
-  exact Finset.sum_le_card_nsmul _ _ _ fun y _ ↦ hb y
-
-private theorem card_biUnion_bound {X Y : Type} [DecidableEq Y] (S : Finset X)
-    (T : X → Finset Y) (b : ℕ) (hb : ∀ x ∈ S, (T x).card ≤ b) :
-    (S.biUnion T).card ≤ S.card * b :=
-  card_biUnion_le.trans (Finset.sum_le_card_nsmul S _ _ hb)
+/-- If every member of a finite family of finite sets has size times `n` at most `b`, then the
+size of the union times `n` is at most `b` times the number of members. -/
+private theorem card_biUnion_mul_le {X Y : Type} [DecidableEq Y] (S : Finset X)
+    (T : X → Finset Y) (n b : ℕ) (h : ∀ x ∈ S, (T x).card * n ≤ b) :
+    (S.biUnion T).card * n ≤ S.card * b := by
+  refine (Nat.mul_le_mul_right n card_biUnion_le).trans ?_
+  rw [Finset.sum_mul]
+  exact Finset.sum_le_card_nsmul S _ b h
 
 section Sparse
 
@@ -162,35 +157,29 @@ private theorem frameLine_apply (p : Frame A I n) (l : Line A I) (a : A) :
 private def fits (p : Frame A I n) (v : Word A I n) : Prop :=
   ∀ j, j.2 ≠ p.1 j.1 → p.2 j = v j
 
-variable [Fintype A] [Fintype I]
+/-- Two frames that fit the same word are equal when they choose the same slots and carry the same
+letters at those slots. -/
+private theorem fits_ext {e f : Frame A I n} {v : Word A I n} (he : fits e v) (hf : fits f v)
+    (hslots : e.1 = f.1) (hletters : ∀ i, e.2 (i, e.1 i) = f.2 (i, f.1 i)) : e = f := by
+  obtain ⟨p, x⟩ := e
+  obtain ⟨q, y⟩ := f
+  obtain rfl : p = q := hslots
+  refine Prod.ext rfl (funext fun ⟨i, k⟩ ↦ ?_)
+  by_cases hk : k = p i
+  · exact hk ▸ hletters i
+  · exact (he (i, k) hk).trans (hf (i, k) hk).symm
 
-open Classical in
-private theorem count_fills (v : Word A I n) (p : I → Fin n)
-    (S : Finset (Frame A I n)) (h : ∀ e ∈ S, e.1 = p ∧ fits e v) :
-    S.card ≤ Fintype.card (I → A) := by
-  refine card_le_card_of_injOn (fun e : Frame A I n ↦ fun i ↦ e.2 (i, p i))
-    (t := univ) (fun _ _ ↦ mem_univ _) ?_
-  intro e he f hf hef
-  obtain ⟨he₁, he₂⟩ := h e he
-  obtain ⟨hf₁, hf₂⟩ := h f hf
-  refine Prod.ext (he₁.trans hf₁.symm) (funext fun j ↦ ?_)
-  by_cases hj : j.2 = p j.1
-  · have hj' : j = (j.1, p j.1) := Prod.ext rfl hj
-    rw [hj']
-    exact congrFun hef j.1
-  · exact (he₂ j (he₁ ▸ hj)).trans (hf₂ j (hf₁ ▸ hj)).symm
+variable [Fintype A] [Fintype I]
 
 open Classical in
 private theorem count_fit (v : Word A I n) :
     (univ.filter fun e : Frame A I n ↦ fits e v).card ≤
       Fintype.card (I → Fin n) * Fintype.card (I → A) := by
-  classical
-  apply card_fibers _ (Prod.fst : Frame A I n → (I → Fin n))
-  intro p
-  apply count_fills v p
-  intro e he
-  simp only [mem_filter, mem_univ, true_and] at he
-  exact ⟨he.2, he.1⟩
+  rw [← Fintype.card_prod]
+  refine card_le_card_of_injOn (fun e : Frame A I n ↦ (e.1, fun i ↦ e.2 (i, e.1 i)))
+    (t := univ) (fun _ _ ↦ mem_univ _) fun e he f hf hef ↦ ?_
+  obtain ⟨hslots, hletters⟩ := Prod.mk.inj hef
+  exact fits_ext (mem_filter.mp he).2 (mem_filter.mp hf).2 hslots (congrFun hletters)
 
 open Classical in
 private theorem count_fit_through (v : Word A I n) (j : I × Fin n) :
@@ -209,20 +198,14 @@ private theorem count_fit_through (v : Word A I n) (j : I × Fin n) :
       have hx' := (mem_filter.mp (mem_product.mp hx).1).2
       have hy' := (mem_filter.mp (mem_product.mp hy).1).2
       have hab := congrArg Prod.fst hxy
-      have hcd := congrArg Prod.snd hxy
       have hslots : x.1.1 = y.1.1 := by
         funext i
         by_cases h : i = j.1
         · subst i
           exact hx'.2.trans hy'.2.symm
         · simpa only [f, update_of_ne h] using congrFun hab i
-      refine Prod.ext (Prod.ext hslots (funext fun k ↦ ?_)) ?_
-      · by_cases hk : k.2 = x.1.1 k.1
-        · have hxk : k = (k.1, x.1.1 k.1) := Prod.ext rfl hk
-          have hyk : k = (k.1, y.1.1 k.1) := Prod.ext rfl (hslots ▸ hk)
-          exact (congrArg x.1.2 hxk).trans ((congrFun hcd k.1).trans (congrArg y.1.2 hyk).symm)
-        · exact (hx'.1 k hk).trans (hy'.1 k (hslots ▸ hk)).symm
-      · simpa only [f, update_self] using congrFun hab j.1
+      refine Prod.ext (fits_ext hx'.1 hy'.1 hslots (congrFun (congrArg Prod.snd hxy))) ?_
+      simpa only [f, update_self] using congrFun hab j.1
     simpa only [card_univ, Fintype.card_prod] using hf
   simpa only [card_product, card_univ, Fintype.card_fin] using aux
 
@@ -234,19 +217,15 @@ open Classical in
 private theorem sum_degree (L : Finset (Line A (I × Fin n))) :
     (∑ v : Word A I n, degree L v) = L.card * Fintype.card A := by
   classical
-  calc
-    (∑ v : Word A I n, degree L v) =
-        ∑ v : Word A I n, ∑ l ∈ L, if ∃ a, l a = v then 1 else 0 := by
-      exact sum_congr rfl fun v _ ↦ (Finset.sum_boole _ _).symm
-    _ = ∑ l ∈ L, ∑ v : Word A I n, if ∃ a, l a = v then 1 else 0 := Finset.sum_comm
-    _ = ∑ l ∈ L, (univ.image (l : A → Word A I n)).card := by
-      apply Finset.sum_congr rfl
-      intro l _
-      rw [Finset.sum_boole]
-      apply congrArg Finset.card
-      ext v
-      simp
-    _ = _ := by simp [Finset.card_image_of_injective _ (line_injective _)]
+  have hline (l : Line A (I × Fin n)) :
+      (univ.filter fun v : Word A I n ↦ ∃ a, l a = v).card = Fintype.card A := by
+    rw [← card_univ, ← card_image_of_injective _ (line_injective l)]
+    congr 1
+    ext v
+    simp
+  simp only [degree, card_filter]
+  rw [Finset.sum_comm]
+  simp only [← card_filter, hline, sum_const, smul_eq_mul]
 
 private def goodFrames (d : ℕ) (L : Finset (Line A (I × Fin n))) : Finset (Frame A I n) := by
   classical
@@ -305,7 +284,7 @@ private theorem goodFrames_nonempty [Nonempty A] [NeZero n] (d K : ℕ) (hK : 0 
     exact (Finset.card_nsmul_le_sum S (degree L) d fun v hv ↦ (mem_filter.mp hv).2).trans
       (Finset.sum_le_sum_of_subset (subset_univ _) )
   have hF₁ : F₁.card ≤ S.card * (P * W) :=
-    card_biUnion_bound S _ _ fun v _ ↦ count_fit v
+    card_biUnion_le_card_mul S _ _ fun v _ ↦ count_fit v
   have hF₁' : 4 * F₁.card ≤ P * V := by
     calc
       4 * F₁.card ≤ 4 * (S.card * (P * W)) := Nat.mul_le_mul_left _ hF₁
@@ -322,26 +301,10 @@ private theorem goodFrames_nonempty [Nonempty A] [NeZero n] (d K : ℕ) (hK : 0 
           _ = V * (K * a) := by ring
       _ = _ := Nat.mul_comm ..
   have hF₂ : F₂.card * n ≤ L.card * (a * m * (P * W)) := by
-    calc
-      F₂.card * n ≤ (∑ l ∈ L, #((univ ×ˢ move l).biUnion
-          fun aj : A × (I × Fin n) ↦ univ.filter fun e : Frame A I n ↦
-            fits e (l aj.1) ∧ e.1 aj.2.1 = aj.2.2)) * n :=
-        Nat.mul_le_mul_right _ card_biUnion_le
-      _ ≤ _ := by
-        rw [Finset.sum_mul]
-        apply Finset.sum_le_card_nsmul
-        intro l hl
-        calc
-          _ ≤ (∑ aj ∈ (univ ×ˢ move l : Finset (A × (I × Fin n))), #(
-            univ.filter fun e : Frame A I n ↦
-              fits e (l aj.1) ∧ e.1 aj.2.1 = aj.2.2)) * n :=
-            Nat.mul_le_mul_right _ card_biUnion_le
-          _ ≤ _ := by
-            rw [Finset.sum_mul]
-            refine (Finset.sum_le_card_nsmul _ _ (P * W) fun aj _ ↦
-              count_fit_through (l aj.1) aj.2).trans ?_
-            rw [nsmul_eq_mul, card_product, card_univ]
-            exact Nat.mul_le_mul_right _ (Nat.mul_le_mul_left a (move_card_le (hbin l hl)))
+    refine card_biUnion_mul_le _ _ _ _ fun l hl ↦ (card_biUnion_mul_le _ _ _ (P * W)
+      fun aj _ ↦ count_fit_through (l aj.1) aj.2).trans ?_
+    rw [card_product, card_univ]
+    exact Nat.mul_le_mul_right _ (Nat.mul_le_mul_left a (move_card_le (hbin l hl)))
   have hF₂' : 4 * F₂.card ≤ P * V := by
     apply Nat.le_of_mul_le_mul_right _ (Nat.pos_of_ne_zero (NeZero.ne n))
     calc
@@ -462,20 +425,17 @@ private theorem sparseHJ (A : Type) [Finite A] [Nonempty A] (r : ℕ) :
       intro a
       simpa only [toLine, frameLine_apply] using hcol a
     have hmT : Fintype.card T ≤ M := Fintype.card_subtype_le _
-    have hchoose : ∃ f : T, (avoid x).card ≤ M * (cover f).card := by
-      by_contra! h
-      have hsum := card_le_card hcover |>.trans (card_biUnion_le (s := (univ : Finset T)))
+    obtain ⟨f, hf⟩ : ∃ f : T, (avoid x).card ≤ M * (cover f).card := by
+      have hsum := (card_le_card hcover).trans card_biUnion_le
       have ht : (univ : Finset T).Nonempty := by
         obtain ⟨c, hc⟩ := card_pos.mp hb
         obtain ⟨f, hf, _⟩ := mem_biUnion.mp (hcover hc)
         exact ⟨f, hf⟩
-      have hstrict : (∑ f : T, M * (cover f).card) < ∑ _f : T, (avoid x).card :=
-        Finset.sum_lt_sum_of_nonempty ht fun f _ ↦ h f
-      rw [← Finset.mul_sum] at hstrict
-      simp only [sum_const, card_univ, nsmul_eq_mul] at hstrict
-      exact (not_lt_of_ge ((Nat.mul_le_mul_right _ hmT).trans (Nat.mul_le_mul_left _ hsum)))
-        hstrict
-    obtain ⟨f, hf⟩ := hchoose
+      obtain ⟨f, _, hf⟩ := Finset.exists_le_of_sum_le ht (f := fun _ ↦ (avoid x).card)
+        (g := fun f ↦ M * (cover f).card) (by
+          rw [sum_const, card_univ, smul_eq_mul, ← Finset.mul_sum]
+          exact Nat.mul_le_mul hmT hsum)
+      exact ⟨f, hf⟩
     let l := frameLine p (toLine f)
     have hg := frameLine_good hp (toLine f)
     have hnot : l ∉ x.1 := by
@@ -620,16 +580,7 @@ private theorem genuine_line {X D : Type} (rep : X → D → Fin 3) (hinj : Inje
     omega
   · have hd : (rep (t 0) j).val ≠ (rep (t 1) j).val := fun hh ↦ hj (Fin.ext hh)
     simp only [l, Line.coe_apply, ite_eq_right hj, Option.getD_none]
-    fin_cases a
-    · apply Fin.ext
-      change (rep (t 0) j).val = 0
-      omega
-    · apply Fin.ext
-      change (rep (t 1) j).val = 1
-      omega
-    · apply Fin.ext
-      change (rep (t 2) j).val = 2
-      omega
+    fin_cases a <;> refine Fin.ext ?_ <;> dsimp <;> omega
 
 private theorem lines_same_of_two {D : Type} {l m : Line (Fin 3) D}
     {a b c d : Fin 3} (hab : a ≠ b) (hcd : c ≠ d) (h₁ : l a = m c) (h₂ : l b = m d) :
@@ -644,72 +595,36 @@ private theorem same_range_of_two {V : Type} {val : V → ℕ × ℕ} (P : Pictu
     (htne : t 0 ≠ t 1) (hsne : s 0 ≠ s 1)
     {x y : P.X} (hxy : x ≠ y) (hx : x ∈ Set.range t ∩ Set.range s)
     (hy : y ∈ Set.range t ∩ Set.range s) : Set.range t = Set.range s := by
-  classical
-  have hr : Function.Surjective rev := by
-    intro a
-    refine ⟨rev a, ?_⟩
-    fin_cases a <;> rfl
   have conj (u : Triple P.X) (hu : PointAP P.rep u) (hne : u 0 ≠ u 1) :
-      ∃ l : Line (Fin 3) P.D, Set.range (P.rep ∘ u) = Set.range (⇑l) := by
+      ∃ l : Line (Fin 3) P.D, P.rep '' Set.range u = Set.range (⇑l) := by
     rcases P.recover u hu hne with ⟨hf, _⟩ | ⟨hf, _⟩
     · obtain ⟨l, hl⟩ := genuine_line P.rep P.inj hu hf hne
+      exact ⟨l, (Set.range_comp ..).symm.trans (congrArg Set.range (funext hl))⟩
+    · obtain ⟨l, hl⟩ := genuine_line P.rep P.inj (ap_reverse hu) hf fun he ↦
+        (by decide : (2 : Fin 3) ≠ 1) (ap_labels_distinct P hu hne (congrArg P.lab he))
+      have hr : Surjective rev := by decide
+      rw [← hr.range_comp u, ← Set.range_comp]
       exact ⟨l, congrArg Set.range (funext hl)⟩
-    · have hne' : (u ∘ rev) 0 ≠ (u ∘ rev) 1 := by
-        intro he
-        exact (by decide : (2 : Fin 3) ≠ 1) (ap_labels_distinct P hu hne (congrArg P.lab he))
-      obtain ⟨l, hl⟩ := genuine_line P.rep P.inj (ap_reverse hu) hf hne'
-      refine ⟨l, ?_⟩
-      ext z
-      change (∃ a, P.rep (u a) = z) ↔ ∃ a, l a = z
-      constructor
-      · rintro ⟨a, ha⟩
-        obtain ⟨b, rfl⟩ := hr a
-        exact ⟨b, (hl b).symm.trans ha⟩
-      · rintro ⟨a, ha⟩
-        exact ⟨rev a, (hl a).trans ha⟩
   obtain ⟨l, hl⟩ := conj t ht htne
   obtain ⟨m, hm⟩ := conj s hs hsne
-  have memRep (u : Triple P.X) {z : P.X} (hz : z ∈ Set.range u) :
-      P.rep z ∈ Set.range (P.rep ∘ u) := by
-    obtain ⟨i, rfl⟩ := hz
-    exact ⟨i, rfl⟩
-  obtain ⟨a, ha⟩ := hl ▸ memRep t hx.1
-  obtain ⟨b, hb⟩ := hl ▸ memRep t hy.1
-  obtain ⟨c, hc⟩ := hm ▸ memRep s hx.2
-  obtain ⟨d, hd⟩ := hm ▸ memRep s hy.2
+  obtain ⟨a, ha⟩ := hl ▸ Set.mem_image_of_mem P.rep hx.1
+  obtain ⟨b, hb⟩ := hl ▸ Set.mem_image_of_mem P.rep hy.1
+  obtain ⟨c, hc⟩ := hm ▸ Set.mem_image_of_mem P.rep hx.2
+  obtain ⟨d, hd⟩ := hm ▸ Set.mem_image_of_mem P.rep hy.2
   have neArgs (q : Line (Fin 3) P.D) {i j : Fin 3}
       (e₁ : q i = P.rep x) (e₂ : q j = P.rep y) : i ≠ j := by
     rintro rfl
     exact hxy (P.inj (e₁.symm.trans e₂))
   have he := lines_same_of_two (neArgs l ha hb) (neArgs m hc hd) (ha.trans hc.symm)
     (hb.trans hd.symm)
-  have hh : Set.range (P.rep ∘ t) = Set.range (P.rep ∘ s) := by rw [hl, hm, he]
-  ext z
-  constructor <;> intro hz
-  · obtain ⟨i, hi⟩ := hh ▸ memRep t hz
-    exact ⟨i, P.inj hi⟩
-  · obtain ⟨i, hi⟩ := hh.symm ▸ memRep s hz
-    exact ⟨i, P.inj hi⟩
+  exact P.inj.image_injective (by rw [hl, hm, he])
 
 private theorem opposite_star (f : Fin 3 → Bool) :
     ∃ k, ∀ i j, f i ≠ f j → i = k ∨ j = k := by
-  have aux (i j k : Fin 3) (h : f i = f j) (hc : ∀ a, a = i ∨ a = j ∨ a = k) :
-      ∀ a b, f a ≠ f b → a = k ∨ b = k := by
-    intro a b hab
-    rcases hc a with rfl | rfl | rfl <;> rcases hc b with rfl | rfl | rfl <;> simp_all
-  by_cases h : f 0 = f 1
-  · exact ⟨2, aux 0 1 2 h (by intro a; fin_cases a <;> decide)⟩
-  by_cases h' : f 0 = f 2
-  · exact ⟨1, aux 0 2 1 h' (by intro a; fin_cases a <;> decide)⟩
-  have h'' : f 1 = f 2 := by
-    cases e₀ : f 0 <;> cases e₁ : f 1 <;> cases e₂ : f 2 <;> simp_all
-  exact ⟨0, aux 1 2 0 h'' (by intro a; fin_cases a <;> decide)⟩
+  decide +revert
 
 private theorem other_two (i : Fin 3) : ∃ j k, j ≠ k ∧ (∀ a, a = j ∨ a = k ↔ a ≠ i) := by
-  fin_cases i
-  · exact ⟨1, 2, by decide, by intro a; fin_cases a <;> decide⟩
-  · exact ⟨0, 2, by decide, by intro a; fin_cases a <;> decide⟩
-  · exact ⟨0, 1, by decide, by intro a; fin_cases a <;> decide⟩
+  decide +revert
 
 
 section Amalgam
@@ -796,17 +711,17 @@ private theorem amalgam_recover {S : Finset (Line (Fibre P v) J)}
   have at_most_one {j : J} (hj : varies j) {a b : Fin 3}
       (ha : P.lab (row j a) = v) (hb : P.lab (row j b) = v) : a = b :=
     distinct hj (ha.trans hb.symm)
+  have others_active {j : J} (hj : varies j) {i a : Fin 3} (hi : ¬ active j i)
+      (ha : a ≠ i) : active j a :=
+    fun h ↦ ha (at_most_one hj h (not_ne_iff.mp hi))
   have two_active {j : J} (hj : varies j) : ∃ a b, a ≠ b ∧ active j a ∧ active j b := by
     by_cases h : ∀ i, active j i
     · exact ⟨0, 1, by decide, h _, h _⟩
     · push Not at h
       obtain ⟨i, hi⟩ := h
       obtain ⟨a, b, hab, hlast⟩ := other_two i
-      have ha : active j a := fun ha ↦
-        ((hlast a).mp (Or.inl rfl)) (at_most_one hj ha (not_ne_iff.mp hi))
-      have hb : active j b := fun hb ↦
-        ((hlast b).mp (Or.inr rfl)) (at_most_one hj hb (not_ne_iff.mp hi))
-      exact ⟨a, b, hab, ha, hb⟩
+      exact ⟨a, b, hab, others_active hj hi ((hlast a).mp (.inl rfl)),
+        others_active hj hi ((hlast b).mp (.inr rfl))⟩
   obtain ⟨j₀, hj₀⟩ : ∃ j, varies j := by
     by_contra! h
     exact hne (Subtype.ext (funext fun j ↦ not_ne_iff.mp (h j)))
@@ -844,12 +759,11 @@ private theorem amalgam_recover {S : Finset (Line (Fibre P v) J)}
       refine ⟨k, fun j hj ↦ ?_⟩
       obtain ⟨i, hi⟩ := h j hj
       obtain ⟨a, b, hab, habi⟩ := other_two i
-      have ha : active j a := fun he ↦
-        ((habi a).mp (.inl rfl)) (at_most_one hj he (not_ne_iff.mp hi))
-      have hb : active j b := fun he ↦
-        ((habi b).mp (.inr rfl)) (at_most_one hj he (not_ne_iff.mp hi))
-      have hs := focus_sides P (hrow j) hj hab ((habi a).mp (.inl rfl))
-        ((habi b).mp (.inr rfl)) (not_ne_iff.mp hi)
+      have hai := (habi a).mp (.inl rfl)
+      have hbi := (habi b).mp (.inr rfl)
+      have ha : active j a := others_active hj hi hai
+      have hb : active j b := others_active hj hi hbi
+      have hs := focus_sides P (hrow j) hj hab hai hbi (not_ne_iff.mp hi)
       have hne' : side a ≠ side b := by
         rw [active_eq ha, active_eq hb] at hs
         intro he
@@ -870,8 +784,7 @@ private theorem amalgam_recover {S : Finset (Line (Fibre P v) J)}
       (hi : ¬ active j i) (hi' : ¬ active s i) : row j = row s := by
     obtain ⟨a, b, hab, habi⟩ := other_two i
     have eq_old {a : Fin 3} (ha : a ≠ i) : row j a = row s a :=
-      (active_eq (fun hd ↦ ha (at_most_one hj hd (not_ne_iff.mp hi)))).trans
-        (active_eq (fun hd ↦ ha (at_most_one hs hd (not_ne_iff.mp hi')))).symm
+      (active_eq (others_active hj hi ha)).trans (active_eq (others_active hs hi' ha)).symm
     exact ap_agree P.inj (hrow j) (hrow s) hab
       (eq_old ((habi a).mp (Or.inl rfl))) (eq_old ((habi b).mp (Or.inr rfl)))
   have fixed_value {i : Fin 3} {j : J} (hi : P.lab (p i) ≠ v)
@@ -945,17 +858,9 @@ private def shiftedPicture {V : Type} {val : V → ℕ × ℕ} (P : Picture val)
     have hlabel (i : Fin 3) : amalgamLab P v (t i) = P.lab (u i) := by
       have eq : t i = ⟨wrap P v l (u i), l, hl, u i, rfl⟩ := Subtype.ext (hcopy i)
       exact (congrArg (amalgamLab P v) eq).trans (amalgamLab_wrap P v hl _)
-    rcases P.recover u hu hune with ⟨hf, hs⟩ | ⟨hf, hs⟩
-    · left
-      refine ⟨?_, ?_⟩
-      · intro j
-        simpa only [hcopy, Function.comp_apply] using wrap_forward P v l hf j
-      · simpa only [Ordered, Function.comp_apply, hlabel] using hs
-    · right
-      refine ⟨?_, ?_⟩
-      · intro j
-        simpa only [hcopy, Function.comp_apply] using wrap_forward P v l hf j
-      · simpa only [Ordered, Function.comp_apply, hlabel] using hs
+    refine (P.recover u hu hune).imp ?_ ?_ <;> rintro ⟨hf, hs⟩ <;> exact
+      ⟨fun j ↦ by simpa only [hcopy, Function.comp_apply] using wrap_forward P v l hf j,
+        by simpa only [Ordered, Function.comp_apply, hlabel] using hs⟩
 
 private structure PictureMap {V : Type} {val : V → ℕ × ℕ} (P Q : Picture val) where
   toFun : P.X → Q.X
@@ -1062,11 +967,8 @@ private def initialPicture {V : Type} [Finite V] (val : V → ℕ × ℕ) : Pict
     have hneval : (t 0).2.val ≠ (t 1).2.val := fun he ↦ hne' (Fin.ext he)
     have shape : ((t 0).2 = 0 ∧ (t 1).2 = 1 ∧ (t 2).2 = 2) ∨
         ((t 0).2 = 2 ∧ (t 1).2 = 1 ∧ (t 2).2 = 0) := by
-      by_cases hlt : (t 0).2 < (t 1).2
-      · exact Or.inl ⟨Fin.ext (show (t 0).2.val = 0 by omega),
-          Fin.ext (show (t 1).2.val = 1 by omega), Fin.ext (show (t 2).2.val = 2 by omega)⟩
-      · exact Or.inr ⟨Fin.ext (show (t 0).2.val = 2 by omega),
-          Fin.ext (show (t 1).2.val = 1 by omega), Fin.ext (show (t 2).2.val = 0 by omega)⟩
+      simp only [Fin.ext_iff]
+      omega
     rcases shape with ⟨h₀, h₁, h₂⟩ | ⟨h₀, h₁, h₂⟩
     · left
       refine ⟨?_, ?_⟩
@@ -1106,20 +1008,13 @@ private theorem has_picture (r : ℕ) : ∃ (V : Type) (val : V → ℕ × ℕ) 
   obtain ⟨a, b, d, h, hab, hbd⟩ := hN C
   let e : Edges val := ⟨![⟨a, h.1⟩, ⟨b, h.2.2.1⟩, ⟨d, h.2.2.2.2⟩], h⟩
   let u : Triple P.X := fun i ↦ (e, i)
-  have ha' : a.1 < a.2 := h.1
-  have hb' : b.1 < b.2 := h.2.2.1
-  have hd' : d.1 < d.2 := h.2.2.2.2
-  refine ⟨f.toFun ∘ u, f.ap u (initialAP e), ?_, ?_, ?_⟩
-  · intro he
-    exact (by decide : (0 : Fin 3) ≠ 1) (congrArg Prod.snd (f.inj he))
-  · change c (f.toFun (u 0)) = c (f.toFun (u 1))
-    rw [hk _ (mem_univ _), hk _ (mem_univ _)]
-    change k ⟨a, ha'⟩ = k ⟨b, hb'⟩
-    simpa only [C, dite_eq_left ha', dite_eq_left hb'] using hab
-  · change c (f.toFun (u 1)) = c (f.toFun (u 2))
-    rw [hk _ (mem_univ _), hk _ (mem_univ _)]
-    change k ⟨b, hb'⟩ = k ⟨d, hd'⟩
-    simpa only [C, dite_eq_left hb', dite_eq_left hd'] using hbd
+  have hC (x : Fin N × Fin N) (hx : x.1 < x.2) : C x = k ⟨x, hx⟩ := dite_eq_left hx
+  have h₀ : c (f.toFun (u 0)) = C a := (hk _ (mem_univ _)).trans (hC a h.1).symm
+  have h₁ : c (f.toFun (u 1)) = C b := (hk _ (mem_univ _)).trans (hC b h.2.2.1).symm
+  have h₂ : c (f.toFun (u 2)) = C d := (hk _ (mem_univ _)).trans (hC d h.2.2.2.2).symm
+  exact ⟨f.toFun ∘ u, f.ap u (initialAP e),
+    fun he ↦ (by decide : (0 : Fin 3) ≠ 1) (congrArg Prod.snd (f.inj he)),
+    h₀.trans (hab.trans h₁.symm), h₁.trans (hbd.trans h₂.symm)⟩
 
 /-! ### Finite blocks in the natural numbers -/
 
@@ -1380,22 +1275,15 @@ private theorem choose_bits (B : Finset ℕ) (f g : ℕ → ℕ) (h : ∀ x ∈ 
         dite_eq_left h₁, dite_eq_left h₂]
     exact he.symm ▸ hcard
   have swap : (∑ x ∈ B, (ways x).card) = ∑ s : Fin N → Bool, (take s).card := by
-    calc
-      _ = ∑ x ∈ B, ∑ s : Fin N → Bool, if accept s x then 1 else 0 :=
-        sum_congr rfl fun x _ ↦ (sum_boole _ _).symm
-      _ = ∑ s : Fin N → Bool, ∑ x ∈ B, if accept s x then 1 else 0 := sum_comm
-      _ = _ := sum_congr rfl fun s _ ↦ sum_boole _ _
+    simp only [ways, take, card_filter]
+    exact Finset.sum_comm
   have hsum : B.card * M ≤ 4 * ∑ s : Fin N → Bool, (take s).card := by
     rw [← swap, mul_sum]
     exact Finset.card_nsmul_le_sum B _ M count
-  have hex : ∃ s, B.card ≤ 4 * (take s).card := by
-    by_contra! hh
-    have hn : (univ : Finset (Fin N → Bool)).Nonempty := ⟨fun _ ↦ false, mem_univ _⟩
-    have ht : (∑ s : Fin N → Bool, 4 * (take s).card) < ∑ _s : Fin N → Bool, B.card :=
-      Finset.sum_lt_sum_of_nonempty hn fun s _ ↦ hh s
-    simp only [← mul_sum, sum_const, card_univ, nsmul_eq_mul] at ht
-    exact (not_lt_of_ge ((Nat.mul_comm M B.card).le.trans hsum)) ht
-  obtain ⟨s, hs⟩ := hex
+  obtain ⟨s, _, hs⟩ := Finset.exists_le_of_sum_le (s := (univ : Finset (Fin N → Bool)))
+    ⟨fun _ ↦ false, mem_univ _⟩ (f := fun _ ↦ B.card) (g := fun s ↦ 4 * (take s).card) (by
+      rw [sum_const, card_univ, smul_eq_mul, ← mul_sum, Nat.mul_comm]
+      exact hsum)
   exact ⟨extend s, hs⟩
 
 @[expose] public section
@@ -1456,16 +1344,10 @@ private theorem counterexample_few : HasFew3APs counterexample := by
       contradiction
 
 private theorem counterexample_infinite : Infinite counterexample := by
-  classical
-  refine not_finite_iff_infinite.mp fun h ↦ ?_
-  let _ := h
-  let _ := Fintype.ofFinite counterexample
-  let n := Fintype.card counterexample
-  let e := Fintype.equivFin counterexample
-  let col (x : ℕ) : Fin (n + 1) := if hx : x ∈ counterexample then (e ⟨x, hx⟩).succ else 0
-  obtain ⟨a, ha, b, hb, c, hc, hap, hne, eq, _⟩ := counterexample_ramsey n col
-  simp only [col, dite_eq_left ha, dite_eq_left hb, Fin.succ_inj] at eq
-  exact hne (congrArg Subtype.val (e.injective eq))
+  have (r : ℕ) : Nonempty (blocks r).X :=
+    let ⟨a, _⟩ := (blocks r).ramsey fun _ ↦ 0
+    ⟨a⟩
+  exact (Set.infinite_range_of_injective location_inj).to_subtype
 
 /--
 **Negation of Erdős Problem 847, as a statement.** Call a set of natural numbers 3AP-free if it
@@ -1490,27 +1372,16 @@ Mathematical Society (2024), e12987, https://doi.org/10.1112/jlms.12987. Moved f
 `OpenConjectures/NumberTheory/ErdosProblem847`.
 -/
 public theorem conjecture_refuted : ¬ conjecture := by
-  classical
   intro h
   obtain ⟨n, S, hfree, hS⟩ := h counterexample counterexample_infinite counterexample_few
-  have fromCover (x : ℕ) (hx : x ∈ counterexample) : ∃ i : Fin n, x ∈ S i :=
+  have cover : ∀ x ∈ counterexample, ∃ i : Fin n, x ∈ S i := fun x hx ↦
     Set.mem_iUnion.mp (hS ▸ hx)
-  let col (x : ℕ) : Fin (n + 1) :=
-    if hx : x ∈ counterexample then (fromCover x hx).choose.succ else 0
+  obtain _ | n := n
+  · obtain ⟨x, hx⟩ := counterexample_infinite.nonempty
+    exact (cover x hx).choose.elim0
+  choose! col hcol using cover
   obtain ⟨a, ha, b, hb, c, hc, hap, hne, hab, hbc⟩ := counterexample_ramsey n col
-  simp only [col, dite_eq_left ha, dite_eq_left hb, Fin.succ_inj] at hab
-  simp only [col, dite_eq_left hb, dite_eq_left hc, Fin.succ_inj] at hbc
-  let i := (fromCover b hb).choose
-  have h₁ : a ∈ S i := by
-    change a ∈ S (fromCover b hb).choose
-    rw [← hab]
-    exact (fromCover a ha).choose_spec
-  have h₂ : b ∈ S i := (fromCover b hb).choose_spec
-  have h₃ : c ∈ S i := by
-    change c ∈ S (fromCover b hb).choose
-    rw [hbc]
-    exact (fromCover c hc).choose_spec
-  exact hne (hfree i h₁ h₂ h₃ hap)
+  exact hne (hfree (col b) (hab ▸ hcol a ha) (hcol b hb) (hbc ▸ hcol c hc) hap)
 
 end
 end MathlibExt.NumberTheory.ErdosProblem847Wanted

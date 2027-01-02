@@ -16,11 +16,7 @@ The integer $n_i$ is positive and the coordinates of $e_i$ are relatively prime.
 
 ## Proof depends on
 
-None; this is a definition.
-
-## Expansion
-
-Record the clockwise edge sequence with its primitive lattice directions and integer lengths, as in Gao–Lauder, §4.1, pp. 12–13.
+- [The greatest common divisor as an integer linear combination](../../../../NumberTheory/primes-primality/divisibility-factorization/divisor-sets-gcds-and-least-common-multiples/b-zout-coefficients-computed-by-the-euclidean-al/an-integer-linear-combination-equal-to-the-great.md)
 
 ## Sources
 

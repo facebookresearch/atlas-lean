@@ -27,7 +27,9 @@ $$W^{MP}(x) = \min_{\pi \in \Pi} \int_N \max_{\beta \in x} u(\beta)\, d\pi(u)$$
 
 for a convex weak*-compact set $\Pi$ of Borel probability measures on $N$. Moreover, there is a smallest such $\Pi$ (under inclusion); it is a singleton if and only if $x \sim x'$ implies $\alpha x + (1-\alpha) x' \precsim x$ for all menus $x, x'$ and $\alpha \in [0, 1]$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None beyond the definitions on this page.
 

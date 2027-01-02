@@ -20,7 +20,7 @@ By the quadratic energy dissipation lemma, the total squared displacement over a
 
 ## Depends on
 
-- [Hegselmann–Krause bounded-confidence opinion model](hegselmann-krause-bounded-confidence-model.md)
+- [Hegselmann–Krause bounded-confidence opinion model](hegselmann-krause-opinion.md)
 - [Order preservation and convex-hull contraction in Hegselmann–Krause dynamics](hegselmann-krause-order-preservation-and-convex-hull.md)
 - [Quadratic energy dissipation in Hegselmann–Krause dynamics](hegselmann-krause-energy-lyapunov-monotonicity.md)
 

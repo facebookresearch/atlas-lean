@@ -16,6 +16,10 @@ $$\ell_{S_{\mathrm{all}}}(\pi) = n - c(\pi).$$
 - [Full cycle type of a permutation of a finite set, fixed points included](../symmetric-groups/permutation-cycle-type.md)
 - [Word distance of a finite subset of a group](../../../Geometry/geometric-group-theory/actions-and-coarse-geometry/hilbert-space-compression/word-dist.md)
 
+## Expansion
+
+Missing proof prerequisite: the lemma that multiplying a permutation by a transposition changes the number of cycles, including fixed points, by exactly one.
+
 ## Sources
 
 - A. Cayley, *Note on the theory of permutations*, Philos. Mag. (3) 34(232) (1849), 527–529, [DOI: 10.1080/14786444908646287](https://doi.org/10.1080/14786444908646287).

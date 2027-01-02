@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.AlgebraicGeometry.TorusFixedScheme
 public import MathlibExt.AlgebraicGeometry.VirtualLocalizationModels
 public import MathlibExt.AlgebraicGeometry.EquivariantCotangentDiagramModels
 
@@ -55,37 +56,15 @@ def_wanted source_adapted_cotangent_diagram (X : SchemeData) [ModObj Gm X.scheme
     (F : FixedSchemeModel Gm X.scheme) (Z : FixedComponents Gm X.scheme F) :
     CotangentDiagram X.scheme F Z
 
-/-- Adapt the actual derived scheme-module pullback, with its native derived counit. -/
-def_wanted actual_scheme_derived_pullback (X Y : Scheme.{0}) (f : Y ⟶ X) :
-    DerivedPullbackSource f
-
 /-- Finite vector-bundle sources are acyclic for that native pullback. -/
 theorem_wanted actual_two_term_pullback_acyclic (X Y : Scheme.{0}) (f : Y ⟶ X)
     (P : DerivedPullbackSource f) (E : GlobalPOTVirtualClass.TwoTermModel X) :
     SourceAcyclic f P E
 
-/-- Source transport is computed from the original two term linearizations. -/
-def_wanted actual_obstruction_source_action (X : Over base) [ModObj Gm X]
-    (E : EquivariantObstructionTerms X) (C : CotangentActionData X E.obstruction.cotangent) :
-    SourceActionData E C
-
-/-- The all-scheme fixed functor retains nonreduced coefficient tests. -/
-def_wanted actual_fixed_scheme (X : SchemeData) [ModObj Gm X.scheme] :
-    FixedSchemeModel Gm X.scheme
-
 /-- Connected components retain their actual closed embeddings and cover of the fixed scheme. -/
 def_wanted actual_fixed_components (X : SchemeData) [ModObj Gm X.scheme]
     (F : FixedSchemeModel Gm X.scheme) : FixedComponents Gm X.scheme F
 
-/-- Represent the given derived map, using its actual native injective replacement. -/
-def_wanted original_derived_pot_presentation (X : Over base) (P : DerivedPOT X) :
-    CochainPresentation P
-
-/-- Fixed bundles and their differential are the computed weight-zero source sums. -/
-def_wanted actual_fixed_bundle_source (X : Over base) [ModObj Gm X]
-    (E : EquivariantPOT X) (F : SchemeData) (i : F.scheme ⟶ X)
-    (hi : FixedPoint Gm X i) (W : FixedTerms E.terms i hi) :
-    FixedBundleData E.terms i hi W
 
 /-- The native inclusion is fixed in both original nonzero cochain degrees. -/
 def_wanted actual_fixed_source_inclusion (X : Over base) [ModObj Gm X]
@@ -108,16 +87,6 @@ def_wanted source_compatible_fixed_obstruction (X : SchemeData) [ModObj Gm X.sch
         (componentFixed (Z.component j)) W B //
       P.cotangent = Diagram.fixed j ∧ HEq P.differential (Diagram.square j)}
 
-/-- The fixed homology and amplitude claims concern the already computed induced phi. -/
-theorem_wanted induced_fixed_pot_properties (X : SchemeData) [ModObj Gm X.scheme]
-    (E : EquivariantPOT X.scheme) (_ambient : EquivariantSmoothEmbedding X.scheme)
-    (S : FixedSchemeModel Gm X.scheme)
-    (Z : FixedComponent Gm X.scheme S)
-    (W : FixedTerms E.terms (Z.toAmbient Gm X.scheme) (componentFixed Z))
-    (B : FixedBundleData E.terms (Z.toAmbient Gm X.scheme) (componentFixed Z) W)
-    (P : FixedObstructionData E.terms (Z.toAmbient Gm X.scheme) (componentFixed Z) W B) :
-    FixedTheoryProperties E (Z.toAmbient Gm X.scheme) (componentFixed Z) W B P
-
 /-- The coefficient comparison sends every original integral generic-point cycle to itself. -/
 def_wanted actual_rational_scheme_chow_comparison (F : SchemeData) : NativeChowComparison F
 
@@ -129,13 +98,6 @@ def_wanted actual_original_virtual_geometry (X : SchemeData) (P : DerivedPOT X.s
 theorem_wanted actual_fixed_chow_isomorphism (F : SchemeData)
     (D : CycleConstructionData base (FiniteTypeArtin ℂ)) (K : KreschPresentation D)
     (P : FixedChowData F D K) : FixedChowIsomorphism F D K P
-
-/-- The finite formula inverts the Euler cap of the original actual moving dual bundles. -/
-theorem_wanted finite_moving_euler_inverse (F : SchemeData)
-    (E : List (DualMovingSummand F)) (d : ℕ)
-    (_dimension : topologicalKrullDim F.scheme.left ≤ (d : ℕ)) :
-    movingEuler F E * inverseMovingEuler F E d = 1 ∧
-      inverseMovingEuler F E d * movingEuler F E = 1
 
 /-- Quotient the same original cone and dual bundle, with their native zero-section class. -/
 def_wanted actual_equivariant_virtual_geometry (X : SchemeData) [ModObj Gm X.scheme]

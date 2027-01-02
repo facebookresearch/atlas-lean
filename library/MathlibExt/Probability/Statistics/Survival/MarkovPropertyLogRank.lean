@@ -228,7 +228,7 @@ log-rank variance term `Y₁ (Y - Y₁) / Y²` for every `Y`, including `Y ≤ 1
 theorem tiedLogRankVarianceTerm_one_eq {Y Y₁ : ℕ} (h₁ : Y₁ ≤ Y) :
     LogRank.tiedLogRankVarianceTerm Y Y₁ 1 = (Y₁ : ℝ) * ((Y : ℝ) - Y₁) / (Y : ℝ) ^ 2 := by
   rcases Nat.lt_or_ge 1 Y with hY | hY
-  · exact LogRank.tiedLogRankVarianceTerm_one hY h₁
+  · exact LogRank.tiedLogRankVarianceTerm_one hY
   · have h0 : LogRank.tiedLogRankVarianceTerm Y Y₁ 1 = 0 := by
       unfold LogRank.tiedLogRankVarianceTerm; simp [hY]
     rw [h0]

@@ -5,5 +5,7 @@ For every integer $n\ge2$, Kassabov presents $M_n(\mathbb Z)$ as a unital associ
 - [Two generators and three relations for the integer matrix ring](two-shifts-and-three-relations.md)
 - [Substitution by the two shifts descends to the quotient](shift-substitution-on-the-quotient.md)
 - [Reduction of three-block words in the presentation quotient](word-reductions-in-the-quotient.md)
+- [Additive generators of the presentation quotient](additive-generators-of-the-quotient.md)
 - [The quotient generators shift the indices of the monomial differences](generator-action-on-monomial-differences.md)
 - [Matrix-unit multiplication in the presentation quotient](quotient-matrix-unit-multiplication.md)
+- [Diagonal and adjacent-diagonal sums in the presentation quotient](diagonal-sums-in-the-quotient.md)

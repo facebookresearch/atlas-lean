@@ -60,12 +60,7 @@ theorem HasType.rename {T : Ty} {Γ Δ : List Ty} {e : Term} {A : Ty} (h : HasTy
     cases x with
     | zero => exact hx
     | succ x => exact hρ x B hx
-  | app _ _ ihf iha => exact .app (ihf hρ) (iha hρ)
-  | num => exact .num
-  | mul _ _ iha ihb => exact .mul (iha hρ) (ihb hρ)
-  | ifz _ _ _ ihc iht ihe => exact .ifz (ihc hρ) (iht hρ) (ihe hρ)
-  | callcc _ ih => exact .callcc (ih hρ)
-  | abort _ ih => exact .abort (ih hρ)
+  | _ => constructor <;> solve_by_elim
 
 /-- **Weakening.** Let `T` be the answer type. If `e` has type `A` in the context `Γ`, then for
 every type `B`, the term `e` with every free variable raised by one has type `A` in `Γ` extended
@@ -89,12 +84,7 @@ theorem HasType.subst {T : Ty} {Γ Δ : List Ty} {e : Term} {A : Ty} (h : HasTyp
     cases x with
     | zero => exact .var hx
     | succ x => exact (hσ x B hx).weaken _
-  | app _ _ ihf iha => exact .app (ihf hσ) (iha hσ)
-  | num => exact .num
-  | mul _ _ iha ihb => exact .mul (iha hσ) (ihb hσ)
-  | ifz _ _ _ ihc iht ihe => exact .ifz (ihc hσ) (iht hσ) (ihe hσ)
-  | callcc _ ih => exact .callcc (ih hσ)
-  | abort _ ih => exact .abort (ih hσ)
+  | _ => constructor <;> solve_by_elim
 
 /-- **Substitution lemma.** Let `T` be the answer type. If `b` has type `B` in the context `Γ`
 extended by a new innermost variable of type `A`, and `s` has type `A` in `Γ`, then
@@ -119,14 +109,7 @@ theorem ECtx.rename_plug (E : ECtx) (ρ : ℕ → ℕ) (t : Term) :
     (E.rename ρ).plug (t.rename ρ) = (E.plug t).rename ρ := by
   induction E generalizing t with
   | nil => rfl
-  | cons F E ih =>
-    cases F with
-    | appL a => exact ih (.app t a)
-    | appR f => exact ih (.app f t)
-    | mulL b => exact ih (.mul t b)
-    | mulR a => exact ih (.mul a t)
-    | ifz t₁ t₂ => exact ih (.ifz t t₁ t₂)
-    | callcc => exact ih (.callcc t)
+  | cons F E ih => cases F <;> rw [ECtx.plug, ← ih] <;> rfl
 
 /-- **Typing of a plugged context, inverted.** Let `T` be the answer type and `Γ` a context. If
 `E.plug e` has type `B` in `Γ`, then for some type `A`, the term `e` has type `A` in `Γ` and the
@@ -136,31 +119,8 @@ theorem HasType.plug_inv {T : Ty} {Γ : List Ty} {E : ECtx} {e : Term} {B : Ty}
   induction E generalizing e with
   | nil => exact ⟨B, h, .nil⟩
   | cons F E ih =>
-    cases F with
-    | appL a =>
-      obtain ⟨C, hC, hE⟩ := ih h
-      cases hC with
-      | app hf ha => exact ⟨_, hf, .appL ha hE⟩
-    | appR f =>
-      obtain ⟨C, hC, hE⟩ := ih h
-      cases hC with
-      | app hf ha => exact ⟨_, ha, .appR hf hE⟩
-    | mulL b =>
-      obtain ⟨C, hC, hE⟩ := ih h
-      cases hC with
-      | mul ha hb => exact ⟨_, ha, .mulL hb hE⟩
-    | mulR a =>
-      obtain ⟨C, hC, hE⟩ := ih h
-      cases hC with
-      | mul ha hb => exact ⟨_, hb, .mulR ha hE⟩
-    | ifz t₁ t₂ =>
-      obtain ⟨C, hC, hE⟩ := ih h
-      cases hC with
-      | ifz hc ht he => exact ⟨_, hc, .ifz ht he hE⟩
-    | callcc =>
-      obtain ⟨C, hC, hE⟩ := ih h
-      cases hC with
-      | callcc h' => exact ⟨_, h', .callcc hE⟩
+    cases F <;> obtain ⟨C, hC, hE⟩ := ih h <;> cases hC
+    all_goals exact ⟨_, ‹HasType T Γ e _›, by constructor <;> assumption⟩
 
 /-- **Typing of a plugged context.** Let `T` be the answer type and `Γ` a context. If the context
 `E` has type `A` to `B` in `Γ` and `e` has type `A` in `Γ`, then `E.plug e` has type `B` in
@@ -183,14 +143,7 @@ the variable `x`, the context `Δ` assigns `C` to `ρ x`. If `E` has type `A` to
 theorem HasCtxType.rename {T : Ty} {Γ Δ : List Ty} {E : ECtx} {A B : Ty}
     (h : HasCtxType T Γ E A B) {ρ : ℕ → ℕ} (hρ : ∀ x C, Γ[x]? = some C → Δ[ρ x]? = some C) :
     HasCtxType T Δ (E.rename ρ) A B := by
-  induction h with
-  | nil => exact .nil
-  | appL ha _ ih => exact .appL (ha.rename hρ) ih
-  | appR hf _ ih => exact .appR (hf.rename hρ) ih
-  | mulL hb _ ih => exact .mulL (hb.rename hρ) ih
-  | mulR ha _ ih => exact .mulR (ha.rename hρ) ih
-  | ifz ht he _ ih => exact .ifz (ht.rename hρ) (he.rename hρ) ih
-  | callcc _ ih => exact .callcc ih
+  induction h <;> constructor <;> first | assumption | exact HasType.rename ‹_› hρ
 
 /-- **Typing of the continuation of a context.** Let `T` be the answer type and `Γ` a context.
 If the context `E` has type `A` to `T` in `Γ`, then for every type `B` its continuation
@@ -229,26 +182,16 @@ private theorem ECtx.Ok.append {E₁ E₂ : ECtx} (h₁ : E₁.Ok) (h₂ : E₂.
   | nil => exact h₂
   | cons F E ih =>
     cases F with
-    | appL a => exact ih h₁
-    | appR f => exact ⟨h₁.1, ih h₁.2⟩
-    | mulL b => exact ih h₁
-    | mulR a => exact ⟨h₁.1, ih h₁.2⟩
-    | ifz t e => exact ih h₁
-    | callcc => exact ih h₁
+    | appR | mulR => exact ⟨h₁.1, ih h₁.2⟩
+    | _ => exact ih h₁
 
 /-- A term that steps still steps inside an admissible context. -/
 private theorem Step.extend {e e' : Term} (hs : Step e e') (E' : ECtx) (hE' : E'.Ok) :
     ∃ e'', Step (E'.plug e) e'' := by
-  cases hs with
-  | red hE hr =>
-    rw [← ECtx.plug_append]
-    exact ⟨_, Step.red (ECtx.Ok.append hE hE') hr⟩
-  | callcc hE hv =>
-    rw [← ECtx.plug_append]
-    exact ⟨_, Step.callcc (ECtx.Ok.append hE hE') hv⟩
-  | abort hE =>
-    rw [← ECtx.plug_append]
-    exact ⟨_, Step.abort (ECtx.Ok.append hE hE')⟩
+  cases hs <;> rw [← ECtx.plug_append]
+  case red hE hr => exact ⟨_, Step.red (hE.append hE') hr⟩
+  case callcc hE hv => exact ⟨_, Step.callcc (hE.append hE') hv⟩
+  case abort hE => exact ⟨_, Step.abort (hE.append hE')⟩
 
 /-- **Progress.** Let `T` be the answer type. A closed term of type `A` is a value or takes a
 step. -/
@@ -301,12 +244,7 @@ private theorem Red.preserves {T : Ty} {Γ : List Ty} {r r' : Term} {A : Ty}
   | mul =>
     cases h
     exact .num
-  | ifzZero =>
-    cases h with
-    | ifz _ ht _ => exact ht
-  | ifzSucc =>
-    cases h with
-    | ifz _ _ he => exact he
+  | ifzZero | ifzSucc => cases h; assumption
 
 /-- **Preservation for programs.** Let `T` be the answer type. If a closed program `e` has type
 `T` and `e` steps to `e'`, then `e'` has type `T`. -/

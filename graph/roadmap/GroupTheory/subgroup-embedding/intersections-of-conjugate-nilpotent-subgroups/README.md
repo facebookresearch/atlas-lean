@@ -1,8 +1,10 @@
 # Intersections of conjugate nilpotent subgroups
 
+- [Brodkey's theorem on abelian Sylow subgroups](two-abelian-sylow-subgroups-meet-in-the-p-core.md)
 - [Kourovka Problem 15.40](nilpotent-subgroups-trivial-conjugate-in.md)
 - [Nilpotent subgroups of a finite simple group have conjugates meeting trivially](nilpotent-subgroups-trivial-conjugate-in-2.md)
 - [Fitting subgroup](fitting-subgroup.md)
+- [Minimal intersections of conjugates of two abelian subgroups lie in the Fitting subgroup](minimal-intersections-of-conjugates-of-abelian-subgroups.md)
 - [Kourovka Problem 17.40](nilpotent-three-conjugates-in-fitting.md)
 - [Three conjugates of a nilpotent subgroup meet inside the Fitting subgroup](nilpotent-three-conjugates-in-fitting-ho.md)
 - [Triple intersections with conjugates](triple-intersections.md)

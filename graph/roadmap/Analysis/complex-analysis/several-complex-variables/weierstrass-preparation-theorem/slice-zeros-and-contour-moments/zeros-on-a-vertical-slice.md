@@ -1,11 +1,10 @@
 # Geometrically distinct zeros on a vertical slice
 
-For a holomorphic function $f(z',w)$ on a product $U'\times D$, fix $z'$ and regard $w\mapsto f(z',w)$ as a function of one complex variable. Its geometrically distinct zeros are the distinct points of $D$ where this slice vanishes, counted once each. Each zero is counted with its multiplicity as a root of the slice at value zero. Thus a unique geometric zero can have multiplicity greater than one.
+Let $n \ge 0$, and let $U' \subseteq \mathbb{C}^n$ and $D \subseteq \mathbb{C}$ be open. For a function $f : \mathbb{C}^n \times \mathbb{C} \to \mathbb{C}$ that is holomorphic on the product $U'\times D$, fix $z' \in U'$ and regard $w\mapsto f(z',w)$ as a function of one complex variable. Its geometrically distinct zeros are the distinct points of $D$ where this slice vanishes, counted once each: $Z=\{w\in D:f(z',w)=0\}$. Each zero is assigned its multiplicity as a root of the slice at value zero, giving a function $m:Z\to\mathbb{N}\cup\{\infty\}$; the multiplicity is $\infty$ when the slice vanishes identically in a neighbourhood of the point.
 
-## Depends on
+## Remarks
 
-- [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
-- [Multiplicity of a root of $f = w$](../../../entire-functions/value-distribution-and-zeros/tur-n-s-three-value-problem/root-mult.md): multiplicity as a zero of the one-variable slice.
+The source's claims beyond the statement above. A unique geometric zero can have multiplicity greater than one (Lebl, §6.3, paragraph before Proposition 6.3.1, p. 176).
 
 ## Sources
 

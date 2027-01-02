@@ -48,3 +48,6 @@
 - [Norm-one idele class group](norm-one-idele-class-group.md)
 - [Principal ideles are trivial in the norm-one idele class group](norm-one-mk-principal-embedding.md)
 - [The principal ideles are discrete](principal-ideles-discrete.md)
+- [The norm-one ideles are a closed subspace of the adeles](norm-one-ideles-are-closed-in-the-adeles.md)
+- [Haar measure of the adeles scales by the adelic norm](haar-measure-scaling-by-the-adelic-norm.md)
+- [Compactness of the norm-one idele class group](compactness-of-the-norm-one-idele-class-group.md)

@@ -47,6 +47,12 @@ private theorem not_isMPTQSet_of_div_mem {A : Finset ℝ} {c : ℝ} (hc : c ≠ 
         field_simp
     _ ≤ (A / A).card := Finset.card_image_le
 
+-- The MPTQ property is invariant under inversion, which reverses the order by absolute value.
+private theorem not_isMPTQSet_of_inv {A : Finset ℝ} (h : ¬ IsMPTQSet A⁻¹) : ¬ IsMPTQSet A := by
+  refine fun hA => h ⟨by simpa using hA.1, ?_⟩
+  rw [← mul_inv, inv_div_inv, ← inv_div, Finset.card_inv, Finset.card_inv]
+  exact hA.2
+
 -- At most `n` products, against the distinct quotients in `E`, of absolute value `1`, in `S`, of
 -- absolute value greater than `1`, and the inverses of those in `S`.
 private theorem not_isMPTQSet_of_lists {A : Finset ℝ} {n : ℕ} (E S : List ℝ)
@@ -148,6 +154,9 @@ private theorem ne_neg_of_ne_zero {x : ℝ} (h : x ≠ 0) : x ≠ -x := fun e =>
 private theorem ne_zero_of_abs_lt {x y : ℝ} (h : |x| < |y|) : y ≠ 0 :=
   abs_pos.mp ((abs_nonneg x).trans_lt h)
 
+private theorem abs_inv_lt_abs_inv {x y : ℝ} (hx : x ≠ 0) (h : |x| < |y|) : |y⁻¹| < |x⁻¹| := by
+  simpa only [abs_inv] using inv_strictAnti₀ (abs_pos.mpr hx) h
+
 /-! ### Three elements -/
 
 private theorem not_isMPTQSet_three_pair_low {u v : ℝ} (hu : u ≠ 0) (huv : |u| < |v|) :
@@ -162,19 +171,6 @@ private theorem not_isMPTQSet_three_pair_low {u v : ℝ} (hu : u ≠ 0) (huv : |
     rintro q (rfl | rfl)
     · exact Finset.mem_div.mpr ⟨v, by simp, u, by simp, rfl⟩
     · exact Finset.mem_div.mpr ⟨v, by simp, -u, by simp, div_neg v⟩
-
-private theorem not_isMPTQSet_three_pair_high {a x : ℝ} (ha : a ≠ 0) (hax : |a| < |x|) :
-    ¬ IsMPTQSet ({a, x, -x} : Finset ℝ) := by
-  have hx : x ≠ 0 := ne_zero_of_abs_lt hax
-  refine not_isMPTQSet_of_list_neg_one [x / a, -(x / a)] hx (by simp) (by simp)
-    (card_mul_le_six a x (-x)) ?_ ?_ ?_ (by simp)
-  · simpa using ne_neg_of_ne_zero (div_ne_zero hx ha)
-  · simp only [List.mem_cons, List.not_mem_nil, or_false]
-    rintro q (rfl | rfl) <;> (try rw [abs_neg]) <;> exact one_lt_abs_div ha hax
-  · simp only [List.mem_cons, List.not_mem_nil, or_false]
-    rintro q (rfl | rfl)
-    · exact Finset.mem_div.mpr ⟨x, by simp, a, by simp, rfl⟩
-    · exact Finset.mem_div.mpr ⟨-x, by simp, a, by simp, neg_div a x⟩
 
 private theorem not_isMPTQSet_three_lt {a b c : ℝ} (ha : a ≠ 0) (hab : |a| < |b|)
     (hbc : |b| < |c|) : ¬ IsMPTQSet ({a, b, c} : Finset ℝ) := by
@@ -209,8 +205,10 @@ private theorem not_isMPTQSet_three_sorted {a b c : ℝ} (ha : a ≠ 0) (hab' : 
     · exact not_isMPTQSet_three_lt ha hab hbc
     · obtain rfl : b = -c := (abs_eq_abs.mp hbc).resolve_left hbc'
       rw [abs_neg] at hab
-      rw [show ({a, -c, c} : Finset ℝ) = {a, c, -c} by ext; simp; tauto]
-      exact not_isMPTQSet_three_pair_high ha hab
+      refine not_isMPTQSet_of_inv ?_
+      rw [show ({a, -c, c} : Finset ℝ)⁻¹ = {c⁻¹, -c⁻¹, a⁻¹} by ext; simp; tauto]
+      exact not_isMPTQSet_three_pair_low (inv_ne_zero (ne_zero_of_abs_lt hab))
+        (abs_inv_lt_abs_inv ha hab)
   · obtain rfl : a = -b := (abs_eq_abs.mp hab).resolve_left hab'
     have hbc : |b| < |c| := hbc.lt_of_ne fun e =>
       hac' (by rw [(abs_eq_abs.mp e).resolve_left hbc', neg_neg])
@@ -250,29 +248,6 @@ private theorem not_isMPTQSet_four_pair_low {u v w : ℝ} (hu : u ≠ 0) (huv : 
     · exact Finset.mem_div.mpr ⟨v, by simp, -u, by simp, div_neg v⟩
     · exact Finset.mem_div.mpr ⟨w, by simp, u, by simp, rfl⟩
     · exact Finset.mem_div.mpr ⟨w, by simp, -u, by simp, div_neg w⟩
-
-private theorem not_isMPTQSet_four_pair_high {a b x : ℝ} (ha : a ≠ 0) (hab : |a| < |b|)
-    (hbx : |b| < |x|) : ¬ IsMPTQSet ({a, b, x, -x} : Finset ℝ) := by
-  have hb : b ≠ 0 := ne_zero_of_abs_lt hab
-  have hx : x ≠ 0 := ne_zero_of_abs_lt hbx
-  have h := abs_div_lt_abs_div_right hx ha hab
-  refine not_isMPTQSet_of_list_neg_one [x / a, -(x / a), x / b, -(x / b)] hx (by simp)
-    (by simp) (card_mul_le_ten a b x (-x)) ?_ ?_ ?_ (by simp)
-  · simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or]
-    refine ⟨⟨ne_neg_of_ne_zero (div_ne_zero hx ha), (ne_of_abs_lt h).symm,
-      (ne_of_abs_lt (by rwa [abs_neg])).symm⟩, ⟨(ne_of_abs_lt (by rwa [abs_neg])).symm,
-      (ne_of_abs_lt (by rwa [abs_neg, abs_neg])).symm⟩, ne_neg_of_ne_zero (div_ne_zero hx hb),
-      by simp⟩
-  · simp only [List.mem_cons, List.not_mem_nil, or_false]
-    rintro q (rfl | rfl | rfl | rfl) <;> (try rw [abs_neg])
-    exacts [one_lt_abs_div ha (hab.trans hbx), one_lt_abs_div ha (hab.trans hbx),
-      one_lt_abs_div hb hbx, one_lt_abs_div hb hbx]
-  · simp only [List.mem_cons, List.not_mem_nil, or_false]
-    rintro q (rfl | rfl | rfl | rfl)
-    · exact Finset.mem_div.mpr ⟨x, by simp, a, by simp, rfl⟩
-    · exact Finset.mem_div.mpr ⟨-x, by simp, a, by simp, neg_div a x⟩
-    · exact Finset.mem_div.mpr ⟨x, by simp, b, by simp, rfl⟩
-    · exact Finset.mem_div.mpr ⟨-x, by simp, b, by simp, neg_div b x⟩
 
 private theorem not_isMPTQSet_four_pair_mid {a u d : ℝ} (ha : a ≠ 0) (hau : |a| < |u|)
     (hud : |u| < |d|) : ¬ IsMPTQSet ({a, u, -u, d} : Finset ℝ) := by
@@ -343,35 +318,6 @@ private theorem not_isMPTQSet_four_lt_of_sq_left {a b c d : ℝ} (ha : a ≠ 0) 
   · simp only [List.mem_cons, List.not_mem_nil, or_false]
     rintro q (rfl | rfl | rfl | rfl) <;> exact Finset.div_mem_div (by simp) (by simp)
 
--- One product coincidence `c * c = a * d`; the quotient `d / b` is neither `b / a` nor `c / a`.
-private theorem not_isMPTQSet_four_lt_of_sq_right {a b c d : ℝ} (ha : a ≠ 0) (hab : |a| < |b|)
-    (hbc : |b| < |c|) (hcd : |c| < |d|) (hR : a * d ≠ b * c) (hb2 : b * b ≠ a * d)
-    (hc2 : c * c = a * d) : ¬ IsMPTQSet ({a, b, c, d} : Finset ℝ) := by
-  have hb : b ≠ 0 := ne_zero_of_abs_lt hab
-  have hd : d ≠ 0 := ne_zero_of_abs_lt (hbc.trans hcd)
-  have h1 := abs_div_lt_abs_div_left ha hbc
-  have h2 := abs_div_lt_abs_div_left ha hcd
-  have h3 := abs_div_lt_abs_div_right hd ha hab
-  have hM : (({a, b, c, d} : Finset ℝ) * {a, b, c, d}).card ≤ 9 := by
-    refine (Finset.card_le_card ((mul_subset_four a b c d).trans ?_)).trans
-      (List.toFinset_card_le [a * a, a * b, a * c, a * d, b * b, b * c, b * d, c * d, d * d])
-    intro p hp
-    simp only [List.mem_toFinset, List.mem_cons, List.not_mem_nil, or_false] at hp
-    rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp [hc2]
-  refine not_isMPTQSet_of_list_one [b / a, c / a, d / a, d / b] ha (by simp) hM ?_ ?_ ?_
-    (by simp)
-  · simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or]
-    refine ⟨⟨ne_of_abs_lt h1, ne_of_abs_lt (h1.trans h2), ?_⟩,
-      ⟨ne_of_abs_lt h2, ?_⟩, (ne_of_abs_lt h3).symm, by simp⟩
-    · intro e; rw [div_eq_div_iff ha hb] at e; exact hb2 (by linear_combination e)
-    · intro e; rw [div_eq_div_iff ha hb] at e; exact hR (by linear_combination -e)
-  · simp only [List.mem_cons, List.not_mem_nil, or_false]
-    rintro q (rfl | rfl | rfl | rfl)
-    exacts [one_lt_abs_div ha hab, one_lt_abs_div ha (hab.trans hbc),
-      one_lt_abs_div ha ((hab.trans hbc).trans hcd), one_lt_abs_div hb (hbc.trans hcd)]
-  · simp only [List.mem_cons, List.not_mem_nil, or_false]
-    rintro q (rfl | rfl | rfl | rfl) <;> exact Finset.div_mem_div (by simp) (by simp)
-
 -- No product coincidence: five quotients of absolute value greater than `1` are distinct.
 private theorem not_isMPTQSet_four_lt_generic {a b c d : ℝ} (ha : a ≠ 0) (hab : |a| < |b|)
     (hbc : |b| < |c|) (hcd : |c| < |d|) (hR : a * d ≠ b * c) (hb2 : b * b ≠ a * d)
@@ -418,7 +364,11 @@ private theorem not_isMPTQSet_four_lt {a b c d : ℝ} (ha : a ≠ 0) (hab : |a| 
   by_cases hb2 : b * b = a * d
   · exact not_isMPTQSet_four_lt_of_sq_left ha hab hbc hcd hb2
   by_cases hc2 : c * c = a * d
-  · exact not_isMPTQSet_four_lt_of_sq_right ha hab hbc hcd hR hb2 hc2
+  · refine not_isMPTQSet_of_inv ?_
+    rw [show ({a, b, c, d} : Finset ℝ)⁻¹ = {d⁻¹, c⁻¹, b⁻¹, a⁻¹} by ext; simp; tauto]
+    exact not_isMPTQSet_four_lt_of_sq_left (inv_ne_zero hd) (abs_inv_lt_abs_inv hc hcd)
+      (abs_inv_lt_abs_inv hb hbc) (abs_inv_lt_abs_inv ha hab)
+      (by rw [← mul_inv, ← mul_inv, hc2, mul_comm])
   exact not_isMPTQSet_four_lt_generic ha hab hbc hcd hR hb2 hc2
 
 private theorem not_isMPTQSet_four_sorted {a b c d : ℝ} (ha : a ≠ 0) (hab' : a ≠ b)
@@ -430,8 +380,10 @@ private theorem not_isMPTQSet_four_sorted {a b c d : ℝ} (ha : a ≠ 0) (hab' :
       · exact not_isMPTQSet_four_lt ha hab hbc hcd
       · obtain rfl : c = -d := (abs_eq_abs.mp hcd).resolve_left hcd'
         rw [abs_neg] at hbc
-        rw [show ({a, b, -d, d} : Finset ℝ) = {a, b, d, -d} by ext; simp; tauto]
-        exact not_isMPTQSet_four_pair_high ha hab hbc
+        refine not_isMPTQSet_of_inv ?_
+        rw [show ({a, b, -d, d} : Finset ℝ)⁻¹ = {d⁻¹, -d⁻¹, b⁻¹, a⁻¹} by ext; simp; tauto]
+        exact not_isMPTQSet_four_pair_low (inv_ne_zero (ne_zero_of_abs_lt hbc))
+          (abs_inv_lt_abs_inv (ne_zero_of_abs_lt hab) hbc) (abs_inv_lt_abs_inv ha hab)
     · obtain rfl : b = -c := (abs_eq_abs.mp hbc).resolve_left hbc'
       rw [abs_neg] at hab
       have hcd : |c| < |d| := hcd.lt_of_ne fun e =>

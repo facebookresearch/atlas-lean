@@ -1,25 +1,12 @@
-# Proportionality coefficient and its identities
+# Proportionality coefficient as scaled log-ratio variance
 
-**Setting.** Let $X_1, \dots, X_d$ be the parts of a random composition (relative expression of $d$ genes in one library), let $s$ be the unobserved total amount of mRNA, and let $A_i = \log(s X_i)$ be the logged absolute amounts. Assume $\operatorname{var}(A_i) > 0$ and $\operatorname{var}(A_j) > 0$ wherever $r$, $\beta$ or $\phi$ appear, and write $r = \operatorname{corr}(A_i, A_j)$ and $\beta = \sqrt{\operatorname{var}(A_j)/\operatorname{var}(A_i)}$.
+Let $A$ and $B$ be real random variables on a probability space, both square-integrable, with $\operatorname{var}(A) + \operatorname{var}(B) > 0$, and let
 
-**Definition.** For square-integrable random variables with $\operatorname{var}(A_i) + \operatorname{var}(A_j) > 0$, the proportionality coefficient is
+$$\rho(A, B) = \frac{\operatorname{var}(A + B) - \operatorname{var}(A - B)}{\operatorname{var}(A + B) + \operatorname{var}(A - B)}$$
 
-$$\rho(A_i, A_j) = \frac{2\operatorname{cov}(A_i, A_j)}{\operatorname{var}(A_i) + \operatorname{var}(A_j)} \in [-1, 1],$$
+be their [proportionality coefficient](../../../../../Probability/moments/proportionality-of-log-amounts/proportionality.md). Then
 
-with $\rho = 1$ exactly for $\operatorname{var}(A_i - A_j) = 0$ (proportional pair) and $\rho = -1$ exactly for $\operatorname{var}(A_i + A_j) = 0$ (reciprocal pair). The asymmetric statistic $\phi(A_i, A_j) = \operatorname{var}(A_i - A_j)/\operatorname{var}(A_i) = 1 + \beta^2 - 2\beta r$ is related to it by $\phi = (1 - \rho)(1 + \beta^2)$.
-
-**Proposition 1.** With $\tilde\beta^2 = \operatorname{var}(A_i - A_j)/\operatorname{var}(A_i + A_j)$ (when $\operatorname{var}(A_i + A_j) > 0$),
-
-1. $\displaystyle \rho(A_i, A_j) = 1 - \frac{\operatorname{var}(A_i - A_j)}{\operatorname{var}(A_i) + \operatorname{var}(A_j)}$,
-2. $\displaystyle \rho(A_i, A_j) = \frac{2r}{\beta + 1/\beta}$,
-3. $\displaystyle \rho(A_i, A_j) = \frac{1 - \tilde\beta^2}{1 + \tilde\beta^2}$, which equals $1 - 2/(1 + 1/\tilde\beta^2)$ when moreover $\operatorname{var}(A_i - A_j) > 0$,
-4. $\displaystyle \rho(A_i + A_j, A_i - A_j) = \frac{1 - \beta^2}{1 + \beta^2}$.
-
-## Expansion
-
-Write $v_i = \operatorname{var}(A_i)$, $S = A_i + A_j$ and $D = A_i - A_j$. Identity 1 is $\operatorname{var}(D) = v_i + v_j - 2\operatorname{cov}(A_i, A_j)$. Identity 2 follows from $\operatorname{cov}(A_i, A_j) = r\sqrt{v_i v_j}$ after dividing numerator and denominator by $\sqrt{v_i v_j}$, so $\rho$ is $r$ shrunk by the ratio of the geometric to the arithmetic mean of the two variances. Identity 3 uses $\operatorname{var}(S) + \operatorname{var}(D) = 2(v_i + v_j)$, so $1 - \rho = \operatorname{var}(D)/(v_i + v_j) = 2\operatorname{var}(D)/(\operatorname{var}(S) + \operatorname{var}(D))$: the coefficient compares the within-pair variance $\operatorname{var}(D)$ with the group variance $\operatorname{var}(S)$, the two diagonals of the parallelogram spanned by the centred sample vectors. Identity 4 follows from $\operatorname{cov}(S, D) = v_i - v_j$, which gives the duality between the pair and its sum and difference.
-
-Scaling the log-ratio variance by $v_i + v_j$ is natural because $\operatorname{var}(D) \le 2(v_i + v_j)$, with equality for reciprocal pairs. The individual variances $v_i$ are not observable on relative data; they reappear as log-ratio variances against a reference once the data are log-ratio transformed, which is what makes the choice of reference matter.
+$$\rho(A, B) = 1 - \frac{\operatorname{var}(A - B)}{\operatorname{var}(A) + \operatorname{var}(B)}.$$
 
 ## Remarks
 
@@ -29,6 +16,15 @@ The source's claims beyond the statement above, quoted from Erb and Notredame (2
 - After Eq. (1): $\beta$ turns out to be the estimated slope, in absolute value, of the plot of $A_i$ against $A_j$, an estimate known as the standardized major axis estimate (Taskinen and Warton 2011).
 - After Eq. (2): it specialises a coefficient that Lin (1989) put forward to assess how reproducible measurements are.
 
+The source's other claims about the coefficient are stated on these pages:
+
+- Eq. (2), p. 23, as the source's form of the coefficient: [Proportionality covariance formula](../../../../../Probability/moments/proportionality-of-log-amounts/proportionality-covariance-formula.md).
+- Proposition 1 (ii), p. 24: [Proportionality pearson formula](../../../../../Probability/moments/proportionality-of-log-amounts/proportionality-pearson-formula.md).
+- Proposition 1 (iii), p. 24: [Proportionality variance ratio formula](../../../../../Probability/moments/proportionality-of-log-amounts/proportionality-variance-ratio-formula.md) and [Proportionality reciprocal formula](../../../../../Probability/moments/proportionality-of-log-amounts/proportionality-reciprocal-formula.md).
+- Proposition 1 (iv), p. 24: [Proportionality add sub slope formula](../../../../../Probability/moments/proportionality-of-log-amounts/proportionality-add-sub-slope-formula.md), with [Proportionality add sub](../../../../../Probability/moments/proportionality-of-log-amounts/proportionality-add-sub.md).
+- Eq. (1): [Variance sub div pearson formula](../../../../../Probability/moments/proportionality-of-log-amounts/variance-sub-div-pearson-formula.md); and, after Proposition 1, p. 24, the equivalent expression for $\phi$: [Variance sub div proportionality formula](../../../../../Probability/moments/proportionality-of-log-amounts/variance-sub-div-proportionality-formula.md).
+- p. 23: [Proportionality mem Icc](../../../../../Probability/moments/proportionality-of-log-amounts/proportionality-mem-icc.md) and [Proportionality log eq neg one iff](../../../../../Probability/moments/proportionality-of-log-amounts/proportionality-log-eq-neg-one-iff.md).
+
 ## Sources
 
-- I. Erb, C. Notredame, "How should we measure proportionality on relative gene expression data?", Theory in Biosciences 135 (2016) 21–36, Eqs. (1)–(2) and Proposition 1, <https://doi.org/10.1007/s12064-015-0220-8>, PMCID PMC4870310.
+- I. Erb, C. Notredame, "How should we measure proportionality on relative gene expression data?", Theory in Biosciences 135 (2016) 21–36, Eq. (2) and Proposition 1 (i), pp. 23–24, with the proof of Proposition 1 (i) in the Appendix, p. 32, <https://doi.org/10.1007/s12064-015-0220-8>, PMCID PMC4870310.

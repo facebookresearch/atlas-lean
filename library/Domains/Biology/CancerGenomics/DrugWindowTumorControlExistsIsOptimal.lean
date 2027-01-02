@@ -1357,17 +1357,10 @@ private theorem restrict_prod_eq {n : ℕ} (I : Set ℝ) (Ω : Set (Space n)) :
   change ((volume : Measure ℝ).prod (volume : Measure (Space n))).restrict (I ×ˢ Ω) = _
   rw [Measure.prod_restrict]
 
-private theorem finite_slab {n : ℕ} {Ω : Set (Space n)} (hΩ : Bornology.IsBounded Ω)
-    (a b : ℝ) : IsFiniteMeasure ((volume : Measure (TimeSpace n)).restrict (Ioo a b ×ˢ Ω)) :=
-  isFiniteMeasure_restrict.2 ((Metric.isBounded_Ioo a b).prod hΩ).measure_lt_top.ne
-
-private theorem finite_cylinder {n : ℕ} {Ω : Set (Space n)} (hΩ : Bornology.IsBounded Ω)
-    (T : ℝ) : IsFiniteMeasure ((volume : Measure (TimeSpace n)).restrict (cylinder Ω T)) :=
-  finite_slab hΩ 0 T
-
-private theorem finite_domain {n : ℕ} {Ω : Set (Space n)} (hΩ : Bornology.IsBounded Ω) :
-    IsFiniteMeasure ((volume : Measure (Space n)).restrict Ω) :=
-  isFiniteMeasure_restrict.2 hΩ.measure_lt_top.ne
+private theorem integrableOn_slab {n : ℕ} {Ω : Set (Space n)} (hΩ : Bornology.IsBounded Ω)
+    {a b : ℝ} {f : TimeSpace n → ℝ} (hf : Continuous f) : IntegrableOn f (Ioo a b ×ˢ Ω) :=
+  (hf.continuousOn.integrableOn_compact
+    ((Metric.isBounded_Ioo a b).prod hΩ).isCompact_closure).mono_set subset_closure
 
 private theorem integral_slab {n : ℕ} {Ω : Set (Space n)} {a b : ℝ} {f : TimeSpace n → ℝ}
     (hf : IntegrableOn f (Ioo a b ×ˢ Ω)) :
@@ -1393,15 +1386,6 @@ private theorem mass_nonneg {n : ℕ} {E : Type*} [NormedAddCommGroup E]
     (w : TimeSpace n → E) {a b : ℝ} (hab : a ≤ b) (x : Space n) : 0 ≤ mass w a b x :=
   intervalIntegral.integral_nonneg hab fun _ _ => norm_nonneg _
 
-private theorem mass_le {n : ℕ} {E : Type*} [NormedAddCommGroup E] {w : TimeSpace n → E}
-    (hw : Continuous w) {C : ℝ} (hC : ∀ p, ‖w p‖ ≤ C) {a b : ℝ} (hab : a ≤ b) (x : Space n) :
-    mass w a b x ≤ (b - a) * C := by
-  calc mass w a b x ≤ ∫ _ in a..b, C :=
-        intervalIntegral.integral_mono_on hab
-          (((hw.comp (by fun_prop)).norm).intervalIntegrable _ _) intervalIntegrable_const
-          fun s _ => hC _
-    _ = (b - a) * C := by rw [intervalIntegral.integral_const, smul_eq_mul]
-
 private theorem mass_add {n : ℕ} {E : Type*} [NormedAddCommGroup E] {w : TimeSpace n → E}
     (hw : Continuous w) (a b c : ℝ) (x : Space n) :
     mass w a b x + mass w b c x = mass w a c x :=
@@ -1411,39 +1395,25 @@ private theorem mass_add {n : ℕ} {E : Type*} [NormedAddCommGroup E] {w : TimeS
 
 private theorem sq_intervalIntegral_le {f : ℝ → ℝ} (hf : Continuous f) {a b : ℝ}
     (hab : a ≤ b) : (∫ s in a..b, f s) ^ 2 ≤ (b - a) * ∫ s in a..b, f s ^ 2 := by
-  have h : 0 ≤ ∫ s in a..b, ((b - a) * f s - ∫ s in a..b, f s) ^ 2 :=
-    intervalIntegral.integral_nonneg hab fun s _ => sq_nonneg _
-  have he : ∫ s in a..b, ((b - a) * f s - ∫ s in a..b, f s) ^ 2 =
-      (b - a) * ((b - a) * (∫ s in a..b, f s ^ 2) - (∫ s in a..b, f s) ^ 2) := by
-    have h1 : (fun s => ((b - a) * f s - ∫ s in a..b, f s) ^ 2) = fun s =>
-        (b - a) ^ 2 * f s ^ 2 - 2 * (b - a) * (∫ s in a..b, f s) * f s +
-          (∫ s in a..b, f s) ^ 2 := by
-      funext s
-      ring
-    have i1 : IntervalIntegrable (fun s => (b - a) ^ 2 * f s ^ 2) volume a b :=
-      ((hf.pow 2).const_mul _).intervalIntegrable _ _
-    have i2 : IntervalIntegrable (fun s => 2 * (b - a) * (∫ s in a..b, f s) * f s) volume a b :=
-      (hf.const_mul _).intervalIntegrable _ _
-    rw [h1, intervalIntegral.integral_add (i1.sub i2) intervalIntegrable_const,
-      intervalIntegral.integral_sub i1 i2, intervalIntegral.integral_const_mul,
-      intervalIntegral.integral_const_mul, intervalIntegral.integral_const, smul_eq_mul]
-    ring
-  rcases hab.lt_or_eq with hlt | heq
-  · rw [he] at h
-    nlinarith [sub_pos.2 hlt]
-  · subst heq
-    simp
+  have : IsFiniteMeasure (volume.restrict (Ioo a b)) :=
+    isFiniteMeasure_restrict.2 measure_Ioo_lt_top.ne
+  have h1 : MemLp (fun _ : ℝ => (1 : ℝ)) 2 (volume.restrict (Ioo a b)) := memLp_const _
+  have h2 : MemLp f 2 (volume.restrict (Ioo a b)) :=
+    (memLp_two_iff_integrable_sq hf.aestronglyMeasurable).2
+      ((hf.pow 2).integrableOn_Icc.mono_set Ioo_subset_Icc_self)
+  have h := real_inner_mul_inner_self_le (h1.toLp _) (h2.toLp _)
+  rw [pairing_eq_integral h1.coeFn_toLp h2.coeFn_toLp,
+    pairing_eq_integral h1.coeFn_toLp h1.coeFn_toLp,
+    pairing_eq_integral h2.coeFn_toLp h2.coeFn_toLp] at h
+  rw [interval_eq_Ioo hab, interval_eq_Ioo hab]
+  simpa [Real.volume_real_Ioo_of_le hab, pow_two] using h
 
 private theorem integral_mass_sq_le {n : ℕ} {Ω : Set (Space n)} (hΩb : Bornology.IsBounded Ω)
-    {E : Type*} [NormedAddCommGroup E] {w : TimeSpace n → E} (hw : Continuous w) {C : ℝ}
-    (hC : ∀ p, ‖w p‖ ≤ C) {a b : ℝ} (hab : a ≤ b) :
+    {E : Type*} [NormedAddCommGroup E] {w : TimeSpace n → E} (hw : Continuous w)
+    {a b : ℝ} (hab : a ≤ b) :
     ∫ x in Ω, mass w a b x ^ 2 ≤ (b - a) * ∫ p in Ioo a b ×ˢ Ω, ‖w p‖ ^ 2 := by
-  have := finite_slab hΩb a b
-  have hi : IntegrableOn (fun p => ‖w p‖ ^ 2) (Ioo a b ×ˢ Ω) := by
-    refine Integrable.of_bound (hw.norm.pow 2).aestronglyMeasurable (C ^ 2)
-      (Eventually.of_forall fun p => ?_)
-    rw [Real.norm_of_nonneg (sq_nonneg _)]
-    exact pow_le_pow_left₀ (norm_nonneg _) (hC p) 2
+  have hi : IntegrableOn (fun p => ‖w p‖ ^ 2) (Ioo a b ×ˢ Ω) :=
+    integrableOn_slab hΩb (hw.norm.pow 2)
   rw [integral_slab hi, ← integral_const_mul]
   have hi' := hi
   rw [IntegrableOn, restrict_prod_eq] at hi'
@@ -1454,29 +1424,24 @@ private theorem integral_mass_sq_le {n : ℕ} {Ω : Set (Space n)} (hΩb : Borno
   exact sq_intervalIntegral_le ((hw.comp (by fun_prop)).norm) hab
 
 private theorem integrable_double {n : ℕ} {Ω : Set (Space n)} (hΩb : Bornology.IsBounded Ω)
-    {E : Type*} [NormedAddCommGroup E] {w : TimeSpace n → E} (hw : Continuous w) {C : ℝ}
-    (hC : ∀ p, ‖w p‖ ≤ C) {a b : ℝ} (hab : a ≤ b) (T : ℝ) :
+    {E : Type*} [NormedAddCommGroup E] {w : TimeSpace n → E} (hw : Continuous w)
+    (a b T : ℝ) :
     IntegrableOn (fun p : TimeSpace n => (Ioo a b).indicator 1 p.1 * (‖w p‖ * mass w a b p.2))
       (cylinder Ω T) := by
-  have := finite_cylinder hΩb T
-  have hm := continuous_mass hw a b
-  refine Integrable.of_bound ?_ (1 * (C * ((b - a) * C))) (Eventually.of_forall fun p => ?_)
-  · exact (((measurable_one.indicator measurableSet_Ioo).comp
-      measurable_fst).aestronglyMeasurable).mul
-        (hw.norm.mul (hm.comp continuous_snd)).aestronglyMeasurable
-  · rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_norm, abs_of_nonneg (mass_nonneg w hab _)]
-    have h1 : |(Ioo a b).indicator (1 : ℝ → ℝ) p.1| ≤ 1 := by
-      by_cases h : p.1 ∈ Ioo a b <;> simp [h]
-    exact mul_le_mul h1 (mul_le_mul (hC p) (mass_le hw hC hab _) (mass_nonneg w hab _)
-      ((norm_nonneg _).trans (hC p))) (mul_nonneg (norm_nonneg _) (mass_nonneg w hab _))
-      zero_le_one
+  have hi : IntegrableOn (fun p => ‖w p‖ * mass w a b p.2) (cylinder Ω T) :=
+    integrableOn_slab hΩb (hw.norm.mul ((continuous_mass hw a b).comp continuous_snd))
+  have hs : MeasurableSet (Prod.fst ⁻¹' Ioo a b : Set (TimeSpace n)) :=
+    measurable_fst measurableSet_Ioo
+  refine (hi.integrable.indicator hs).congr ?_
+  filter_upwards with p
+  by_cases hp : p.1 ∈ Ioo a b <;> simp [hp]
 
 private theorem integral_double {n : ℕ} {Ω : Set (Space n)} (hΩb : Bornology.IsBounded Ω)
-    {E : Type*} [NormedAddCommGroup E] {w : TimeSpace n → E} (hw : Continuous w) {C : ℝ}
-    (hC : ∀ p, ‖w p‖ ≤ C) {a b T : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) (hbT : b ≤ T) :
+    {E : Type*} [NormedAddCommGroup E] {w : TimeSpace n → E} (hw : Continuous w)
+    {a b T : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) (hbT : b ≤ T) :
     ∫ p in cylinder Ω T, (Ioo a b).indicator 1 p.1 * (‖w p‖ * mass w a b p.2) =
       ∫ x in Ω, mass w a b x ^ 2 := by
-  rw [cylinder, integral_slab (integrable_double hΩb hw hC hab T)]
+  rw [cylinder, integral_slab (integrable_double hΩb hw a b T)]
   congr 1
   funext x
   have he (t : ℝ) : (Ioo a b).indicator 1 t * (‖w (t, x)‖ * mass w a b x) =
@@ -1487,20 +1452,25 @@ private theorem integral_double {n : ℕ} {Ω : Set (Space n)} (hΩb : Bornology
     integral_mul_const, ← interval_eq_Ioo hab]
   exact (sq (mass w a b x)).symm
 
-private theorem integral_cylinder_mass_sq {n : ℕ} {Ω : Set (Space n)}
+private theorem integral_cylinder_mass_sq_le {n : ℕ} {Ω : Set (Space n)}
     (hΩb : Bornology.IsBounded Ω) {E : Type*} [NormedAddCommGroup E] {w : TimeSpace n → E}
-    (hw : Continuous w) {C : ℝ} (hC : ∀ p, ‖w p‖ ≤ C) {a b T : ℝ} (hab : a ≤ b) (hT : 0 ≤ T) :
-    ∫ p in cylinder Ω T, mass w a b p.2 ^ 2 = T * ∫ x in Ω, mass w a b x ^ 2 := by
-  have := finite_cylinder hΩb T
-  have hi : IntegrableOn (fun p : TimeSpace n => mass w a b p.2 ^ 2) (cylinder Ω T) := by
-    refine Integrable.of_bound
-      (((continuous_mass hw a b).comp continuous_snd).pow 2).aestronglyMeasurable
-      (((b - a) * C) ^ 2) (Eventually.of_forall fun p => ?_)
-    rw [Real.norm_of_nonneg (sq_nonneg _)]
-    exact pow_le_pow_left₀ (mass_nonneg w hab _) (mass_le hw hC hab _) 2
-  rw [cylinder, integral_slab hi]
-  simp only [setIntegral_const, Real.volume_real_Ioo_of_le hT, smul_eq_mul, sub_zero]
-  rw [integral_const_mul]
+    (hw : Continuous w) {τ T : ℝ} (hτ : 0 ≤ τ) (hτT : τ ≤ T) :
+    ∫ p in cylinder Ω T, mass w 0 τ p.2 ^ 2 ≤ T ^ 2 * ∫ p in cylinder Ω T, ‖w p‖ ^ 2 := by
+  have hT := hτ.trans hτT
+  have hi : IntegrableOn (fun p => ‖w p‖ ^ 2) (cylinder Ω T) :=
+    integrableOn_slab hΩb (hw.norm.pow 2)
+  have hsub : Ioo 0 τ ×ˢ Ω ⊆ cylinder Ω T := Set.prod_mono (Ioo_subset_Ioo le_rfl hτT) Subset.rfl
+  have hmono : ∫ p in Ioo 0 τ ×ˢ Ω, ‖w p‖ ^ 2 ≤ ∫ p in cylinder Ω T, ‖w p‖ ^ 2 :=
+    setIntegral_mono_set hi (Eventually.of_forall fun p => sq_nonneg _)
+      (Eventually.of_forall fun _ hx => hsub hx)
+  have hm := integral_mass_sq_le hΩb hw hτ
+  rw [sub_zero] at hm
+  conv_lhs =>
+    rw [cylinder, restrict_prod_eq, integral_fun_snd (fun x => mass w 0 τ x ^ 2),
+      measureReal_restrict_apply_univ, Real.volume_real_Ioo_of_le hT, sub_zero, smul_eq_mul]
+  rw [sq T, mul_assoc]
+  exact mul_le_mul_of_nonneg_left
+    (hm.trans (mul_le_mul hτT hmono (integral_nonneg fun _ => sq_nonneg _) hT)) hT
 
 private theorem inner_prim_nonneg {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [CompleteSpace E] {χ : ℝ → ℝ} (hχ : Continuous χ) {g : ℝ → E} (hg : Continuous g) {T : ℝ} :
@@ -1525,32 +1495,22 @@ private theorem inner_prim_nonneg {E : Type*} [NormedAddCommGroup E] [InnerProdu
   rw [hT0, inner_zero_left]
   nlinarith [real_inner_self_nonneg (x := W 0)]
 
-private theorem integrable_bdd_mul {n : ℕ} {Ω : Set (Space n)} (hΩb : Bornology.IsBounded Ω)
-    {T : ℝ} {f g : TimeSpace n → ℝ} (hf : AEStronglyMeasurable f (volume.restrict (cylinder Ω T)))
-    {Cf : ℝ} (hfC : ∀ᵐ p ∂volume.restrict (cylinder Ω T), |f p| ≤ Cf) (hg : Continuous g)
-    (hgc : HasCompactSupport g) : IntegrableOn (fun p => f p * g p) (cylinder Ω T) := by
-  have := finite_cylinder hΩb T
-  obtain ⟨Cg, hCg⟩ := hg.bounded_above_of_compact_support hgc
-  refine Integrable.of_bound (hf.mul hg.aestronglyMeasurable) (Cf * Cg) ?_
-  filter_upwards [hfC] with p hp
-  rw [Real.norm_eq_abs, abs_mul]
-  exact mul_le_mul hp (hCg p) (abs_nonneg _) ((abs_nonneg _).trans hp)
+private theorem integrable_kterm {n : ℕ} {M : Model n} (hM : M.Hypotheses)
+    {S S' : TopologicalSpace.Opens (TimeSpace n)} (v : Test S) (φ : Test S') :
+    IntegrableOn (fun p => M.k p.2 * ⟪spatialGradient v p, spatialGradient φ p⟫_ℝ)
+      (cylinder M.Ω M.T) := by
+  have hv := test_memLp (μ := volume.restrict (cylinder M.Ω M.T)) (spatialGradient v)
+  have hφ := memLp_weightedGradient hM φ
+  refine (MeasureTheory.L2.integrable_inner (𝕜 := ℝ) (hv.toLp _) (hφ.toLp _)).congr ?_
+  filter_upwards [hv.coeFn_toLp, hφ.coeFn_toLp] with p hp hq
+  rw [hp, hq, real_inner_smul_right]
 
 private theorem integral_kterm_nonneg {n : ℕ} {M : Model n} (hM : M.Hypotheses) {τ ε : ℝ}
     (hε : 0 < ε) (hτ : τ < M.T) (v : Test (spatialDomain hM.isOpen_Ω)) :
     0 ≤ ∫ p in cylinder M.Ω M.T, M.k p.2 *
       ⟪spatialGradient v p, spatialGradient (primTest hM.isOpen_Ω hε hτ v) p⟫_ℝ := by
-  obtain ⟨k₀, k₁, hk₀, hk⟩ := hM.k_bounds
-  have hi : IntegrableOn (fun p : TimeSpace n => M.k p.2 *
-      ⟪spatialGradient v p, spatialGradient (primTest hM.isOpen_Ω hε hτ v) p⟫_ℝ)
-      (cylinder M.Ω M.T) := by
-    refine integrable_bdd_mul hM.isBounded_Ω (Cf := k₁)
-      (hM.measurable_k.comp measurable_snd).aestronglyMeasurable ?_
-      ((spatialGradient v).continuous.inner (spatialGradient _).continuous)
-      ((spatialGradient v).hasCompactSupport.mono fun p hp h => hp (by simp [h]))
-    filter_upwards [ae_cylinder hM.isOpen_Ω M.T] with p hp
-    exact abs_le.2 ⟨by linarith [(hk p.2 hp.2).1, (hk p.2 hp.2).2], (hk p.2 hp.2).2⟩
-  rw [cylinder, integral_slab hi]
+  obtain ⟨k₀, _, hk₀, hk⟩ := hM.k_bounds
+  rw [cylinder, integral_slab (integrable_kterm hM v (primTest hM.isOpen_Ω hε hτ v))]
   refine setIntegral_nonneg hM.isOpen_Ω.measurableSet fun x hx => ?_
   simp only [spatialGradient_primTest, real_inner_smul_right]
   rw [integral_const_mul]
@@ -1574,8 +1534,6 @@ private theorem main_ineq {n : ℕ} {M : Model n} (hM : M.Hypotheses) (u : Suppl
   have hχ0 : ∀ s, τ ≤ s → cutoff τ ε s = 0 := fun s hs => cutoff_of_le hε hs
   have hvc := v.continuous
   have hCε : 0 ≤ C / ε := div_nonneg hC0 hε.le
-  obtain ⟨Cv, hCv⟩ := hvc.bounded_above_of_compact_support v.hasCompactSupport
-  have := finite_cylinder hΩb M.T
   let φ := primTest hM.isOpen_Ω hε hτ v
   let Pv := prim (cutoff τ ε) M.T v
   let A : TimeSpace n → ℝ := fun p => cutoff τ ε p.1 ^ 2 * v p ^ 2
@@ -1592,35 +1550,16 @@ private theorem main_ineq {n : ℕ} {M : Model n} (hM : M.Hypotheses) (u : Suppl
       timeDerivative_primTest]
     simp only [A, B1, B2, K, Pv]
     ring
-  have hA : IntegrableOn A (cylinder M.Ω M.T) := by
-    refine Integrable.of_bound (((hχ.continuous.comp continuous_fst).pow 2).mul
-      (hvc.pow 2)).aestronglyMeasurable (1 * Cv ^ 2) (Eventually.of_forall fun p => ?_)
-    simp only [A, Real.norm_eq_abs, abs_mul, abs_pow]
-    have h1 : |cutoff τ ε p.1| ^ 2 ≤ 1 := by
-      have := abs_cutoff_le τ ε p.1
-      nlinarith [abs_nonneg (cutoff τ ε p.1)]
-    exact mul_le_mul h1 (pow_le_pow_left₀ (abs_nonneg _) (hCv p) 2) (by positivity) zero_le_one
-  have hB1 : IntegrableOn B1 (cylinder M.Ω M.T) := by
-    have hcont : Continuous B1 := (((hχ.continuous_deriv (by simp)).comp continuous_fst).mul
-      hvc).mul (contDiff_prim M.T hχ v.contDiff).continuous
-    have hsupp : HasCompactSupport B1 :=
-      (v.hasCompactSupport.mul_left (f := fun p => deriv (cutoff τ ε) p.1)).mul_right (f' := Pv)
-    exact (hcont.integrable_of_hasCompactSupport hsupp).integrableOn
+  have hA : IntegrableOn A (cylinder M.Ω M.T) :=
+    integrableOn_slab hΩb (((hχ.continuous.comp continuous_fst).pow 2).mul (hvc.pow 2))
+  have hB1 : IntegrableOn B1 (cylinder M.Ω M.T) :=
+    integrableOn_slab hΩb ((((hχ.continuous_deriv (by simp)).comp continuous_fst).mul
+      hvc).mul (contDiff_prim M.T hχ v.contDiff).continuous)
   have hB2 : IntegrableOn B2 (cylinder M.Ω M.T) := by
-    refine integrable_bdd_mul hΩb (Cf := B)
-      ((continuousOn_growth_cylinder hM u).aestronglyMeasurable
-        (measurableSet_Ioo.prod hM.isOpen_Ω.measurableSet)) ?_ (hvc.mul φ.continuous)
-      v.hasCompactSupport.mul_right
-    filter_upwards [ae_cylinder hM.isOpen_Ω M.T] with p hp
-    exact hB p.1 (Ioo_subset_Icc_self hp.1)
-  have hK : IntegrableOn K (cylinder M.Ω M.T) := by
-    obtain ⟨k₀, k₁, hk₀, hk⟩ := hM.k_bounds
-    refine integrable_bdd_mul hΩb (Cf := k₁)
-      (hM.measurable_k.comp measurable_snd).aestronglyMeasurable ?_
-      ((spatialGradient v).continuous.inner (spatialGradient φ).continuous)
-      ((spatialGradient v).hasCompactSupport.mono fun p hp h => hp (by simp [h]))
-    filter_upwards [ae_cylinder hM.isOpen_Ω M.T] with p hp
-    exact abs_le.2 ⟨by linarith [(hk p.2 hp.2).1, (hk p.2 hp.2).2], (hk p.2 hp.2).2⟩
+    refine ((test_memLp v).integrable_mul (memLp_reaction hM u φ)).congr ?_
+    filter_upwards with p
+    exact mul_left_comm _ _ _
+  have hK : IntegrableOn K (cylinder M.Ω M.T) := integrable_kterm hM v φ
   have hsplit : ∫ p in cylinder M.Ω M.T, (A p - (B1 p + B2 p) + K p) =
       (∫ p in cylinder M.Ω M.T, A p) - (∫ p in cylinder M.Ω M.T, (B1 p + B2 p)) +
         ∫ p in cylinder M.Ω M.T, K p := by
@@ -1642,9 +1581,9 @@ private theorem main_ineq {n : ℕ} {M : Model n} (hM : M.Hypotheses) (u : Suppl
     (Ioo (τ - ε) τ).indicator 1 p.1 * (‖v p‖ * mass v (τ - ε) τ p.2)
   let G2 : TimeSpace n → ℝ := fun p => (Ioo 0 τ).indicator 1 p.1 * (‖v p‖ * mass v 0 τ p.2)
   have hG1 : IntegrableOn G1 (cylinder M.Ω M.T) :=
-    integrable_double hΩb hvc hCv (show τ - ε ≤ τ by linarith) M.T
+    integrable_double hΩb hvc (τ - ε) τ M.T
   have hG2 : IntegrableOn G2 (cylinder M.Ω M.T) :=
-    integrable_double hΩb hvc hCv (show (0 : ℝ) ≤ τ by linarith) M.T
+    integrable_double hΩb hvc 0 τ M.T
   have hpt : ∀ᵐ p ∂volume.restrict (cylinder M.Ω M.T),
       B1 p + B2 p ≤ C / ε * G1 p + B * G2 p := by
     filter_upwards [ae_cylinder hM.isOpen_Ω M.T] with p hp
@@ -1696,25 +1635,21 @@ private theorem main_ineq {n : ℕ} {M : Model n} (hM : M.Hypotheses) (u : Suppl
   rw [integral_add (hG1.const_mul _) (hG2.const_mul _), integral_const_mul,
     integral_const_mul] at h1
   simp only [G1, G2] at h1
-  rw [integral_double (a := τ - ε) (b := τ) hΩb hvc hCv (by linarith) (by linarith) hτ.le,
-    integral_double (a := 0) (b := τ) hΩb hvc hCv le_rfl (by linarith) hτ.le] at h1
-  have hm1 := integral_mass_sq_le hΩb hvc hCv (show τ - ε ≤ τ by linarith)
-  have hm3 := integral_mass_sq_le hΩb hvc hCv hτ₀
-  have hm4 := integral_mass_sq_le hΩb hvc hCv hτ₀τ
+  rw [integral_double (a := τ - ε) (b := τ) hΩb hvc (by linarith) (by linarith) hτ.le,
+    integral_double (a := 0) (b := τ) hΩb hvc le_rfl (by linarith) hτ.le] at h1
+  have hm1 := integral_mass_sq_le hΩb hvc (show τ - ε ≤ τ by linarith)
+  have hm3 := integral_mass_sq_le hΩb hvc hτ₀
+  have hm4 := integral_mass_sq_le hΩb hvc hτ₀τ
   simp only [Real.norm_eq_abs, sq_abs, sub_sub_cancel, sub_zero] at hm1 hm3 hm4
   have hm2 : ∫ x in M.Ω, mass v 0 τ x ^ 2 ≤
       2 * (∫ x in M.Ω, mass v 0 τ₀ x ^ 2) + 2 * ∫ x in M.Ω, mass v τ₀ τ x ^ 2 := by
-    have := finite_domain hΩb
-    have hint (a b : ℝ) (hab : a ≤ b) :
-        Integrable (fun x => mass v a b x ^ 2) (volume.restrict M.Ω) := by
-      refine Integrable.of_bound ((continuous_mass hvc a b).pow 2).aestronglyMeasurable
-        (((b - a) * Cv) ^ 2) (Eventually.of_forall fun x => ?_)
-      rw [Real.norm_of_nonneg (sq_nonneg _)]
-      exact pow_le_pow_left₀ (mass_nonneg v hab _) (mass_le hvc hCv hab _) 2
+    have hint (a b : ℝ) : Integrable (fun x => mass v a b x ^ 2) (volume.restrict M.Ω) :=
+      (((continuous_mass hvc a b).pow 2).continuousOn.integrableOn_compact
+        hΩb.isCompact_closure).mono_set subset_closure
     rw [← integral_const_mul, ← integral_const_mul,
-      ← integral_add ((hint 0 τ₀ hτ₀).const_mul 2) ((hint τ₀ τ hτ₀τ).const_mul 2)]
-    refine integral_mono (hint 0 τ (by linarith))
-      (((hint 0 τ₀ hτ₀).const_mul 2).add ((hint τ₀ τ hτ₀τ).const_mul 2)) fun x => ?_
+      ← integral_add ((hint 0 τ₀).const_mul 2) ((hint τ₀ τ).const_mul 2)]
+    refine integral_mono (hint 0 τ) (((hint 0 τ₀).const_mul 2).add ((hint τ₀ τ).const_mul 2))
+      fun x => ?_
     rw [← mass_add hvc 0 τ₀ τ x]
     nlinarith [sq_nonneg (mass v 0 τ₀ x - mass v τ₀ τ x)]
   have hX1 := mul_le_mul_of_nonneg_left hm1 hCε
@@ -1736,15 +1671,11 @@ private theorem norm_weakTest_primTest_le {n : ℕ} {M : Model n} (hM : M.Hypoth
       (2 + 2 * (C / ε + B) ^ 2 * M.T ^ 2 + k₁ ^ 2 * M.T ^ 2) *
         ‖testEnergy M.Ω M.T _ v‖ ^ 2 := by
   have hΩb := hM.isBounded_Ω
-  have hT := hM.T_pos.le
   have hχ := contDiff_cutoff τ ε
   have hχ0 : ∀ s, τ ≤ s → cutoff τ ε s = 0 := fun s hs => cutoff_of_le hε hs
   have hCε : 0 ≤ C / ε := div_nonneg hC0 hε.le
-  have := finite_cylinder hΩb M.T
   have hvc := v.continuous
   have hgc := (spatialGradient v).continuous
-  obtain ⟨Cv, hCv⟩ := hvc.bounded_above_of_compact_support v.hasCompactSupport
-  obtain ⟨Cg, hCg⟩ := hgc.bounded_above_of_compact_support (spatialGradient v).hasCompactSupport
   let φ := primTest hM.isOpen_Ω hε hτ v
   rw [WithLp.prod_norm_sq_eq_of_L2, testEnergy_norm_sq]
   change ‖((test_memLp (timeDerivative φ)).neg.sub (memLp_reaction hM u φ)).toLp _‖ ^ 2 +
@@ -1755,52 +1686,14 @@ private theorem norm_weakTest_primTest_le {n : ℕ} {M : Model n} (hM : M.Hypoth
   have hgi : IntegrableOn (fun p => ‖spatialGradient v p‖ ^ 2) (cylinder M.Ω M.T) :=
     (memLp_two_iff_integrable_sq_norm hgc.aestronglyMeasurable).1
       (test_memLp (μ := volume.restrict (cylinder M.Ω M.T)) (spatialGradient v))
-  have hmiv : IntegrableOn (fun p : TimeSpace n => mass v 0 τ p.2 ^ 2) (cylinder M.Ω M.T) := by
-    refine Integrable.of_bound
-      (((continuous_mass hvc 0 τ).comp continuous_snd).pow 2).aestronglyMeasurable
-      (((τ - 0) * Cv) ^ 2) (Eventually.of_forall fun p => ?_)
-    rw [Real.norm_of_nonneg (sq_nonneg _)]
-    exact pow_le_pow_left₀ (mass_nonneg _ hτ0 _) (mass_le hvc hCv hτ0 _) 2
+  have hmiv : IntegrableOn (fun p : TimeSpace n => mass v 0 τ p.2 ^ 2) (cylinder M.Ω M.T) :=
+    integrableOn_slab hΩb (((continuous_mass hvc 0 τ).comp continuous_snd).pow 2)
   have hmig : IntegrableOn (fun p : TimeSpace n => mass (spatialGradient v) 0 τ p.2 ^ 2)
-      (cylinder M.Ω M.T) := by
-    refine Integrable.of_bound
-      (((continuous_mass hgc 0 τ).comp continuous_snd).pow 2).aestronglyMeasurable
-      (((τ - 0) * Cg) ^ 2) (Eventually.of_forall fun p => ?_)
-    rw [Real.norm_of_nonneg (sq_nonneg _)]
-    exact pow_le_pow_left₀ (mass_nonneg _ hτ0 _) (mass_le hgc hCg hτ0 _) 2
-  have hsub : Ioo 0 τ ×ˢ M.Ω ⊆ cylinder M.Ω M.T :=
-    Set.prod_mono (Ioo_subset_Ioo le_rfl hτ.le) Subset.rfl
-  have hmv : ∫ p in cylinder M.Ω M.T, mass v 0 τ p.2 ^ 2 ≤
-      M.T ^ 2 * ∫ p in cylinder M.Ω M.T, v p ^ 2 := by
-    rw [integral_cylinder_mass_sq hΩb hvc hCv hτ0 hT]
-    have h1 := integral_mass_sq_le hΩb hvc hCv hτ0
-    simp only [Real.norm_eq_abs, sq_abs, sub_zero] at h1
-    have h2 : ∫ p in Ioo 0 τ ×ˢ M.Ω, v p ^ 2 ≤ ∫ p in cylinder M.Ω M.T, v p ^ 2 :=
-      setIntegral_mono_set hvi (Eventually.of_forall fun p => sq_nonneg _)
-        (Eventually.of_forall fun _ hx => hsub hx)
-    have h3 : 0 ≤ ∫ p in Ioo 0 τ ×ˢ M.Ω, v p ^ 2 := integral_nonneg fun p => sq_nonneg _
-    calc M.T * ∫ x in M.Ω, mass v 0 τ x ^ 2
-        ≤ M.T * (τ * ∫ p in Ioo 0 τ ×ˢ M.Ω, v p ^ 2) := mul_le_mul_of_nonneg_left h1 hT
-      _ ≤ M.T * (M.T * ∫ p in cylinder M.Ω M.T, v p ^ 2) :=
-          mul_le_mul_of_nonneg_left (mul_le_mul hτ.le h2 h3 hT) hT
-      _ = M.T ^ 2 * ∫ p in cylinder M.Ω M.T, v p ^ 2 := by ring
-  have hmg : ∫ p in cylinder M.Ω M.T, mass (spatialGradient v) 0 τ p.2 ^ 2 ≤
-      M.T ^ 2 * ∫ p in cylinder M.Ω M.T, ‖spatialGradient v p‖ ^ 2 := by
-    rw [integral_cylinder_mass_sq hΩb hgc hCg hτ0 hT]
-    have h1 := integral_mass_sq_le hΩb hgc hCg hτ0
-    simp only [sub_zero] at h1
-    have h2 : ∫ p in Ioo 0 τ ×ˢ M.Ω, ‖spatialGradient v p‖ ^ 2 ≤
-        ∫ p in cylinder M.Ω M.T, ‖spatialGradient v p‖ ^ 2 :=
-      setIntegral_mono_set hgi (Eventually.of_forall fun p => sq_nonneg _)
-        (Eventually.of_forall fun _ hx => hsub hx)
-    have h3 : 0 ≤ ∫ p in Ioo 0 τ ×ˢ M.Ω, ‖spatialGradient v p‖ ^ 2 :=
-      integral_nonneg fun p => sq_nonneg _
-    calc M.T * ∫ x in M.Ω, mass (spatialGradient v) 0 τ x ^ 2
-        ≤ M.T * (τ * ∫ p in Ioo 0 τ ×ˢ M.Ω, ‖spatialGradient v p‖ ^ 2) :=
-          mul_le_mul_of_nonneg_left h1 hT
-      _ ≤ M.T * (M.T * ∫ p in cylinder M.Ω M.T, ‖spatialGradient v p‖ ^ 2) :=
-          mul_le_mul_of_nonneg_left (mul_le_mul hτ.le h2 h3 hT) hT
-      _ = M.T ^ 2 * ∫ p in cylinder M.Ω M.T, ‖spatialGradient v p‖ ^ 2 := by ring
+      (cylinder M.Ω M.T) :=
+    integrableOn_slab hΩb (((continuous_mass hgc 0 τ).comp continuous_snd).pow 2)
+  have hmv := integral_cylinder_mass_sq_le hΩb hvc hτ0 hτ.le
+  have hmg := integral_cylinder_mass_sq_le hΩb hgc hτ0 hτ.le
+  simp only [Real.norm_eq_abs, sq_abs] at hmv
   have hp1 : ∀ᵐ p ∂volume.restrict (cylinder M.Ω M.T),
       ‖((-⇑(timeDerivative φ)) - fun p => M.d (drugConcentration M.M₀ u p.1) * φ p) p‖ ^ 2 ≤
         2 * v p ^ 2 + 2 * (C / ε + B) ^ 2 * mass v 0 τ p.2 ^ 2 := by

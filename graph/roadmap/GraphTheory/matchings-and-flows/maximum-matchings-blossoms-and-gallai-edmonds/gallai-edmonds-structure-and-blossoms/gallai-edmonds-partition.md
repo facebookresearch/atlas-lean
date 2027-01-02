@@ -10,7 +10,8 @@ $A(G) = N(D(G)) \setminus D(G)$, the vertices outside $D(G)$ having a neighbour 
 
 ## Depends on
 
-- [Odd components and the Tutte deficiency of a vertex set](odd-components-and-tutte-deficiency.md)
+- [Matching number](../endpoint-deletion-in-matchings/matching-num.md)
+- [Vertices missed by a matching](../alternating-path-levels/is-free-alternating-path.md)
 - [Factor-critical graphs and near-perfect matchings](factor-critical-graphs.md)
 
 ## Sources

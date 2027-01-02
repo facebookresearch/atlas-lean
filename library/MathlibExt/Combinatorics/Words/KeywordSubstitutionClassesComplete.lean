@@ -58,6 +58,45 @@ variable {m n : ℕ}
 
 /-! ### Basic properties of `keywordSimpleMap`, `keywordListApply`, and `KeywordEquiv` -/
 
+/-- The keyword `a` is applicable to `u` at letter `i` exactly when the window `i, …, i + m` fits
+into `u`, that is `i + m < n`, and for some bit `b` the letter of `u` at `i + t` is `b ^^ a t` for
+every `t`: the window reads `a` when `b` is `false` and the letterwise negation of `a` when `b` is
+`true`. -/
+private theorem applicable_iff_exists_xor (a : Fin (m + 1) → Bool) (i : ℕ) (u : Fin n → Bool) :
+    KeywordApplicable a i u ↔ ∃ (_ : i + m < n) (b : Bool),
+      ∀ t : Fin (m + 1), u ⟨i + t, by omega⟩ = xor b (a t) := by
+  simp only [KeywordApplicable, Bool.exists_bool, Bool.false_xor, Bool.true_xor]
+
+/-- Applicability depends only on the window: if `a` is applicable to `u` at letter `i`, the window
+fits into `v`, that is `i + m < n'`, and `v` has the same letters as `u` at the positions
+`i, …, i + m`, then `a` is applicable to `v` at letter `i`. The words `u` and `v` may have
+different lengths `n` and `n'`. -/
+private theorem applicable_of_window_eq {n' : ℕ} {a : Fin (m + 1) → Bool} {i : ℕ}
+    {u : Fin n → Bool} {v : Fin n' → Bool} (hu : KeywordApplicable a i u) (hi : i + m < n')
+    (h : ∀ (k : ℕ) (hk : k < n) (hk' : k < n'), i ≤ k → k ≤ i + m → v ⟨k, hk'⟩ = u ⟨k, hk⟩) :
+    KeywordApplicable a i v := by
+  obtain ⟨hin, b, hw⟩ := (applicable_iff_exists_xor a i u).mp hu
+  exact (applicable_iff_exists_xor a i v).mpr
+    ⟨hi, b, fun t => (h _ (by omega) _ (by omega) (by omega)).trans (hw t)⟩
+
+/-- If `a` is applicable at letter `i` to both `u` and `v`, and the two words have the same letter
+at position `i`, then they agree at every position `k` with `i ≤ k ≤ i + m`. -/
+private theorem eq_on_window_of_applicable {a : Fin (m + 1) → Bool} {i : ℕ} {u v : Fin n → Bool}
+    (hu : KeywordApplicable a i u) (hv : KeywordApplicable a i v)
+    (h0 : ∀ hi : i < n, u ⟨i, hi⟩ = v ⟨i, hi⟩) (k : Fin n) (hik : i ≤ k.val)
+    (hki : k.val ≤ i + m) : u k = v k := by
+  obtain ⟨hin, b, hb⟩ := (applicable_iff_exists_xor a i u).mp hu
+  obtain ⟨_, c, hc⟩ := (applicable_iff_exists_xor a i v).mp hv
+  have hbc : b = c := Bool.xor_left_inj.mp ((hb 0).symm.trans ((h0 (by omega)).trans (hc 0)))
+  have hk : k = ⟨i + (⟨k - i, by omega⟩ : Fin (m + 1)), by dsimp only; omega⟩ :=
+    Fin.ext (by dsimp only; omega)
+  rw [hk, hb, hc, hbc]
+
+/-- Every binary word `w` of length `n + 1` is a word of length `n` followed by one letter. -/
+private theorem exists_append_last_eq (w : Fin (n + 1) → Bool) :
+    ∃ (u : Fin n → Bool) (b : Bool), Fin.append u (fun _ : Fin 1 => b) = w :=
+  ⟨Fin.init w, w (Fin.last n), by rw [Fin.append_right_eq_snoc, Fin.snoc_init_self]⟩
+
 private theorem applicable_of_simpleMap_ne (a : Fin (m + 1) → Bool) (i : ℕ) (u : Fin n → Bool)
     (h : keywordSimpleMap a i u ≠ u) : KeywordApplicable a i u := by
   by_contra hna
@@ -83,22 +122,10 @@ private theorem simpleMap_apply_outside (a : Fin (m + 1) → Bool) (i : ℕ) (u 
 
 private theorem applicable_simpleMap_self (a : Fin (m + 1) → Bool) (i : ℕ) (u : Fin n → Bool)
     (h : KeywordApplicable a i u) : KeywordApplicable a i (keywordSimpleMap a i u) := by
-  obtain ⟨hin, hw⟩ := h
-  refine ⟨hin, ?_⟩
-  rcases hw with hw | hw
-  · right
-    intro t
-    have hmem : i ≤ (⟨i + t, by have := t.isLt; omega⟩ : Fin n).val ∧
-        (⟨i + t, by have := t.isLt; omega⟩ : Fin n).val ≤ i + m := by
-      dsimp only; have := t.isLt; omega
-    rw [keywordSimpleMap_apply_of_applicable a i u ⟨hin, Or.inl hw⟩, ite_eq_left hmem, hw t]
-  · left
-    intro t
-    have hmem : i ≤ (⟨i + t, by have := t.isLt; omega⟩ : Fin n).val ∧
-        (⟨i + t, by have := t.isLt; omega⟩ : Fin n).val ≤ i + m := by
-      dsimp only; have := t.isLt; omega
-    rw [keywordSimpleMap_apply_of_applicable a i u ⟨hin, Or.inr hw⟩, ite_eq_left hmem, hw t,
-      Bool.not_not]
+  obtain ⟨hin, b, hw⟩ := (applicable_iff_exists_xor a i u).mp h
+  refine (applicable_iff_exists_xor a i _).mpr ⟨hin, !b, fun t => ?_⟩
+  rw [keywordSimpleMap_apply_of_applicable a i u h, ite_eq_left (by dsimp only; omega), hw t,
+    Bool.not_xor]
 
 private theorem simpleMap_involutive (a : Fin (m + 1) → Bool) (i : ℕ) (u : Fin n → Bool) :
     keywordSimpleMap a i (keywordSimpleMap a i u) = u := by
@@ -221,27 +248,16 @@ private theorem applicable_revWord_iff (a : Fin (m + 1) → Bool) (i : ℕ) (hi 
     simp only [Fin.val_rev]
     have := t.isLt
     omega
+  simp only [applicable_iff_exists_xor]
   constructor
-  · rintro ⟨_, hw⟩
-    refine ⟨hi, ?_⟩
-    rcases hw with hw | hw
-    · left; intro t
-      have h := hw t.rev
-      simp only [revWord, Fin.rev_rev] at h
-      rw [hidx t.rev _ (by have := t.isLt; omega)] at h
-      simpa only [Fin.rev_rev] using h
-    · right; intro t
-      have h := hw t.rev
-      simp only [revWord, Fin.rev_rev] at h
-      rw [hidx t.rev _ (by have := t.isLt; omega)] at h
-      simpa only [Fin.rev_rev] using h
-  · rintro ⟨_, hw⟩
-    refine ⟨hj, ?_⟩
-    rcases hw with hw | hw
-    · left; intro t
-      simpa only [revWord, hidx t _ (by have := t.rev.isLt; omega)] using hw t.rev
-    · right; intro t
-      simpa only [revWord, hidx t _ (by have := t.rev.isLt; omega)] using hw t.rev
+  · rintro ⟨_, b, hw⟩
+    refine ⟨hi, b, fun t => ?_⟩
+    have h := hw t.rev
+    simp only [revWord, Fin.rev_rev] at h
+    rw [hidx t.rev _ (by omega)] at h
+    simpa only [Fin.rev_rev] using h
+  · rintro ⟨_, b, hw⟩
+    exact ⟨hj, b, fun t => by simpa only [revWord, hidx t _ (by omega)] using hw t.rev⟩
 
 private theorem simpleMap_revWord (a : Fin (m + 1) → Bool) (i : ℕ) (hi : i + m < n)
     (u : Fin n → Bool) :
@@ -312,24 +328,7 @@ private theorem even_count_min_aux (a : Fin (m + 1) → Bool) (i : ℕ) (l : Lis
       (fun r hr => by have := hl r hr; dsimp only; omega)
   -- Since both `y = φ_i x` and `φ_l y` match `a` or `!a` on `[i, i+m]` and agree at `i`,
   -- they agree on the entire window `[i, i+m]`.
-  have hwin_eq : ∀ t : Fin (m + 1),
-      keywordListApply a l (keywordSimpleMap a i x) ⟨i + t.val, by have := t.isLt; omega⟩ =
-        keywordSimpleMap a i x ⟨i + t.val, by have := t.isLt; omega⟩ := by
-    obtain ⟨_, hw1⟩ := ha1'
-    obtain ⟨_, hw2⟩ := ha2
-    have h0_eq : ∀ (f g : Fin (m + 1) → Bool),
-        (∀ t, f t = a t) ∨ (∀ t, f t = !a t) →
-        (∀ t, g t = a t) ∨ (∀ t, g t = !a t) →
-        f 0 = g 0 → ∀ t, f t = g t := by
-      intro f g hf hg h0 t
-      rcases hf with hf | hf <;> rcases hg with hg | hg
-      · rw [hf, hg]
-      · exfalso; have := hf 0; have := hg 0; rw [this] at h0; rw [‹f 0 = a 0›] at h0
-        exact Bool.not_ne_self (a 0) h0.symm
-      · exfalso; have := hf 0; have := hg 0; rw [this] at h0; rw [‹f 0 = !a 0›] at h0
-        exact Bool.not_ne_self (a 0) h0
-      · rw [hf, hg]
-    exact h0_eq _ _ hw2 hw1 (by simpa using hbit_i)
+  have hwin_eq := eq_on_window_of_applicable ha2 ha1' fun _ => hbit_i
   intro j hj hmin
   -- Show `j ≤ i + m`: otherwise every `r ∈ l` has `r > i + m`, so every `φ_r` commutes with `φ_i`.
   have hj_le : j ≤ i + m := by
@@ -350,13 +349,7 @@ private theorem even_count_min_aux (a : Fin (m + 1) → Bool) (i : ℕ) (l : Lis
   have hbit_j := bit_at_unique_window a l (keywordSimpleMap a i x) hx_l j ⟨j, hjn⟩
     (by dsimp only; omega)
     (fun r hr hrne => by have := hmin r hr; dsimp only; omega)
-  have hfix_j : keywordListApply a l (keywordSimpleMap a i x) ⟨j, hjn⟩ =
-      keywordSimpleMap a i x ⟨j, hjn⟩ := by
-    have hij := hl j hj
-    have h := hwin_eq ⟨j - i, by omega⟩
-    have hfin : (⟨i + (j - i), by omega⟩ : Fin n) = ⟨j, hjn⟩ := Fin.ext (by dsimp only; omega)
-    simpa only [hfin] using h
-  rw [hfix_j] at hbit_j
+  rw [hwin_eq ⟨j, hjn⟩ (hl j hj).le hj_le] at hbit_j
   have hmod : l.count j % 2 = 0 := by
     cases h01 : Nat.mod_two_eq_zero_or_one (l.count j) with
     | inl h0 => exact h0
@@ -573,22 +566,10 @@ private theorem exists_shorter_of_not_actsCompletely (a : Fin (m + 1) → Bool) 
 private theorem applicable_append_right_iff {n' : ℕ} (a : Fin (m + 1) → Bool) (i : ℕ)
     (u : Fin n → Bool) (w : Fin n' → Bool) (hi : i + m < n) :
     KeywordApplicable a i (Fin.append u w) ↔ KeywordApplicable a i u := by
-  have hcast : ∀ (t : Fin (m + 1)) (h1 : i + t.val < n + n') (h2 : i + t.val < n),
-      Fin.append u w ⟨i + t.val, h1⟩ = u ⟨i + t.val, h2⟩ := by
-    intro t h1 h2
-    have h := Fin.append_left u w ⟨i + t.val, h2⟩
-    simpa [Fin.castAdd] using h
-  constructor
-  · rintro ⟨_, hw⟩
-    refine ⟨hi, ?_⟩
-    rcases hw with hw | hw
-    · left; intro t; rw [← hcast t (by have := t.isLt; omega)]; exact hw t
-    · right; intro t; rw [← hcast t (by have := t.isLt; omega)]; exact hw t
-  · rintro ⟨_, hw⟩
-    refine ⟨by omega, ?_⟩
-    rcases hw with hw | hw
-    · left; intro t; rw [hcast t _ (by have := t.isLt; omega)]; exact hw t
-    · right; intro t; rw [hcast t _ (by have := t.isLt; omega)]; exact hw t
+  have hcast : ∀ (k : ℕ) (h1 : k < n + n') (h2 : k < n), Fin.append u w ⟨k, h1⟩ = u ⟨k, h2⟩ :=
+    fun k _ h2 => Fin.append_left u w ⟨k, h2⟩
+  exact ⟨fun h => applicable_of_window_eq h hi fun k h1 h2 _ _ => (hcast k h1 h2).symm,
+    fun h => applicable_of_window_eq h (by omega) fun k h2 h1 _ _ => hcast k h1 h2⟩
 
 private theorem simpleMap_append_right {n' : ℕ} (a : Fin (m + 1) → Bool) (i : ℕ)
     (u : Fin n → Bool) (w : Fin n' → Bool) (hi : i + m < n) :
@@ -822,16 +803,7 @@ private theorem card_quot_recurrence (a : Fin (m + 1) → Bool) {n : ℕ} (hn : 
       Quot.mk (KeywordEquiv a) (app1 v true) = q
   -- Every word of length `k + 1` is `app1 u b` for unique `u, b`.
   have hdecomp : ∀ w : Fin (k + 1) → Bool,
-      ∃ (u : Fin k → Bool) (b : Bool), app1 u b = w := by
-    intro w
-    refine ⟨fun i => w (Fin.castAdd 1 i), w (Fin.last k), ?_⟩
-    funext j
-    refine Fin.addCases (fun j₁ => ?_) (fun j₂ => ?_) j
-    · simp [app1]
-    · have hj2 : j₂ = 0 := Subsingleton.elim j₂ 0
-      subst hj2
-      simp only [app1, Fin.append_right, Fin.last]
-      congr 1
+      ∃ (u : Fin k → Bool) (b : Bool), app1 u b = w := exists_append_last_eq
   -- `f` is injective on each fixed `b : Bool`.
   have hf_inj_b : ∀ (b : Bool) (q₁ q₂ : Q₀), f (q₁, b) = f (q₂, b) → q₁ = q₂ := by
     intro b q₁ q₂ h
@@ -1147,37 +1119,15 @@ private theorem singCount_succ_add_firstEndCount (a : Fin (m + 1) → Bool) (n :
             simpa [app1] using this
           exact Prod.ext (Subtype.ext hu) hb
         · rintro (⟨w, hw⟩ | ⟨w, hw⟩)
-          · let u : Fin n → Bool := fun j => w (Fin.castAdd 1 j)
-            let b : Bool := w (Fin.last n)
-            have hwu : app1 u b = w := by
-              funext j
-              refine Fin.addCases (fun j₁ => by simp [app1, u]) (fun j₂ => ?_) j
-              have hj2 : j₂ = 0 := Subsingleton.elim j₂ 0
-              subst hj2
-              simp only [app1, b, Fin.append_right, Fin.last]
-              congr 1
-            have hu_sing : IsSingletonWord a u := by
-              intro i hai
-              have hi : i + m < n := hai.choose
-              exact hw i (hwu ▸ (applicable_append_right_iff a i u _ hi).mpr hai)
-            refine ⟨(⟨u, hu_sing⟩, b), ?_⟩
-            simp only [hwu, hw, ↓reduceDIte]
-          · let u : Fin n → Bool := fun j => w (Fin.castAdd 1 j)
-            let b : Bool := w (Fin.last n)
-            have hwu : app1 u b = w := by
-              funext j
-              refine Fin.addCases (fun j₁ => by simp [app1, u]) (fun j₂ => ?_) j
-              have hj2 : j₂ = 0 := Subsingleton.elim j₂ 0
-              subst hj2
-              simp only [app1, b, Fin.append_right, Fin.last]
-              congr 1
-            have hu_sing : IsSingletonWord a u := by
-              intro i hai
-              have hi : i + m < n := hai.choose
-              exact hw.2.2 i (by omega) (hwu ▸ (applicable_append_right_iff a i u _ hi).mpr hai)
-            have hnot_sing : ¬ IsSingletonWord a w := fun hs => hs _ hw.2.1
-            refine ⟨(⟨u, hu_sing⟩, b), ?_⟩
-            simp only [hwu, hnot_sing, ↓reduceDIte])
+          · obtain ⟨u, b, rfl⟩ : ∃ u b, app1 u b = w := exists_append_last_eq w
+            have hu_sing : IsSingletonWord a u := fun i hai =>
+              hw i ((applicable_append_right_iff a i u _ hai.choose).mpr hai)
+            exact ⟨(⟨u, hu_sing⟩, b), dite_eq_left hw⟩
+          · obtain ⟨u, b, rfl⟩ : ∃ u b, app1 u b = w := exists_append_last_eq w
+            have hu_sing : IsSingletonWord a u := fun i hai =>
+              hw.2.2 i (by have := hai.choose; omega)
+                ((applicable_append_right_iff a i u _ hai.choose).mpr hai)
+            exact ⟨(⟨u, hu_sing⟩, b), dite_eq_right fun hs => hs _ hw.2.1⟩)
   have hcard := Nat.card_congr e
   rw [Nat.card_prod, Nat.card_eq_fintype_card (α := Bool), Fintype.card_bool, mul_comm,
     Nat.card_sum] at hcard
@@ -1201,20 +1151,17 @@ private theorem firstEndCount_eq_two (a : Fin (m + 1) → Bool) :
     firstEndCount a (m + 1) = 2 := by
   let e : Bool ≃ {u : Fin (m + 1) → Bool // IsFirstEndWord a (m + 1) u} :=
     Equiv.ofBijective
-      (fun b => ⟨fun t => xor b (a t), ⟨le_rfl, ⟨by omega, by
-        cases b
-        · exact Or.inl fun t => by simp
-        · exact Or.inr fun t => by simp⟩, fun i hi => by omega⟩⟩)
+      (fun b => ⟨fun t => xor b (a t), le_rfl, (applicable_iff_exists_xor a _ _).mpr
+        ⟨by omega, b, fun t => by simp⟩, fun i hi => by omega⟩)
       (by
         constructor
         · intro b₁ b₂ heq
           have h0 := congrFun (congrArg Subtype.val heq) 0
           dsimp only at h0
           revert h0; cases b₁ <;> cases b₂ <;> cases a 0 <;> decide
-        · rintro ⟨u, -, ⟨_, hw⟩, -⟩
-          rcases hw with hw | hw
-          · exact ⟨false, Subtype.ext (funext fun t => by simpa using (hw t).symm)⟩
-          · exact ⟨true, Subtype.ext (funext fun t => by simpa using (hw t).symm)⟩)
+        · rintro ⟨u, -, hu, -⟩
+          obtain ⟨_, b, hw⟩ := (applicable_iff_exists_xor a _ u).mp hu
+          exact ⟨b, Subtype.ext (funext fun t => by simpa using (hw t).symm)⟩)
   rw [firstEndCount, ← Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_bool]
 
 /-- Guibas-Odlyzko correlation identity for `singCount` and `firstEndCount`. -/
@@ -1232,28 +1179,11 @@ private theorem guibas_odlyzko (a : Fin (m + 1) → Bool) {n : ℕ} (hn : m + 1 
     have hsum : (n - (m + 1)) + (m + 1) = n := by omega
     let mkW : ({u : Fin (n - (m + 1)) → Bool // IsSingletonWord a u} × Bool) → W :=
       fun ⟨⟨u, hu⟩, b⟩ =>
-        ⟨(Fin.append u (fun t => xor b (a t))) ∘ Fin.cast hsum.symm, by
-          constructor
-          · intro i hi hai
-            have hai' : KeywordApplicable a i (Fin.append u (fun t => xor b (a t))) := by
-              obtain ⟨_, hw⟩ := hai
-              refine ⟨by omega, ?_⟩
-              rcases hw with hw | hw
-              · left; intro t; exact hw t
-              · right; intro t; exact hw t
-            exact hu i ((applicable_append_right_iff a i u _ hi).mp hai')
-          · refine ⟨by omega, ?_⟩
-            cases b
-            · left; intro t
-              simp only [Function.comp_apply, Fin.cast]
-              have hidx : (⟨n - (m + 1) + t.val, by have := t.isLt; omega⟩ :
-                  Fin ((n - (m + 1)) + (m + 1))) = Fin.natAdd (n - (m + 1)) t := rfl
-              rw [hidx, Fin.append_right]; simp
-            · right; intro t
-              simp only [Function.comp_apply, Fin.cast]
-              have hidx : (⟨n - (m + 1) + t.val, by have := t.isLt; omega⟩ :
-                  Fin ((n - (m + 1)) + (m + 1))) = Fin.natAdd (n - (m + 1)) t := rfl
-              rw [hidx, Fin.append_right]; simp⟩
+        ⟨(Fin.append u (fun t => xor b (a t))) ∘ Fin.cast hsum.symm,
+          fun i hi hai => hu i ((applicable_append_right_iff a i u _ hi).mp
+            (applicable_of_window_eq hai (by omega) fun _ _ _ _ _ => rfl)),
+          (applicable_iff_exists_xor a _ _).mpr
+            ⟨by omega, b, fun t => Fin.append_right u (fun t => xor b (a t)) t⟩⟩
     have hbij : Function.Bijective mkW := by
       constructor
       · rintro ⟨⟨u₁, hu₁⟩, b₁⟩ ⟨⟨u₂, hu₂⟩, b₂⟩ heq
@@ -1275,40 +1205,21 @@ private theorem guibas_odlyzko (a : Fin (m + 1) → Bool) {n : ℕ} (hn : m + 1 
         exact Prod.ext (Subtype.ext hu) hb
       · rintro ⟨w, hpre, hsuf⟩
         let u : Fin (n - (m + 1)) → Bool := fun j => w ⟨j.val, by have := j.isLt; omega⟩
-        obtain ⟨_, hw⟩ := hsuf
-        have hu_sing : IsSingletonWord a u := by
-          intro i hai
-          have hi : i + m < n - (m + 1) := hai.choose
-          refine hpre i hi ⟨by omega, ?_⟩
-          obtain ⟨_, hwu⟩ := hai
-          rcases hwu with hwu | hwu
-          · left; intro t; exact hwu t
-          · right; intro t; exact hwu t
-        rcases hw with hw | hw
-        · refine ⟨(⟨u, hu_sing⟩, false), Subtype.ext (funext fun j => ?_)⟩
-          simp only [mkW, Function.comp_apply, Fin.cast]
-          by_cases hj : j.val < n - (m + 1)
-          · have hidx : (⟨j.val, by omega⟩ : Fin ((n - (m + 1)) + (m + 1))) =
-                Fin.castAdd (m + 1) ⟨j.val, hj⟩ := rfl
-            rw [hidx, Fin.append_left]
-          · have hidx : (⟨j.val, by omega⟩ : Fin ((n - (m + 1)) + (m + 1))) =
-                Fin.natAdd (n - (m + 1)) ⟨j.val - (n - (m + 1)), by have := j.isLt; omega⟩ := by
-              apply Fin.ext; simp [Fin.natAdd]; omega
-            rw [hidx, Fin.append_right, Bool.false_xor,
-              ← hw ⟨j.val - (n - (m + 1)), by have := j.isLt; omega⟩]
-            congr 1; apply Fin.ext; dsimp only; omega
-        · refine ⟨(⟨u, hu_sing⟩, true), Subtype.ext (funext fun j => ?_)⟩
-          simp only [mkW, Function.comp_apply, Fin.cast]
-          by_cases hj : j.val < n - (m + 1)
-          · have hidx : (⟨j.val, by omega⟩ : Fin ((n - (m + 1)) + (m + 1))) =
-                Fin.castAdd (m + 1) ⟨j.val, hj⟩ := rfl
-            rw [hidx, Fin.append_left]
-          · have hidx : (⟨j.val, by omega⟩ : Fin ((n - (m + 1)) + (m + 1))) =
-                Fin.natAdd (n - (m + 1)) ⟨j.val - (n - (m + 1)), by have := j.isLt; omega⟩ := by
-              apply Fin.ext; simp [Fin.natAdd]; omega
-            rw [hidx, Fin.append_right, Bool.true_xor,
-              ← hw ⟨j.val - (n - (m + 1)), by have := j.isLt; omega⟩]
-            congr 1; apply Fin.ext; dsimp only; omega
+        obtain ⟨_, b, hw⟩ := (applicable_iff_exists_xor a _ w).mp hsuf
+        have hu_sing : IsSingletonWord a u := fun i hai =>
+          hpre i hai.choose
+            (applicable_of_window_eq hai (by have := hai.choose; omega) fun _ _ _ _ _ => rfl)
+        refine ⟨(⟨u, hu_sing⟩, b), Subtype.ext (funext fun j => ?_)⟩
+        simp only [mkW, Function.comp_apply, Fin.cast]
+        by_cases hj : j.val < n - (m + 1)
+        · have hidx : (⟨j.val, by omega⟩ : Fin ((n - (m + 1)) + (m + 1))) =
+              Fin.castAdd (m + 1) ⟨j.val, hj⟩ := rfl
+          rw [hidx, Fin.append_left]
+        · have hidx : (⟨j.val, by omega⟩ : Fin ((n - (m + 1)) + (m + 1))) =
+              Fin.natAdd (n - (m + 1)) ⟨j.val - (n - (m + 1)), by have := j.isLt; omega⟩ := by
+            apply Fin.ext; simp [Fin.natAdd]; omega
+          rw [hidx, Fin.append_right, ← hw ⟨j.val - (n - (m + 1)), by have := j.isLt; omega⟩]
+          congr 1; apply Fin.ext; dsimp only; omega
     rw [← Nat.card_congr (Equiv.ofBijective mkW hbij), Nat.card_prod,
       Nat.card_eq_fintype_card (α := Bool), Fintype.card_bool, mul_comm]
     rfl
@@ -1344,18 +1255,10 @@ private theorem guibas_odlyzko (a : Fin (m + 1) → Bool) {n : ℕ} (hn : m + 1 
             have hmn_d : m + 1 ≤ n - d.val := by omega
             refine ⟨hmn_d, ?_, ?_⟩
             · rw [← hmin_eq]
-              obtain ⟨_, hw⟩ := hmin_spec
-              refine ⟨by omega, ?_⟩
-              rcases hw with hw | hw
-              · left; intro t; exact hw t
-              · right; intro t; exact hw t
+              exact applicable_of_window_eq hmin_spec (by omega) fun _ _ _ _ _ => rfl
             · intro i hi hai
-              have hai' : KeywordApplicable a i w.1 := by
-                obtain ⟨_, hw⟩ := hai
-                refine ⟨by omega, ?_⟩
-                rcases hw with hw | hw
-                · left; intro t; exact hw t
-                · right; intro t; exact hw t
+              have hai' : KeywordApplicable a i w.1 :=
+                applicable_of_window_eq hai (by omega) fun _ _ _ _ _ => rfl
               have hmin_def : minOcc w =
                   Nat.find (⟨n - (m + 1), w.2.2⟩ : ∃ i, KeywordApplicable a i w.1) := rfl
               exact Nat.find_min (⟨n - (m + 1), w.2.2⟩ : ∃ i, KeywordApplicable a i w.1)
@@ -1369,40 +1272,16 @@ private theorem guibas_odlyzko (a : Fin (m + 1) → Bool) {n : ℕ} (hn : m + 1 
           -- polarity (`a` or `!a`) on `[n - (m + 1), n)`, hence agree everywhere!
           have hpre_eq : ∀ k : Fin n, k.val < n - d.val → w₁.1 k = w₂.1 k := fun k hk =>
             congrFun hv ⟨k.val, hk⟩
-          have h0_eq : w₁.1 ⟨n - (m + 1), by omega⟩ = w₂.1 ⟨n - (m + 1), by omega⟩ :=
-            hpre_eq ⟨n - (m + 1), by omega⟩ (by dsimp only; omega)
-          have hsuf_eq : ∀ k : Fin n, n - (m + 1) ≤ k.val → w₁.1 k = w₂.1 k := by
-            obtain ⟨_, h1⟩ := w₁.2.2
-            obtain ⟨_, h2⟩ := w₂.2.2
-            intro k hk
-            let t : Fin (m + 1) := ⟨k.val - (n - (m + 1)), by have := k.isLt; omega⟩
-            have hkt : (⟨n - (m + 1) + t.val, by have := t.isLt; omega⟩ : Fin n) = k :=
-              Fin.ext (by dsimp [t]; omega)
-            rcases h1 with h1 | h1 <;> rcases h2 with h2 | h2
-            · rw [← hkt, h1 t, h2 t]
-            · exfalso
-              have e1 := h1 0; have e2 := h2 0
-              simp only [Fin.val_zero, add_zero] at e1 e2
-              rw [e1, e2] at h0_eq; exact Bool.not_ne_self _ h0_eq.symm
-            · exfalso
-              have e1 := h1 0; have e2 := h2 0
-              simp only [Fin.val_zero, add_zero] at e1 e2
-              rw [e1, e2] at h0_eq; exact Bool.not_ne_self _ h0_eq
-            · rw [← hkt, h1 t, h2 t]
+          have hsuf_eq := eq_on_window_of_applicable w₁.2.2 w₂.2.2
+            fun _ => hpre_eq _ (by dsimp only; omega)
           apply Subtype.ext; apply Subtype.ext; funext k
           by_cases hk : k.val < n - d.val
           · exact hpre_eq k hk
-          · exact hsuf_eq k (by omega)
+          · exact hsuf_eq k (by omega) (by omega)
         · rintro ⟨v, hmn_d, hv_app, hv_pre⟩
           -- Determine polarity `b` of `v` at `i₀ = n - d.val - (m + 1)`: `v(i₀ + t) = b ^^ a(t)`.
           let i₀ := n - d.val - (m + 1)
-          have hb_ex : ∃ b : Bool, ∀ t : Fin (m + 1),
-              v ⟨i₀ + t.val, by have := t.isLt; omega⟩ = xor b (a t) := by
-            obtain ⟨_, hw⟩ := hv_app
-            rcases hw with hw | hw
-            · exact ⟨false, fun t => by simpa using hw t⟩
-            · exact ⟨true, fun t => by simpa using hw t⟩
-          obtain ⟨b, hb⟩ := hb_ex
+          obtain ⟨_, b, hb⟩ := (applicable_iff_exists_xor a i₀ v).mp hv_app
           -- Extend `v` to `w : Fin n → Bool` using `(b ^^ σ) ^^ a` on `[n - (m + 1), n)`.
           let w : Fin n → Bool := fun k =>
             if hk : k.val < n - d.val then v ⟨k.val, hk⟩
@@ -1422,34 +1301,13 @@ private theorem guibas_odlyzko (a : Fin (m + 1) → Bool) {n : ℕ} (hn : m + 1 
               revert hov_t
               cases b <;> cases σ <;> cases a t <;> cases a ⟨d.val + t.val, by omega⟩ <;> decide
             · congr 2; apply Fin.ext; dsimp only; omega
-          have hw_app_suf : KeywordApplicable a (n - (m + 1)) w := by
-            refine ⟨by omega, ?_⟩
-            cases hbs : xor b σ
-            · left; intro t; simpa [hbs] using hw_suf t
-            · right; intro t; simpa [hbs] using hw_suf t
-          have hw_app_i₀ : KeywordApplicable a i₀ w := by
-            obtain ⟨_, hw⟩ := hv_app
-            refine ⟨by omega, ?_⟩
-            rcases hw with hw | hw
-            · left; intro t
-              dsimp [w]; rw [dite_eq_left (by dsimp [i₀]; have := t.isLt; omega)]
-              exact hw t
-            · right; intro t
-              dsimp [w]; rw [dite_eq_left (by dsimp [i₀]; have := t.isLt; omega)]
-              exact hw t
-          have hw_no_before : ∀ i < i₀, ¬ KeywordApplicable a i w := by
-            intro i hi hai
-            refine hv_pre i hi ⟨by omega, ?_⟩
-            obtain ⟨_, hw⟩ := hai
-            rcases hw with hw | hw
-            · left; intro t
-              have := hw t
-              dsimp [w] at this
-              rwa [dite_eq_left (by have := t.isLt; omega)] at this
-            · right; intro t
-              have := hw t
-              dsimp [w] at this
-              rwa [dite_eq_left (by have := t.isLt; omega)] at this
+          have hw_app_suf : KeywordApplicable a (n - (m + 1)) w :=
+            (applicable_iff_exists_xor a _ w).mpr ⟨by omega, xor b σ, hw_suf⟩
+          have hw_app_i₀ : KeywordApplicable a i₀ w :=
+            applicable_of_window_eq hv_app (by omega) fun _ hk _ _ _ => dite_eq_left hk
+          have hw_no_before : ∀ i < i₀, ¬ KeywordApplicable a i w := fun i hi hai =>
+            hv_pre i hi (applicable_of_window_eq hai (by omega) fun k _ hk _ _ =>
+              (dite_eq_left hk : w ⟨k, _⟩ = v ⟨k, hk⟩).symm)
           have hw_W : (∀ i, i + m < n - (m + 1) → ¬ KeywordApplicable a i w) ∧
               KeywordApplicable a (n - (m + 1)) w :=
             ⟨fun i hi => hw_no_before i (by dsimp [i₀]; omega), hw_app_suf⟩
@@ -1476,20 +1334,8 @@ private theorem guibas_odlyzko (a : Fin (m + 1) → Bool) {n : ℕ} (hn : m + 1 
         have hmin_spec := Nat.find_spec (⟨n - (m + 1), w.2.2⟩ : ∃ i, KeywordApplicable a i w.1)
         have hmin_le : minOcc w ≤ n - (m + 1) := Nat.find_min' _ w.2.2
         have hdval : (n - (m + 1)) - minOcc w = d.val := congrArg Fin.val hdw
-        have h1 : ∃ b : Bool, ∀ t : Fin (m + 1),
-            w.1 ⟨minOcc w + t.val, by have := t.isLt; omega⟩ = xor b (a t) := by
-          obtain ⟨_, hw⟩ := hmin_spec
-          rcases hw with hw | hw
-          · exact ⟨false, fun t => by simpa using hw t⟩
-          · exact ⟨true, fun t => by simpa using hw t⟩
-        have h2 : ∃ c : Bool, ∀ t : Fin (m + 1),
-            w.1 ⟨n - (m + 1) + t.val, by have := t.isLt; omega⟩ = xor c (a t) := by
-          obtain ⟨_, hw⟩ := w.2.2
-          rcases hw with hw | hw
-          · exact ⟨false, fun t => by simpa using hw t⟩
-          · exact ⟨true, fun t => by simpa using hw t⟩
-        obtain ⟨b, hb⟩ := h1
-        obtain ⟨c, hc⟩ := h2
+        obtain ⟨_, b, hb⟩ := (applicable_iff_exists_xor a (minOcc w) w.1).mp hmin_spec
+        obtain ⟨_, c, hc⟩ := (applicable_iff_exists_xor a _ w.1).mp w.2.2
         refine ⟨xor b c, fun t ht => ?_⟩
         have e1 := hb ⟨d.val + t, by omega⟩
         have e2 := hc ⟨t, by omega⟩
@@ -1516,7 +1362,7 @@ end KeywordSubstitutionClassesComplete
 
 open KeywordSubstitutionClassesComplete in
 /-- **Parity of the smallest index in a non-commuting list.** Let $a$ be a binary keyword of
-length $m + 1$, let $n$ and $i$ be natural numbers with $i < n$, and for each index $k$ let
+length $m + 1$, let $n$ and $i$ be natural numbers, and for each index $k$ let
 $\varphi_k$ be the simple map of $a$ at letter $k$ on binary words of length $n$. Let
 $l = [j_1, \dots, j_r]$ be a list of indices that are all greater than $i$, and let
 $\varphi_l = \varphi_{j_r} \circ \dots \circ \varphi_{j_1}$ be the map that applies
@@ -1526,12 +1372,15 @@ to right, acts completely on some word of length $n$ (each map in turn changes t
 every entry $j$ of $l$ with $j \le j'$ for all entries $j'$ of $l$ occurs an even number of
 times in $l$.
 
+Bates et al. (Lemma 8) assume $i < n$; the statement for all natural numbers $i$ (vacuous when
+$i \ge n$ since $\varphi_i$ is then the identity) is derived here.
+
 Source: Erik Bates, Blan Morrison, Mason Rogers, Arianna Serafini and Anav Sood,
 *A New Combinatorial Interpretation of Partial Sums of m-Step Fibonacci Numbers*,
 Journal of Integer Sequences 28 (2025), Article 25.6.6, Lemma 8
 (`jis-2025-25.6.6-lem-8`). -/
 public theorem even_count_min_of_keywordActsCompletely {m n : ℕ}
-    (a : Fin (m + 1) → Bool) (i : ℕ) (_hi : i < n) (l : List ℕ) (hl : ∀ j ∈ l, i < j)
+    (a : Fin (m + 1) → Bool) (i : ℕ) (l : List ℕ) (hl : ∀ j ∈ l, i < j)
     (hcomm : (fun u : Fin n → Bool => keywordSimpleMap a i (keywordListApply a l u)) ≠
       fun u => keywordListApply a l (keywordSimpleMap a i u))
     (hacts : ∃ x : Fin n → Bool, KeywordActsCompletely a (i :: (l ++ [i])) x) :
@@ -1560,17 +1409,19 @@ public theorem keywordEquiv_append_iff {m n n' : ℕ} (a : Fin (m + 1) → Bool)
 
 open KeywordSubstitutionClassesComplete in
 /-- **Keyword classes are counted by partial sums of $m$-step Fibonacci numbers.** Let
-$m, n \ge 1$ and let $F_0, F_1, F_2, \dots$ be the $m$-step Fibonacci numbers: $F_0 = 1$,
-$F_k = 2^{k-1}$ for $1 \le k \le m - 1$, and $F_k = F_{k-1} + F_{k-2} + \dots + F_{k-m}$ for
-$k \ge m$. Then for every binary keyword $a$ of length $m + 1$, the number of equivalence
-classes of the relation $\sim_a$ on binary words of length $n$ is $F_0 + F_1 + \dots + F_n$.
+$m \ge 1$, $n \ge 0$, and let $F_0, F_1, F_2, \dots$ be the $m$-step Fibonacci numbers:
+$F_0 = 1$, $F_k = 2^{k-1}$ for $1 \le k \le m - 1$, and
+$F_k = F_{k-1} + F_{k-2} + \dots + F_{k-m}$ for $k \ge m$. Then for every binary keyword $a$ of
+length $m + 1$, the number of equivalence classes of the relation $\sim_a$ on binary words of
+length $n$ is $F_0 + F_1 + \dots + F_n$.
 
-Source: Erik Bates, Blan Morrison, Mason Rogers, Arianna Serafini and Anav Sood,
+Source: derived here for $n = 0$ (where the single empty word gives $1 = F_0$); the case $n \ge 1$
+is Erik Bates, Blan Morrison, Mason Rogers, Arianna Serafini and Anav Sood,
 *A New Combinatorial Interpretation of Partial Sums of m-Step Fibonacci Numbers*,
 Journal of Integer Sequences 28 (2025), Article 25.6.6, Theorem 1
 (`jis-2025-25.6.6-thm-1`). -/
 public theorem card_quot_keywordEquiv_eq_sum_mStepFibonacci
-    (m n : ℕ) (hm : 1 ≤ m) (_hn : 1 ≤ n) (F : ℕ → ℕ) (hF0 : F 0 = 1)
+    (m n : ℕ) (hm : 1 ≤ m) (F : ℕ → ℕ) (hF0 : F 0 = 1)
     (hFinit : ∀ k, 1 ≤ k → k ≤ m - 1 → F k = 2 ^ (k - 1))
     (hFrec : ∀ k, m ≤ k → F k = ∑ t ∈ Finset.Icc 1 m, F (k - t))
     (a : Fin (m + 1) → Bool) :

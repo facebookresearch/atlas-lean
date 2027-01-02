@@ -50,21 +50,6 @@ example : lInfinitySteinerTreeDec (bitEncode (single 1)) = true := by
     unfold RectilinearSteinerTree.WellFormed; decide
   simp [lInfinitySteinerTreeDec, bitDecode_bitEncode, hw, single_feasible]
 
-/-- The distance satisfies the triangle inequality. -/
-private theorem chebyshev_triangle (a b c : ℤ × ℤ) :
-    chebyshev a c ≤ chebyshev a b + chebyshev b c := by
-  unfold chebyshev
-  have h1 := abs_sub_le a.1 b.1 c.1
-  have h2 := abs_sub_le a.2 b.2 c.2
-  refine max_le ?_ ?_
-  · linarith [le_max_left |a.1 - b.1| |a.2 - b.2|, le_max_left |b.1 - c.1| |b.2 - c.2|]
-  · linarith [le_max_right |a.1 - b.1| |a.2 - b.2|, le_max_right |b.1 - c.1| |b.2 - c.2|]
-
-/-- Every edge has nonnegative weight. -/
-private theorem edgeWeight_nonneg {V : Finset (ℤ × ℤ)} (e : Sym2 V) : 0 ≤ edgeWeight e := by
-  induction e using Sym2.ind with
-  | _ a b => exact le_max_of_le_left (abs_nonneg _)
-
 /-- A walk weighs at least the distance between its ends. -/
 private theorem walk_bound {V : Finset (ℤ × ℤ)} {T : SimpleGraph V} {u w : V} (p : T.Walk u w) :
     chebyshev u w ≤ (p.edges.map edgeWeight).sum := by

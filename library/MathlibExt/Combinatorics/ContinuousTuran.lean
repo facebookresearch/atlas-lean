@@ -535,8 +535,9 @@ open scoped ENNReal NNReal
 
 namespace opxD_plus_stack_isTheta
 
-/-- The coordinate map `((x, y), z) ↦ (x, y, z)` preserves Lebesgue measure. -/
-private theorem measurePreserving_vec3 :
+/-- **Lebesgue measure in three coordinates.** The map $((x, y), z) \mapsto (x, y, z)$ from
+$(\mathbb{R} \times \mathbb{R}) \times \mathbb{R}$ to $\mathbb{R}^3$ preserves Lebesgue measure. -/
+public theorem _root_.MetaMathlibExt.measurePreserving_prod_prod_to_fin_three :
     MeasurePreserving (fun q : (ℝ × ℝ) × ℝ => ![q.1.1, q.1.2, q.2]) volume volume := by
   have hm : Measurable (fun q : (ℝ × ℝ) × ℝ => ![q.1.1, q.1.2, q.2]) := by
     refine measurable_pi_iff.2 fun i => ?_
@@ -1080,97 +1081,81 @@ private theorem room_of_free {t : ℕ} {r c : ℝ} (hc : 0 < c) {S : Set (Fin 3 
     (fun x hx i => (hTdef _).1 (hghH x hx) i) (fun y hy i => (hTdef _).1 (hgvV y hy) i)
     hghe hgve)
 
-/-- The upper bound for one open pattern-free set, before taking the supremum. -/
-private theorem volume_le_of_free {t : ℕ} (ht : 2 ≤ t) {r c n : ℝ} (hr : 0 < r) (hc : 0 < c)
-    (hn : 0 < n) {S : Set (Fin 3 → ℝ)} (hS : IsOpen S) (hSn : S ⊆ Icc 0 (fun _ => n))
-    (hfree : ¬ ContainsPatternD S {v | |v 0| ≤ r ∧ |v 1| ≤ r ∧ (v 0 = 0 ∨ v 1 = 0) ∧
-      ∃ i : ℕ, 1 ≤ i ∧ i ≤ t ∧ v 2 = i * c}) :
-    volume.real S ≤ t * c * n ^ 2 + t * (4 * r) ^ (1 / t : ℝ) * n ^ (3 - 1 / t : ℝ) := by
-  set Φ : (ℝ × ℝ) × ℝ → Fin 3 → ℝ := fun q => ![q.1.1, q.1.2, q.2] with hΦ_def
-  have hΦ : MeasurePreserving Φ volume volume := measurePreserving_vec3
-  have hSm : MeasurableSet S := hS.measurableSet
-  have hmem : ∀ {x y z : ℝ}, ![x, y, z] ∈ S → x ∈ Icc 0 n ∧ y ∈ Icc 0 n ∧ z ∈ Icc 0 n := by
-    intro x y z h
-    have h' := hSn h
-    exact ⟨⟨h'.1 0, h'.2 0⟩, ⟨h'.1 1, h'.2 1⟩, ⟨h'.1 2, h'.2 2⟩⟩
-  set m : ℝ × ℝ → ℝ≥0∞ := fun p => volume {s : ℝ | Φ (p, s) ∈ S} with hm_def
-  have hvolS : volume S = ∫⁻ p, m p := by
-    rw [← hΦ.measure_preimage hSm.nullMeasurableSet, Measure.volume_eq_prod (ℝ × ℝ) ℝ,
-      Measure.prod_apply (hΦ.measurable hSm)]
+/-- Count separated height tuples by their vertical fibers and by their common base sections.
+`V` is the volume available to the base, and `M` bounds each common section. -/
+private theorem volume_le_of_sections {E : Type*} [MeasureSpace E]
+    [SFinite (volume : Measure E)]
+    {t : ℕ} (ht : 2 ≤ t) {c n V M : ℝ} (hc : 0 < c) (hn : 0 < n) (hV : 0 ≤ V) (hM : 0 ≤ M)
+    {A : Set E} (hvolA : volume A = ENNReal.ofReal V) {U : Set (E × ℝ)} (hU : MeasurableSet U)
+    (hUn : U ⊆ A ×ˢ Icc 0 n) (hsection : ∀ z : Fin t → ℝ,
+      (∀ i j : Fin t, i < j → z i + (((j : ℕ) : ℝ) - (i : ℕ)) * c ≤ z j) →
+      volume {p | ∀ i, (p, z i) ∈ U} ≤ ENNReal.ofReal M) :
+    volume.real U ≤ t * ((M * n ^ t) ^ (1 / t : ℝ) * V ^ (1 / (t / (t - 1)) : ℝ)) +
+      t * (c * V) := by
+  rw [← mul_add]
+  set m : E → ℝ≥0∞ := fun p => volume {s : ℝ | (p, s) ∈ U} with hm_def
+  have hvolS : volume U = ∫⁻ p, m p := by
+    rw [Measure.volume_eq_prod E ℝ,
+      Measure.prod_apply hU]
     rfl
-  set W : Set ((ℝ × ℝ) × (Fin t → ℝ)) := {q | (∀ i, Φ (q.1, q.2 i) ∈ S) ∧
+  set W : Set (E × (Fin t → ℝ)) := {q | (∀ i, (q.1, q.2 i) ∈ U) ∧
     ∀ i j : Fin t, i < j → q.2 i + (((j : ℕ) : ℝ) - (i : ℕ)) * c ≤ q.2 j} with hW_def
   have hWm : MeasurableSet W := by
-    have : W = (⋂ i, {q : (ℝ × ℝ) × (Fin t → ℝ) | Φ (q.1, q.2 i) ∈ S}) ∩
-        ⋂ i, ⋂ j, {q : (ℝ × ℝ) × (Fin t → ℝ) | i < j →
+    have : W = (⋂ i, {q : E × (Fin t → ℝ) | (q.1, q.2 i) ∈ U}) ∩
+        ⋂ i, ⋂ j, {q : E × (Fin t → ℝ) | i < j →
           q.2 i + (((j : ℕ) : ℝ) - (i : ℕ)) * c ≤ q.2 j} := by
       ext q
       simp [W]
     rw [this]
     refine (MeasurableSet.iInter fun i => ?_).inter
       (MeasurableSet.iInter fun i => MeasurableSet.iInter fun j => ?_)
-    · exact hSm.preimage (hΦ.measurable.comp (by fun_prop))
+    · exact hU.preimage (by fun_prop)
     · by_cases hij : i < j
       · simp only [hij, true_imp_iff]
         exact measurableSet_le (by fun_prop) (by fun_prop)
       · simp [hij]
   have hW_ge : ∫⁻ p, ENNReal.ofReal ((m p).toReal / t - c) ^ t ≤ volume W := by
-    rw [Measure.volume_eq_prod (ℝ × ℝ) (Fin t → ℝ), Measure.prod_apply hWm]
+    rw [Measure.volume_eq_prod E (Fin t → ℝ), Measure.prod_apply hWm]
     refine lintegral_mono fun p => ?_
-    have hUn : {s : ℝ | Φ (p, s) ∈ S} ⊆ Icc 0 n := fun s hs => (hmem hs).2.2
-    exact volume_gaps_ge hUn (by omega) hc.le
-  have hW_le : volume W ≤ 4 * ENNReal.ofReal r * ENNReal.ofReal n * ENNReal.ofReal n ^ t := by
-    rw [Measure.volume_eq_prod (ℝ × ℝ) (Fin t → ℝ), Measure.prod_apply_symm hWm]
+    have hsub : {s : ℝ | (p, s) ∈ U} ⊆ Icc 0 n := fun s hs => (hUn hs).2
+    exact volume_gaps_ge hsub (by omega) hc.le
+  have hW_le : volume W ≤ ENNReal.ofReal M * ENNReal.ofReal n ^ t := by
+    rw [Measure.volume_eq_prod E (Fin t → ℝ), Measure.prod_apply_symm hWm]
     have hbox : MeasurableSet (univ.pi fun _ : Fin t => Icc 0 n) :=
       MeasurableSet.univ_pi fun _ => measurableSet_Icc
     calc ∫⁻ z, volume ((fun p => (p, z)) ⁻¹' W)
         ≤ ∫⁻ z, (univ.pi fun _ : Fin t => Icc 0 n).indicator
-            (fun _ => 4 * ENNReal.ofReal r * ENNReal.ofReal n) z := lintegral_mono fun z => ?_
-      _ = 4 * ENNReal.ofReal r * ENNReal.ofReal n * volume (univ.pi fun _ : Fin t => Icc 0 n) :=
+            (fun _ => ENNReal.ofReal M) z := lintegral_mono fun z => ?_
+      _ = ENNReal.ofReal M * volume (univ.pi fun _ : Fin t => Icc 0 n) :=
           lintegral_indicator_const hbox _
-      _ = 4 * ENNReal.ofReal r * ENNReal.ofReal n * ENNReal.ofReal n ^ t := by
+      _ = ENNReal.ofReal M * ENNReal.ofReal n ^ t := by
           rw [volume_pi_pi]
           simp [Real.volume_Icc]
     have ht0 : (0 : ℕ) < t := by omega
     by_cases hz : z ∈ univ.pi fun _ : Fin t => Icc 0 n
     · rw [indicator_of_mem hz]
       by_cases hgap : ∀ i j : Fin t, i < j → z i + (((j : ℕ) : ℝ) - (i : ℕ)) * c ≤ z j
-      · set T := (fun p => (p, z)) ⁻¹' W with hT_def
-        have hTdef : ∀ p, p ∈ T ↔ ∀ i, ![p.1, p.2, z i] ∈ S := fun p =>
-          ⟨fun h => h.1, fun h => ⟨h, hgap⟩⟩
-        have hTm : MeasurableSet T := hWm.preimage (by fun_prop)
-        have hTn : T ⊆ Icc 0 n ×ˢ Icc 0 n := fun p hp => by
-          have := hmem ((hTdef p).1 hp ⟨0, ht0⟩)
-          exact ⟨this.1, this.2.1⟩
-        have hTf : ∀ y, volume {x | (x, y) ∈ T} ≠ ∞ := fun y =>
-          measure_ne_top_of_subset (s := Icc 0 n) (fun x hx => (hTn hx).1)
-            (by simp [Real.volume_Icc])
-        have hTf' : ∀ x, volume {y | (x, y) ∈ T} ≠ ∞ := fun x =>
-          measure_ne_top_of_subset (s := Icc 0 n) (fun y hy => (hTn hy).2)
-            (by simp [Real.volume_Icc])
-        exact volume_le_of_room hTm hTn _ (room_of_free hc hfree hgap hTdef hTm hTf hTf')
+      · calc volume ((fun p => (p, z)) ⁻¹' W) = volume {p | ∀ i, (p, z i) ∈ U} := by
+                 congr 1; ext p; exact ⟨fun h => h.1, fun h => ⟨h, hgap⟩⟩
+               _ ≤ ENNReal.ofReal M := hsection z hgap
       · have : (fun p => (p, z)) ⁻¹' W = ∅ := eq_empty_of_forall_notMem fun p hp => hgap hp.2
         simp [this]
     · rw [indicator_of_notMem hz]
       have : (fun p => (p, z)) ⁻¹' W = ∅ := eq_empty_of_forall_notMem fun p hp =>
-        hz fun i _ => (hmem (hp.1 i)).2.2
+        hz fun i _ => (hUn (hp.1 i)).2
       simp [this]
-  set A : Set (ℝ × ℝ) := Icc 0 n ×ˢ Icc 0 n with hA_def
-  have hvolA : volume A = ENNReal.ofReal (n ^ 2) := by
-    rw [Measure.volume_eq_prod, Measure.prod_prod, Real.volume_Icc, sub_zero,
-      ← ENNReal.ofReal_mul hn.le, sq]
-  set h : ℝ × ℝ → ℝ≥0∞ := fun p => ENNReal.ofReal ((m p).toReal / t - c) with hh_def
-  have hmeas_m : Measurable m := measurable_measure_prodMk_left (hΦ.measurable hSm)
+  set h : E → ℝ≥0∞ := fun p => ENNReal.ofReal ((m p).toReal / t - c) with hh_def
+  have hmeas_m : Measurable m := measurable_measure_prodMk_left hU
   have hmeas_h : Measurable h :=
     ENNReal.measurable_ofReal.comp ((hmeas_m.ennreal_toReal.div_const _).sub_const _)
   have hm_fin : ∀ p, m p ≤ ENNReal.ofReal n := fun p =>
-    (measure_mono (μ := volume) (s := {s : ℝ | Φ (p, s) ∈ S}) (t := Icc 0 n)
-      (fun s hs => (hmem hs).2.2)).trans (by rw [Real.volume_Icc, sub_zero])
+    (measure_mono (μ := volume) (s := {s : ℝ | (p, s) ∈ U}) (t := Icc 0 n)
+      (fun s hs => (hUn hs).2)).trans (by rw [Real.volume_Icc, sub_zero])
   have hm_supp : Function.support m ⊆ A := by
     intro p hp
     by_contra hpA
-    have : {s : ℝ | Φ (p, s) ∈ S} = ∅ :=
-      eq_empty_of_forall_notMem fun s hs => hpA ⟨(hmem hs).1, (hmem hs).2.1⟩
+    have : {s : ℝ | (p, s) ∈ U} = ∅ :=
+      eq_empty_of_forall_notMem fun s hs => hpA (hUn hs).1
     exact hp (by simp [m, this])
   have htpos : (0 : ℝ) < t := by positivity
   have hm_le : ∀ p, m p ≤ t * (h p + ENNReal.ofReal c) := by
@@ -1183,10 +1168,10 @@ private theorem volume_le_of_free {t : ℕ} (ht : 2 ≤ t) {r c n : ℝ} (hr : 0
     rw [hh_def, ENNReal.toReal_ofReal']
     calc (m p).toReal = t * ((m p).toReal / t - c + c) := by field_simp; ring
       _ ≤ t * (max ((m p).toReal / t - c) 0 + c) := by gcongr; exact le_max_left _ _
-  have hint1 : ∫⁻ p, m p ≤ t * ((∫⁻ p in A, h p) + ENNReal.ofReal c * ENNReal.ofReal (n ^ 2)) := by
+  have hint1 : ∫⁻ p, m p ≤ t * ((∫⁻ p in A, h p) + ENNReal.ofReal c * ENNReal.ofReal V) := by
     rw [← setLIntegral_eq_of_support_subset hm_supp]
     calc ∫⁻ p in A, m p ≤ ∫⁻ p in A, t * (h p + ENNReal.ofReal c) := lintegral_mono fun p => hm_le p
-      _ = t * ((∫⁻ p in A, h p) + ENNReal.ofReal c * ENNReal.ofReal (n ^ 2)) := by
+      _ = t * ((∫⁻ p in A, h p) + ENNReal.ofReal c * ENNReal.ofReal V) := by
         rw [lintegral_const_mul' _ _ (ENNReal.natCast_ne_top t),
           lintegral_add_right _ measurable_const, setLIntegral_const, hvolA]
   have ht1 : (1 : ℝ) < t := by exact_mod_cast ht
@@ -1195,37 +1180,73 @@ private theorem volume_le_of_free {t : ℕ} (ht : 2 ≤ t) {r c n : ℝ} (hr : 0
     hmeas_h.aemeasurable (aemeasurable_const (b := (1 : ℝ≥0∞)))
   simp only [Pi.mul_apply, mul_one, ENNReal.one_rpow, lintegral_const,
     Measure.restrict_apply MeasurableSet.univ, univ_inter, one_mul] at hHolder
-  have hY : ∫⁻ a in A, h a ^ (t : ℝ) ≤ ENNReal.ofReal (4 * r * n ^ (t + 1)) := by
+  have hY : ∫⁻ a in A, h a ^ (t : ℝ) ≤ ENNReal.ofReal (M * n ^ t) := by
     calc ∫⁻ a in A, h a ^ (t : ℝ) ≤ ∫⁻ a, h a ^ (t : ℝ) := setLIntegral_le_lintegral _ _
       _ = ∫⁻ a, h a ^ t := by simp_rw [ENNReal.rpow_natCast]
       _ ≤ volume W := hW_ge
-      _ ≤ 4 * ENNReal.ofReal r * ENNReal.ofReal n * ENNReal.ofReal n ^ t := hW_le
-      _ = ENNReal.ofReal (4 * r * n ^ (t + 1)) := by
-        rw [show (4 : ℝ≥0∞) = ENNReal.ofReal 4 by simp, ← ENNReal.ofReal_mul (by norm_num),
-          ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_pow hn.le,
-          ← ENNReal.ofReal_mul (by positivity)]
-        congr 1
-        ring
-  have hX : ∫⁻ a in A, h a ≤ ENNReal.ofReal ((4 * r * n ^ (t + 1)) ^ (1 / t : ℝ) *
-      (n ^ 2) ^ (1 / (t / (t - 1)) : ℝ)) := by
+      _ ≤ ENNReal.ofReal M * ENNReal.ofReal n ^ t := hW_le
+      _ = ENNReal.ofReal (M * n ^ t) := by
+        rw [ENNReal.ofReal_mul hM, ENNReal.ofReal_pow hn.le]
+  have hX : ∫⁻ a in A, h a ≤ ENNReal.ofReal ((M * n ^ t) ^ (1 / t : ℝ) *
+      V ^ (1 / (t / (t - 1)) : ℝ)) := by
     refine hHolder.trans ?_
     rw [hvolA, ENNReal.ofReal_mul (by positivity),
       ← ENNReal.ofReal_rpow_of_nonneg (by positivity) (by positivity),
       ← ENNReal.ofReal_rpow_of_nonneg (by positivity) (by positivity)]
     gcongr
-  have hfinal : volume S ≤ ENNReal.ofReal (t * ((4 * r * n ^ (t + 1)) ^ (1 / t : ℝ) *
-      (n ^ 2) ^ (1 / (t / (t - 1)) : ℝ) + c * n ^ 2)) := by
+  have hfinal : volume U ≤ ENNReal.ofReal (t * ((M * n ^ t) ^ (1 / t : ℝ) *
+      V ^ (1 / (t / (t - 1)) : ℝ) + c * V)) := by
     rw [hvolS]
     refine hint1.trans ?_
     rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_natCast,
       ENNReal.ofReal_add (by positivity) (by positivity), ENNReal.ofReal_mul hc.le]
     gcongr
+  exact ENNReal.toReal_le_of_le_ofReal (by positivity) hfinal
+
+/-- The upper bound for one open pattern-free set, before taking the supremum. -/
+private theorem volume_le_of_free {t : ℕ} (ht : 2 ≤ t) {r c n : ℝ} (hr : 0 < r) (hc : 0 < c)
+    (hn : 0 < n) {S : Set (Fin 3 → ℝ)} (hS : IsOpen S) (hSn : S ⊆ Icc 0 (fun _ => n))
+    (hfree : ¬ ContainsPatternD S {v | |v 0| ≤ r ∧ |v 1| ≤ r ∧ (v 0 = 0 ∨ v 1 = 0) ∧
+      ∃ i : ℕ, 1 ≤ i ∧ i ≤ t ∧ v 2 = i * c}) :
+    volume.real S ≤ t * c * n ^ 2 + t * (4 * r) ^ (1 / t : ℝ) * n ^ (3 - 1 / t : ℝ) := by
+  set Φ : (ℝ × ℝ) × ℝ → Fin 3 → ℝ := fun q => ![q.1.1, q.1.2, q.2] with hΦ_def
+  have hΦ : MeasurePreserving Φ volume volume := measurePreserving_prod_prod_to_fin_three
+  have hSm : MeasurableSet S := hS.measurableSet
+  have hmem : ∀ {x y z : ℝ}, ![x, y, z] ∈ S → x ∈ Icc 0 n ∧ y ∈ Icc 0 n ∧ z ∈ Icc 0 n := by
+    intro x y z h
+    have h' := hSn h
+    exact ⟨⟨h'.1 0, h'.2 0⟩, ⟨h'.1 1, h'.2 1⟩, ⟨h'.1 2, h'.2 2⟩⟩
+  have hs := volume_le_of_sections (E := ℝ × ℝ) ht hc hn (V := n ^ 2) (M := 4 * r * n)
+    (sq_nonneg n) (by positivity) (A := Icc 0 n ×ˢ Icc 0 n) (by
+      rw [Measure.volume_eq_prod, Measure.prod_prod, Real.volume_Icc, sub_zero,
+        ← ENNReal.ofReal_mul hn.le, sq]) (U := Φ ⁻¹' S) (hΦ.measurable hSm)
+    (fun p hp => ⟨⟨(hmem hp).1, (hmem hp).2.1⟩, (hmem hp).2.2⟩) (by
+      intro z hgap
+      let T := {p : ℝ × ℝ | ∀ i, Φ (p, z i) ∈ S}
+      have hTdef : ∀ p, p ∈ T ↔ ∀ i, ![p.1, p.2, z i] ∈ S := fun _ => Iff.rfl
+      have hTm : MeasurableSet T := by
+        change MeasurableSet {p : ℝ × ℝ | ∀ i, Φ (p, z i) ∈ S}
+        rw [ofPred_forall]; apply MeasurableSet.iInter
+        intro i; exact hSm.preimage (hΦ.measurable.comp (measurable_id.prodMk measurable_const))
+      have hTn : T ⊆ Icc 0 n ×ˢ Icc 0 n := fun p hp => by
+        have hh := hmem (hp ⟨0, by omega⟩)
+        exact ⟨hh.1, hh.2.1⟩
+      have hTf : ∀ y, volume {x | (x, y) ∈ T} ≠ ∞ := fun y =>
+        measure_ne_top_of_subset (s := Icc 0 n) (fun x hx => (hTn hx).1) (by simp [Real.volume_Icc])
+      have hTf' : ∀ x, volume {y | (x, y) ∈ T} ≠ ∞ := fun x =>
+        measure_ne_top_of_subset (s := Icc 0 n) (fun y hy => (hTn hy).2) (by simp [Real.volume_Icc])
+      change volume T ≤ ENNReal.ofReal (4 * r * n)
+      rw [ENNReal.ofReal_mul (by positivity : 0 ≤ 4 * r), ENNReal.ofReal_mul (by norm_num)]
+      simpa only [ENNReal.ofReal_ofNat] using volume_le_of_room hTm hTn _
+        (room_of_free hc hfree hgap hTdef hTm hTf hTf'))
   have hreal : volume.real S ≤ t * ((4 * r * n ^ (t + 1)) ^ (1 / t : ℝ) *
-      (n ^ 2) ^ (1 / (t / (t - 1)) : ℝ) + c * n ^ 2) :=
-    ENNReal.toReal_le_of_le_ofReal (by positivity) hfinal
+      (n ^ 2) ^ (1 / (t / (t - 1)) : ℝ) + c * n ^ 2) := by
+    simpa only [measureReal_def, hΦ.measure_preimage hSm.nullMeasurableSet, mul_add,
+      pow_succ, mul_assoc, mul_comm n (n ^ t)] using hs
   have hB : (4 * r * n ^ (t + 1)) ^ (1 / t : ℝ) * (n ^ 2) ^ (1 / (t / (t - 1)) : ℝ) =
       (4 * r) ^ (1 / t : ℝ) * n ^ (3 - 1 / t : ℝ) := by
-    have ht0 : (t : ℝ) ≠ 0 := htpos.ne'
+    have ht0 : (t : ℝ) ≠ 0 := by positivity
+    have ht1 : (1 : ℝ) < t := by exact_mod_cast ht
     have ht1' : (t : ℝ) - 1 ≠ 0 := by linarith
     rw [Real.mul_rpow (by positivity) (by positivity), mul_assoc]
     congr 1
@@ -1359,9 +1380,15 @@ private theorem le_opxD_of_cells {t : ℕ} (ht : t ≤ 3) {r c u : ℝ} (hr : 0 
         ring
     _ ≤ _ := volumeReal_le_opxD hSopen hSn hfreeS
 
-/-- A relation on a finite type without `t × t` grids gives a set of cells of the same size,
-inside `{0, …, |V| - 1}²`, without `t × t` grids. -/
-private theorem exists_cells {V : Type*} [Fintype V] (R : V → V → Prop) [DecidableRel R] {t : ℕ}
+/-- **Cells from a relation without grids.** Let $V$ be a finite set, let $t \in \mathbb{N}$, and
+let $R$ be a relation on $V$ such that no sets $A, B \subseteq V$ with $|A| = |B| = t$ satisfy
+$a \mathrel{R} b$ for all $a \in A$ and $b \in B$. Then there is a finite set
+$E \subseteq \mathbb{N} \times \mathbb{N}$ such that $i < |V|$ and $j < |V|$ for every
+$(i, j) \in E$, such that $|E|$ is the number of pairs $(a, b) \in V \times V$ with
+$a \mathrel{R} b$, and such that $I \times J \not\subseteq E$ for all sets
+$I, J \subseteq \mathbb{N}$ with $|I| = |J| = t$. -/
+public theorem _root_.MetaMathlibExt.exists_cells_of_relation_no_grid {V : Type*} [Fintype V]
+    (R : V → V → Prop) [DecidableRel R] {t : ℕ}
     (hR : ∀ A B : Finset V, A.card = t → B.card = t → ¬ ∀ a ∈ A, ∀ b ∈ B, R a b) :
     ∃ E : Finset (ℕ × ℕ), (∀ e ∈ E, e.1 < Fintype.card V ∧ e.2 < Fintype.card V) ∧
       E.card = (Finset.univ.filter fun ab : V × V => R ab.1 ab.2).card ∧
@@ -1464,28 +1491,29 @@ section Brown
 
 variable {F : Type*} [Field F]
 
-/-- The quadratic form `w₀ w₁ + w₂²` on `F³`, whose level sets are the spheres of Brown's
-`K_{3,3}`-free graph. -/
-private def brownQ (w : Fin 3 → F) : F := w 0 * w 1 + w 2 ^ 2
+/-- **A quadratic form in three variables.** For a field $F$ and $w = (w_0, w_1, w_2) \in F^3$,
+$$Q(w) = w_0 w_1 + w_2^2.$$
+Its level sets $\{w \in F^3 : Q(w) = r\}$ play the role of spheres of radius $r$ in $F^3$. -/
+public def _root_.MetaMathlibExt.brownQuadratic (w : Fin 3 → F) : F := w 0 * w 1 + w 2 ^ 2
 
-/-- The polar form of `brownQ`. -/
+/-- The polar form of `brownQuadratic`. -/
 private def brownB (u w : Fin 3 → F) : F := u 0 * w 1 + u 1 * w 0 + 2 * (u 2 * w 2)
 
 /-- The linear map with `brownB u w = brownM u ⬝ᵥ w`. -/
 private def brownM (w : Fin 3 → F) : Fin 3 → F := ![w 1, w 0, 2 * w 2]
 
 private theorem brownQ_sub (u w : Fin 3 → F) :
-    brownQ (u - w) = brownQ u + brownQ w - brownB u w := by
-  simp only [brownQ, brownB, Pi.sub_apply]
+    brownQuadratic (u - w) = brownQuadratic u + brownQuadratic w - brownB u w := by
+  simp only [brownQuadratic, brownB, Pi.sub_apply]
   ring
 
 private theorem brownQ_sub_smul (v A : Fin 3 → F) (l : F) :
-    brownQ (v - l • A) = brownQ v + l ^ 2 * brownQ A - l * brownB v A := by
-  simp only [brownQ, brownB, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+    brownQuadratic (v - l • A) = brownQuadratic v + l ^ 2 * brownQuadratic A - l * brownB v A := by
+  simp only [brownQuadratic, brownB, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
   ring
 
-private theorem brownQ_neg (w : Fin 3 → F) : brownQ (-w) = brownQ w := by
-  simp only [brownQ, Pi.neg_apply]
+private theorem brownQ_neg (w : Fin 3 → F) : brownQuadratic (-w) = brownQuadratic w := by
+  simp only [brownQuadratic, Pi.neg_apply]
   ring
 
 private theorem brownB_eq_dotProduct (u w : Fin 3 → F) : brownB u w = brownM u ⬝ᵥ w := by
@@ -1495,14 +1523,16 @@ private theorem brownB_eq_dotProduct (u w : Fin 3 → F) : brownB u w = brownM u
 
 private theorem brownB_sub_sub (a a' b b' : Fin 3 → F) :
     brownB (b' - b) (a' - a) =
-      brownQ (b - a') + brownQ (b' - a) - brownQ (b - a) - brownQ (b' - a') := by
-  simp only [brownB, brownQ, Pi.sub_apply]
+      brownQuadratic (b - a') + brownQuadratic (b' - a) - brownQuadratic (b - a) -
+        brownQuadratic (b' - a') := by
+  simp only [brownB, brownQuadratic, Pi.sub_apply]
   ring
 
-/-- On the plane orthogonal to a nonzero isotropic vector, `brownQ` takes only square values. -/
-private theorem isSquare_brownQ {u w : Fin 3 → F} (hw : w ≠ 0) (hQ : brownQ w = 0)
-    (hB : brownB u w = 0) : IsSquare (brownQ u) := by
-  simp only [brownQ, brownB] at hQ hB ⊢
+/-- On the plane orthogonal to a nonzero isotropic vector, `brownQuadratic` takes only square
+values. -/
+private theorem isSquare_brownQ {u w : Fin 3 → F} (hw : w ≠ 0) (hQ : brownQuadratic w = 0)
+    (hB : brownB u w = 0) : IsSquare (brownQuadratic u) := by
+  simp only [brownQuadratic, brownB] at hQ hB ⊢
   by_cases h0 : w 0 = 0
   · by_cases h1 : w 1 = 0
     · exfalso
@@ -1521,16 +1551,16 @@ private theorem isSquare_brownQ {u w : Fin 3 → F} (hw : w ≠ 0) (hQ : brownQ 
     field_simp
     linear_combination (-(u 0) ^ 2) * hQ + (u 0 * w 0) * hB
 
-/-- Three collinear points `v, v - A, v - l A` cannot all lie on the sphere `brownQ = r` with
-`r` a nonsquare: such a sphere contains no line. -/
+/-- Three collinear points `v, v - A, v - l A` cannot all lie on the sphere `brownQuadratic = r`
+with `r` a nonsquare: such a sphere contains no line. -/
 private theorem brown_collinear {r : F} (hr : ¬ IsSquare r) {v A : Fin 3 → F} {l : F}
-    (hA : A ≠ 0) (hl0 : l ≠ 0) (hl1 : l ≠ 1) (h1 : brownQ v = r) (h2 : brownQ (v - A) = r)
-    (h3 : brownQ (v - l • A) = r) : False := by
+    (hA : A ≠ 0) (hl0 : l ≠ 0) (hl1 : l ≠ 1) (h1 : brownQuadratic v = r)
+    (h2 : brownQuadratic (v - A) = r) (h3 : brownQuadratic (v - l • A) = r) : False := by
   rw [brownQ_sub] at h2
   rw [brownQ_sub_smul] at h3
-  have hQA : brownQ A = brownB v A := by linear_combination h2 - h1
-  have hQA0 : brownQ A = 0 := by
-    have : l * (l - 1) * brownQ A = 0 := by linear_combination h3 - h1 - l * hQA
+  have hQA : brownQuadratic A = brownB v A := by linear_combination h2 - h1
+  have hQA0 : brownQuadratic A = 0 := by
+    have : l * (l - 1) * brownQuadratic A = 0 := by linear_combination h3 - h1 - l * hQA
     rcases mul_eq_zero.1 this with h | h
     · rcases mul_eq_zero.1 h with h | h
       · exact absurd h hl0
@@ -1570,12 +1600,14 @@ private theorem exists_smul_of_cross_eq_zero {X Y : Fin 3 → F} (hX : X ≠ 0)
     · linear_combination h2
     · linear_combination -h1
 
-/-- **Brown's construction.** Distinct points `a₁, a₂, a₃` and `b₁, b₂, b₃` of `F³` (with
-`2 ≠ 0` in `F`) cannot satisfy `brownQ (b_j - a_i) = r` for all `i, j` when `r` is a
-nonsquare. -/
-private theorem brown_free (h2 : (2 : F) ≠ 0) {r : F} (hr : ¬ IsSquare r) :
+/-- **No three-by-three grid on a sphere.** Let $F$ be a field with $2 \ne 0$, let $r \in F$ be
+a nonsquare, and let $Q(w) = w_0 w_1 + w_2^2$ for $w \in F^3$. Then there are no sets
+$A, B \subseteq F^3$ with $|A| = |B| = 3$ such that $Q(b - a) = r$ for all $a \in A$ and
+$b \in B$. -/
+public theorem _root_.MetaMathlibExt.brownQuadratic_sub_eq_no_three_by_three (h2 : (2 : F) ≠ 0)
+    {r : F} (hr : ¬ IsSquare r) :
     ∀ A B : Finset (Fin 3 → F), A.card = 3 → B.card = 3 →
-      ¬ ∀ a ∈ A, ∀ b ∈ B, brownQ (b - a) = r := by
+      ¬ ∀ a ∈ A, ∀ b ∈ B, brownQuadratic (b - a) = r := by
   classical
   intro A B hA hB h
   obtain ⟨a1, a2, a3, ha12, ha13, ha23, rfl⟩ := Finset.card_eq_three.1 hA
@@ -1589,8 +1621,9 @@ private theorem brown_free (h2 : (2 : F) ≠ 0) {r : F} (hr : ¬ IsSquare r) :
   have h31 := h a3 (by simp) b1 (by simp)
   have h32 := h a3 (by simp) b2 (by simp)
   have h33 := h a3 (by simp) b3 (by simp)
-  have hor : ∀ {a a' b b' : Fin 3 → F}, brownQ (b - a) = r → brownQ (b - a') = r →
-      brownQ (b' - a) = r → brownQ (b' - a') = r → brownB (b' - b) (a' - a) = 0 := by
+  have hor : ∀ {a a' b b' : Fin 3 → F}, brownQuadratic (b - a) = r → brownQuadratic (b - a') = r →
+      brownQuadratic (b' - a) = r → brownQuadratic (b' - a') = r →
+        brownB (b' - b) (a' - a) = 0 := by
     intro a a' b b' e1 e2 e3 e4
     rw [brownB_sub_sub, e1, e2, e3, e4]
     ring
@@ -1667,12 +1700,15 @@ private theorem brown_free (h2 : (2 : F) ≠ 0) {r : F} (hr : ¬ IsSquare r) :
 
 end Brown
 
-/-- Brown's graph has at least `q³ (q - 1) q` edges: from every `a`, the points
-`a + (x, (r - z²) / x, z)` with `x ≠ 0` lie on the sphere `brownQ (b - a) = r`. -/
-private theorem card_brown {F : Type*} [Field F] [Fintype F] [DecidableEq F] (r : F) :
+/-- **Many pairs on a sphere.** Let $F$ be a finite field with $q$ elements, let $r \in F$, and
+let $Q(w) = w_0 w_1 + w_2^2$ for $w \in F^3$. Then at least $q^3 (q - 1) q$ ordered pairs
+$(a, b) \in F^3 \times F^3$ satisfy $Q(b - a) = r$, namely the pairs with
+$b = a + (x, (r - z^2) / x, z)$ for $x, z \in F$ and $x \ne 0$. -/
+public theorem _root_.MetaMathlibExt.le_card_brownQuadratic_sub_eq {F : Type*} [Field F]
+    [Fintype F] [DecidableEq F] (r : F) :
     Fintype.card F ^ 3 * ((Fintype.card F - 1) * Fintype.card F) ≤
       (Finset.univ.filter fun ab : (Fin 3 → F) × (Fin 3 → F) =>
-        brownQ (ab.2 - ab.1) = r).card := by
+        brownQuadratic (ab.2 - ab.1) = r).card := by
   let φ : (Fin 3 → F) × F × F → (Fin 3 → F) × (Fin 3 → F) :=
     fun axz => (axz.1, axz.1 + ![axz.2.1, (r - axz.2.2 ^ 2) / axz.2.1, axz.2.2])
   have hφ : Function.Injective φ := by
@@ -1697,13 +1733,18 @@ private theorem card_brown {F : Type*} [Field F] [Fintype F] [DecidableEq F] (r 
         have hx : x ≠ 0 := (Finset.mem_filter.1 (Finset.mem_product.1
           (Finset.mem_product.1 hxz).2).1).2
         simp only [Finset.mem_filter, Finset.mem_univ, true_and, φ, add_sub_cancel_left]
-        simp only [brownQ, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+        simp only [brownQuadratic, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
           Matrix.tail_cons, Matrix.head_cons]
         field_simp
         ring
 
-/-- The upper bound on `opx(n, Q_{P,t,c}, 3)` for the plus sign `P` of size `r`. -/
-private theorem opxD_le {t : ℕ} (ht : 2 ≤ t) {r c n : ℝ} (hr : 0 < r) (hc : 0 < c)
+/-- **Upper bound for stacked plus signs.** For $t \ge 2$ and $r,c,n>0$, let $Q$ consist of
+$t$ plus signs with arm length $r$ at heights $c,2c,\ldots,tc$. Then
+$\mathrm{opx}(n,Q,3) \le tcn^2 + t(4r)^{1/t}n^{3-1/t}$.
+
+Source: For the asymptotic stack bound, [J. Geneson, *Continuous Turán Numbers*
+(Theorem 5.16)][geneson2024continuous]. -/
+public theorem opxD_le {t : ℕ} (ht : 2 ≤ t) {r c n : ℝ} (hr : 0 < r) (hc : 0 < c)
     (hn : 0 < n) :
     opxD 3 n {v | |v 0| ≤ r ∧ |v 1| ≤ r ∧ (v 0 = 0 ∨ v 1 = 0) ∧
       ∃ i : ℕ, 1 ≤ i ∧ i ≤ t ∧ v 2 = i * c} ≤
@@ -1740,7 +1781,7 @@ private theorem opxD_two_ge {r c n : ℝ} (hr : 0 < r) (hc : 0 < c) (hn : min r 
     have h1 : s ^ 2 ≤ (p : ℝ) ^ 2 := by gcongr
     rw [hs2, div_le_iff₀ hκ] at h1
     linarith
-  obtain ⟨E, hE, hEcard, hEfree⟩ := exists_cells (V := ZMod p × ZMod p)
+  obtain ⟨E, hE, hEcard, hEfree⟩ := exists_cells_of_relation_no_grid (V := ZMod p × ZMod p)
     (fun a b => a.2 = b.1 * a.1 + b.2) lines_free
   have hcardV : Fintype.card (ZMod p × ZMod p) = p ^ 2 := by simp [ZMod.card, sq]
   rw [hcardV] at hE
@@ -1808,8 +1849,8 @@ private theorem opxD_three_ge {r c n : ℝ} (hr : 0 < r) (hc : 0 < c) (hn : 8 * 
   obtain ⟨ρ, hρ⟩ := FiniteField.exists_nonsquare (F := ZMod p)
     (by rw [ZMod.ringChar_zmod_n]; omega)
   classical
-  obtain ⟨E, hE, hEcard, hEfree⟩ := exists_cells (V := Fin 3 → ZMod p)
-    (fun a b => brownQ (b - a) = ρ) (brown_free h2 hρ)
+  obtain ⟨E, hE, hEcard, hEfree⟩ := exists_cells_of_relation_no_grid (V := Fin 3 → ZMod p)
+    (fun a b => brownQuadratic (b - a) = ρ) (brownQuadratic_sub_eq_no_three_by_three h2 hρ)
   have hcardV : Fintype.card (Fin 3 → ZMod p) = p ^ 3 := by simp [ZMod.card]
   rw [hcardV] at hE
   set u := n / (p : ℝ) ^ 3 with hu_def
@@ -1828,7 +1869,7 @@ private theorem opxD_three_ge {r c n : ℝ} (hr : 0 < r) (hc : 0 < c) (hn : 8 * 
   rw [hMu] at key
   have hEc : (p : ℝ) ^ 3 * (((p : ℝ) - 1) * p) ≤ E.card := by
     rw [hEcard]
-    have h := card_brown (F := ZMod p) ρ
+    have h := le_card_brownQuadratic_sub_eq (F := ZMod p) ρ
     rw [ZMod.card] at h
     calc (p : ℝ) ^ 3 * (((p : ℝ) - 1) * p) = ((p ^ 3 * ((p - 1) * p) : ℕ) : ℝ) := by
           push_cast [Nat.cast_sub hp.one_le]

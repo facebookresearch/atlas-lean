@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/distance-methods/tree-reconstruction-rates-and-comparisons/split-mean-values.md"}], "id": "af_0440a740fe623c84edef28a2", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Biology.Phylogenetics.SixLeafParsimony.splitMean_values"}}]}

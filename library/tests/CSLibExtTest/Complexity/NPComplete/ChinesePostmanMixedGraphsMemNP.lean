@@ -47,6 +47,10 @@ example : check (pair 2) (roundTrip 2) = false := by decide
 -- A walk that misses the undirected edge and does not return.
 example : check (pair 3) ([(true, 0, false)], [1], 2) = false := by decide
 
+-- The walk closes within the bound, but traverses edge 0 twice and misses edge 1.
+example : check (3, [], [(0, 1, 1), (1, 2, 1)], 2)
+    ([(false, 0, true), (false, 0, false)], [1, 1], 0) = false := by decide
+
 -- The undirected edge in the wrong direction: the second step does not start where the first ends.
 example : check (pair 3) ([(true, 0, false), (false, 0, true)], [1, 2], 0) = false := by decide
 
@@ -61,9 +65,13 @@ example : check (2, [], [(0, 1, 1), (1, 0, 1)], 5)
 -- With no edges, the empty walk passes.
 example : check (1, [], [], 1) ([], [], 1) = true := by decide
 
--- The verifier on encodings.
-example : verify (bitEncode (pair 3), bitEncode (roundTrip 3)) = true := by decide +kernel
+-- Decode the pair and run the check as in `mem_NP_of_polyRaw`.
+private def checkEncoded (x w : List Bool) : Bool :=
+  (bitDecode (α := ChinesePostmanMixedGraphsInstance × Certificate) (delimit x ++ w)).elim
+    false (fun z => check z.1 z.2)
 
-example : verify (bitEncode (pair 2), bitEncode (roundTrip 2)) = false := by decide +kernel
+example : checkEncoded (bitEncode (pair 3)) (bitEncode (roundTrip 3)) = true := by decide +kernel
+
+example : checkEncoded (bitEncode (pair 2)) (bitEncode (roundTrip 2)) = false := by decide +kernel
 
 end CSLibExtTest.Complexity.NPComplete.ChinesePostmanMixedGraphsMemNP

@@ -20,31 +20,37 @@ $\mathbb E T_n=2(1-1/n)$ for $n\ge1$.
 
 ## Depends on
 
+- [Pitman's merger rate](../../coalescents/merger-rate.md)
+- [Total merger rate of a Λ-coalescent](../../coalescents/total-merger-rate.md)
 - [Block-count drift](../block-count-drift-of-coalescents/block-drift.md)
 - [The Λ-coalescent on the natural numbers](lambda-coalescent-on-n-as-a-time-indexed-cadlag.md)
+- [Kingman's coalescent](../../coalescents/merger-rate-dirac-zero.md)
 
 ## Proof depends on
 
+- [Nonnegativity of Λ-coalescent merger rates](../../coalescents/merger-rate-nonneg.md)
+- [Positivity of the total merger rate](../site-frequency-spectrum-under-coalescents/total-merger-rate-pos.md)
+- [Rate matrix of the finite Λ-coalescent](../../coalescents/rate-matrix.md)
+- [Input law of the finite Λ-coalescent](../../coalescents/input-measure.md)
+- [Path of a continuous-time Markov chain](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-path.md)
+- [Independence of early and late steps](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-indep.md)
+- [Holding times of a continuous-time Markov chain](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-holding-time.md)
+- [Mean of an exponentially distributed random variable](../../../../Probability/distributions/continuous/exponential-laws-hypoexponential-sums-competing-clocks/exponential-distribution/integral-eq-inv-of-exp-measure.md)
+- [Jump matrix of a rate matrix](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-jump-matrix.md)
+- [The jump chain seen through the number of blocks](../site-frequency-spectrum-under-coalescents/jump-step-comp-length.md)
 - [The drift is nondecreasing](../block-count-drift-of-coalescents/block-drift-mono.md)
+- [Monotone convergence theorem with suprema](../../../../MeasureTheory/integration/monotone-convergence-theorem/lintegral-i-sup.md)
 - [Entrance dichotomy and finite expected absorption](entrance-dichotomy-and-finite-expected-absorption.md)
 - [Kingman's block-count drift](../block-count-drift-of-coalescents/block-drift-dirac-zero.md)
+- [Sum of reciprocals of binomial coefficients $\binom{k}{2}$](../../kingman-s-coalescent-and-watterson-s-estimator/sum-inv-choose-two.md)
 
 ## Expansion
 
-Enumerate the at most $n-1$ mergers before absorption. Just before merger
-$i$, let the block count be $N_{i-1}>1$, and let $J_i=N_{i-1}-N_i$ be its
-positive decrement. Its waiting time has conditional mean
-$\lambda_{N_{i-1}}^{-1}$, and
-$\mathbb E[J_i\mid N_{i-1}=b]=\gamma_b/\lambda_b$. Thus
+The absorption-time drift identity for the restriction to $[n]$: let $r$
+be the number of mergers up to absorption, $N_0=n$ and $N_i$ the block
+count after merger $i$ for $1\le i\le r$. Then
 
-$$\mathbb E T_n=\mathbb E\sum_i J_i/\gamma_{N_{i-1}}
- \le\mathbb E\sum_i\sum_{j=N_i+1}^{N_{i-1}}\gamma_j^{-1}
- =\sum_{j=2}^n\gamma_j^{-1}.$$
-
-The inequality uses nondecreasing drift; the integer ranges partition
-$\{2,\ldots,n\}$. No reciprocal at the absorbing state $b=1$ is taken.
-The finite-sample inequality itself also holds with an atom at one, but
-finite expected absorption alone would not imply coming down then.
+$$\mathbb E T_n=\mathbb E\sum_{i=1}^r\frac{N_{i-1}-N_i}{\gamma_{N_{i-1}}}.$$
 
 ## Sources
 

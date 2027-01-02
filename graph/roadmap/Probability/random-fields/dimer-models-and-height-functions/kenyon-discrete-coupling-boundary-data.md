@@ -6,18 +6,24 @@ Let $Y$ consist of the sites of $B_0$ outside $M$ adjacent to white sites of $M$
 
 ## Depends on
 
+
 - [Temperleyan polyominos and the marked boundary approximation](kenyon-temperleyan-polyomino-and-approximation.md)
 - [The square-lattice Kasteleyn Laplacian on the black parity classes](kenyon-square-grid-kasteleyn-laplacian.md)
 - [Kasteleyn's Pfaffian and determinant theorem for planar dimer models](kasteleyn-pfaffian-and-determinant-theorem.md)
+- [Finite-dual discrete Cauchy–Riemann equations](kenyon-finite-dual-cr-equations.md)
 
 ## Proof depends on
 
+
 - [The square-lattice Kasteleyn Laplacian on the black parity classes](kenyon-square-grid-kasteleyn-laplacian.md)
+- [The source in the finite coupling-column equations](kenyon-finite-coupling-cr-source.md)
+- [The two-site coupling source on the augmented black graph](kenyon-augmented-black-dipole.md)
+- [Single-valued conjugate of the coupling dipole](kenyon-single-valued-dimer-conjugate.md)
 
-## Expansion
-
-State the discrete Cauchy–Riemann equations on the finite dual, their boundary extensions on the two black sublattices, and the corresponding single-valued conjugacy statement with the two-site source.
+- Prove that with the signed weights a pair of real functions $f$ on the white-adjacent black class $B_0$ and $g$ on $B_1$ satisfies the discrete Cauchy–Riemann equations exactly when $K(f + ig) = 0$ (stated without proof in Kenyon, 1999, arXiv:math-ph/9910002v1, §3.3, p. 8).
+- Prove that for $v \in W_0$ the function $C(v, \cdot)$ satisfies $\Delta C(v, \cdot) = K^* K C(v, \cdot) = K^* \delta_v$ at every site of $B_0 \cap M$ other than the exposed sites (Kenyon, 1999, arXiv:math-ph/9910002v1, proof of Lemma 9, p. 11).
 
 ## Sources
 
 - R. Kenyon, [*Conformal invariance of domino tiling*](https://doi.org/10.1214/aop/1019160260), Ann. Probab. 28 (2000), 759–795, [author version, arXiv:math-ph/9910002v1](https://arxiv.org/pdf/math-ph/9910002v1), §3.1, Eqs. (1)–(2), §4, Lemma 8, and §4.1, Lemma 9 and Fig. 5, pp. 7–8 and 10–11; §5.3 for the mesh convention.
+- arXiv:math-ph/9910002v1 (1999), read; published as R. Kenyon, *Annals of Probability* 28(2):759–795, 2000. The step locators follow this version.

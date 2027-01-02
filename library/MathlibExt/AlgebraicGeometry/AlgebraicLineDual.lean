@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicGeometry.MetrizedLineOperationModels
+public import MathlibExt.AlgebraicGeometry.Modules.IsFrameOn
 import MathlibExt.AlgebraicGeometry.Modules.InvertibleTensorSections
 import MathlibExt.AlgebraicGeometry.NativeTensorComparisons
 
@@ -17,6 +18,8 @@ import MathlibExt.AlgebraicGeometry.NativeTensorComparisons
 The internal Hom into the structure sheaf represents pairings out of the sheafified tensor
 product. On a trivializing open, the functional taking a section to its frame coordinate is a
 frame of this internal Hom: a functional is determined by its value on the original frame.
+For any dual representing these pairings, each local frame of the line bundle has a dual frame
+on the same open whose evaluation on the given frame is `1`.
 -/
 
 noncomputable section
@@ -105,7 +108,7 @@ private lemma dual_isLine (hL : IsLineBundle L) : IsLineBundle (dualSheaf L) := 
   let t := dualFrame hs
   have ht := dualFrame_isFrame hs
   let f := smulSectionHom U t
-  have : IsIso f := Hom.isIso_iff_isIso_app.mpr fun V ↦ by
+  have hf : IsIso f := Hom.isIso_iff_isIso_app.mpr fun V ↦ by
     apply (ConcreteCategory.isIso_iff_bijective _).2
     have eqn : (fun a : Γ(U, V) ↦ f.app V a) = ((dualSheaf L).restrictAppIso U.ι V).inv ∘
         (fun a : Γ(S, U.ι ''ᵁ V) ↦ a • frameAt t (U.ι_image_le V)) ∘ (U.ι.appIso V).inv :=
@@ -135,6 +138,28 @@ private lemma pairing_natural {T T' : S.Modules} (f : T ⟶ T')
   rw [adj.homEquiv_naturality_left]
   exact PresheafOfModules.curry_naturality_left _ _
 
+/-- Every line bundle `P` on a scheme has a line bundle `N` and a pairing of `P` and `N` with values
+in the structure sheaf such that every local frame of `P` pairs to `1` with some section of `N` on
+the same open. -/
+public theorem exists_dualPairing {P : S.Modules} (hP : IsLineBundle P) :
+    ∃ (N : S.Modules) (_ : IsLineBundle N)
+      (b : CurvePositivity.moduleTensor S P N ⟶ structureModule S),
+        ∀ (U : S.Opens) (s : Γ(P, U)), IsFrameOn s U → ∃ t : Γ(N, U),
+          b.app U (MetrizedFibrePowerModels.tensorSectionAt P N U s t) = (1 : Γ(S, U)) := by
+  let N := dualSheaf P
+  let α : P.val ⊗ N.val ⟶ (structureModule S).val := PresheafOfModules.uncurry (𝟙 N.val)
+  let e := (NativeTensorComparisons.moduleAdjunction S).homEquiv
+    ((forgetModules S).obj P ⊗ (forgetModules S).obj N) (structureModule S)
+  refine ⟨N, dual_isLine hP, e.symm α, fun U s hs ↦ ⟨dualFrame hs, ?_⟩⟩
+  have hα := e.apply_symm_apply α
+  rw [Adjunction.homEquiv_unit] at hα
+  refine (congrArg (fun φ : P.val ⊗ N.val ⟶ (structureModule S).val ↦
+    φ.app (op U) (s ⊗ₜ dualFrame hs)) hα).trans ?_
+  have hs' : (1 : Γ(S, U)) • P.presheaf.map (homOfLE le_rfl).op s = s := by
+    rw [one_smul]
+    exact congrArg (fun φ ↦ φ s) (P.presheaf.map_id (op U))
+  exact (congrArg (coord hs le_rfl) hs'.symm).trans (coord_smul_frame hs le_rfl 1)
+
 /-- The actual algebraic dual is fixed by full module-sheaf evaluation. It needs no norm on `K`. -/
 public def lineDual (K : Type) [Field K] (X : Over (Spec (.of K))) (L : X.left.Modules)
     (hL : IsLineBundle L) : DualLine K X L where
@@ -146,5 +171,43 @@ public def lineDual (K : Type) [Field K] (X : Over (Spec (.of K))) (L : X.left.M
     funext f
     apply (pairingEquiv L T).injective
     rw [pairing_natural, Equiv.apply_symm_apply, Equiv.apply_symm_apply, Category.comp_id]
+
+/-- A local frame has a dual frame pairing to one under any representing evaluation. -/
+public theorem exists_normalized_dualFrame {K : Type} [Field K] {X : Over (Spec (.of K))}
+    {L : X.left.Modules} (D : DualLine K X L) {U : X.left.Opens} {s : Γ(L, U)}
+    (hs : IsFrameOn s U) : ∃ t : Γ(D.line, U), IsFrameOn t U ∧
+      D.evaluation.app U (MetrizedFibrePowerModels.tensorSectionAt L D.line U s t) =
+        (1 : Γ(X.left, U)) := by
+  let g := pairingEquiv L D.line D.evaluation
+  have hg : IsIso g := isIso_of_yoneda_map_bijective g fun T ↦ by
+    have eqn : (fun f : T ⟶ D.line ↦ f ≫ g) =
+        pairingEquiv L T ∘ (fun f ↦ tensorMap (𝟙 L) f ≫ D.evaluation) :=
+      funext fun f ↦ (pairing_natural f D.evaluation).symm
+    rw [eqn]
+    exact (pairingEquiv L T).bijective.comp (D.universal T)
+  let t := (inv g).app U (dualFrame hs)
+  refine ⟨t, ?_, ?_⟩
+  · intro W hW _
+    have eqn : (fun a : Γ(X.left, W) ↦ a • frameAt t hW) = (inv g).app W ∘
+        (fun a : Γ(X.left, W) ↦ a • frameAt (dualFrame hs) hW) := by
+      funext a
+      rw [Function.comp_apply, Hom.app_smul]
+      exact congrArg (a • ·) (NatTrans.naturality_apply (inv g).mapPresheaf (homOfLE hW).op _).symm
+    exact eqn ▸ (ConcreteCategory.bijective_of_isIso _).comp ((dualFrame_isFrame hs) hW hW)
+  · let b := ((NativeTensorComparisons.moduleAdjunction X.left).homEquiv _ _) D.evaluation
+    have h := congrArg (fun q ↦ (q.app (op U)) (s ⊗ₜ[Γ(X.left, U)] t))
+      (PresheafOfModules.uncurry_curry b)
+    change PresheafOfModules.ihomEval (g.app U t) s = D.evaluation.app U _ at h
+    refine h.symm.trans ?_
+    have ht : g.app U t = dualFrame hs := by
+      change (inv g ≫ g).app U _ = _
+      rw [IsIso.inv_hom_id]
+      rfl
+    rw [ht]
+    change coord hs (le_refl U) s = 1
+    apply (coord hs (le_refl U)).symm.injective
+    rw [LinearEquiv.symm_apply_apply]
+    change s = (1 : Γ(X.left, U)) • L.presheaf.map (𝟙 U).op s
+    simp
 
 end WantedExt.AlgebraicGeometry.MetrizedLineOperations

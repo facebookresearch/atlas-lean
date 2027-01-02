@@ -31,8 +31,8 @@ module
 
 public import Mathlib.RepresentationTheory.Homological.GroupCohomology.Basic
 public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
-import Mathlib.RepresentationTheory.Homological.GroupCohomology.LowDegree
-import Mathlib.GroupTheory.FreeGroup.IsFreeGroup
+public import Mathlib.RepresentationTheory.Homological.GroupCohomology.LowDegree
+public import Mathlib.GroupTheory.FreeGroup.IsFreeGroup
 import Mathlib.Algebra.Group.MinimalAxioms
 import Mathlib.RepresentationTheory.Homological.GroupCohomology.Shapiro
 import Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoriality
@@ -133,7 +133,8 @@ theorem mem_coboundaries₂_of_isFreeGroup [IsFreeGroup G] (f : cocycles₂ A) :
     IsFreeGroup.ext_hom fun x => by simp [s, IsFreeGroup.lift_of]
   exact Ext₂.mem_coboundaries₂_of_section f s fun g => DFunLike.congr_fun hs g
 
-theorem subsingleton_H2_of_isFreeGroup [IsFreeGroup G] (A : Rep k G) : Subsingleton (H2 A) := by
+public theorem subsingleton_H2_of_isFreeGroup [IsFreeGroup G] (A : Rep k G) :
+    Subsingleton (H2 A) := by
   refine ⟨fun x y => ?_⟩
   induction x using H2_induction_on with
   | h x =>
@@ -428,113 +429,61 @@ theorem syllProd_toSylls : ∀ L : List (Fin 2 × Bool),
   | nil => simp [toSylls, syllProd]
   | cons hd tl ih =>
     obtain ⟨g, b⟩ := hd
-    show syllProd (toSylls ((g, b) :: tl)) = _
-    unfold toSylls
-    cases htl : toSylls tl with
-    | nil =>
-      rw [toSylls_eq_nil_iff.mp htl] at ih ⊢
-      simp only [List.map_cons, List.prod_cons, List.map_nil, List.prod_nil, mul_one] at ih ⊢
-      rw [show syllProd [(g, sgn b)] = (![sanA, sanB] g) ^ sgn b from by simp [syllProd]]
+    have hpow : cond b (![sanA, sanB] g) (![sanA, sanB] g)⁻¹ = ![sanA, sanB] g ^ sgn b := by
       cases b <;> simp [sgn]
+    rw [List.map_cons, List.prod_cons, ← ih, hpow, toSylls]
+    cases toSylls tl with
+    | nil => rfl
     | cons p t =>
       obtain ⟨g', n⟩ := p
-      rw [htl] at ih
       by_cases hg : g = g'
-      · subst hg
-        simp only [ite_true]
-        have hL : syllProd ((g, n + sgn b) :: t)
-            = (![sanA, sanB] g) ^ (sgn b) * syllProd ((g, n) :: t) := by
-          simp only [syllProd, List.map_cons, List.prod_cons]
-          rw [← mul_assoc, ← _root_.zpow_add, add_comm n (sgn b)]
-        rw [hL, ih, List.map_cons, List.prod_cons]
-        cases b <;> simp [sgn]
+      · subst g'
+        simp only [ite_true, syllProd, List.map_cons, List.prod_cons]
+        rw [← mul_assoc, ← _root_.zpow_add, add_comm n (sgn b)]
       · simp only [ite_eq_right hg]
-        have hL : syllProd ((g, sgn b) :: (g', n) :: t)
-            = (![sanA, sanB] g) ^ (sgn b) * syllProd ((g', n) :: t) := by
-          simp [syllProd]
-        rw [hL, ih, List.map_cons, List.prod_cons]
-        cases b <;> simp [sgn]
+        rfl
+
+/-- In a nonempty reduced word on two generators, the first syllable has the first letter's
+generator and sign. Adjacent syllables have distinct generators and every exponent after
+the first is nonzero. -/
+private theorem toSylls_cons_spec {g : Fin 2} {b : Bool} {L : List (Fin 2 × Bool)}
+    (hred : FreeGroup.IsReduced ((g, b) :: L)) :
+    ∃ n t, toSylls ((g, b) :: L) = (g, n) :: t ∧ (if b then 0 < n else n < 0) ∧
+      List.IsChain (fun a b => a.1 ≠ b.1) ((g, n) :: t) ∧ (∀ x ∈ t, x.2 ≠ 0) := by
+  induction L generalizing g b with
+  | nil => exact ⟨sgn b, [], rfl, by cases b <;> simp [sgn], List.isChain_singleton _, by simp⟩
+  | cons a L ih =>
+    obtain ⟨g', b'⟩ := a
+    obtain ⟨hadj, htail⟩ := FreeGroup.isReduced_cons_cons.mp hred
+    obtain ⟨n, t, ht, hn, hchain, hexp⟩ := ih htail
+    rw [toSylls, ht]
+    by_cases hg : g = g'
+    · have hb : b = b' := hadj hg
+      subst g' b'
+      simp only [ite_true]
+      refine ⟨n + sgn b, t, rfl, ?_, ?_, hexp⟩
+      · cases b <;> simp [sgn] at hn ⊢ <;> omega
+      · rw [List.isChain_cons] at hchain ⊢
+        exact hchain
+    · simp only [ite_eq_right hg]
+      have hne : n ≠ 0 := by split at hn <;> omega
+      exact ⟨sgn b, (g', n) :: t, rfl, by cases b <;> simp [sgn],
+        List.isChain_cons_cons.mpr ⟨hg, hchain⟩, List.forall_mem_cons.mpr ⟨hne, hexp⟩⟩
 
 theorem toSylls_spec : ∀ L : List (Fin 2 × Bool), FreeGroup.IsReduced L →
     List.IsChain (fun a b => a.1 ≠ b.1) (toSylls L) ∧
     (∀ x ∈ toSylls L, x.2 ≠ 0) ∧
     (∀ g b L', L = (g, b) :: L' →
       ∃ n t, toSylls L = (g, n) :: t ∧ (if b then 0 < n else n < 0)) := by
-  intro L
-  induction L with
-  | nil =>
-    intro _
-    refine ⟨List.isChain_nil, by simp [toSylls], ?_⟩
-    intro g b L' h
-    exact absurd h (List.cons_ne_nil _ _).symm
-  | cons hd tl ih =>
-    intro hred
-    obtain ⟨g, b⟩ := hd
-    cases tl with
-    | nil =>
-      refine ⟨?_, ?_, ?_⟩
-      · change List.IsChain _ [(g, sgn b)]
-        exact List.isChain_singleton _
-      · intro x hx
-        simp only [show toSylls [(g, b)] = [(g, sgn b)] from rfl, List.mem_singleton] at hx
-        subst hx
-        cases b <;> simp [sgn]
-      · intro g₀ b₀ L' h
-        obtain ⟨⟨rfl, rfl⟩, rfl⟩ : (g₀ = g ∧ b₀ = b) ∧ L' = [] := by
-          simpa using h.symm
-        refine ⟨sgn b₀, [], rfl, ?_⟩
-        cases b₀ <;> simp [sgn]
-    | cons hd₂ tl₂ =>
-      obtain ⟨g₂, b₂⟩ := hd₂
-      have hadj : g = g₂ → b = b₂ := (FreeGroup.isReduced_cons_cons.mp hred).1
-      have hred₂ : FreeGroup.IsReduced ((g₂, b₂) :: tl₂) :=
-        (FreeGroup.isReduced_cons_cons.mp hred).2
-      obtain ⟨ihchain, ihexp, ihhead⟩ := ih hred₂
-      obtain ⟨n₂, t₂, hsyl₂, hsgn₂⟩ := ihhead g₂ b₂ tl₂ rfl
-      have hunf : toSylls ((g, b) :: (g₂, b₂) :: tl₂)
-          = if g = g₂ then (g₂, n₂ + sgn b) :: t₂
-            else (g, sgn b) :: (g₂, n₂) :: t₂ := by
-        unfold toSylls
-        rw [hsyl₂]
-      by_cases hg : g = g₂
-      · have hb : b = b₂ := hadj hg
-        subst hb
-        rw [hunf, ite_eq_left hg]
-        have hn : if b then 0 < n₂ + sgn b else n₂ + sgn b < 0 := by
-          cases b <;> simp [sgn] at hsgn₂ ⊢ <;> omega
-        refine ⟨?_, ?_, ?_⟩
-        · rw [hsyl₂] at ihchain
-          cases t₂ with
-          | nil => exact List.isChain_singleton _
-          | cons c t₃ =>
-            exact List.isChain_cons_cons.mpr
-              ⟨(List.isChain_cons_cons.mp ihchain).1,
-               (List.isChain_cons_cons.mp ihchain).2⟩
-        · intro x hx
-          rcases List.mem_cons.mp hx with rfl | hx'
-          · have : (g₂, n₂ + sgn b).2 ≠ 0 := by
-              cases b <;> simp [sgn] at hn ⊢ <;> omega
-            exact this
-          · exact ihexp x (by rw [hsyl₂]; exact List.mem_cons_of_mem _ hx')
-        · intro g₀ b₀ L' h
-          obtain ⟨⟨rfl, rfl⟩, -⟩ : (g₀ = g ∧ b₀ = b) ∧ L' = (g₂, b) :: tl₂ := by
-            simpa using h.symm
-          refine ⟨n₂ + sgn b₀, t₂, ?_, hn⟩
-          rw [← hg]
-      · rw [hunf, ite_eq_right hg]
-        refine ⟨?_, ?_, ?_⟩
-        · rw [hsyl₂] at ihchain
-          exact List.isChain_cons_cons.mpr ⟨hg, ihchain⟩
-        · intro x hx
-          rcases List.mem_cons.mp hx with rfl | hx'
-          · cases b <;> simp [sgn]
-          · exact ihexp x (by rw [hsyl₂]; exact hx')
-        · intro g₀ b₀ L' h
-          obtain ⟨⟨rfl, rfl⟩, -⟩ : (g₀ = g ∧ b₀ = b) ∧ L' = (g₂, b₂) :: tl₂ := by
-            simpa using h.symm
-          refine ⟨sgn b₀, (g₂, n₂) :: t₂, ?_, ?_⟩
-          · rfl
-          · cases b₀ <;> simp [sgn]
+  rintro (_ | ⟨⟨g, b⟩, L⟩) hred
+  · simp [toSylls]
+  obtain ⟨n, t, ht, hn, hchain, hexp⟩ := toSylls_cons_spec hred
+  rw [ht]
+  have hne : n ≠ 0 := by split at hn <;> omega
+  refine ⟨hchain, List.forall_mem_cons.mpr ⟨hne, hexp⟩, ?_⟩
+  rintro _ _ _ h
+  cases h
+  exact ⟨n, t, rfl, hn⟩
 
 theorem sanov_lift_injective :
     Function.Injective (FreeGroup.lift ![sanA, sanB] : FreeGroup (Fin 2) →* SL(2, ℤ)) := by

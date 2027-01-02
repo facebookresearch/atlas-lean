@@ -21,11 +21,11 @@ $p$-equivalence class sum $g_\lambda$ (`pEquivClassSum`), following S. Anni, A. 
 A. Medvedovsky, *Elementary Symmetric Functions and Deep Power-Sum Congruences*, INTEGERS 24
 (2024), Article A46 (arXiv `2207.07108`).
 
-The main result, `pEquivClassSum_eq_neg_one_pow_smul`, says that for an odd prime $p$ all the
-terms of $g_\lambda$ carry the same sign $(-1)^{n - \ell(\lambda)}$, where $\lambda$ is a
-partition of $n$ with $\ell(\lambda)$ parts. A $p$-splitting replaces one part by $p$ parts, so
-it adds $p - 1$ parts, an even number: the number of parts has the same parity throughout
-$C_\lambda$.
+The main result, `pEquivClassSum_eq_neg_one_pow_smul`, says that for odd $p$ (in particular an
+odd prime, as in the paper) all the terms of $g_\lambda$ carry the same sign
+$(-1)^{n - \ell(\lambda)}$, where $\lambda$ is a partition of $n$ with $\ell(\lambda)$ parts.
+A $p$-splitting replaces one part by $p$ parts, so it adds $p - 1$ parts, an even number: the
+number of parts has the same parity throughout $C_\lambda$.
 -/
 
 namespace MetaMathlibExt
@@ -127,9 +127,9 @@ private theorem card_parts_le_of_partition {m : ℕ} (μ : m.Partition) :
     Multiset.card μ.parts ≤ m := by
   simpa [μ.parts_sum] using Multiset.card_nsmul_le_sum (a := 1) fun _ hx => μ.parts_pos hx
 
-/-- **For odd $p$ the signs in $g_\lambda$ are constant.** Let $p$ be an odd prime, $\sigma$ a
-finite set of variables and $\lambda$ a partition of $n$ with $\ell(\lambda)$ parts. Then the
-$p$-equivalence class sum $g_\lambda$ in $\mathbb{Q}[x_i : i \in \sigma]$ satisfies
+/-- **For odd $p$ the signs in $g_\lambda$ are constant.** Let $p$ be an odd natural number,
+$\sigma$ a finite set of variables and $\lambda$ a partition of $n$ with $\ell(\lambda)$ parts.
+Then the $p$-equivalence class sum $g_\lambda$ in $\mathbb{Q}[x_i : i \in \sigma]$ satisfies
 
 $$g_\lambda = (-1)^{n - \ell(\lambda)} \sum_{\mu \in C_\lambda} \frac{p_\mu}{z_\mu},$$
 
@@ -138,10 +138,13 @@ $\mu \sim_p \lambda$), $p_\mu = \prod_i p_{\mu_i}$ is the product of the power s
 $p_k = \sum_{i \in \sigma} x_i^k$, and $z_\mu = \prod_a a^{r_a} \, r_a!$, the product over the
 distinct parts $a$ of $\mu$, with $r_a$ the number of parts of $\mu$ equal to $a$.
 
+Lemma 35 is stated for an odd prime $p$; that is the special case of an odd prime $p$ here. Only
+the oddness of $p$ is used.
+
 Source: S. Anni, A. Ghitza and A. Medvedovsky, *Elementary Symmetric Functions and Deep Power-Sum
 Congruences*, INTEGERS 24 (2024), Article A46, Lemma 35 (`integers-2024-A46-lem-35`). -/
 public theorem pEquivClassSum_eq_neg_one_pow_smul (σ : Type*) [Fintype σ] {p : ℕ}
-    [Fact p.Prime] (hp : Odd p) {n : ℕ} (l : n.Partition) :
+    (hp : Odd p) {n : ℕ} (l : n.Partition) :
     pEquivClassSum σ p l.parts = ((-1 : ℚ) ^ (n - Multiset.card l.parts)) •
       ∑ μ ∈ pEquivClass p l.parts, (1 /
         ((μ.parts.toFinset.prod fun a => a ^ μ.parts.count a * (μ.parts.count a).factorial :

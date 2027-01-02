@@ -23,10 +23,10 @@ entropy production on each positive-rate edge in terms of its stationary current
 For a conservative current, `currentRate_le` bounds the contracted rate by the sum of quadratic
 edge costs.
 
-`psi_le_quadratic` is proved in `Domains.Biology.Biophysics.CurrentFluctuationBoundPsiLeQuadratic`
-and `uncertainty_relation` in
-`Domains.Biology.Biophysics.CurrentFluctuationBoundUncertaintyRelation`; `generalizedRate_le`
-remains in `WantedExt.Biology.Biophysics.CurrentFluctuationBoundWanted`.
+`psi_le_quadratic` is proved in `Domains.Biology.Biophysics.CurrentFluctuationBoundPsiLeQuadratic`,
+`uncertainty_relation` in `Domains.Biology.Biophysics.CurrentFluctuationBoundUncertaintyRelation`,
+and `generalizedRate_le` in
+`Domains.Biology.Biophysics.CurrentFluctuationBoundGeneralizedRateLe`.
 
 ## References
 

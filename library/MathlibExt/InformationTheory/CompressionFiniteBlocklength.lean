@@ -21,14 +21,14 @@ least error of a $k$-bit code with ordinary errors and the least error when ever
 reconstruction must instead be signaled as a failure. For every $\tau>0$ the former is
 at least $\Pr[-\log_2 p(X)> k+\tau]-2^{-\tau}$, the latter is no smaller, and the latter
 is at most $\Pr[-\log_2 p(X)\ge k]$. The mass thresholds keep their strict and non-strict
-inequalities, including atoms tied at $2^{-k}$. The theorem retains the source’s
-assumption $\tau>0$.
+inequalities, including atoms tied at $2^{-k}$. Polyanskiy and Wu assume $\tau > 0$; the bound
+for arbitrary real $\tau$ is derived here.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author
 edition of August 16, 2024, §11.1, Theorem 11.4, pp. 214–215, finite-alphabet case.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem compression_finite_blocklength {A : Type*} [Fintype A] [DecidableEq A]
-    (p : PMF A) (k : ℕ) {τ : ℝ} (_hτ : 0 < τ) :
+    (p : PMF A) (k : ℕ) (τ : ℝ) :
     let N := 2^k
     let err := fun (f : A → Fin N) (g : Fin N → Option A) =>
       ∑ x, if g (f x) = some x then 0 else p x

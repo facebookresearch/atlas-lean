@@ -10,12 +10,13 @@ For the replicator equation $\dot x_i = x_i((Ax)_i - x\cdot Ax)$ on the simplex 
 - [Orbital equivalence, replicator to Lotka–Volterra](../replicator-and-lotka-volterra-equivalence/replicator-orbit-equiv-lotka-volterra.md)
 - [Orbital equivalence, Lotka–Volterra to replicator](../replicator-and-lotka-volterra-equivalence/lotka-volterra-orbit-equiv-replicator.md)
 
+## Proof depends on
+
+- [Affine equilibrium equations in Lotka–Volterra coordinates](evolutionary-game-and-replicator-dynamics/affine-equilibrium-equations-in-lotka-volterra-coordinates.md)
+
 ## Expansion
 
-1. The replicator equation and Lotka–Volterra systems, and the orbit correspondence of Theorem 3 of the source, with its change of velocity.
-2. The separation argument: with no interior equilibrium, the affine map $y \mapsto r + Cy$ misses $0$ on the open orthant, so some vector $c$ has $c\cdot(r + Cy) > 0$ there, and $V(y) = \sum_i c_i \ln y_i$ increases strictly along interior orbits.
-3. The conclusion that interior $\omega$-limit points are impossible.
-4. The replicator form via the correspondence.
+Use the affine equilibrium equations to express the absence of an interior replicator rest point as the absence of a zero of $y\mapsto r+Cy$ in the open positive orthant. It remains to separate the affine image of that orthant from zero, derive strict increase of a weighted sum of logarithms along positive Lotka–Volterra trajectories, and use that increase to exclude interior $\omega$-limit points. The transfer between the systems must account for the change of time.
 
 ## Sources
 

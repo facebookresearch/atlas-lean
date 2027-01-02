@@ -38,22 +38,64 @@ namespace CommAlgCat
 
 variable {k : Type v} [CommRing k]
 
-/-- A surjective algebra map out of a binary fiber whose kernel is exactly
-the Baer ideal induces a framed equivalence from the binary representative.
-The two final hypotheses pin the projection and the fixed coefficient
-framing, so the resulting equivalence is an equivalence of extensions. -/
+/-- An algebra map out of a binary fiber that lifts the fiber projection and
+agrees with the fixed coefficient framing on the fiber kernel induces a framed
+equivalence from the binary representative. Such a map is automatically
+surjective with kernel exactly the Baer ideal, by a five-lemma argument; the
+form that assumes surjectivity and this kernel equation is a special case. -/
 theorem FramedSquareZeroExtension.Equiv.baerSumRep_of_surjective
     {S : CommAlgCat.{u} k} {M : ModuleCat.{u} ↥S}
     (e₁ e₂ target : FramedSquareZeroExtension S M)
     (f : ↥(e₁.baerFiber e₂) →ₐ[k] ↥target.E)
-    (hf : Function.Surjective f)
-    (hker : RingHom.ker f.toRingHom = e₁.baerIdeal e₂)
     (hproj : ∀ x, target.proj.hom (f x) = e₁.baerFiberProj e₂ x)
     (hframe : ∀
       (z : ↥(RingHom.ker (e₁.baerFiberProj e₂).toRingHom))
       (h : f z.val ∈ target.ker),
       target.kerIso ⟨f z.val, h⟩ = e₁.baerFiberKernelSum e₂ z) :
     FramedSquareZeroExtension.Equiv (e₁.baerSumRep e₂) target := by
+  have kerMem : ∀ x : ↥(e₁.baerFiber e₂), e₁.baerFiberProj e₂ x = 0 →
+      f x ∈ target.ker := by
+    intro x hx
+    rw [target.ker_eq, RingHom.mem_ker]
+    exact (hproj x).trans hx
+  have hf : Function.Surjective f := by
+    intro y
+    obtain ⟨x, hx⟩ := e₁.baerFiberProj_surjective e₂ (target.proj.hom y)
+    have hd : y - f x ∈ target.ker := by
+      rw [target.ker_eq, RingHom.mem_ker]
+      change target.proj.hom (y - f x) = 0
+      rw [map_sub, hproj, hx, sub_self]
+    obtain ⟨z, hz⟩ := e₁.baerFiberKernelSum_surjective e₂ (target.kerIso ⟨y - f x, hd⟩)
+    have hzmem : f z.val ∈ target.ker := kerMem z.val z.property
+    have hfr := hframe z hzmem
+    rw [hz] at hfr
+    have heq : f z.val = y - f x := congrArg Subtype.val (target.kerIso.injective hfr)
+    refine ⟨x + z.val, ?_⟩
+    rw [map_add, heq]
+    exact add_sub_cancel (f x) y
+  have hker : RingHom.ker f.toRingHom = e₁.baerIdeal e₂ := by
+    ext x
+    rw [RingHom.mem_ker]
+    constructor
+    · intro hfx
+      have hfx' : f x = 0 := hfx
+      have hx0 : e₁.baerFiberProj e₂ x = 0 := by
+        rw [← hproj x, hfx', map_zero]
+      let z : ↥(RingHom.ker (e₁.baerFiberProj e₂).toRingHom) := ⟨x, hx0⟩
+      have hmem : f z.val ∈ target.ker := kerMem x hx0
+      have hfr := hframe z hmem
+      have hz0 : (⟨f z.val, hmem⟩ : ↥target.ker) = 0 := Subtype.ext hfx'
+      rw [hz0, map_zero] at hfr
+      exact (e₁.mem_baerIdeal e₂ x).mpr ⟨hx0, hfr.symm⟩
+    · intro hx
+      obtain ⟨hx0, hsum⟩ := (e₁.mem_baerIdeal e₂ x).mp hx
+      let z : ↥(RingHom.ker (e₁.baerFiberProj e₂).toRingHom) := ⟨x, hx0⟩
+      have hmem : f z.val ∈ target.ker := kerMem x hx0
+      have hfr := hframe z hmem
+      have hz : target.kerIso ⟨f z.val, hmem⟩ = target.kerIso 0 := by
+        rw [hfr, map_zero]
+        exact hsum
+      exact congrArg Subtype.val (target.kerIso.injective hz)
   let kerEquiv :
       (↥(e₁.baerFiber e₂) ⧸ e₁.baerIdeal e₂) ≃ₐ[k]
         (↥(e₁.baerFiber e₂) ⧸ RingHom.ker f.toRingHom) :=
@@ -156,38 +198,9 @@ theorem FramedSquareZeroExtension.Equiv.baerSumRep_comm
     rw [e₂.baerFiberKernelSum_apply, e₁.baerFiberKernelSum_apply,
       hswapCoords]
     exact add_comm _ _
-  have hswapIdeal (x : ↥(e₁.baerFiber e₂)) :
-      swapFiber x ∈ e₂.baerIdeal e₁ ↔ x ∈ e₁.baerIdeal e₂ := by
-    constructor
-    · intro hx
-      obtain ⟨hx0, hsum0⟩ := (e₂.mem_baerIdeal e₁ (swapFiber x)).mp hx
-      have hx0' : e₁.baerFiberProj e₂ x = 0 :=
-        (hswapProj x).symm.trans hx0
-      let z : ↥(RingHom.ker (e₁.baerFiberProj e₂).toRingHom) := ⟨x, hx0'⟩
-      refine (e₁.mem_baerIdeal e₂ x).mpr ⟨hx0', ?_⟩
-      exact (hswapSum z).symm.trans hsum0
-    · intro hx
-      obtain ⟨hx0, hsum0⟩ := (e₁.mem_baerIdeal e₂ x).mp hx
-      let z : ↥(RingHom.ker (e₁.baerFiberProj e₂).toRingHom) := ⟨x, hx0⟩
-      refine (e₂.mem_baerIdeal e₁ (swapFiber x)).mpr
-        ⟨(hswapProj x).trans hx0, ?_⟩
-      change e₂.baerFiberKernelSum e₁ (swapKer z) = 0
-      exact (hswapSum z).trans hsum0
   let qMap := Ideal.Quotient.mkₐ k (e₂.baerIdeal e₁)
   let raw : ↥(e₁.baerFiber e₂) →ₐ[k] ↥(e₂.baerSumRep e₁).E :=
     qMap.comp swapFiber.toAlgHom
-  have raw_surjective : Function.Surjective raw := by
-    intro y
-    obtain ⟨x, rfl⟩ := Ideal.Quotient.mkₐ_surjective k (e₂.baerIdeal e₁) y
-    refine ⟨swapFiber.symm x, ?_⟩
-    change Ideal.Quotient.mk (e₂.baerIdeal e₁)
-      (swapFiber (swapFiber.symm x)) = Ideal.Quotient.mk (e₂.baerIdeal e₁) x
-    rw [swapFiber.apply_symm_apply]
-  have raw_ker : RingHom.ker raw.toRingHom = e₁.baerIdeal e₂ := by
-    ext x
-    rw [RingHom.mem_ker]
-    change Ideal.Quotient.mk (e₂.baerIdeal e₁) (swapFiber x) = 0 ↔ _
-    rw [Ideal.Quotient.eq_zero_iff_mem, hswapIdeal]
   have raw_proj (x : ↥(e₁.baerFiber e₂)) :
       (e₂.baerSumRep e₁).proj.hom (raw x) = e₁.baerFiberProj e₂ x := by
     change (e₂.baerQuotientProj e₁).hom
@@ -206,7 +219,7 @@ theorem FramedSquareZeroExtension.Equiv.baerSumRep_comm
     rw [hsub, e₂.baerSumRep_kerIso_map]
     exact hswapSum z
   exact FramedSquareZeroExtension.Equiv.baerSumRep_of_surjective e₁ e₂
-    (e₂.baerSumRep e₁) raw raw_surjective raw_ker raw_proj raw_frame
+    (e₂.baerSumRep e₁) raw raw_proj raw_frame
 
 /-- Baer addition on extension classes is commutative before any group
 instance is installed. -/
@@ -292,53 +305,10 @@ theorem FramedSquareZeroExtension.Equiv.baerSumRep_split
         intro r
         change algebraMap k ↥e.E r + ι 0 = algebraMap k ↥e.E r
         rw [iota_zero, add_zero] }
-  have raw_surjective : Function.Surjective raw := by
-    intro x
-    let y : ↥(e.baerFiber split) :=
-      ⟨(x, TrivSqZeroExt.inl (e.proj.hom x)), rfl⟩
-    refine ⟨y, ?_⟩
-    change x + ι 0 = x
-    rw [iota_zero, add_zero]
   have raw_proj (x : ↥(e.baerFiber split)) :
       e.proj.hom (raw x) = e.baerFiberProj split x := by
     change e.proj.hom (x.val.1 + ι x.val.2.snd) = e.proj.hom x.val.1
     rw [map_add, iota_proj, add_zero]
-  have raw_ker : RingHom.ker raw.toRingHom = e.baerIdeal split := by
-    ext x
-    rw [RingHom.mem_ker]
-    change x.val.1 + ι x.val.2.snd = 0 ↔ _
-    constructor
-    · intro hx
-      have hx0 : e.baerFiberProj split x = 0 := by
-        change e.proj.hom x.val.1 = 0
-        have hp := congrArg e.proj.hom hx
-        simpa [map_add, iota_proj] using hp
-      let z : ↥(RingHom.ker (e.baerFiberProj split).toRingHom) := ⟨x, hx0⟩
-      let a : ↥e.ker := ⟨x.val.1, FramedSquareZeroExtension.baerFiberKernel_fst_mem e split z⟩
-      let b : ↥e.ker := e.kerIso.symm x.val.2.snd
-      have hab : a + b = 0 := by
-        apply Subtype.ext
-        exact hx
-      have hsum : e.kerIso a + x.val.2.snd = 0 := by
-        have h := congrArg e.kerIso hab
-        simpa [b] using h
-      refine (e.mem_baerIdeal split x).mpr ⟨hx0, ?_⟩
-      rw [e.baerFiberKernelSum_apply]
-      change e.kerIso a + x.val.2.snd = 0
-      exact hsum
-    · intro hx
-      obtain ⟨hx0, hsum⟩ := (e.mem_baerIdeal split x).mp hx
-      let z : ↥(RingHom.ker (e.baerFiberProj split).toRingHom) := ⟨x, hx0⟩
-      let a : ↥e.ker := ⟨x.val.1, FramedSquareZeroExtension.baerFiberKernel_fst_mem e split z⟩
-      let b : ↥e.ker := e.kerIso.symm x.val.2.snd
-      have hsum' : e.kerIso a + x.val.2.snd = 0 := by
-        rw [e.baerFiberKernelSum_apply] at hsum
-        change e.kerIso a + x.val.2.snd = 0 at hsum
-        exact hsum
-      have hab : a + b = 0 := by
-        apply e.kerIso.injective
-        simpa [b] using hsum'
-      exact congrArg Subtype.val hab
   have raw_frame
       (z : ↥(RingHom.ker (e.baerFiberProj split).toRingHom))
       (h : raw z.val ∈ e.ker) :
@@ -352,7 +322,7 @@ theorem FramedSquareZeroExtension.Equiv.baerSumRep_split
     change e.kerIso a + e.kerIso b = e.kerIso a + z.val.val.2.snd
     rw [show e.kerIso b = z.val.val.2.snd from e.kerIso.apply_symm_apply _]
   exact FramedSquareZeroExtension.Equiv.baerSumRep_of_surjective e split e raw
-    raw_surjective raw_ker raw_proj raw_frame
+    raw_proj raw_frame
 
 /-- Adding the split extension on the left is equivalent to the original
 extension, by coordinate-swap commutativity followed by the right zero law. -/
@@ -397,12 +367,6 @@ theorem FramedSquareZeroExtension.Equiv.baerSumRep_neg
     Module.compHom M.carrier (RingEquiv.toOpposite ↥S).symm.toRingHom
   letI : IsCentralScalar ↥S M.carrier := ⟨fun _ _ => rfl⟩
   let split := FramedSquareZeroExtension.split S M
-  let ι : M.carrier → ↥e.E := fun m => (e.kerIso.symm m).val
-  have iota_proj (m : M.carrier) : e.proj.hom (ι m) = 0 := by
-    have hm : (e.kerIso.symm m).val ∈ RingHom.ker e.proj.hom.toRingHom := by
-      rw [← e.ker_eq]
-      exact (e.kerIso.symm m).property
-    exact RingHom.mem_ker.mp hm
   let diff : ↥(e.baerFiber e.neg) → ↥e.ker := fun x =>
     let y : ↥e.E := x.val.2
     ⟨x.val.1 - y, by
@@ -516,46 +480,9 @@ theorem FramedSquareZeroExtension.Equiv.baerSumRep_neg
             apply Subtype.ext
             exact sub_self (algebraMap k ↥e.E r)
           rw [h, map_zero] }
-  have raw_surjective : Function.Surjective raw := by
-    intro y
-    obtain ⟨a, ha⟩ := e.proj_surj y.fst
-    let x : ↥(e.baerFiber e.neg) :=
-      ⟨(a + ι y.snd, a), by
-        change e.proj.hom (a + ι y.snd) = e.proj.hom a
-        rw [map_add, iota_proj, add_zero]⟩
-    refine ⟨x, ?_⟩
-    apply TrivSqZeroExt.ext
-    · change e.proj.hom (a + ι y.snd) = y.fst
-      rw [map_add, iota_proj, add_zero, ha]
-    · change e.kerIso (diff x) = y.snd
-      have h : diff x = e.kerIso.symm y.snd := by
-        apply Subtype.ext
-        change (a + ι y.snd) - a = ι y.snd
-        exact add_sub_cancel_left a (ι y.snd)
-      rw [h, e.kerIso.apply_symm_apply]
   have raw_proj (x : ↥(e.baerFiber e.neg)) :
       split.proj.hom (raw x) = e.baerFiberProj e.neg x :=
     rfl
-  have raw_ker : RingHom.ker raw.toRingHom = e.baerIdeal e.neg := by
-    ext x
-    rw [RingHom.mem_ker]
-    constructor
-    · intro hx
-      have hx0 : e.baerFiberProj e.neg x = 0 := by
-        have h := congrArg TrivSqZeroExt.fst hx
-        exact h
-      have hdiff : e.kerIso (diff x) = 0 := by
-        have h := congrArg TrivSqZeroExt.snd hx
-        exact h
-      let z : ↥(RingHom.ker (e.baerFiberProj e.neg).toRingHom) := ⟨x, hx0⟩
-      refine (e.mem_baerIdeal e.neg x).mpr ⟨hx0, ?_⟩
-      exact (hsum_diff z).trans hdiff
-    · intro hx
-      obtain ⟨hx0, hsum0⟩ := (e.mem_baerIdeal e.neg x).mp hx
-      let z : ↥(RingHom.ker (e.baerFiberProj e.neg).toRingHom) := ⟨x, hx0⟩
-      apply TrivSqZeroExt.ext
-      · exact hx0
-      · exact (hsum_diff z).symm.trans hsum0
   have raw_frame
       (z : ↥(RingHom.ker (e.baerFiberProj e.neg).toRingHom))
       (h : raw z.val ∈ split.ker) :
@@ -563,7 +490,7 @@ theorem FramedSquareZeroExtension.Equiv.baerSumRep_neg
     change e.kerIso (diff z.val) = e.baerFiberKernelSum e.neg z
     exact (hsum_diff z).symm
   exact FramedSquareZeroExtension.Equiv.baerSumRep_of_surjective e e.neg split raw
-    raw_surjective raw_ker raw_proj raw_frame
+    raw_proj raw_frame
 
 /-- Adding an extension to the left of its negated framing is also equivalent
 to the split extension. -/

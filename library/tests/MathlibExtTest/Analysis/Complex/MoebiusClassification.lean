@@ -132,8 +132,8 @@ theorem eq_zero_or_eq_one_of_smul_S_eq {x : OnePoint ℂ} (hx : S • x = x) :
 
 -- The literal normal form (12) for `S` with `α = 0`, `β = 1`, `k = 2`, obtained from the witness
 -- through `isMultiplier_iff` and `sub_div_sub_eq_mul_sub_div_sub`:
--- `(w - 0) / (w - 1) = 2 * (z - 0) / (z - 1)` for `w = S z`.
-example {z : ℂ} (hz1 : z ≠ 1) (hz : z ≠ -1) :
+-- `(w - 0) / (w - 1) = 2 * (z - 0) / (z - 1)` for `w = S z` (no condition `z ≠ 1` is needed).
+example {z : ℂ} (hz : z ≠ -1) :
     (2 * z / (z + 1) - 0) / (2 * z / (z + 1) - 1) = 2 * ((z - 0) / (z - 1)) := by
   have hz' : z + 1 ≠ 0 := fun h ↦ hz (eq_neg_of_add_eq_zero_left h)
   have hw (z : ℂ) (hz : z + 1 ≠ 0) : S • (z : OnePoint ℂ) = ↑(2 * z / (z + 1)) := by
@@ -142,9 +142,9 @@ example {z : ℂ} (hz1 : z ≠ 1) (hz : z ≠ -1) :
   rcases eq_zero_or_eq_one_of_smul_S_eq hα with rfl | rfl <;>
     rcases eq_zero_or_eq_one_of_smul_S_eq hβ with rfl | rfl
   · exact absurd rfl hne
-  · exact sub_div_sub_eq_mul_sub_div_sub zero_ne_one hT hz1 (hw z hz')
+  · exact sub_div_sub_eq_mul_sub_div_sub zero_ne_one hT (hw z hz')
   · -- The other order of the fixed points would give `1 / 4 = 1` at `z = 2`.
-    have := sub_div_sub_eq_mul_sub_div_sub one_ne_zero hT two_ne_zero (hw 2 (by norm_num))
+    have := sub_div_sub_eq_mul_sub_div_sub one_ne_zero hT (hw 2 (by norm_num))
     norm_num at this
   · exact absurd rfl hne
 

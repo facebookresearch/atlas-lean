@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/cell-and-tissue-dynamics/oxygen-response-bounds.md"}], "id": "af_7cc8b78b02a18513531581e8", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "Domains.Biology.SystemsBiology.CoreShellOxygen.oxygenResponse_bounds"}}]}

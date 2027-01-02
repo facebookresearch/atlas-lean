@@ -97,7 +97,7 @@ lemma gec_freeSandwich_of_rotation (hd : 1 ≤ d) (N : ℕ) (e' : Sym2 (boxVerts
     rw [ocs_bulkSet, Finset.mem_image] at he
     obtain ⟨eb, heb, rfl⟩ := he
     exact ocs_innerEdgeLE_mem_edgeFinset d _ eb heb
-  · exact fun n => ocs_freeDelta_nonneg N e' t n
+  · exact fun _ => Finset.sum_nonneg (fun _ _ => abs_nonneg _)
   · exact ocs_freeDelta_tendsto_zero N e' t hres
   · intro n e he
     rw [ocs_bulkSet, Finset.mem_image] at he

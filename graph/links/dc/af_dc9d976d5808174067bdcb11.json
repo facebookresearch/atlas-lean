@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/synchronization-and-collective-motion/neighbors.md"}], "id": "af_dc9d976d5808174067bdcb11", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Dynamics.VicsekModelWanted.neighbors"}}]}

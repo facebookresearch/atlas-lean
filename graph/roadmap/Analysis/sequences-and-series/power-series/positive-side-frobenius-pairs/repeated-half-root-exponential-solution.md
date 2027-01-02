@@ -18,11 +18,9 @@ $$y_1(x)=\sqrt{x}\sum_{k=0}^{\infty}\frac{x^k}{k!}=\sqrt{x}\,e^x.$$
 
 - [Derivatives and integrals of power laws](../../../real-functions/integration/elementary-derivatives-and-integrals/has-deriv-at-and-integral-power-law.md): differentiate the terms $x^{k+r}$ for positive $x$.
 - [Power series of the exponential function](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md): identify the series left after extracting the factor $\sqrt{x}$.
-- [Termwise differentiation of locally normally convergent holomorphic series](../../convergence/uniform-convergence/normal-convergence-of-series-of-functions/has-deriv-at-tsum.md): this applies to the ordinary power-series factor on smaller complex discs under local normal convergence; the fractional power is differentiated separately on $x>0$.
-
-## Expansion
-
-Attach the real power-series differentiation rule of §7.1.4, p. 331, and the coefficient comparison of Example 7.3.2, pp. 343–344. If using the linked complex-series theorem instead, supply its local normal-convergence hypotheses on smaller discs.
+- [Real power series differentiated term by term](../../../calculus-in-normed-spaces/analytic-maps/real-termwise-derivatives/differentiable-at-and-has-sum-real-deriv.md): for the first and second derivatives of the power-series factor on an interval about zero.
+- [Derivative of a product of functions with values in a normed algebra](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-of-a-product-in-a-normed-algebra.md): for the product of the real factors $\sqrt{x}$ and the power series.
+- [Power series agreeing at $1/2, 1/3, 1/4, \dots$ have equal coefficients](../../convergence/coeff-eq-of-tsum-eq-on-inv-nat-add-two.md): for the comparison of coefficients, after rescaling a small interval $0<x<\delta$ to $0<t<1$.
 
 ## Sources
 

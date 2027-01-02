@@ -55,113 +55,6 @@ private lemma same_frame {x y : ℕ} (hx : x ≠ 0) (hy : y ≠ 0) (u v : List �
   rw [← k, List.take_left, k, List.take_left] at h
   exact (Nat.digits_inj_iff (b := 2)).mp (by simpa [bits] using congrArg List.reverse h)
 
-/-- **Finite-support case: two self-delimiting integer codes have entropy-controlled lengths.**
-This is the case of `ranked_integer_prefix_lengths_infinite` for laws supported on finitely many
-integers. Take a law on the positive integers $1,\ldots,N$, in decreasing or constant mass order.
-For the first code put one zero before the binary expansion for each of its $k$ digits;
-for the second send the first code for $k$, then the $k$ digits. Both are prefix-free and
-use only digits zero and one. If $H$ denotes Shannon entropy in bits, their expected lengths
-are at most $2H+2$ and $H+2\log_2(H+1)+3$, respectively. Zero-probability symbols are allowed.
-
-Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Part II, Exercise II.18(a–e), p. 270, defines the two encodings and asks
-for prefix decoding and these expected-length bounds for decreasing integer laws. The
-finite-support formulation with prefix relations is proved here.
-<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
-public theorem ranked_integer_prefix_lengths (N : ℕ) (p : Fin N → ℝ) (hp : ∀ i, 0 ≤ p i)
-    (pn : ∑ i, p i = 1) (mono : Antitone p) :
-    let B := fun x : ℕ => (Nat.digits 2 x).reverse
-    let C := fun x : ℕ => List.replicate (B x).length 0 ++ B x
-    let C' := fun x : ℕ => C (B x).length ++ B x
-    let H := -∑ i, p i * logb 2 (p i)
-    let L := fun (f : ℕ → List ℕ) => ∑ i, p i * ((f (i.val + 1)).length:ℝ)
-    (∀ i : Fin N, ∀ d ∈ C (i.val + 1) ++ C' (i.val + 1), d < 2) ∧
-      IsPrefixFree (fun i : Fin N => C (i.val + 1)) ∧
-      IsPrefixFree (fun i : Fin N => C' (i.val + 1)) ∧
-      L C ≤ 2 * H + 2 ∧ L C' ≤ H + 2 * logb 2 (H + 1) + 3 := by
-  classical
-  intro B C D H L
-  let k := fun x => (bits x).length
-  have length_k x (hx : x ≠ 0) : k x = Nat.log 2 x + 1 := by
-    simpa [bits, k] using Nat.length_digits 2 x (by decide) hx
-  have kpos x (hx : x ≠ 0) : 0 < k x := by rw [length_k x hx]; omega
-  have length_c x : (C x).length = 2 * k x := by dsimp [C, B, k, bits]; simp; omega
-  have length_d x : (D x).length = 2 * k (k x) + k x := by
-    dsimp only [D]; rw [List.length_append, length_c]; rfl
-  have kbound x (hx : x ≠ 0) : (k x:ℝ) ≤ logb 2 x + 1 := by
-    rw [length_k x hx]
-    push_cast
-    exact add_le_add_left (by simpa only [Nat.cast_ofNat] using natLog_le_logb x 2) 1
-  have rank i : (i.val + 1:ℝ) * p i ≤ 1 := by
-    calc _ = ∑ _ ∈ Finset.Iic i, p i := by simp [Fin.card_Iic, nsmul_eq_mul]
-         _ ≤ ∑ j ∈ Finset.Iic i, p j := sum_le_sum fun j hj => mono (mem_Iic.mp hj)
-         _ ≤ ∑ j, p j := sum_le_sum_of_subset_of_nonneg (subset_univ _) (fun j _ _ => hp j)
-         _ = 1 := pn
-  let E := ∑ i, p i * (k (i.val + 1):ℝ)
-  have Hbound : E ≤ H + 1 := by
-    have pt (i : Fin N) : p i * (k (i.val + 1):ℝ) ≤ -(p i * logb 2 (p i)) + p i := by
-      rcases (hp i).eq_or_lt with hi|hi
-      · simp [← hi]
-      have r := (le_div_iff₀ hi).mpr (rank i)
-      have logle := logb_le_logb_of_le (by norm_num : (1:ℝ) < 2)
-        (show 0 < (i.val:ℝ) + 1 by positivity) r
-      rw [one_div, logb_inv] at logle
-      have z := kbound (i.val + 1) (by omega); push_cast at z
-      nlinarith [mul_le_mul_of_nonneg_left (z.trans (add_le_add_left logle 1)) hi.le]
-    simpa [E, H, sum_add_distrib, sum_neg_distrib, pn] using
-      sum_le_sum (s := univ) (fun i _ => pt i)
-  have epos : 1 ≤ E := by
-    calc (1:ℝ) = ∑ i, p i := pn.symm
-         _ ≤ _ := sum_le_sum fun i _ => le_mul_of_one_le_right (hp _)
-           (by exact_mod_cast kpos (i.val + 1) (by omega))
-  have jb : (∑ i, p i * logb 2 (k (i.val + 1))) ≤ logb 2 E := by
-    have h := strictConcaveOn_log_Ioi.concaveOn.le_map_sum (s := Set.Ioi 0) (t := univ)
-      (fun i _ => hp i) pn (fun i _ => show ((k (i.val + 1):ℝ)) ∈ Set.Ioi 0 by
-        exact Nat.cast_pos.mpr (kpos (i.val + 1) (by omega)))
-    simp only [smul_eq_mul] at h; dsimp only [logb]; simp_rw [mul_div_assoc', ← sum_div]
-    exact div_le_div_of_nonneg_right h (log_pos (by norm_num)).le
-  have ee := logb_le_logb_of_le (by norm_num : (1:ℝ) < 2) (by linarith : 0 < E) Hbound
-  have alph x d (h : d∈C x) : d < 2 := by
-    rcases List.mem_append.mp h with z|z
-    · have := List.eq_of_mem_replicate z; omega
-    · exact Nat.digits_lt_base (by decide : 1 < 2) (List.mem_reverse.mp z)
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · intro i d hd
-    rcases List.mem_append.mp hd with h | h
-    · exact alph _ _ h
-    · rcases List.mem_append.mp h with h | h
-      · exact alph _ _ h
-      · exact Nat.digits_lt_base (by decide : 1 < 2) (List.mem_reverse.mp h)
-  · intro i j ne ⟨tail, h⟩; apply ne; apply Fin.ext
-    have := same_frame (x := i.val + 1) (y := j.val + 1) (by omega) (by omega) tail []
-      (by simpa [frame, bits, C, B] using h)
-    omega
-  · intro i j ne ⟨tail, h⟩; apply ne; apply Fin.ext
-    let x := i.val + 1; let y := j.val + 1
-    change (frame (k x)++ bits x)++ tail = frame (k y)++ bits y at h
-    rw [List.append_assoc] at h
-    have z := same_frame (kpos x (by dsimp [x]; omega)).ne' (kpos y (by dsimp [y]; omega)).ne' _ _ h
-    rw [z] at h
-    replace h := List.append_cancel_left h
-    have t := congrArg (List.take (k x)) h
-    rw [show k x = (bits x).length from rfl, List.take_left] at t
-    change bits x = List.take (k x) (bits y) at t
-    rw [z, show k y = (bits y).length from rfl, List.take_length] at t
-    have e := (Nat.digits_inj_iff (b := 2)).mp (by simpa [bits] using congrArg List.reverse t)
-    dsimp [x, y] at e
-    omega
-  · dsimp [L]
-    simp_rw [length_c, Nat.cast_mul, Nat.cast_ofNat, mul_left_comm (p _) 2, ← mul_sum]
-    linarith
-  · have z := sum_le_sum (s := univ) fun i _ =>
-      mul_le_mul_of_nonneg_left (kbound (k (i.val + 1)) (kpos _ (by omega)).ne') (hp i)
-    simp only [mul_add, mul_one, sum_add_distrib, pn] at z
-    dsimp only [L]
-    simp_rw [length_d, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, mul_add,
-      mul_left_comm (p _) 2, sum_add_distrib, ← mul_sum]
-    change 2 * _ + E ≤ _
-    linarith
-
 /-- **Self-delimiting integer codes have entropy-controlled lengths on all positive integers.**
 Let $p_n$ be the mass of the positive integer $n+1$, for $n\ge0$: nonnegative, summing to one,
 nonincreasing in $n$, and with $\sum_n p_n\log_2 p_n$ summable. For the first code put one zero
@@ -293,5 +186,62 @@ public theorem ranked_integer_prefix_lengths_infinite (p : ℕ → ℝ) (hp : �
     have e : c0 * 1 + c1 * E = 2 * logb 2 E + 2 + E := by
       dsimp only [c0, c1]; field_simp; ring
     linarith
+
+/-- **Finite-support case: two self-delimiting integer codes have entropy-controlled lengths.**
+This is the case of `ranked_integer_prefix_lengths_infinite` for laws supported on finitely many
+integers. Take a law on the positive integers $1,\ldots,N$, in decreasing or constant mass order.
+For the first code put one zero before the binary expansion for each of its $k$ digits;
+for the second send the first code for $k$, then the $k$ digits. Both are prefix-free and
+use only digits zero and one. If $H$ denotes Shannon entropy in bits, their expected lengths
+are at most $2H+2$ and $H+2\log_2(H+1)+3$, respectively. Zero-probability symbols are allowed.
+
+Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
+of August 16, 2024, Part II, Exercise II.18(a–e), p. 270, defines the two encodings and asks
+for prefix decoding and these expected-length bounds for decreasing integer laws. The
+finite-support formulation with prefix relations is proved here.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+public theorem ranked_integer_prefix_lengths (N : ℕ) (p : Fin N → ℝ) (hp : ∀ i, 0 ≤ p i)
+    (pn : ∑ i, p i = 1) (mono : Antitone p) :
+    let B := fun x : ℕ => (Nat.digits 2 x).reverse
+    let C := fun x : ℕ => List.replicate (B x).length 0 ++ B x
+    let C' := fun x : ℕ => C (B x).length ++ B x
+    let H := -∑ i, p i * logb 2 (p i)
+    let L := fun (f : ℕ → List ℕ) => ∑ i, p i * ((f (i.val + 1)).length:ℝ)
+    (∀ i : Fin N, ∀ d ∈ C (i.val + 1) ++ C' (i.val + 1), d < 2) ∧
+      IsPrefixFree (fun i : Fin N => C (i.val + 1)) ∧
+      IsPrefixFree (fun i : Fin N => C' (i.val + 1)) ∧
+      L C ≤ 2 * H + 2 ∧ L C' ≤ H + 2 * logb 2 (H + 1) + 3 := by
+  intro B C D H L
+  let q (n : ℕ) := if h : n < N then p ⟨n, h⟩ else 0
+  have q_fin (i : Fin N) : q i.val = p i := dite_eq_left i.isLt
+  have q_nonneg (n : ℕ) : 0 ≤ q n := by
+    unfold q
+    split
+    · exact hp _
+    · exact le_rfl
+  have q_anti : Antitone q := by
+    intro m n hmn
+    by_cases hn : n < N
+    · simp only [q, dite_eq_left hn, dite_eq_left (hmn.trans_lt hn)]
+      exact mono hmn
+    · simpa only [q, dite_eq_right hn] using q_nonneg m
+  have sum_q (f : ℕ → ℝ) :
+      HasSum (fun n => q n * f n) (∑ i : Fin N, p i * f i.val) := by
+    have h : HasSum (fun n => q n * f n) (∑ n ∈ range N, q n * f n) :=
+      hasSum_sum_of_ne_finset_zero fun n hn => by simp [q, mt mem_range.mpr hn]
+    simpa only [← Fin.sum_univ_eq_sum_range, q_fin] using h
+  have q_sum : HasSum q 1 := by
+    simpa only [mul_one, pn] using sum_q (fun _ => 1)
+  have hent : HasSum (fun n => q n * logb 2 (q n)) (∑ i, p i * logb 2 (p i)) := by
+    simpa only [q_fin] using sum_q (fun n => logb 2 (q n))
+  have hL (f : ℕ → List ℕ) : (∑' n, q n * ((f (n + 1)).length : ℝ)) = L f :=
+    (sum_q (fun n => ((f (n + 1)).length : ℝ))).tsum_eq
+  obtain ⟨alph, hC, hD, _, _, boundC, boundD⟩ :=
+    ranked_integer_prefix_lengths_infinite q q_nonneg q_sum q_anti hent.summable
+  refine ⟨fun i => alph i.val, fun ⦃i j⦄ hij => hC (mt Fin.ext hij),
+    fun ⦃i j⦄ hij => hD (mt Fin.ext hij), ?_⟩
+  dsimp only [H]
+  rw [← hL C, ← hL D, ← hent.tsum_eq]
+  exact ⟨boundC, boundD⟩
 
 end InformationTheory

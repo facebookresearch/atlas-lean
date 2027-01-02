@@ -34,7 +34,7 @@ This node is still to be broken down. A good expansion states and links:
 ## Depends on
 
 - [The class of a torsor](class-of-a-torsor.md), for $[P]$
-- [Morphisms of torsors and trivial torsors](morphisms-of-torsors-and-trivial-torsors.md), for the
+- [Morphisms of torsors and trivial torsors](../../../../../CategoryTheory/sites-and-sheaves/sheaf-cohomology-hypercovers-and-torsors/torsors-under-a-sheaf-of-modules/is-iso-and-nonempty-iso-trivial-iff.md), for the
   trivial torsor and isomorphisms of torsors
 
 ## Sources

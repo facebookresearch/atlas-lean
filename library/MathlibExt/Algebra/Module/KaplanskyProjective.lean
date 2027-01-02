@@ -15,8 +15,6 @@ import Mathlib.Order.CompletePartialOrder
 import Mathlib.RingTheory.Henselian
 import Mathlib.RingTheory.RegularLocalRing.Defs
 import Mathlib.RingTheory.SimpleRing.Principal
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Ring
 
 @[expose] public section
 
@@ -46,17 +44,11 @@ private theorem kap_isUnit_det_of_sub_one {R : Type*} [CommRing R] [IsLocalRing 
     IsUnit A.det := by
   rw [← IsLocalRing.residue_ne_zero_iff_isUnit]
   have hmap : (IsLocalRing.residue R).mapMatrix A = 1 := by
+    rw [← map_one (IsLocalRing.residue R).mapMatrix]
     ext i j
-    simp only [RingHom.mapMatrix_apply, Matrix.map_apply]
-    have hmem := h i j
-    rw [Matrix.one_apply] at hmem ⊢
-    by_cases hij : i = j <;> simp only [hij, ↓reduceIte] at hmem ⊢
-    · have hres := (IsLocalRing.residue_eq_zero_iff _).mpr hmem
-      rw [map_sub, map_one] at hres
-      exact sub_eq_zero.mp hres
-    · have hres := (IsLocalRing.residue_eq_zero_iff _).mpr hmem
-      rw [map_sub, map_zero, sub_zero] at hres
-      exact hres
+    have hres := (IsLocalRing.residue_eq_zero_iff _).mpr (h i j)
+    rw [map_sub] at hres
+    exact sub_eq_zero.mp hres
   have hdet : (IsLocalRing.residue R) A.det =
       (1 : Matrix κ κ (IsLocalRing.ResidueField R)).det := by
     rw [← hmap, RingHom.map_det]
@@ -69,46 +61,9 @@ private theorem kap_isCompl_sup_map {R : Type*} {M : Type*} [Ring R]
     (A D : Submodule R M) (h : IsCompl A D)
     (B E : Submodule R ↥D) (hBE : IsCompl B E) :
     IsCompl (A ⊔ B.map D.subtype) (E.map D.subtype) := by
-  have hdisj : Disjoint (B.map D.subtype) (E.map D.subtype) := by
-    rw [Submodule.disjoint_def]
-    intro x hx1 hx2
-    obtain ⟨y, hyB, hyx⟩ := Submodule.mem_map.mp hx1
-    obtain ⟨z, hzE, hzx⟩ := Submodule.mem_map.mp hx2
-    have hyz : y = z := Subtype.val_injective (hyx.trans hzx.symm)
-    have hinf : y ∈ B ⊓ E := ⟨hyB, hyz ▸ hzE⟩
-    rw [hBE.inf_eq_bot, Submodule.mem_bot] at hinf
-    rw [← hyx, hinf, map_zero]
-  have hsup : B.map D.subtype ⊔ E.map D.subtype = D := by
-    have h2 : (B ⊔ E).map D.subtype = B.map D.subtype ⊔ E.map D.subtype :=
-      Submodule.map_sup _ _ _
-    rw [hBE.sup_eq_top, Submodule.map_subtype_top] at h2
-    exact h2.symm
-  have hdisj2 : Disjoint (A ⊔ B.map D.subtype) (E.map D.subtype) := by
-    rw [Submodule.disjoint_def]
-    intro x hx1 hx2
-    obtain ⟨a, haA, b, hbB, hab⟩ := Submodule.mem_sup.mp hx1
-    obtain ⟨y, hyB, hyb⟩ := Submodule.mem_map.mp hbB
-    obtain ⟨z, hzE, hzx⟩ := Submodule.mem_map.mp hx2
-    have hsub : (D.subtype (z - y) : M) = a := by
-      rw [map_sub, hzx, ← hab, hyb]
-      abel
-    have haD : a ∈ D := hsub ▸ (z - y).property
-    have ha0 : a = 0 := by
-      have hmem : a ∈ A ⊓ D := ⟨haA, haD⟩
-      rw [h.inf_eq_bot, Submodule.mem_bot] at hmem
-      exact hmem
-    have hzz : (D.subtype y : M) = D.subtype z := by
-      rw [hyb, hzx, ← hab, ha0, zero_add]
-    have hyz : y = z := Subtype.val_injective hzz
-    have hinf : y ∈ B ⊓ E := ⟨hyB, hyz ▸ hzE⟩
-    rw [hBE.inf_eq_bot, Submodule.mem_bot] at hinf
-    rw [← hab, ha0, ← hyb, hinf, map_zero, zero_add]
-  have hsup2 : A ⊔ B.map D.subtype ⊔ E.map D.subtype = ⊤ := by
-    calc A ⊔ B.map D.subtype ⊔ E.map D.subtype
-        = A ⊔ (B.map D.subtype ⊔ E.map D.subtype) := by rw [sup_assoc]
-      _ = A ⊔ D := by rw [hsup]
-      _ = ⊤ := h.sup_eq_top
-  exact IsCompl.mk hdisj2 (codisjoint_iff.mpr hsup2)
+  have hd := Submodule.disjoint_map D.subtype_injective hBE.disjoint
+  apply hd.isCompl_sup_left_of_isCompl_sup_right
+  rwa [← Submodule.map_sup, hBE.sup_eq_top, Submodule.map_subtype_top]
 
 -- N12. every point lies in a countable closed set
 private theorem kap_exists_countable_closed {R : Type*} {M : Type*} [CommRing R]
@@ -250,19 +205,8 @@ private theorem kap_free_summand_of_pairing {R : Type*} [CommRing R] [IsLocalRin
   let A : Matrix κ κ R := Matrix.of fun k j => ψ k (z j)
   have hA : ∀ i j, A i j - (1 : Matrix κ κ R) i j ∈ IsLocalRing.maximalIdeal R := by
     intro i j
-    change ψ i (z j) - (1 : Matrix κ κ R) i j ∈ IsLocalRing.maximalIdeal R
-    rw [Matrix.one_apply]
-    have h2 := h j i
-    have hif : (if j = i then (1 : R) else (0 : R)) = (if i = j then 1 else 0) := by
-      by_cases hij : i = j
-      · subst hij; rfl
-      · have h1 : ¬ (j = i) := Ne.symm hij
-        simp only [hij, h1, ↓reduceIte]
-    rwa [hif] at h2
+    simpa only [A, Matrix.of_apply, Matrix.one_apply, eq_comm] using h j i
   have hdet : IsUnit A.det := kap_isUnit_det_of_sub_one A hA
-  have hinv : ∀ c : κ → R, Matrix.mulVec A⁻¹ (Matrix.mulVec A c) = c := by
-    intro c
-    rw [Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul _ hdet, Matrix.one_mulVec]
   have hcomp : ∀ c : κ → R,
       LinearMap.pi ψ (Fintype.linearCombination R z c) = Matrix.mulVec A c := by
     intro c
@@ -274,51 +218,20 @@ private theorem kap_free_summand_of_pairing {R : Type*} [CommRing R] [IsLocalRin
     refine Finset.sum_congr rfl (fun j _ => ?_)
     have hAkj : A k j = ψ k (z j) := rfl
     rw [map_smul, smul_eq_mul, mul_comm, hAkj]
-  have hLI : LinearIndependent R z := by
-    rw [Fintype.linearIndependent_iff]
-    intro c hc0 i
-    have hAc : Matrix.mulVec A c = 0 := by
-      have hY0 : Fintype.linearCombination R z c = 0 := by
-        rw [Fintype.linearCombination_apply]
-        exact hc0
-      rw [← hcomp c, hY0, map_zero]
-    have h0 := hinv c
-    rw [hAc, Matrix.mulVec_zero] at h0
-    rw [← h0]
-    rfl
-  refine ⟨hLI, ?_⟩
-  have hB : ∀ c : κ → R, Matrix.mulVecLin A⁻¹ (Matrix.mulVec A c) = c := by
+  let retraction := Matrix.mulVecLin A⁻¹ ∘ₗ LinearMap.pi ψ
+  have hleft : Function.LeftInverse retraction (Fintype.linearCombination R z) := by
     intro c
-    rw [Matrix.mulVecLin_apply]
-    exact hinv c
-  have hEfix : ∀ c : κ → R,
-      (Fintype.linearCombination R z ∘ₗ Matrix.mulVecLin A⁻¹ ∘ₗ LinearMap.pi ψ)
-        (Fintype.linearCombination R z c) = Fintype.linearCombination R z c := by
-    intro c
-    rw [LinearMap.comp_apply, LinearMap.comp_apply, hcomp c, hB c]
-  have hEmem : ∀ x, (Fintype.linearCombination R z ∘ₗ Matrix.mulVecLin A⁻¹ ∘ₗ
-      LinearMap.pi ψ) x ∈ Submodule.span R (Set.range z) := by
-    intro x
-    rw [← Fintype.range_linearCombination R z]
-    refine ⟨Matrix.mulVecLin A⁻¹ (LinearMap.pi ψ x), ?_⟩
-    rw [LinearMap.comp_apply, LinearMap.comp_apply]
-  have hEid : ∀ w ∈ Submodule.span R (Set.range z),
-      (Fintype.linearCombination R z ∘ₗ Matrix.mulVecLin A⁻¹ ∘ₗ LinearMap.pi ψ) w = w := by
-    intro w hw
-    obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun R).mp hw
-    have hYc : Fintype.linearCombination R z c = w := by
-      rw [Fintype.linearCombination_apply]
-      exact hc
-    rw [← hYc]
-    exact hEfix c
-  have hproj : ∀ x : ↥(Submodule.span R (Set.range z)),
-      (Fintype.linearCombination R z ∘ₗ Matrix.mulVecLin A⁻¹ ∘ₗ LinearMap.pi ψ).codRestrict
-        _ hEmem ↑x = x := by
-    intro x
-    rw [Subtype.ext_iff]
-    simp only [LinearMap.codRestrict_apply]
-    exact hEid _ x.property
-  exact ⟨_, LinearMap.isCompl_of_proj hproj⟩
+    unfold retraction
+    rw [LinearMap.comp_apply, hcomp, Matrix.mulVecLin_apply,
+      Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul _ hdet, Matrix.one_mulVec]
+  rw [← Fintype.range_linearCombination R z]
+  have hproj : LinearMap.IsProj (LinearMap.range (Fintype.linearCombination R z))
+      (Fintype.linearCombination R z ∘ₗ retraction) := by
+    refine ⟨fun x => ⟨retraction x, rfl⟩, ?_⟩
+    rintro _ ⟨c, rfl⟩
+    rw [LinearMap.comp_apply, hleft c]
+  exact ⟨linearIndependent_iff_injective_fintypeLinearCombination.mpr hleft.injective,
+    _, hproj.isCompl⟩
 
 -- N6. Kaplansky's element lemma: every element lies in a finitely generated free summand
 private theorem kap_exists_free_summand_mem {R : Type*} [CommRing R] [IsLocalRing R]
@@ -330,98 +243,41 @@ private theorem kap_exists_free_summand_mem {R : Type*} [CommRing R] [IsLocalRin
   obtain ⟨s, hs⟩ := Module.projective_def'.mp (inferInstance : Module.Projective R M)
   obtain ⟨hFG, hb, hc⟩ := kap_content_ideal_facts s hs x
   obtain ⟨S, hSspan, hSmin⟩ := kap_exists_minimal_span _ hFG
-  have hchoice : ∀ b : R, ∃ φ : Module.Dual R M, b ∈ (↑S : Set R) → φ x = b := by
+  have hchoice : ∀ b : ↥S, ∃ φ : Module.Dual R M, φ x = b.val := by
     intro b
-    by_cases hb : b ∈ (↑S : Set R)
-    · have hamem : b ∈ LinearMap.range (Module.Dual.eval R M x) := by
-        rw [← hSspan]
-        exact Submodule.subset_span hb
-      obtain ⟨φ, hφ⟩ := hamem
-      exact ⟨φ, fun _ => by rwa [Module.Dual.eval_apply] at hφ⟩
-    · exact ⟨0, fun h => absurd h hb⟩
+    change b.val ∈ LinearMap.range (Module.Dual.eval R M x)
+    rw [← hSspan]
+    exact Submodule.subset_span b.property
   choose ψ hψ using hchoice
-  have hcoeff : ∀ m : M, ∃ d : R → R, m ∈ (s x).support → ∑ a ∈ S, d a * a = s x m := by
-    intro m
-    by_cases hm : m ∈ (s x).support
-    · have hmem : s x m ∈ Submodule.span R (↑S : Set R) := by
-        have h2 := hb m
-        rw [← hSspan] at h2
-        exact h2
-      obtain ⟨d, _, hd⟩ := (Submodule.mem_span_finset).mp hmem
-      exact ⟨d, fun _ => by simpa only [smul_eq_mul] using hd⟩
-    · exact ⟨fun _ => 0, fun h => absurd h hm⟩
-  choose d hd using hcoeff
-  have hre : x = ∑ a ∈ S, a • (∑ m ∈ (s x).support, d m a • m) := by
+  rw [← hSspan] at hb
+  choose d _ hd using fun m => Submodule.mem_span_finset.mp (hb m)
+  let z (a : R) := ∑ m ∈ (s x).support, d m a • m
+  have hre : x = ∑ a ∈ S, a • z a := by
     conv_lhs => rw [hc]
     trans ∑ m ∈ (s x).support, ∑ a ∈ S, (d m a * a) • m
-    · refine Finset.sum_congr rfl (fun m hm => ?_)
-      rw [← hd m hm, Finset.sum_smul]
-    · rw [Finset.sum_comm]
+    · refine Finset.sum_congr rfl (fun m _ => ?_)
+      rw [← hd m, Finset.sum_smul]
+      rfl
+    · unfold z
+      rw [Finset.sum_comm]
       refine Finset.sum_congr rfl (fun a _ => ?_)
       rw [Finset.smul_sum]
       refine Finset.sum_congr rfl (fun m _ => ?_)
       rw [mul_comm (d m a) a, ← mul_smul]
-  have hexpand : ∀ b : R, ψ b x = ∑ a ∈ S, a * ψ b (∑ m ∈ (s x).support, d m a • m) := by
-    intro b
-    conv_lhs => rw [hre]
-    rw [map_sum]
-    refine Finset.sum_congr rfl (fun a _ => ?_)
-    rw [map_smul, smul_eq_mul]
-  have hdiff : ∀ k : ↥S,
-      ∑ a ∈ S, ((ψ k.val (∑ m ∈ (s x).support, d m a • m) -
-        (if a = k.val then 1 else 0)) * a) = 0 := by
-    intro k
-    have hk : k.val ∈ S := k.property
-    have e1 := hexpand k.val
-    have e2 : k.val = ∑ a ∈ S, (if a = k.val then 1 else 0) * a := by
-      have hsum := Finset.sum_ite_eq' S k.val (fun a => a)
-      simp only [hk, ↓reduceIte] at hsum
-      rw [← hsum]
-      refine Finset.sum_congr rfl (fun a _ => ?_)
-      by_cases haj : a = k.val <;> simp [haj]
-    have e3 : ψ k.val x = k.val := hψ k.val (Finset.mem_coe.mpr hk)
-    have h4 : ∑ a ∈ S, (a * ψ k.val (∑ m ∈ (s x).support, d m a • m) -
-        (if a = k.val then 1 else 0) * a) = 0 := by
-      rw [Finset.sum_sub_distrib, ← e1, ← e2, e3, sub_self]
-    calc ∑ a ∈ S, ((ψ k.val (∑ m ∈ (s x).support, d m a • m) -
-          (if a = k.val then 1 else 0)) * a)
-        = ∑ a ∈ S, (a * ψ k.val (∑ m ∈ (s x).support, d m a • m) -
-          (if a = k.val then 1 else 0) * a) := by
-            refine Finset.sum_congr rfl (fun a _ => ?_)
-            ring
-      _ = 0 := h4
-  have hmem2 : ∀ j k : ↥S, (fun b : ↥S => ψ b.val) k
-      ((fun a : ↥S => ∑ m ∈ (s x).support, d m a.val • m) j) -
-      (if j = k then 1 else 0) ∈ IsLocalRing.maximalIdeal R := by
+  have hmem2 : ∀ j k : ↥S, ψ k (z j.val) - (if j = k then 1 else 0) ∈
+      IsLocalRing.maximalIdeal R := by
     intro j k
-    change ψ k.val (∑ m ∈ (s x).support, d m j.val • m) -
-      (if j = k then 1 else 0) ∈ IsLocalRing.maximalIdeal R
-    have hif : (if j = k then (1 : R) else 0) = (if j.val = k.val then 1 else 0) := by
-      by_cases hjk : j = k
-      · subst hjk
-        simp
-      · have h1 : j.val ≠ k.val := by
-          intro hcon
-          exact hjk (Subtype.val_injective hcon)
-        simp only [hjk, h1, ↓reduceIte]
-    rw [hif]
-    have hr := hSmin
-      (fun a => ψ k.val (∑ m ∈ (s x).support, d m a • m) - (if a = k.val then 1 else 0))
-      (by simpa only [smul_eq_mul] using hdiff k) j.val j.property
-    exact hr
-  obtain ⟨hLI, D, hD⟩ := kap_free_summand_of_pairing (κ := ↥S)
-    (fun a : ↥S => ∑ m ∈ (s x).support, d m a.val • m) (fun b : ↥S => ψ b.val) hmem2
-  refine ⟨Set.range (fun a : ↥S => ∑ m ∈ (s x).support, d m a.val • m),
-    hLI.linearIndepOn_id, ⟨D, hD⟩, ?_⟩
-  have hmem : ∀ a ∈ S, a • (∑ m ∈ (s x).support, d m a • m) ∈
-      Submodule.span R (Set.range (fun a : ↥S => ∑ m ∈ (s x).support, d m a.val • m)) := by
-    intro a ha
-    apply Submodule.smul_mem
-    apply Submodule.subset_span
-    exact ⟨⟨a, ha⟩, rfl⟩
-  have hsum := Submodule.sum_mem _ hmem
-  rw [← hre] at hsum
-  exact hsum
+    have hdiff : ∑ a ∈ S, (ψ k (z a) - (if a = k.val then 1 else 0)) • a = 0 := by
+      have hexpand := (congrArg (ψ k) hre.symm).trans (hψ k)
+      simp only [smul_eq_mul, sub_mul, Finset.sum_sub_distrib, sub_eq_zero]
+      simpa [ite_mul, k.property, mul_comm] using hexpand
+    simpa only [Subtype.ext_iff] using hSmin
+      (fun a => ψ k (z a) - (if a = k.val then 1 else 0)) hdiff j.val j.property
+  obtain ⟨hLI, D, hD⟩ := kap_free_summand_of_pairing (fun a : ↥S => z a.val) ψ hmem2
+  refine ⟨Set.range (fun a : ↥S => z a.val), hLI.linearIndepOn_id, ⟨D, hD⟩, ?_⟩
+  rw [hre]
+  exact Submodule.sum_mem _ fun a ha =>
+    Submodule.smul_mem _ _ (Submodule.subset_span ⟨⟨a, ha⟩, rfl⟩)
 
 -- N10. basic facts about the Kaplansky projection operator
 private theorem kap_kapProj_facts {R : Type*} {M : Type*} [CommRing R]
@@ -496,32 +352,11 @@ private theorem kap_extend_free_summand {R : Type*} [CommRing R] [IsLocalRing R]
     exact hD.disjoint.mono_right hle
   have hliU : LinearIndepOn R id (u ∪ D.subtype '' v) :=
     LinearIndepOn.union hli hli2 hdisj
-  have hcompl : IsCompl (Submodule.span R (u ∪ D.subtype '' v)) (E.map D.subtype) := by
-    rw [Submodule.span_union, Submodule.span_image]
-    exact kap_isCompl_sup_map _ _ hD _ _ hE
-  have h1 : ((Submodule.span R u).projection D hD) x ∈
-      Submodule.span R (u ∪ D.subtype '' v) := by
-    apply Submodule.span_mono Set.subset_union_left
-    exact Submodule.projection_apply_mem hD x
-  have h2 : (D.projection (Submodule.span R u) hD.symm) x ∈
-      Submodule.span R (u ∪ D.subtype '' v) := by
-    have hmem : ((D.projection (Submodule.span R u) hD.symm) x : M) ∈
-        (Submodule.span R v).map D.subtype := by
-      have hval : (D.projection (Submodule.span R u) hD.symm) x =
-          D.subtype (D.projectionOnto (Submodule.span R u) hD.symm x) :=
-        (Submodule.coe_projectionOnto_apply _ _).symm
-      rw [hval]
-      exact Submodule.mem_map_of_mem hy
-    have hle2 : (Submodule.span R v).map D.subtype ≤
-        Submodule.span R (u ∪ D.subtype '' v) := by
-      rw [← Submodule.span_image]
-      exact Submodule.span_mono Set.subset_union_right
-    exact hle2 hmem
-  have hmemx : x ∈ Submodule.span R (u ∪ D.subtype '' v) := by
-    have hdecomp := Submodule.projection_add_projection_eq_self hD x
-    rw [← hdecomp]
-    exact Submodule.add_mem _ h1 h2
-  exact ⟨u ∪ D.subtype '' v, E.map D.subtype, Set.subset_union_left, hliU, hcompl, hmemx⟩
+  refine ⟨u ∪ D.subtype '' v, E.map D.subtype, Set.subset_union_left, hliU, ?_⟩
+  rw [Submodule.span_union, Submodule.span_image]
+  exact ⟨kap_isCompl_sup_map _ _ hD _ _ hE, Submodule.mem_sup.mpr
+    ⟨_, Submodule.projection_apply_mem hD x, _, Submodule.mem_map_of_mem hy,
+      Submodule.projection_add_projection_eq_self hD x⟩⟩
 
 /-- A module with a linearly independent set `u` whose span is `⊤` is free. -/
 private theorem kap_free_of_linearIndepOn_span_eq_top {R : Type*} {M : Type*} [Ring R]
@@ -638,29 +473,12 @@ private theorem kap_closed_complement_facts {R : Type*} {M : Type*} [CommRing R]
     rintro p (hp | hp)
     · exact Set.Subset.trans (hJ p hp) Set.subset_union_left
     · exact Set.Subset.trans (hJ₁ p hp) Set.subset_union_right
-  have hdisj : Disjoint (Submodule.span R J)
-      (Submodule.span R (J ∪ J₁) ⊓ LinearMap.ker (kapProj s J)) := by
-    rw [Submodule.disjoint_def]
-    intro x hxJ hxC
-    obtain ⟨-, hxker⟩ := Submodule.mem_inf.mp hxC
-    have h0 : kapProj s J x = 0 := hxker
-    have hfix := hfixJ hJ x hxJ
-    rw [h0] at hfix
-    exact hfix.symm
+  have hproj : LinearMap.IsProj (Submodule.span R J) (kapProj s J) := ⟨hmemJ, hfixJ hJ⟩
   have hsup : Submodule.span R J ⊔
       (Submodule.span R (J ∪ J₁) ⊓ LinearMap.ker (kapProj s J)) =
       Submodule.span R (J ∪ J₁) := by
-    apply le_antisymm
-    · refine sup_le (Submodule.span_mono Set.subset_union_left) inf_le_left
-    · rw [Submodule.span_le]
-      intro x hx
-      have hπx : kapProj s J x ∈ Submodule.span R J := hmemJ x
-      have hmem : x - kapProj s J x ∈
-          Submodule.span R (J ∪ J₁) ⊓ LinearMap.ker (kapProj s J) :=
-        kap_sub_kapProj_mem s hs hJ Set.subset_union_left (Submodule.subset_span hx)
-      have hsplit : kapProj s J x + (x - kapProj s J x) = x := add_sub_cancel _ _
-      rw [← hsplit]
-      exact Submodule.mem_sup.mpr ⟨_, hπx, _, hmem, rfl⟩
+    rw [inf_comm, ← sup_inf_assoc_of_le _ (Submodule.span_mono Set.subset_union_left),
+      hproj.isCompl.sup_eq_top, top_inf_eq]
   have hCproj : Module.Projective R
       ↥(Submodule.span R (J ∪ J₁) ⊓ LinearMap.ker (kapProj s J)) := by
     apply kap_projective_of_retract _
@@ -702,7 +520,7 @@ private theorem kap_closed_complement_facts {R : Type*} {M : Type*} [CommRing R]
       rintro y ⟨j, hjJ₁, rfl⟩
       exact kap_sub_kapProj_mem s hs hJ Set.subset_union_left
         (Submodule.subset_span (Set.mem_union_right _ hjJ₁))
-  exact ⟨hdisj, hsup, hCproj, hCeq⟩
+  exact ⟨hproj.isCompl.disjoint.mono_right inf_le_right, hsup, hCproj, hCeq⟩
 
 -- N13. extend a closed pair to absorb one more point
 private theorem kap_extend_closed_pair {R : Type*} [CommRing R] [IsLocalRing R]
@@ -756,57 +574,16 @@ private theorem kap_projective_local_free_aux {R : Type*} {M : Type*} [CommRing 
   have hbound : ∀ c ⊆ P, IsChain (fun x1 x2 => x1 ≤ x2) c → ∀ y ∈ c,
       ∃ ub ∈ P, ∀ z ∈ c, z ≤ ub := by
     intro c hcsub hchain y hy
-    have hunion1 : ∀ (p : M) (h : p ∈ ⋃ q ∈ c, q.1), ∃ r ∈ c, p ∈ r.1 := by
-      intro p hp
-      rw [Set.mem_iUnion] at hp
-      obtain ⟨r, hr⟩ := hp
-      rw [Set.mem_iUnion] at hr
-      obtain ⟨hmem, hpr⟩ := hr
-      exact ⟨r, hmem, hpr⟩
-    have hunion2 : ∀ (p : M) (h : p ∈ ⋃ q ∈ c, q.2), ∃ r ∈ c, p ∈ r.2 := by
-      intro p hp
-      rw [Set.mem_iUnion] at hp
-      obtain ⟨r, hr⟩ := hp
-      rw [Set.mem_iUnion] at hr
-      obtain ⟨hmem, hpr⟩ := hr
-      exact ⟨r, hmem, hpr⟩
     refine ⟨(⋃ p ∈ c, p.1, ⋃ p ∈ c, p.2), ?_, ?_⟩
     · rw [hPmem]
       refine ⟨?_, ?_, ?_⟩
       · intro p hp
-        obtain ⟨q, hq, hpq⟩ := hunion1 p hp
-        have hqP := (hPmem _).mp (hcsub hq)
-        exact Set.Subset.trans (hqP.1 _ hpq) (Set.subset_biUnion_of_mem hq)
-      · have hunion : (⋃ p ∈ c, p.2) = ⋃ q : ↥c, (q.val).2 := by
-          ext p
-          constructor
-          · intro hp
-            obtain ⟨r, hr, hpr⟩ := hunion2 p hp
-            rw [Set.mem_iUnion]
-            exact ⟨⟨r, hr⟩, hpr⟩
-          · intro hp
-            rw [Set.mem_iUnion] at hp
-            obtain ⟨r, hr⟩ := hp
-            exact Set.mem_biUnion r.property hr
-        rw [hunion]
-        refine linearIndepOn_iUnion_of_directed ?_ (fun q => ((hPmem _).mp (hcsub q.property)).2.1)
-        intro q1 q2
-        rcases hchain.total q1.property q2.property with h | h
-        · exact ⟨q2, (Prod.mk_le_mk.mp h).2, le_rfl⟩
-        · exact ⟨q1, le_rfl, (Prod.mk_le_mk.mp h).2⟩
-      · apply le_antisymm
-        · rw [Submodule.span_le]
-          intro y hy2
-          obtain ⟨p, hp, hyp⟩ := hunion2 y hy2
-          have hpp := (hPmem _).mp (hcsub hp)
-          have hmem : y ∈ Submodule.span R p.1 := hpp.2.2 ▸ Submodule.subset_span hyp
-          exact Submodule.span_mono (Set.subset_biUnion_of_mem hp) hmem
-        · rw [Submodule.span_le]
-          intro y hy2
-          obtain ⟨p, hp, hyp⟩ := hunion1 y hy2
-          have hpp := (hPmem _).mp (hcsub hp)
-          have hmem : y ∈ Submodule.span R p.2 := hpp.2.2.symm ▸ Submodule.subset_span hyp
-          exact Submodule.span_mono (Set.subset_biUnion_of_mem hp) hmem
+        obtain ⟨q, hq, hpq⟩ := Set.mem_iUnion₂.mp hp
+        exact ((hcsub hq).1 _ hpq).trans (Set.subset_biUnion_of_mem hq)
+      · exact linearIndepOn_biUnion_of_directed (t := Prod.snd)
+          (hchain.directedOn.mono fun _ _ h => h.2) (fun _ hp => (hcsub hp).2.1)
+      · rw [Submodule.span_iUnion₂, Submodule.span_iUnion₂]
+        exact iSup_congr fun p => iSup_congr fun hp => (hcsub hp).2.2
     · intro z hz
       exact ⟨Set.subset_biUnion_of_mem hz, Set.subset_biUnion_of_mem hz⟩
   obtain ⟨⟨J, b⟩, hleb, hmax⟩ := zorn_le_nonempty₀ P hbound (∅, ∅) hmem0

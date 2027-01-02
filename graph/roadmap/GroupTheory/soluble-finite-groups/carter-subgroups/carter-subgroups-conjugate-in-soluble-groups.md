@@ -10,10 +10,12 @@ Let $G$ be a finite soluble group. If $K_1$ and $K_2$ are Carter subgroups of $G
 ## Proof depends on
 
 The prerequisites to separate are described under Expansion.
+- [Homomorphic images of Carter subgroups in finite soluble groups](homomorphic-images-of-carter-subgroups.md)
 
 ## Expansion
 
-Decompose Carter’s induction on the order of the soluble group, including the minimal-normal-subgroup reduction and the complement/normalizer lemmas; these steps are not supplied merely by the definition of a Carter subgroup.
+
+The [homomorphic-image theorem](homomorphic-images-of-carter-subgroups.md) shows that, for a minimal nontrivial normal subgroup $N$ of $G$, the images of $K_1$ and $K_2$ in $G/N$ are Carter subgroups of the quotient. The rest of the minimal-normal-subgroup reduction remains to be separated, including the complement and normalizer arguments that finish the induction.
 
 ## Sources
 

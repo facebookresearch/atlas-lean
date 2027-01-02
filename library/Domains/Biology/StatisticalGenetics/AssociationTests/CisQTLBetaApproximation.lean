@@ -11,8 +11,10 @@ public import MathlibExt.Probability.Statistics.MultipleTesting.MonteCarloPermut
 public import Mathlib.Probability.Distributions.Beta
 public import Mathlib.Data.Finset.Lattice.Fold
 public import Mathlib.Order.Filter.Extr
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Probability.CDF
+import MathlibExt.Probability.CdfContinuityPoints
+import MathlibExt.Probability.Copula.Basic
+import MathlibExt.Probability.Distributions.BetaMeasurable
+import MathlibExt.Probability.Distributions.ExponentialRatio
 
 /-!
 # Beta approximation of cis-QTL permutation p-values
@@ -171,20 +173,6 @@ private theorem beta_zero (α β : ℝ) : (betaMeasure α β) (Set.Iic 0) = 0 :=
   rw [betaMeasure, withDensity_apply _ measurableSet_Iic]
   exact setLIntegral_eq_zero measurableSet_Iic (fun x hx => betaPDF_eq_zero_of_nonpos hx)
 
-private theorem beta_cdf_continuous (α β : ℝ) (hα : 0 < α) (hβ : 0 < β) :
-    Continuous (cdf (betaMeasure α β)) := by
-  let := isProbabilityMeasureBeta hα hβ
-  let : NullSingletonClass (betaMeasure α β) := by unfold betaMeasure; infer_instance
-  apply continuous_iff_continuousAt.mpr
-  intro x
-  apply (monotone_cdf _).continuousAt_iff_leftLim_eq_rightLim.mpr
-  rw [(cdf _).rightLim_eq]
-  have h : ENNReal.ofReal (cdf (betaMeasure α β) x -
-      Function.leftLim (cdf (betaMeasure α β)) x) = 0 := by
-    rw [← StieltjesFunction.measure_singleton, measure_cdf, measure_singleton]
-  have hle := (monotone_cdf (betaMeasure α β)).leftLim_le (x := x) le_rfl
-  exact le_antisymm hle (by linarith [ENNReal.ofReal_eq_zero.mp h])
-
 private theorem beta_small (θ : ℝ × ℝ) (hα : 0 < θ.1) (hβ : 0 < θ.2)
     (R : ℕ) (ε : ℝ) (hε : 0 < ε) : ∃ q ∈ Set.Ioo (0 : ℝ) 1,
       betaAdjustedPValue θ q < ε / ((R : ℝ) + 1) := by
@@ -203,165 +191,16 @@ private theorem beta_small (θ : ℝ × ℝ) (hα : 0 < θ.1) (hβ : 0 < θ.2)
   have h := hd (show q ∈ Set.Ici 0 from hq.le) (by simpa [Real.dist_eq, abs_of_pos hq] using hqd)
   simpa [Real.dist_eq, hz, abs_of_nonneg (cdf_nonneg _ _)] using h
 
-
-private theorem beta_upper_zero (α β : ℝ) : (betaMeasure α β) (Set.Ioi 1) = 0 := by
-  rw [betaMeasure, withDensity_apply _ measurableSet_Ioi]
-  exact setLIntegral_eq_zero measurableSet_Ioi (fun x hx => betaPDF_eq_zero_of_one_le hx.le)
-
-private theorem beta_cdf_one (α β : ℝ) (hα : 0 < α) (hβ : 0 < β) :
-    cdf (betaMeasure α β) 1 = 1 := by
-  let := isProbabilityMeasureBeta hα hβ
-  have h := measureReal_compl (μ := betaMeasure α β) (s := Set.Ioi 1) measurableSet_Ioi
-  rw [cdf_eq_real]
-  simpa [Set.compl_Ioi, measureReal_def, beta_upper_zero] using h
-
-private theorem beta_cdf_strict (α β : ℝ) (hα : 0 < α) (hβ : 0 < β) :
-    StrictMonoOn (cdf (betaMeasure α β)) (Set.Icc (0 : ℝ) 1) := by
-  let := isProbabilityMeasureBeta hα hβ
-  intro x hx y hy hxy
-  have hpos : 0 < (betaMeasure α β) (Set.Ioc x y) := by
-    rw [betaMeasure, withDensity_apply _ measurableSet_Ioc]
-    apply (setLIntegral_pos_iff ((measurable_betaPDFReal α β).ennreal_ofReal)).mpr
-    apply lt_of_lt_of_le (show 0 < volume (Set.Ioo x y) by
-      rw [Real.volume_Ioo]; exact ENNReal.ofReal_pos.mpr (sub_pos.mpr hxy))
-    apply measure_mono
-    intro z hz
-    refine ⟨?_, ⟨hz.1, hz.2.le⟩⟩
-    exact (ENNReal.ofReal_pos.mpr (betaPDFReal_pos (hx.1.trans_lt hz.1)
-      (hz.2.trans_le hy.2) hα hβ)).ne'
-  have hreal : 0 < (betaMeasure α β).real (Set.Ioc x y) :=
-    ENNReal.toReal_pos hpos.ne' (by finiteness)
-  have hunion : Set.Iic x ∪ Set.Ioc x y = Set.Iic y := by
-    ext z
-    simp only [Set.mem_union, Set.mem_Iic, Set.mem_Ioc]
-    constructor
-    · rintro (h | h)
-      · exact h.trans hxy.le
-      · exact h.2
-    · intro hz
-      by_cases hzx : z ≤ x
-      · exact Or.inl hzx
-      · exact Or.inr ⟨lt_of_not_ge hzx, hz⟩
-  have hd : Disjoint (Set.Iic x) (Set.Ioc x y) :=
-    Set.disjoint_left.mpr (fun z hz hxz => (not_lt_of_ge hz) hxz.1)
-  have h := measureReal_union (μ := betaMeasure α β) hd measurableSet_Ioc
-  rw [hunion, ← cdf_eq_real, ← cdf_eq_real] at h
-  linarith
-
-private theorem beta_support (α β : ℝ) :
-    ∀ᵐ x ∂betaMeasure α β, x ∈ Set.Icc (0 : ℝ) 1 := by
-  apply ae_iff.mpr
-  apply measure_mono_null (t := Set.Iic 0 ∪ Set.Ioi 1)
-  · intro x hx
-    by_cases hx0 : x ≤ 0
-    · exact Or.inl hx0
-    · exact Or.inr (by
-        have : ¬ (0 ≤ x ∧ x ≤ 1) := hx
-        exact lt_of_not_ge (fun hx1 => this ⟨(lt_of_not_ge hx0).le, hx1⟩))
-  · exact measure_union_null (beta_zero α β) (beta_upper_zero α β)
-
+open MathlibExt.Probability.CdfContinuityPoints in
 private theorem beta_transform (α β : ℝ) (hα : 0 < α) (hβ : 0 < β) :
     HasLaw (cdf (betaMeasure α β)) (volume.restrict (Set.Icc (0 : ℝ) 1))
       (betaMeasure α β) := by
   let := isProbabilityMeasureBeta hα hβ
-  have hcont := beta_cdf_continuous α β hα hβ
-  refine ⟨hcont.measurable.aemeasurable, ?_⟩
-  apply Measure.ext_of_Iic
-  intro z
-  rw [Measure.map_apply_of_aemeasurable hcont.measurable.aemeasurable measurableSet_Iic,
-    Measure.restrict_apply measurableSet_Iic]
-  by_cases hz0 : z < 0
-  · have hp : (cdf (betaMeasure α β)) ⁻¹' Set.Iic z = ∅ := by
-      ext x
-      simp only [Set.mem_preimage, Set.mem_Iic, Set.mem_empty_iff_false, iff_false]
-      exact not_le_of_gt (hz0.trans_le (cdf_nonneg _ x))
-    have hi : Set.Iic z ∩ Set.Icc (0 : ℝ) 1 = ∅ := by
-      ext x
-      simp only [Set.mem_inter_iff, Set.mem_Iic, Set.mem_Icc, Set.mem_empty_iff_false, iff_false]
-      exact fun hx => (not_le_of_gt hz0) (hx.2.1.trans hx.1)
-    rw [hp, hi, measure_empty, measure_empty]
-  · by_cases hz1 : 1 < z
-    · have hp : (cdf (betaMeasure α β)) ⁻¹' Set.Iic z = Set.univ := by
-        ext x
-        simp only [Set.mem_preimage, Set.mem_Iic, Set.mem_univ, iff_true]
-        exact (cdf_le_one _ x).trans hz1.le
-      have hi : Set.Iic z ∩ Set.Icc (0 : ℝ) 1 = Set.Icc 0 1 := by
-        exact Set.inter_eq_right.mpr (fun x hx => hx.2.trans hz1.le)
-      simp [hp, hi]
-    · have hz : z ∈ Set.Icc (0 : ℝ) 1 := ⟨le_of_not_gt hz0, le_of_not_gt hz1⟩
-      have hf0 : cdf (betaMeasure α β) 0 = 0 := by
-        rw [cdf_eq_real, measureReal_def, beta_zero, ENNReal.toReal_zero]
-      obtain ⟨x, hx, hfx⟩ := intermediate_value_Icc (show (0 : ℝ) ≤ 1 by norm_num)
-        hcont.continuousOn (show z ∈ Set.Icc (cdf (betaMeasure α β) 0)
-          (cdf (betaMeasure α β) 1) by rwa [hf0, beta_cdf_one α β hα hβ])
-      have he : (cdf (betaMeasure α β)) ⁻¹' Set.Iic z =ᵐ[betaMeasure α β] Set.Iic x := by
-        filter_upwards [beta_support α β] with y hy
-        simp only [Set.mem_preimage, Set.mem_Iic]
-        constructor
-        · intro h
-          by_contra hle
-          have hs := beta_cdf_strict α β hα hβ hx hy (lt_of_not_ge hle)
-          rw [hfx] at hs
-          exact (not_lt_of_ge h) hs
-        · intro h
-          rw [← hfx]
-          exact monotone_cdf _ h
-      rw [measure_congr he, ← ofReal_cdf, hfx]
-      have hi : Set.Iic z ∩ Set.Icc (0 : ℝ) 1 = Set.Icc 0 z := by
-        ext y
-        simp only [Set.mem_inter_iff, Set.mem_Iic, Set.mem_Icc]
-        exact ⟨fun h => ⟨h.2.1, h.1⟩, fun h => ⟨h.2, h.1, h.2.trans hz.2⟩⟩
-      simp [hi]
-
-
-private theorem beta_one_shape (n : ℕ) : beta 1 (n + 1 : ℝ) = 1 / (n + 1 : ℝ) := by
-  have hn : (n + 1 : ℝ) ≠ 0 := by positivity
-  have hg : Real.Gamma (n + 1 : ℝ) ≠ 0 := (Real.Gamma_pos_of_pos (by positivity)).ne'
-  rw [beta, Real.Gamma_one, one_mul, add_comm (1 : ℝ), Real.Gamma_add_one hn]
-  field_simp
-
-private theorem beta_min_cdf {L : ℕ} (hL : 0 < L) (q : ℝ)
-    (hq : q ∈ Set.Icc (0 : ℝ) 1) :
-    (betaMeasure 1 (L : ℝ)).real (Set.Iic q) = 1 - (1 - q) ^ L := by
-  cases L with
-  | zero => omega
-  | succ n =>
-    have hpdf (x : ℝ) (hx : x ∈ Set.Ioo (0 : ℝ) 1) :
-        betaPDFReal 1 (n + 1 : ℝ) x = (n + 1 : ℝ) * (1 - x) ^ n := by
-      rw [betaPDFReal, ite_eq_left (show 0 < x ∧ x < 1 from hx), beta_one_shape]
-      simp
-    have hnonneg (x : ℝ) : 0 ≤ betaPDFReal 1 (n + 1 : ℝ) x := by
-      by_cases hx : 0 < x ∧ x < 1
-      · exact (betaPDFReal_pos hx.1 hx.2 zero_lt_one (by positivity)).le
-      · simp [betaPDFReal, hx]
-    have hdiff : (betaMeasure 1 (n + 1 : ℝ)) (Set.Ioc 0 q) =
-        (betaMeasure 1 (n + 1 : ℝ)) (Set.Iic q) := by
-      rw [← Set.Iic_sdiff_Iic]
-      exact measure_sdiff_null (beta_zero _ _)
-    simp only [Nat.cast_add, Nat.cast_one]
-    change (betaMeasure 1 (n + 1 : ℝ)).real (Set.Iic q) = _
-    rw [measureReal_def, ← hdiff]
-    change (volume.withDensity (betaPDF 1 (n + 1 : ℝ))).real (Set.Ioc 0 q) = _
-    change (volume.withDensity (fun x => ENNReal.ofReal
-      (betaPDFReal 1 (n + 1 : ℝ) x))).real (Set.Ioc 0 q) = _
-    rw [withDensity_real_apply_eq_integral
-      ((measurable_betaPDFReal 1 (n + 1 : ℝ)).ennreal_ofReal.aemeasurable)
-      (Filter.Eventually.of_forall (fun x _ => ENNReal.ofReal_lt_top))
-      measurableSet_Ioc.nullMeasurableSet]
-    simp only [ENNReal.toReal_ofReal (hnonneg _)]
-    have he : ∫ x in Set.Ioc 0 q, betaPDFReal 1 (n + 1 : ℝ) x =
-        ∫ x in Set.Ioc 0 q, (n + 1 : ℝ) * (1 - x) ^ n := by
-      apply integral_congr_ae
-      have hne : ∀ᵐ x : ℝ ∂volume, x ≠ 1 := by
-        apply ae_iff.mpr
-        simp
-      filter_upwards [ae_restrict_mem measurableSet_Ioc,
-        ae_restrict_of_ae hne] with x hx hx1
-      exact hpdf x ⟨hx.1, lt_of_le_of_ne (hx.2.trans hq.2) hx1⟩
-    rw [he, ← intervalIntegral.integral_of_le hq.1, intervalIntegral.integral_const_mul,
-      intervalIntegral.integral_comp_sub_left (fun x : ℝ => x ^ n) 1, integral_pow]
-    simp only [sub_zero, one_pow]
-    field_simp
+  let : NullSingletonClass (betaMeasure α β) := by unfold betaMeasure; infer_instance
+  have hcont : Continuous (cdf (betaMeasure α β)) :=
+    continuous_iff_continuousAt.mpr fun x =>
+      (continuousAt_cdf_iff_measure_singleton_eq_zero _ x).mpr (measure_singleton x)
+  exact ⟨hcont.measurable.aemeasurable, MathlibExt.Probability.map_cdf_eq_uniform _ hcont⟩
 
 private theorem minimum_aemeasurable {Ω : Type} [MeasurableSpace Ω] (μ : Measure Ω)
     {L : ℕ} (hL : 0 < L) (X : Fin L → Ω → ℝ) (hX : ∀ i, AEMeasurable (X i) μ) :
@@ -443,12 +282,12 @@ private theorem minimum_uniform_law {Ω : Type} [MeasurableSpace Ω] (μ : Measu
         exact hω.2.trans hq1.le
       rw [measureReal_congr he, probReal_univ]
       have he' : Set.Iic q =ᵐ[betaMeasure 1 (L : ℝ)] Set.univ := by
-        filter_upwards [beta_support 1 (L : ℝ)] with x hx
+        filter_upwards [ae_mem_Ioo_betaMeasure 1 (L : ℝ)] with x hx
         simp only [Set.mem_Iic, Set.mem_univ, iff_true]
-        exact hx.2.trans hq1.le
+        exact hx.2.le.trans hq1.le
       rw [measureReal_congr he', probReal_univ]
     · have hq : q ∈ Set.Icc (0 : ℝ) 1 := ⟨le_of_not_gt hq0, le_of_not_gt hq1⟩
-      exact (minimum_uniform_tail μ hL X hi hX q hq).trans (beta_min_cdf hL q hq).symm
+      exact (minimum_uniform_tail μ hL X hi hX q hq).trans (betaMeasure_one_nat_Iic hL hq).symm
 
 
 /-- Cis-QTL permutation adjustment and the beta approximation of permutation minima. For a

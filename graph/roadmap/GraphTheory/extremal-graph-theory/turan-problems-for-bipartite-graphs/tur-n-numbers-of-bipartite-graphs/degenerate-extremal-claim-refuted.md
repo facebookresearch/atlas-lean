@@ -13,3 +13,4 @@ The formal proof is adapted from OpenAI's formal development of the construction
 ## Sources
 
 - T. F. Bloom, Erdős Problem #146, erdosproblems.com (live page, LaTeX source and forum threads read 2026-10-22; the page as last edited on 31 August 2026, read in a stored copy of 29 November 2026), https://www.erdosproblems.com/146; OpenAI, Ten Advances in Mathematics and Theoretical Computer Science (2026; an unrefereed preprint), https://cdn.openai.com/pdf/ten-proofs-oai.pdf (not read; unverified).
+- One of the sources given here is OpenAI's published material, which we have not read, so we have not checked the statement against it.

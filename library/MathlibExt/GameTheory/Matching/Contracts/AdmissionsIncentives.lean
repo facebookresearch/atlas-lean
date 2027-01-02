@@ -142,7 +142,7 @@ theorem residentDA_truthful [Finite C] (s : S) (o : StrictTotalOrder (Option C))
   classical
   have := Fintype.ofFinite C
   have h := Market.doctorChoice_doctorOptimal_union (m := admissionsMarket q sp cp)
-    substitutes_admissions lawOfAggregateDemand_admissions s (contractList s o) contractList_doctor
+    substitutes_market lawOfAggregateDemand_market s (contractList s o) contractList_doctor
   rw [doctorOptimal_withPref_contractList, doctorOptimal_eq_graph_residentDA] at h
   exact not_lt_of_doctorChoice_union ((residentDA_stable q sp cp).1 s) h
 

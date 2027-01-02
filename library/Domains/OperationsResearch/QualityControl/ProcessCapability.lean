@@ -13,7 +13,6 @@ public import MathlibExt.Probability.Statistics.StandardizedSelection
 import MathlibExt.Probability.Statistics.Measurement.AffineLaws
 import Mathlib.Algebra.Order.Field.Basic
 import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
@@ -33,11 +32,11 @@ NIST/SEMATECH *e-Handbook of Statistical Methods*, §6.1.6. -/
 noncomputable def processCapabilityIndices (L U μ σ : ℝ) : ℝ × ℝ :=
   ((U - L) / (6 * σ), min ((U - μ) / (3 * σ)) ((μ - L) / (3 * σ)))
 
-/-- For ordered specification limits `L ≤ U` and positive standard deviation `σ`, the
+/-- For real specification limits `L, U` and positive standard deviation `σ`, the
 off-center penalty is `|μ - (L + U) / 2| / (3 * σ)`. In particular `Cₚₖ ≤ Cₚ`, with equality
 precisely at the midpoint. Coincident limits give `Cₚ = 0` and `Cₚₖ ≤ 0`. These are
 algebraic identities for the population indices, with no normality assumption. -/
-theorem processCapabilityIndices_midpoint {L U μ σ : ℝ} (_hLU : L ≤ U) (hσ : 0 < σ) :
+theorem processCapabilityIndices_midpoint {L U μ σ : ℝ} (hσ : 0 < σ) :
     let C := processCapabilityIndices L U μ σ
     let m := (L + U) / 2
     C.2 = C.1 - |μ - m| / (3 * σ) ∧ C.2 ≤ C.1 ∧
@@ -45,34 +44,17 @@ theorem processCapabilityIndices_midpoint {L U μ σ : ℝ} (_hLU : L ≤ U) (h�
   intro C m
   have hd : 0 < 3 * σ := mul_pos (by norm_num) hσ
   have hmin : min (U - μ) (μ - L) = (U - L) / 2 - |μ - m| := by
-    by_cases hμ : μ ≤ m
-    · have hn : μ - L ≤ U - μ := by dsimp [m] at hμ; linarith
-      rw [min_eq_right hn, abs_of_nonpos (sub_nonpos.mpr hμ)]
-      dsimp [m]
-      ring
-    · have hn : U - μ ≤ μ - L := by dsimp [m] at hμ; linarith
-      rw [min_eq_left hn, abs_of_nonneg (sub_nonneg.mpr (le_of_not_ge hμ))]
-      dsimp [m]
-      ring
+    rw [abs, sub_sup]
+    dsimp [m]
+    apply congrArg₂ min <;> ring
   have hsplit : C.2 = C.1 - |μ - m| / (3 * σ) := by
-    change min ((U - μ) / (3 * σ)) ((μ - L) / (3 * σ)) = _
-    rw [min_div_div_right hd.le, hmin, sub_div]
-    have hw : (U - L) / 2 / (3 * σ) = C.1 := by
-      change (U - L) / 2 / (3 * σ) = (U - L) / (6 * σ)
-      rw [div_div, show (2 : ℝ) * (3 * σ) = 6 * σ by ring]
-    rw [hw]
+    dsimp [C, processCapabilityIndices]
+    rw [min_div_div_right hd.le, hmin, sub_div, div_div, show (2 : ℝ) * (3 * σ) = 6 * σ by ring]
   have hle : C.2 ≤ C.1 := by
     rw [hsplit]
     exact sub_le_self _ (div_nonneg (abs_nonneg _) hd.le)
   refine ⟨hsplit, hle, ?_, ?_⟩
-  · rw [hsplit]
-    constructor
-    · intro heq
-      have he : |μ - m| / (3 * σ) = 0 := by linarith
-      have hzero : |μ - m| = 0 := (div_eq_zero_iff.mp he).resolve_right hd.ne'
-      exact sub_eq_zero.mp (abs_eq_zero.mp hzero)
-    · rintro rfl
-      simp
+  · rw [hsplit, sub_eq_self, div_eq_zero_iff, or_iff_left hd.ne', abs_eq_zero, sub_eq_zero]
   · intro heq
     have hz : C.1 = 0 := by change (U - L) / (6 * σ) = 0; rw [heq, sub_self, zero_div]
     exact ⟨hz, hle.trans_eq hz⟩
@@ -103,20 +85,12 @@ theorem processCapability_pass_events {Ω : Type*} (X : Ω → ℝ) (L U a b : �
   refine ⟨?_, ?_, ?_⟩
   · intro hb
     ext ω
-    change (L ≤ X ω ∧ X ω ≤ U) ↔
-      (a + b * L ≤ a + b * X ω ∧ a + b * X ω ≤ a + b * U)
-    simp only [add_le_add_iff_left, mul_le_mul_iff_right₀ hb]
+    simp only [Set.mem_ofPred_eq, add_le_add_iff_left, mul_le_mul_iff_right₀ hb]
   · intro hb
     ext ω
-    change (L ≤ X ω ∧ X ω ≤ U) ↔
-      (a + b * U ≤ a + b * X ω ∧ a + b * X ω ≤ a + b * L)
-    have horder (x y : ℝ) : b * x ≤ b * y ↔ y ≤ x := by
-      rw [← neg_le_neg_iff, ← neg_mul, ← neg_mul, mul_le_mul_iff_right₀ (neg_pos.mpr hb)]
-    simp only [add_le_add_iff_left, horder, and_comm]
+    simp only [Set.mem_ofPred_eq, add_le_add_iff_left, mul_le_mul_left_of_neg hb, and_comm]
   · intro hUL
-    apply Set.eq_empty_iff_forall_notMem.mpr
-    intro ω hω
-    exact (not_le_of_gt hUL) (hω.1.trans hω.2)
+    exact Set.eq_empty_iff_forall_notMem.mpr fun _ hω ↦ hUL.not_ge (hω.1.trans hω.2)
 
 /-- Let `X` be square-integrable under a probability measure, with positive population
 standard deviation `σ`, and let `L, U` be real specification limits (dropping `L ≤ U` is derived

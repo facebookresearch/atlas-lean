@@ -112,14 +112,15 @@ def conjecture : Prop :=
 open MeasureTheory Set
 
 private theorem cauchyGreen_bound (R : ℝ) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ (g : ℂ → ℂ) (M : ℝ), 0 ≤ M →
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ (g : ℂ → ℂ) (M : ℝ),
       (∀ w ∉ Metric.closedBall 0 R, g w = 0) → (∀ w, ‖g w‖ ≤ M) →
       ∀ z, ‖Complex.cauchyGreenTransform g z‖ ≤ C * M := by
   let K := Metric.closedBall (0 : ℂ) (2 * R + 1)
   let A := ∫ t in K, ‖Complex.cauchyGreenKernel t‖
   let B := Real.pi⁻¹ * (volume (Metric.closedBall (0 : ℂ) R)).toReal
   have hA : 0 ≤ A := integral_nonneg fun _ => norm_nonneg _
-  refine ⟨max A B, hA.trans (le_max_left ..), fun g M hM hg hgM z => ?_⟩
+  refine ⟨max A B, hA.trans (le_max_left ..), fun g M hg hgM z => ?_⟩
+  have hM : 0 ≤ M := (norm_nonneg _).trans (hgM 0)
   by_cases hz : ‖z‖ ≤ R + 1
   · calc
       ‖Complex.cauchyGreenTransform g z‖ =
@@ -166,11 +167,15 @@ private theorem cauchyGreen_bound (R : ℝ) :
       _ ≤ max A B * M := mul_le_mul_of_nonneg_right (le_max_right ..) hM
 
 private theorem uniformEquicontinuous_cauchyGreen {ι : Type*} {R M : ℝ}
-    (g : ι → ℂ → ℂ) (hg : ∀ i, Continuous (g i))
+    (g : ι → ℂ → ℂ) (hg : ∀ i, AEStronglyMeasurable (g i))
     (hs : ∀ i w, w ∉ Metric.closedBall 0 R → g i w = 0)
-    (hM : ∀ i w, ‖g i w‖ ≤ M) (hM₀ : 0 ≤ M) :
+    (hM : ∀ i w, ‖g i w‖ ≤ M) :
     UniformEquicontinuous
       (fun i (z : Metric.closedBall (0 : ℂ) R) => Complex.cauchyGreenTransform (g i) z) := by
+  rcases isEmpty_or_nonempty ι with hι | ⟨⟨i₀⟩⟩
+  · rw [Metric.uniformEquicontinuous_iff]
+    exact fun ε hε => ⟨1, one_pos, fun _ _ _ i => isEmptyElim i⟩
+  have hM₀ : 0 ≤ M := (norm_nonneg _).trans (hM i₀ 0)
   let K := Metric.closedBall (0 : ℂ) R
   let L := Metric.closedBall (0 : ℂ) (R + R)
   let q := L.indicator Complex.cauchyGreenKernel
@@ -210,7 +215,7 @@ private theorem uniformEquicontinuous_cauchyGreen {ι : Type*} {R M : ℝ}
       dist (Complex.cauchyGreenTransform (g i) z) (∫ w in K, k (z - w) * g i w) ≤ η * M := by
     have hi (u : ℂ → ℂ) (hu : Integrable u) :
         IntegrableOn (fun w => u (z - w) * g i w) K :=
-      ((hu.comp_sub_left z).mul_bdd (hg i).aestronglyMeasurable
+      ((hu.comp_sub_left z).mul_bdd (hg i)
         (ae_of_all _ (hM i))).integrableOn
     have hmajor : Integrable (fun w => ‖(q - k) (z - w)‖ * M) :=
       (((hq.sub hki).norm).comp_sub_left z).mul_const M
@@ -231,7 +236,7 @@ private theorem uniformEquicontinuous_cauchyGreen {ι : Type*} {R M : ℝ}
   let A (x : K) := ∫ w in K, k (x - w) * g i w
   have hDist : dist (A z) (A z') ≤ m * (η / (m + 1) * M) := by
     have hi (x : K) : IntegrableOn (fun w => k (x - w) * g i w) K :=
-      ((hki.comp_sub_left (x : ℂ)).mul_bdd (hg i).aestronglyMeasurable
+      ((hki.comp_sub_left (x : ℂ)).mul_bdd (hg i)
         (ae_of_all _ (hM i))).integrableOn
     dsimp only [A]
     rw [dist_eq_norm, ← integral_sub (hi z) (hi z')]
@@ -279,15 +284,28 @@ private theorem cauchyGreen_sub {f g : ℂ → ℂ} (hf : Continuous f) (hg : Co
   simp only [Pi.sub_apply, mul_sub]
 
 -- Schauder gives a fixed point of the Cauchy–Green transform followed by the cutoff field.
-private theorem exists_fixed_source {r R M : ℝ} (hr : r < R) (hM₀ : 0 ≤ M)
+private theorem exists_fixed_source {r R M : ℝ} (hr : r ≤ R)
     (Φ : ℂ → ℂ → ℂ) (hΦ : UniformContinuous (Function.uncurry Φ))
     (hΦS : ∀ z ∉ Metric.closedBall 0 r, ∀ w, Φ z w = 0) (hΦM : ∀ z w, ‖Φ z w‖ ≤ M)
     (a : ℂ) :
     ∃ g : ℂ → ℂ, Continuous g ∧ (∀ z ∉ Metric.closedBall 0 R, g z = 0) ∧
       ∀ z, g z = Φ z (a + Complex.cauchyGreenTransform g z - Complex.cauchyGreenTransform g 0) := by
   classical
+  have hM₀ : 0 ≤ M := (norm_nonneg _).trans (hΦM 0 0)
   let K := Metric.closedBall (0 : ℂ) R
   let K' := (Metric.ball (0 : ℂ) R)ᶜ
+  have hΦK' : ∀ z ∈ K', ∀ w, Φ z w = 0 := by
+    intro z hz w
+    have hcl : IsClosed {z : ℂ | Φ z w = 0} :=
+      isClosed_eq (hΦ.continuous.comp (continuous_id.prodMk continuous_const)) continuous_const
+    refine closure_minimal (s := (Metric.closedBall (0 : ℂ) r)ᶜ) (fun y hy => hΦS y hy w) hcl ?_
+    rw [closure_compl]
+    intro hint
+    rcases eq_or_ne r 0 with rfl | hr0
+    · rw [Metric.closedBall_zero, interior_singleton] at hint
+      exact hint
+    · rw [interior_closedBall _ hr0] at hint
+      exact hz (Metric.ball_subset_ball hr hint)
   let g (v : BoundedContinuousFunction K ℂ) (z : ℂ) : ℂ := if hz : z ∈ K then Φ z (v ⟨z, hz⟩) else 0
   have g_in (v : BoundedContinuousFunction K ℂ) (z : K) : g v z = Φ z (v z) :=
     dite_eq_left z.property
@@ -305,8 +323,10 @@ private theorem exists_fixed_source {r R M : ℝ} (hr : r < R) (hM₀ : 0 ≤ M)
         hΦ.continuous.comp (continuous_subtype_val.prodMk v.continuous)
       exact hc.congr (fun z => (g_in v z).symm)
     have h₂ : ContinuousOn (g v) K' := by
-      refine continuousOn_const.congr fun z hz => g_zero v z ?_
-      exact fun hz' => hz (Metric.closedBall_subset_ball hr hz')
+      refine (continuousOn_const (c := (0 : ℂ))).congr fun z hz => ?_
+      by_cases hzK : z ∈ K
+      · exact (g_in v ⟨z, hzK⟩).trans (hΦK' z hz _)
+      · exact g_out v z hzK
     have hU : K ∪ K' = univ := eq_univ_of_forall fun z => by
       by_cases hz : z ∈ Metric.ball (0 : ℂ) R
       · exact Or.inl (Metric.ball_subset_closedBall hz)
@@ -347,7 +367,7 @@ private theorem exists_fixed_source {r R M : ℝ} (hr : r < R) (hM₀ : 0 ≤ M)
       · simp [g_out u z hz, g_out v z hz, hη.le]
     have hTu (z : ℂ) : ‖T u z - T v z‖ ≤ C * η := by
       rw [← cauchyGreen_sub (g_cont u) (g_cont v) (g_sup u) (g_sup v)]
-      exact hCb _ _ hη.le (fun z hz => by simp [g_out u z hz, g_out v z hz]) hgu z
+      exact hCb _ _ (fun z hz => by simp [g_out u z hz, g_out v z hz]) hgu z
     have hdist : dist (F u) (F v) ≤ 2 * (C * η) := by
       refine (BoundedContinuousFunction.dist_le (by positivity)).2 fun z => ?_
       rw [F_eq, F_eq, dist_eq_norm]
@@ -368,10 +388,11 @@ private theorem exists_fixed_source {r R M : ℝ} (hr : r < R) (hM₀ : 0 ≤ M)
     · rintro _ z ⟨v, -, rfl⟩
       rw [Metric.mem_closedBall, dist_zero_right, F_eq]
       exact (norm_sub_le _ _).trans (add_le_add ((norm_add_le _ _).trans
-        (add_le_add le_rfl (hCb _ _ hM₀ (g_out v) (g_bound v) z)))
-        (hCb _ _ hM₀ (g_out v) (g_bound v) 0))
+        (add_le_add le_rfl (hCb _ _ (g_out v) (g_bound v) z)))
+        (hCb _ _ (g_out v) (g_bound v) 0))
     · have h := Metric.uniformEquicontinuous_iff.mp
-        (uniformEquicontinuous_cauchyGreen g g_cont g_out g_bound hM₀)
+        (uniformEquicontinuous_cauchyGreen g (fun v => (g_cont v).aestronglyMeasurable)
+          g_out g_bound)
       apply UniformEquicontinuous.equicontinuous
       rw [Metric.uniformEquicontinuous_iff]
       intro ε hε
@@ -388,7 +409,7 @@ private theorem exists_fixed_source {r R M : ℝ} (hr : r < R) (hM₀ : 0 ≤ M)
   refine ⟨g v, g_cont v, g_out v, fun z => ?_⟩
   by_cases hz : z ∈ K
   · rw [g_in v ⟨z, hz⟩, ← F_eq v ⟨z, hz⟩, hv]
-  · rw [g_out v z hz, hΦS z (fun h => hz (Metric.closedBall_subset_closedBall hr.le h))]
+  · rw [g_out v z hz, hΦS z (fun h => hz (Metric.closedBall_subset_closedBall hr h))]
 
 open Filter Topology
 open scoped ContDiff
@@ -397,12 +418,16 @@ open MathlibExt.Analysis.Complex.HartogsWanted (barDeriv
 
 private theorem cauchyGreen_tendstoUniformly {ι : Type*} {l : Filter ι} {R : ℝ}
     {F : ι → ℂ → ℂ} {f : ℂ → ℂ}
-    (hF : ∀ i, Continuous (F i)) (hf : Continuous f)
+    (hF : ∀ i, Continuous (F i))
     (hFS : ∀ i w, w ∉ Metric.closedBall 0 R → F i w = 0)
-    (hfS : ∀ w ∉ Metric.closedBall 0 R, f w = 0)
     (h : TendstoUniformly F f l) :
     TendstoUniformly (fun i => Complex.cauchyGreenTransform (F i))
       (Complex.cauchyGreenTransform f) l := by
+  rcases l.eq_or_neBot with rfl | hl
+  · exact fun _ _ => Filter.eventually_bot
+  have hf : Continuous f := h.continuous (Frequently.of_forall hF)
+  have hfS : ∀ w ∉ Metric.closedBall 0 R, f w = 0 := fun w hw =>
+    tendsto_nhds_unique (h.tendsto_at w) (tendsto_const_nhds.congr fun i => (hFS i w hw).symm)
   obtain ⟨C, hC, hCb⟩ := cauchyGreen_bound R
   rw [Metric.tendstoUniformly_iff] at h ⊢
   intro ε hε
@@ -411,17 +436,26 @@ private theorem cauchyGreen_tendstoUniformly {ι : Type*} {l : Filter ι} {R : �
   filter_upwards [h δ hδ] with i hi z
   rw [dist_eq_norm, ← cauchyGreen_sub hf (hF i) (hasCompactSupport_of_eq_zero_off_ball hfS)
     (hasCompactSupport_of_eq_zero_off_ball (hFS i))]
-  refine (hCb (f - F i) δ hδ.le (fun w hw => by simp [hfS w hw, hFS i w hw])
+  refine (hCb (f - F i) δ (fun w hw => by simp [hfS w hw, hFS i w hw])
     (fun w => (by simpa [dist_eq_norm] using hi w : ‖(f - F i) w‖ < δ).le) z).trans_lt ?_
   dsimp [δ]
   rw [← mul_div_assoc, div_lt_iff₀ (by positivity)]
   nlinarith
 
-private theorem exists_smooth_approximation {R : ℝ} (hR : 0 < R) {f : ℂ → ℂ}
+private theorem exists_smooth_approximation {R : ℝ} {f : ℂ → ℂ}
     (hf : Continuous f) (hfs : ∀ z ∉ Metric.closedBall 0 R, f z = 0) :
     ∃ F : ℕ → ℂ → ℂ, (∀ n, ContDiff ℝ ∞ (F n)) ∧
       (∀ n z, z ∉ Metric.closedBall 0 (R + 1) → F n z = 0) ∧
       TendstoUniformly F f atTop := by
+  rcases le_or_gt R 0 with hR | hR
+  · have hf0 : f = fun _ => 0 := by
+      refine Continuous.ext_on (dense_compl_singleton (0 : ℂ)) hf continuous_const fun z hz => ?_
+      refine hfs z fun hz' => hz ?_
+      rw [Metric.mem_closedBall, dist_zero_right] at hz'
+      exact norm_le_zero_iff.mp (hz'.trans hR)
+    refine ⟨fun _ _ => 0, fun _ => contDiff_const, fun _ _ _ => rfl, ?_⟩
+    rw [hf0]
+    exact Metric.tendstoUniformly_iff.mpr fun ε hε => Eventually.of_forall fun _ _ => by simpa
   let χ : ContDiffBump (0 : ℂ) := ⟨R, R + 1, hR, by linarith⟩
   have hχ (z : ℂ) : χ z • f z = f z := by
     by_cases hz : z ∈ Metric.closedBall 0 R
@@ -505,10 +539,10 @@ private theorem cauchyGreen_bounded_of_support {g : ℂ → ℂ} {R : ℝ}
   obtain ⟨M, hM⟩ := hg.norm.bddAbove_range_of_hasCompactSupport
     (hasCompactSupport_of_eq_zero_off_ball hs).norm
   have hm (z) := hM (mem_range_self z)
-  exact ⟨C * M, hC g M ((norm_nonneg (g 0)).trans (hm 0)) hs hm⟩
+  exact ⟨C * M, hC g M hs hm⟩
 
 -- Smooth approximation justifies the integrating factor for continuous sources.
-private theorem integrating_factor_for_transform {R : ℝ} (hR : 0 < R)
+private theorem integrating_factor_for_transform {R : ℝ}
     {p q d : ℂ → ℂ} {c : ℂ} (hp : Continuous p) (hq : Continuous q)
     (hpS : ∀ z ∉ Metric.closedBall 0 R, p z = 0)
     (hqS : ∀ z ∉ Metric.closedBall 0 R, q z = 0)
@@ -517,8 +551,8 @@ private theorem integrating_factor_for_transform {R : ℝ} (hR : 0 < R)
     (z w : ℂ) :
     Complex.exp (-Complex.cauchyGreenTransform q z) * d z =
       Complex.exp (-Complex.cauchyGreenTransform q w) * d w := by
-  obtain ⟨P, hP, hPS, hPlim⟩ := exists_smooth_approximation hR hp hpS
-  obtain ⟨Q, hQ, hQS, hQlim⟩ := exists_smooth_approximation hR hq hqS
+  obtain ⟨P, hP, hPS, hPlim⟩ := exists_smooth_approximation hp hpS
+  obtain ⟨Q, hQ, hQS, hQlim⟩ := exists_smooth_approximation hq hqS
   have hps : ∀ z ∉ Metric.closedBall 0 (R + 1), p z = 0 :=
     fun z hz => hpS z (fun h => hz (Metric.closedBall_subset_closedBall (by linarith) h))
   have hqs : ∀ z ∉ Metric.closedBall 0 (R + 1), q z = 0 :=
@@ -527,12 +561,12 @@ private theorem integrating_factor_for_transform {R : ℝ} (hR : 0 < R)
   let V := fun n z => c + Complex.cauchyGreenTransform (P n) z
   let u := Complex.cauchyGreenTransform q
   have hU : TendstoUniformly U u atTop :=
-    cauchyGreen_tendstoUniformly (fun n => (hQ n).continuous) hq hQS hqs hQlim
+    cauchyGreen_tendstoUniformly (fun n => (hQ n).continuous) hQS hQlim
   have hV : TendstoUniformly V d atTop := by
     have hc : TendstoUniformly (fun (_ : ℕ) (_ : ℂ) => c) (fun _ => c) atTop :=
       Metric.tendstoUniformly_iff.mpr fun ε hε => Eventually.of_forall fun _ _ => by simpa
     have h := hc.add
-      (cauchyGreen_tendstoUniformly (fun n => (hP n).continuous) hp hPS hps hPlim)
+      (cauchyGreen_tendstoUniformly (fun n => (hP n).continuous) hPS hPlim)
     rw [funext hd]
     exact h
   obtain ⟨Bq, hBq⟩ := hq.norm.bddAbove_range_of_hasCompactSupport
@@ -574,8 +608,7 @@ private theorem integrating_factor_for_transform {R : ℝ} (hR : 0 < R)
     simp [b, hPS n z hz, hQS n z hz]
   have hbDiff (n) : ContDiff ℝ ∞ (b n) :=
     (hUS n).neg.cexp.mul ((hP n).sub ((hQ n).mul (hVS n)))
-  have hbTrans := cauchyGreen_tendstoUniformly (fun n => (hbDiff n).continuous)
-    (continuous_const (y := (0 : ℂ))) hbS (fun _ _ => rfl) hb
+  have hbTrans := cauchyGreen_tendstoUniformly (fun n => (hbDiff n).continuous) hbS hb
   have hb0 (x : ℂ) : Complex.cauchyGreenTransform (fun _ => 0) x = 0 := by
     simp [Complex.cauchyGreenTransform_apply]
   let L (n : ℕ) (x : ℂ) := E n x * V n x - Complex.cauchyGreenTransform (b n) x
@@ -614,14 +647,14 @@ private theorem integrating_factor_for_transform {R : ℝ} (hR : 0 < R)
     simpa only [hb0, sub_zero] using h
   exact tendsto_nhds_unique (hlim z) ((hlim w).congr fun n => (hLconst n).symm)
 
-private theorem holomorphic_transform_of_zero_on {R : ℝ} (hR : 0 < R) {g : ℂ → ℂ}
+private theorem holomorphic_transform_of_zero_on {R : ℝ} {g : ℂ → ℂ}
     (hg : Continuous g) (hgS : ∀ z ∉ Metric.closedBall 0 R, g z = 0)
     {U : Set ℂ} (hU : IsOpen U) (hgU : ∀ z ∈ U, g z = 0) :
     DifferentiableOn ℂ (Complex.cauchyGreenTransform g) U := by
   intro z hz
   obtain ⟨δ, hδ, hball⟩ := Metric.isOpen_iff.mp hU z hz
   let χ : ContDiffBump z := ⟨δ / 2, δ, half_pos hδ, half_lt_self hδ⟩
-  obtain ⟨P, hP, hPS, hPlim⟩ := exists_smooth_approximation hR hg hgS
+  obtain ⟨P, hP, hPS, hPlim⟩ := exists_smooth_approximation hg hgS
   let Q (n : ℕ) (w : ℂ) := (1 - χ w) • P n w
   have hχ (w : ℂ) : (1 - χ w) • g w = g w := by
     by_cases hw : w ∈ Metric.ball z δ
@@ -648,8 +681,7 @@ private theorem holomorphic_transform_of_zero_on {R : ℝ} (hR : 0 < R) {g : ℂ
   let V := Metric.ball z (δ / 2)
   have hA : TendstoUniformly (fun n => Complex.cauchyGreenTransform (Q n))
       (Complex.cauchyGreenTransform g) atTop :=
-    cauchyGreen_tendstoUniformly (fun n => (hQ n).continuous) hg hQS
-      (fun w hw => hgS w (fun h => hw (Metric.closedBall_subset_closedBall (by linarith) h))) hQlim
+    cauchyGreen_tendstoUniformly (fun n => (hQ n).continuous) hQS hQlim
   have hHol (n) : DifferentiableOn ℂ (Complex.cauchyGreenTransform (Q n)) V := by
     intro w hw
     apply DifferentiableAt.differentiableWithinAt
@@ -694,7 +726,7 @@ private theorem transform_barDeriv_of_const_off_ball {f : ℂ → ℂ} {R : ℝ}
   dsimp [F]
   ring
 
-private theorem finite_separation {ι : Type*} [Finite ι] {R : ℝ} (hR : 0 < R)
+private theorem finite_separation {ι : Type*} [Finite ι] {R : ℝ}
     {f : ι → ℂ → ℂ} (hf : ∀ i, Continuous (f i))
     (hfs : ∀ i z, z ∉ Metric.closedBall 0 R → f i z = f i 0)
     (hinj : ∀ z, Function.Injective fun i => f i z) :
@@ -703,23 +735,23 @@ private theorem finite_separation {ι : Type*} [Finite ι] {R : ℝ} (hR : 0 < R
   have he (i j : ι) : ∀ᶠ δ in l, i ≠ j → ∀ z, δ ≤ dist (f i z) (f j z) := by
     by_cases hij : i = j
     · exact Eventually.of_forall fun _ h => (h hij).elim
-    obtain ⟨x, -, hx⟩ := (isCompact_closedBall (0 : ℂ) R).exists_isMinOn
-      ⟨0, Metric.mem_closedBall_self hR.le⟩ ((hf i).dist (hf j)).continuousOn
+    obtain ⟨x, -, hx⟩ := (isCompact_closedBall (0 : ℂ) (max R 0)).exists_isMinOn
+      ⟨0, Metric.mem_closedBall_self (le_max_right _ _)⟩ ((hf i).dist (hf j)).continuousOn
     have hpos : 0 < dist (f i x) (f j x) := dist_pos.mpr (fun h => hij (hinj x h))
     have hsmall : ∀ᶠ δ in l, δ < dist (f i x) (f j x) :=
       nhdsWithin_le_nhds (Iio_mem_nhds hpos)
     filter_upwards [hsmall] with δ hδ _ z
     by_cases hz : z ∈ Metric.closedBall (0 : ℂ) R
-    · exact hδ.le.trans (hx hz)
+    · exact hδ.le.trans (hx (Metric.closedBall_subset_closedBall (le_max_left _ _) hz))
     · rw [hfs i z hz, hfs j z hz]
-      exact hδ.le.trans (hx (Metric.mem_closedBall_self hR.le))
+      exact hδ.le.trans (hx (Metric.mem_closedBall_self (le_max_right _ _)))
   have hAll := eventually_all.mpr fun i => eventually_all.mpr fun j => he i j
   have hPos : ∀ᶠ δ in l, 0 < δ := self_mem_nhdsWithin
   exact (hPos.and hAll).exists
 
 -- Match the field to each track’s antiholomorphic derivative in a disjoint tube around it.
 private theorem exists_trajectory_smooth_tracks {ι : Type*} [Finite ι] {r R : ℝ}
-    (hR : 0 < R) (f : ι → ℂ → ℂ)
+    (f : ι → ℂ → ℂ)
     (hf : ∀ i, ContDiff ℝ ∞ (f i))
     (hfs : ∀ i z, z ∉ Metric.closedBall 0 R → f i z = f i 0)
     (hfh : ∀ i, DifferentiableOn ℂ (f i) (Metric.ball 0 r))
@@ -729,7 +761,7 @@ private theorem exists_trajectory_smooth_tracks {ι : Type*} [Finite ι] {r R : 
       ∀ i z, v z ≠ f i z := by
   classical
   let instFintype : Fintype ι := Fintype.ofFinite ι
-  obtain ⟨δ, hδ, hgap⟩ := finite_separation hR (fun i => (hf i).continuous) hfs hinj
+  obtain ⟨δ, hδ, hgap⟩ := finite_separation (fun i => (hf i).continuous) hfs hinj
   let χ : ContDiffBump (0 : ℂ) := ⟨δ / 4, δ / 2, by positivity, by linarith⟩
   let b := fun i => barDeriv (f i)
   have hb (i) : Continuous (b i) := (barDeriv_smooth (hf i)).continuous
@@ -789,7 +821,7 @@ private theorem exists_trajectory_smooth_tracks {ι : Type*} [Finite ι] {r R : 
   obtain ⟨M, hM⟩ := hΦcont.norm.bddAbove_range_of_hasCompactSupport hΦc.norm
   have hΦM (z w) : ‖Φ z w‖ ≤ M := hM (mem_range_self (z, w))
   obtain ⟨g, hg, hgS, hFixed⟩ := exists_fixed_source (R := R + 1)
-    (by linarith) ((norm_nonneg _).trans (hΦM 0 0))
+    (by linarith)
     Φ (hΦcont.uniformContinuous_of_tendsto_cocompact hΦc.is_zero_at_infty) hΦS hΦM a
   let v (z) := a + Complex.cauchyGreenTransform g z - Complex.cauchyGreenTransform g 0
   have hv : Continuous v := by
@@ -806,8 +838,7 @@ private theorem exists_trajectory_smooth_tracks {ι : Type*} [Finite ι] {r R : 
     change χ _ • barDeriv (f i) z = 0
     rw [barDeriv_eq_zero_of_differentiableAt hdi, smul_zero]
   have hvHol : DifferentiableOn ℂ v (Metric.ball 0 r) := by
-    have hT := holomorphic_transform_of_zero_on (by linarith : 0 < R + 1) hg hgS
-      Metric.isOpen_ball hgU
+    have hT := holomorphic_transform_of_zero_on hg hgS Metric.isOpen_ball hgU
     exact (hT.const_add a).sub (differentiableOn_const _)
   refine ⟨v, hvHol, hv0, fun i z => ?_⟩
   let d : ℂ → ℂ := v - f i
@@ -850,8 +881,7 @@ private theorem exists_trajectory_smooth_tracks {ι : Type*} [Finite ι] {r R : 
     rw [transform_barDeriv_of_const_off_ball (hf i) (hfs i) w]
     dsimp [b]
     ring
-  have he := integrating_factor_for_transform (by linarith : 0 < R + 1)
-    hp hq hpS hqS hdEq hEq z 0
+  have he := integrating_factor_for_transform hp hq hpS hqS hdEq hEq z 0
   intro hz
   have hz' : d z = 0 := sub_eq_zero.mpr hz
   rw [hz', mul_zero, eq_comm, mul_eq_zero] at he
@@ -869,9 +899,12 @@ private theorem mem_disc {z : ℂ} : z ∈ UnitDisc ↔ ‖z‖ < 1 := by
 private theorem finite_tracks_on_ball {ι : Type*} [Finite ι] (f : ι → ℂ → ℂ)
     (hf : ∀ i, DifferentiableOn ℂ (f i) UnitDisc)
     (hsep : ∀ z ∈ UnitDisc, Function.Injective fun i => f i z)
-    {r : ℝ} (hr : 0 < r) (hr' : r < 1) (a : ℂ) (ha : ∀ i, a ≠ f i 0) :
+    {r : ℝ} (hr' : r < 1) (a : ℂ) (ha : ∀ i, a ≠ f i 0) :
     ∃ v : ℂ → ℂ, DifferentiableOn ℂ v (Metric.ball 0 r) ∧ v 0 = a ∧
       ∀ i z, z ∈ Metric.ball 0 r → v z ≠ f i z := by
+  rcases le_or_gt r 0 with hr | hr
+  · exact ⟨fun _ => a, differentiableOn_const _, rfl, fun i z hz =>
+      absurd (dist_nonneg.trans_lt (Metric.mem_ball.mp hz)) (not_lt.mpr hr)⟩
   let χ : ContDiffBump (0 : ℂ) := ⟨r, 1, hr, hr'⟩
   let p (z : ℂ) := χ z • z
   have hp z : p z ∈ UnitDisc := by
@@ -898,7 +931,7 @@ private theorem finite_tracks_on_ball {ι : Type*} [Finite ι] (f : ι → ℂ �
     intro z hz
     change f i (p z) = f i z
     rw [hid z hz]
-  obtain ⟨v, hv, hv0, hav⟩ := exists_trajectory_smooth_tracks zero_lt_one t ht htz htD
+  obtain ⟨v, hv, hv0, hav⟩ := exists_trajectory_smooth_tracks t ht htz htD
     (fun z => hsep _ (hp z)) a (fun i => by simpa [t, hp0] using ha i)
   exact ⟨v, hv, hv0, fun i z hz => by simpa [t, hid z hz] using hav i z⟩
 
@@ -906,10 +939,13 @@ private noncomputable def period : ℂ := 2 * Real.pi * Complex.I
 
 private noncomputable def projectLift (w : ℂ) := Complex.exp (Complex.cosh w * period)
 
-private theorem log_on_ball {r : ℝ} (hr : 0 < r) {f : ℂ → ℂ}
+private theorem log_on_ball {r : ℝ} {f : ℂ → ℂ}
     (hf : DifferentiableOn ℂ f (Metric.ball 0 r)) (hn : ∀ z ∈ Metric.ball 0 r, f z ≠ 0) :
     ∃ L : ℂ → ℂ, DifferentiableOn ℂ L (Metric.ball 0 r) ∧
       L 0 = Complex.log (f 0) ∧ ∀ z ∈ Metric.ball 0 r, Complex.exp (L z) = f z := by
+  rcases le_or_gt r 0 with hr | hr
+  · exact ⟨fun _ => Complex.log (f 0), differentiableOn_const _, rfl, fun z hz =>
+      absurd (dist_nonneg.trans_lt (Metric.mem_ball.mp hz)) (not_lt.mpr hr)⟩
   let U := Metric.ball (0 : ℂ) r
   have hz : (0 : ℂ) ∈ U := Metric.mem_ball_self hr
   have instContractible : ContractibleSpace U := (convex_ball _ _).contractibleSpace ⟨0, hz⟩
@@ -932,14 +968,14 @@ private noncomputable def liftBase (a : ℂ) : ℂ :=
   let c := Complex.log a / period
   Complex.log (c + Complex.exp (Complex.log (c ^ 2 - 1) / 2))
 
-private theorem lift_omitting {r : ℝ} (hr : 0 < r) {f : ℂ → ℂ}
+private theorem lift_omitting {r : ℝ} {f : ℂ → ℂ}
     (hf : DifferentiableOn ℂ f (Metric.ball 0 r))
     (h0 : ∀ z ∈ Metric.ball 0 r, f z ≠ 0) (h1 : ∀ z ∈ Metric.ball 0 r, f z ≠ 1) :
     ∃ L : ℂ → ℂ, DifferentiableOn ℂ L (Metric.ball 0 r) ∧ L 0 = liftBase (f 0) ∧
       ∀ z ∈ Metric.ball 0 r, projectLift (L z) = f z := by
   let U := Metric.ball (0 : ℂ) r
   have hp : period ≠ 0 := by simp [period, Real.pi_ne_zero]
-  obtain ⟨l, hl, hl0, he⟩ := log_on_ball hr hf h0
+  obtain ⟨l, hl, hl0, he⟩ := log_on_ball hf h0
   let c z := l z / period
   have hc : DifferentiableOn ℂ c U := hl.div_const _
   have hce z (hz : z ∈ U) : Complex.exp (c z * period) = f z := by
@@ -950,7 +986,7 @@ private theorem lift_omitting {r : ℝ} (hr : 0 < r) {f : ℂ → ℂ}
     apply h1 z hz
     rw [← hce z hz]
     rcases heq with h | h <;> simp [h, period, Complex.exp_two_pi_mul_I, Complex.exp_neg]
-  obtain ⟨m, hm, hm0, hme⟩ := log_on_ball hr ((hc.pow 2).sub_const 1) hcn
+  obtain ⟨m, hm, hm0, hme⟩ := log_on_ball ((hc.pow 2).sub_const 1) hcn
   let b z := Complex.exp (m z / 2)
   have hb : DifferentiableOn ℂ b U := (hm.div_const 2).cexp
   have hprod z (hz : z ∈ U) : (c z + b z) * (c z - b z) = 1 := by
@@ -958,7 +994,7 @@ private theorem lift_omitting {r : ℝ} (hr : 0 < r) {f : ℂ → ℂ}
       dsimp only [b]
       rw [sq, ← Complex.exp_add, show m z / 2 + m z / 2 = m z by ring, hme z hz, Pi.pow_apply]
     linear_combination -h
-  obtain ⟨L, hL, hL0, hLe⟩ := log_on_ball hr (hc.add hb)
+  obtain ⟨L, hL, hL0, hLe⟩ := log_on_ball (hc.add hb)
     (fun z hz h => by
       change c z + b z = 0 at h
       simpa [h] using hprod z hz)
@@ -1074,13 +1110,33 @@ private theorem lift_lipschitz {s R : ℝ} (hs : s < R) :
       (Metric.ball_subset_ball hs.le hz))) hder hy hx
 
 private theorem locallyUniform_of_joint {ι : Type*} {l : Filter ι} {g : ℂ → ℂ}
-    {G : ι → ℂ → ℂ} {U : Set ℂ} (ho : IsOpen U) (hc : ContinuousOn g U)
+    {G : ι → ℂ → ℂ} {U : Set ℂ}
     (h : ∀ x ∈ U, Tendsto (fun p : ι × ℂ => G p.1 p.2) (l ×ˢ 𝓝 x) (𝓝 (g x))) :
     TendstoLocallyUniformlyOn G g l U := by
-  apply ho.tendstoLocallyUniformlyOn_iff_forall_tendsto.mpr
-  intro x hx
-  exact (((hc.continuousAt (ho.mem_nhds hx)).tendsto.comp tendsto_snd).prodMk_nhds
-    (h x hx)).mono_right (nhds_le_uniformity _)
+  rw [Metric.tendstoLocallyUniformlyOn_iff]
+  rcases l.eq_or_neBot with rfl | hl
+  · exact fun ε _ x _ => ⟨univ, Filter.univ_mem, Filter.eventually_bot⟩
+  have hc : ∀ x ∈ U, Tendsto g (𝓝[U] x) (𝓝 (g x)) := by
+    intro x hx
+    rw [Metric.tendsto_nhds]
+    intro ε hε
+    obtain ⟨pa, hpa, pb, hpb, hab⟩ := Filter.eventually_prod_iff.mp
+      (Metric.tendsto_nhds.mp (h x hx) (ε / 2) (half_pos hε))
+    filter_upwards [nhdsWithin_le_nhds hpb, self_mem_nhdsWithin] with y hy hyU
+    have hlim : Tendsto (fun i => G i y) l (𝓝 (g y)) :=
+      (h y hyU).comp (tendsto_id.prodMk tendsto_const_nhds)
+    have := le_of_tendsto (hlim.dist tendsto_const_nhds) (hpa.mono fun i hi => (hab hi hy).le)
+    linarith
+  intro ε hε x hx
+  obtain ⟨pa, hpa, pb, hpb, hab⟩ := Filter.eventually_prod_iff.mp
+    (Metric.tendsto_nhds.mp (h x hx) (ε / 2) (half_pos hε))
+  have hc' := Metric.tendsto_nhds.mp (hc x hx) (ε / 2) (half_pos hε)
+  refine ⟨{y | pb y} ∩ {y | dist (g y) (g x) < ε / 2},
+    Filter.inter_mem (nhdsWithin_le_nhds hpb) hc', ?_⟩
+  filter_upwards [hpa] with i hi y hy
+  calc dist (g y) (G i y) ≤ dist (g y) (g x) + dist (g x) (G i y) := dist_triangle _ _ _
+    _ < ε / 2 + ε / 2 := add_lt_add hy.2 (by rw [dist_comm]; exact hab hi hy.1)
+    _ = ε := add_halves ε
 
 private theorem limit_lifts {ι : Type*} (u : Ultrafilter ι) (L : ι → ℂ → ℂ) (b : ℂ)
     (h0 : ∀ i, L i 0 = b)
@@ -1125,22 +1181,7 @@ private theorem limit_lifts {ι : Type*} (u : Ultrafilter ι) (L : ι → ℂ �
         fun {_} hi {_} hy => hi x hxs _ hy⟩)
     simpa using (tendsto_const_nhds (x := C)).mul
       ((tendsto_const_nhds (x := x)).dist (tendsto_snd (f := (u : Filter ι)) (g := 𝓝 x)))
-  have hc : ContinuousOn g UnitDisc := by
-    intro x hx
-    obtain ⟨s, hs, hs'⟩ := exists_between (mem_disc.mp hx)
-    have hxs : x ∈ Metric.ball (0 : ℂ) s := by simpa [Metric.mem_ball] using hs
-    obtain ⟨C, -, hC⟩ := lip s hs'
-    apply ContinuousAt.continuousWithinAt
-    rw [ContinuousAt, Metric.tendsto_nhds]
-    intro ε hε
-    have hev : ∀ᶠ y in 𝓝 x, C * dist y x < ε := ((continuousAt_const.mul
-      (continuousAt_id.dist continuousAt_const)).eventually_lt continuousAt_const
-        (by simpa using hε))
-    filter_upwards [Metric.isOpen_ball.mem_nhds hxs, hev] with y hy he
-    refine lt_of_le_of_lt (le_of_tendsto ((hpt y (Metric.ball_subset_ball hs'.le hy)).dist
-      (hpt x hx)) ?_) he
-    exact hC.mono fun i hi => hi y hy x hxs
-  have hlim := locallyUniform_of_joint (U := UnitDisc) Metric.isOpen_ball hc joint
+  have hlim := locallyUniform_of_joint (U := UnitDisc) joint
   refine ⟨g, ?_, hg0, joint⟩
   intro x hx
   obtain ⟨s, hs, hs'⟩ := exists_between (mem_disc.mp hx)
@@ -1176,11 +1217,11 @@ private theorem extend_normalized {ι : Type*} (F : ι → ℂ → ℂ)
     have sub : Metric.ball (0 : ℂ) (ρ j) ⊆ UnitDisc := Metric.ball_subset_ball (hr j).2.le
     obtain ⟨v, hv, hv0, hvS⟩ := finite_tracks_on_ball (fun i : S j => F i)
       (fun i => hd i) (fun z hz i k he => Subtype.ext (hinj z hz he))
-      (hr j).1 (hr j).2 a (fun i => ha i)
+      (hr j).2 a (fun i => ha i)
     have hn z (hz : z ∈ Metric.ball (0 : ℂ) (ρ j)) : v z ≠ 1 := by
       rw [← h₁ z (sub hz)]
       exact hvS ⟨i₁, by simp [S]⟩ _ hz
-    obtain ⟨L, hL, hL0, hLe⟩ := lift_omitting (hr j).1 hv (fun z hz => by
+    obtain ⟨L, hL, hL0, hLe⟩ := lift_omitting hv (fun z hz => by
       rw [← h₀ z (sub hz)]
       exact hvS ⟨i₀, by simp [S]⟩ _ hz) hn
     refine ⟨L, hL0.trans (congrArg _ hv0), hL, (hLe 0 (Metric.mem_ball_self (hr j).1)).trans hv0,
@@ -1222,7 +1263,7 @@ private theorem extend_normalized {ι : Type*} (F : ι → ℂ → ℂ)
       ).filter_mono (Ultrafilter.of_le _)
   let d j z := projectLift (L j z) - F i z
   have hlim : TendstoLocallyUniformlyOn d (g - F i) (u : Filter J) U := by
-    apply locallyUniform_of_joint Metric.isOpen_ball (((hg.sub (hd i)).mono hU).continuousOn)
+    apply locallyUniform_of_joint
     intro y hy
     exact ((hproj.continuous.continuousAt.tendsto.comp (hjoint y (hU hy))).sub
       (((hd i).continuousOn.continuousAt (Metric.isOpen_ball.mem_nhds (hU hy))).tendsto.comp
@@ -1235,7 +1276,7 @@ private theorem extend_normalized {ι : Type*} (F : ι → ℂ → ℂ)
       (hLS j i hj.2 z (Metric.ball_subset_ball hj.1.le hz))
   apply sub_ne_zero.mp
   exact hlim.ne_zero_of_exists_ne_zero hdiff Metric.isOpen_ball (convex_ball _ _).isPreconnected
-    hav ⟨0, hzero, sub_ne_zero.mpr (hg0 ▸ ha i)⟩ x hxs
+    hav ⟨0, hzero, sub_ne_zero.mpr (by rw [hg0]; exact ha i)⟩ x hxs
 
 private theorem exists_disjoint_track (T : Set (ℂ → ℂ)) (hT : ∀ f ∈ T, AnalyticOn ℂ f UnitDisc)
     (hsep : T.Pairwise (fun f g => ∀ z ∈ UnitDisc, f z ≠ g z)) (a : ℂ)

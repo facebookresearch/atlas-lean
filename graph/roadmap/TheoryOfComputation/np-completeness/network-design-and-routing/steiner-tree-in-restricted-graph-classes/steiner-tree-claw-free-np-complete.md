@@ -8,18 +8,6 @@ Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP
 
 The proof has two independent parts: [STEINER TREE IN GRAPHS (unit weights) for claw-free graphs belongs to NP](steiner-tree-claw-free-mem-np.md), and [SAT reduces to STEINER TREE IN GRAPHS (unit weights) for claw-free graphs](sat-dec-poly-many-one-red-steiner-tree-c-3.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
 
-## Depends on
-
-- [The STEINER TREE IN GRAPHS (unit weights) for claw-free graphs decision problem](steiner-tree-claw-free-dec.md)
-- [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)
-
-## Proof depends on
-
-- [STEINER TREE IN GRAPHS (unit weights) for claw-free graphs belongs to NP](steiner-tree-claw-free-mem-np.md)
-- [SAT reduces to STEINER TREE IN GRAPHS (unit weights) for claw-free graphs](sat-dec-poly-many-one-red-steiner-tree-c-3.md)
-- [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
-
 ## Sources
 
 - H. L. Bodlaender, N. Brettell, M. Johnson, G. Paesani, D. Paulusma and E. J. van Leeuwen, "Steiner trees for hereditary graph classes: a treewidth perspective", Theoretical Computer Science 867 (2021), 30-39, doi:10.1016/j.tcs.2021.03.012 (arXiv:2004.07492), Lemma 8 ("The unweighted Vertex Steiner Tree problem is NP-complete for line graphs") and the proof of Theorem 2 ("the class of claw-free graphs, which in turn contains the class of line graphs").

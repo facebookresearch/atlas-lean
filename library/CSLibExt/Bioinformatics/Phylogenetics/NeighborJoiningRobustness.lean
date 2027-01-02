@@ -11,8 +11,8 @@ public import CSLibExt.Bioinformatics.Phylogenetics.NeighborJoining
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Analysis.Convex.Combination
 import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
@@ -111,93 +111,30 @@ private lemma cpt_list {S B : Finset X} (h : Disjoint S B ∨ S ⊆ B ∨ B ⊆ 
     · exact h₂ t ht h'
     · exact htB h'
 
-private lemma sum_univ_eq_three (f : X → ℝ) {x y k : X} (hxy : x ≠ y) (hxk : x ≠ k)
-    (hyk : y ≠ k) :
-    ∑ z, f z = f x + f y + f k + ∑ z ∈ ((univ.erase x).erase y).erase k, f z := by
-  rw [← add_sum_erase univ f (mem_univ x),
-    ← add_sum_erase (univ.erase x) f (mem_erase.mpr ⟨hxy.symm, mem_univ y⟩),
-    ← add_sum_erase ((univ.erase x).erase y) f
-      (mem_erase.mpr ⟨hyk.symm, mem_erase.mpr ⟨hxk.symm, mem_univ k⟩⟩)]
-  ring
+/-- The six-point term `D x y + D a z + D b z - D a b - D x z - D y z`. For `a = x` it is the
+four-point term `D x y + D b z - D x b - D y z`. -/
+private def six (D : X → X → ℝ) (x y a b z : X) : ℝ :=
+  D x y + D a z + D b z - D a b - D x z - D y z
 
-private lemma sum_univ_eq_four (f : X → ℝ) {x y a b : X} (hxy : x ≠ y) (hxa : x ≠ a)
-    (hxb : x ≠ b) (hya : y ≠ a) (hyb : y ≠ b) (hab : a ≠ b) :
-    ∑ z, f z = f x + f y + f a + f b +
-      ∑ z ∈ (((univ.erase x).erase y).erase a).erase b, f z := by
-  rw [← add_sum_erase univ f (mem_univ x),
-    ← add_sum_erase (univ.erase x) f (mem_erase.mpr ⟨hxy.symm, mem_univ y⟩),
-    ← add_sum_erase ((univ.erase x).erase y) f
-      (mem_erase.mpr ⟨hya.symm, mem_erase.mpr ⟨hxa.symm, mem_univ a⟩⟩),
-    ← add_sum_erase (((univ.erase x).erase y).erase a) f
-      (mem_erase.mpr ⟨hab.symm, mem_erase.mpr ⟨hyb.symm, mem_erase.mpr ⟨hxb.symm,
-        mem_univ b⟩⟩⟩)]
-  ring
-
-private lemma card_erase_three {x y k : X} (hxy : x ≠ y) (hxk : x ≠ k) (hyk : y ≠ k) :
-    ((((univ.erase x).erase y).erase k).card : ℝ) = Fintype.card X - 3 := by
-  have h1 := card_erase_add_one (mem_univ x)
-  have h2 := card_erase_add_one (mem_erase.mpr ⟨hxy.symm, mem_univ y⟩)
-  have h3 := card_erase_add_one
-    (mem_erase.mpr ⟨hyk.symm, mem_erase.mpr ⟨hxk.symm, mem_univ k⟩⟩)
-  rw [card_univ] at h1
-  have : (((univ.erase x).erase y).erase k).card + 3 = Fintype.card X := by omega
-  rw [← this]
-  push_cast
-  ring
-
-private lemma card_erase_four {x y a b : X} (hxy : x ≠ y) (hxa : x ≠ a)
-    (hxb : x ≠ b) (hya : y ≠ a) (hyb : y ≠ b) (hab : a ≠ b) :
-    (((((univ.erase x).erase y).erase a).erase b).card : ℝ) = Fintype.card X - 4 := by
-  have h1 := card_erase_add_one (mem_univ x)
-  have h2 := card_erase_add_one (mem_erase.mpr ⟨hxy.symm, mem_univ y⟩)
-  have h3 := card_erase_add_one
-    (mem_erase.mpr ⟨hya.symm, mem_erase.mpr ⟨hxa.symm, mem_univ a⟩⟩)
-  have h4 := card_erase_add_one
-    (mem_erase.mpr ⟨hab.symm, mem_erase.mpr ⟨hyb.symm, mem_erase.mpr ⟨hxb.symm,
-        mem_univ b⟩⟩⟩)
-  rw [card_univ] at h1
-  have : ((((univ.erase x).erase y).erase a).erase b).card + 4 = Fintype.card X := by omega
-  rw [← this]
-  push_cast
-  ring
-
-private lemma nj_sub_nj_three {D : X → X → ℝ} (hDsymm : ∀ x y, D x y = D y x)
-    (hD0 : ∀ x, D x x = 0) {x y k : X} (hxy : x ≠ y) (hxk : x ≠ k) (hyk : y ≠ k) :
-    nj D x y - nj D x k = ∑ z ∈ ((univ.erase x).erase y).erase k,
-      (D x y + D k z - D x k - D y z) := by
-  have hs : ∑ z ∈ ((univ.erase x).erase y).erase k, (D x y + D k z - D x k - D y z) =
-      ((((univ.erase x).erase y).erase k).card : ℝ) * (D x y - D x k) +
-        ∑ z ∈ ((univ.erase x).erase y).erase k, D k z -
-        ∑ z ∈ ((univ.erase x).erase y).erase k, D y z := by
-    simp only [sum_sub_distrib, sum_add_distrib, sum_const, nsmul_eq_mul]
+/-- Let `D` be symmetric with zero diagonal, and let `x, y, a, b` be distinct, except that `x = a`
+is allowed. Then the Q-value of `x, y` minus that of `a, b` is the sum of the six-point terms over
+the other taxa. -/
+private lemma nj_sub_nj {D : X → X → ℝ} (hDsymm : ∀ x y, D x y = D y x) (hD0 : ∀ x, D x x = 0)
+    {x y a b : X} (hxy : x ≠ y) (hxb : x ≠ b) (hya : y ≠ a) (hyb : y ≠ b) (hab : a ≠ b) :
+    nj D x y - nj D a b = ∑ z ∈ ({x, y, a, b} : Finset X)ᶜ, six D x y a b z := by
+  have h := sum_compl_add_sum {x, y, a, b} (six D x y a b)
+  have hu : ∑ z, six D x y a b z = nj D x y - nj D a b + 2 * (D x y - D a b) := by
+    simp only [six, nj, sum_sub_distrib, sum_add_distrib, sum_const, card_univ, nsmul_eq_mul]
     ring
-  rw [hs, card_erase_three hxy hxk hyk]
-  unfold nj
-  rw [sum_univ_eq_three (D y) hxy hxk hyk, sum_univ_eq_three (D k) hxy hxk hyk]
-  linear_combination (-1 : ℝ) * hDsymm y x + hDsymm k x + hDsymm k y - hD0 y + hD0 k
-
-private lemma nj_sub_nj_four {D : X → X → ℝ} (hDsymm : ∀ x y, D x y = D y x)
-    (hD0 : ∀ x, D x x = 0) {x y a b : X} (hxy : x ≠ y) (hxa : x ≠ a)
-    (hxb : x ≠ b) (hya : y ≠ a) (hyb : y ≠ b) (hab : a ≠ b) :
-    nj D x y - nj D a b = ∑ z ∈ (((univ.erase x).erase y).erase a).erase b,
-      (D x y + D a z + D b z - D a b - D x z - D y z) := by
-  have hs : ∑ z ∈ (((univ.erase x).erase y).erase a).erase b,
-      (D x y + D a z + D b z - D a b - D x z - D y z) =
-      (((((univ.erase x).erase y).erase a).erase b).card : ℝ) * (D x y - D a b) +
-        ∑ z ∈ (((univ.erase x).erase y).erase a).erase b, D a z +
-        ∑ z ∈ (((univ.erase x).erase y).erase a).erase b, D b z -
-        ∑ z ∈ (((univ.erase x).erase y).erase a).erase b, D x z -
-        ∑ z ∈ (((univ.erase x).erase y).erase a).erase b, D y z := by
-    simp only [sum_sub_distrib, sum_add_distrib, sum_const, nsmul_eq_mul]
-    ring
-  rw [hs, card_erase_four hxy hxa hxb hya hyb hab]
-  unfold nj
-  rw [sum_univ_eq_four (D x) hxy hxa hxb hya hyb hab,
-    sum_univ_eq_four (D y) hxy hxa hxb hya hyb hab,
-    sum_univ_eq_four (D a) hxy hxa hxb hya hyb hab,
-    sum_univ_eq_four (D b) hxy hxa hxb hya hyb hab]
-  linear_combination (-1 : ℝ) * hDsymm y x + hDsymm b a + hDsymm a x + hDsymm b x +
-    hDsymm a y + hDsymm b y - hD0 x - hD0 y + hD0 a + hD0 b
+  have hT : ∑ z ∈ {x, y, a, b}, six D x y a b z = 2 * (D x y - D a b) := by
+    rcases eq_or_ne x a with rfl | hxa
+    · rw [insert_eq_of_mem (by simp), sum_insert (by simp [hya, hyb]), sum_pair hab]
+      simp only [six, hD0]
+      linarith [hDsymm x y, hDsymm x b, hDsymm y b]
+    · rw [sum_insert (by simp [*]), sum_insert (by simp [*]), sum_pair hab]
+      simp only [six, hD0]
+      linarith [hDsymm x y, hDsymm a b, hDsymm x a, hDsymm x b, hDsymm y a, hDsymm y b]
+  linarith
 
 omit [Fintype X] in
 /-- Every side with at least two taxa contains a two-element side. -/
@@ -266,110 +203,86 @@ private lemma decomp {E : Type*} {A : E → Finset X}
     · exact Or.inl hz
     · exact Or.inr (hmem z hz)
 
-private lemma le_sum_of_two {E : Type*} [Fintype E] (f : E → ℝ) (hf : ∀ e, 0 ≤ f e)
-    {e₁ e₂ : E} (h12 : e₁ ≠ e₂) : f e₁ + f e₂ ≤ ∑ e, f e := by
-  classical
-  have := sum_le_sum_of_subset_of_nonneg (subset_univ {e₁, e₂}) (fun e _ _ => hf e)
-  rwa [sum_pair h12] at this
-
-private lemma le_sum_of_four {E : Type*} [Fintype E] (f : E → ℝ) (hf : ∀ e, 0 ≤ f e)
-    {e₁ e₂ e₃ e₄ : E} (h12 : e₁ ≠ e₂) (h13 : e₁ ≠ e₃) (h14 : e₁ ≠ e₄) (h23 : e₂ ≠ e₃)
-    (h24 : e₂ ≠ e₄) (h34 : e₃ ≠ e₄) : f e₁ + f e₂ + f e₃ + f e₄ ≤ ∑ e, f e := by
-  classical
-  have := sum_le_sum_of_subset_of_nonneg (subset_univ {e₁, e₂, e₃, e₄}) (fun e _ _ => hf e)
-  rw [sum_insert (by simp [h12, h13, h14]), sum_insert (by simp [h23, h24]),
-    sum_pair h34] at this
-  linarith
-
-/-- The four-point coefficient `sep u v + sep k z - sep u k - sep v z` of a split compatible
-with the side `{u, k}` is nonnegative. -/
+/-- For `v, z` off `{u, k}`, the four-point coefficient `sep u v + sep k z - sep u k - sep v z` of a
+split compatible with the side `{u, k}` is nonnegative. -/
 private lemma c4_nonneg {B : Finset X} {u v k z : X}
     (hc : Disjoint ({u, k} : Finset X) B ∨ {u, k} ⊆ B ∨ B ⊆ {u, k} ∨ {u, k} ∪ B = univ)
     (hvu : v ≠ u) (hvk : v ≠ k) (hzu : z ≠ u) (hzk : z ≠ k) :
-    0 ≤ sep B u v + sep B k z - sep B u k - sep B v z := by
+    0 ≤ six (sep B) u v u k z := by
   have h := cpt_list hc [u, k] [v, z] (by simp) (by simp [hvu, hvk, hzu, hzk])
   simp only [List.mem_cons, List.not_mem_nil, or_false, exists_eq_or_imp, exists_eq_left]
     at h
-  unfold sep
+  unfold six sep
   by_cases hu : u ∈ B <;> by_cases hk : k ∈ B <;> by_cases hv : v ∈ B <;>
     by_cases hz : z ∈ B <;> simp_all
 
-/-- The coefficient of a split in `h z = D x y + D a z + D b z - D a b - D x z - D y z`. -/
-private def c6 (B : Finset X) (x y a b z : X) : ℝ :=
-  sep B x y + sep B a z + sep B b z - sep B a b - sep B x z - sep B y z
-
-/-- For `z` on the `y`-branch `P` of `x`, every split compatible with the side `{a, b}`
-(off `P`) and with `P` has a nonnegative coefficient. -/
-private lemma c6_nonneg {B P : Finset X} {x y a b z : X}
+/-- Let `P` contain `y` and `z'` but none of `a, b, x`, and let `x` and `z` lie off `{a, b}`. For
+every split compatible with `{a, b}` and with `P`, the six-point coefficients of `z` and `z'` have
+nonnegative sum. -/
+private lemma six_add_nonneg {B P : Finset X} {x y a b z z' : X}
     (hcab : Disjoint ({a, b} : Finset X) B ∨ {a, b} ⊆ B ∨ B ⊆ {a, b} ∨ {a, b} ∪ B = univ)
     (hcP : Disjoint P B ∨ P ⊆ B ∨ B ⊆ P ∨ P ∪ B = univ)
-    (haP : a ∉ P) (hbP : b ∉ P) (hxP : x ∉ P) (hyP : y ∈ P) (hzP : z ∈ P)
-    (hxa : x ≠ a) (hxb : x ≠ b) :
-    0 ≤ c6 B x y a b z := by
-  have hya : y ≠ a := fun h => haP (h ▸ hyP)
-  have hyb : y ≠ b := fun h => hbP (h ▸ hyP)
-  have hza : z ≠ a := fun h => haP (h ▸ hzP)
-  have hzb : z ≠ b := fun h => hbP (h ▸ hzP)
-  have h₁ := cpt_list hcab [a, b] [x, y, z] (by simp) (by simp [*])
-  have h₂ := cpt_list hcP [y, z] [a, b, x] (by simp [*]) (by simp [*])
-  simp only [List.mem_cons, List.not_mem_nil, or_false, exists_eq_or_imp, exists_eq_left]
-    at h₁ h₂
-  unfold c6 sep
-  by_cases ha : a ∈ B <;> by_cases hb : b ∈ B <;> by_cases hx : x ∈ B <;>
-    by_cases hy : y ∈ B <;> by_cases hz : z ∈ B <;> simp_all
-
-/-- For `z` off `P` and `z'` on `P`, the summed coefficient of every compatible split is
-nonnegative. -/
-private lemma c6_add_nonneg {B P : Finset X} {x y a b z z' : X}
-    (hcab : Disjoint ({a, b} : Finset X) B ∨ {a, b} ⊆ B ∨ B ⊆ {a, b} ∨ {a, b} ∪ B = univ)
-    (hcP : Disjoint P B ∨ P ⊆ B ∨ B ⊆ P ∨ P ∪ B = univ)
-    (haP : a ∉ P) (hbP : b ∉ P) (hxP : x ∉ P) (hyP : y ∈ P) (hzP : z ∉ P) (hz'P : z' ∈ P)
+    (haP : a ∉ P) (hbP : b ∉ P) (hxP : x ∉ P) (hyP : y ∈ P) (hz'P : z' ∈ P)
     (hxa : x ≠ a) (hxb : x ≠ b) (hza : z ≠ a) (hzb : z ≠ b) :
-    0 ≤ c6 B x y a b z + c6 B x y a b z' := by
+    0 ≤ six (sep B) x y a b z + six (sep B) x y a b z' := by
   have hya : y ≠ a := fun h => haP (h ▸ hyP)
   have hyb : y ≠ b := fun h => hbP (h ▸ hyP)
   have hz'a : z' ≠ a := fun h => haP (h ▸ hz'P)
   have hz'b : z' ≠ b := fun h => hbP (h ▸ hz'P)
   have h₁ := cpt_list hcab [a, b] [x, y, z, z'] (by simp) (by simp [*])
-  have h₂ := cpt_list hcP [y, z'] [a, b, x, z] (by simp [*]) (by simp [*])
-  simp only [List.mem_cons, List.not_mem_nil, or_false, exists_eq_or_imp, exists_eq_left]
-    at h₁ h₂
-  unfold c6 sep
-  by_cases ha : a ∈ B <;> by_cases hb : b ∈ B <;> by_cases hx : x ∈ B <;>
-    by_cases hy : y ∈ B <;> by_cases hz : z ∈ B <;> by_cases hz' : z' ∈ B <;> simp_all
+  by_cases hzP : z ∈ P
+  on_goal 1 => have h₂ := cpt_list hcP [y, z', z] [a, b, x] (by simp [*]) (by simp [*])
+  on_goal 2 => have h₂ := cpt_list hcP [y, z'] [a, b, x, z] (by simp [*]) (by simp [*])
+  all_goals
+    simp only [List.mem_cons, List.not_mem_nil, or_false, exists_eq_or_imp, exists_eq_left]
+      at h₁ h₂
+    unfold six sep
+    by_cases ha : a ∈ B <;> by_cases hb : b ∈ B <;> by_cases hx : x ∈ B <;>
+      by_cases hy : y ∈ B <;> by_cases hz : z ∈ B <;> by_cases hz' : z' ∈ B <;> simp_all
 
 omit [Fintype X] [DecidableEq X] in
-private lemma ne_of_mem {E : Type*} {A : E → Finset X} {e e' : E} {z : X} (h : z ∈ A e)
+private lemma ne_of_mem {E : Type*} (A : E → Finset X) {e e' : E} (z : X) (h : z ∈ A e)
     (h' : z ∉ A e') : e ≠ e' := fun h'' => h' (h'' ▸ h)
 
 omit [Fintype X] [DecidableEq X] in
-/-- Averaging: if every element of `J` contributes positively, every cross pair has positive
-total, and `|I| ≤ |J|`, then the total over `I` and `J` is positive. -/
+/-- Averaging: if every element of the nonempty set `J` contributes positively, every cross pair
+has positive total, and `|I| ≤ |J|`, then the total over `I` and `J` is positive. -/
 private lemma sum_add_sum_pos {I J : Finset X} (f : X → ℝ) (hJ : J.Nonempty)
     (hcard : I.card ≤ J.card) (h₁ : ∀ z ∈ J, 0 < f z)
     (h₂ : ∀ z ∈ I, ∀ z' ∈ J, 0 < f z + f z') : 0 < ∑ z ∈ I, f z + ∑ z ∈ J, f z := by
-  have hS₂ : 0 < ∑ z ∈ J, f z := sum_pos h₁ hJ
-  rcases I.eq_empty_or_nonempty with hI | hI
-  · simp [hI, hS₂]
-  have hkey : 0 < ∑ z ∈ I, ∑ z' ∈ J, (f z + f z') :=
-    sum_pos (fun z hz => sum_pos (fun z' hz' => h₂ z hz z' hz') hJ) hI
-  have heq : ∑ z ∈ I, ∑ z' ∈ J, (f z + f z') =
-      (J.card : ℝ) * ∑ z ∈ I, f z + (I.card : ℝ) * ∑ z ∈ J, f z := by
-    simp only [sum_add_distrib, sum_const, nsmul_eq_mul, mul_sum]
-  rw [heq] at hkey
-  have hm : (0 : ℝ) < I.card := by exact_mod_cast hI.card_pos
-  have hmk : (I.card : ℝ) ≤ J.card := by exact_mod_cast hcard
-  by_cases hS₁ : 0 ≤ ∑ z ∈ I, f z
-  · linarith
-  · push Not at hS₁
-    have : (J.card : ℝ) * ∑ z ∈ I, f z ≤ (I.card : ℝ) * ∑ z ∈ I, f z :=
-      mul_le_mul_of_nonpos_right hmk hS₁.le
-    have hpos : 0 < (I.card : ℝ) * (∑ z ∈ I, f z + ∑ z ∈ J, f z) := by nlinarith
-    exact pos_of_mul_pos_right hpos hm.le
+  rcases I.eq_empty_or_nonempty with rfl | hI
+  · simpa using sum_pos h₁ hJ
+  obtain ⟨j, hj, hmin⟩ := J.exists_min_image f hJ
+  have hI' := sum_pos (fun z hz => h₂ z hz j hj) hI
+  have hJ' := J.card_nsmul_le_sum f (f j) hmin
+  rw [sum_add_distrib, sum_const] at hI'
+  linarith [nsmul_le_nsmul_left (h₁ j hj).le hcard]
 
 section Main
 
 variable {E : Type*} [Fintype E] {A : E → Finset X} {w : E → ℝ} {μ : ℝ} {d D : X → X → ℝ}
+
+omit [Fintype X] in
+/-- If `d` is half the weighted sum of the cut indicators of the sides, then each six-point term of
+`d` is half the weighted sum of the six-point terms of the cut indicators. -/
+private lemma six_eq (hd : ∀ x y, d x y = (1 / 2) * ∑ e, w e * sep (A e) x y)
+    (x y a b z : X) :
+    six d x y a b z = 1 / 2 * ∑ e, w e * six (sep (A e)) x y a b z := by
+  simp only [six, hd, mul_add, mul_sub, sum_add_distrib, sum_sub_distrib]
+
+omit [Fintype E] in
+/-- Let the sides be closed under complements, and let every internal side (at least two taxa on it
+and at least two off it) have weight at least `μ`. Then the complement of an internal side `A e` is
+a side with the same cut indicator, and both have weight at least `μ`. -/
+private lemma exists_compl_side (hcompl : ∀ e, ∃ e', A e' = univ \ A e)
+    (hμ : ∀ e, 2 ≤ (A e).card → 2 ≤ (univ \ A e).card → μ ≤ w e) {e : E}
+    (h₁ : 2 ≤ (A e).card) (h₂ : 2 ≤ (univ \ A e).card) :
+    ∃ e', A e' = univ \ A e ∧ sep (A e') = sep (A e) ∧ μ ≤ w e ∧ μ ≤ w e' := by
+  obtain ⟨e', he'⟩ := hcompl e
+  refine ⟨e', he', ?_, hμ e h₁ h₂, hμ e' (he' ▸ h₂) ?_⟩
+  · ext u v
+    simp [sep, he', not_iff_not]
+  · rwa [he', Finset.sdiff_sdiff_eq_self (subset_univ _)]
 
 /-- Case 1: if `{u, k}` is a side, then `(u, k)` beats `(u, v)` for every other `v`. -/
 private lemma nj_lt_of_side_pair (hw : ∀ e, 0 < w e) (hcompl : ∀ e, ∃ e', A e' = univ \ A e)
@@ -381,49 +294,29 @@ private lemma nj_lt_of_side_pair (hw : ∀ e, 0 < w e) (hcompl : ∀ e, ∃ e', 
     (hDd : ∀ x y, x ≠ y → |D x y - d x y| < μ / 2)
     {u k v : X} (huk : u ≠ k) (hvu : v ≠ u) (hvk : v ≠ k) {e₀ : E} (he₀ : A e₀ = {u, k}) :
     nj D u k < nj D u v := by
-  have hsub := nj_sub_nj_three hDsymm hD0 hvu.symm huk hvk
-  suffices h : 0 < ∑ z ∈ ((univ.erase u).erase v).erase k, (D u v + D k z - D u k - D v z) by
+  obtain ⟨e₁, he₁, hsep, hμ₀, hμ₁⟩ := exists_compl_side hcompl hμ (e := e₀)
+    (by rw [he₀, card_pair huk])
+    (by rw [he₀, card_sdiff_of_subset (subset_univ _), card_univ, card_pair huk]; omega)
+  rw [← sub_pos, nj_sub_nj hDsymm hD0 hvu.symm huk hvu hvk huk]
+  refine sum_pos (fun z hz => ?_) ?_
+  · simp only [mem_compl, mem_insert, mem_singleton, not_or] at hz
+    obtain ⟨hzu, hzv, -, hzk⟩ := hz
+    have hsum := add_le_sum (f := fun e => w e * six (sep (A e)) u v u k z)
+      (fun e _ => mul_nonneg (hw e).le (c4_nonneg (he₀ ▸ hcompat e₀ e) hvu hvk hzu hzk))
+      (mem_univ e₀) (mem_univ e₁) (ne_of_mem A u (by simp [he₀]) (by simp [he₁, he₀]))
+    have hval : six (sep {u, k}) u v u k z = 2 := by
+      simp [six, sep, hvu, hvk, hzu, hzk, huk.symm]
+      norm_num
+    rw [hsep, he₀, hval] at hsum
+    have hdz := six_eq hd u v u k z
+    have hDz : six d u v u k z < six D u v u k z + 2 * μ := by
+      unfold six
+      linarith [(abs_lt.mp (hDd u v hvu.symm)).1, (abs_lt.mp (hDd k z (Ne.symm hzk))).1,
+        (abs_lt.mp (hDd u k huk)).2, (abs_lt.mp (hDd v z (Ne.symm hzv))).2]
     linarith
-  have hne : (((univ.erase u).erase v).erase k).Nonempty := by
-    rw [← card_pos]
-    have h1 := card_erase_three hvu.symm huk hvk
-    have h2 : (4 : ℝ) ≤ Fintype.card X := by exact_mod_cast hX
-    have : (0 : ℝ) < (((univ.erase u).erase v).erase k).card := by linarith
-    exact_mod_cast this
-  obtain ⟨e₁, he₁⟩ := hcompl e₀
-  rw [he₀] at he₁
-  have hcard1 : 2 ≤ (univ \ ({u, k} : Finset X)).card := by
-    rw [card_sdiff_of_subset (subset_univ _), card_univ, card_pair huk]
+  · rw [insert_eq_of_mem (by simp), ← card_pos, card_compl]
+    have := card_le_three (a := v) (b := u) (c := k)
     omega
-  have hμ0 : μ ≤ w e₀ := hμ e₀ (by rw [he₀, card_pair huk]) (by rw [he₀]; exact hcard1)
-  have hμ1 : μ ≤ w e₁ := hμ e₁ (by rw [he₁]; exact hcard1)
-    (by rw [he₁, Finset.sdiff_sdiff_eq_self (subset_univ _), card_pair huk])
-  have h01 : e₀ ≠ e₁ := ne_of_mem (A := A) (z := u) (by rw [he₀]; simp) (by rw [he₁]; simp)
-  refine sum_pos (fun z hz => ?_) hne
-  simp only [mem_erase, mem_univ, and_true] at hz
-  obtain ⟨hzk, hzv, hzu⟩ := hz
-  have hc : ∀ e, 0 ≤ w e * (sep (A e) u v + sep (A e) k z - sep (A e) u k - sep (A e) v z) :=
-    fun e => mul_nonneg (hw e).le (by
-      have h := hcompat e₀ e
-      rw [he₀] at h
-      exact c4_nonneg h hvu hvk hzu hzk)
-  have hsum := le_sum_of_two _ hc h01
-  have hc0 : sep (A e₀) u v + sep (A e₀) k z - sep (A e₀) u k - sep (A e₀) v z = 2 := by
-    simp [sep, he₀, hvu, hvk, hzu, hzk, huk.symm]
-    norm_num
-  have hc1 : sep (A e₁) u v + sep (A e₁) k z - sep (A e₁) u k - sep (A e₁) v z = 2 := by
-    simp [sep, he₁, hvu, hvk, hzu, hzk, huk.symm]
-    norm_num
-  rw [hc0, hc1] at hsum
-  have hdd : d u v + d k z - d u k - d v z = 1 / 2 * ∑ e, w e *
-      (sep (A e) u v + sep (A e) k z - sep (A e) u k - sep (A e) v z) := by
-    rw [hd u v, hd k z, hd u k, hd v z]
-    simp only [mul_add, mul_sub, sum_add_distrib, sum_sub_distrib]
-  obtain ⟨l1, -⟩ := abs_lt.mp (hDd u v hvu.symm)
-  obtain ⟨l2, -⟩ := abs_lt.mp (hDd k z (Ne.symm hzk))
-  obtain ⟨-, u3⟩ := abs_lt.mp (hDd u k huk)
-  obtain ⟨-, u4⟩ := abs_lt.mp (hDd v z (Ne.symm hzv))
-  linarith
 
 omit [Fintype E] in
 /-- If the family of sides is closed under complements, `x` and `y` both lie outside `A e`, and
@@ -442,8 +335,14 @@ private lemma exists_eq_pair_of_compl (hcompl : ∀ e, ∃ e', A e' = univ \ A e
     · exact hx
     · exact hy
 
-/-- Case 2: if the branch `H` of `x` away from `y` has at least two taxa and at most one more
-than the branch `P` towards `y`, then a cherry inside `H` beats `(x, y)`. -/
+/-- Case 2. Let `A e` be a finite family of nonempty, pairwise compatible sides, closed under
+complements and binary (each side with at least two taxa is the disjoint union of two sides), with
+positive weights that are at least `μ` on the internal sides. Let `d` be half the weighted sum of
+the cut indicators, and let `D` be symmetric with zero diagonal and within less than `μ / 2` of `d`
+off the diagonal. Let `x ≠ y`, let `{x, y}` not be a side, and let the disjoint sides `H` (the
+branch of `x` away from `y`) and `P` (the branch towards `y`, with `y ∈ P`) hold every taxon except
+`x`. If `H` has at least two taxa and `P` at least `(|X| - 2) / 2`, then some pair of distinct taxa
+(the proof takes a cherry inside `H`) beats `(x, y)`. -/
 private lemma exists_nj_lt (hw : ∀ e, 0 < w e) (hne : ∀ e, (A e).Nonempty)
     (hcompl : ∀ e, ∃ e', A e' = univ \ A e)
     (hcompat : ∀ e e', Disjoint (A e) (A e') ∨ A e ⊆ A e' ∨ A e' ⊆ A e ∨ A e ∪ A e' = univ)
@@ -455,8 +354,9 @@ private lemma exists_nj_lt (hw : ∀ e, 0 < w e) (hne : ∀ e, (A e).Nonempty)
     {x y : X} (hxy : x ≠ y) (hcon : ∀ e, A e ≠ {x, y}) {eH eP : E} (hyP : y ∈ A eP)
     (hxH : x ∉ A eH) (hxP : x ∉ A eP) (hdisj : Disjoint (A eH) (A eP))
     (hcov : ∀ z, z = x ∨ z ∈ A eH ∨ z ∈ A eP) (hH2 : 2 ≤ (A eH).card)
-    (hsize : (A eH).card ≤ (A eP).card + 1) :
+    (hsize : Fintype.card X ≤ 2 * (A eP).card + 2) :
     ∃ a b, a ≠ b ∧ nj D a b < nj D x y := by
+  classical
   obtain ⟨eab, a, b, hab, heab, hsub⟩ := exists_pair_side hne hbin eH hH2
   have haH : a ∈ A eH := hsub (by rw [heab]; simp)
   have hbH : b ∈ A eH := hsub (by rw [heab]; simp)
@@ -468,172 +368,75 @@ private lemma exists_nj_lt (hw : ∀ e, 0 < w e) (hne : ∀ e, (A e).Nonempty)
   have hya : y ≠ a := fun h => haP (h ▸ hyP)
   have hyb : y ≠ b := fun h => hbP (h ▸ hyP)
   refine ⟨a, b, hab, ?_⟩
-  rw [← sub_pos, nj_sub_nj_four hDsymm hD0 hxy hxa hxb hya hyb hab]
-  have hsplit : (((univ.erase x).erase y).erase a).erase b =
-      ((A eH).erase a).erase b ∪ (A eP).erase y := by
-    ext z
-    simp only [mem_erase, mem_univ, and_true, mem_union]
-    constructor
-    · rintro ⟨hzb, hza, hzy, hzx⟩
-      rcases hcov z with h' | h' | h'
-      · exact absurd h' hzx
-      · exact Or.inl ⟨hzb, hza, h'⟩
-      · exact Or.inr ⟨hzy, h'⟩
-    · rintro (⟨hzb, hza, h'⟩ | ⟨hzy, h'⟩)
-      · exact ⟨hzb, hza, fun hzy' => hyH (hzy' ▸ h'), fun hzx => hxH (hzx ▸ h')⟩
-      · exact ⟨fun hzb => hbP (hzb ▸ h'), fun hza => haP (hza ▸ h'), hzy,
-          fun hzx => hxP (hzx ▸ h')⟩
-  have hIJ : Disjoint (((A eH).erase a).erase b) ((A eP).erase y) :=
-    disjoint_left.mpr fun z hzI hzJ => disjoint_left.mp hdisj
-      (mem_of_mem_erase (mem_of_mem_erase hzI)) (mem_of_mem_erase hzJ)
-  rw [hsplit, sum_union hIJ]
+  rw [← sub_pos, nj_sub_nj hDsymm hD0 hxy hxb hya hyb hab]
+  have hJT : (A eP).erase y ⊆ ({x, y, a, b} : Finset X)ᶜ := fun z hz => by
+    obtain ⟨hzy, hzP⟩ := mem_erase.mp hz
+    simp only [mem_compl, mem_insert, mem_singleton, not_or]
+    exact ⟨fun h => hxP (h ▸ hzP), hzy, fun h => haP (h ▸ hzP), fun h => hbP (h ▸ hzP)⟩
   -- the branch towards `y` holds another taxon
   have hJ : ((A eP).erase y).Nonempty := by
     by_contra hJ
-    rw [not_nonempty_iff_eq_empty] at hJ
-    obtain ⟨e', he'⟩ := exists_eq_pair_of_compl hcompl hxH hyH fun z hz => by
-      rcases hcov z with h' | h' | h'
-      · exact Or.inl h'
-      · exact absurd h' hz
-      · by_contra hzy
-        push Not at hzy
-        have : z ∈ (A eP).erase y := mem_erase.mpr ⟨hzy.2, h'⟩
-        rw [hJ] at this
-        simp at this
+    obtain ⟨e', he'⟩ := exists_eq_pair_of_compl hcompl hxH hyH fun z hz =>
+      (hcov z).imp_right fun h => by_contra fun hzy =>
+        hJ ⟨z, mem_erase.mpr ⟨hzy, h.resolve_left hz⟩⟩
     exact hcon e' he'
-  have hcardI : (((A eH).erase a).erase b).card + 2 = (A eH).card := by
-    have h1 := card_erase_add_one (mem_erase.mpr ⟨hab.symm, hbH⟩)
-    have h2 := card_erase_add_one haH
-    omega
-  have hcardJ : ((A eP).erase y).card + 1 = (A eP).card := card_erase_add_one hyP
+  have hP2 : 2 ≤ (A eP).card := by
+    obtain ⟨z, hz⟩ := hJ
+    exact one_lt_card.mpr ⟨y, hyP, z, mem_of_mem_erase hz, (ne_of_mem_erase hz).symm⟩
   -- the four splits with positive coefficient
-  obtain ⟨eab', heab'⟩ := hcompl eab
-  rw [heab] at heab'
-  obtain ⟨eQ, heQ⟩ := hcompl eP
-  have hab2 : 2 ≤ (univ \ ({a, b} : Finset X)).card :=
-    one_lt_card.mpr ⟨x, by simp [hxa, hxb], y, by simp [hya, hyb], hxy⟩
-  have hμab : μ ≤ w eab := hμ eab (by rw [heab, card_pair hab]) (by rw [heab]; exact hab2)
-  have hμab' : μ ≤ w eab' := hμ eab' (by rw [heab']; exact hab2)
-    (by rw [heab', Finset.sdiff_sdiff_eq_self (subset_univ _), card_pair hab])
-  have hQ2 : 2 ≤ (univ \ A eP).card :=
-    one_lt_card.mpr ⟨x, by simp [hxP], a, by simp [haP], hxa⟩
-  have hP2 : ∀ z' ∈ (A eP).erase y, 2 ≤ (A eP).card := fun z' hz' =>
-    one_lt_card.mpr ⟨y, hyP, z', mem_of_mem_erase hz', (ne_of_mem_erase hz').symm⟩
-  have hμP : ∀ z' ∈ (A eP).erase y, μ ≤ w eP := fun z' hz' => hμ eP (hP2 z' hz') hQ2
-  have hμQ : ∀ z' ∈ (A eP).erase y, μ ≤ w eQ := fun z' hz' => hμ eQ (by rw [heQ]; exact hQ2)
-    (by rw [heQ, Finset.sdiff_sdiff_eq_self (subset_univ _)]; exact hP2 z' hz')
-  have haab : a ∈ A eab := by rw [heab]; simp
-  have hxab : x ∉ A eab := by rw [heab]; simp [hxa, hxb]
-  have hxab' : x ∈ A eab' := by rw [heab']; simp [hxa, hxb]
-  have hyab' : y ∈ A eab' := by rw [heab']; simp [hya, hyb]
-  have haab' : a ∉ A eab' := by rw [heab']; simp
-  have hxQ : x ∈ A eQ := by rw [heQ]; simp [hxP]
-  have hyQ : y ∉ A eQ := by rw [heQ]; simp [hyP]
-  have n12 : eab ≠ eab' := ne_of_mem haab haab'
-  have n13 : eab ≠ eP := ne_of_mem haab haP
-  have n14 : eab ≠ eQ := (ne_of_mem hxQ hxab).symm
-  have n23 : eab' ≠ eP := ne_of_mem hxab' hxP
-  have n24 : eab' ≠ eQ := ne_of_mem hyab' hyQ
-  have n34 : eP ≠ eQ := ne_of_mem hyP hyQ
-  have hnn : ∀ z, z ∉ A eP → z ≠ a → z ≠ b → ∀ z', z' ∈ A eP → ∀ e,
-      0 ≤ w e * (c6 (A e) x y a b z + c6 (A e) x y a b z') := by
-    intro z hzP hza hzb z' hz'P e
-    have h := hcompat eab e
-    rw [heab] at h
-    exact mul_nonneg (hw e).le (c6_add_nonneg h (hcompat eP e) haP hbP hxP hyP hzP hz'P hxa
-      hxb hza hzb)
-  have hdz : ∀ z, d x y + d a z + d b z - d a b - d x z - d y z =
-      1 / 2 * ∑ e, w e * c6 (A e) x y a b z := by
-    intro z
-    rw [hd x y, hd a z, hd b z, hd a b, hd x z, hd y z]
-    simp only [c6, mul_add, mul_sub, sum_add_distrib, sum_sub_distrib]
-  have hμpos : 0 < μ := by
-    have := hDd x y hxy
-    linarith [abs_nonneg (D x y - d x y)]
-  refine sum_add_sum_pos _ hJ (by omega) (fun z hz => ?_) (fun z hz z' hz' => ?_)
-  · -- a taxon on the branch towards `y`
-    have hzP := mem_of_mem_erase hz
-    have hzy := ne_of_mem_erase hz
-    have hza : z ≠ a := fun h => haP (h ▸ hzP)
-    have hzb : z ≠ b := fun h => hbP (h ▸ hzP)
-    have hzx : z ≠ x := fun h => hxP (h ▸ hzP)
-    have hc : ∀ e, 0 ≤ w e * c6 (A e) x y a b z := fun e => by
-      have h := hcompat eab e
-      rw [heab] at h
-      exact mul_nonneg (hw e).le (c6_nonneg h (hcompat eP e) haP hbP hxP hyP hzP hxa hxb)
-    have hsum := le_sum_of_four _ hc n12 n13 n14 n23 n24 n34
-    have v1 : c6 (A eab) x y a b z = 2 := by
-      simp [c6, sep, heab, hxa, hxb, hya, hyb, hza, hzb]
-      norm_num
-    have v2 : c6 (A eab') x y a b z = 2 := by
-      simp [c6, sep, heab', hxa, hxb, hya, hyb, hza, hzb]
-      norm_num
-    have v3 : c6 (A eP) x y a b z = 2 := by
-      simp [c6, sep, hxP, hyP, haP, hbP, hzP]
-      norm_num
-    have v4 : c6 (A eQ) x y a b z = 2 := by
-      simp [c6, sep, heQ, hxP, hyP, haP, hbP, hzP]
-      norm_num
-    rw [v1, v2, v3, v4] at hsum
-    have := hdz z
-    have := hμP z hz
-    have := hμQ z hz
-    obtain ⟨l1, -⟩ := abs_lt.mp (hDd x y hxy)
-    obtain ⟨l2, -⟩ := abs_lt.mp (hDd a z (Ne.symm hza))
-    obtain ⟨l3, -⟩ := abs_lt.mp (hDd b z (Ne.symm hzb))
-    obtain ⟨-, u4⟩ := abs_lt.mp (hDd a b hab)
-    obtain ⟨-, u5⟩ := abs_lt.mp (hDd x z (Ne.symm hzx))
-    obtain ⟨-, u6⟩ := abs_lt.mp (hDd y z (Ne.symm hzy))
-    linarith
-  · -- a taxon of `H` paired with a taxon on the branch towards `y`
-    have hzH := mem_of_mem_erase (mem_of_mem_erase hz)
-    have hzb := ne_of_mem_erase hz
-    have hza := ne_of_mem_erase (mem_of_mem_erase hz)
-    have hzP : z ∉ A eP := disjoint_left.mp hdisj hzH
-    have hzx : z ≠ x := fun h => hxH (h ▸ hzH)
-    have hzy : z ≠ y := fun h => hyH (h ▸ hzH)
+  obtain ⟨eab', heab', hsab, hμab, hμab'⟩ := exists_compl_side hcompl hμ (e := eab)
+    (by rw [heab, card_pair hab])
+    (one_lt_card.mpr ⟨x, by simp [heab, hxa, hxb], y, by simp [heab, hya, hyb], hxy⟩)
+  obtain ⟨eQ, heQ, hsQ, hμP, hμQ⟩ := exists_compl_side hcompl hμ hP2
+    (one_lt_card.mpr ⟨x, by simp [hxP], a, by simp [haP], hxa⟩)
+  have n12 : eab ≠ eab' := ne_of_mem A a (by simp [heab]) (by simp [heab', heab])
+  have n13 : eab ≠ eP := ne_of_mem A a (by simp [heab]) haP
+  have n14 : eab ≠ eQ := (ne_of_mem A x (by simp [heQ, hxP]) (by simp [heab, hxa, hxb])).symm
+  have n23 : eab' ≠ eP := ne_of_mem A x (by simp [heab', heab, hxa, hxb]) hxP
+  have n24 : eab' ≠ eQ := ne_of_mem A y (by simp [heab', heab, hya, hyb]) (by simp [heQ, hyP])
+  have n34 : eP ≠ eQ := ne_of_mem A y hyP (by simp [heQ, hyP])
+  have vab : ∀ z, z ≠ a → z ≠ b → six (sep {a, b}) x y a b z = 2 := fun z hza hzb => by
+    simp [six, sep, hxa, hxb, hya, hyb, hza, hzb]
+    norm_num
+  have vP : ∀ z, six (sep (A eP)) x y a b z = if z ∈ A eP then 2 else 0 := fun z => by
+    by_cases hz : z ∈ A eP <;> simp [six, sep, hxP, hyP, haP, hbP, hz]
+    norm_num
+  have hμpos : 0 < μ := by linarith [abs_nonneg (D x y - d x y), hDd x y hxy]
+  have hDz : ∀ z ∈ ({x, y, a, b} : Finset X)ᶜ, z ≠ a ∧ z ≠ b ∧
+      1 / 2 * ∑ e, w e * six (sep (A e)) x y a b z < six D x y a b z + 3 * μ := fun z hz => by
+    simp only [mem_compl, mem_insert, mem_singleton, not_or] at hz
+    obtain ⟨hzx, hzy, hza, hzb⟩ := hz
+    refine ⟨hza, hzb, ?_⟩
+    rw [← six_eq hd]
+    unfold six
+    linarith [(abs_lt.mp (hDd x y hxy)).1, (abs_lt.mp (hDd a z (Ne.symm hza))).1,
+      (abs_lt.mp (hDd b z (Ne.symm hzb))).1, (abs_lt.mp (hDd a b hab)).2,
+      (abs_lt.mp (hDd x z (Ne.symm hzx))).2, (abs_lt.mp (hDd y z (Ne.symm hzy))).2]
+  -- every other taxon paired with a taxon on the branch towards `y`
+  have key : ∀ z ∈ ({x, y, a, b} : Finset X)ᶜ, ∀ z' ∈ (A eP).erase y,
+      0 < six D x y a b z + six D x y a b z' := fun z hz z' hz' => by
     have hz'P := mem_of_mem_erase hz'
-    have hz'y := ne_of_mem_erase hz'
-    have hz'a : z' ≠ a := fun h => haP (h ▸ hz'P)
-    have hz'b : z' ≠ b := fun h => hbP (h ▸ hz'P)
-    have hz'x : z' ≠ x := fun h => hxP (h ▸ hz'P)
-    have hsum := le_sum_of_four _ (hnn z hzP hza hzb z' hz'P) n12 n13 n14 n23 n24 n34
-    have v1 : c6 (A eab) x y a b z + c6 (A eab) x y a b z' = 4 := by
-      simp [c6, sep, heab, hxa, hxb, hya, hyb, hza, hzb, hz'a, hz'b]
-      norm_num
-    have v2 : c6 (A eab') x y a b z + c6 (A eab') x y a b z' = 4 := by
-      simp [c6, sep, heab', hxa, hxb, hya, hyb, hza, hzb, hz'a, hz'b]
-      norm_num
-    have v3 : c6 (A eP) x y a b z + c6 (A eP) x y a b z' = 2 := by
-      simp [c6, sep, hxP, hyP, haP, hbP, hzP, hz'P]
-      norm_num
-    have v4 : c6 (A eQ) x y a b z + c6 (A eQ) x y a b z' = 2 := by
-      simp [c6, sep, heQ, hxP, hyP, haP, hbP, hzP, hz'P]
-      norm_num
-    rw [v1, v2, v3, v4] at hsum
-    have hsplit2 : ∑ e, w e * (c6 (A e) x y a b z + c6 (A e) x y a b z') =
-        ∑ e, w e * c6 (A e) x y a b z + ∑ e, w e * c6 (A e) x y a b z' := by
-      rw [← sum_add_distrib]
-      simp only [mul_add]
-    have := hdz z
-    have := hdz z'
-    have := hμP z' hz'
-    have := hμQ z' hz'
-    obtain ⟨l1, -⟩ := abs_lt.mp (hDd x y hxy)
-    obtain ⟨l2, -⟩ := abs_lt.mp (hDd a z (Ne.symm hza))
-    obtain ⟨l3, -⟩ := abs_lt.mp (hDd b z (Ne.symm hzb))
-    obtain ⟨-, u4⟩ := abs_lt.mp (hDd a b hab)
-    obtain ⟨-, u5⟩ := abs_lt.mp (hDd x z (Ne.symm hzx))
-    obtain ⟨-, u6⟩ := abs_lt.mp (hDd y z (Ne.symm hzy))
-    obtain ⟨l2', -⟩ := abs_lt.mp (hDd a z' (Ne.symm hz'a))
-    obtain ⟨l3', -⟩ := abs_lt.mp (hDd b z' (Ne.symm hz'b))
-    obtain ⟨-, u5'⟩ := abs_lt.mp (hDd x z' (Ne.symm hz'x))
-    obtain ⟨-, u6'⟩ := abs_lt.mp (hDd y z' (Ne.symm hz'y))
-    linarith
+    obtain ⟨hza, hzb, hDz₁⟩ := hDz z hz
+    obtain ⟨hz'a, hz'b, hDz₂⟩ := hDz z' (hJT hz')
+    have hsum := sum_le_univ_sum_of_nonneg (s := {eab, eab', eP, eQ}) fun e =>
+      mul_nonneg (hw e).le (six_add_nonneg (heab ▸ hcompat eab e) (hcompat eP e) haP hbP hxP hyP
+        hz'P hxa hxb hza hzb)
+    rw [sum_insert (by simp [n12, n13, n14]), sum_insert (by simp [n23, n24]), sum_pair n34,
+      hsab, hsQ, heab, vab z hza hzb, vab z' hz'a hz'b, vP z, vP z', ite_eq_left hz'P] at hsum
+    simp only [mul_add, sum_add_distrib] at hsum
+    split_ifs at hsum <;> linarith
+  rw [← sum_sdiff hJT]
+  refine sum_add_sum_pos _ hJ ?_ (fun z hz => by linarith [key z (hJT hz) z hz])
+    fun z hz => key z (mem_sdiff.mp hz).1
+  have hT : ({x, y, a, b} : Finset X).card = 4 := by simp [*]
+  rw [card_sdiff_of_subset hJT, card_compl, hT, card_erase_of_mem hyP]
+  omega
 
 omit [Fintype E] in
-/-- If both branches at `x` and at `y` are too large compared with the opposite branch, the
-pair `x, y` would be a cherry. -/
+/-- Let the sides be compatible and closed under complements, let `x ≠ y`, and let `{x, y}` not be a
+side. If the disjoint sides `H` and `P` hold every taxon except `x`, with `y ∈ P`, and the disjoint
+sides `H'` and `P'` hold every taxon except `y`, with `x ∈ P'`, then `P` or `P'` has at least
+`(|X| - 2) / 2` taxa. -/
 private lemma card_le_or_card_le (hcompl : ∀ e, ∃ e', A e' = univ \ A e)
     (hcompat : ∀ e e', Disjoint (A e) (A e') ∨ A e ⊆ A e' ∨ A e' ⊆ A e ∨ A e ∪ A e' = univ)
     {x y : X} (hxy : x ≠ y) (hcon : ∀ e, A e ≠ {x, y}) {eH eP eH' eP' : E}
@@ -641,7 +444,7 @@ private lemma card_le_or_card_le (hcompl : ∀ e, ∃ e', A e' = univ \ A e)
     (hcov : ∀ z, z = x ∨ z ∈ A eH ∨ z ∈ A eP)
     (hxP' : x ∈ A eP') (hyH' : y ∉ A eH') (hyP' : y ∉ A eP')
     (hdisj' : Disjoint (A eH') (A eP')) (hcov' : ∀ z, z = y ∨ z ∈ A eH' ∨ z ∈ A eP') :
-    (A eH).card ≤ (A eP).card + 1 ∨ (A eH').card ≤ (A eP').card + 1 := by
+    Fintype.card X ≤ 2 * (A eP).card + 2 ∨ Fintype.card X ≤ 2 * (A eP').card + 2 := by
   by_contra hc
   push Not at hc
   obtain ⟨h1, h2⟩ := hc
@@ -1081,70 +884,17 @@ private lemma abs_sum_sum_mul_lt {s t : Finset X} {α β : X → ℝ} {E : X →
     (hβt : ∀ y, y ∉ t → β y = 0) (hα1 : ∑ x, α x = 1) (hβ1 : ∑ y, β y = 1)
     (hE : ∀ x ∈ s, ∀ y ∈ t, |E x y| < r) :
     |∑ x, ∑ y, α x * β y * E x y| < r := by
-  have hw : ∀ x y, 0 ≤ α x * β y := fun x y => mul_nonneg (hα x) (hβ y)
-  have hsum : ∑ x, ∑ y, α x * β y = 1 := by
-    have h := Finset.sum_mul_sum Finset.univ Finset.univ α β
-    rw [hα1, hβ1, one_mul] at h
-    exact h.symm
-  have hpos : ∃ x0 y0, 0 < α x0 * β y0 := by
-    by_contra h
-    push Not at h
-    have h0 : ∀ x y, α x * β y = 0 := fun x y => le_antisymm (h x y) (hw x y)
-    have h1 : ∑ x, ∑ y, α x * β y = 0 :=
-      Finset.sum_eq_zero (fun x _ => Finset.sum_eq_zero (fun y _ => h0 x y))
-    rw [hsum] at h1
-    exact one_ne_zero h1
-  obtain ⟨x0, y0, hpos⟩ := hpos
-  have hα0 : α x0 ≠ 0 := by
-    intro hcon
-    rw [hcon, zero_mul] at hpos
-    exact lt_irrefl 0 hpos
-  have hβ0 : β y0 ≠ 0 := by
-    intro hcon
-    rw [hcon, mul_zero] at hpos
-    exact lt_irrefl 0 hpos
-  have hx0 : x0 ∈ s := by
-    by_contra hcon
-    exact hα0 (hαs x0 hcon)
-  have hy0 : y0 ∈ t := by
-    by_contra hcon
-    exact hβ0 (hβt y0 hcon)
-  have hle : ∀ x y, (α x * β y) * |E x y| ≤ (α x * β y) * r := by
-    intro x y
-    by_cases hx : x ∈ s
-    · by_cases hy : y ∈ t
-      · exact mul_le_mul_of_nonneg_left (le_of_lt (hE x hx y hy)) (hw x y)
-      · have hβy : β y = 0 := hβt y hy
-        simp [hβy]
-    · have hαx : α x = 0 := hαs x hx
-      simp [hαx]
-  have hlt : (α x0 * β y0) * |E x0 y0| < (α x0 * β y0) * r :=
-    mul_lt_mul_of_pos_left (hE x0 hx0 y0 hy0) hpos
-  have hstrict : ∑ x, ∑ y, (α x * β y) * |E x y|
-      < ∑ x, ∑ y, (α x * β y) * r := by
-    apply Finset.sum_lt_sum (fun x _ => Finset.sum_le_sum (fun y _ => hle x y))
-    exact ⟨x0, Finset.mem_univ x0,
-      Finset.sum_lt_sum (fun y _ => hle x0 y) ⟨y0, Finset.mem_univ y0, hlt⟩⟩
-  have hR : ∑ x, ∑ y, (α x * β y) * r = r := by
-    have hmul : ∑ x, ∑ y, (α x * β y) * r
-        = (∑ x, ∑ y, α x * β y) * r := by
-      simp only [Finset.sum_mul]
-    rw [hmul, hsum, one_mul]
-  have habs : |∑ x, ∑ y, α x * β y * E x y|
-      ≤ ∑ x, ∑ y, (α x * β y) * |E x y| := by
-    calc |∑ x, ∑ y, α x * β y * E x y|
-        ≤ ∑ x, |∑ y, α x * β y * E x y| :=
-          Finset.abs_sum_le_sum_abs _ _
-      _ ≤ ∑ x, ∑ y, |(α x * β y) * E x y| :=
-          Finset.sum_le_sum (fun x _ => Finset.abs_sum_le_sum_abs _ _)
-      _ = ∑ x, ∑ y, (α x * β y) * |E x y| := by
-          apply Finset.sum_congr rfl
-          intro x _
-          apply Finset.sum_congr rfl
-          intro y _
-          rw [abs_mul, abs_of_nonneg (hw x y)]
-  rw [hR] at hstrict
-  exact lt_of_le_of_lt habs hstrict
+  have avg {u : Finset X} {w f : X → ℝ} (hw : ∀ i, 0 ≤ w i)
+      (hs : ∀ i, i ∉ u → w i = 0) (h1 : ∑ i, w i = 1) (hf : ∀ i ∈ u, |f i| < r) :
+      |∑ i, w i * f i| < r := by
+    have hu : ∑ i ∈ u, w i = 1 := (sum_subset u.subset_univ fun i _ => hs i).trans h1
+    rw [← sum_subset u.subset_univ]
+    · exact abs_lt.mpr ((convex_Ioo (-r) r).sum_mem (z := f) (fun i _ => hw i) hu
+        fun i hi => abs_lt.mp (hf i hi))
+    · intro i _ hi
+      rw [hs i hi, zero_mul]
+  simp_rw [mul_assoc, ← Finset.mul_sum]
+  exact avg hα hαs hα1 fun x hx => avg hβ hβt hβ1 (hE x hx)
 
 /-- **Atteson's theorem: neighbor joining has `ℓ∞` radius `1/2`** (Atteson 1999). Let `d` be
 the path-length metric of a binary phylogenetic `X`-tree `(G, ι)` with positive edge lengths

@@ -22,3 +22,7 @@
 - [Central-sequence character criterion for Jiang–Su absorption](central-sequence-character-criterion-for-jiang-su-absorption.md)
 - [Approximate identities give the unit of the uniform tracial ultrapower](approximate-identity-unit-of-uniform-tracial-ultrapower.md)
 - [A single fixed-fraction projection gives all-order trace splitting](single-fixed-fraction-projection-gives-all-order-trace-splitting.md)
+- [Finite-set criteria for uniform property Gamma](finite-set-criteria-for-uniform-gamma.md)
+- [Reindexing a scalar trace split](reindexing-a-scalar-trace-split.md)
+- [Single-projection criterion for uniform property Gamma](single-projection-criterion-for-uniform-gamma.md)
+- [Single-contraction criterion for uniform property Gamma](single-contraction-criterion-for-uniform-property-gamma.md)

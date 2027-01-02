@@ -25,9 +25,9 @@ and its opposite algebra.
 
 namespace MulOpposite
 
-/-- **Quasiregularity in an opposite ring.** For a nonunital ring `B` and `a ∈ B`, the element `op(a)`
-is quasiregular in `Bᵐᵒᵖ` exactly when `a` is quasiregular in `B`. -/
-theorem isQuasiregular_op_iff {B : Type*} [NonUnitalRing B] (a : B) :
+/-- **Quasiregularity in an opposite ring.** For a nonunital semiring `B` and `a ∈ B`, the element
+`op(a)` is quasiregular in `Bᵐᵒᵖ` exactly when `a` is quasiregular in `B`. -/
+theorem isQuasiregular_op_iff {B : Type*} [NonUnitalSemiring B] (a : B) :
     IsQuasiregular (op a) ↔ IsQuasiregular a := by
   simp only [isQuasiregular_iff]
   constructor

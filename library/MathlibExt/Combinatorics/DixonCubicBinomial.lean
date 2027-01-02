@@ -52,414 +52,14 @@ private lemma Fq_eq_zero_of_lt (n k : ℕ) (h : 2 * n < k) : Fq n k = 0 := by
   simp
 
 private noncomputable def Gq (n k : ℕ) : ℚ :=
-  if k = 0 ∨ 2*n+3 ≤ k then 0
-  else (-1 : ℚ)^k * ((Nat.factorial (2*n) : ℕ) : ℚ)^3 * xpoly (n : ℚ) (k : ℚ)
-    / ((((Nat.factorial (k-1) : ℕ) : ℚ)^3) * (((Nat.factorial (2*n+2-k) : ℕ) : ℚ)^3))
-
+  (-1 : ℚ) ^ k * (((2 * n + 2).choose k : ℚ) * k / ((2 * (n : ℚ) + 2) * (2 * n + 1))) ^ 3 *
+    xpoly n k
 
 /-- If `a = m + 1` in `ℕ`, then the rational cast of `a !` equals `(m + 1) * m !`. -/
 private lemma cast_factorial_of_eq_succ {a m : ℕ} (h : a = m + 1) :
     ((Nat.factorial a : ℕ) : ℚ) = ((m : ℚ) + 1) * ((Nat.factorial m : ℕ) : ℚ) := by
   rw [h, Nat.factorial_succ]
   push_cast
-  ring
-
-private lemma key_interior (n k : ℕ) (hk1 : 1 ≤ k) (hk2 : k ≤ 2 * n) :
-    ((n : ℚ)+1)^2 * Fq (n+1) k + 3*(3*(n : ℚ)+1)*(3*(n : ℚ)+2) * Fq n k
-      = Gq n (k+1) - Gq n k := by
-  obtain ⟨i, rfl⟩ : ∃ i, k = i+1 := ⟨k-1, by omega⟩
-  have hk2' : i+1 ≤ 2*n := hk2
-  have gk : ¬ (i+1 = 0 ∨ 2*n+3 ≤ i+1) := by omega
-  have gk1 : ¬ (i+1+1 = 0 ∨ 2*n+3 ≤ i+1+1) := by omega
-  unfold Fq Gq
-  rw [ite_eq_right gk, ite_eq_right gk1]
-  simp only [Nat.add_sub_cancel]
-  have e2n : 2*n+2-(i+1+1) = 2*n+1-(i+1) := by omega
-  rw [e2n]
-  have hneg : (-1:ℚ)^(i+1+1) = -(-1:ℚ)^(i+1) := by rw [pow_succ]; ring
-  rw [hneg]
-  have hC0q : ((Nat.choose (2*n) (i+1) : ℕ):ℚ) * (Nat.factorial (i+1) : ℚ)
-        * (Nat.factorial (2*n-(i+1)) : ℚ) = (Nat.factorial (2*n) : ℚ) := by
-    exact_mod_cast Nat.choose_mul_factorial_mul_factorial hk2'
-  have hC1q : ((Nat.choose (2*(n+1)) (i+1) : ℕ):ℚ) * (Nat.factorial (i+1) : ℚ)
-        * (Nat.factorial (2*(n+1)-(i+1)) : ℚ) = (Nat.factorial (2*(n+1)) : ℚ) := by
-    exact_mod_cast Nat.choose_mul_factorial_mul_factorial (by omega)
-  have e2np1 : 2*(n+1) = 2*n+2 := by omega
-  rw [e2np1] at hC1q
-  have hB : ((Nat.factorial (i+1) : ℕ):ℚ) = (((i:ℕ):ℚ)+1) * ((Nat.factorial i : ℕ):ℚ) :=
-    cast_factorial_of_eq_succ rfl
-  have hA2 : ((Nat.factorial (2*n+2) : ℕ):ℚ)
-      = ((2:ℚ)*n+2)*((2:ℚ)*n+1) * ((Nat.factorial (2*n) : ℕ):ℚ) := by
-    rw [cast_factorial_of_eq_succ (m := 2*n+1) rfl, cast_factorial_of_eq_succ (m := 2*n) rfl]
-    push_cast
-    ring
-  have hD1 : ((Nat.factorial (2*n+2-(i+1)) : ℕ):ℚ)
-      = (((2*n+1-(i+1) : ℕ):ℚ)+1) * ((Nat.factorial (2*n+1-(i+1)) : ℕ):ℚ) :=
-    cast_factorial_of_eq_succ (by omega)
-  have hF1 : ((Nat.factorial (2*n+1-(i+1)) : ℕ):ℚ)
-      = (((2*n-(i+1) : ℕ):ℚ)+1) * ((Nat.factorial (2*n-(i+1)) : ℕ):ℚ) :=
-    cast_factorial_of_eq_succ (by omega)
-  have hBi : ((Nat.factorial (i+1) : ℕ):ℚ) ≠ 0 :=
-    Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-  have hC0f : ((Nat.factorial (2*n-(i+1)) : ℕ):ℚ) ≠ 0 :=
-    Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-  have hC0' : ((Nat.choose (2*n) (i+1) : ℕ):ℚ)
-      = ((Nat.factorial (2*n) : ℚ)) /
-        (((Nat.factorial (i+1) : ℚ)) * ((Nat.factorial (2*n-(i+1)) : ℚ))) := by
-    rw [eq_div_iff (mul_ne_zero hBi hC0f)]
-    linear_combination hC0q
-  have hD1ne : ((Nat.factorial (2*n+2-(i+1)) : ℕ):ℚ) ≠ 0 :=
-    Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-  have hC1' : ((Nat.choose (2*n+2) (i+1) : ℕ):ℚ)
-      = ((Nat.factorial (2*n+2) : ℚ)) /
-        (((Nat.factorial (i+1) : ℚ)) * ((Nat.factorial (2*n+2-(i+1)) : ℚ))) := by
-    rw [eq_div_iff (mul_ne_zero hBi hD1ne)]
-    linear_combination hC1q
-  rw [e2np1, hC0', hC1', hB, hA2, hD1, hF1]
-  have s2 : ((2*n-(i+1) : ℕ):ℚ) = 2*(n:ℚ)-(((i:ℕ):ℚ)+1) := by
-    rw [Nat.cast_sub (by omega)]
-    push_cast
-    ring
-  have t1 : ((2*n+1-(i+1) : ℕ):ℚ) = (2*(n:ℚ)+1-(((i:ℕ):ℚ)+1)) := by
-    rw [Nat.cast_sub (by omega)]
-    push_cast
-    ring
-  simp only [s2, t1]
-  have u1 : ((2*(n:ℚ)+1-(((i:ℕ):ℚ)+1))+1) = (2*(n:ℚ)+1-(i:ℚ)) := by ring
-  have u2 : ((2*(n:ℚ)-(((i:ℕ):ℚ)+1))+1) = (2*(n:ℚ)-(i:ℚ)) := by ring
-  simp only [u1, u2]
-  push_cast
-  -- Nonvanishing facts for the atoms.
-  have hk2q : (i:ℚ)+1 ≤ 2*(n:ℚ) := by exact_mod_cast hk2'
-  have hI1 : ((i:ℚ)+1) ≠ 0 := by positivity
-  have hM : ((Nat.factorial i : ℕ):ℚ) ≠ 0 :=
-    Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-  have hC : ((Nat.factorial (2*n-(i+1)) : ℕ):ℚ) ≠ 0 :=
-    Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-  have hA : ((Nat.factorial (2*n) : ℕ):ℚ) ≠ 0 :=
-    Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-  have hJ0 : (2*(n:ℚ)-(i:ℚ)) ≠ 0 := ne_of_gt (by linarith)
-  have hJ2 : (2*(n:ℚ)+1-(i:ℚ)) ≠ 0 := ne_of_gt (by linarith)
-  -- Ring-normalized variants (field_simp normalizes denominators before discharging).
-  have hJ0n : ((n:ℚ)*2 - (i:ℚ)) ≠ 0 := ne_of_gt (by linarith)
-  have hJ2n : (1 + (n:ℚ)*2 - (i:ℚ)) ≠ 0 := ne_of_gt (by linarith)
-  have hU : (-1:ℚ)^(i+1) ≠ 0 := pow_ne_zero _ (by norm_num)
-  have hkf : ((i:ℚ)+1) * ((Nat.factorial i : ℕ):ℚ) ≠ 0 := mul_ne_zero hI1 hM
-  have hd : (2*(n:ℚ)-(i:ℚ)) * ((Nat.factorial (2*n-(i+1)) : ℕ):ℚ) ≠ 0 :=
-    mul_ne_zero hJ0 hC
-  have he1 : (2*(n:ℚ)+1-(i:ℚ)) * ((2*(n:ℚ)-(i:ℚ)) * ((Nat.factorial (2*n-(i+1)) : ℕ):ℚ)) ≠ 0 :=
-    mul_ne_zero hJ2 hd
-  have hda : ((i:ℚ)+1) * ((Nat.factorial i : ℕ):ℚ) *
-      ((2*(n:ℚ)+1-(i:ℚ)) * ((2*(n:ℚ)-(i:ℚ)) * ((Nat.factorial (2*n-(i+1)) : ℕ):ℚ))) ≠ 0 :=
-    mul_ne_zero hkf he1
-  have hdb : ((i:ℚ)+1) * ((Nat.factorial i : ℕ):ℚ) * ((Nat.factorial (2*n-(i+1)) : ℕ):ℚ) ≠ 0 :=
-    mul_ne_zero hkf hC
-  have hdc : (((i:ℚ)+1) * ((Nat.factorial i : ℕ):ℚ))^3 *
-      ((2*(n:ℚ)-(i:ℚ)) * ((Nat.factorial (2*n-(i+1)) : ℕ):ℚ))^3 ≠ 0 :=
-    mul_ne_zero (pow_ne_zero 3 hkf) (pow_ne_zero 3 hd)
-  have hdd : ((Nat.factorial i : ℕ):ℚ)^3 *
-      ((2*(n:ℚ)+1-(i:ℚ)) * ((2*(n:ℚ)-(i:ℚ)) * ((Nat.factorial (2*n-(i+1)) : ℕ):ℚ)))^3 ≠ 0 :=
-    mul_ne_zero (pow_ne_zero 3 hM) (pow_ne_zero 3 he1)
-  have hDEN0 : (((i:ℚ)+1) * ((Nat.factorial i : ℕ):ℚ))^3 *
-      ((2*(n:ℚ)+1-(i:ℚ)) * ((2*(n:ℚ)-(i:ℚ)) * ((Nat.factorial (2*n-(i+1)) : ℕ):ℚ)))^3 *
-      (((Nat.factorial (2*n-(i+1)) : ℕ):ℚ))^3 *
-      (((2*(n:ℚ)-(i:ℚ)) * ((Nat.factorial (2*n-(i+1)) : ℕ):ℚ)))^3 *
-      (((Nat.factorial i : ℕ):ℚ))^3 ≠ 0 :=
-    mul_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero (pow_ne_zero 3 hkf)
-      (pow_ne_zero 3 he1)) (pow_ne_zero 3 hC)) (pow_ne_zero 3 hd)) (pow_ne_zero 3 hM)
-  -- Bridge: (LHS - RHS) * DEN0 = U * A^3 * P.
-  -- Clear rewrite-equalities so `field_simp` cannot loop on them.
-  clear hC0q hC1q hB hA2 hD1 hF1 hC0' hC1' s2 t1 u1 u2 e2n hneg e2np1 gk gk1 hk1 hk2 hk2'
-  -- Four small bridges: each cleared separately so `field_simp` stays small.
-  have hbr1 : (((n:ℚ)+1)^2 *
-        ((-1:ℚ)^(i+1) *
-          (((2*(n:ℚ)+2)*(2*(n:ℚ)+1) * ((Nat.factorial (2*n) : ℕ):ℚ) /
-            (((i:ℚ)+1) * ((Nat.factorial i : ℕ):ℚ) *
-              ((2*(n:ℚ)+1-(i:ℚ)) * ((2*(n:ℚ)-(i:ℚ)) *
-                ((Nat.factorial (2*n-(i+1)) : ℕ):ℚ))))))^3))
-      * ((((i:ℚ)+1) * ((Nat.factorial i : ℕ):ℚ))^3 *
-        (((2*(n:ℚ)+1-(i:ℚ)) * ((2*(n:ℚ)-(i:ℚ)) *
-          ((Nat.factorial (2*n-(i+1)) : ℕ):ℚ))))^3 *
-        (((Nat.factorial (2*n-(i+1)) : ℕ):ℚ))^3 *
-        ((((2*(n:ℚ)-(i:ℚ)) * ((Nat.factorial (2*n-(i+1)) : ℕ):ℚ))))^3 *
-        ((((Nat.factorial i : ℕ):ℚ)))^3)
-      = (-1:ℚ)^(i+1) * (((Nat.factorial (2*n) : ℕ):ℚ))^3 *
-        (((n:ℚ)+1)^2 * ((2*(n:ℚ)+2)*(2*(n:ℚ)+1))^3 *
-          (((Nat.factorial (2*n-(i+1)) : ℕ):ℚ))^3 *
-          (((2*(n:ℚ)-(i:ℚ)) * ((Nat.factorial (2*n-(i+1)) : ℕ):ℚ)))^3 *
-          (((Nat.factorial i : ℕ):ℚ))^3) := by
-    field_simp
-    linear_combination mul_inv_cancel₀ hJ2n
-  have hbr2 : (3*(3*(n:ℚ)+1)*(3*(n:ℚ)+2) *
-        ((-1:ℚ)^(i+1) * (((Nat.factorial (2*n) : ℕ):ℚ) /
-          (((i:ℚ)+1) * ((Nat.factorial i : ℕ):ℚ) *
-            ((Nat.factorial (2*n-(i+1)) : ℕ):ℚ)))^3))
-      * ((((i:ℚ)+1) * ((Nat.factorial i : ℕ):ℚ))^3 *
-        (((2*(n:ℚ)+1-(i:ℚ)) * ((2*(n:ℚ)-(i:ℚ)) *
-          ((Nat.factorial (2*n-(i+1)) : ℕ):ℚ))))^3 *
-        (((Nat.factorial (2*n-(i+1)) : ℕ):ℚ))^3 *
-        ((((2*(n:ℚ)-(i:ℚ)) * ((Nat.factorial (2*n-(i+1)) : ℕ):ℚ))))^3 *
-        ((((Nat.factorial i : ℕ):ℚ)))^3)
-      = (-1:ℚ)^(i+1) * (((Nat.factorial (2*n) : ℕ):ℚ))^3 *
-        ((3*(3*(n:ℚ)+1)*(3*(n:ℚ)+2)) *
-          (((2*(n:ℚ)+1-(i:ℚ)) * ((2*(n:ℚ)-(i:ℚ)) * ((Nat.factorial (2*n-(i+1)) : ℕ):ℚ))))^3 *
-          (((2*(n:ℚ)-(i:ℚ)) * ((Nat.factorial (2*n-(i+1)) : ℕ):ℚ)))^3 *
-          (((Nat.factorial i : ℕ):ℚ))^3) := by
-    field_simp
-  have hbr3 : (((-1:ℚ)^(i+1) * ((Nat.factorial (2*n) : ℕ):ℚ)^3 *
-          xpoly (n:ℚ) ((i:ℚ)+1+1) /
-          ((((i:ℚ)+1) * ((Nat.factorial i : ℕ):ℚ))^3 *
-            (((2*(n:ℚ)-(i:ℚ)) * ((Nat.factorial (2*n-(i+1)) : ℕ):ℚ)))^3)))
-      * ((((i:ℚ)+1) * ((Nat.factorial i : ℕ):ℚ))^3 *
-        (((2*(n:ℚ)+1-(i:ℚ)) * ((2*(n:ℚ)-(i:ℚ)) *
-          ((Nat.factorial (2*n-(i+1)) : ℕ):ℚ))))^3 *
-        (((Nat.factorial (2*n-(i+1)) : ℕ):ℚ))^3 *
-        ((((2*(n:ℚ)-(i:ℚ)) * ((Nat.factorial (2*n-(i+1)) : ℕ):ℚ))))^3 *
-        ((((Nat.factorial i : ℕ):ℚ)))^3)
-      = (-1:ℚ)^(i+1) * (((Nat.factorial (2*n) : ℕ):ℚ))^3 *
-        (xpoly (n:ℚ) ((i:ℚ)+1+1) *
-          (((2*(n:ℚ)+1-(i:ℚ)) * ((2*(n:ℚ)-(i:ℚ)) * ((Nat.factorial (2*n-(i+1)) : ℕ):ℚ))))^3 *
-          (((Nat.factorial (2*n-(i+1)) : ℕ):ℚ))^3 *
-          (((Nat.factorial i : ℕ):ℚ))^3) := by
-    field_simp
-  have hbr4 : (((-1:ℚ)^(i+1) * ((Nat.factorial (2*n) : ℕ):ℚ)^3 *
-          xpoly (n:ℚ) ((i:ℚ)+1) /
-          ((((Nat.factorial i : ℕ):ℚ))^3 *
-            (((2*(n:ℚ)+1-(i:ℚ)) * ((2*(n:ℚ)-(i:ℚ)) *
-              ((Nat.factorial (2*n-(i+1)) : ℕ):ℚ))))^3)))
-      * ((((i:ℚ)+1) * ((Nat.factorial i : ℕ):ℚ))^3 *
-        (((2*(n:ℚ)+1-(i:ℚ)) * ((2*(n:ℚ)-(i:ℚ)) *
-          ((Nat.factorial (2*n-(i+1)) : ℕ):ℚ))))^3 *
-        (((Nat.factorial (2*n-(i+1)) : ℕ):ℚ))^3 *
-        ((((2*(n:ℚ)-(i:ℚ)) * ((Nat.factorial (2*n-(i+1)) : ℕ):ℚ))))^3 *
-        ((((Nat.factorial i : ℕ):ℚ)))^3)
-      = (-1:ℚ)^(i+1) * (((Nat.factorial (2*n) : ℕ):ℚ))^3 *
-        (xpoly (n:ℚ) ((i:ℚ)+1) *
-          ((((i:ℚ)+1) * ((Nat.factorial i : ℕ):ℚ)))^3 *
-          (((Nat.factorial (2*n-(i+1)) : ℕ):ℚ))^3 *
-          (((2*(n:ℚ)-(i:ℚ)) * ((Nat.factorial (2*n-(i+1)) : ℕ):ℚ)))^3) := by
-    field_simp
-  -- Cleared numerator identity, a multiple of the Gosper identity.
-  have hP : ((n:ℚ)+1)^2 * ((2*(n:ℚ)+2)*(2*(n:ℚ)+1))^3 *
-        (((Nat.factorial (2*n-(i+1)) : ℕ):ℚ))^3 *
-        (((2*(n:ℚ)-(i:ℚ)) * ((Nat.factorial (2*n-(i+1)) : ℕ):ℚ)))^3 *
-        (((Nat.factorial i : ℕ):ℚ))^3
-      + (3*(3*(n:ℚ)+1)*(3*(n:ℚ)+2)) *
-        (((2*(n:ℚ)+1-(i:ℚ)) * ((2*(n:ℚ)-(i:ℚ)) * ((Nat.factorial (2*n-(i+1)) : ℕ):ℚ))))^3 *
-        (((2*(n:ℚ)-(i:ℚ)) * ((Nat.factorial (2*n-(i+1)) : ℕ):ℚ)))^3 *
-        (((Nat.factorial i : ℕ):ℚ))^3
-      + xpoly (n:ℚ) ((i:ℚ)+1+1) *
-        (((2*(n:ℚ)+1-(i:ℚ)) * ((2*(n:ℚ)-(i:ℚ)) * ((Nat.factorial (2*n-(i+1)) : ℕ):ℚ))))^3 *
-        (((Nat.factorial (2*n-(i+1)) : ℕ):ℚ))^3 *
-        (((Nat.factorial i : ℕ):ℚ))^3
-      + xpoly (n:ℚ) ((i:ℚ)+1) *
-        ((((i:ℚ)+1) * ((Nat.factorial i : ℕ):ℚ)))^3 *
-        (((Nat.factorial (2*n-(i+1)) : ℕ):ℚ))^3 *
-        (((2*(n:ℚ)-(i:ℚ)) * ((Nat.factorial (2*n-(i+1)) : ℕ):ℚ)))^3 = 0 := by
-    have g := gosper_identity (n:ℚ) ((i:ℚ)+1)
-    unfold npoly at g
-    linear_combination (-((((Nat.factorial i : ℕ):ℚ))^3 *
-      (2*(n:ℚ)+1-((i:ℚ)+1))^3 * (((Nat.factorial (2*n-(i+1)) : ℕ):ℚ))^6)) * g
-  have hfin : (((n:ℚ)+1)^2 *
-        ((-1:ℚ)^(i+1) *
-          (((2*(n:ℚ)+2)*(2*(n:ℚ)+1) * ((Nat.factorial (2*n) : ℕ):ℚ) /
-            (((i:ℚ)+1) * ((Nat.factorial i : ℕ):ℚ) *
-              ((2*(n:ℚ)+1-(i:ℚ)) * ((2*(n:ℚ)-(i:ℚ)) *
-                ((Nat.factorial (2*n-(i+1)) : ℕ):ℚ))))))^3) +
-      3*(3*(n:ℚ)+1)*(3*(n:ℚ)+2) *
-        ((-1:ℚ)^(i+1) * (((Nat.factorial (2*n) : ℕ):ℚ) /
-          (((i:ℚ)+1) * ((Nat.factorial i : ℕ):ℚ) *
-            ((Nat.factorial (2*n-(i+1)) : ℕ):ℚ)))^3)
-      - (-(-1:ℚ)^(i+1) * ((Nat.factorial (2*n) : ℕ):ℚ)^3 *
-          xpoly (n:ℚ) ((i:ℚ)+1+1) /
-          ((((i:ℚ)+1) * ((Nat.factorial i : ℕ):ℚ))^3 *
-            (((2*(n:ℚ)-(i:ℚ)) * ((Nat.factorial (2*n-(i+1)) : ℕ):ℚ)))^3) -
-        (-1:ℚ)^(i+1) * ((Nat.factorial (2*n) : ℕ):ℚ)^3 *
-          xpoly (n:ℚ) ((i:ℚ)+1) /
-          ((((Nat.factorial i : ℕ):ℚ))^3 *
-            (((2*(n:ℚ)+1-(i:ℚ)) * ((2*(n:ℚ)-(i:ℚ)) *
-              ((Nat.factorial (2*n-(i+1)) : ℕ):ℚ))))^3)))
-      * ((((i:ℚ)+1) * ((Nat.factorial i : ℕ):ℚ))^3 *
-        (((2*(n:ℚ)+1-(i:ℚ)) * ((2*(n:ℚ)-(i:ℚ)) *
-          ((Nat.factorial (2*n-(i+1)) : ℕ):ℚ))))^3 *
-        (((Nat.factorial (2*n-(i+1)) : ℕ):ℚ))^3 *
-        ((((2*(n:ℚ)-(i:ℚ)) * ((Nat.factorial (2*n-(i+1)) : ℕ):ℚ))))^3 *
-        ((((Nat.factorial i : ℕ):ℚ)))^3) = 0 := calc
-    (((n:ℚ)+1)^2 *
-        ((-1:ℚ)^(i+1) *
-          (((2*(n:ℚ)+2)*(2*(n:ℚ)+1) * ((Nat.factorial (2*n) : ℕ):ℚ) /
-            (((i:ℚ)+1) * ((Nat.factorial i : ℕ):ℚ) *
-              ((2*(n:ℚ)+1-(i:ℚ)) * ((2*(n:ℚ)-(i:ℚ)) *
-                ((Nat.factorial (2*n-(i+1)) : ℕ):ℚ))))))^3) +
-      3*(3*(n:ℚ)+1)*(3*(n:ℚ)+2) *
-        ((-1:ℚ)^(i+1) * (((Nat.factorial (2*n) : ℕ):ℚ) /
-          (((i:ℚ)+1) * ((Nat.factorial i : ℕ):ℚ) *
-            ((Nat.factorial (2*n-(i+1)) : ℕ):ℚ)))^3)
-      - (-(-1:ℚ)^(i+1) * ((Nat.factorial (2*n) : ℕ):ℚ)^3 *
-          xpoly (n:ℚ) ((i:ℚ)+1+1) /
-          ((((i:ℚ)+1) * ((Nat.factorial i : ℕ):ℚ))^3 *
-            (((2*(n:ℚ)-(i:ℚ)) * ((Nat.factorial (2*n-(i+1)) : ℕ):ℚ)))^3) -
-        (-1:ℚ)^(i+1) * ((Nat.factorial (2*n) : ℕ):ℚ)^3 *
-          xpoly (n:ℚ) ((i:ℚ)+1) /
-          ((((Nat.factorial i : ℕ):ℚ))^3 *
-            (((2*(n:ℚ)+1-(i:ℚ)) * ((2*(n:ℚ)-(i:ℚ)) *
-              ((Nat.factorial (2*n-(i+1)) : ℕ):ℚ))))^3)))
-      * ((((i:ℚ)+1) * ((Nat.factorial i : ℕ):ℚ))^3 *
-        (((2*(n:ℚ)+1-(i:ℚ)) * ((2*(n:ℚ)-(i:ℚ)) *
-          ((Nat.factorial (2*n-(i+1)) : ℕ):ℚ))))^3 *
-        (((Nat.factorial (2*n-(i+1)) : ℕ):ℚ))^3 *
-        ((((2*(n:ℚ)-(i:ℚ)) * ((Nat.factorial (2*n-(i+1)) : ℕ):ℚ))))^3 *
-        ((((Nat.factorial i : ℕ):ℚ)))^3)
-        = (-1:ℚ)^(i+1) * (((Nat.factorial (2*n) : ℕ):ℚ))^3 *
-        (((n:ℚ)+1)^2 * ((2*(n:ℚ)+2)*(2*(n:ℚ)+1))^3 *
-          (((Nat.factorial (2*n-(i+1)) : ℕ):ℚ))^3 *
-          (((2*(n:ℚ)-(i:ℚ)) * ((Nat.factorial (2*n-(i+1)) : ℕ):ℚ)))^3 *
-          (((Nat.factorial i : ℕ):ℚ))^3
-        + (3*(3*(n:ℚ)+1)*(3*(n:ℚ)+2)) *
-          (((2*(n:ℚ)+1-(i:ℚ)) * ((2*(n:ℚ)-(i:ℚ)) * ((Nat.factorial (2*n-(i+1)) : ℕ):ℚ))))^3 *
-          (((2*(n:ℚ)-(i:ℚ)) * ((Nat.factorial (2*n-(i+1)) : ℕ):ℚ)))^3 *
-          (((Nat.factorial i : ℕ):ℚ))^3
-        + xpoly (n:ℚ) ((i:ℚ)+1+1) *
-          (((2*(n:ℚ)+1-(i:ℚ)) * ((2*(n:ℚ)-(i:ℚ)) * ((Nat.factorial (2*n-(i+1)) : ℕ):ℚ))))^3 *
-          (((Nat.factorial (2*n-(i+1)) : ℕ):ℚ))^3 *
-          (((Nat.factorial i : ℕ):ℚ))^3
-        + xpoly (n:ℚ) ((i:ℚ)+1) *
-          ((((i:ℚ)+1) * ((Nat.factorial i : ℕ):ℚ)))^3 *
-          (((Nat.factorial (2*n-(i+1)) : ℕ):ℚ))^3 *
-          (((2*(n:ℚ)-(i:ℚ)) * ((Nat.factorial (2*n-(i+1)) : ℕ):ℚ)))^3) := by
-      linear_combination hbr1 + hbr2 + hbr3 + hbr4
-    _ = 0 := by rw [hP, mul_zero]
-  have h2 := (mul_eq_zero.mp hfin).resolve_right hDEN0
-  exact sub_eq_zero.mp h2
-
-private lemma key_k0 (n : ℕ) :
-    ((n : ℚ)+1)^2 * Fq (n+1) 0 + 3*(3*(n : ℚ)+1)*(3*(n : ℚ)+2) * Fq n 0
-      = Gq n 1 - Gq n 0 := by
-  have g0 : Gq n 0 = 0 := by simp [Gq]
-  rw [g0, sub_zero]
-  have hF1 : Fq (n+1) 0 = 1 := by unfold Fq; simp
-  have hF0 : Fq n 0 = 1 := by unfold Fq; simp
-  rw [hF1, hF0, mul_one, mul_one]
-  have h1 : ¬ ((1:ℕ) = 0 ∨ 2*n+3 ≤ 1) := by omega
-  unfold Gq
-  rw [ite_eq_right h1]
-  have e1 : (1:ℕ)-1 = 0 := by omega
-  have e2 : 2*n+2-(1:ℕ) = 2*n+1 := by omega
-  rw [e1, e2]
-  simp only [Nat.factorial_zero, Nat.cast_one, one_pow, pow_one]
-  rw [cast_factorial_of_eq_succ (m := 2*n) rfl]
-  push_cast
-  have hpos1 : ((2:ℚ)*n+1) ≠ 0 := by positivity
-  have hfact : ((Nat.factorial (2*n) : ℕ):ℚ) ≠ 0 :=
-    Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-  have hD : ((2:ℚ)*n+2)^3 ≠ 0 := by
-    apply pow_ne_zero 3
-    positivity
-  field_simp
-  have gosp := gosper_identity (n:ℚ) 0
-  unfold npoly at gosp
-  simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, sub_zero,
-    sub_zero, zero_add] at gosp
-  have hmul : (-(((2:ℚ)*n+2)^3)) *
-      ((((n:ℚ)+1)^2 + 3*(3*(n:ℚ)+1)*(3*(n:ℚ)+2)) * ((n:ℚ)*2+1)^3 +
-        xpoly (n:ℚ) 1) = 0 := by
-    linear_combination gosp
-  have h2 := (mul_eq_zero.mp hmul).resolve_left (by simpa using hD)
-  linear_combination h2
-
-private lemma key_upper1 (n : ℕ) :
-    ((n : ℚ)+1)^2 * Fq (n+1) (2*n+1) + 3*(3*(n : ℚ)+1)*(3*(n : ℚ)+2) * Fq n (2*n+1)
-      = Gq n (2*n+2) - Gq n (2*n+1) := by
-  have hF0 : Fq n (2*n+1) = 0 := Fq_eq_zero_of_lt n (2*n+1) (by omega)
-  have hC : Nat.choose (2*(n+1)) (2*n+1) = 2*n+2 := by
-    have e : 2*(n+1) = (2*n+1)+1 := by omega
-    rw [e, Nat.choose_succ_self_right]
-  have hodd : Odd (2*n+1) := ⟨n, rfl⟩
-  have hev : Even (2*n+2) := ⟨n+1, by ring⟩
-  have hF1 : Fq (n+1) (2*n+1) = -((2*(n:ℚ)+2)^3) := by
-    unfold Fq
-    rw [hC, hodd.neg_one_pow]
-    push_cast
-    ring
-  rw [hF1, hF0, mul_zero, add_zero]
-  have g2 : ¬ (2*n+2 = 0 ∨ 2*n+3 ≤ 2*n+2) := by omega
-  have g1 : ¬ (2*n+1 = 0 ∨ 2*n+3 ≤ 2*n+1) := by omega
-  unfold Gq
-  rw [ite_eq_right g2, ite_eq_right g1]
-  have e1 : (2*n+2-1 : ℕ) = 2*n+1 := by omega
-  have e2 : (2*n+2-(2*n+2) : ℕ) = 0 := by omega
-  have e3 : (2*n+1-1 : ℕ) = 2*n := by omega
-  have e4 : (2*n+2-(2*n+1) : ℕ) = 1 := by omega
-  rw [e1, e2, e3, e4]
-  simp only [Nat.factorial_zero, Nat.factorial_one, Nat.cast_one, one_pow, mul_one]
-  rw [hev.neg_one_pow, hodd.neg_one_pow]
-  rw [cast_factorial_of_eq_succ (m := 2*n) rfl]
-  have ecast : ((2*n+2 : ℕ):ℚ) = ((2*n+1 : ℕ):ℚ)+1 := by push_cast; ring
-  rw [ecast]
-  have c1 : ((2*n+1 : ℕ):ℚ) = 2*(n:ℚ)+1 := by push_cast; ring
-  rw [c1]
-  push_cast
-  have hpos1 : ((2:ℚ)*n+1) ≠ 0 := by positivity
-  have hfact : ((Nat.factorial (2*n) : ℕ):ℚ) ≠ 0 :=
-    Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-  field_simp
-  have gosp := gosper_identity (n:ℚ) ((n:ℚ)*2+1)
-  unfold npoly at gosp
-  linear_combination gosp
-
-private lemma key_upper2 (n : ℕ) :
-    ((n : ℚ)+1)^2 * Fq (n+1) (2*n+2) + 3*(3*(n : ℚ)+1)*(3*(n : ℚ)+2) * Fq n (2*n+2)
-      = Gq n (2*n+3) - Gq n (2*n+2) := by
-  have hev : Even (2*n+2) := ⟨n+1, by ring⟩
-  have hF1 : Fq (n+1) (2*n+2) = 1 := by
-    unfold Fq
-    have e : 2*(n+1) = 2*n+2 := by omega
-    rw [e, Nat.choose_self, hev.neg_one_pow]
-    simp
-  have hF0 : Fq n (2*n+2) = 0 := Fq_eq_zero_of_lt n (2*n+2) (by omega)
-  have g3 : Gq n (2*n+3) = 0 := by simp [Gq]
-  rw [hF1, hF0, g3, mul_one, mul_zero, add_zero, zero_sub]
-  have gk : ¬ (2*n+2 = 0 ∨ 2*n+3 ≤ 2*n+2) := by omega
-  unfold Gq
-  rw [ite_eq_right gk]
-  have e1 : (2*n+2-1 : ℕ) = 2*n+1 := by omega
-  have e2 : (2*n+2-(2*n+2) : ℕ) = 0 := by omega
-  rw [e1, e2]
-  simp only [Nat.factorial_zero, Nat.cast_one, one_pow, mul_one]
-  rw [hev.neg_one_pow]
-  rw [cast_factorial_of_eq_succ (m := 2*n) rfl]
-  have ecast : ((2*n+2 : ℕ):ℚ) = ((2*n+1 : ℕ):ℚ)+1 := by push_cast; ring
-  rw [ecast]
-  have c1 : ((2*n+1 : ℕ):ℚ) = (n:ℚ)*2+1 := by push_cast; ring
-  rw [c1]
-  push_cast
-  have hpos1 : ((2:ℚ)*n+1) ≠ 0 := by positivity
-  have hfact : ((Nat.factorial (2*n) : ℕ):ℚ) ≠ 0 :=
-    Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-  have hD : ((n:ℚ)*2+2)^3 ≠ 0 := by
-    apply pow_ne_zero 3
-    positivity
-  field_simp
-  have gosp := gosper_identity (n:ℚ) ((n:ℚ)*2+1+1)
-  unfold npoly at gosp
-  have hmul : (-(((n:ℚ)*2+2)^3)) *
-      (((n:ℚ)+1)^2 * (((n:ℚ)*2+1)^3) + xpoly (n:ℚ) ((n:ℚ)*2+1+1)) = 0 := by
-    linear_combination gosp
-  have h2 := (mul_eq_zero.mp hmul).resolve_left (by simpa using hD)
-  linear_combination h2
-
-private lemma key_tail (n k : ℕ) (hk : 2 * n + 3 ≤ k) :
-    ((n : ℚ)+1)^2 * Fq (n+1) k + 3*(3*(n : ℚ)+1)*(3*(n : ℚ)+2) * Fq n k
-      = Gq n (k+1) - Gq n k := by
-  have hFk1 : Fq (n+1) k = 0 := Fq_eq_zero_of_lt (n+1) k (by omega)
-  have hFk : Fq n k = 0 := Fq_eq_zero_of_lt n k (by omega)
-  have gk : (k = 0 ∨ 2*n+3 ≤ k) := Or.inr hk
-  have gk1 : (k+1 = 0 ∨ 2*n+3 ≤ k+1) := Or.inr (by omega)
-  have e1 : Gq n k = 0 := by simp [Gq, gk]
-  have e2 : Gq n (k+1) = 0 := by
-    unfold Gq
-    rw [ite_eq_left gk1]
-  rw [hFk1, hFk, e1, e2]
   ring
 
 private noncomputable def Sq (n : ℕ) : ℚ :=
@@ -471,22 +71,39 @@ private noncomputable def Dq (n : ℕ) : ℚ :=
 private lemma key_identity (n k : ℕ) :
     ((n : ℚ)+1)^2 * Fq (n+1) k + 3*(3*(n : ℚ)+1)*(3*(n : ℚ)+2) * Fq n k
       = Gq n (k+1) - Gq n k := by
-  by_cases hk0 : k = 0
-  · subst hk0
-    exact key_k0 n
-  · by_cases hk2 : k ≤ 2*n
-    · by_cases hk1 : 1 ≤ k
-      · exact key_interior n k hk1 hk2
-      · omega
-    · by_cases hk3 : k ≤ 2*n+2
-      · by_cases hk4 : k ≤ 2*n+1
-        · have hkk : k = 2*n+1 := by omega
-          rw [hkk]
-          exact key_upper1 n
-        · have hkk : k = 2*n+2 := by omega
-          rw [hkk]
-          exact key_upper2 n
-      · exact key_tail n k (by omega)
+  -- In both binomial recurrences, the coefficient vanishes whenever the natural
+  -- subtraction truncates. Thus the same rational identities hold at every index.
+  have hsub (m : ℕ) : ((m.choose k * (m - k) : ℕ) : ℚ) =
+      (m.choose k : ℚ) * ((m : ℚ) - k) := by
+    rcases le_or_gt k m with h | h
+    · rw [Nat.cast_mul, Nat.cast_sub h]
+    · simp [Nat.choose_eq_zero_of_lt h]
+  have h₁ := congrArg (Nat.cast : ℕ → ℚ) (Nat.choose_mul_succ_eq (2 * n) k)
+  have h₂ := congrArg (Nat.cast : ℕ → ℚ) (Nat.choose_mul_succ_eq (2 * n + 1) k)
+  have hnext := congrArg (Nat.cast : ℕ → ℚ) (Nat.choose_succ_right_eq (2 * n + 2) k)
+  rw [hsub] at h₁ h₂ hnext
+  push_cast at h₁ h₂ hnext
+  -- Factor the same normalized binomial coefficient out of all four terms.
+  let d := (2 * (n : ℚ) + 2) * (2 * n + 1)
+  have hd : d ≠ 0 := by unfold d; positivity
+  let r := ((2 * n + 2).choose k : ℚ) / d
+  have hhigh : ((2 * n + 2).choose k : ℚ) = r * d := (div_mul_cancel₀ _ hd).symm
+  have hlow : ((2 * n).choose k : ℚ) = r * ((2 * n + 2 - k) * (2 * n + 1 - k)) := by
+    unfold r
+    rw [div_mul_eq_mul_div, eq_div_iff hd]
+    unfold d
+    linear_combination (2 * (n : ℚ) + 2) * h₁ + (2 * (n : ℚ) + 1 - k) * h₂
+  calc
+    _ = (-1 : ℚ) ^ k * r ^ 3 * npoly n k := by
+      unfold Fq npoly
+      rw [show 2 * (n + 1) = 2 * n + 2 by omega, hhigh, hlow]
+      unfold d
+      ring
+    _ = _ := by
+      unfold Gq
+      rw [← gosper_identity, pow_succ (-1 : ℚ), Nat.cast_add, Nat.cast_one, hnext]
+      unfold r d
+      ring
 
 private lemma Sq_recurrence (n : ℕ) :
     ((n : ℚ)+1)^2 * Sq (n+1) + 3*(3*(n : ℚ)+1)*(3*(n : ℚ)+2) * Sq n = 0 := by

@@ -52,13 +52,4 @@ Membership in `Cslib.Complexity.NP` is proved in
 polynomial-time many-one reduction from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **SAT reduces to INTERVAL GRAPH COMPLETION.** The reduction is polynomial-time and preserves
-the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [GT35]; Yamaguchi, Araki, and
-Kashiwabara (1995); Villanger, Heggernes, Paul, and Telle (2009). -/
-public theorem_wanted satDec_polyManyOneRed_intervalGraphCompletion :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec intervalGraphCompletionDec
-
 end MetaMathlibExt.Complexity.NPComplete.IntervalGraphCompletion

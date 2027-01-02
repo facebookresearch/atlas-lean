@@ -12,9 +12,12 @@ public import Mathlib.RingTheory.MvPolynomial.WeightedHomogeneous
 
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.Algebra.MvPolynomial.Variables
+import Mathlib.Algebra.Ring.Int.Field
 import Mathlib.Data.Nat.Choose.Lucas
-import Mathlib.GroupTheory.FiniteAbelian.Basic
+import Mathlib.Data.ZMod.QuotientRing
+import Mathlib.RingTheory.Finiteness.Finsupp
 import Mathlib.RingTheory.MvPowerSeries.Rename
+import Mathlib.RingTheory.SimpleModule.Basic
 
 /-! # Graded polynomiality of the Lazard ring
 
@@ -68,32 +71,29 @@ private theorem CoeffWeight.X {σ : Type*} (i : σ) :
     simpa using (isWeightedHomogeneous_one (R := ℤ) weight)
   · exact (hd rfl).elim
 
+/-- Suppose that whenever `i ∈ s` and `f i` is nonzero, `m ≤ n` and `f i` is weighted homogeneous
+of weight `n - m`. If the sum of `f` over `s` is nonzero, then `m ≤ n` and this sum is weighted
+homogeneous of weight `n - m`. -/
+private theorem weighted_sum {ι : Type*} {s : Finset ι} {f : ι → CoeffRing} {m n : ℕ}
+    (h : ∀ i ∈ s, f i ≠ 0 → m ≤ n ∧ IsWeightedHomogeneous weight (f i) (n - m))
+    (hs : ∑ i ∈ s, f i ≠ 0) :
+    m ≤ n ∧ IsWeightedHomogeneous weight (∑ i ∈ s, f i) (n - m) := by
+  obtain ⟨i, hi, hne⟩ := Finset.exists_ne_zero_of_sum_ne_zero hs
+  refine ⟨(h i hi hne).1, .sum _ _ _ fun j hj => ?_⟩
+  by_cases hz : f j = 0
+  · exact hz ▸ isWeightedHomogeneous_zero _ _ _
+  · exact (h j hj hz).2
+
 private theorem CoeffWeight.mul {σ : Type*} {s t : ℕ} {f g : MvPowerSeries σ CoeffRing}
     (hf : CoeffWeight s f) (hg : CoeffWeight t g) : CoeffWeight (s + t) (f * g) := by
   classical
   intro d hd
   rw [MvPowerSeries.coeff_mul] at hd ⊢
-  have hdegree (p : (σ →₀ ℕ) × (σ →₀ ℕ)) (hp : p ∈ Finset.antidiagonal d) :
-      p.1.degree + p.2.degree = d.degree := by
-    rw [← map_add, Finset.mem_antidiagonal.mp hp]
-  refine ⟨?_, IsWeightedHomogeneous.sum _ _ _ fun p hp => ?_⟩
-  · by_contra! h
-    apply hd
-    apply Finset.sum_eq_zero
-    intro p hp
-    by_contra hne
-    have h₁ := (hf _ (left_ne_zero_of_mul hne)).1
-    have h₂ := (hg _ (right_ne_zero_of_mul hne)).1
-    have := hdegree p hp
-    omega
-  · by_cases h : MvPowerSeries.coeff p.1 f * MvPowerSeries.coeff p.2 g = 0
-    · rw [h]
-      exact isWeightedHomogeneous_zero _ _ _
-    · obtain ⟨h₁, h₁'⟩ := hf _ (left_ne_zero_of_mul h)
-      obtain ⟨h₂, h₂'⟩ := hg _ (right_ne_zero_of_mul h)
-      have := hdegree p hp
-      convert h₁'.mul h₂' using 1
-      omega
+  refine weighted_sum (fun p hp hne => ?_) hd
+  obtain ⟨h₁, h₁'⟩ := hf _ (left_ne_zero_of_mul hne)
+  obtain ⟨h₂, h₂'⟩ := hg _ (right_ne_zero_of_mul hne)
+  rw [← Finset.mem_antidiagonal.mp hp, map_add]
+  exact ⟨by omega, by convert h₁'.mul h₂' using 1; omega⟩
 
 private theorem CoeffWeight.pow {σ : Type*} {f : MvPowerSeries σ CoeffRing}
     (hf : CoeffWeight 1 f) (n : ℕ) : CoeffWeight n (f ^ n) := by
@@ -122,90 +122,45 @@ private theorem CoeffWeight.subst {σ τ : Type*} [Finite σ]
     have hi := (ha i 0 h).1
     simp at hi
   intro d hd
-  rw [MvPowerSeries.coeff_subst hs] at hd ⊢
-  have hfinite := MvPowerSeries.coeff_subst_finite hs f d
-  rw [finsum_eq_sum _ hfinite] at hd ⊢
-  refine ⟨?_, IsWeightedHomogeneous.sum _ _ _ fun e _ => ?_⟩
-  · by_contra! h
-    apply hd
-    apply Finset.sum_eq_zero
-    intro e _
-    rw [smul_eq_mul]
-    by_contra hne
-    have h₁ := (hf e (left_ne_zero_of_mul hne)).1
-    have h₂ := (CoeffWeight.prod a ha e d (right_ne_zero_of_mul hne)).1
-    omega
-  · rw [smul_eq_mul]
-    by_cases h : MvPowerSeries.coeff e f *
-        MvPowerSeries.coeff d (e.prod fun i n => a i ^ n) = 0
-    · rw [h]
-      exact isWeightedHomogeneous_zero _ _ _
-    · obtain ⟨h₁, h₁'⟩ := hf e (left_ne_zero_of_mul h)
-      obtain ⟨h₂, h₂'⟩ := CoeffWeight.prod a ha e d (right_ne_zero_of_mul h)
-      convert h₁'.mul h₂' using 1
-      omega
+  rw [MvPowerSeries.coeff_subst hs,
+    finsum_eq_sum _ (MvPowerSeries.coeff_subst_finite hs f d)] at hd ⊢
+  refine weighted_sum (fun e _ hne => ?_) hd
+  rw [smul_eq_mul] at hne ⊢
+  obtain ⟨h₁, h₁'⟩ := hf e (left_ne_zero_of_mul hne)
+  obtain ⟨h₂, h₂'⟩ := CoeffWeight.prod a ha e d (right_ne_zero_of_mul hne)
+  exact ⟨by omega, by convert h₁'.mul h₂' using 1; omega⟩
 
 private theorem coeffWeight_generic : CoeffWeight 1 generic := by
-  intro d hd
-  have hdeg : d.degree = d 0 + d 1 := by rw [Finsupp.degree_eq_sum, Fin.sum_univ_two]
-  change series (R := CoeffRing) MvPolynomial.X d ≠ 0 at hd
-  change 1 ≤ d.degree ∧ IsWeightedHomogeneous weight (series MvPolynomial.X d) (d.degree - 1)
-  rw [hdeg]
-  unfold series at hd ⊢
-  generalize d 0 = i at hd ⊢
-  generalize d 1 = j at hd ⊢
-  cases i with
-  | zero =>
-    change (if j = 1 then (1 : CoeffRing) else 0) ≠ 0 at hd
-    change 1 ≤ 0 + j ∧
-      IsWeightedHomogeneous weight (if j = 1 then 1 else 0 : CoeffRing) (0 + j - 1)
-    split_ifs at hd ⊢ with h
-    · subst j
-      exact ⟨by decide, isWeightedHomogeneous_one ℤ weight⟩
-    · exact (hd rfl).elim
-  | succ i =>
-    cases j with
-    | zero =>
-      change (if i = 0 then (1 : CoeffRing) else 0) ≠ 0 at hd
-      change 1 ≤ i + 1 + 0 ∧
-        IsWeightedHomogeneous weight (if i = 0 then 1 else 0 : CoeffRing) (i + 1 + 0 - 1)
-      split_ifs at hd ⊢ with h
-      · subst i
-        exact ⟨by decide, isWeightedHomogeneous_one ℤ weight⟩
-      · exact (hd rfl).elim
-    | succ j =>
-      refine ⟨by omega, ?_⟩
-      change IsWeightedHomogeneous weight (X (i, j) : CoeffRing) (i + 1 + (j + 1) - 1)
-      convert isWeightedHomogeneous_X (R := ℤ) weight (i, j) using 1
-      change i + 1 + (j + 1) - 1 = i + j + 1
-      omega
+  intro d
+  change series (R := CoeffRing) MvPolynomial.X d ≠ 0 →
+    1 ≤ d.degree ∧ IsWeightedHomogeneous weight (series MvPolynomial.X d) (d.degree - 1)
+  rw [Finsupp.degree_eq_sum, Fin.sum_univ_two]
+  unfold series
+  rcases d 0 with _ | i <;> rcases d 1 with _ | j <;> dsimp only
+  · simp
+  · split_ifs <;> simp_all [isWeightedHomogeneous_one]
+  · split_ifs <;> simp_all [isWeightedHomogeneous_one]
+  · refine fun _ => ⟨by omega, ?_⟩
+    convert isWeightedHomogeneous_X (R := ℤ) weight (i, j) using 1
+    simp only [weight]
+    omega
+
+/-- If `f` and `g` both satisfy `CoeffWeight 1`, then so does the series obtained from the generic
+series by substituting `f` for its first variable and `g` for its second. -/
+private theorem CoeffWeight.generic_subst {σ : Type*} {f g : MvPowerSeries σ CoeffRing}
+    (hf : CoeffWeight 1 f) (hg : CoeffWeight 1 g) : CoeffWeight 1 (generic.subst ![f, g]) :=
+  coeffWeight_generic.subst fun i => by fin_cases i <;> assumption
 
 private theorem relation_homogeneous (e : (Fin 2 →₀ ℕ) ⊕ (Fin 3 →₀ ℕ)) :
     ∃ k, IsWeightedHomogeneous weight (relation e) k := by
   cases e with
   | inl d =>
-    have hs : CoeffWeight 1 (swapSeries generic) := coeffWeight_generic.subst (by
-      intro i
-      fin_cases i <;> exact CoeffWeight.X _)
-    exact ⟨d.degree - 1, (coeffWeight_generic.homogeneous d).sub (hs.homogeneous d)⟩
+    exact ⟨d.degree - 1, (coeffWeight_generic.homogeneous d).sub
+      ((CoeffWeight.generic_subst (.X 1) (.X 0)).homogeneous d)⟩
   | inr d =>
-    have hi : CoeffWeight 1 (generic.subst ![MvPowerSeries.X (0 : Fin 3), MvPowerSeries.X 1]) :=
-      coeffWeight_generic.subst (by intro i; fin_cases i <;> exact CoeffWeight.X _)
-    have hl : CoeffWeight 1 (assocLeft generic) :=
-      coeffWeight_generic.subst (by
-        intro i
-        fin_cases i
-        · exact hi
-        · exact CoeffWeight.X _)
-    have hj : CoeffWeight 1 (generic.subst ![MvPowerSeries.X (1 : Fin 3), MvPowerSeries.X 2]) :=
-      coeffWeight_generic.subst (by intro i; fin_cases i <;> exact CoeffWeight.X _)
-    have hr : CoeffWeight 1 (assocRight generic) :=
-      coeffWeight_generic.subst (by
-        intro i
-        fin_cases i
-        · exact CoeffWeight.X _
-        · exact hj)
-    exact ⟨d.degree - 1, (hl.homogeneous d).sub (hr.homogeneous d)⟩
+    exact ⟨d.degree - 1,
+      ((CoeffWeight.generic_subst (.generic_subst (.X 0) (.X 1)) (.X 2)).homogeneous d).sub
+        ((CoeffWeight.generic_subst (.X 0) (.generic_subst (.X 1) (.X 2))).homogeneous d)⟩
 
 attribute [local instance] MvPolynomial.weightedGradedAlgebra
 
@@ -448,44 +403,16 @@ private theorem binomialCocycle_proportional (p : ℕ) [Fact p.Prime] {n : ℕ} 
 
 private theorem exists_nonzero_zmod_hom (A : Type*) [AddCommGroup A] [Module.Finite ℤ A]
     [Nontrivial A] : ∃ p : ℕ, p.Prime ∧ ∃ f : A →ₗ[ℤ] ZMod p, f ≠ 0 := by
-  classical
-  let : AddGroup.FG A := Module.Finite.iff_addGroup_fg.mp inferInstance
-  obtain ⟨n, ι, _, p, hp, e, ⟨f⟩⟩ := AddCommGroup.equiv_free_prod_directSum_zmod A
-  let D := DFinsupp (fun i => ZMod (p i ^ e i))
-  by_cases hn : 0 < n
-  · let i : Fin n := ⟨0, hn⟩
-    let f' := (Int.castAddHom (ZMod 2)).comp
-      ((Finsupp.applyAddHom i).comp (AddMonoidHom.fst (Fin n →₀ ℤ) D))
-    refine ⟨2, Nat.prime_two, (f'.comp f.toAddMonoidHom).toIntLinearMap, ?_⟩
-    intro h
-    have heq := DFunLike.congr_fun h (f.symm (Finsupp.single i 1, 0))
-    simp [f'] at heq
-  · have hn' : IsEmpty (Fin n) := ⟨fun i => hn (Nat.zero_lt_of_lt i.isLt)⟩
-    have he : ∃ i, 0 < e i := by
-      by_contra! h
-      obtain ⟨a, b, hab⟩ := exists_pair_ne A
-      apply hab
-      apply f.injective
-      apply Prod.ext
-      · exact Subsingleton.elim _ _
-      · ext i
-        have hi : e i = 0 := Nat.eq_zero_of_le_zero (h i)
-        have hsub : Subsingleton (ZMod (p i ^ e i)) := by rw [hi, pow_zero]; infer_instance
-        exact Subsingleton.elim _ _
-    obtain ⟨i, hi⟩ := he
-    let : Fact (p i).Prime := ⟨hp i⟩
-    let f' := (ZMod.castHom (dvd_pow_self (p i) (Nat.ne_of_gt hi)) (ZMod (p i))).toAddMonoidHom.comp
-      ((DFinsupp.evalAddMonoidHom (β := fun i => ZMod (p i ^ e i)) i).comp
-        (AddMonoidHom.snd (Fin n →₀ ℤ) D))
-    refine ⟨p i, hp i, (f'.comp f.toAddMonoidHom).toIntLinearMap, ?_⟩
-    intro h
-    have heq := DFunLike.congr_fun h (f.symm (0, DFinsupp.single i 1))
-    have hi' : (DFinsupp.evalAddMonoidHom i) (DFinsupp.single i 1 : D) = 1 := by
-      change (DFinsupp.single i 1 : D) i = 1
-      simp
-    let castHom := ZMod.castHom (dvd_pow_self (p i) (Nat.ne_of_gt hi)) (ZMod (p i))
-    have hcast : castHom 1 = 0 := by simpa [f', hi', castHom] using heq
-    exact one_ne_zero ((map_one castHom).symm.trans hcast)
+  obtain ⟨N, hN⟩ := IsCoatomic.exists_coatom (Submodule ℤ A)
+  obtain ⟨I, hI, ⟨e⟩⟩ := isSimpleModule_iff_quot_maximal.mp (isSimpleModule_iff_isCoatom.mpr hN)
+  obtain ⟨a, rfl⟩ := (IsPrincipalIdealRing.principal I).principal
+  have ha : a ≠ 0 := by simpa using (Ideal.bot_lt_of_maximal (.span {a}) Int.not_isField).ne'
+  have hp : Fact a.natAbs.Prime :=
+    ⟨Int.prime_iff_natAbs_prime.mp ((Ideal.span_singleton_prime ha).mp hI.isPrime)⟩
+  let r := e.toAddEquiv.trans (Int.quotientSpanEquivZMod a).toAddEquiv
+  refine ⟨a.natAbs, hp.out, r.toAddMonoidHom.toIntLinearMap.comp N.mkQ, fun h => ?_⟩
+  obtain ⟨x, hx⟩ := N.mkQ_surjective (r.symm 1)
+  simpa [hx] using DFunLike.congr_fun h x
 
 private theorem binomialCocycle_span {A : Type*} [AddCommGroup A] {n : ℕ} (hn : 2 ≤ n)
     {q t : ℕ → ℤ} (hq : BinomialCocycle n (fun i _ => q i))

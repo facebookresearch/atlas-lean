@@ -13,6 +13,9 @@ Let $(R,\mathfrak m)$ be a Noetherian local ring with residue field $k=R/\mathfr
 - [Noether normalization for nonzero finite-type commutative algebras over a field](../../../../integral-extensions/noether-normalization.md)
 - [Detecting a reduction of an ideal power in the fiber cone](finite-over-the-fiber-subalgebra.md)
 - [What happens when a reduction attains the generator bound](attaining-the-bound.md)
+- [The fiber cone of an ideal](fiber-cone.md), for the degree-$n$ component $I^n/\mathfrak m I^n$.
+- [Quotient module](../../../../../Algebra/modules/quotient-module.md), for the projection from $I^n$ onto that component.
+- [Class of a chosen representative in a quotient module](../../../../../Algebra/modules/quotient-modules-and-isomorphism-theorems/class-of-a-chosen-representative.md), for lifts in $I^n$ of the homogeneous parameters of common positive degree $n$.
 
 ## Expansion
 

@@ -20,11 +20,11 @@ Here $A[G]$ is free over $A$ on the symbols $[g]$, with $[g][h]=[gh]$. The displ
 ## Proof depends on
 
 - [Testing unit-additivity by adding one or by finite sums](testing-sums.md)
-- [Unit-additivity is unchanged modulo a nil ideal](nil-quotient.md)
-
-## Expansion
-
-Formalize the prime-order averaging obstruction in the necessity proof of Epstein–Shapiro, Theorem 3.6 (p. 10), using the idempotent and the finite-sum test.
+- [Unit-additivity modulo a nil ideal](../../../RingTheory/ideals-and-constructions/localization-of-rings-and-modules/localization-away-from-an-element-and-prime-avoi/unit-additivity-on-principal-opens/unit-additivity-modulo-a-nil-ideal.md)
+- [Bézout’s identity for integers](../../../NumberTheory/primes-primality/divisibility-factorization/divisor-sets-gcds-and-least-common-multiples/b-zout-coefficients-computed-by-the-euclidean-al/an-integer-linear-combination-equal-to-the-great.md)
+- [Powers equal to the identity and divisibility by the element order](../../../GroupTheory/orders-and-spectra/element-order-divides-exponent.md)
+- [Direct-sum coordinates preserve convolution](../monoid-algebras-as-graded-direct-sums/multiplication-in-external-coordinates.md), with the group law written multiplicatively.
+- [Idempotent element for a multiplication](../../../RingTheory/ideals-and-constructions/products-of-rings-and-fields/idempotents-and-decompositions/idempotent-element.md)
 
 ## Sources
 

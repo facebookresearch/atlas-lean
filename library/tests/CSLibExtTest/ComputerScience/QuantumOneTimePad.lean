@@ -87,15 +87,15 @@ def a1 : Fin 1 → ZMod 2 := fun _ => 1
 theorem decrypt_nontrivial :
     (pauliXZ a1 a1)ᴴ * (pauliXZ a1 a1 * rho0 * (pauliXZ a1 a1)ᴴ) * pauliXZ a1 a1
       = rho0 :=
-  (quantumOneTimePad 1 rho0 rho0_pos rho0_trace).1 a1 a1
+  (quantumOneTimePad 1 rho0 rho0_trace).1 a1 a1
 
 /-- The averaged ciphertext of `|0⟩⟨0|` is maximally mixed. -/
 theorem avg_rho0 : averageCiphertext rho0 = ((2 : ℂ) ^ 1)⁻¹ • 1 :=
-  (quantumOneTimePad 1 rho0 rho0_pos rho0_trace).2.1
+  (quantumOneTimePad 1 rho0 rho0_trace).2.1
 
 /-- Both test states average to the same ciphertext. -/
 theorem avg_indep : averageCiphertext rho0 = averageCiphertext sig1 :=
-  (quantumOneTimePad 1 rho0 rho0_pos rho0_trace).2.2 sig1 sig1_pos sig1_trace
+  (quantumOneTimePad 1 rho0 rho0_trace).2.2 sig1 sig1_pos sig1_trace
 
 /-- Diagonal entry of the averaged ciphertext. -/
 theorem avg_diag : averageCiphertext rho0 x0 x0 = 1 / 2 := by

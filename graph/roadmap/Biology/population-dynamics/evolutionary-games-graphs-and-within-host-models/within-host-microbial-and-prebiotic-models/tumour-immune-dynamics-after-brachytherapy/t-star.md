@@ -1,5 +1,5 @@
 # T Star
 
-Nadir time `log(s₁/p₁)/lam`, with `x/0 = 0` and `log` extended by `log 0 = 0` and
-`log x = log |x|`. For `p₁ > 0`, `lam > 0` and `p₁ < s₁`, `tumour_burden_exponential_kill`
-states (not proved here) that the tumour attains its minimum there.
+For real parameters $p_1, s_1, \lambda$, the candidate turning time is
+$t^\ast = \log(s_1/p_1)/\lambda$. Here $a/0 = 0$, $\log 0 = 0$ and
+$\log a = \log |a|$ for negative $a$.

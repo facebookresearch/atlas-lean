@@ -26,6 +26,7 @@ import Mathlib.RingTheory.Nilpotent.Basic
 import Mathlib.Tactic.NoncommRing
 import MathlibExt.LinearAlgebra.InvariantFactorDecomposition
 import MathlibExt.LinearAlgebra.InvariantFactorsUniqueness
+import MathlibExt.LinearAlgebra.InvariantSymplecticForm
 import MathlibExt.LinearAlgebra.Matrix.JordanBlock
 import MathlibExt.LinearAlgebra.Matrix.JordanNormalForm
 
@@ -919,11 +920,6 @@ open MathlibExt.LinearAlgebra.Matrix.JordanNormalFormWanted
 
 variable {K V W : Type*} [Field K] [AddCommGroup V] [Module K V] [AddCommGroup W] [Module K W]
 
-private theorem intertwine_symm (e : V ≃ₗ[K] W) {A : End K V} {B : End K W}
-    (h : ∀ x, e (A x) = B (e x)) (y : W) : e.symm (B y) = A (e.symm y) := by
-  apply e.injective
-  rw [e.apply_symm_apply, h, e.apply_symm_apply]
-
 private theorem fac_push (e : V ≃ₗ[K] W) {A : End K V} {B : End K W}
     (h : ∀ x, e (A x) = B (e x)) (hf : Fac A) : Fac B := by
   obtain ⟨N, M, hn, hm, hnm⟩ := hf
@@ -933,16 +929,6 @@ private theorem fac_push (e : V ≃ₗ[K] W) {A : End K V} {B : End K W}
     rw [h, e.apply_symm_apply]
   refine ⟨g N, g M, by rw [← map_pow, hn, map_zero], by rw [← map_pow, hm, map_zero], ?_⟩
   simpa only [map_mul, map_add, map_one, hg] using congrArg g hnm
-
-private theorem rev_push (e : V ≃ₗ[K] W) {A : End K V} {B : End K W}
-    (h : ∀ x, e (A x) = B (e x)) (hr : Rev A) : Rev B := by
-  obtain ⟨j, hj⟩ := hr
-  refine ⟨(e.symm.trans j).trans e, fun y => ?_⟩
-  obtain ⟨x, rfl⟩ := e.surjective y
-  change B (e (j (e.symm (B (e x))))) = e (j (e.symm (e x)))
-  rw [← h x]
-  simp only [e.symm_apply_apply]
-  rw [← h (j (A x)), hj]
 
 private theorem fac_pi {ι : Type*} {P : ι → Type*} [∀ i, AddCommGroup (P i)]
     [∀ i, Module K (P i)] (A : ∀ i, End K (P i)) (hf : ∀ i, Fac (A i)) : Fac (piMap A) := by
@@ -988,27 +974,9 @@ private theorem compress_equation {ι : Type*} {P : ι → Type*}
     Pi.sub_apply, ins] at hv ⊢
   simpa [u, X] using hv
 
-private theorem jordan_coordinates (T : End K V) {n : ℕ} (d : Fin n → ℕ) (a : Fin n → K)
-    (b : Basis (Σ i, Fin (d i + 1)) K V) (h0 : ∀ i, T (b ⟨i, 0⟩) = a i • b ⟨i, 0⟩)
-    (hs : ∀ i (j : Fin (d i)), T (b ⟨i, j.succ⟩) = a i • b ⟨i, j.succ⟩ + b ⟨i, j.castSucc⟩) :
-    ∃ e : V ≃ₗ[K] ((i : Fin n) → Fin (d i + 1) → K),
-      ∀ x, e (T x) = piMap (fun i => Jop (d i + 1) (a i)) (e x) := by
-  let e := b.equivFun.trans (LinearEquiv.piCurry K fun i (_ : Fin (d i + 1)) => K)
-  refine ⟨e, fun x => ?_⟩
-  have h := T.toMatrix_mulVec_repr b b x
-  rw [LinearMap.toMatrix_eq_blockDiagonal_jordanBlock d b T a h0 hs] at h
-  funext i j
-  change b.repr (T x) ⟨i, j⟩ = _
-  rw [← congrFun h ⟨i, j⟩]
-  change (∑ p : Σ l, Fin (d l + 1),
-    Matrix.blockDiagonal' (fun l => jordanBlock (d l + 1) (a l)) ⟨i, j⟩ p * b.repr x p) =
-    ∑ l, jordanBlock (d i + 1) (a i) j l * b.repr x ⟨i, l⟩
-  rw [Fintype.sum_sigma, Finset.sum_eq_single i]
-  · simp
-  · intro l _ hl; simp [Matrix.blockDiagonal'_apply_ne _ _ _ hl.symm]
-  · simp
-
 end UnipotentPair
+
+open SymplecticIsometry (rev_push rev_unit_iff jordan_coordinates)
 
 namespace UnipotentPair
 open Module LinearMap
@@ -1057,22 +1025,8 @@ private theorem block_criterion {k : ℕ} (d : Fin k → ℕ) (a : Fin k → K) 
       exact fac_neg_block _ (hneg _ hj)
     let e := splitEquiv (K := K) p V
     have hc (x) : e (T x) = (R.prodMap S) (e x) := rfl
-    exact fac_push e.symm (intertwine_symm e hc) (fac_prod hfr hfs)
-
-variable {V : Type*} [AddCommGroup V] [Module K V]
-
-omit [NeZero (2 : K)] in
-private theorem rev_unit_iff (A : (End K V)ˣ) : Rev (A : End K V) ↔
-    ∃ e : V ≃ₗ[K] V, ∀ x, e ((A : End K V) x) = (↑(A⁻¹) : End K V) (e x) := by
-  have h₁ (x : V) : (↑(A⁻¹) : End K V) ((A : End K V) x) = x :=
-    LinearMap.congr_fun (Units.inv_mul A) x
-  have h₂ (x : V) : (A : End K V) ((↑(A⁻¹) : End K V) x) = x :=
-    LinearMap.congr_fun (Units.mul_inv A) x
-  constructor
-  · rintro ⟨e, he⟩
-    exact ⟨e, fun x => (h₁ _).symm.trans (congrArg (↑(A⁻¹) : End K V) (he x))⟩
-  · rintro ⟨e, he⟩
-    exact ⟨e, fun x => by rw [he, h₂]⟩
+    have hc' := Function.Semiconj.inverse_left hc e.symm_apply_apply e.apply_symm_apply
+    exact fac_push e.symm hc' (fac_prod hfr hfs)
 
 end UnipotentPair
 
@@ -1100,13 +1054,14 @@ public theorem exists_mul_unipotents_iff_of_jordanBasis (A : (End K V)ˣ) {k : �
       (∃ e : V ≃ₗ[K] V, ∀ x, e ((A : End K V) x) = (↑(A⁻¹) : End K V) (e x)) ∧
         ∀ i, a i = -1 → Even (d i + 1) := by
   obtain ⟨e, he⟩ := jordan_coordinates (A : End K V) d a b h0 hs
+  have he' := Function.Semiconj.inverse_left he e.symm_apply_apply e.apply_symm_apply
   rw [← rev_unit_iff]
   constructor
   · intro h
     obtain ⟨hr, hp⟩ := (block_criterion d a).mp (fac_push e he h)
-    exact ⟨rev_push e.symm (intertwine_symm e he) hr, hp⟩
+    exact ⟨rev_push e.symm he' hr, hp⟩
   · rintro ⟨hr, hp⟩
-    exact fac_push e.symm (intertwine_symm e he) ((block_criterion d a).mpr ⟨rev_push e he hr, hp⟩)
+    exact fac_push e.symm he' ((block_criterion d a).mpr ⟨rev_push e he hr, hp⟩)
 
 /-- **Two unipotent factors for an invertible split operator in characteristic other than two.**
 Let $A$ be an invertible endomorphism of a finite-dimensional space over a field of

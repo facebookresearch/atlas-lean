@@ -647,9 +647,6 @@ private lemma measurable_cloneSizeOf (t : ℝ≥0) : Measurable (cloneSizeOf t) 
       fun j _ ↦ (by fun_prop : Measurable fun p : (ℕ → ℝ) × (ℝ≥0 → ℕ → ℕ) ↦ p.2 t j) :)
   exact hf.comp ((hc.comp measurable_fst).prodMk measurable_id)
 
-private lemma cloneSize_eq_cloneSizeOf (T : ℕ → Ω → ℝ) (X : ℝ≥0 → ℕ → Ω → ℕ) (t : ℝ≥0) (ω : Ω) :
-    cloneSize T X t ω = cloneSizeOf t ((fun n ↦ T n ω), fun s j ↦ X s j ω) := rfl
-
 /-- Clones whose data are independent have independent sizes. -/
 theorem iIndepFun_cloneSize {ι : Type*} {T : ι → ℕ → Ω → ℝ} {X : ι → ℝ≥0 → ℕ → Ω → ℕ}
     (hind : iIndepFun (fun i ω ↦ ((fun n ↦ T i n ω), fun s j ↦ X i s j ω)) P) (t : ℝ≥0) :

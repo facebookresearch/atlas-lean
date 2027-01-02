@@ -90,10 +90,16 @@ response for each individual, event/censoring indicators used by Cox regression,
 set of values of the test's parameter (the expression coefficient for a regression, the
 population rank correlation for a rank test). -/
 structure AssociationTest (N : ℕ) where
+  /-- The association procedure. -/
   method : AssociationMethod
+  /-- The predictor value of each individual. -/
   predictor : Fin N → ℝ
+  /-- The response of each individual. -/
   response : Fin N → ℝ
+  /-- The event/censoring indicator of each individual, used by Cox regression. -/
   event : Fin N → Bool
+  /-- The null set of values of the test's parameter (the expression coefficient for a
+  regression, the population rank correlation for a rank test). -/
   null : Set ℝ
 
 /-- Data and conditions for a reference-trained, gene-indexed PrediXcan analysis: for each
@@ -117,30 +123,47 @@ structure Analysis (N M G F L W : ℕ)
     (fold : Fin N → Fin F) (penalty : Fin L → ℝ)
     (XGWAS : Fin W → Fin M → Fin 3) (phenotype : Fin W → ℝ)
     (event : Fin W → Bool) (method : Fin G → AssociationMethod) where
+  /-- The elastic-net weights (α = 1/2) of each gene for each candidate penalty and training
+  fold; `foldFits` requires them to minimise the objective on the individuals outside the fold. -/
   foldWeights : Fin G → Fin L → Fin F → Fin M → ℝ
   foldFits : ∀ g l f, IsMinOn
     (elasticNet N M (Finset.univ.filter fun i => fold i ≠ f) X (Y g) (1 / 2) (penalty l))
     Set.univ (foldWeights g l f)
+  /-- The selected penalty of each gene; `crossValidated` requires it to minimise the held-out
+  mean squared error. -/
   selected : Fin G → Fin L
   crossValidated : ∀ g, IsMinOn
     (fun l => (∑ i, (Y g i - grex M (foldWeights g l (fold i)) (X i)) ^ 2) / N)
     Set.univ (selected g)
+  /-- The full-sample elastic-net weights of each gene at its selected penalty (`fullFits`). -/
   weights : Fin G → Fin M → ℝ
   fullFits : ∀ g, IsMinOn
     (elasticNet N M Finset.univ X (Y g) (1 / 2) (penalty (selected g)))
     Set.univ (weights g)
+  /-- The LASSO weights (α = 1) of each gene for each candidate penalty, fitted on all reference
+  individuals (`lassoFits`). -/
   lassoWeights : Fin G → Fin L → Fin M → ℝ
   lassoFits : ∀ g l, IsMinOn
     (elasticNet N M Finset.univ X (Y g) 1 (penalty l)) Set.univ (lassoWeights g l)
+  /-- The intercept of the single-marker least-squares fit of each gene's expression on each
+  marker (`marginalFits`). -/
   marginalIntercepts : Fin G → Fin M → ℝ
+  /-- The slope of the single-marker least-squares fit of each gene's expression on each marker
+  (`marginalFits`). -/
   marginalEffects : Fin G → Fin M → ℝ
   marginalFits : ∀ g k, IsMinOn
     (fun ab : ℝ × ℝ => ∑ i, (Y g i - ab.1 - ab.2 * (X i k).val) ^ 2)
     Set.univ (marginalIntercepts g k, marginalEffects g k)
+  /-- The marginal score of each gene for each GWAS individual: the GReX of its genotypes with
+  the single-marker slopes as weights (`marginalScoring`). -/
   marginalScores : Fin G → Fin W → ℝ
   marginalScoring : ∀ g i, marginalScores g i = grex M (marginalEffects g) (XGWAS i)
+  /-- The imputed GReX of each gene for each GWAS individual, with the full-sample weights
+  (`imputation`). -/
   imputed : Fin G → Fin W → ℝ
   imputation : ∀ g i, imputed g i = grex M (weights g) (XGWAS i)
+  /-- The association test of each gene: the gene's method, the imputed GReX as predictor, the
+  phenotype as response, the GWAS event indicators and the null set `{0}` (`association`). -/
   tests : Fin G → AssociationTest W
   association : ∀ g, (tests g).method = method g ∧
     (tests g).predictor = imputed g ∧ (tests g).response = phenotype ∧

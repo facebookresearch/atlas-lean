@@ -4,17 +4,22 @@ Failure of a parametrisation need not mean failure of embeddedness. The coordina
 
 ## Expansion
 
-- The six signed coordinate hemispheres cover the unit sphere by graphs over open unit discs. The poles where longitude fails are interior points of two such graph patches (one at each pole). Compactness rules out a single chart from an open plane set onto the whole sphere.
-- For the sphere of radius one centred at $(0,0,1)$, the map $(u,v)\mapsto 2(u,v,1)/(1+u^2+v^2)$ covers exactly the complement of the origin. Its inverse sends $(x,y,z)$ to $(x/z,y/z)$, the intersection of its ray from the origin with $z=1$.
-- Scaling the three axes of the unit sphere by $a,b,c>0$ gives an embedded ellipsoid. Its quadratic equation has nonzero gradient on the level, so the deformed charts and the implicit graphs describe the same subset.
-- The level $x^2+y^2-z^2=k$ is connected and regular for $k>0$, and has two regular components for $k<0$. At zero, removing the vertex from a small conical neighbourhood disconnects it, unlike a punctured disc. By contrast $z^2=0$ has vanishing gradient all along a smooth plane: failure of one equation is not a singularity test.
-- For an embedded regular profile $(r(t),z(t))$ with $r>0$, revolving it gives two independent directions: the rotated meridian velocity and the circular velocity. A closed simple profile gives an embedding from the profile circle times the angle circle; local angular intervals, not the whole periodic plane, give charts.
-- If the profile is a circle of radius $b$ centred at $(a,0)$ with $0<b<a$, the image is the regular level $(\sqrt{x^2+y^2}-a)^2+z^2=b^2$ off the rotation axis. This identifies the ring torus smoothly with two circles in product, not isometrically with their flat product metric.
-- The image of the unit sphere under $(x,y,z)\mapsto(yz,zx,xy)$ factors through antipodal identification, but does not give an embedded projective plane in three-space: at the origin the image approaches along three independent axis directions.
+- Cover the unit sphere by the six signed coordinate hemispheres, each a graph over an open unit disc. Check that each longitude pole lies in the interior of one of these graph patches, and use compactness to rule out a single chart from an open plane set onto the whole sphere.
+- For the unit sphere centered at $(0,0,1)$, show that $(u,v)\mapsto 2(u,v,1)/(1+u^2+v^2)$ has image exactly the sphere minus the origin. Verify that the inverse $(x,y,z)\mapsto(x/z,y/z)$ gives the coordinates where the ray from the origin meets $z=1$.
+- Show that positive axis scalings $a,b,c$ take the unit sphere to an embedded ellipsoid. Check that the gradient of the ellipsoid's quadratic equation is nonzero on its level and that the resulting implicit graphs describe the same subset as the scaled charts.
+- Determine the regularity and connected components of $x^2+y^2-z^2=k$: one regular component for $k>0$ and two for $k<0$. For $k=0$, contrast a small punctured conical neighborhood of the vertex with a punctured disc: the former has two components, while the latter is connected. Compare this singularity with the smooth plane defined by $z^2=0$, whose defining function has zero gradient everywhere on the plane.
+- For an embedded regular profile $(r(t),z(t))$ with $r(t)>0$, verify that the rotated meridian velocity and the circular velocity are independent. For a closed simple profile, establish the embedding of the profile circle times the angle circle. Explain why local angular intervals give charts but the full periodic plane does not.
+- Start from the [normalized circle-product map](ring-torus-product-map.md). For a circular profile of radius $b$ centered at $(a,0)$ with $0<b<a$, verify that the image is the regular level $(\sqrt{x^2+y^2}-a)^2+z^2=b^2$ off the axis. Establish the smooth identification with the product of two circles and distinguish it from an isometry with their flat product metric.
+- The [Roman surface projection](roman-surface-quotient-map.md) gives the factorization through antipodal identification. Show that its image approaches the origin along three independent coordinate-axis directions and use this to rule out an embedded surface there.
 
 ## Depends on
 
 - [Recognising a sheet in a subset of space](recognising-a-sheet.md)
+
+## Proof depends on
+
+- [Circle-product map for the normalized ring torus](ring-torus-product-map.md)
+- [Roman surface projection on antipodal classes](roman-surface-quotient-map.md)
 
 ## Sources
 

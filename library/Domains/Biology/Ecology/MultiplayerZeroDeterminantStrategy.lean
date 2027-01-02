@@ -93,10 +93,6 @@ def IsZeroDeterminant (n : ℕ) (a b : ℕ → ℝ) (p : Bool → ℕ → ℝ) (
       ((n : ℝ) - j - 1) / ((n : ℝ) - 1) * (b (j + 1) - a j)) ∧
     p false j = φ * ((1 - s) * (l - b j) + (j : ℝ) / ((n : ℝ) - 1) * (b j - a (j - 1)))
 
-private theorem sub_one_ne_zero (hn : 2 ≤ n) : (n : ℝ) - 1 ≠ 0 := by
-  have : (2 : ℝ) ≤ n := by exact_mod_cast hn
-  linarith
-
 /- The vector form of a zero-determinant strategy, at a profile `x`:
 `p - p^Rep = φ (s g^i - g^{-i} + (1 - s) l)`, where `g^i` is player `i`'s stage payoff and
 `g^{-i}` her co-players' average stage payoff. -/
@@ -105,7 +101,7 @@ theorem IsZeroDeterminant.sub_ite_eq {a b : ℕ → ℝ} {p : Bool → ℕ → �
     p (x i) (numCoopOthers x i) - (if x i = true then 1 else 0) =
       φ * (s * stagePayoff a b x i -
         (∑ k ∈ univ.erase i, stagePayoff a b x k) / ((n : ℝ) - 1) + (1 - s) * l) := by
-  have hn1 := sub_one_ne_zero hn
+  have hn1 : (n : ℝ) - 1 ≠ 0 := sub_ne_zero.mpr (Nat.one_lt_cast.mpr hn).ne'
   obtain ⟨hC, hD⟩ := hp.2.2 _ (numCoopOthers_lt x i)
   rw [sum_erase_stagePayoff]
   unfold stagePayoff
@@ -194,6 +190,13 @@ theorem IsZeroDeterminant.abs_coplayer_sub_le (hn : 2 ≤ n) (hp : IsZeroDetermi
   rw [le_div_iff₀ (mul_pos hφ hN'), habs]
   exact hΔ
 
+private theorem tendsto_zero_of_abs_le_div {f : ℕ → ℝ} {C : ℝ}
+    (h : ∀ N : ℕ, 0 < N → |f N| ≤ C / N) : Tendsto f atTop (𝓝 0) := by
+  refine squeeze_zero_norm' ?_ (tendsto_const_div_atTop_nhds_zero_nat C)
+  filter_upwards [eventually_gt_atTop 0] with N hN
+  rw [Real.norm_eq_abs]
+  exact h N hN
+
 /- **The enforced payoff relation for long-run payoffs.** If every player's mean payoff converges,
 the limits satisfy `π_{-i} = s π_i + (1 - s) l`. -/
 theorem IsZeroDeterminant.coplayer_eq_of_tendsto (hn : 2 ≤ n)
@@ -206,20 +209,10 @@ theorem IsZeroDeterminant.coplayer_eq_of_tendsto (hn : 2 ≤ n)
       (𝓝 ((∑ k ∈ univ.erase i, π k) / ((n : ℝ) - 1) - (s * π i + (1 - s) * l))) :=
     ((tendsto_finsetSum _ fun k _ => hπ k).div_const _).sub
       (((hπ i).const_mul s).add_const _)
-  have hzero : Tendsto (fun N => (∑ k ∈ univ.erase i, meanPayoff a b σ N k) / ((n : ℝ) - 1) -
-      (s * meanPayoff a b σ N i + (1 - s) * l)) atTop (𝓝 0) := by
-    have hbound : Tendsto (fun N : ℕ => 1 / (|φ| * (N : ℝ))) atTop (𝓝 0) := by
-      have h := tendsto_const_div_atTop_nhds_zero_nat (1 / |φ|)
-      simpa only [div_div] using h
-    have hev : ∀ᶠ N in atTop,
-        ‖(∑ k ∈ univ.erase i, meanPayoff a b σ N k) / ((n : ℝ) - 1) -
-          (s * meanPayoff a b σ N i + (1 - s) * l)‖ ≤ 1 / (|φ| * (N : ℝ)) := by
-      filter_upwards [eventually_gt_atTop 0] with N hN
-      rw [Real.norm_eq_abs]
-      exact hp.abs_coplayer_sub_le hn σ hσ hN
-    exact squeeze_zero_norm' hev hbound
-  have := tendsto_nhds_unique hlim hzero
-  linarith
+  refine sub_eq_zero.mp (tendsto_nhds_unique hlim ?_)
+  refine tendsto_zero_of_abs_le_div (C := 1 / |φ|) fun N hN => ?_
+  rw [div_div]
+  exact hp.abs_coplayer_sub_le hn σ hσ hN
 
 /- **Equal baselines.** If every player uses a zero-determinant strategy with the same baseline
 `l` and slope `s`, where `s ≠ 1` and `(n - 1) s ≠ -1`, and every player's mean payoff converges,
@@ -230,7 +223,7 @@ theorem IsZeroDeterminant.eq_baseline_of_tendsto (hn : 2 ≤ n) (hs₁ : s ≠ 1
     (hσ : ∀ k, IsMemoryOne k (p k) (σ k)) {π : Fin n → ℝ}
     (hπ : ∀ k, Tendsto (fun N => meanPayoff a b σ N k) atTop (𝓝 (π k))) (k : Fin n) :
     π k = l := by
-  have hn1 := sub_one_ne_zero hn
+  have hn1 : (n : ℝ) - 1 ≠ 0 := sub_ne_zero.mpr (Nat.one_lt_cast.mpr hn).ne'
   set S := ∑ m, π m with hS
   have hrel (m : Fin n) : S - π m = ((n : ℝ) - 1) * (s * π m + (1 - s) * l) := by
     have h := (hp m).coplayer_eq_of_tendsto hn σ (hσ m) hπ
@@ -263,7 +256,7 @@ theorem IsZeroDeterminant.tendsto_meanPayoff_memoryOne (hn : 2 ≤ n)
     Tendsto (fun N => meanPayoff a b (fun m => memoryOne m p p₀ hp.1 hp₀) N k) atTop (𝓝 l) := by
   set σ : Fin n → Strategy n := fun m => memoryOne m p p₀ hp.1 hp₀ with hσdef
   have hσ : IsMemoryOne k p (σ k) := isMemoryOne_memoryOne k p p₀ hp.1 hp₀
-  have hn1 := sub_one_ne_zero hn
+  have hn1 : (n : ℝ) - 1 ≠ 0 := sub_ne_zero.mpr (Nat.one_lt_cast.mpr hn).ne'
   have hs' : 0 < |1 - s| := abs_pos.2 (sub_ne_zero.2 (Ne.symm hs))
   have hφ : 0 < |φ| := abs_pos.2 hp.2.1
   have hsym (N : ℕ) :
@@ -284,13 +277,7 @@ theorem IsZeroDeterminant.tendsto_meanPayoff_memoryOne (hn : 2 ≤ n)
     calc |meanPayoff a b σ N k - l| * (|φ| * |1 - s| * N)
         = |1 - s| * |meanPayoff a b σ N k - l| * (|φ| * N) := by ring
       _ ≤ 1 := h'
-  have hlim : Tendsto (fun N => meanPayoff a b σ N k - l) atTop (𝓝 0) := by
-    have hev : ∀ᶠ N in atTop, ‖meanPayoff a b σ N k - l‖ ≤ 1 / (|φ| * |1 - s|) / N := by
-      filter_upwards [eventually_gt_atTop 0] with N hN
-      rw [Real.norm_eq_abs]
-      exact hbound N hN
-    exact squeeze_zero_norm' hev (tendsto_const_div_atTop_nhds_zero_nat _)
-  exact tendsto_sub_nhds_zero_iff.1 hlim
+  exact tendsto_sub_nhds_zero_iff.1 (tendsto_zero_of_abs_le_div hbound)
 
 end Enforcement
 
@@ -344,13 +331,18 @@ theorem exists_isZeroDeterminant_iff (hn : 2 ≤ n) (hsd : IsSocialDilemma n a b
         b j - (j : ℝ) / ((n : ℝ) - 1) * (b j - a (j - 1)) / (1 - s) ≤ l ∧
           l ≤ a j + ((n : ℝ) - j - 1) / ((n : ℝ) - 1) * (b (j + 1) - a j) / (1 - s) := by
   obtain ⟨-, hdef, hend⟩ := hsd
-  have hn1' : (0 : ℝ) < (n : ℝ) - 1 := by
-    have : (2 : ℝ) ≤ n := by exact_mod_cast hn
-    linarith
+  have hn1' : (0 : ℝ) < n - 1 := sub_pos.mpr (Nat.one_lt_cast.mpr hn)
   set X : ℕ → ℝ := fun j =>
     (1 - s) * (l - a j) - ((n : ℝ) - j - 1) / ((n : ℝ) - 1) * (b (j + 1) - a j) with hXdef
   set Y : ℕ → ℝ := fun j =>
     (1 - s) * (l - b j) + (j : ℝ) / ((n : ℝ) - 1) * (b j - a (j - 1)) with hYdef
+  have baseline_bounds_iff (hs : s < 1) (j : ℕ) :
+      (b j - (j : ℝ) / ((n : ℝ) - 1) * (b j - a (j - 1)) / (1 - s) ≤ l ∧
+        l ≤ a j + ((n : ℝ) - j - 1) / ((n : ℝ) - 1) * (b (j + 1) - a j) / (1 - s)) ↔
+      X j ≤ 0 ∧ 0 ≤ Y j := by
+    have hq := sub_pos.mpr hs
+    rw [sub_le_comm, ← sub_le_iff_le_add', le_div_iff₀' hq, le_div_iff₀' hq, and_comm]
+    simp only [hXdef, hYdef, sub_nonpos, ← neg_le_iff_add_nonneg', ← mul_neg, neg_sub]
   have hX_last : X (n - 1) = (1 - s) * (l - a (n - 1)) := by
     have : ((n - 1 : ℕ) : ℝ) = (n : ℝ) - 1 := by
       rw [Nat.cast_sub (by omega : 1 ≤ n), Nat.cast_one]
@@ -366,8 +358,9 @@ theorem exists_isZeroDeterminant_iff (hn : 2 ≤ n) (hsd : IsSocialDilemma n a b
     ring
   have hgap : a 0 < b 1 := hdef 0 (by omega)
   -- Both end conditions together contradict `b_0 < a_{n-1}`.
-  have hends (hX : (1 - s) * (l - a (n - 1)) * (1 - s) ≥ 0)
-      (hY : (1 - s) * (l - b 0) * (1 - s) ≤ 0) (hs : s ≠ 1) : False := by
+  have hends (hX : X (n - 1) * (1 - s) ≥ 0) (hY : Y 0 * (1 - s) ≤ 0) (hs : s ≠ 1) : False := by
+    rw [hX_last] at hX
+    rw [hY_zero] at hY
     have hq : 0 < (1 - s) * (1 - s) := mul_self_pos.2 (sub_ne_zero.2 (Ne.symm hs))
     have h1 : a (n - 1) ≤ l := by nlinarith
     have h2 : l ≤ b 0 := by nlinarith
@@ -388,11 +381,9 @@ theorem exists_isZeroDeterminant_iff (hn : 2 ≤ n) (hsd : IsSocialDilemma n a b
       have hX (j : ℕ) (hj : j < n) : 0 ≤ X j := by nlinarith [hXφ j hj]
       have hY (j : ℕ) (hj : j < n) : Y j ≤ 0 := by nlinarith [hYφ j hj]
       rcases lt_trichotomy s 1 with hs | rfl | hs
-      · have h1 := hX (n - 1) (by omega)
-        have h2 := hY 0 (by omega)
-        rw [hX_last] at h1
-        rw [hY_zero] at h2
-        exact hends (by nlinarith) (by nlinarith) hs.ne
+      · have hq := sub_nonneg.mpr hs.le
+        exact hends (mul_nonneg (hX _ (by omega)) hq)
+          (mul_nonpos_of_nonpos_of_nonneg (hY _ (by omega)) hq) hs.ne
       · have h1 := hX 0 (by omega)
         rw [hX_zero] at h1
         linarith
@@ -408,28 +399,11 @@ theorem exists_isZeroDeterminant_iff (hn : 2 ≤ n) (hsd : IsSocialDilemma n a b
     · have hX (j : ℕ) (hj : j < n) : X j ≤ 0 := by nlinarith [hXφ j hj]
       have hY (j : ℕ) (hj : j < n) : 0 ≤ Y j := by nlinarith [hYφ j hj]
       rcases lt_trichotomy s 1 with hs | rfl | hs
-      · right
-        have hq : 0 < 1 - s := by linarith
-        refine ⟨hs, fun j hj => ⟨?_, ?_⟩⟩
-        · have h := hY j hj
-          simp only [hYdef] at h
-          have : b j - l ≤ (j : ℝ) / ((n : ℝ) - 1) * (b j - a (j - 1)) / (1 - s) := by
-            rw [le_div_iff₀ hq]
-            linarith
-          linarith
-        · have h := hX j hj
-          simp only [hXdef] at h
-          have : l - a j ≤ ((n : ℝ) - j - 1) / ((n : ℝ) - 1) * (b (j + 1) - a j) / (1 - s) := by
-            rw [le_div_iff₀ hq]
-            linarith
-          linarith
+      · exact Or.inr ⟨hs, fun j hj => (baseline_bounds_iff hs j).mpr ⟨hX j hj, hY j hj⟩⟩
       · exact Or.inl rfl
-      · exfalso
-        have h1 := hX (n - 1) (by omega)
-        have h2 := hY 0 (by omega)
-        rw [hX_last] at h1
-        rw [hY_zero] at h2
-        exact hends (by nlinarith) (by nlinarith) hs.ne'
+      · have hq := sub_nonpos.mpr hs.le
+        exact (hends (mul_nonneg_of_nonpos_of_nonpos (hX _ (by omega)) hq)
+          (mul_nonpos_of_nonneg_of_nonpos (hY _ (by omega)) hq) hs.ne').elim
   · intro h
     have hXY (j : ℕ) (hj : j < n) : X j ≤ 0 ∧ 0 ≤ Y j := by
       rcases h with rfl | ⟨hs, hb⟩
@@ -451,19 +425,7 @@ theorem exists_isZeroDeterminant_iff (hn : 2 ≤ n) (hsd : IsSocialDilemma n a b
           · have hgap' := hdef (j - 1) (by omega)
             rw [Nat.sub_add_cancel hj0] at hgap'
             exact mul_nonneg hd (by linarith)
-      · have hq : 0 < 1 - s := by linarith
-        obtain ⟨hlo, hhi⟩ := hb j hj
-        constructor
-        · have : l - a j ≤ ((n : ℝ) - j - 1) / ((n : ℝ) - 1) * (b (j + 1) - a j) / (1 - s) := by
-            linarith
-          rw [le_div_iff₀ hq] at this
-          simp only [hXdef]
-          linarith
-        · have : b j - l ≤ (j : ℝ) / ((n : ℝ) - 1) * (b j - a (j - 1)) / (1 - s) := by
-            linarith
-          rw [le_div_iff₀ hq] at this
-          simp only [hYdef]
-          linarith
+      · exact (baseline_bounds_iff hs j).mp (hb j hj)
     obtain ⟨φ, hφ, hbounds⟩ := exists_pos_mem_Icc hXY
     refine ⟨fun S j => if S then 1 + φ * X j else φ * Y j, φ, ?_, hφ.ne', fun j _ => ⟨rfl, rfl⟩⟩
     intro S j hj
@@ -483,9 +445,7 @@ Eq. 6. -/
 theorem IsZeroDeterminant.slope_mem_and_baseline_mem (hn : 2 ≤ n) (hsd : IsSocialDilemma n a b)
     {p : Bool → ℕ → ℝ} {φ : ℝ} (hp : IsZeroDeterminant n a b p l s φ) :
     -1 / ((n : ℝ) - 1) ≤ s ∧ s ≤ 1 ∧ (s < 1 → b 0 ≤ l ∧ l ≤ a (n - 1)) := by
-  have hn1' : (0 : ℝ) < (n : ℝ) - 1 := by
-    have : (2 : ℝ) ≤ n := by exact_mod_cast hn
-    linarith
+  have hn1' : (0 : ℝ) < n - 1 := sub_pos.mpr (Nat.one_lt_cast.mpr hn)
   have hgap : a 0 < b 1 := hsd.2.1 0 (by omega)
   rcases (exists_isZeroDeterminant_iff hn hsd).1 ⟨p, φ, hp⟩ with rfl | ⟨hs, hb⟩
   · refine ⟨?_, le_rfl, fun h => absurd h (lt_irrefl 1)⟩
@@ -536,13 +496,8 @@ the linear public goods game with slope `1`, convergence factor `1 / c` and any 
 theorem isZeroDeterminant_proportionalTitForTat (hn : 2 ≤ n) (hc : c ≠ 0) (l : ℝ) :
     IsZeroDeterminant n (publicGoodsA n r c) (publicGoodsB n r c)
       (fun _ j => (j : ℝ) / ((n : ℝ) - 1)) l 1 (1 / c) := by
-  have hn1 := sub_one_ne_zero hn
-  have hn0 : (n : ℝ) ≠ 0 := by
-    have : (2 : ℝ) ≤ n := by exact_mod_cast hn
-    linarith
-  have hn1' : (0 : ℝ) < (n : ℝ) - 1 := by
-    have : (2 : ℝ) ≤ n := by exact_mod_cast hn
-    linarith
+  have hn1' : (0 : ℝ) < n - 1 := sub_pos.mpr (Nat.one_lt_cast.mpr hn)
+  have hn0 : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
   refine ⟨fun S j hj => ⟨div_nonneg (Nat.cast_nonneg j) hn1'.le, ?_⟩, one_div_ne_zero hc,
     fun j _ => ⟨?_, ?_⟩⟩
   · rw [div_le_one hn1']
@@ -559,13 +514,25 @@ theorem isZeroDeterminant_proportionalTitForTat (hn : 2 ≤ n) (hc : c ≠ 0) (l
       field_simp
       ring
 
-/- The slope `((n - 1) r - n) / ((n - 1) r)` of ALLD and ALLC in the linear public goods
-game. -/
-private theorem one_sub_slope (hn : 2 ≤ n) (hr : r ≠ 0) :
-    1 - (((n : ℝ) - 1) * r - n) / (((n : ℝ) - 1) * r) = n / (((n : ℝ) - 1) * r) := by
-  have hn1 := sub_one_ne_zero hn
-  field_simp
-  ring
+/- A constant cooperation probability `q` gives baseline `q (r c - c)`. -/
+private theorem isZeroDeterminant_const (hn : 2 ≤ n) (hc : c ≠ 0) (hr₀ : r ≠ 0) (hr₁ : r ≠ 1)
+    {q : ℝ} (hq : q ∈ Set.Icc (0 : ℝ) 1) :
+    IsZeroDeterminant n (publicGoodsA n r c) (publicGoodsB n r c) (fun _ _ => q) (q * (r * c - c))
+      ((((n : ℝ) - 1) * r - n) / (((n : ℝ) - 1) * r))
+      (((n : ℝ) - 1) * r / (c * n * (r - 1))) := by
+  have hn1 : (0 : ℝ) < n - 1 := sub_pos.mpr (Nat.one_lt_cast.mpr hn)
+  have hn0 : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+  have hr1 : r - 1 ≠ 0 := sub_ne_zero.2 hr₁
+  refine ⟨fun _ _ _ => hq,
+    div_ne_zero (mul_ne_zero hn1.ne' hr₀) (mul_ne_zero (mul_ne_zero hc hn0) hr1), fun j _ => ?_⟩
+  rw [one_sub_div (mul_ne_zero hn1.ne' hr₀), sub_sub_cancel]
+  simp only [publicGoodsA, publicGoodsB]
+  constructor
+  · push_cast
+    field_simp
+    ring
+  · cases j <;> simp only [Nat.add_sub_cancel, Nat.cast_zero, Nat.cast_add, Nat.cast_one] <;>
+      field_simp <;> ring
 
 /- ALLD is a zero-determinant strategy of the linear public goods game with baseline `0`, slope
 `((n - 1) r - n) / ((n - 1) r)` and convergence factor `(n - 1) r / (c n (r - 1))`. -/
@@ -573,26 +540,8 @@ theorem isZeroDeterminant_allD (hn : 2 ≤ n) (hc : c ≠ 0) (hr₀ : r ≠ 0) (
     IsZeroDeterminant n (publicGoodsA n r c) (publicGoodsB n r c) (fun _ _ => 0) 0
       ((((n : ℝ) - 1) * r - n) / (((n : ℝ) - 1) * r))
       (((n : ℝ) - 1) * r / (c * n * (r - 1))) := by
-  have hn1 := sub_one_ne_zero hn
-  have hn0 : (n : ℝ) ≠ 0 := by
-    have : (2 : ℝ) ≤ n := by exact_mod_cast hn
-    linarith
-  have hr1 : r - 1 ≠ 0 := sub_ne_zero.2 hr₁
-  refine ⟨fun _ _ _ => ⟨by norm_num, by norm_num⟩,
-    div_ne_zero (mul_ne_zero hn1 hr₀) (mul_ne_zero (mul_ne_zero hc hn0) hr1),
-    fun j _ => ⟨?_, ?_⟩⟩
-  · rw [one_sub_slope hn hr₀]
-    simp only [publicGoodsA, publicGoodsB]
-    push_cast
-    field_simp
-    ring
-  · rw [one_sub_slope hn hr₀]
-    rcases j with _ | j
-    · simp [publicGoodsB]
-    · simp only [publicGoodsA, publicGoodsB, Nat.add_sub_cancel]
-      push_cast
-      field_simp
-      ring
+  simpa only [zero_mul] using
+    isZeroDeterminant_const hn hc hr₀ hr₁ (Set.left_mem_Icc.mpr zero_le_one)
 
 /- ALLC is a zero-determinant strategy of the linear public goods game with baseline `r c - c`,
 slope `((n - 1) r - n) / ((n - 1) r)` and convergence factor `(n - 1) r / (c n (r - 1))`. -/
@@ -600,29 +549,8 @@ theorem isZeroDeterminant_allC (hn : 2 ≤ n) (hc : c ≠ 0) (hr₀ : r ≠ 0) (
     IsZeroDeterminant n (publicGoodsA n r c) (publicGoodsB n r c) (fun _ _ => 1) (r * c - c)
       ((((n : ℝ) - 1) * r - n) / (((n : ℝ) - 1) * r))
       (((n : ℝ) - 1) * r / (c * n * (r - 1))) := by
-  have hn1 := sub_one_ne_zero hn
-  have hn0 : (n : ℝ) ≠ 0 := by
-    have : (2 : ℝ) ≤ n := by exact_mod_cast hn
-    linarith
-  have hr1 : r - 1 ≠ 0 := sub_ne_zero.2 hr₁
-  refine ⟨fun _ _ _ => ⟨by norm_num, by norm_num⟩,
-    div_ne_zero (mul_ne_zero hn1 hr₀) (mul_ne_zero (mul_ne_zero hc hn0) hr1),
-    fun j _ => ⟨?_, ?_⟩⟩
-  · rw [one_sub_slope hn hr₀]
-    simp only [publicGoodsA, publicGoodsB]
-    push_cast
-    field_simp
-    ring
-  · rw [one_sub_slope hn hr₀]
-    rcases j with _ | j
-    · simp only [publicGoodsA, publicGoodsB]
-      push_cast
-      field_simp
-      ring
-    · simp only [publicGoodsA, publicGoodsB, Nat.add_sub_cancel]
-      push_cast
-      field_simp
-      ring
+  simpa only [one_mul] using
+    isZeroDeterminant_const hn hc hr₀ hr₁ (Set.right_mem_Icc.mpr zero_le_one)
 
 /- The players' total long-run payoff in the linear public goods game lies in
 `[0, n (r - 1) c]`. -/
@@ -635,6 +563,19 @@ private theorem sum_limit_mem (hc : 0 < c) (hr : 1 < r) (σ : Fin n → Strategy
   exact isClosed_Icc.mem_of_tendsto hlim (Eventually.of_forall fun N =>
     sum_meanPayoff_publicGoods_mem σ hc.le hr.le N)
 
+/- The player's advantage has the same sign as the total payoff in excess of `n l`. -/
+private theorem payoff_gap (hn : 2 ≤ n) {s l : ℝ} (hs₀ : 0 < s) (hs₁ : s < 1)
+    {π : Fin n → ℝ} {i : Fin n}
+    (hrel : (∑ k ∈ univ.erase i, π k) / ((n : ℝ) - 1) = s * π i + (1 - s) * l) :
+    ∃ K : ℝ, 0 < K ∧ π i - (∑ k ∈ univ.erase i, π k) / ((n : ℝ) - 1) =
+      K * ((∑ k, π k) - n * l) := by
+  have hn1 : (0 : ℝ) < n - 1 := sub_pos.mpr (Nat.one_lt_cast.mpr hn)
+  have hk : 0 < 1 + ((n : ℝ) - 1) * s := add_pos one_pos (mul_pos hn1 hs₀)
+  refine ⟨(1 - s) / (1 + ((n : ℝ) - 1) * s), div_pos (sub_pos.mpr hs₁) hk, ?_⟩
+  rw [hrel, ← add_sum_erase _ _ (mem_univ i), (div_eq_iff hn1.ne').mp hrel]
+  field_simp
+  ring
+
 /- **Extortionate strategies.** In the linear public goods game with `c > 0` and `r > 1`, a
 player using a zero-determinant strategy with baseline `0` and slope `0 < s < 1` earns at least
 her co-players' average long-run payoff, whatever they do. -/
@@ -646,26 +587,9 @@ theorem IsZeroDeterminant.coplayer_le_of_extortionate (hn : 2 ≤ n) (hc : 0 < c
     (hπ : ∀ k, Tendsto (fun N => meanPayoff (publicGoodsA n r c) (publicGoodsB n r c) σ N k)
       atTop (𝓝 (π k))) :
     (∑ k ∈ univ.erase i, π k) / ((n : ℝ) - 1) ≤ π i := by
-  have hn1 := sub_one_ne_zero hn
-  have hn1' : (0 : ℝ) < (n : ℝ) - 1 := by
-    have : (2 : ℝ) ≤ n := by exact_mod_cast hn
-    linarith
-  have hrel := hp.coplayer_eq_of_tendsto hn σ hσ hπ
-  simp only [mul_zero, add_zero] at hrel
-  have htot := (sum_limit_mem hc hr σ hπ).1
-  rw [← add_sum_erase _ _ (mem_univ i)] at htot
-  have hsum : ∑ k ∈ univ.erase i, π k = ((n : ℝ) - 1) * (s * π i) := by
-    rw [div_eq_iff hn1] at hrel
-    rw [hrel]
-    ring
-  rw [hsum] at htot
-  have hk : 0 < 1 + ((n : ℝ) - 1) * s := by nlinarith
-  have hpos : 0 ≤ π i := by
-    by_contra h
-    have := mul_neg_of_neg_of_pos (not_le.1 h) hk
-    linarith
-  rw [hrel]
-  nlinarith
+  obtain ⟨K, hK, hgap⟩ := payoff_gap hn hs₀ hs₁ (hp.coplayer_eq_of_tendsto hn σ hσ hπ)
+  rw [← sub_nonneg, hgap, mul_zero, sub_zero]
+  exact mul_nonneg hK.le (sum_limit_mem hc hr σ hπ).1
 
 /- **Generous strategies.** In the linear public goods game with `c > 0` and `r > 1`, a player
 using a zero-determinant strategy with baseline `r c - c` and slope `0 < s < 1` earns at most
@@ -678,26 +602,9 @@ theorem IsZeroDeterminant.le_coplayer_of_generous (hn : 2 ≤ n) (hc : 0 < c) (h
     (hπ : ∀ k, Tendsto (fun N => meanPayoff (publicGoodsA n r c) (publicGoodsB n r c) σ N k)
       atTop (𝓝 (π k))) :
     π i ≤ (∑ k ∈ univ.erase i, π k) / ((n : ℝ) - 1) := by
-  have hn1 := sub_one_ne_zero hn
-  have hn1' : (0 : ℝ) < (n : ℝ) - 1 := by
-    have : (2 : ℝ) ≤ n := by exact_mod_cast hn
-    linarith
-  have hrel := hp.coplayer_eq_of_tendsto hn σ hσ hπ
-  have htot := (sum_limit_mem hc hr σ hπ).2
-  rw [← add_sum_erase _ _ (mem_univ i)] at htot
-  have hsum : ∑ k ∈ univ.erase i, π k =
-      ((n : ℝ) - 1) * (s * π i + (1 - s) * (r * c - c)) := by
-    rw [div_eq_iff hn1] at hrel
-    rw [hrel]
-    ring
-  rw [hsum] at htot
-  have hk : 0 < 1 + ((n : ℝ) - 1) * s := by nlinarith
-  have hle : π i ≤ r * c - c := by
-    by_contra h
-    have := mul_pos (sub_pos.2 (not_le.1 h)) hk
-    nlinarith
-  rw [hrel]
-  nlinarith
+  obtain ⟨K, hK, hgap⟩ := payoff_gap hn hs₀ hs₁ (hp.coplayer_eq_of_tendsto hn σ hσ hπ)
+  rw [← sub_nonpos, hgap, ← sub_one_mul]
+  exact mul_nonpos_of_nonneg_of_nonpos hK.le (sub_nonpos.mpr (sum_limit_mem hc hr σ hπ).2)
 
 end PublicGoods
 

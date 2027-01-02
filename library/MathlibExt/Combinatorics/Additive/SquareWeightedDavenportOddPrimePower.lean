@@ -245,7 +245,7 @@ public theorem weightedDavenport_squareSet_oddSquare (n : ℕ) (hn : 2 ≤ n)
   have hget (i : Fin t.length) : t.get i = (ZMod.cast (S i) : ZMod (p ^ r)) := by
     simp only [t, S, e, finCongr_apply, List.get_eq_getElem, List.getElem_map, Fin.val_cast]
   obtain ⟨w, hw, hwSum⟩ := lift_weights_on_finset (S := S)
-    (squareWeightedZeroSum_of_primePower_reduction n p r _ hn hp hpn rfl) J hb (by
+    (squareWeightedZeroSum_of_primePower_reduction n p r _ hn hp rfl) J hb (by
       simpa only [← hget] using hsum)
   let I := J.map e.toEmbedding
   refine not_isWeightedZeroSumFree_iff_exists_zmod_weights.mpr

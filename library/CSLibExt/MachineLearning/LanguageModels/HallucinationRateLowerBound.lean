@@ -1071,8 +1071,8 @@ $\sum_i w_i P_i(x) p_i(y) = \sum_i w_i P_i(x) p_i(y')$. Draw a world $i$ with pr
 then a sample $x$ with probability $P_i(x)$. Then, with probability at least $1 - \delta$,
 
 $$
-g(H_i) \ge \widehat{MF}(x) - \mathrm{Mis}_b(g, p_i) - \frac{3 e^{-s}}{\delta}
-  - \sqrt{\frac{6 \ln (6 / \delta)}{n}},
+g(H_i) \ge \widehat{MF}(x) - \mathrm{Mis}_b(g, p_i) - \frac{3 e^{-s}}{\delta} -
+  \sqrt{\frac{6 \ln (6 / \delta)}{n}},
 $$
 
 where $g(y) = \sum_{f(z) = y} A(x)(z)$ and $g(H_i) = \sum_{y \in H_i} g(y)$. The monofact rate

@@ -10,59 +10,52 @@ module
 
 public import CSLibExt.Complexity.NPComplete.PathwidthChordalBipartiteDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
 import CSLibExt.Complexity.NPComplete.PathwidthBipartiteMemNP
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
+import CSLibExt.Computability.Complexity.PairedCertificates
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 
 /-!
 # PATHWIDTH OF CHORDAL BIPARTITE GRAPHS belongs to NP
 
-Proves `pathwidthChordalBipartite_mem_NP`. A certificate is a pair: a certificate of the
-verifier given by `PathwidthBipartite.pathwidthBipartite_mem_NP`, and a list of records
-`((a, b, c, d), S)`, one for each induced path `a - b - c - d` of the graph, where `S` is a list
-of vertices. Membership is derived here.
+Proves `pathwidthChordalBipartite_mem_NP`. The problem is the conjunction of
+`PathwidthBipartite.pathwidthBipartiteDec`, which belongs to NP by
+`PathwidthBipartite.pathwidthBipartite_mem_NP`, and `closedDec`: for every induced path
+`a - b - c - d` of the edge list, no walk through `a`, `d` and vertices outside the closed
+neighborhoods of `b` and `c` leads from `a` to `d`. On a simple edge list whose graph is bipartite,
+this condition holds exactly when the graph has no induced cycle of length at least `6`. A
+certificate for `closedDec` is a list of records `((a, b, c, d), S)`, where `S` is a list of
+vertices; `check` asks that every induced path `a - b - c - d` have a record whose `S` contains
+`a`, not `d`, and every allowed neighbor of its members. Membership is derived here.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.PathwidthChordalBipartite
 
 open MetaMathlibExt BitstringEncoding ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.PolynomialEncoding.StreamScan
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse
-  (Bits polyConst polyFromRaw polySize polyLengthLe)
-open Computability (decodeNat encodeNat)
+open Cslib.Complexity.PolynomialEncoding FrameLoop
+open Cslib.Complexity.PolyTimeKit
 open MetaMathlibExt.Complexity.NPComplete.PathwidthChordalGraphs
-  (PathwidthChordalGraphsInstance Graph PathwidthChordalGraphsFeasible)
+  (PathwidthChordalGraphsInstance Graph)
 
-/-! ### Induced paths and separating sets -/
+/-! ### Induced paths and walks around them -/
 
 -- `u` and `v` are joined by an edge of the list, in either direction.
-private def adj (es : List (ℕ × ℕ)) (u v : ℕ) : Prop := (u, v) ∈ es ∨ (v, u) ∈ es
+private abbrev adj (es : List (ℕ × ℕ)) (u v : ℕ) : Prop := (u, v) ∈ es ∨ (v, u) ∈ es
+
+-- Stated separately to keep the instances for `IsP4` and `Allowed` below the size limit.
+private instance instDecidableAdj (es : List (ℕ × ℕ)) (u v : ℕ) : Decidable (adj es u v) :=
+  inferInstance
 
 -- `a - b - c - d` is an induced path.
-private def IsP4 (es : List (ℕ × ℕ)) (a b c d : ℕ) : Prop :=
+private abbrev IsP4 (es : List (ℕ × ℕ)) (a b c d : ℕ) : Prop :=
   adj es a b ∧ adj es b c ∧ adj es c d ∧ a ≠ c ∧ b ≠ d ∧ a ≠ d ∧ ¬adj es a c ∧ ¬adj es b d ∧
     ¬adj es a d
 
 -- The vertex `w` is `a`, `d`, or a vertex outside the closed neighborhoods of `b` and `c`.
-private def Allowed (es : List (ℕ × ℕ)) (a b c d w : ℕ) : Prop :=
+private abbrev Allowed (es : List (ℕ × ℕ)) (a b c d w : ℕ) : Prop :=
   w = a ∨ w = d ∨ (w ≠ b ∧ w ≠ c ∧ ¬adj es b w ∧ ¬adj es c w)
-
--- `S` contains `a`, not `d`, and every allowed neighbor of its members.
-private def Sep (es : List (ℕ × ℕ)) (a b c d : ℕ) (S : List ℕ) : Prop :=
-  a ∈ S ∧ d ∉ S ∧ ∀ u v, adj es u v → u ∈ S → Allowed es a b c d v → v ∈ S
-
-private abbrev Key := ℕ × ℕ × ℕ × ℕ
-
-private abbrev Rec := Key × List ℕ
-
-private def ChordOK (es : List (ℕ × ℕ)) (rs : List Rec) : Prop :=
-  ∀ a b c d, IsP4 es a b c d → ∃ r ∈ rs, r.1 = (a, b, c, d) ∧ Sep es a b c d r.2
 
 -- The simple edge list condition of the instances.
 private def Simple (n : ℕ) (es : List (ℕ × ℕ)) : Prop :=
@@ -97,10 +90,38 @@ private theorem cycle_adj {k : ℕ} (i j : Fin k) :
     sub_mod_eq_one j.2 i.2]
   tauto
 
-/-! ### A record for every induced path rules out long induced cycles -/
+-- A walk `f 0 = a, f 1, …, f m` through allowed vertices.
+private def Chain (es : List (ℕ × ℕ)) (a b c d m : ℕ) (f : ℕ → ℕ) : Prop :=
+  f 0 = a ∧ (∀ i < m, adj es (f i) (f (i + 1))) ∧ ∀ i ≤ m, Allowed es a b c d (f i)
 
-private theorem no_long_cycle {n K : ℕ} {es : List (ℕ × ℕ)} {rs : List Rec} (hs : Simple n es)
-    (hc : ChordOK es rs) (k : ℕ) (hk : 6 ≤ k) :
+private def Reach (es : List (ℕ × ℕ)) (a b c d v : ℕ) : Prop :=
+  ∃ m f, Chain es a b c d m f ∧ f m = v
+
+private theorem reach_self (es : List (ℕ × ℕ)) (a b c d : ℕ) : Reach es a b c d a :=
+  ⟨0, fun _ => a, ⟨rfl, fun _ h => absurd h (Nat.not_lt_zero _), fun _ _ => Or.inl rfl⟩, rfl⟩
+
+private theorem reach_step {es : List (ℕ × ℕ)} {a b c d u v : ℕ} (hu : Reach es a b c d u)
+    (h : adj es u v) (hv : Allowed es a b c d v) : Reach es a b c d v := by
+  obtain ⟨m, f, ⟨h0, hadj, hall⟩, hfm⟩ := hu
+  refine ⟨m + 1, fun t => if t ≤ m then f t else v, ⟨?_, ?_, ?_⟩, ?_⟩
+  · simpa using h0
+  · intro i hi
+    dsimp only
+    rw [ite_eq_left (by omega)]
+    by_cases him : i + 1 ≤ m
+    · rw [ite_eq_left him]; exact hadj i (by omega)
+    · rw [ite_eq_right him, show i = m by omega, hfm]; exact h
+  · intro i hi
+    dsimp only
+    split_ifs
+    · exact hall i (by omega)
+    · exact hv
+  · simp
+
+/-! ### Separated induced paths rule out long induced cycles -/
+
+private theorem no_long_cycle {n K : ℕ} {es : List (ℕ × ℕ)} (hs : Simple n es)
+    (hc : ∀ a b c d, IsP4 es a b c d → ¬Reach es a b c d d) (k : ℕ) (hk : 6 ≤ k) :
     ¬(SimpleGraph.cycleGraph k).IsIndContained (Graph (n, es, K)) := by
   rintro ⟨φ⟩
   -- The vertex at position `j` of the cycle, with position `k` read as position `0`.
@@ -136,23 +157,22 @@ private theorem no_long_cycle {n K : ℕ} {es : List (ℕ × ℕ)} {rs : List Re
     · have := (hadj 0 2 (by omega) (by omega)).mp h; omega
     · have := (hadj 1 3 (by omega) (by omega)).mp h; omega
     · have := (hadj 0 3 (by omega) (by omega)).mp h; omega
-  obtain ⟨r, -, hkey, ha, hd, hcl⟩ := hc _ _ _ _ hP4
   have hstep : ∀ j, j < k → adj es (w (j + 1)) (w j) := by
     intro j hj
     rcases Nat.lt_or_ge (j + 1) k with h | h
     · exact (hadj _ _ h hj).mpr (by omega)
     · rw [show j + 1 = k by omega, hwk]
       exact (hadj _ _ (by omega) hj).mpr (by omega)
-  have hmem : ∀ t, t ≤ k - 3 → w (k - t) ∈ r.2 := by
+  have hmem : ∀ t, t ≤ k - 3 → Reach es (w 0) (w 1) (w 2) (w 3) (w (k - t)) := by
     intro t
     induction t with
-    | zero => intro; simpa [hwk] using ha
+    | zero => intro; simpa [hwk] using reach_self es _ _ _ _
     | succ t ih =>
       intro ht
       have hj : k - (t + 1) + 1 = k - t := by omega
       have hprev := ih (by omega)
       rw [← hj] at hprev
-      refine hcl _ _ (hstep _ (by omega)) hprev ?_
+      refine reach_step hprev (hstep _ (by omega)) ?_
       by_cases h3 : k - (t + 1) = 3
       · rw [h3]; exact Or.inr (Or.inl rfl)
       · refine Or.inr (Or.inr ⟨fun h => ?_, fun h => ?_, fun h => ?_, fun h => ?_⟩)
@@ -162,16 +182,9 @@ private theorem no_long_cycle {n K : ℕ} {es : List (ℕ × ℕ)} {rs : List Re
         · have := (hadj 2 _ (by omega) (by omega)).mp h; omega
   have := hmem (k - 3) le_rfl
   rw [show k - (k - 3) = 3 by omega] at this
-  exact hd this
+  exact hc _ _ _ _ hP4 this
 
 /-! ### Without long induced cycles, the vertices reachable from `a` avoid `d` -/
-
--- A walk `f 0 = a, f 1, …, f m` through allowed vertices.
-private def Chain (es : List (ℕ × ℕ)) (a b c d m : ℕ) (f : ℕ → ℕ) : Prop :=
-  f 0 = a ∧ (∀ i < m, adj es (f i) (f (i + 1))) ∧ ∀ i ≤ m, Allowed es a b c d (f i)
-
-private def Reach (es : List (ℕ × ℕ)) (a b c d v : ℕ) : Prop :=
-  ∃ m f, Chain es a b c d m f ∧ f m = v
 
 -- Skip the positions `i + 1, …, i + s` of a chain whose positions `i` and `i + s + 1` are equal
 -- or adjacent.
@@ -448,7 +461,7 @@ private theorem not_reach {n K : ℕ} {es : List (ℕ × ℕ)} (hs : Simple n es
           exact ⟨fun e => (adj_lt hs ha).2.2 (congrArg Fin.val e), ha⟩ }
   exact hno (m + 3) (by omega) ⟨emb⟩
 
-/-! ### The records of a chordal bipartite graph -/
+/-! ### Certificates for the separation of induced paths -/
 
 -- The endpoints of the edges, with repetitions.
 private def ends (es : List (ℕ × ℕ)) : List ℕ := es.flatMap fun e => [e.1, e.2]
@@ -464,585 +477,152 @@ private theorem mem_ends_of_adj {es : List (ℕ × ℕ)} {u v : ℕ} (h : adj es
   · exact ⟨List.mem_flatMap.mpr ⟨_, h, by simp⟩, List.mem_flatMap.mpr ⟨_, h, by simp⟩⟩
   · exact ⟨List.mem_flatMap.mpr ⟨_, h, by simp⟩, List.mem_flatMap.mpr ⟨_, h, by simp⟩⟩
 
-private theorem lt_of_mem_ends {n : ℕ} {es : List (ℕ × ℕ)} (hs : Simple n es) {v : ℕ}
-    (h : v ∈ ends es) : v < n := by
-  obtain ⟨e, he, hv⟩ := List.mem_flatMap.mp h
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hv
-  rcases hv with rfl | rfl
-  · exact (hs.2 e he).1
-  · exact (hs.2 e he).2.1
+-- `S` contains `a`, not `d`, and every allowed neighbor of its members.
+private abbrev Sep (es : List (ℕ × ℕ)) (a b c d : ℕ) (S : List ℕ) : Prop :=
+  a ∈ S ∧ d ∉ S ∧ ∀ u ∈ S, ∀ v ∈ ends es, adj es u v → Allowed es a b c d v → v ∈ S
 
-private theorem reach_self (es : List (ℕ × ℕ)) (a b c d : ℕ) : Reach es a b c d a :=
-  ⟨0, fun _ => a, ⟨rfl, fun _ h => absurd h (Nat.not_lt_zero _), fun _ _ => Or.inl rfl⟩, rfl⟩
+private abbrev Rec := (ℕ × ℕ × ℕ × ℕ) × List ℕ
 
-private theorem reach_step {es : List (ℕ × ℕ)} {a b c d u v : ℕ} (hu : Reach es a b c d u)
-    (h : adj es u v) (hv : Allowed es a b c d v) : Reach es a b c d v := by
-  obtain ⟨m, f, ⟨h0, hadj, hall⟩, hfm⟩ := hu
-  refine ⟨m + 1, fun t => if t ≤ m then f t else v, ⟨?_, ?_, ?_⟩, ?_⟩
-  · simpa using h0
-  · intro i hi
-    dsimp only
-    rw [ite_eq_left (by omega)]
-    by_cases him : i + 1 ≤ m
-    · rw [ite_eq_left him]; exact hadj i (by omega)
-    · rw [ite_eq_right him, show i = m by omega, hfm]; exact h
-  · intro i hi
-    dsimp only
-    split_ifs
-    · exact hall i (by omega)
-    · exact hv
-  · simp
+-- Every induced path `a - b - c - d` has a record `((a, b, c, d), S)` with `S` separating.
+private def check (z : PathwidthChordalGraphsInstance × List Rec) : Bool :=
+  let V := ends z.1.2.1
+  V.all fun a => V.all fun b => V.all fun c => V.all fun d => !decide (IsP4 z.1.2.1 a b c d) ||
+    z.2.any fun r => decide (r.1 = (a, b, c, d)) && (decide (a ∈ r.2) && (!decide (d ∈ r.2) &&
+      r.2.all fun u => V.all fun v => !decide (adj z.1.2.1 u v) ||
+        (!decide (Allowed z.1.2.1 a b c d v) || decide (v ∈ r.2))))
 
-private theorem chord_complete {n K : ℕ} {es : List (ℕ × ℕ)} (hs : Simple n es)
-    (hb : (Graph (n, es, K)).IsBipartite)
-    (hno : ∀ k, 6 ≤ k → ¬(SimpleGraph.cycleGraph k).IsIndContained (Graph (n, es, K))) :
-    ∃ rs : List Rec, ChordOK es rs ∧ rs.length ≤ (2 * es.length) ^ 4 ∧
-      ∀ r ∈ rs, (r.1.1 < n ∧ r.1.2.1 < n ∧ r.1.2.2.1 < n ∧ r.1.2.2.2 < n) ∧
-        r.2.length ≤ 2 * es.length + 1 ∧ ∀ v ∈ r.2, v < n := by
+private theorem check_iff {n K : ℕ} {es : List (ℕ × ℕ)} {rs : List Rec} :
+    check ((n, es, K), rs) = true ↔ ∀ a ∈ ends es, ∀ b ∈ ends es, ∀ c ∈ ends es, ∀ d ∈ ends es,
+      IsP4 es a b c d → ∃ r ∈ rs, r.1 = (a, b, c, d) ∧ Sep es a b c d r.2 := by
+  simp only [check, List.all_eq_true, List.any_eq_true, Bool.or_eq_true, Bool.and_eq_true,
+    Bool.not_eq_true', decide_eq_false_iff_not, decide_eq_true_eq, ← imp_iff_not_or]
+
+private theorem polyRaw_check : PolyRaw check := by
+  unfold check
+  simp only [ends, IsP4, Allowed, adj, ne_eq, Bool.decide_and, Bool.decide_or, decide_not]
+  fun_prop
+
+-- For every induced path `a - b - c - d`, no walk through allowed vertices leads from `a` to `d`.
+private def Closed (i : PathwidthChordalGraphsInstance) : Prop :=
+  ∀ a b c d, IsP4 i.2.1 a b c d → ¬Reach i.2.1 a b c d d
+
+private theorem check_sound {i : PathwidthChordalGraphsInstance} {rs : List Rec}
+    (h : check (i, rs) = true) : Closed i := by
+  rintro a b c d hp ⟨m, f, ⟨h0, hadj, hall⟩, hfm⟩
+  have ha := mem_ends_of_adj hp.1
+  have hc := mem_ends_of_adj hp.2.2.1
+  obtain ⟨r, -, -, hS, hd, hcl⟩ := check_iff.mp h a ha.1 b ha.2 c hc.1 d hc.2 hp
+  have hmem : ∀ j ≤ m, f j ∈ r.2 := by
+    intro j
+    induction j with
+    | zero => intro; rwa [h0]
+    | succ j ih =>
+      intro hj
+      have hs := hadj j (by omega)
+      exact hcl _ (ih (by omega)) _ (mem_ends_of_adj hs).2 hs (hall _ hj)
+  exact hd (hfm ▸ hmem m le_rfl)
+
+-- For every induced path, the record lists the endpoints of edges that walks through allowed
+-- vertices reach from its start.
+private theorem check_complete {i : PathwidthChordalGraphsInstance} (h : Closed i) :
+    ∃ rs : List Rec, check (i, rs) = true ∧
+      (bitEncode rs).length ≤ 272 * ((bitEncode i).length + 1) ^ 6 := by
   classical
+  obtain ⟨n, es, K⟩ := i
   let V := ends es
-  let keys : List Key := (V ×ˢ (V ×ˢ (V ×ˢ V))).filter fun q =>
-    decide (IsP4 es q.1 q.2.1 q.2.2.1 q.2.2.2)
-  let S : Key → List ℕ := fun q =>
-    (q.1 :: V).filter fun v => decide (Reach es q.1 q.2.1 q.2.2.1 q.2.2.2 v)
-  have hkeys : ∀ q ∈ keys, q.1 ∈ V ∧ q.2.1 ∈ V ∧ q.2.2.1 ∈ V ∧ q.2.2.2 ∈ V := by
-    rintro ⟨a, b, c, d⟩ hq
-    have := (List.mem_filter.mp hq).1
-    simp only [List.mem_product] at this
-    exact ⟨this.1, this.2.1, this.2.2.1, this.2.2.2⟩
-  refine ⟨keys.map fun q => (q, S q), ?_, ?_, ?_⟩
-  · intro a b c d hp
-    have ha := mem_ends_of_adj hp.1
-    have hc := mem_ends_of_adj hp.2.2.1
-    refine ⟨((a, b, c, d), S (a, b, c, d)), List.mem_map.mpr ⟨(a, b, c, d), ?_, rfl⟩, rfl,
-      ?_, ?_, ?_⟩
-    · refine List.mem_filter.mpr ⟨?_, decide_eq_true hp⟩
-      simp only [List.mem_product]
-      exact ⟨ha.1, ha.2, hc.1, hc.2⟩
-    · exact List.mem_filter.mpr ⟨List.mem_cons_self, decide_eq_true (reach_self es a b c d)⟩
-    · intro hd
-      exact not_reach hs hb hno hp (of_decide_eq_true (List.mem_filter.mp hd).2)
-    · intro u v huv hu hv
-      refine List.mem_filter.mpr ⟨List.mem_cons_of_mem _ (mem_ends_of_adj huv).2,
-        decide_eq_true (reach_step (of_decide_eq_true (List.mem_filter.mp hu).2) huv hv)⟩
-  · rw [List.length_map]
-    refine (List.length_filter_le _ _).trans ?_
-    simp only [List.length_product, V, length_ends]
-    ring_nf
-    exact le_rfl
-  · intro r hr
-    obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hr
-    obtain ⟨h1, h2, h3, h4⟩ := hkeys q hq
-    refine ⟨⟨lt_of_mem_ends hs h1, lt_of_mem_ends hs h2, lt_of_mem_ends hs h3,
-      lt_of_mem_ends hs h4⟩, ?_, ?_⟩
-    · refine (List.length_filter_le _ _).trans ?_
-      simp [V, length_ends]
-    · intro v hv
-      rcases List.mem_cons.mp (List.mem_filter.mp hv).1 with rfl | hv'
-      · exact lt_of_mem_ends hs h1
-      · exact lt_of_mem_ends hs hv'
-
-/-! ### The record check as a loop over oriented edges -/
-
--- The edge `e`, reversed when `f` holds.
-private def o (f : Bool) (e : ℕ × ℕ) : ℕ × ℕ := if f then (e.2, e.1) else e
-
-private def orients (P : Bool → Bool → Bool → Bool) : Bool :=
-  [false, true].all fun f₁ => [false, true].all fun f₂ => [false, true].all fun f₃ => P f₁ f₂ f₃
-
-private theorem orients_iff {P : Bool → Bool → Bool → Bool} :
-    orients P = true ↔ ∀ f₁ f₂ f₃, P f₁ f₂ f₃ = true := by
-  simp only [orients, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true,
-    Bool.forall_bool]
-
--- The oriented edges `p`, `q`, `r` meet as a path `p.1 - p.2 - q.2 - r.2`, and if that path is
--- induced it has a record.
-private def Tri (es : List (ℕ × ℕ)) (rs : List Rec) (p q r : ℕ × ℕ) : Prop :=
-  p.2 = q.1 → q.2 = r.1 → IsP4 es p.1 p.2 q.2 r.2 →
-    ∃ x ∈ rs, x.1 = (p.1, p.2, q.2, r.2) ∧ Sep es p.1 p.2 q.2 r.2 x.2
-
-open Classical in
-private noncomputable def chk (es : List (ℕ × ℕ)) (rs : List Rec) : Bool :=
-  es.all fun e₁ => es.all fun e₂ => es.all fun e₃ =>
-    orients fun f₁ f₂ f₃ => decide (Tri es rs (o f₁ e₁) (o f₂ e₂) (o f₃ e₃))
-
-private theorem adj_iff_orient {es : List (ℕ × ℕ)} {u v : ℕ} :
-    adj es u v ↔ ∃ e ∈ es, ∃ f, o f e = (u, v) := by
-  constructor
-  · rintro (h | h)
-    · exact ⟨_, h, false, rfl⟩
-    · exact ⟨_, h, true, rfl⟩
-  · rintro ⟨e, he, f, hf⟩
-    cases f
-    · left; simpa [o, ← hf] using he
-    · right; simp only [o, ite_true, Prod.mk.injEq] at hf; rw [← hf.1, ← hf.2]; exact he
-
-private theorem chk_iff {es : List (ℕ × ℕ)} {rs : List Rec} : chk es rs = true ↔ ChordOK es rs := by
-  simp only [chk, List.all_eq_true, orients_iff, decide_eq_true_eq]
-  constructor
-  · intro h a b c d hp
-    obtain ⟨e₁, h₁, f₁, o₁⟩ := adj_iff_orient.mp hp.1
-    obtain ⟨e₂, h₂, f₂, o₂⟩ := adj_iff_orient.mp hp.2.1
-    obtain ⟨e₃, h₃, f₃, o₃⟩ := adj_iff_orient.mp hp.2.2.1
-    have := h e₁ h₁ e₂ h₂ e₃ h₃ f₁ f₂ f₃
-    rw [o₁, o₂, o₃] at this
-    exact this rfl rfl hp
-  · intro h e₁ _ e₂ _ e₃ _ f₁ f₂ f₃ h₁ h₂ hp
-    exact h _ _ _ _ hp
-
-private theorem sep_iff {es : List (ℕ × ℕ)} {a b c d : ℕ} {S : List ℕ} :
-    Sep es a b c d S ↔ a ∈ S ∧ d ∉ S ∧ ∀ e ∈ es,
-      (e.1 ∈ S → Allowed es a b c d e.2 → e.2 ∈ S) ∧
-        (e.2 ∈ S → Allowed es a b c d e.1 → e.1 ∈ S) := by
-  unfold Sep
-  refine and_congr Iff.rfl (and_congr Iff.rfl ⟨fun h e he => ⟨h _ _ (Or.inl he),
-    h _ _ (Or.inr he)⟩, fun h u v huv => ?_⟩)
-  rcases huv with huv | huv
-  · exact (h _ huv).1
-  · exact (h _ huv).2
-
-/-! ### The record check on raw bit strings
-
-Vertex numbers are compared after decoding, so noncanonical payloads are read correctly. In each
-loop the first argument is the context and the second the current frame. -/
-
-private def eqN (a b : Bits) : Bool := decide (decodeNat a = decodeNat b)
-
--- The context is `delimit u ++ v`.
-private def adjEdge (c e : Bits) : Bool :=
-  eqN (firstFrame e) (firstFrame c) && eqN (afterFrame e) (afterFrame c) ||
-    eqN (firstFrame e) (afterFrame c) && eqN (afterFrame e) (firstFrame c)
-
-private def adjR (E u v : Bits) : Bool := anyF adjEdge (delimit u ++ v) E
-
-private def memR (v S : Bits) : Bool := anyF eqN v S
-
--- The context `delimit E ++ (delimit a ++ (delimit b ++ (delimit c ++ d)))` and its fields.
-private def quad (E a b c d : Bits) : Bits :=
-  delimit E ++ (delimit a ++ (delimit b ++ (delimit c ++ d)))
-
-private def qE (Q : Bits) : Bits := firstFrame Q
-private def qa (Q : Bits) : Bits := firstFrame (afterFrame Q)
-private def qb (Q : Bits) : Bits := firstFrame (afterFrame (afterFrame Q))
-private def qc (Q : Bits) : Bits := firstFrame (afterFrame (afterFrame (afterFrame Q)))
-private def qd (Q : Bits) : Bits := afterFrame (afterFrame (afterFrame (afterFrame Q)))
-
-private def allowedR (Q w : Bits) : Bool :=
-  eqN w (qa Q) || eqN w (qd Q) ||
-    (!eqN w (qb Q) && !eqN w (qc Q) && !adjR (qE Q) (qb Q) w && !adjR (qE Q) (qc Q) w)
-
--- The context is `delimit S ++ Q`.
-private def closeR (c e : Bits) : Bool :=
-  (!memR (firstFrame e) (firstFrame c) || !allowedR (afterFrame c) (afterFrame e) ||
-      memR (afterFrame e) (firstFrame c)) &&
-    (!memR (afterFrame e) (firstFrame c) || !allowedR (afterFrame c) (firstFrame e) ||
-      memR (firstFrame e) (firstFrame c))
-
--- A raw record `((k₁, k₂, k₃, k₄), S)` for the path stored in `Q`.
-private def recR (Q r : Bits) : Bool :=
-  eqN (firstFrame (firstFrame r)) (qa Q) &&
-    eqN (firstFrame (afterFrame (firstFrame r))) (qb Q) &&
-    eqN (firstFrame (afterFrame (afterFrame (firstFrame r)))) (qc Q) &&
-    eqN (afterFrame (afterFrame (afterFrame (firstFrame r)))) (qd Q) &&
-    memR (qa Q) (afterFrame r) && !memR (qd Q) (afterFrame r) &&
-    allF closeR (delimit (afterFrame r) ++ Q) (qE Q)
-
-private def p4R (Q : Bits) : Bool :=
-  adjR (qE Q) (qa Q) (qb Q) && adjR (qE Q) (qb Q) (qc Q) && adjR (qE Q) (qc Q) (qd Q) &&
-    !eqN (qa Q) (qc Q) && !eqN (qb Q) (qd Q) && !eqN (qa Q) (qd Q) &&
-    !adjR (qE Q) (qa Q) (qc Q) && !adjR (qE Q) (qb Q) (qd Q) && !adjR (qE Q) (qa Q) (qd Q)
-
--- The endpoints of a raw edge, reversed when `f` holds.
-private def src (f : Bool) (e : Bits) : Bits := if f then afterFrame e else firstFrame e
-private def dst (f : Bool) (e : Bits) : Bits := if f then firstFrame e else afterFrame e
-
--- The context is `delimit e₂ ++ (delimit e₁ ++ (delimit E ++ R))`.
-private def triR (f₁ f₂ f₃ : Bool) (c e₃ : Bits) : Bool :=
-  let e₂ := firstFrame c
-  let e₁ := firstFrame (afterFrame c)
-  let E := firstFrame (afterFrame (afterFrame c))
-  let R := afterFrame (afterFrame (afterFrame c))
-  let Q := quad E (src f₁ e₁) (dst f₁ e₁) (dst f₂ e₂) (dst f₃ e₃)
-  !(eqN (dst f₁ e₁) (src f₂ e₂) && eqN (dst f₂ e₂) (src f₃ e₃) && p4R Q) || anyF recR Q R
-
-private def loop₃ (c e₃ : Bits) : Bool := orients fun f₁ f₂ f₃ => triR f₁ f₂ f₃ c e₃
-
--- The context is `delimit e₁ ++ (delimit E ++ R)`.
-private def loop₂ (c e₂ : Bits) : Bool :=
-  allF loop₃ (delimit e₂ ++ c) (firstFrame (afterFrame c))
-
--- The context is `delimit E ++ R`.
-private def loop₁ (c e₁ : Bits) : Bool := allF loop₂ (delimit e₁ ++ c) (firstFrame c)
-
-private def chordR (E R : Bits) : Bool := allF loop₁ (delimit E ++ R) E
-
-/-! ### The raw check reads the decoded data -/
-
-section Reading
-
-
-open Classical in
-private theorem nat_of_decode {b : Bits} {a : ℕ} (h : bitDecode b = some a) : decodeNat b = a :=
-  Option.some.inj h
-
-open Classical in
-private theorem fields {e : Bits} {p : ℕ × ℕ} (h : bitDecode e = some p) :
-    decodeNat (firstFrame e) = p.1 ∧ decodeNat (afterFrame e) = p.2 :=
-  ⟨nat_of_decode (decode_pair_fields h).1, nat_of_decode (decode_pair_fields h).2⟩
-
-open Classical in
-private theorem src_dst (f : Bool) {e : Bits} {p : ℕ × ℕ} (h : bitDecode e = some p) :
-    decodeNat (src f e) = (o f p).1 ∧ decodeNat (dst f e) = (o f p).2 := by
-  cases f <;> simp [src, dst, o, (fields h).1, (fields h).2]
-
-open Classical in
-private theorem adjR_eq {E : Bits} {es : List (ℕ × ℕ)} (hE : bitDecode E = some es) (u v : Bits) :
-    adjR E u v = decide (adj es (decodeNat u) (decodeNat v)) := by
-  rw [adjR, anyF_decode (Q := fun p => decide (p = (decodeNat u, decodeNat v) ∨
-      p = (decodeNat v, decodeNat u))) hE fun e p he => by
-    rw [Bool.eq_iff_iff, decide_eq_true_iff]
-    simp [adjEdge, eqN, (fields he).1, (fields he).2, Prod.ext_iff]]
-  rw [Bool.eq_iff_iff, decide_eq_true_iff]
-  simp only [List.any_eq_true, decide_eq_true_eq, adj]
-  constructor
-  · rintro ⟨p, hp, rfl | rfl⟩
-    · exact Or.inl hp
-    · exact Or.inr hp
-  · rintro (h | h)
-    · exact ⟨_, h, Or.inl rfl⟩
-    · exact ⟨_, h, Or.inr rfl⟩
-
-open Classical in
-private theorem memR_eq {S : Bits} {ss : List ℕ} (hS : bitDecode S = some ss) (v : Bits) :
-    memR v S = decide (decodeNat v ∈ ss) := by
-  rw [memR, anyF_decode (Q := fun a => decide (decodeNat v = a)) hS fun b a hb => by
-    rw [eqN, nat_of_decode hb]]
-  rw [Bool.eq_iff_iff, decide_eq_true_iff]
-  simp
-
-open Classical in
-private theorem quad_fields (E a b c d : Bits) :
-    qE (quad E a b c d) = E ∧ qa (quad E a b c d) = a ∧ qb (quad E a b c d) = b ∧
-      qc (quad E a b c d) = c ∧ qd (quad E a b c d) = d := by
-  simp [quad, qE, qa, qb, qc, qd]
-
-open Classical in
-private theorem allowedR_eq {E : Bits} {es : List (ℕ × ℕ)} (hE : bitDecode E = some es)
-    (a b c d w : Bits) : allowedR (quad E a b c d) w = decide (Allowed es (decodeNat a)
-      (decodeNat b) (decodeNat c) (decodeNat d) (decodeNat w)) := by
-  obtain ⟨h1, h2, h3, h4, h5⟩ := quad_fields E a b c d
-  rw [Bool.eq_iff_iff, decide_eq_true_iff]
-  simp [allowedR, h1, h2, h3, h4, h5, adjR_eq hE, eqN, Allowed]
-  tauto
-
-open Classical in
-private theorem closeR_eq {E S : Bits} {es : List (ℕ × ℕ)} {ss : List ℕ}
-    (hE : bitDecode E = some es) (hS : bitDecode S = some ss) (a b c d : Bits) {e : Bits}
-    {p : ℕ × ℕ} (he : bitDecode e = some p) :
-    closeR (delimit S ++ quad E a b c d) e = decide
-      ((p.1 ∈ ss → Allowed es (decodeNat a) (decodeNat b) (decodeNat c) (decodeNat d) p.2 →
-          p.2 ∈ ss) ∧
-        (p.2 ∈ ss → Allowed es (decodeNat a) (decodeNat b) (decodeNat c) (decodeNat d) p.1 →
-          p.1 ∈ ss)) := by
-  rw [Bool.eq_iff_iff, decide_eq_true_iff]
-  simp only [closeR, firstFrame_delimit, afterFrame_delimit, memR_eq hS, allowedR_eq hE,
-    (fields he).1, (fields he).2]
-  simp only [Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true', decide_eq_false_iff_not,
-    decide_eq_true_eq]
-  tauto
-
-open Classical in
-private theorem recR_eq {E R' : Bits} {es : List (ℕ × ℕ)} {x : Rec}
-    (hE : bitDecode E = some es) (hx : bitDecode R' = some x) (a b c d : Bits) :
-    recR (quad E a b c d) R' = decide (x.1 = (decodeNat a, decodeNat b, decodeNat c, decodeNat d) ∧
-      Sep es (decodeNat a) (decodeNat b) (decodeNat c) (decodeNat d) x.2) := by
-  obtain ⟨⟨k₁, k₂, k₃, k₄⟩, ss⟩ := x
-  obtain ⟨hk, hS⟩ := decode_pair_fields hx
-  obtain ⟨hk1, hk'⟩ := decode_pair_fields hk
-  obtain ⟨hk2, hk''⟩ := decode_pair_fields hk'
-  obtain ⟨hk3, hk4⟩ := decode_pair_fields hk''
-  obtain ⟨h1, h2, h3, h4, h5⟩ := quad_fields E a b c d
-  have hcl := allF_decode (P := closeR) (c := delimit (afterFrame R') ++ quad E a b c d) hE
-    fun e p he => closeR_eq hE hS a b c d he
-  rw [Bool.eq_iff_iff, decide_eq_true_iff]
-  simp only [recR, h1, h2, h3, h4, h5, hcl, eqN, memR_eq hS, nat_of_decode hk1, nat_of_decode hk2,
-    nat_of_decode hk3, nat_of_decode hk4, sep_iff, Bool.and_eq_true, Bool.not_eq_true',
-    decide_eq_false_iff_not, decide_eq_true_eq, List.all_eq_true, Prod.mk.injEq]
-  tauto
-
-open Classical in
-private theorem p4R_eq {E : Bits} {es : List (ℕ × ℕ)} (hE : bitDecode E = some es)
-    (a b c d : Bits) : p4R (quad E a b c d) = decide (IsP4 es (decodeNat a) (decodeNat b)
-      (decodeNat c) (decodeNat d)) := by
-  obtain ⟨h1, h2, h3, h4, h5⟩ := quad_fields E a b c d
-  rw [Bool.eq_iff_iff, decide_eq_true_iff]
-  simp only [p4R, h1, h2, h3, h4, h5, adjR_eq hE, eqN, IsP4, Bool.and_eq_true, Bool.not_eq_true',
-    decide_eq_false_iff_not, decide_eq_true_eq]
-  tauto
-
-open Classical in
-private theorem triR_eq (f₁ f₂ f₃ : Bool) {E R e₁ e₂ e₃ : Bits} {es : List (ℕ × ℕ)}
-    {rs : List Rec} {p₁ p₂ p₃ : ℕ × ℕ} (hE : bitDecode E = some es) (hR : bitDecode R = some rs)
-    (h₁ : bitDecode e₁ = some p₁) (h₂ : bitDecode e₂ = some p₂) (h₃ : bitDecode e₃ = some p₃) :
-    triR f₁ f₂ f₃ (delimit e₂ ++ (delimit e₁ ++ (delimit E ++ R))) e₃ =
-      decide (Tri es rs (o f₁ p₁) (o f₂ p₂) (o f₃ p₃)) := by
-  classical
-  simp only [triR, firstFrame_delimit, afterFrame_delimit]
-  rw [p4R_eq hE, anyF_decode (Q := fun x => decide (x.1 = (decodeNat (src f₁ e₁),
-      decodeNat (dst f₁ e₁), decodeNat (dst f₂ e₂), decodeNat (dst f₃ e₃)) ∧
-      Sep es (decodeNat (src f₁ e₁)) (decodeNat (dst f₁ e₁)) (decodeNat (dst f₂ e₂))
-        (decodeNat (dst f₃ e₃)) x.2)) hR fun r x hx => recR_eq hE hx _ _ _ _]
-  rw [(src_dst f₁ h₁).1, (src_dst f₁ h₁).2, (src_dst f₂ h₂).2, (src_dst f₃ h₃).2]
-  simp only [eqN, (src_dst f₁ h₁).2, (src_dst f₂ h₂).1, (src_dst f₂ h₂).2, (src_dst f₃ h₃).1]
-  rw [Bool.eq_iff_iff, decide_eq_true_iff]
-  simp only [Tri, Bool.or_eq_true, Bool.not_eq_true', Bool.and_eq_false_iff,
-    decide_eq_false_iff_not, decide_eq_true_eq, List.any_eq_true]
-  tauto
-
-open Classical in
-private theorem chordR_eq {E R : Bits} {es : List (ℕ × ℕ)} {rs : List Rec}
-    (hE : bitDecode E = some es) (hR : bitDecode R = some rs) : chordR E R = chk es rs := by
-  unfold chordR chk
-  refine allF_decode hE fun e₁ p₁ h₁ => ?_
-  unfold loop₁
-  simp only [firstFrame_delimit]
-  refine allF_decode hE fun e₂ p₂ h₂ => ?_
-  unfold loop₂
-  simp only [firstFrame_delimit, afterFrame_delimit]
-  refine allF_decode hE fun e₃ p₃ h₃ => ?_
-  unfold loop₃ orients
-  simp only [triR_eq _ _ _ hE hR h₁ h₂ h₃]
-
-end Reading
-
-/-! ### The raw check is polynomial-time -/
-
-section Poly
-
-variable {X Y Z W : Bits → Bits}
-
-private theorem polyAdjR (hX : IsPolyTime X) (hY : IsPolyTime Y) (hZ : IsPolyTime Z) :
-    IsPolyTime fun s => adjR (X s) (Y s) (Z s) := by
-  have f := polyFirstFrame
-  have a := polyAfterFrame
-  have he : IsPolyTime fun s => adjEdge (firstFrame s) (afterFrame s) :=
-    combine Bool.or
-      (combine Bool.and (polyNatEq (a.comp f) (f.comp f)) (polyNatEq (a.comp a) (f.comp a)))
-      (combine Bool.and (polyNatEq (a.comp f) (f.comp a)) (polyNatEq (a.comp a) (f.comp f)))
-  exact polyAnyF he (polyAppend (hY.comp polyDelimit) hZ) hX
-
-private theorem polyMemR (hX : IsPolyTime X) (hY : IsPolyTime Y) :
-    IsPolyTime fun s => memR (X s) (Y s) :=
-  polyAnyF (polyNatEq polyFirstFrame polyAfterFrame) hX hY
-
-private theorem polyQuad (hX : IsPolyTime X) :
-    IsPolyTime (fun s => qE (X s)) ∧ IsPolyTime (fun s => qa (X s)) ∧
-      IsPolyTime (fun s => qb (X s)) ∧ IsPolyTime (fun s => qc (X s)) ∧
-      IsPolyTime (fun s => qd (X s)) := by
-  have f := polyFirstFrame
-  have a := polyAfterFrame
-  exact ⟨hX.comp f, (hX.comp a).comp f, ((hX.comp a).comp a).comp f,
-    (((hX.comp a).comp a).comp a).comp f, (((hX.comp a).comp a).comp a).comp a⟩
-
-private theorem polyAllowed (hX : IsPolyTime X) (hY : IsPolyTime Y) :
-    IsPolyTime fun s => allowedR (X s) (Y s) := by
-  obtain ⟨hE, ha, hb, hc, hd⟩ := polyQuad hX
-  exact combine Bool.or (combine Bool.or (polyNatEq hY ha) (polyNatEq hY hd))
-    (combine Bool.and (combine Bool.and (combine Bool.and (polyNotB (polyNatEq hY hb))
-      (polyNotB (polyNatEq hY hc))) (polyNotB (polyAdjR hE hb hY))) (polyNotB (polyAdjR hE hc hY)))
-
-private theorem polyClose : IsPolyTime fun s => closeR (firstFrame s) (afterFrame s) := by
-  have f := polyFirstFrame
-  have a := polyAfterFrame
-  have hS := f.comp f
-  have hQ := f.comp a
-  have hu := a.comp f
-  have hv := a.comp a
-  exact combine Bool.and
-    (combine Bool.or (combine Bool.or (polyNotB (polyMemR hu hS)) (polyNotB (polyAllowed hQ hv)))
-      (polyMemR hv hS))
-    (combine Bool.or (combine Bool.or (polyNotB (polyMemR hv hS)) (polyNotB (polyAllowed hQ hu)))
-      (polyMemR hu hS))
-
-private theorem polyRec : IsPolyTime fun s => recR (firstFrame s) (afterFrame s) := by
-  have f := polyFirstFrame
-  have a := polyAfterFrame
-  obtain ⟨hE, ha, hb, hc, hd⟩ := polyQuad f
-  have hk := a.comp f
-  have hS := a.comp a
-  exact combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-    (combine Bool.and (polyNatEq (hk.comp f) ha) (polyNatEq ((hk.comp a).comp f) hb))
-    (polyNatEq (((hk.comp a).comp a).comp f) hc)) (polyNatEq (((hk.comp a).comp a).comp a) hd))
-    (polyMemR ha hS)) (polyNotB (polyMemR hd hS)))
-    (polyAllF polyClose (polyAppend (hS.comp polyDelimit) f) hE)
-
-private theorem polyP4 (hX : IsPolyTime X) : IsPolyTime fun s => p4R (X s) := by
-  obtain ⟨hE, ha, hb, hc, hd⟩ := polyQuad hX
-  exact combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-    (combine Bool.and (combine Bool.and (combine Bool.and (polyAdjR hE ha hb) (polyAdjR hE hb hc))
-      (polyAdjR hE hc hd)) (polyNotB (polyNatEq ha hc))) (polyNotB (polyNatEq hb hd)))
-      (polyNotB (polyNatEq ha hd))) (polyNotB (polyAdjR hE ha hc))) (polyNotB (polyAdjR hE hb hd)))
-    (polyNotB (polyAdjR hE ha hd))
-
-private theorem polySrcDst (f : Bool) (hX : IsPolyTime X) :
-    IsPolyTime (fun s => src f (X s)) ∧ IsPolyTime (fun s => dst f (X s)) := by
-  cases f
-  · exact ⟨hX.comp polyFirstFrame, hX.comp polyAfterFrame⟩
-  · exact ⟨hX.comp polyAfterFrame, hX.comp polyFirstFrame⟩
-
-private theorem polyTri (f₁ f₂ f₃ : Bool) :
-    IsPolyTime fun s => triR f₁ f₂ f₃ (firstFrame s) (afterFrame s) := by
-  have f := polyFirstFrame
-  have a := polyAfterFrame
-  have he₂ := f.comp f
-  have he₁ := (f.comp a).comp f
-  have hE := ((f.comp a).comp a).comp f
-  have hR := ((f.comp a).comp a).comp a
-  obtain ⟨s₁, d₁⟩ := polySrcDst f₁ he₁
-  obtain ⟨s₂, d₂⟩ := polySrcDst f₂ he₂
-  obtain ⟨s₃, d₃⟩ := polySrcDst f₃ a
-  have hQ : IsPolyTime fun s => quad (firstFrame (afterFrame (afterFrame (firstFrame s))))
-      (src f₁ (firstFrame (afterFrame (firstFrame s))))
-      (dst f₁ (firstFrame (afterFrame (firstFrame s))))
-      (dst f₂ (firstFrame (firstFrame s))) (dst f₃ (afterFrame s)) :=
-    polyAppend (hE.comp polyDelimit) (polyAppend (s₁.comp polyDelimit)
-      (polyAppend (d₁.comp polyDelimit) (polyAppend (d₂.comp polyDelimit) d₃)))
-  exact combine Bool.or (polyNotB (combine Bool.and (combine Bool.and (polyNatEq d₁ s₂)
-    (polyNatEq d₂ s₃)) (polyP4 hQ))) (polyAnyF polyRec hQ hR)
-
-private theorem polyChord (hX : IsPolyTime X) (hY : IsPolyTime Y) :
-    IsPolyTime fun s => chordR (X s) (Y s) := by
-  have f := polyFirstFrame
-  have a := polyAfterFrame
-  have h₃ : IsPolyTime fun s => loop₃ (firstFrame s) (afterFrame s) := by
-    unfold loop₃ orients
-    simp only [List.all_cons, List.all_nil, Bool.and_true]
-    exact combine Bool.and (combine Bool.and (combine Bool.and (polyTri false false false)
-      (polyTri false false true)) (combine Bool.and (polyTri false true false)
-      (polyTri false true true))) (combine Bool.and (combine Bool.and (polyTri true false false)
-      (polyTri true false true)) (combine Bool.and (polyTri true true false)
-      (polyTri true true true)))
-  have h₂ : IsPolyTime fun s => loop₂ (firstFrame s) (afterFrame s) :=
-    polyAllF h₃ (polyAppend (a.comp polyDelimit) f) ((f.comp a).comp f)
-  have h₁ : IsPolyTime fun s => loop₁ (firstFrame s) (afterFrame s) :=
-    polyAllF h₂ (polyAppend (a.comp polyDelimit) f) (f.comp f)
-  exact polyAllF h₁ (polyAppend (hX.comp polyDelimit) hY) hX
-
-end Poly
-
-/-! ### The verifier and membership -/
-
--- A certificate `delimit w ++ R`: a certificate `w` of the bipartite verifier `V` within its
--- bound `p`, and the records `R`.
-private def verify (p : Polynomial ℕ) (V : Bits × Bits → Bool) (q : Bits × Bits) : Bool :=
-  decide ((firstFrame q.2).length ≤ (List.replicate (p.eval q.1.length) false).length) &&
-    V (q.1, firstFrame q.2) && (bitDecode (α := List Rec) (afterFrame q.2)).isSome &&
-    chordR (firstFrame (afterFrame q.1)) (afterFrame q.2)
-
-private theorem polyVerify (p : Polynomial ℕ) {V : Bits × Bits → Bool} (hV : IsPolyTime V) :
-    IsPolyTime (verify p V) := by
-  have f := polyFirstFrame
-  have a := polyAfterFrame
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  have x := f.comp hu
-  have w := a.comp hu
-  have hn := polyDecodable_nat
-  have hrec : PolyDecodable Rec :=
-    polyDecodable_prod (polyDecodable_prod hn (polyDecodable_prod hn (polyDecodable_prod hn hn)))
-      (polyDecodable_list hn)
-  have h := combine Bool.and (combine Bool.and (combine Bool.and
-    ((polyPair (x.comp (polySize p)) (w.comp f)).comp polyLengthLe)
-    ((polyPair x (w.comp f)).comp hV)) (polyDecodable_list hrec _ (w.comp a)))
-    (polyChord ((x.comp a).comp f) (w.comp a))
-  apply polyFromRaw h
-  rintro ⟨x, w⟩
-  simp only [Function.comp_apply, show bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w
-    from rfl, firstFrame_delimit, afterFrame_delimit, unframeBits_encode, verify]
-
-private noncomputable def bound (p : Polynomial ℕ) : Polynomial ℕ :=
-  Polynomial.C 2 * p + 1 + Polynomial.C 800 * (Polynomial.X + 1) ^ 6
-
-private theorem cert_size {L n m : ℕ} {rs : List Rec} {w : Bits} (p : Polynomial ℕ)
-    (hw : w.length ≤ p.eval L) (hm : m ≤ L) (hn : n.size ≤ L + 1)
-    (hlen : rs.length ≤ (2 * m) ^ 4)
-    (hb : ∀ r ∈ rs, (r.1.1 < n ∧ r.1.2.1 < n ∧ r.1.2.2.1 < n ∧ r.1.2.2.2 < n) ∧
-      r.2.length ≤ 2 * m + 1 ∧ ∀ v ∈ r.2, v < n) :
-    (delimit w ++ bitEncode rs).length ≤ (bound p).eval L := by
-  have hs : ∀ v, v < n → (bitEncode v).length ≤ L + 1 := fun v hv => by
-    rw [BinaryNatEncoding.length_bitEncode]
-    exact (Nat.size_le_size hv.le).trans hn
-  have hrec : ∀ r ∈ rs, (bitEncode r).length ≤ 24 * (L + 1) ^ 2 := by
+  let keys := (V ×ˢ (V ×ˢ (V ×ˢ V))).filter fun q => decide (IsP4 es q.1 q.2.1 q.2.2.1 q.2.2.2)
+  let S : ℕ × ℕ × ℕ × ℕ → List ℕ := fun q =>
+    V.filter fun v => decide (Reach es q.1 q.2.1 q.2.2.1 q.2.2.2 v)
+  refine ⟨keys.map fun q => (q, S q), check_iff.mpr fun a ha b hb c hc d hd hp => ?_, ?_⟩
+  · refine ⟨((a, b, c, d), S (a, b, c, d)), List.mem_map.mpr ⟨(a, b, c, d), ?_, rfl⟩, rfl,
+      List.mem_filter.mpr ⟨ha, decide_eq_true (reach_self es a b c d)⟩, fun hd' =>
+        h a b c d hp (of_decide_eq_true (List.mem_filter.mp hd').2), fun u hu v hv huv hw =>
+          List.mem_filter.mpr ⟨hv, decide_eq_true
+            (reach_step (of_decide_eq_true (List.mem_filter.mp hu).2) huv hw)⟩⟩
+    refine List.mem_filter.mpr ⟨?_, decide_eq_true hp⟩
+    simp only [List.mem_product]
+    exact ⟨ha, hb, hc, hd⟩
+  set L := (bitEncode ((n, es, K) : PathwidthChordalGraphsInstance)).length with hL
+  have hes : (bitEncode es).length ≤ L := by
+    simp only [hL, length_bitEncode_prod]
+    omega
+  have hV : V.length ≤ 2 * L := by
+    have := length_le_length_bitEncode es
+    have : V.length = 2 * es.length := length_ends es
+    omega
+  have hv : ∀ v ∈ V, (bitEncode v).length ≤ L := fun v hv => by
+    obtain ⟨e, he, hv⟩ := List.mem_flatMap.mp hv
+    have := length_bitEncode_le_of_mem he
+    rw [length_bitEncode_prod] at this
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hv
+    rcases hv with rfl | rfl <;> omega
+  have hrec : ∀ r ∈ keys.map fun q => (q, S q), (bitEncode r).length ≤ 8 * (L + 1) ^ 2 := by
     intro r hr
-    obtain ⟨⟨h1, h2, h3, h4⟩, hl, hv⟩ := hb r hr
-    have hS := MinimumEquivalentDigraph.length_encode_list_le r.2 (L + 1) fun v h' => hs v (hv v h')
-    change (delimit (delimit (bitEncode r.1.1) ++ (delimit (bitEncode r.1.2.1) ++
-      (delimit (bitEncode r.1.2.2.1) ++ bitEncode r.1.2.2.2))) ++ bitEncode r.2).length ≤ _
-    simp only [List.length_append, length_delimit]
-    have := hs _ h1
-    have := hs _ h2
-    have := hs _ h3
-    have := hs _ h4
-    have : r.2.length * (2 * (L + 1) + 1) ≤ (2 * L + 1) * (2 * (L + 1) + 1) :=
-      Nat.mul_le_mul_right _ (by omega)
+    obtain ⟨⟨a, b, c, d⟩, hq, rfl⟩ := List.mem_map.mp hr
+    have hq := (List.mem_filter.mp hq).1
+    simp only [List.mem_product] at hq
+    have := hv _ hq.1
+    have := hv _ hq.2.1
+    have := hv _ hq.2.2.1
+    have := hv _ hq.2.2.2
+    have hS := length_bitEncode_list_le (l := S (a, b, c, d)) fun v h' =>
+      hv v (List.mem_filter.mp h').1
+    have := hS.trans (Nat.mul_le_mul_right _ ((List.length_filter_le _ _).trans hV))
+    simp only [length_bitEncode_prod]
     nlinarith
-  have hR := MinimumEquivalentDigraph.length_encode_list_le rs _ hrec
-  have h4 : rs.length ≤ 16 * (L + 1) ^ 4 := hlen.trans (by
-    have : 2 * m ≤ 2 * (L + 1) := by omega
-    calc (2 * m) ^ 4 ≤ (2 * (L + 1)) ^ 4 := Nat.pow_le_pow_left this 4
-      _ = 16 * (L + 1) ^ 4 := by ring)
-  have h5 : rs.length * (2 * (24 * (L + 1) ^ 2) + 1) ≤ 16 * (L + 1) ^ 4 * (49 * (L + 1) ^ 2) :=
-    Nat.mul_le_mul h4 (by nlinarith [Nat.one_le_pow 2 (L + 1) (by omega)])
-  simp only [List.length_append, length_delimit, bound, Polynomial.eval_add, Polynomial.eval_mul,
-    Polynomial.eval_C, Polynomial.eval_one, Polynomial.eval_pow, Polynomial.eval_X]
-  nlinarith [Nat.zero_le ((L + 1) ^ 6)]
+  refine (length_bitEncode_list_le hrec).trans ?_
+  have hk : keys.length ≤ (2 * L) ^ 4 := by
+    refine (List.length_filter_le _ _).trans ?_
+    simp only [List.length_product]
+    calc _ = V.length ^ 4 := by ring
+      _ ≤ _ := Nat.pow_le_pow_left hV 4
+  rw [List.length_map]
+  calc _ ≤ (2 * (L + 1)) ^ 4 * (17 * (L + 1) ^ 2) := Nat.mul_le_mul
+        (hk.trans (Nat.pow_le_pow_left (by omega) 4))
+        (by have := Nat.one_le_pow 2 (L + 1) (by omega); omega)
+    _ = 272 * (L + 1) ^ 6 := by ring
+
+/-! ### Membership in NP -/
+
+open Classical in
+-- The bit strings that decode to an instance with `Closed`.
+private noncomputable def closedDec : DecisionProblem := fun x =>
+  match bitDecode (α := PathwidthChordalGraphsInstance) x with
+  | some i => decide (Closed i)
+  | none => false
+
+private theorem closedDec_mem_NP : closedDec ∈ Cslib.Complexity.NP := by
+  classical
+  have cn := polyCanonical_nat
+  have dn := polyDecodable_nat
+  refine mem_NP_of_polyRaw (P := Closed)
+    (polyCanonical_prod cn (polyCanonical_prod (polyCanonical_list (polyCanonical_prod cn cn)) cn))
+    (polyDecodable_prod dn (polyDecodable_prod (polyDecodable_list (polyDecodable_prod dn dn)) dn))
+    (polyCanonical_list (polyCanonical_prod (polyCanonical_prod cn (polyCanonical_prod cn
+      (polyCanonical_prod cn cn))) (polyCanonical_list cn)))
+    (polyDecodable_list (polyDecodable_prod (polyDecodable_prod dn (polyDecodable_prod dn
+      (polyDecodable_prod dn dn))) (polyDecodable_list dn)))
+    (fun x => ?_) polyRaw_check (fun _ _ => check_sound)
+    (Polynomial.C 272 * (Polynomial.X + 1) ^ 6)
+    (fun i hi => by simpa using check_complete hi)
+  unfold closedDec
+  cases bitDecode (α := PathwidthChordalGraphsInstance) x <;> simp
 
 /-- **PATHWIDTH OF CHORDAL BIPARTITE GRAPHS belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/
 public theorem pathwidthChordalBipartite_mem_NP :
     pathwidthChordalBipartiteDec ∈ Cslib.Complexity.NP := by
   classical
-  obtain ⟨p, V, hV, hspec⟩ := PathwidthBipartite.pathwidthBipartite_mem_NP
-  refine ⟨bound p, verify p V, polyVerify p hV, fun x => ?_⟩
-  cases hx : bitDecode (α := PathwidthChordalGraphsInstance) x with
-  | none =>
-    simp only [pathwidthChordalBipartiteDec, hx, Bool.false_eq_true, false_iff, not_exists,
-      not_and]
-    intro w _ hv
-    simp only [verify, Bool.and_eq_true, decide_eq_true_eq, List.length_replicate] at hv
-    have := (hspec x).mpr ⟨_, hv.1.1.1, hv.1.1.2⟩
-    simp [PathwidthBipartite.pathwidthBipartiteDec, hx] at this
-  | some i =>
-    obtain ⟨n, es, K⟩ := i
-    obtain ⟨hn, hx'⟩ := decode_pair_fields hx
-    obtain ⟨hE, -⟩ := decode_pair_fields hx'
-    have hdec : pathwidthChordalBipartiteDec x = true ↔
-        WellFormed (n, es, K) ∧ PathwidthChordalGraphsFeasible (n, es, K) := by
-      simp [pathwidthChordalBipartiteDec, hx]
-    rw [hdec]
-    unfold WellFormed
-    have hbip : PathwidthBipartite.pathwidthBipartiteDec x = true ↔
-        PathwidthBipartite.WellFormed (n, es, K) ∧ PathwidthChordalGraphsFeasible (n, es, K) := by
-      simp [PathwidthBipartite.pathwidthBipartiteDec, hx]
-    constructor
-    · rintro ⟨⟨hs, hb, hno, hK0⟩, hf⟩
-      obtain ⟨w₁, hw₁, hv₁⟩ := (hspec x).mp (hbip.mpr ⟨⟨hs, hb, hK0⟩, hf⟩)
-      obtain ⟨rs, hok, hlen, hrb⟩ := chord_complete hs hb hno
-      refine ⟨delimit w₁ ++ bitEncode rs, cert_size p hw₁ (decoded_middle_list_length_le hx)
-        ?_ hlen hrb, ?_⟩
-      · obtain ⟨q, r, rfl, hq, -⟩ := decoded_pair_parts hx
-        have hsz := MinimumEquivalentDigraph.size_decodeNat_le q
-        rw [Option.some.inj hq] at hsz
-        simp only [List.length_append, length_delimit]
-        omega
-      · simp only [verify, firstFrame_delimit, afterFrame_delimit, List.length_replicate, hw₁,
-          decide_true, hv₁, bitDecode_bitEncode, Option.isSome_some,
-          chordR_eq hE (bitDecode_bitEncode rs), chk_iff.mpr hok, Bool.and_self]
-    · rintro ⟨w, -, hv⟩
-      simp only [verify, Bool.and_eq_true, decide_eq_true_eq, List.length_replicate] at hv
-      obtain ⟨⟨⟨hl, hv₁⟩, hdec⟩, hch⟩ := hv
-      obtain ⟨⟨hs, hb, hK0⟩, hf⟩ := hbip.mp ((hspec x).mpr ⟨_, hl, hv₁⟩)
-      obtain ⟨rs, hR⟩ := Option.isSome_iff_exists.mp hdec
-      rw [chordR_eq hE hR, chk_iff] at hch
-      exact ⟨⟨hs, hb, fun k hk => no_long_cycle hs hch k hk, hK0⟩, hf⟩
+  convert Cslib.Complexity.and_mem_NP PathwidthBipartite.pathwidthBipartite_mem_NP
+    closedDec_mem_NP using 1
+  funext x
+  unfold pathwidthChordalBipartiteDec PathwidthBipartite.pathwidthBipartiteDec closedDec
+  rcases bitDecode (α := PathwidthChordalGraphsInstance) x with _ | i
+  · rfl
+  dsimp only
+  rw [← Bool.decide_and]
+  exact decide_eq_decide.mpr
+    ⟨fun ⟨⟨hs, hb, hno, hK⟩, hf⟩ => ⟨⟨⟨hs, hb, hK⟩, hf⟩, fun _ _ _ _ => not_reach hs hb hno⟩,
+      fun ⟨⟨⟨hs, hb, hK⟩, hf⟩, hc⟩ => ⟨⟨hs, hb, no_long_cycle hs hc, hK⟩, hf⟩⟩
 
 end MetaMathlibExt.Complexity.NPComplete.PathwidthChordalBipartite

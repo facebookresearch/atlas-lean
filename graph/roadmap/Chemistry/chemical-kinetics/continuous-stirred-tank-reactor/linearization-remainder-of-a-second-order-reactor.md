@@ -1,6 +1,6 @@
 # Exact linearization remainder for a second-order stirred tank
 
-Let $D > 0$, $k > 0$ and $c_{\mathrm{in}} \ge 0$, and let $c^* > 0$ satisfy $D(c_{\mathrm{in}} - c^*) = k (c^*)^2$, the positive
+Let $D > 0$, $k > 0$, $c_{\mathrm{in}} \in \mathbb{R}$, and $c^* > 0$ satisfy $D(c_{\mathrm{in}} - c^*) = k (c^*)^2$ (nonnegativity of $c_{\mathrm{in}}$ follows from the equilibrium equation), the positive
 equilibrium of the constant-density stirred tank with second-order reaction
 
 $$c' = D(c_{\mathrm{in}} - c) - k c^2 .$$
@@ -14,11 +14,6 @@ has a positive denominator for all $t \ge 0$, starts at $d$, solves the deviatio
 $t \to +\infty$. If additionally $|d| < \lambda/k$, its denominator is at least $1 - k|d|/\lambda > 0$, and
 $|\delta(t)| \le |d|\,e^{-\lambda t}/(1 - k|d|/\lambda)$ for $t \ge 0$. This absolute-value margin is sufficient, not
 necessary: every $d > 0$ also decays.
-
-Physical states also need $c(0) = c^* + d \ge 0$. Since $\lambda/k = D/k + 2c^* > c^*$, every physical initial
-state has $d > -\lambda/k$. The denominator vanishes at a finite nonnegative time exactly when
-$d < -\lambda/k$, outside the physical initial states. This singularity is a boundary of the mathematical model,
-not a predicted failure of a reactor.
 
 ## Sources
 

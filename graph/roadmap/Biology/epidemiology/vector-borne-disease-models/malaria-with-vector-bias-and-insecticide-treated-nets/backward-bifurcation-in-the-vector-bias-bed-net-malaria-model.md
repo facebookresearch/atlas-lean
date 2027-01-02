@@ -23,6 +23,23 @@ $$ \Theta = \frac{\alpha + \mu}{\Lambda_h} - \frac{2\pi\mu}{\Lambda_h} - \frac{\
    If $\Theta > 0$ the system undergoes a backward bifurcation at $R_0 = 1$ (an unstable endemic branch exists for $R_0$ slightly below $1$); if $\Theta < 0$ the bifurcation is forward.
 4. If the mosquito population is at its equilibrium $N_v \equiv \Lambda_v/\eta$ and $R_0 > 1$, the unique endemic equilibrium is globally asymptotically stable in the interior of the feasible region.
 
+## Depends on
+
+- [Parameters of the vector-bias bed-net malaria model](params.md)
+- [Mosquito death rate under bed nets](mosquito-death-rate.md)
+- [Mosquito biting rate under bed nets](biting-rate.md)
+- [Force of malaria infection in humans under vector bias](human-force.md)
+- [Vector field of the vector-bias bed-net malaria model](field.md)
+- [Basic reproduction number of the bed-net malaria model](reproduction-number.md)
+- [Disease-free state of the bed-net malaria model](disease-free.md)
+- [Endemic equilibria of the bed-net malaria model](endemic.md)
+- [Quadratic coefficients for the endemic human force of infection](coefficients.md)
+
+## Proof depends on
+
+- [Castillo-Chavez–Song centre-manifold bifurcation theorem](../../deterministic-transmission-models/backward-bifurcation-from-mate-limited-spore-production/backward-bifurcation/castillo-chavez-song-centre-manifold-bifurcation-theorem.md)
+- [Li–Muldowney second-compound criterion](../../sir-seir-and-sis-models/stability-methods-for-epidemic-models/geometric-approach-to-global-stability/li-muldowney-second-compound-criterion.md)
+
 ## Expansion
 
 At $E_0$ the Jacobian has eigenvalues $-\mu$, $-\eta$ and those of the $2\times2$ block $\begin{pmatrix} -\alpha_0 & p_1\beta \\ \varphi & -\eta\end{pmatrix}$ with $\varphi = \pi p_2 \beta \mu \Lambda_v/(\eta \Lambda_h)$; its trace is negative and its determinant equals $\alpha_0 \eta (1 - R_0)$. Solving the equilibrium equations for the human and mosquito compartments in terms of $\lambda_h^*$ and $\lambda_v^* = \pi p_2 \beta \lambda_h^*/(\pi \lambda_h^* + \alpha_0)$ reduces existence to the displayed quadratic, and Descartes' rule of signs gives the count. Taking $p_2$ as bifurcation parameter, the Castillo-Chavez–Song centre manifold theorem gives the normal form $\dot u = a u^2 + \kappa\,\xi u$ with $\kappa > 0$, and an explicit computation yields $a = \frac{2 p_1 \beta \eta}{\eta + \alpha_0}\,\Theta$. Since $\pi \ge 1$, $\alpha = 0$ forces $\Theta < 0$: disease-induced mortality is what makes the backward case possible, while $\pi$ and $b$ move $\Theta$ through the terms $-2\pi\mu/\Lambda_h$ and $-\alpha_0\eta/(\beta p_1 \Lambda_v)$. Global stability uses the Li–Muldowney geometric approach on the reduced three-dimensional system: uniform persistence (from instability of $E_0$) gives an absorbing compact set, and a Bendixson criterion with a Lozinskiĭ measure of the second additive compound matrix excludes periodic orbits.

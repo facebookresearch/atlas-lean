@@ -35,8 +35,7 @@ overgroup of the base can have prime index.
 
 * G. M. Bergman and I. M. Isaacs, letter of 17 June 1974, reproduced in E. I. Khukhro and
   V. D. Mazurov (eds.), *Unsolved Problems in Group Theory: The Kourovka Notebook*, 21st issue,
-  Novosibirsk, 2026, Archive of Solved Problems (2nd ed., 1966), Problem 2.29 (p. 212),
-  https://arxiv.org/pdf/1401.0300v49#page=212.
+  Novosibirsk, 2026, Archive of Solved Problems (2nd ed., 1966), Problem 2.29 (p. 212).
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 2.29 (P. G.

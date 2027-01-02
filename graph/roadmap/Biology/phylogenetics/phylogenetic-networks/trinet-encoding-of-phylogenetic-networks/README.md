@@ -9,3 +9,7 @@ Rooted triplets (rooted trees on three leaves) determine a rooted phylogenetic t
 - [Reconstruction of tree-child networks from subnetworks](reconstruction-of-tree-child-networks-from-subnetworks/README.md)
 - [Encodings and reconstruction of networks](encodings-and-reconstruction-of-networks/README.md)
 - [Encoding phylogenetic networks by induced subnetworks](encoding-phylogenetic-networks-by-induced-subnetworks/README.md)
+- [Blobs At](blobs-at.md)
+- [Level](level.md)
+- [Selects Max Blobs](selects-max-blobs.md)
+- [Deck](deck.md)

@@ -47,15 +47,6 @@ open _root_.AlgebraicGeometry
 
 attribute [local instance] HasDerivedCategory.standard
 
-/-- The prismatic structure sheaf as a sheaf of algebras: let $p$ be a prime, $(A, I)$ a bounded
-prism and $X$ a $p$-adic formal scheme over $\operatorname{Spf}(A/I)$ (`FormalScheme`, with levels
-over $A/(I+(p)^{n+1})$). Then there are a sheaf of commutative $A$-algebras on the relative
-prismatic site of $X$, an identification of its underlying sheaf of modules with the structure
-sheaf $\mathcal{O}_\Delta$, and a map to it from the structure presheaf of algebras through which
-this identification is the sheafification unit (`StructuralAlgebra`). -/
-public def_wanted structuralAlgebra
-    (p : ℕ) [Fact p.Prime] (P : Prism.{0} p)
-    (X : FormalScheme p P.ring P.ideal) : StructuralAlgebra p P X
 
 /-- A hyperresolution of the prismatic structure sheaf by sheaves of algebras: let $p$ be a prime,
 $(A, I)$ a bounded prism and $X$ a $p$-adic formal scheme over $\operatorname{Spf}(A/I)$
@@ -69,10 +60,6 @@ public def_wanted algebraHypermodel
     (p : ℕ) [Fact p.Prime] (P : Prism.{0} p)
     (X : FormalScheme p P.ring P.ideal) [HasDerivedSections p P X]
     (O : StructuralAlgebra p P X) : Hypermodel p P X O
-
-/-- Assemble the actual cosimplicial cup, scalar unit and Koszul commutativity homotopy. -/
-public def_wanted cosimplicialAlgebra
-    (A : Type) [CommRing A] (F : AlgebraDiagram A) : AlgebraAssembly F
 
 @[deprecated MathlibExt.AlgebraicGeometry.PrismaticAlgebraBaseChange.coefficientAlgebraMap
   (since := "2026-12-03")]
@@ -96,16 +83,6 @@ public def_wanted baseChangeHypermodels
     (O : StructuralAlgebra p P X) (V : StructuralAlgebra p Q Y) :
     Σ H : Hypermodel p P X O, Σ K : Hypermodel p Q Y V,
       SiteAlgebraMap p P Q X Y g H K
-
-/-- Prismatic cohomology is derived complete: let $p$ be a prime, $(A, I)$ a bounded prism and $X$ a
-$p$-adic formal scheme over $\operatorname{Spf}(A/I)$ whose $n$-th level is smooth over
-$A/(I+(p)^{n+1})$ for every $n$, with a derived global sections functor (`HasDerivedSections`).
-Then the relative prismatic cohomology $R\Gamma_\Delta(X/A)$ is derived $(p, I)$-complete. -/
-public theorem_wanted prismaticIsComplete
-    (p : ℕ) [Fact p.Prime] (P : Prism.{0} p)
-    (X : FormalScheme p P.ring P.ideal) [HasDerivedSections p P X]
-    (hSmooth : ∀ n : ℕ, Smooth (X.structureMap.app n)) :
-    IsComplete P.ring (completionIdeal p P.ideal) (prismatic p P X)
 
 /-- Base change for prismatic cohomology (Bhatt–Scholze, Corollary 4.12): let $p$ be a prime,
 $(A, I) \to (B, J)$ a map of bounded prisms and $g : Y \to X$ a map from a $p$-adic formal scheme

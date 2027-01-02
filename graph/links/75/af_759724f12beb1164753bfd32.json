@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Order/ordered-sets/order-dimension/order-dimension-standard-example.md"}], "id": "af_759724f12beb1164753bfd32", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "FinPoset.orderDimension_standardExample"}}]}

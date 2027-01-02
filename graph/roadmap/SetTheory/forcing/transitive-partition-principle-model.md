@@ -8,3 +8,4 @@ The [related consistency question](partition-principle-relative-consistency.md) 
 
 - OpenAI, [comparator statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/PartitionPrinciple.lean#L262-L274) and [its definitions](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/PartitionPrinciple.lean).
 - B. Venkataramani, [*Axiom of Choice and the Partition Principle*](https://macsphere.mcmaster.ca/bitstream/11375/26637/2/venkataramani_brinda_202106_msc.pdf), MSc thesis, McMaster University, 2021, abstract, p. iii (asks whether the Partition Principle implies choice, and conjectures that it does not, i.e. that some model of ZF satisfies the Partition Principle but not choice).
+- One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read, so we have not checked the statement against it.

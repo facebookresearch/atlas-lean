@@ -18,10 +18,11 @@ public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Kernels
 /-!
 # Cokernel projections at vanishing components
 
-Let C be a category with zero morphisms and finite colimits, c an arbitrary
-complex shape on an independently sized index type, and f:K → L a map of
-complexes of shape c. The cokernel projection π:L → Coker(f) is
-componentwise epic, and πᵢ is an isomorphism whenever fᵢ=0.
+Let C be a category with zero morphisms and coequalizers (colimits of all parallel
+pairs; for instance, C has finite colimits), c an arbitrary complex shape on an
+independently sized index type, and f:K → L a map of complexes of shape c.
+The cokernel projection π:L → Coker(f) is componentwise epic, and πᵢ is an
+isomorphism whenever fᵢ=0.
 
 Assume L and Coker(f) have the chosen homology objects at i.
 If fᵢ=0 and f_{c.next(i)}=0, then π induces a homology isomorphism
@@ -38,14 +39,22 @@ universe u v w
 
 namespace HomologicalComplex
 
-variable {C : Type u} [Category.{v} C] [HasZeroMorphisms C] [HasFiniteColimits C]
+variable {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
+  [HasColimitsOfShape WalkingParallelPair C]
 
 section ArbitraryShape
 
 variable {ι : Type w} {c : ComplexShape ι}
   {K L : HomologicalComplex C c} (f : K ⟶ L)
 
-/-- Let C have zero morphisms and finite colimits, c be any complex shape,
+private theorem epi_cokernelProjection_f (k : ι) : Epi ((cokernel.π f).f k) := by
+  let F : HomologicalComplex C c ⥤ C := eval C c k
+  change Epi (F.map (cokernel.π f))
+  rw [← π_comp_cokernelComparison f F]
+  infer_instance
+
+/-- Let C have zero morphisms and coequalizers (colimits of all
+parallel pairs), c be any complex shape,
 and f:K → L a map of complexes of shape c. If its component fᵢ
 is zero, then the degree-i component of the cokernel projection
 π:L → Coker(f) is an isomorphism. -/
@@ -63,7 +72,8 @@ theorem isIso_cokernelProjection_f_of_zero (i : ι) (hf : f.f i = 0) :
   rw [← π_comp_cokernelComparison f F]
   infer_instance
 
-/-- Let C have zero morphisms and finite colimits, c be any complex shape,
+/-- Let C have zero morphisms and coequalizers (colimits of all
+parallel pairs), c be any complex shape,
 and f:K → L a map of complexes. Assume L and Coker(f) have the
 chosen homology objects at i. If fᵢ=0 and f_{c.next(i)}=0, the
 cokernel projection L → Coker(f) is a quasi-isomorphism at i. -/
@@ -77,7 +87,7 @@ theorem quasiIsoAt_cokernelProjection_of_zero_components (i : ι)
   rw [quasiIsoAt_iff]
   let : Epi (((shortComplexFunctor C c i).map (cokernel.π f)).τ₁) := by
     change Epi ((cokernel.π f).f (c.prev i))
-    infer_instance
+    exact epi_cokernelProjection_f f (c.prev i)
   let : IsIso (((shortComplexFunctor C c i).map (cokernel.π f)).τ₂) := by
     change IsIso ((cokernel.π f).f i)
     infer_instance
@@ -87,7 +97,8 @@ theorem quasiIsoAt_cokernelProjection_of_zero_components (i : ι)
   exact ShortComplex.quasiIso_of_epi_of_isIso_of_mono
     ((shortComplexFunctor C c i).map (cokernel.π f))
 
-/-- Let C have zero morphisms and finite colimits, c be any complex shape,
+/-- Let C have zero morphisms and coequalizers (colimits of all
+parallel pairs), c be any complex shape,
 and f:K → L a map of complexes. With chosen homology objects of
 L and Coker(f) at i and fᵢ=f_{c.next(i)}=0, the canonical
 isomorphism Hᵢ(L) ≅ Hᵢ(Coker(f)) induced by the cokernel projection. -/
@@ -98,7 +109,8 @@ def cokernelHomologyIsoOfZeroComponents (i : ι)
   letI := quasiIsoAt_cokernelProjection_of_zero_components f i hi hnext
   exact isoOfQuasiIsoAt (cokernel.π f) i
 
-/-- Let C have zero morphisms and finite colimits, c be any complex shape,
+/-- Let C have zero morphisms and coequalizers (colimits of all
+parallel pairs), c be any complex shape,
 and f:K → L a map of complexes with fᵢ=f_{c.next(i)}=0.
 For the chosen homology objects at i, the forward map of
 Hᵢ(L) ≅ Hᵢ(Coker(f)) is exactly the homology map of the
@@ -115,7 +127,8 @@ section Nonnegative
 
 variable {K L : ChainComplex C ℕ} (f : K ⟶ L)
 
-/-- Let C have zero morphisms and finite colimits, and f:K → L be a map
+/-- Let C have zero morphisms and coequalizers (colimits of all
+parallel pairs), and f:K → L be a map
 of nonnegative chain complexes. If f₀=0 and L and Coker(f) have
 the chosen degree-zero homology objects, their cokernel projection
 induces the canonical isomorphism H₀(L) ≅ H₀(Coker(f)). -/
@@ -125,7 +138,8 @@ def cokernelHomologyZeroIso [L.HasHomology 0] [(cokernel f).HasHomology 0]
     erw [ChainComplex.next_nat_zero]
     exact hf)
 
-/-- Let C have zero morphisms and finite colimits, and f:K → L be a map
+/-- Let C have zero morphisms and coequalizers (colimits of all
+parallel pairs), and f:K → L be a map
 of nonnegative chain complexes. If f₁=f₀=0 and L and Coker(f)
 have the chosen degree-one homology objects, their cokernel projection
 induces the canonical isomorphism H₁(L) ≅ H₁(Coker(f)). -/

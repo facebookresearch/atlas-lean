@@ -15,8 +15,8 @@ public import MathlibExt.GameTheory.SpragueGrundy
 # P-positions of Maximum Nim
 
 The move recursion for P-positions agrees with the recursion for having Grundy value zero.
-The proof uses only that a move strictly decreases the pile size; the public theorem keeps the
-rule-function hypotheses of its original statement.
+The proof uses only that a move strictly decreases the pile size, so the theorem holds for any
+rule function `f : ℕ → ℕ`.
 
 ## References
 
@@ -72,19 +72,18 @@ public theorem maximumNimGame_isP_iff (f : ℕ → ℕ) (x : ℕ) :
     obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hq
     exact h u (Finset.mem_Icc.mp hu).1 (Finset.mem_Icc.mp hu).2
 
--- The original statement keeps the rule hypotheses, although neither recursion needs them.
-set_option linter.unusedVariables false in
-/-- **Grundy value zero characterizes P-positions in Maximum Nim.** Let $f : \mathbb{N} \to
-\mathbb{N}$ satisfy $f(0) = 0$ and $f(m-1) \le f(m) \le f(m-1) + 1$ for every $m \ge 1$. Then for
-every pile size $x \in \mathbb{N}$, the Grundy number of $x$ in Maximum Nim with rule function $f$
-is $0$ if and only if $x$ is a P-position (a previous-player win under normal play) of that game.
+/-- **Grundy value zero characterizes P-positions in Maximum Nim.** For any rule function
+$f : \mathbb{N} \to \mathbb{N}$ and every pile size $x \in \mathbb{N}$, the Grundy number of $x$
+in Maximum Nim with rule function $f$ is $0$ if and only if $x$ is a P-position (a previous-player
+win under normal play) of that game. From a pile of size $x$, a move removes between $1$ and
+$\min(f(x), x)$ stones.
 
 Source: Shoei Takahashi, Hikaru Manabe, Ryohei Miyadera, *Maximum Nim and the Josephus Problem*,
-        INTEGERS 24 (2024), Article G5, Theorem 1 (`integers-2024-G5-thm-1`). -/
-public theorem maximumNimGrundy_eq_zero_iff_isP (f : ℕ → ℕ) (hf0 : f 0 = 0)
-    (hf : ∀ m, 1 ≤ m → f (m - 1) ≤ f m ∧ f m ≤ f (m - 1) + 1) (x : ℕ) :
+        INTEGERS 24 (2024), Article G5, Theorem 1 (`integers-2024-G5-thm-1`).
+The source states this for $f(x) = \lfloor x / k \rfloor$ with $k \ge 2$; the case of an arbitrary
+rule function $f$ is derived here. -/
+public theorem maximumNimGrundy_eq_zero_iff_isP (f : ℕ → ℕ) (x : ℕ) :
     maximumNimGrundy f x = 0 ↔ SpragueGrundy.IsP (maximumNimGame f) x := by
-  clear hf0 hf
   induction x using Nat.strong_induction_on
   rename_i x ih
   rw [maximumNimGrundy_eq f x, maximumNimMex_eq_iff, maximumNimGame_isP_iff]

@@ -308,103 +308,33 @@ private def quotientAnd {L : Set (Formula ℕ)} {hN : IsNormal L}
   quotientNot (quotientOr (quotientNot a) (quotientNot b))
 
 private instance lindenbaumBooleanAlgebra (L : Set (Formula ℕ)) (hN : IsNormal L) :
-    BooleanAlgebra (Lindenbaum L hN) where
-  le := quotientLe
-  sup := quotientOr
-  inf := quotientAnd
-  compl := quotientNot
-  top := Quotient.mk _ (.not .false)
-  bot := Quotient.mk _ .false
-  le_refl a := Quotient.inductionOn a (syntacticLe_refl hN)
-  le_trans a b c := Quotient.inductionOn₃ a b c fun _ _ _ => syntacticLe_trans hN
-  le_antisymm a b := Quotient.inductionOn₂ a b fun _ _ h h' => Quotient.sound ⟨h, h'⟩
-  le_sup_left a b := by
-    induction a using Quotient.inductionOn with | h a =>
-    induction b using Quotient.inductionOn with | h b =>
-    apply hN.1
+    BooleanAlgebra (Lindenbaum L hN) := by
+  refine {
+    le := quotientLe
+    sup := quotientOr
+    inf := quotientAnd
+    compl := quotientNot
+    top := Quotient.mk _ (.not .false)
+    bot := Quotient.mk _ .false
+    le_refl a := Quotient.inductionOn a (syntacticLe_refl hN)
+    le_trans a b c := Quotient.inductionOn₃ a b c fun _ _ _ => syntacticLe_trans hN
+    le_antisymm a b := Quotient.inductionOn₂ a b fun _ _ h h' => Quotient.sound ⟨h, h'⟩
+    le_sup_left a b := Quotient.inductionOn₂ a b fun _ _ => hN.1 _ ?_
+    le_sup_right a b := Quotient.inductionOn₂ a b fun _ _ => hN.1 _ ?_
+    sup_le a b c := Quotient.inductionOn₃ a b c fun _ _ _ h h' => prop_consequence₂ hN h h' ?_
+    inf_le_left a b := Quotient.inductionOn₂ a b fun _ _ => hN.1 _ ?_
+    inf_le_right a b := Quotient.inductionOn₂ a b fun _ _ => hN.1 _ ?_
+    le_inf a b c := Quotient.inductionOn₃ a b c fun _ _ _ h h' => prop_consequence₂ hN h h' ?_
+    le_sup_inf a b c := Quotient.inductionOn₃ a b c fun _ _ _ => hN.1 _ ?_
+    inf_compl_le_bot a := Quotient.inductionOn a fun _ => hN.1 _ ?_
+    top_le_sup_compl a := Quotient.inductionOn a fun _ => hN.1 _ ?_
+    le_top a := Quotient.inductionOn a fun _ => hN.1 _ ?_
+    bot_le a := Quotient.inductionOn a fun _ => hN.1 _ ?_
+    sdiff_eq _ _ := rfl
+    himp_eq _ _ := rfl }
+  -- On representatives, each remaining law is a propositional tautology.
+  all_goals
     intro v
-    classical
-    simp only [propositionalEval_imp, propositionalEval]
-    tauto
-  le_sup_right a b := by
-    induction a using Quotient.inductionOn with | h a =>
-    induction b using Quotient.inductionOn with | h b =>
-    apply hN.1
-    intro v
-    classical
-    simp only [propositionalEval_imp, propositionalEval]
-    tauto
-  sup_le a b c := by
-    induction a using Quotient.inductionOn with | h a =>
-    induction b using Quotient.inductionOn with | h b =>
-    induction c using Quotient.inductionOn with | h c =>
-    intro h h'
-    apply prop_consequence₂ hN h h'
-    intro v
-    classical
-    simp only [propositionalEval_imp, propositionalEval]
-    tauto
-  inf_le_left a b := by
-    induction a using Quotient.inductionOn with | h a =>
-    induction b using Quotient.inductionOn with | h b =>
-    apply hN.1
-    intro v
-    classical
-    simp only [propositionalEval_imp, propositionalEval]
-    tauto
-  inf_le_right a b := by
-    induction a using Quotient.inductionOn with | h a =>
-    induction b using Quotient.inductionOn with | h b =>
-    apply hN.1
-    intro v
-    classical
-    simp only [propositionalEval_imp, propositionalEval]
-    tauto
-  le_inf a b c := by
-    induction a using Quotient.inductionOn with | h a =>
-    induction b using Quotient.inductionOn with | h b =>
-    induction c using Quotient.inductionOn with | h c =>
-    intro h h'
-    apply prop_consequence₂ hN h h'
-    intro v
-    classical
-    simp only [propositionalEval_imp, propositionalEval]
-    tauto
-  le_sup_inf a b c := by
-    induction a using Quotient.inductionOn with | h a =>
-    induction b using Quotient.inductionOn with | h b =>
-    induction c using Quotient.inductionOn with | h c =>
-    apply hN.1
-    intro v
-    classical
-    simp only [propositionalEval_imp, propositionalEval]
-    tauto
-  inf_compl_le_bot a := by
-    induction a using Quotient.inductionOn with | h a =>
-    apply hN.1
-    intro v
-    classical
-    simp only [propositionalEval_imp, propositionalEval]
-    tauto
-  top_le_sup_compl a := by
-    induction a using Quotient.inductionOn with | h a =>
-    apply hN.1
-    intro v
-    classical
-    simp only [propositionalEval_imp, propositionalEval]
-    tauto
-  le_top a := by
-    induction a using Quotient.inductionOn with | h a =>
-    apply hN.1
-    intro v
-    classical
-    simp only [propositionalEval_imp, propositionalEval]
-    tauto
-  bot_le a := by
-    induction a using Quotient.inductionOn with | h a =>
-    apply hN.1
-    intro v
-    classical
     simp only [propositionalEval_imp, propositionalEval]
     tauto
 

@@ -9,11 +9,12 @@ Let $U_2 = \{1, a, b\}$ be the monoid with $aa = ba = a$ and $ab = bb = b$. Ever
 - [Aperiodic finite monoids](aperiodic-finite-monoids.md)
 - [Varieties of finite monoids](varieties-of-finite-monoids.md)
 
-## Expansion
+## Proof depends on
 
-This page becomes ready once:
-
-- A proof source: the cited chapter states the theorem without proof; K. Krohn and J. Rhodes, "Algebraic theory of machines. I. Prime decomposition theorem for finite semigroups and machines", *Transactions of the American Mathematical Society* 116, 1965, needs a source check (source check)
+- [Division of transformation semigroups is compatible with wreath products](division-of-transformation-semigroups.md)
+- [Local divisors of a monoid](local-divisors-of-a-monoid.md)
+- [Decomposing transformation monoids with resets](transformation-monoids-with-resets.md)
+- [Decomposition step for a finite monoid that is not a group](decomposition-step-for-a-finite-monoid-that-is-not-a-group.md)
 
 ## Sources
 

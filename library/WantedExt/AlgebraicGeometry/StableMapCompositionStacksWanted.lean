@@ -36,7 +36,7 @@ def_wanted actualStableMapStabilization (k : Type) [Field k] [CharZero k]
     (a : Fin m → Fin n) (injective : Function.Injective a)
     (F : Family V.hom n g T.left T.hom)
     (stable : IsGeometricallyStable F) (admissible : IsStabilizable F h.left m) :
-    Stabilization F h.left (Over.w h) a injective
+    Stabilization F h.left Y.hom a
 
 def_wanted actualCompositionDomain (k : Type) [Field k] [CharZero k]
     (V Y : Over (Spec (.of k))) (projectiveV : ProjectiveSpace.IsProjective V)
@@ -48,7 +48,7 @@ def_wanted actualStableMapStackComposition (k : Type) [Field k] [CharZero k]
     (projectiveY : ProjectiveSpace.IsProjective Y) (h : V ⟶ Y) (n m g : ℕ)
     (a : Fin m → Fin n) (injective : Function.Injective a)
     (D : CompositionDomain V.hom h.left n m g) (B : DomainBaseChange D)
-    (M : VaryingModel Y.hom m g) : CompositionModel D B M a injective (Over.w h)
+    (M : VaryingModel Y.hom m g) : CompositionModel D B M a
 
 def_wanted actualCompositionChartDifferential (k : Type) [CommRing k]
     {X Z : RelativeStack (Spec (.of k))}

@@ -15,19 +15,23 @@ Consequently, no discrete combinatorial summary analogous to a one-dimensional b
 - [Barcodes of tame $\mathbb{N}$-persistence modules (Zomorodian–Carlsson)](../persistence-modules-and-barcodes/exists-iso-sigma-interval-module-nat-of.md)
 - [Multiparameter persistence modules and interleaving distance](multiparameter-persistence-modules-and-interleaving.md)
 - [Rank invariant, fibered barcode, and matching distance stability](rank-invariant-fibered-barcode-and-matching-distance.md)
+- [Multigraded modules over a polynomial ring](../../../../RingTheory/syzygies-and-resolutions/multigraded-betti-numbers-and-poincar-series/multigraded-polynomial-modules/multigraded-polynomial-module.md)
+- [Degree-zero homomorphisms of multigraded modules](../../../../RingTheory/syzygies-and-resolutions/multigraded-betti-numbers-and-poincar-series/multigraded-free-modules-and-graded-free-resolut/is-degree-zero.md)
+- [Multigraded free module](../../../../RingTheory/syzygies-and-resolutions/multigraded-betti-numbers-and-poincar-series/multigraded-free-modules-and-graded-free-resolut/multigraded-free-module.md)
+- [Multigraded Betti number](../../../../RingTheory/syzygies-and-resolutions/multigraded-betti-numbers-and-poincar-series/multigraded-betti-numbers-after-residue-field-ba/multigraded-betti-number.md)
 
 ## Proof depends on
 
 - [Multiparameter persistence modules and interleaving distance](multiparameter-persistence-modules-and-interleaving.md)
 - [Rank invariant, fibered barcode, and matching distance stability](rank-invariant-fibered-barcode-and-matching-distance.md)
+- [Natural transformation](../../../../CategoryTheory/categories-and-functors/natural-transformation.md)
+- [Matrix representations of a finite quiver](../../../../AlgebraicGeometry/group-schemes/torsors-and-quotients/quiver-git/representation.md)
+- [Change of bases in a quiver representation](../../../../AlgebraicGeometry/group-schemes/torsors-and-quotients/quiver-git/base-change.md)
+- [Loop quiver representations with fixed bigraded Betti numbers](../../../../RingTheory/syzygies-and-resolutions/multigraded-betti-numbers-and-poincar-series/loop-quivers-with-fixed-betti-numbers.md)
 
 ## Expansion
 
-To expand this frontier representation-theoretic result into self-contained formalizable leaves:
-1. Equivalence of categories between $\mathbb{N}^n$-persistence modules over $k$ and $\mathbb{N}^n$-graded $k[x_1, \dots, x_n]$-modules.
-2. Explicit finite-dimensional counterexample pair $M \not\cong N$ over $\mathbb{N}^2$ having identical rank invariant $\rho_M = \rho_N$.
-3. Carlsson–Zomorodian presentation-orbit dimension count (Theorem 1): showing that for fixed multigraded generator and relation degrees, the affine dimension of presentation spaces exceeds the dimension of the grading-preserving automorphism group by an arbitrarily large positive integer.
-4. Full faithful embedding of representations of wild quivers into finite-dimensional $\mathbb{N}^2$-graded $k[x_1, x_2]$-modules, yielding continuous families of pairwise non-isomorphic indecomposables of arbitrarily high dimension.
+The remaining inputs are the equivalence between grid persistence modules and nonnegatively multigraded polynomial modules, the dimension bound for presentation orbits at fixed degrees, and separation by interleaving distance for nonisomorphic grid modules extended constantly on half-open unit cubes. The classification claim needs a precise definition of a discrete invariant.
 
 ## Sources
 

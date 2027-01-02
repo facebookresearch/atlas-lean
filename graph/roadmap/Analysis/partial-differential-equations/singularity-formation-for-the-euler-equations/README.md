@@ -23,6 +23,9 @@
 
 - [Whole-space smooth Euler energy class](whole-space-smooth-euler-energy-class.md)
 - [All-orders Sobolev Euler solutions on a time interval](local-euler-sobolev-class.md)
+- [Paths of functions with square integrable derivatives of all orders](sobolev-smooth-path.md)
+- [Pressure, energy and uniqueness for Sobolev-smooth Euler solutions](energy-and-uniqueness-for-sobolev-smooth-euler-solutions.md)
+- [Gradients with square integrable derivatives are orthogonal to divergence-free fields in $L^2(\mathbb R^3)$](gradients-are-orthogonal-to-divergence-free-fields.md)
 - [Breakdown in the global smooth Euler energy class](breakdown-in-the-global-smooth-energy-class.md)
 - [Compact smooth Euler data with a finite singular lifespan](compact-smooth-euler-singularity.md)
 

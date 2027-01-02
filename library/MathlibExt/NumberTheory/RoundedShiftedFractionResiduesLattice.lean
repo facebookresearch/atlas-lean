@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.NumberTheory.ShiftedFloorThresholdCounts
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.NumberTheory.LegendreSymbol.ZModChar
 public import Mathlib.SetTheory.Cardinal.Finite
 import MathlibExt.NumberTheory.JacobiTwoSquareCount
 import MathlibExt.NumberTheory.DistinctEisensteinPrimes
@@ -56,8 +57,8 @@ private lemma level_size (s : Finset ℕ) (q : ℕ → ℤ) (k : ℤ) :
   omega
 
 /-- **Floor-sum formulas for the shifted floor residue counts.** Let $n$ and $m$ be natural
-numbers with $m \ge 2$, and let $\alpha$ and $\nu$ be real numbers with $0 \le \alpha < 1$,
-$0 \le \nu < 1$ and $\nu \le n\alpha$. For an integer $r$ let $\mathcal N_{n,\alpha,\nu,r,m}$ be
+numbers with $m \ge 2$, and let $\alpha$ and $\nu$ be real numbers with $\alpha < 1$,
+$0 \le \nu$ and $\nu \le n\alpha$. For an integer $r$ let $\mathcal N_{n,\alpha,\nu,r,m}$ be
 the number of integers $k$ with $1 \le k \le n$ such that
 $\lfloor (n - \nu)/k + \alpha \rfloor \equiv r \pmod m$. Then
 
@@ -78,8 +79,8 @@ Numerator* (§4.1, Proposition 25, p. 17)][dentShor2024residues] gives the formu
 The case $n = 0$ is derived here: $0 \le \nu \le n\alpha$ forces $\nu = 0$, so the count and
 both right-hand sides vanish. -/
 public theorem shiftedFloorResidueCount_eq_sum_floor_sub (n m : ℕ)
-    (hm : 2 ≤ m) (α ν : ℝ) (hα₀ : 0 ≤ α) (hα₁ : α < 1) (hν₀ : 0 ≤ ν)
-    (hν₁ : ν < 1) (hnαν : ν ≤ n * α) :
+    (hm : 2 ≤ m) (α ν : ℝ) (hα₁ : α < 1) (hν₀ : 0 ≤ ν)
+    (hnαν : ν ≤ n * α) :
     ((shiftedFloorResidueCount n α ν 1 m : ℤ) =
       n - ⌊((n : ℝ) - ν) / (1 - α)⌋ +
         ∑ i ∈ Finset.range (n + 1),
@@ -95,7 +96,7 @@ public theorem shiftedFloorResidueCount_eq_sum_floor_sub (n m : ℕ)
   let q (d : ℕ) := ⌊((n : ℝ) - ν) / d + α⌋
   let f (k : ℕ) := ⌊((n : ℝ) - ν) / (k - α)⌋
   let tail (k : ℕ) : ℤ := (s.filter (fun d => (k : ℤ) ≤ q d)).card
-  have h := shifted_floor_sequence_card_ge n α ν hα₀ hα₁ hν₀ hν₁ hnαν
+  have h := shifted_floor_sequence_card_ge n α ν hα₁ hν₀ hnαν
   have hq : ∀ d ∈ s, 1 ≤ q d := (card_filter_eq_iff (p := fun d => 1 ≤ q d)).mp
     (by simpa [s, q] using h.1)
   have htail (k : ℕ) (hk : 2 ≤ k) : tail k = f k := h.2 k hk
@@ -191,7 +192,9 @@ private lemma shells_sum {A : Type*} (Q : A → ℤ) (hpos : ∀ x, 0 ≤ Q x)
   simp only [Nat.cast_zero, hzero, Nat.cast_one]
   exact congrArg (1 + ·) (sum_congr rfl fun j hj => hh j (mem_Icc.mp hj).1)
 
-private lemma chiFour_sum (q : ℕ) : ∑ d ∈ Icc 1 q, ZMod.χ₄ (d : ZMod 4) =
+/-- For every natural number `q`, the sum of the character `ZMod.χ₄` from one through `q`
+is one if the number `(q + 1) / 2` of odd terms is odd, and zero otherwise. -/
+public lemma chiFour_sum (q : ℕ) : ∑ d ∈ Icc 1 q, ZMod.χ₄ (d : ZMod 4) =
     if (q + 1) / 2 % 2 = 1 then 1 else 0 := by
   induction q with
   | zero => decide

@@ -156,126 +156,6 @@ private theorem sampleRank_mem_range_of_injective {n : ℕ} {x : Fin n → ℝ}
   simp only [permVec, Equiv.ofBijective_apply, hs]
   exact Nat.sub_add_cancel (hlo i)
 
-private theorem measurable_orderStatistic {n : ℕ} :
-    Measurable (fun x : Fin n → ℝ => orderStatistic x) := by
-  have hE : ∀ σ : Equiv.Perm (Fin n),
-      MeasurableSet {x : Fin n → ℝ | Tuple.sort x = σ} := by
-    intro σ
-    have hC : ∀ p : Fin n × Fin n, MeasurableSet
-        ({x : Fin n → ℝ | p.1 ≤ p.2 → x (σ p.1) ≤ x (σ p.2)}
-          ∩ {x : Fin n → ℝ | p.1 < p.2 → x (σ p.1) = x (σ p.2) → σ p.1 < σ p.2}) := by
-      intro p
-      apply MeasurableSet.inter
-      · by_cases hle : p.1 ≤ p.2
-        · have heq : {x : Fin n → ℝ | p.1 ≤ p.2 → x (σ p.1) ≤ x (σ p.2)}
-              = {x : Fin n → ℝ | x (σ p.1) ≤ x (σ p.2)} := by
-            ext x
-            change (p.1 ≤ p.2 → x (σ p.1) ≤ x (σ p.2)) ↔ x (σ p.1) ≤ x (σ p.2)
-            constructor
-            · intro h
-              exact h hle
-            · intro h _
-              exact h
-          rw [heq]
-          have hset : {x : Fin n → ℝ | x (σ p.1) ≤ x (σ p.2)}
-              = (fun x => (x (σ p.1), x (σ p.2))) ⁻¹' {q : ℝ × ℝ | q.1 ≤ q.2} := rfl
-          rw [hset]
-          exact ((measurable_pi_apply _).prodMk (measurable_pi_apply _))
-            ((isClosed_le continuous_fst continuous_snd).measurableSet)
-        · have heq : {x : Fin n → ℝ | p.1 ≤ p.2 → x (σ p.1) ≤ x (σ p.2)} = Set.univ := by
-            rw [Set.eq_univ_iff_forall]
-            intro x h
-            exact absurd h hle
-          rw [heq]
-          exact MeasurableSet.univ
-      · by_cases hlt : p.1 < p.2
-        · by_cases hsig : σ p.1 < σ p.2
-          · have heq : {x : Fin n → ℝ | p.1 < p.2 → x (σ p.1) = x (σ p.2) → σ p.1 < σ p.2}
-                = Set.univ := by
-              rw [Set.eq_univ_iff_forall]
-              intro x _ _
-              exact hsig
-            rw [heq]
-            exact MeasurableSet.univ
-          · have heq : {x : Fin n → ℝ | p.1 < p.2 → x (σ p.1) = x (σ p.2) → σ p.1 < σ p.2}
-                = {x : Fin n → ℝ | x (σ p.1) ≠ x (σ p.2)} := by
-              ext x
-              constructor
-              · intro h heq2
-                exact hsig (h hlt heq2)
-              · intro h _ heq2
-                exact absurd heq2 h
-            rw [heq]
-            have hbase : MeasurableSet {x : Fin n → ℝ | x (σ p.1) = x (σ p.2)} := by
-              have hset2 : {x : Fin n → ℝ | x (σ p.1) = x (σ p.2)}
-                  = (fun x => (x (σ p.1), x (σ p.2))) ⁻¹' Set.diagonal ℝ := rfl
-              rw [hset2]
-              exact ((measurable_pi_apply _).prodMk (measurable_pi_apply _))
-                (isClosed_diagonal.measurableSet)
-            have hset : {x : Fin n → ℝ | x (σ p.1) ≠ x (σ p.2)}
-                = {x : Fin n → ℝ | x (σ p.1) = x (σ p.2)}ᶜ := by
-              ext x
-              simp
-            rw [hset]
-            exact hbase.compl
-        · have heq : {x : Fin n → ℝ | p.1 < p.2 → x (σ p.1) = x (σ p.2) → σ p.1 < σ p.2}
-              = Set.univ := by
-            rw [Set.eq_univ_iff_forall]
-            intro x h
-            exact absurd h hlt
-          rw [heq]
-          exact MeasurableSet.univ
-    have hEq : {x : Fin n → ℝ | Tuple.sort x = σ}
-        = ⋂ p : Fin n × Fin n, ({x : Fin n → ℝ | p.1 ≤ p.2 → x (σ p.1) ≤ x (σ p.2)}
-          ∩ {x : Fin n → ℝ | p.1 < p.2 → x (σ p.1) = x (σ p.2) → σ p.1 < σ p.2}) := by
-      ext x
-      simp only [Set.mem_iInter, Set.mem_inter_iff]
-      change Tuple.sort x = σ ↔ ∀ p : Fin n × Fin n,
-        (p.1 ≤ p.2 → x (σ p.1) ≤ x (σ p.2)) ∧
-        (p.1 < p.2 → x (σ p.1) = x (σ p.2) → σ p.1 < σ p.2)
-      constructor
-      · intro hsort p
-        have h := (Tuple.eq_sort_iff (f := x) (σ := σ)).mp hsort.symm
-        constructor
-        · intro hle
-          exact h.1 hle
-        · intro hlt heq
-          exact lt_of_le_of_ne (h.2 hlt.le heq) (σ.injective.ne hlt.ne)
-      · intro h
-        have hmon : Monotone (x ∘ ⇑σ) := by
-          intro a b hab
-          exact (h (a, b)).1 hab
-        refine ((Tuple.eq_sort_iff (f := x) (σ := σ)).mpr ⟨hmon, fun i j hle heq => ?_⟩).symm
-        rcases hle.lt_or_eq with hlt | rfl
-        · exact ((h (i, j)).2 hlt heq).le
-        · exact le_rfl
-    rw [hEq]
-    exact MeasurableSet.iInter hC
-  intro T hT
-  have hpsi : ∀ σ : Equiv.Perm (Fin n),
-      Measurable (fun x : Fin n → ℝ => x ∘ ⇑σ) := by
-    intro σ
-    rw [measurable_pi_iff]
-    intro i
-    exact measurable_pi_apply (σ i)
-  have hunion : (fun x : Fin n → ℝ => orderStatistic x) ⁻¹' T
-      = ⋃ σ : Equiv.Perm (Fin n), ({x : Fin n → ℝ | Tuple.sort x = σ}
-        ∩ (fun x : Fin n → ℝ => x ∘ ⇑σ) ⁻¹' T) := by
-    ext x
-    simp only [Set.mem_preimage, Set.mem_iUnion, Set.mem_inter_iff]
-    change orderStatistic x ∈ T ↔ ∃ σ, Tuple.sort x = σ ∧ (x ∘ ⇑σ) ∈ T
-    constructor
-    · intro hx
-      exact ⟨Tuple.sort x, rfl, hx⟩
-    · intro h
-      obtain ⟨σ, hσ, hx⟩ := h
-      subst hσ
-      exact hx
-  rw [hunion]
-  apply MeasurableSet.iUnion
-  intro σ
-  exact (hE σ).inter (hpsi σ hT)
-
 /-- No ties: an i.i.d. sample from a nonatomic law is a.s. injective. -/
 theorem ae_injective_of_nonatomic {Ω : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} [IsProbabilityMeasure μ] {n : ℕ} {X : Fin n → Ω → ℝ}
@@ -517,21 +397,16 @@ theorem rank_indep_of_sorted {Ω : Type*} [MeasurableSpace Ω]
         = (fun ω => sampleRank (fun j => X j ω)) ⁻¹' {r} := rfl
     rw [hset, ← Measure.map_apply_of_aemeasurable hae_rank (measurableSet_singleton r),
       hUnif.map_eq]
-  have hST : ∀ T : Set (Fin n → ℝ), MeasurableSet T →
-      MeasurableSet {x : Fin n → ℝ | orderStatistic x ∈ T} := by
-    intro T hT
-    have hSt : {x : Fin n → ℝ | orderStatistic x ∈ T}
-        = (fun x : Fin n → ℝ => orderStatistic x) ⁻¹' T := rfl
-    rw [hSt]
-    exact measurable_orderStatistic hT
+  have hsorted : Measurable (fun x : Fin n → ℝ => orderStatistic x) := by
+    refine measurable_pi_iff.2 fun i => measurable_of_Iic fun t => ?_
+    simp only [Set.preimage, Set.mem_Iic, orderStatistic_le_iff, Finset.card_filter]
+    refine measurableSet_le measurable_const (Finset.measurable_sum _ fun j _ => ?_)
+    exact Measurable.ite (measurableSet_le (measurable_pi_apply j) measurable_const)
+      measurable_const measurable_const
   have hmeasA : ∀ (r : Fin n → ℕ) (T : Set (Fin n → ℝ)), MeasurableSet T →
       MeasurableSet {x : Fin n → ℝ | sampleRank x = r ∧ orderStatistic x ∈ T} := by
     intro r T hT
-    have hsplit : {x : Fin n → ℝ | sampleRank x = r ∧ orderStatistic x ∈ T}
-        = {x : Fin n → ℝ | sampleRank x = r} ∩ {x : Fin n → ℝ | orderStatistic x ∈ T} := rfl
-    rw [hsplit]
-    apply MeasurableSet.inter (hS r)
-    exact hST T hT
+    exact (hS r).inter (hsorted hT)
   have hnullT : ∀ (T : Set (Fin n → ℝ)) (_ : MeasurableSet T) (r : Fin n → ℕ),
       r ∉ Set.range (@permVec n) →
       (Measure.pi (fun _ : Fin n => ν)) {x | sampleRank x = r ∧ orderStatistic x ∈ T} = 0 := by
@@ -787,18 +662,9 @@ theorem rank_indep_of_sorted {Ω : Type*} [MeasurableSpace Ω]
       = (fun ω i => X i ω) ⁻¹' {x : Fin n → ℝ | sampleRank x ∈ s} := rfl
   have hSω : (fun ω => orderStatistic (fun j => X j ω)) ⁻¹' t
       = (fun ω i => X i ω) ⁻¹' {x : Fin n → ℝ | orderStatistic x ∈ t} := rfl
-  have hAmeas : MeasurableSet ({x : Fin n → ℝ | sampleRank x ∈ s}
-      ∩ {x : Fin n → ℝ | orderStatistic x ∈ t}) := by
-    apply MeasurableSet.inter
-    · have hRs : {x : Fin n → ℝ | sampleRank x ∈ s} = (fun x => sampleRank x) ⁻¹' s := rfl
-      rw [hRs]
-      exact measurable_sampleRank hs
-    · exact hST t ht
-  have hRmeas : MeasurableSet {x : Fin n → ℝ | sampleRank x ∈ s} := by
-    have hRs : {x : Fin n → ℝ | sampleRank x ∈ s} = (fun x => sampleRank x) ⁻¹' s := rfl
-    rw [hRs]
-    exact measurable_sampleRank hs
-  have hSmeas : MeasurableSet {x : Fin n → ℝ | orderStatistic x ∈ t} := hST t ht
+  have hRmeas : MeasurableSet {x : Fin n → ℝ | sampleRank x ∈ s} := measurable_sampleRank hs
+  have hSmeas : MeasurableSet {x : Fin n → ℝ | orderStatistic x ∈ t} := hsorted ht
+  have hAmeas := hRmeas.inter hSmeas
   have eInter : μ ((fun ω => sampleRank (fun j => X j ω)) ⁻¹' s
         ∩ (fun ω => orderStatistic (fun j => X j ω)) ⁻¹' t)
       = (Measure.pi (fun _ : Fin n => ν))

@@ -98,54 +98,11 @@ private lemma uConj_pure_eq {d : Type*} [Fintype d] [DecidableEq d]
     (hφ : ∀ i, φ i = (U.val.mulVec ψ) i) :
     (MState.pure ψ).uConj U = MState.pure φ := by
   apply MState.ext_m
-  ext i j
-  have hU : ((MState.pure ψ).uConj U).m
-      = U.val * (MState.pure ψ).m * U.val.conjTranspose := by
-    change ((MState.pure ψ).M.conj U.val).mat = _
-    rw [HermitianMat.conj_apply_mat, MState.mat_M]
-  rw [hU]
-  have hentry : ∀ i j, (U.val * (MState.pure ψ).m * U.val.conjTranspose) i j
-      = (U.val.mulVec ψ) i * (starRingEnd ℂ) ((U.val.mulVec ψ) j) := by
-    intro i j
-    simp only [Matrix.mul_apply, MState.pure_apply, Matrix.conjTranspose_apply,
-      Matrix.mulVec_apply_eq_sum]
-    have hstar : ∀ z : ℂ, star z = (starRingEnd ℂ) z := fun z => rfl
-    simp only [hstar]
-    have hinner : ∀ k, (∑ l, U.val i l * (ψ l * (starRingEnd ℂ) (ψ k)))
-        = (∑ l, U.val i l * ψ l) * (starRingEnd ℂ) (ψ k) := by
-      intro k
-      rw [Finset.sum_mul]
-      exact Finset.sum_congr rfl (fun l _ => by ring)
-    have hfac : (∑ k, (∑ l, U.val i l * (ψ l * (starRingEnd ℂ) (ψ k)))
-          * (starRingEnd ℂ) (U.val j k))
-        = (∑ l, U.val i l * ψ l)
-          * (∑ k, (starRingEnd ℂ) (ψ k) * (starRingEnd ℂ) (U.val j k)) := by
-      have h1 : ∀ k, (∑ l, U.val i l * (ψ l * (starRingEnd ℂ) (ψ k)))
-            * (starRingEnd ℂ) (U.val j k)
-          = (∑ l, U.val i l * ψ l)
-            * ((starRingEnd ℂ) (ψ k) * (starRingEnd ℂ) (U.val j k)) := by
-        intro k
-        rw [hinner k, mul_assoc]
-      calc (∑ k, (∑ l, U.val i l * (ψ l * (starRingEnd ℂ) (ψ k)))
-              * (starRingEnd ℂ) (U.val j k))
-          = ∑ k, (∑ l, U.val i l * ψ l)
-              * ((starRingEnd ℂ) (ψ k) * (starRingEnd ℂ) (U.val j k)) :=
-            Finset.sum_congr rfl (fun k _ => h1 k)
-        _ = (∑ l, U.val i l * ψ l)
-            * (∑ k, (starRingEnd ℂ) (ψ k) * (starRingEnd ℂ) (U.val j k)) := by
-            rw [Finset.mul_sum]
-    have hconj : (∑ k, (starRingEnd ℂ) (ψ k) * (starRingEnd ℂ) (U.val j k))
-        = (starRingEnd ℂ) (∑ k, U.val j k * ψ k) := by
-      have hterm : ∀ k, (starRingEnd ℂ) (ψ k) * (starRingEnd ℂ) (U.val j k)
-          = (starRingEnd ℂ) (U.val j k * ψ k) := by
-        intro k
-        rw [map_mul, mul_comm ((starRingEnd ℂ) (ψ k)) _]
-      calc (∑ k, (starRingEnd ℂ) (ψ k) * (starRingEnd ℂ) (U.val j k))
-          = ∑ k, (starRingEnd ℂ) (U.val j k * ψ k) :=
-            Finset.sum_congr rfl (fun k _ => hterm k)
-        _ = (starRingEnd ℂ) (∑ k, U.val j k * ψ k) := by rw [map_sum]
-    rw [hfac, hconj]
-  rw [hentry i j, MState.pure_apply, hφ i, hφ j]
+  change ((MState.pure ψ).M.conj U.val).mat = _
+  rw [HermitianMat.conj_apply_mat]
+  change U.val * Matrix.vecMulVec ψ (star ⇑ψ) * U.val.conjTranspose =
+    Matrix.vecMulVec φ (star ⇑φ)
+  rw [Matrix.mul_vecMulVec, Matrix.vecMulVec_mul, funext hφ, Matrix.star_mulVec]
 
 /-- **A gate-list channel acts as the circuit.** For a well-formed gate list and a unit vector
 `ψ`, the channel of the list sends the state of `ψ` to the state of the circuit's image of

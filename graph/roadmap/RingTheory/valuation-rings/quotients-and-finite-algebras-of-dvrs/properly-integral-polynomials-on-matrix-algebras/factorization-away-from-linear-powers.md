@@ -25,12 +25,11 @@ where bars denote coefficientwise reduction. In particular $F(\alpha)\in O_\alph
 - [Equivalent conditions for a Noetherian local domain to be a DVR](../../discrete-valuation-rings/dimension-one-characterizations.md), for integral closedness of the discrete valuation ring.
 - [Integrality via the coefficients of the minimal polynomial](../../../../FieldTheory/extensions-and-closure/minimal-polynomials-and-integrality/is-integral-iff-coeff-mem-range.md), to reduce the minimal polynomial coefficientwise.
 - [Irreducible elements in a monoid](../../../../Algebra/divisibility-and-gcd/irreducible-elements.md), for the factors of the reduction.
-- Factorization of a monic polynomial over $\mathbb F_q$ into powers of distinct monic irreducibles, with the degree equal to the sum of the degrees counted with multiplicity.
+- [Monic polynomials keep their degree under coefficient maps](monic-polynomials-keep-their-degree.md)
+- [Reconstructing a polynomial from its normalized factors](normalized-factors-of-a-polynomial.md)
+- [Monic irreducible divisors of a nonzero polynomial](monic-irreducible-divisors.md)
+- [Sum of the degrees of the normalized factors of a polynomial](degrees-of-normalized-factors.md)
 - [Surjective coefficient maps lift every polynomial](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/lifting-polynomials-through-coefficient-maps/surjective-coefficients.md), to lift the quotient of each reduced factor by the reduced minimal polynomial.
-
-## Expansion
-
-Group the shifted factors by the residue indexing the inner product in $h$, separating the powers with exponent $n-1$. Bound linear multiplicities by $n-1$ and those of degree $d>1$ by $\lfloor n/d\rfloor$. Pass from each reduced divisibility to $f_a(\alpha)\in\pi O_\alpha$ and combine the $q$ factors.
 
 ## Sources
 

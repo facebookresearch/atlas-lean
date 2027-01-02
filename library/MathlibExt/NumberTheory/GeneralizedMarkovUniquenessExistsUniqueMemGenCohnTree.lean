@@ -424,6 +424,16 @@ private theorem markov_descent_lt {k a b c : ℕ} (h : IsGenMarkovTriple k a b c
   obtain ⟨ha, hc⟩ := markov_max_tie ht hac.le
   omega
 
+private theorem markov_jump_symm (k a b c : ℕ) :
+    (c ^ 2 + k * c * a + a ^ 2) / b = (a ^ 2 + k * a * c + c ^ 2) / b := by
+  congr 1
+  ring
+
+private theorem markov_descent_right {k a b c : ℕ} (h : IsGenMarkovTriple k a b c)
+    (hca : c < a) (hab : a < b) : (a ^ 2 + k * a * c + c ^ 2) / b < a := by
+  rw [← markov_jump_symm k a b c]
+  exact markov_descent_lt (markov_swap h) hca hab
+
 private theorem markov_equal_endpoints {k a b : ℕ} (h : IsGenMarkovTriple k a b a)
     (hab : a < b) : a = 1 ∧ b = k + 2 := by
   obtain ⟨ht, _, _⟩ := markov_jump h
@@ -486,6 +496,26 @@ private theorem markov_tree_last (k : ℕ) (w : List Bool) (dir : Bool) :
     exact ⟨h.2.2, congrArg (fun x => (x, b, c)) (markov_jump_back
       (markov_swap (markov_rotate (markov_rotate h.1)))).symm⟩
 
+private theorem markov_tree_path_cases {k a b c : ℕ} {v : List Bool}
+    (hv : genMarkovTree k v = (a, b, c)) :
+    let d := (a ^ 2 + k * a * c + c ^ 2) / b
+    (a < c → ∃ u, v = u ++ [false] ∧ genMarkovTree k u = (a, c, d)) ∧
+      (a = c → v = []) ∧ (c < a → ∃ u, v = u ++ [true] ∧ genMarkovTree k u = (d, a, c)) := by
+  induction v using List.reverseRecOn with
+  | nil =>
+    rw [genMarkovTree_nil] at hv
+    simp only [Prod.mk.injEq] at hv
+    exact ⟨by omega, fun _ => rfl, by omega⟩
+  | append_singleton v dir _ =>
+    have hlast := markov_tree_last k v dir
+    dsimp only at hlast
+    rw [hv] at hlast
+    cases dir
+    · exact ⟨fun _ => ⟨v, rfl, hlast.2⟩, fun he => (hlast.1.ne he).elim,
+        fun hca => (lt_asymm hlast.1 hca).elim⟩
+    · exact ⟨fun hac => (lt_asymm hlast.1 hac).elim, fun he => (hlast.1.ne' he).elim,
+        fun _ => ⟨v, rfl, hlast.2⟩⟩
+
 private theorem markov_tree_once {k a b c : ℕ} (h : IsGenMarkovTriple k a b c)
     (hab : a < b) (hcb : c < b) : ∃! w, genMarkovTree k w = (a, b, c) := by
   induction b using Nat.strong_induction_on generalizing a c with
@@ -498,53 +528,19 @@ private theorem markov_tree_once {k a b c : ℕ} (h : IsGenMarkovTriple k a b c)
       · dsimp only
         rw [genMarkovTree_append_singleton, hw, genMarkovVieta_false, markov_jump_back h]
       · intro v hv
-        induction v using List.reverseRecOn with
-        | nil =>
-          rw [genMarkovTree_nil] at hv
-          simp only [Prod.mk.injEq] at hv
-          omega
-        | append_singleton v dir _ =>
-          have hlast := markov_tree_last k v dir
-          dsimp only at hlast
-          rw [hv] at hlast
-          cases dir with
-          | false => exact congrArg (· ++ [false]) (huniq _ hlast.2)
-          | true => exact (lt_asymm hac hlast.1).elim
+        obtain ⟨u, rfl, hu⟩ := (markov_tree_path_cases hv).1 hac
+        exact congrArg (· ++ [false]) (huniq u hu)
     · obtain ⟨rfl, rfl⟩ := markov_equal_endpoints h hab
-      refine ⟨[], genMarkovTree_nil k, ?_⟩
-      intro v hv
-      induction v using List.reverseRecOn with
-      | nil => rfl
-      | append_singleton v dir _ =>
-        have hlast := markov_tree_last k v dir
-        dsimp only at hlast
-        rw [hv] at hlast
-        cases dir <;> exact (lt_irrefl _ hlast.1).elim
-    · let d := (a ^ 2 + k * a * c + c ^ 2) / b
-      have hsym : (c ^ 2 + k * c * a + a ^ 2) / b = d := by
-        dsimp only [d]
-        congr 1
-        ring
-      have hd : d < a := by
-        simpa only [hsym] using markov_descent_lt (markov_swap h) hca hab
-      have hjump := (markov_jump h).1
-      obtain ⟨w, hw, huniq⟩ := ih a hab (markov_rotate (markov_swap hjump)) hd hca
+      exact ⟨[], genMarkovTree_nil k, fun _ hv => (markov_tree_path_cases hv).2.1 rfl⟩
+    · have hjump := (markov_jump h).1
+      obtain ⟨w, hw, huniq⟩ := ih a hab (markov_rotate (markov_swap hjump))
+        (markov_descent_right h hca hab) hca
       refine ⟨w ++ [true], ?_, ?_⟩
       · dsimp only
         rw [genMarkovTree_append_singleton, hw, genMarkovVieta_true, markov_jump_back h]
       · intro v hv
-        induction v using List.reverseRecOn with
-        | nil =>
-          rw [genMarkovTree_nil] at hv
-          simp only [Prod.mk.injEq] at hv
-          omega
-        | append_singleton v dir _ =>
-          have hlast := markov_tree_last k v dir
-          dsimp only at hlast
-          rw [hv] at hlast
-          cases dir with
-          | false => exact (lt_asymm hca hlast.1).elim
-          | true => exact congrArg (· ++ [true]) (huniq _ hlast.2)
+        obtain ⟨u, rfl, hu⟩ := (markov_tree_path_cases hv).2.2 hca
+        exact congrArg (· ++ [true]) (huniq u hu)
 
 /-- **Vertices of the generalized Markov tree.** For every natural number $k$, every vertex of
 the $k$-generalized Markov tree $MT(k)$ is a $k$-generalized Markov triple, and for every
@@ -733,47 +729,62 @@ private theorem cohn_left_parent {k a b c : ℕ} {P Q R : Matrix (Fin 2) (Fin 2)
   · simp only [genCohnStep]
     rw [← he]
 
+private def cohnFlip (P : Matrix (Fin 2) (Fin 2) ℤ) : Matrix (Fin 2) (Fin 2) ℤ :=
+  !![P 1 1, P 0 1; P 1 0, P 0 0]
+
+private theorem cohnFlip_invol (P : Matrix (Fin 2) (Fin 2) ℤ) :
+    cohnFlip (cohnFlip P) = P := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> rfl
+
+private theorem cohnFlip_mul (P Q : Matrix (Fin 2) (Fin 2) ℤ) :
+    cohnFlip (P * Q) = cohnFlip Q * cohnFlip P := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [cohnFlip, Matrix.mul_apply, Fin.sum_univ_two] <;> ring
+
+private theorem cohnFlip_sub (P Q : Matrix (Fin 2) (Fin 2) ℤ) :
+    cohnFlip (P - Q) = cohnFlip P - cohnFlip Q := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> rfl
+
+private theorem cohnFlip_S (k : ℕ) : cohnFlip (genCohnS k) = genCohnS k := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> rfl
+
+private theorem cohn_flip {k a b c : ℕ} {P Q R : Matrix (Fin 2) (Fin 2) ℤ}
+    (h : IsGenCohnTriple k P Q R a b c) :
+    IsGenCohnTriple k (cohnFlip R) (cohnFlip Q) (cohnFlip P) c b a := by
+  have hm : ∀ M : Matrix (Fin 2) (Fin 2) ℤ, IsGenCohnMatrix k M →
+      IsGenCohnMatrix k (cohnFlip M) := by
+    intro M hM
+    obtain ⟨hd, n, hn, ht, htr⟩ := hM
+    refine ⟨?_, n, hn, ht, ?_⟩
+    · simpa [cohnFlip, Matrix.det_fin_two, mul_comm] using hd
+    · simpa [cohnFlip, Matrix.trace_fin_two, add_comm] using htr
+  obtain ⟨hP, hQ, hR, he, hp, hq, hr, ht⟩ := h
+  refine ⟨hm R hR, hm Q hQ, hm P hP, ?_, hr, hq, hp, markov_swap ht⟩
+  rw [he, cohnFlip_sub, cohnFlip_mul, cohnFlip_S]
+
+private theorem cohnFlip_add (P Q : Matrix (Fin 2) (Fin 2) ℤ) :
+    cohnFlip (P + Q) = cohnFlip P + cohnFlip Q := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> rfl
+
+private theorem cohnFlip_adjugate (P : Matrix (Fin 2) (Fin 2) ℤ) :
+    cohnFlip P.adjugate = (cohnFlip P).adjugate := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [cohnFlip, Matrix.adjugate_fin_two]
+
 private theorem cohn_right_parent {k a b c : ℕ} {P Q R : Matrix (Fin 2) (Fin 2) ℤ}
     (h : IsGenCohnTriple k P Q R a b c) :
     let d := (a ^ 2 + k * a * c + c ^ 2) / b
     let X := (P + genCohnS k) * R.adjugate
     IsGenCohnTriple k X P R d a c ∧ genCohnStep k true (X, P, R) = (P, Q, R) := by
-  intro d X
-  obtain ⟨hP, hQ, hR, he, hp, hq, hr, ht⟩ := h
-  obtain ⟨hd, _, hs⟩ := markov_jump ht
-  have tp := cohn_trace hP hp
-  have tq := cohn_trace hQ hq
-  have tr := cohn_trace hR hr
-  have hsZ : (d : ℤ) + b + k * ((a : ℤ) + c) = (3 + 3 * (k : ℤ)) * a * c := by
-    exact_mod_cast hs
-  have hprod : P * R = Q + genCohnS k := (eq_sub_iff_add_eq.mp he).symm
-  have hrel : P = X * R - genCohnS k := by
-    dsimp only [X]
-    rw [mul_assoc, Matrix.adjugate_mul, hR.1, one_smul, mul_one, add_sub_cancel_right]
-  have hx : X 0 1 = d := by
-    have hentry := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℤ => M 0 1) hprod
-    simp [Matrix.mul_apply, Fin.sum_univ_two, hp, hr, hq, genCohnS] at hentry
-    simp only [Matrix.trace_fin_two] at tr
-    dsimp only [X]
-    simp [Matrix.adjugate_fin_two, Matrix.mul_apply, Fin.sum_univ_two, genCohnS, hp, hr]
-    linear_combination (a : ℤ) * tr - hentry - hsZ
-  have dx : X.det = 1 := by
-    dsimp only [X]
-    rw [Matrix.det_mul, Matrix.det_adjugate, hR.1, one_pow, mul_one, det_add_cohnS,
-      hP.1, tp, hp]
-    ring
-  have tx : X.trace = (3 + 3 * k) * d - k := by
-    dsimp only [X]
-    rw [Matrix.trace_mul_comm, mul_add, Matrix.trace_add, trace_adjugate_mul,
-      trace_adjugate_cohnS, Matrix.trace_mul_comm R P, hprod, Matrix.trace_add,
-      tp, tq, tr, hr]
-    simp only [genCohnS, Matrix.trace_fin_two, Matrix.of_apply, Matrix.cons_val_zero,
-      Matrix.cons_val_one]
-    linear_combination -(3 + 3 * (k : ℤ)) * hsZ
-  refine ⟨⟨⟨dx, d, hx, ⟨a, c, hd⟩, tx⟩, hP, hR, hrel, hx, hp, hr, ?_⟩, ?_⟩
-  · exact markov_rotate (markov_swap hd)
-  · simp only [genCohnStep]
-    rw [← he]
+  constructor
+  · simpa only [cohnFlip_mul, cohnFlip_add, cohnFlip_adjugate, cohnFlip_S, cohnFlip_invol,
+      markov_jump_symm k a b c] using cohn_flip (cohn_left_parent (cohn_flip h)).1
+  · rw [genCohnStep_true, ← h.2.2.2.1]
 
 /-- **Parent triples of a generalized Cohn triple.** Let $k$ be a natural number and let $S$ be
 the integer matrix with rows $(k, 0)$ and $(3k^2 + 3k, k)$. Let $(P, Q, R)$ be a $k$-generalized
@@ -846,52 +857,12 @@ private theorem cohn_left_child {k a b c : ℕ} {P Q R : Matrix (Fin 2) (Fin 2) 
     ring
   exact ⟨hP, ⟨dn, e, hx, ⟨a, b, hm⟩, tn⟩, hQ, rfl, hp, hx, hq, hm⟩
 
-private def cohnFlip (P : Matrix (Fin 2) (Fin 2) ℤ) : Matrix (Fin 2) (Fin 2) ℤ :=
-  !![P 1 1, P 0 1; P 1 0, P 0 0]
-
-private theorem cohnFlip_invol (P : Matrix (Fin 2) (Fin 2) ℤ) :
-    cohnFlip (cohnFlip P) = P := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> rfl
-
-private theorem cohnFlip_mul (P Q : Matrix (Fin 2) (Fin 2) ℤ) :
-    cohnFlip (P * Q) = cohnFlip Q * cohnFlip P := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [cohnFlip, Matrix.mul_apply, Fin.sum_univ_two] <;> ring
-
-private theorem cohnFlip_sub (P Q : Matrix (Fin 2) (Fin 2) ℤ) :
-    cohnFlip (P - Q) = cohnFlip P - cohnFlip Q := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> rfl
-
-private theorem cohnFlip_S (k : ℕ) : cohnFlip (genCohnS k) = genCohnS k := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> rfl
-
-private theorem cohn_flip {k a b c : ℕ} {P Q R : Matrix (Fin 2) (Fin 2) ℤ}
-    (h : IsGenCohnTriple k P Q R a b c) :
-    IsGenCohnTriple k (cohnFlip R) (cohnFlip Q) (cohnFlip P) c b a := by
-  have hm : ∀ M : Matrix (Fin 2) (Fin 2) ℤ, IsGenCohnMatrix k M →
-      IsGenCohnMatrix k (cohnFlip M) := by
-    intro M hM
-    obtain ⟨hd, n, hn, ht, htr⟩ := hM
-    refine ⟨?_, n, hn, ht, ?_⟩
-    · simpa [cohnFlip, Matrix.det_fin_two, mul_comm] using hd
-    · simpa [cohnFlip, Matrix.trace_fin_two, add_comm] using htr
-  obtain ⟨hP, hQ, hR, he, hp, hq, hr, ht⟩ := h
-  refine ⟨hm R hR, hm Q hQ, hm P hP, ?_, hr, hq, hp, markov_swap ht⟩
-  rw [he, cohnFlip_sub, cohnFlip_mul, cohnFlip_S]
-
 private theorem cohn_right_child {k a b c : ℕ} {P Q R : Matrix (Fin 2) (Fin 2) ℤ}
     (h : IsGenCohnTriple k P Q R a b c) :
     IsGenCohnTriple k Q (Q * R - genCohnS k) R b
       ((b ^ 2 + k * b * c + c ^ 2) / a) c := by
-  have he : (c ^ 2 + k * c * b + b ^ 2) / a = (b ^ 2 + k * b * c + c ^ 2) / a := by
-    congr 1
-    ring
-  simpa only [cohnFlip_invol, cohnFlip_sub, cohnFlip_mul, cohnFlip_S, he] using
-    cohn_flip (cohn_left_child (cohn_flip h))
+  simpa only [cohnFlip_invol, cohnFlip_sub, cohnFlip_mul, cohnFlip_S,
+    markov_jump_symm k b a c] using cohn_flip (cohn_left_child (cohn_flip h))
 
 /-- **Children of a generalized Cohn triple.** Let $k$ be a natural number, let $S$ be the integer
 matrix with rows $(k, 0)$ and $(3k^2 + 3k, k)$, and let $(P, Q, R)$ be a $k$-generalized Cohn
@@ -998,6 +969,16 @@ $(1,1,1)$ and `isGenCohnTriple_one_iff` identifies the Cohn triple.
   descent argument of Lemma 3.11 and the proof of Proposition 3.10.
 -/
 
+private theorem wide_markov_path {k a b c : ℕ} (h : IsGenMarkovTriple k a b c)
+    (hab : a ≤ b) (hcb : c ≤ b) : ∃ w, wideGenMarkovTree k w = (a, b, c) := by
+  by_cases htie : a = b ∨ c = b
+  · obtain ⟨rfl, rfl, rfl⟩ := markov_eq_one_of_tied_max h hab hcb htie
+    exact ⟨[], wideGenMarkovTree_nil k⟩
+  obtain ⟨w, hw, _⟩ := markov_tree_once h
+    (lt_of_le_of_ne hab (fun ha ↦ htie (Or.inl ha)))
+    (lt_of_le_of_ne hcb (fun hc ↦ htie (Or.inr hc)))
+  exact ⟨false :: w, hw⟩
+
 /-- **Vertices of the wide generalized Cohn tree are generalized Cohn triples.** Let $k$ be a
 natural number. For every integer $\ell$ and every path $w$, the vertex of the wide
 $k$-generalized Cohn tree $\mathrm{WGCT}(k, \ell)$ at $w$ is a $k$-generalized Cohn triple
@@ -1035,15 +1016,9 @@ public theorem wideGenCohnTree_isGenCohnTriple (k : ℕ) (ℓ : ℤ) :
         simpa only [genCohnStep_true, genMarkovVieta_true] using ih.step.2
   refine ⟨htree, ?_⟩
   intro a b c h hab hcb
-  by_cases htie : a = b ∨ c = b
-  · obtain ⟨rfl, rfl, rfl⟩ := markov_eq_one_of_tied_max h hab hcb htie
-    exact ⟨_, _, _, hroot⟩
-  obtain ⟨w, hw, _⟩ := (genMarkovTree_isGenMarkovTriple_and_once k).2 a b c h
-    (lt_of_le_of_ne hab (fun ha ↦ htie (Or.inl ha)))
-    (lt_of_le_of_ne hcb (fun hc ↦ htie (Or.inr hc)))
-  have hw' : wideGenMarkovTree k (false :: w) = (a, b, c) := hw
-  have ht := htree (false :: w)
-  rw [hw'] at ht
+  obtain ⟨w, hw⟩ := wide_markov_path h hab hcb
+  have ht := htree w
+  rw [hw] at ht
   exact ⟨_, _, _, ht⟩
 
 /-- **The root of the generalized Cohn tree is a Cohn triple.** For any natural $k$ and
@@ -1326,15 +1301,8 @@ private theorem cohn_exists {k a b c : ℕ} {P Q R : Matrix (Fin 2) (Fin 2) ℤ}
       subst a
       subst b
       exact ⟨(P 0 0, []), cohn_root h⟩
-    · let d := (a ^ 2 + k * a * c + c ^ 2) / b
-      obtain ⟨hp, hs⟩ := cohn_right_parent h
-      have heq : (c ^ 2 + k * c * a + a ^ 2) / b = d := by
-        dsimp only [d]
-        congr 1
-        ring
-      have hd : d < a := by
-        simpa only [heq] using markov_descent_lt (markov_swap ht) hca hab
-      obtain ⟨⟨ℓ, w⟩, hw⟩ := ih a hab hp hd hca
+    · obtain ⟨hp, hs⟩ := cohn_right_parent h
+      obtain ⟨⟨ℓ, w⟩, hw⟩ := ih a hab hp (markov_descent_right ht hca hab) hca
       refine ⟨(ℓ, w ++ [true]), ?_⟩
       rw [cohn_tree_append, hw, hs]
 
@@ -1379,44 +1347,10 @@ private theorem cohn_lift_classical {a b c : ℕ} (h : IsGenMarkovTriple 0 a b c
     (hab : a ≤ b) (hcb : c ≤ b) :
     ∃ w, IsGenCohnTriple 0 (wideGenCohnTree 0 0 w).1 (wideGenCohnTree 0 0 w).2.1
       (wideGenCohnTree 0 0 w).2.2 a b c := by
-  induction b using Nat.strong_induction_on generalizing a c with
-  | ind b ih =>
-    by_cases htie : a = b ∨ c = b
-    · obtain ⟨rfl, rfl, rfl⟩ := markov_eq_one_of_tied_max h hab hcb htie
-      exact ⟨[], cohn_wide_root 0 0⟩
-    have hab' : a < b := lt_of_le_of_ne hab (fun ha ↦ htie (Or.inl ha))
-    have hcb' : c < b := lt_of_le_of_ne hcb (fun hc ↦ htie (Or.inr hc))
-    by_cases he : a = c
-    · subst c
-      obtain ⟨rfl, rfl⟩ := markov_equal_endpoints h hab'
-      exact ⟨[false], (cohn_wide_root 0 0).step.1⟩
-    -- Descend through the larger endpoint and lift the inverse jump from its Cohn triple.
-    let d := (a ^ 2 + 0 * a * c + c ^ 2) / b
-    obtain ⟨hjump, hmul, _⟩ := markov_jump h
-    have hpos : 0 < a ∨ 0 < c := by omega
-    have hnum : 0 < a ^ 2 + 0 * a * c + c ^ 2 := by
-      rcases hpos with ha' | hc' <;> positivity
-    have hd : 0 < d := Nat.pos_of_mul_pos_right (b := b) (hmul ▸ hnum)
-    have hback : (a ^ 2 + 0 * a * c + c ^ 2) / d = b := by
-      rw [← hmul, Nat.mul_div_cancel_left _ hd]
-    dsimp only [d] at hback
-    by_cases hac : a < c
-    · obtain ⟨w, hw⟩ := ih c hcb' (markov_swap (markov_rotate hjump)) hac.le
-        (markov_descent_lt h hac hcb').le
-      refine ⟨w ++ [false], ?_⟩
-      rw [wideGenCohnTree_append_singleton]
-      simpa only [genCohnStep, hback] using hw.step.1
-    · have hca : c < a := by omega
-      have hdiv : (c ^ 2 + 0 * c * a + a ^ 2) / b = d := by
-        dsimp only [d]
-        congr 1
-        ring
-      have hda : d < a := by
-        simpa only [hdiv] using markov_descent_lt (markov_swap h) hca hab'
-      obtain ⟨w, hw⟩ := ih a hab' (markov_rotate (markov_swap hjump)) hda.le hca.le
-      refine ⟨w ++ [true], ?_⟩
-      rw [wideGenCohnTree_append_singleton]
-      simpa only [genCohnStep, hback] using hw.step.2
+  obtain ⟨w, hw⟩ := wide_markov_path h hab hcb
+  have ht := (wideGenCohnTree_isGenCohnTriple 0 0).1 w
+  rw [hw] at ht
+  exact ⟨w, ht⟩
 
 /- Access the upper-right entries without unfolding `IsGenCohnTriple`. -/
 public theorem IsGenCohnTriple.upper_right_entries {k a b c : ℕ}

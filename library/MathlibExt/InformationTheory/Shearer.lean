@@ -153,29 +153,7 @@ private theorem sum_tower {β γ δ : Type*} [Fintype β] [Fintype γ]
     (g : β → γ) (f : γ → δ) (w : β → ℝ) (z : δ) :
     (∑ x : β, if f (g x) = z then w x else 0)
       = ∑ y : γ, if f y = z then (∑ x : β, if g x = y then w x else 0) else 0 := by
-  have hdist : ∀ y : γ, (if f y = z then (∑ x : β, if g x = y then w x else 0) else 0)
-      = ∑ x : β, (if f y = z then (if g x = y then w x else 0) else 0) := by
-    intro y
-    by_cases h : f y = z <;> simp [h]
-  have hinner : ∀ x : β, (∑ y : γ, (if f y = z then (if g x = y then w x else 0) else 0))
-      = (if f (g x) = z then w x else 0) := by
-    intro x
-    have hswap : ∀ y : γ, (if f y = z then (if g x = y then w x else 0) else 0)
-        = (if g x = y then (if f y = z then w x else 0) else 0) := by
-      intro y
-      by_cases h1 : f y = z <;> by_cases h2 : g x = y <;> simp_all
-    calc (∑ y : γ, (if f y = z then (if g x = y then w x else 0) else 0))
-        = ∑ y : γ, (if g x = y then (if f y = z then w x else 0) else 0) :=
-          Finset.sum_congr rfl (fun y _ => hswap y)
-      _ = (if f (g x) = z then w x else 0) := by
-          simp only [Finset.sum_ite_eq, Finset.mem_univ, ite_true]
-  calc (∑ x : β, if f (g x) = z then w x else 0)
-      = ∑ x : β, ∑ y : γ, (if f y = z then (if g x = y then w x else 0) else 0) :=
-        Finset.sum_congr rfl (fun x _ => (hinner x).symm)
-    _ = ∑ y : γ, ∑ x : β, (if f y = z then (if g x = y then w x else 0) else 0) :=
-        Finset.sum_comm
-    _ = ∑ y : γ, if f y = z then (∑ x : β, if g x = y then w x else 0) else 0 :=
-        Finset.sum_congr rfl (fun y _ => (hdist y).symm)
+  simpa only [mul_boole] using (sum_fiber_mul g w (fun y => if f y = z then 1 else 0)).symm
 
 /-- Consistency of marginals: marginal on `T` is the `T`-marginal of the `S`-marginal. -/
 private theorem shearerMarginal_tower {n : ℕ} {α : Type*} [Fintype α] [DecidableEq α]
@@ -213,6 +191,24 @@ private theorem shearerMarginal_le_restrict {n : ℕ} {α : Type*} [Fintype α] 
   exact fiber_le (fun y' : ↥S → α => fun t : ↥T => y' ⟨t.val, hTS t.property⟩)
     (shearerMarginal μ S) (shearerMarginal_nonneg μ hμ S) y _ rfl
 
+/-- For coordinate sets `T ⊆ S`, weighting `log` of the `T`-marginal at the restriction of `z`
+by the `S`-marginal at `z` and summing over `z` gives `∑_y P_T(y) log P_T(y)`. -/
+private theorem sum_marginal_mul_log_restrict {n : ℕ} {α : Type*} [Fintype α] [DecidableEq α]
+    (μ : (Fin n → α) → ℝ) (S T : Finset (Fin n)) (hTS : T ⊆ S) :
+    ∑ z : ↥S → α, shearerMarginal μ S z
+        * Real.log (shearerMarginal μ T (fun t : ↥T => z ⟨t.val, hTS t.property⟩))
+      = ∑ y : ↥T → α, shearerMarginal μ T y * Real.log (shearerMarginal μ T y) := by
+  calc ∑ z : ↥S → α, shearerMarginal μ S z
+        * Real.log (shearerMarginal μ T (fun t : ↥T => z ⟨t.val, hTS t.property⟩))
+      = ∑ y : ↥T → α, (∑ z : ↥S → α, if (fun t : ↥T => z ⟨t.val, hTS t.property⟩) = y
+          then shearerMarginal μ S z else 0) * Real.log (shearerMarginal μ T y) :=
+        (sum_fiber_mul (fun z : ↥S → α => fun t : ↥T => z ⟨t.val, hTS t.property⟩)
+          (shearerMarginal μ S) (fun y => Real.log (shearerMarginal μ T y))).symm
+    _ = ∑ y : ↥T → α, shearerMarginal μ T y * Real.log (shearerMarginal μ T y) := by
+        apply Finset.sum_congr rfl
+        intro y _
+        rw [← shearerMarginal_tower μ S T hTS y]
+
 /-- **Monotonicity of marginal entropy.** Let $\alpha$ be a finite set, $n$ a natural number, and
 $\mu$ a real-valued function on $\alpha^n$ with $\mu(x) \ge 0$ for all $x$. If $T \subseteq S$
 are sets of coordinates in $\{0, \dots, n-1\}$, then the marginal entropy of $\mu$ on $T$ is at
@@ -221,66 +217,15 @@ theorem shearerMarginalEntropy_mono {n : ℕ} {α : Type*} [Fintype α] [Decidab
     (μ : (Fin n → α) → ℝ) (hμ : ∀ x, 0 ≤ μ x)
     (S T : Finset (Fin n)) (hTS : T ⊆ S) :
     shearerMarginalEntropy μ T ≤ shearerMarginalEntropy μ S := by
-  have hPSnn : ∀ y : (↥S → α), 0 ≤ shearerMarginal μ S y :=
-    fun y => shearerMarginal_nonneg μ hμ S y
-  have hsplit : (∑ y : (↥S → α), shearerMarginal μ S y * Real.log (shearerMarginal μ S y))
-      = ∑ z : (↥T → α), ∑ y : (↥S → α),
-          (if (fun t : ↥T => y ⟨t.val, hTS t.property⟩) = z
-            then shearerMarginal μ S y * Real.log (shearerMarginal μ S y) else 0) := by
-    calc (∑ y : (↥S → α), shearerMarginal μ S y * Real.log (shearerMarginal μ S y))
-        = ∑ y : (↥S → α), ∑ z : (↥T → α),
-            (if (fun t : ↥T => y ⟨t.val, hTS t.property⟩) = z
-              then shearerMarginal μ S y * Real.log (shearerMarginal μ S y) else 0) := by
-          apply Finset.sum_congr rfl
-          intro y _
-          rw [Finset.sum_ite_eq]
-          simp
-      _ = ∑ z : (↥T → α), ∑ y : (↥S → α),
-          (if (fun t : ↥T => y ⟨t.val, hTS t.property⟩) = z
-            then shearerMarginal μ S y * Real.log (shearerMarginal μ S y) else 0) :=
-          Finset.sum_comm
-  have hper : ∀ z : (↥T → α),
-      (∑ y : (↥S → α), (if (fun t : ↥T => y ⟨t.val, hTS t.property⟩) = z
-        then shearerMarginal μ S y * Real.log (shearerMarginal μ S y) else 0))
-      ≤ shearerMarginal μ T z * Real.log (shearerMarginal μ T z) := by
-    intro z
-    have hle : ∀ y : (↥S → α),
-        (fun t : ↥T => y ⟨t.val, hTS t.property⟩) = z →
-        shearerMarginal μ S y ≤ shearerMarginal μ T z := by
-      intro y hyz
-      rw [← hyz]
-      exact shearerMarginal_le_restrict μ hμ S T hTS y
-    have hper_y : ∀ y : (↥S → α),
-        (fun t : ↥T => y ⟨t.val, hTS t.property⟩) = z →
-        shearerMarginal μ S y * Real.log (shearerMarginal μ S y)
-        ≤ shearerMarginal μ S y * Real.log (shearerMarginal μ T z) := by
-      intro y hyz
-      have hle' : shearerMarginal μ S y ≤ shearerMarginal μ T z := hle y hyz
-      by_cases h0 : shearerMarginal μ S y = 0
-      · rw [h0]
-        simp
-      · have hpos : 0 < shearerMarginal μ S y :=
-          lt_of_le_of_ne (hPSnn y) (Ne.symm h0)
-        have hlog : Real.log (shearerMarginal μ S y) ≤ Real.log (shearerMarginal μ T z) :=
-          Real.log_le_log hpos hle'
-        exact mul_le_mul_of_nonneg_left hlog (hPSnn y)
-    have hexpand : shearerMarginal μ T z * Real.log (shearerMarginal μ T z)
-        = ∑ y : (↥S → α), (if (fun t : ↥T => y ⟨t.val, hTS t.property⟩) = z
-            then shearerMarginal μ S y * Real.log (shearerMarginal μ T z) else 0) := by
-      rw [shearerMarginal_tower μ S T hTS z, Finset.sum_mul]
-      apply Finset.sum_congr rfl
-      intro y _
-      by_cases h : (fun t : ↥T => y ⟨t.val, hTS t.property⟩) = z <;> simp [h]
-    rw [hexpand]
-    apply Finset.sum_le_sum
-    intro y _
-    split_ifs with h
-    · exact hper_y y h
-    · exact le_refl 0
   unfold shearerMarginalEntropy
-  rw [hsplit]
   apply neg_le_neg
-  exact Finset.sum_le_sum (fun z _ => hper z)
+  rw [← sum_marginal_mul_log_restrict μ S T hTS]
+  apply Finset.sum_le_sum
+  intro y _
+  rcases (shearerMarginal_nonneg μ hμ S y).eq_or_lt with hzero | hpos
+  · simp [← hzero]
+  · exact mul_le_mul_of_nonneg_left
+      (Real.log_le_log hpos (shearerMarginal_le_restrict μ hμ S T hTS y)) hpos.le
 
 /-- Restriction from `A ∪ B` to `A`. -/
 private def shearerResL {n : ℕ} {α : Type*} (A B : Finset (Fin n))
@@ -353,24 +298,6 @@ private theorem shearerGlue_mid {n : ℕ} {α : Type*} (A B : Finset (Fin n))
   simp only [hmA, ↓reduceDIte]
   calc u ⟨m.val, hmA⟩ = shearerResDL A B u m := rfl
     _ = t m := by rw [hu]
-
-/-- For coordinate sets `T ⊆ S`, weighting `log` of the `T`-marginal at the restriction of `z`
-by the `S`-marginal at `z` and summing over `z` gives `∑_y P_T(y) log P_T(y)`. -/
-private theorem sum_marginal_mul_log_restrict {n : ℕ} {α : Type*} [Fintype α] [DecidableEq α]
-    (μ : (Fin n → α) → ℝ) (S T : Finset (Fin n)) (hTS : T ⊆ S) :
-    ∑ z : ↥S → α, shearerMarginal μ S z
-        * Real.log (shearerMarginal μ T (fun t : ↥T => z ⟨t.val, hTS t.property⟩))
-      = ∑ y : ↥T → α, shearerMarginal μ T y * Real.log (shearerMarginal μ T y) := by
-  calc ∑ z : ↥S → α, shearerMarginal μ S z
-        * Real.log (shearerMarginal μ T (fun t : ↥T => z ⟨t.val, hTS t.property⟩))
-      = ∑ y : ↥T → α, (∑ z : ↥S → α, if (fun t : ↥T => z ⟨t.val, hTS t.property⟩) = y
-          then shearerMarginal μ S z else 0) * Real.log (shearerMarginal μ T y) :=
-        (sum_fiber_mul (fun z : ↥S → α => fun t : ↥T => z ⟨t.val, hTS t.property⟩)
-          (shearerMarginal μ S) (fun y => Real.log (shearerMarginal μ T y))).symm
-    _ = ∑ y : ↥T → α, shearerMarginal μ T y * Real.log (shearerMarginal μ T y) := by
-        apply Finset.sum_congr rfl
-        intro y _
-        rw [← shearerMarginal_tower μ S T hTS y]
 
 /-- **Submodularity of marginal entropy.** Let $\alpha$ be a finite set, $n$ a natural number,
 and $\mu$ a probability mass function on $\alpha^n$, that is, $\mu(x) \ge 0$ for all $x$ and

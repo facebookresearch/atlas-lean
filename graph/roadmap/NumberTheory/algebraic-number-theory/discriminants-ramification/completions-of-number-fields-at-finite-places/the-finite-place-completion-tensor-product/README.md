@@ -9,3 +9,4 @@
 - [Tensor product decomposition at a finite place](completion-tensor-product-right-alg-equi.md)
 - [Coordinate law for the tensor product decomposition](completion-tensor-product-right-alg-equi-2.md)
 - [Tensor product decomposition at a finite place over the base field](completion-tensor-product-right-alg-equi-3.md)
+- [The integral completion tensor product is finite free](integral-completion-tensor-product-finite-free.md)

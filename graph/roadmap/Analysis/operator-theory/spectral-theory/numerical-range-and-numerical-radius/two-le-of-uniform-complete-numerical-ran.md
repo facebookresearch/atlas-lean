@@ -11,3 +11,4 @@ argument. Then $2\le c$. The bound from below is independent of the upper-bound 
 ## Sources
 
 - OpenAI, *A direct proof of the complete Crouzeix inequality*, [sharpness statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/DirectCrouzeix.lean#L27-L39).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

@@ -17,7 +17,7 @@ existence of a standard model of ZFC is a stronger assumption than the consisten
 
 ## Proof depends on
 
-- [Lévy reflection theorem](reflection-theorem.md)
+- [Lévy reflection theorem](levy-reflection.md)
 - [Countable elementary submodels of (M, ∈)](countable-elementary-submodel.md)
 - [Mostowski collapse of an extensional set](mostowski-collapse.md)
 - [Internal satisfaction agrees with relativization](internal-satisfaction-agrees-with-relativization.md)

@@ -12,7 +12,8 @@ public import Mathlib.Data.Fin.Tuple.NatAntidiagonal
 public import Mathlib.Data.Fintype.Powerset
 public import MathlibExt.Combinatorics.HockeyStickTableauCardinality
 import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Data.Finset.Sort
+import Mathlib.Data.Multiset.Sort
+import Mathlib.Data.Sym.Card
 import Mathlib.Order.Fin.Basic
 
 /-! # Cardinality of labeled lattice sequences -/
@@ -74,98 +75,43 @@ private theorem withEndpoints_mem {m h : ℕ} {a : Fin m → Fin (h + 1)} (ha : 
   simpa only [Fin.cases_succ] using
     ha (Fin.succ_le_succ_iff.mp (Fin.castSucc_le_castSucc_iff.mp hij))
 
--- Shift the interior entries by their zero-based indices to make them strictly increasing.
-private def shiftInterior {m h : ℕ} (L : Fin (m + 2) → Fin (h + 1)) (i : Fin m) : Fin (m + h) :=
-  ⟨(L i.succ.castSucc).val + i.val, by
-    have hi := i.isLt
-    have hL := (L i.succ.castSucc).isLt
-    omega⟩
-
-private theorem strictMono_shiftInterior {m h : ℕ} {L : Fin (m + 2) → Fin (h + 1)}
-    (hL : Monotone L) : StrictMono (shiftInterior L) := by
-  intro i j hij
-  have hmono := hL (Fin.strictMono_castSucc.monotone (Fin.strictMono_succ.monotone hij.le))
-  change (L i.succ.castSucc).val ≤ (L j.succ.castSucc).val at hmono
-  change i.val < j.val at hij
-  change (L i.succ.castSucc).val + i.val < (L j.succ.castSucc).val + j.val
-  omega
-
-private theorem index_le_of_strictMono {m N : ℕ} {f : Fin m → Fin N}
-    (hf : StrictMono f) (i : Fin m) : i.val ≤ (f i).val := by
-  cases m with
-  | zero => exact Fin.elim0 i
-  | succ m =>
-    induction i using Fin.induction with
-    | zero => exact Nat.zero_le _
-    | succ i ih =>
-      have hs : (f i.castSucc).val < (f i.succ).val := hf (by simp)
-      change i.val ≤ (f i.castSucc).val at ih
-      change i.val + 1 ≤ (f i.succ).val
-      omega
-
 private theorem card_latticeSequences (m h : ℕ) :
     (latticeSequences m h).card = (m + h).choose h := by
-  let subsets := (Finset.univ : Finset (Fin (m + h))).powersetCard m
-  have hcard : (latticeSequences m h).card = subsets.card := by
-    refine Finset.card_bij (fun L _ => Finset.univ.image (shiftInterior L)) ?_ ?_ ?_
-    · intro L hL
-      refine Finset.mem_powersetCard.mpr ⟨Finset.subset_univ _, ?_⟩
-      rw [Finset.card_image_of_injective _
-        (strictMono_shiftInterior (mem_latticeSequences.mp hL).2.1).injective,
-        Finset.card_univ, Fintype.card_fin]
-    · intro L hL L' hL' heq
-      have hmonoL := strictMono_shiftInterior (mem_latticeSequences.mp hL).2.1
-      have hmonoL' := strictMono_shiftInterior (mem_latticeSequences.mp hL').2.1
-      have hshift : shiftInterior L = shiftInterior L' := by
-        apply (hmonoL.range_inj_of_wellFoundedLT hmonoL').mp
-        simpa only [Finset.coe_image, Finset.coe_univ, Set.image_univ] using
-          congrArg (fun s : Finset (Fin (m + h)) => (s : Set (Fin (m + h)))) heq
+  -- The endpoints are fixed, and the interior entries are determined by their multiset.
+  suffices (latticeSequences m h).card = Fintype.card (Sym (Fin (h + 1)) m) by
+    rw [this, Sym.card_sym_eq_choose, Fintype.card_fin, Nat.add_comm (h + 1),
+      ← Nat.add_assoc, Nat.add_sub_cancel, Nat.choose_symm_add]
+  let interior (L : Fin (m + 2) → Fin (h + 1)) (i : Fin m) := L i.succ.castSucc
+  have sorted {L} (hL : L ∈ latticeSequences m h) :
+      (List.ofFn (interior L)).Pairwise (· ≤ ·) :=
+    List.pairwise_ofFn.mpr fun _ _ hij => (mem_latticeSequences.mp hL).2.1
+      (Fin.strictMono_castSucc.monotone (Fin.strictMono_succ.monotone hij.le))
+  rw [← Finset.card_univ]
+  refine Finset.card_bij (fun L _ => ⟨↑(List.ofFn (interior L)), by simp⟩)
+    (fun _ _ => Finset.mem_univ _) ?_ ?_
+  · intro L hL L' hL' heq
+    have hi : interior L = interior L' := List.ofFn_injective <|
+      List.Perm.eq_of_pairwise' (sorted hL) (sorted hL')
+        (Multiset.coe_eq_coe.mp (congrArg Sym.toMultiset heq))
+    obtain ⟨h0, -, hlast⟩ := mem_latticeSequences.mp hL
+    obtain ⟨h0', -, hlast'⟩ := mem_latticeSequences.mp hL'
+    funext i
+    refine Fin.lastCases (hlast.trans hlast'.symm) (fun i => ?_) i
+    exact Fin.cases (h0.trans h0'.symm) (congrFun hi) i
+  · intro s _
+    -- Sort the multiset, then restore the two endpoints.
+    obtain ⟨a, ha⟩ : ∃ a : Fin m → Fin (h + 1), List.ofFn a = s.val.sort (· ≤ ·) := by
+      have hlen : (s.val.sort (· ≤ ·)).length = m := by simp
+      exact ⟨_, (List.ofFn_congr hlen _).symm.trans (List.ofFn_get _)⟩
+    have hmono : Monotone a := by
+      rw [← List.sortedLE_ofFn_iff, ha]
+      exact (Multiset.pairwise_sort _ _).sortedLE
+    refine ⟨withEndpoints a, withEndpoints_mem hmono, Sym.ext ?_⟩
+    have hi : interior (withEndpoints a) = a := by
       funext i
-      refine Fin.lastCases ?_ (fun i => ?_) i
-      · exact (mem_latticeSequences.mp hL).2.2.trans (mem_latticeSequences.mp hL').2.2.symm
-      refine Fin.cases ?_ (fun i => ?_) i
-      · exact (mem_latticeSequences.mp hL).1.trans (mem_latticeSequences.mp hL').1.symm
-      apply Fin.ext
-      have hi := congrArg (fun f : Fin m → Fin (m + h) => (f i).val) hshift
-      change (L i.succ.castSucc).val + i.val = (L' i.succ.castSucc).val + i.val at hi
-      omega
-    · intro s hs
-      -- The sorted enumeration of the subset recovers the shifted interior entries.
-      have hsCard := (Finset.mem_powersetCard.mp hs).2
-      let f := s.orderEmbOfFin hsCard
-      let a (i : Fin m) := (f i).val - i.val
-      have hmono : Monotone a := by
-        cases m with
-        | zero => exact fun {i} => Fin.elim0 i
-        | succ m =>
-          refine Fin.monotone_iff_le_succ.mpr fun i => ?_
-          have hi : (f i.castSucc).val < (f i.succ).val := f.strictMono (by simp)
-          change (f i.castSucc).val - i.val ≤ (f i.succ).val - (i.val + 1)
-          omega
-      have hab (i : Fin m) : a i < h + 1 := by
-        let j : Fin m := ⟨m - 1, by have := i.isLt; omega⟩
-        have hij : i ≤ j := by
-          change i.val ≤ m - 1
-          have := i.isLt
-          omega
-        have hj := (f j).isLt
-        have hbound : a j < h + 1 := by
-          change (f j).val - (m - 1) < h + 1
-          omega
-        exact lt_of_le_of_lt (hmono hij) hbound
-      let interior (i : Fin m) : Fin (h + 1) := ⟨a i, hab i⟩
-      refine ⟨withEndpoints interior, withEndpoints_mem hmono, ?_⟩
-      have hshift : shiftInterior (withEndpoints interior) = f := by
-        funext i
-        apply Fin.ext
-        have hi := index_le_of_strictMono f.strictMono i
-        change (withEndpoints interior i.succ.castSucc).val + i.val = (f i).val
-        simpa only [withEndpoints, Fin.lastCases_castSucc, Fin.cases_succ, interior, a] using
-          Nat.sub_add_cancel hi
-      rw [hshift]
-      exact s.image_orderEmbOfFin_univ hsCard
-  rw [hcard]
-  simpa [subsets] using (Nat.choose_symm_add (a := m) (b := h))
+      simp only [interior, withEndpoints, Fin.lastCases_castSucc, Fin.cases_succ]
+    change ↑(List.ofFn (interior (withEndpoints a))) = s.val
+    rw [hi, ha, Multiset.sort_eq]
 
 private theorem sum_le_of_mem_hockeyCompositions {k r : ℕ} {α : List ℕ}
     (hα : α ∈ hockeyCompositions k r) : α.sum ≤ k := by

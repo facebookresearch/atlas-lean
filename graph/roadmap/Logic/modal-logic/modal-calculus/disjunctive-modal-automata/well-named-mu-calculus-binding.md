@@ -4,7 +4,7 @@ Use finite modal μ-calculus formulas with separate propositional letters and fi
 
 ## Depends on
 
-- [The cover construction and disjunctive formulas of the modal μ-calculus](cover-modality-and-disjunctive-mu-formulas.md)
+- [Multimodal μ-calculus formulas with the cover constructor](multimodal-mu-formulas.md)
 
 ## Proof depends on
 

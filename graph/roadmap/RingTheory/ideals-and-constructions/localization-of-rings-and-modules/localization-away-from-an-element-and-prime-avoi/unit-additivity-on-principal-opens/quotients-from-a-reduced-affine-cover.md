@@ -25,10 +25,16 @@ There is a finite family of ideals $I_1,\ldots,I_s$ of $R$ such that
 - [The nilradical is the intersection of the prime ideals](../../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/nilradical-intersection-of-primes.md) — the intersection criterion.
 - [Chinese remainder theorem for pairwise comaximal ideals](../../../../commutative-rings/ideals-and-ideal-operations/operations-on-ideals/chinese-remainder-theorem-for-rings.md) — the isomorphism given by the residue maps.
 - [Tests for unit-additivity with one unit](tests-with-one-unit.md) — the criterion for nonzero quotient rings.
+- [Every proper ideal of a commutative ring lies in a maximal ideal](../../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/proper-ideal-in-maximal-ideal.md) and [every maximal ideal is prime](../../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/maximal-ideal-is-prime.md): comaximality from disjoint zero loci.
+- [The radical of an ideal is the intersection of the prime ideals containing it](../../../../commutative-rings/ideals-and-ideal-operations/products-and-powers-of-ideals/radical-intersection-primes.md): the ideals $I_j$ as radicals of the defining ideals of the pieces.
+- [Ideals of a quotient ring correspond to ideals containing the kernel](../../../../commutative-rings/ideals-and-ideal-operations/operations-on-ideals/correspondence-theorem-for-ideals-of-a-quotient.md): maximal ideals of $R/I_j$.
+- A set of primes is closed in the Zariski topology exactly when it is the set of primes containing some ideal (Mathlib, `PrimeSpectrum.isClosed_iff_zeroLocus_ideal`), and each $D(f)$ is open (Mathlib, `PrimeSpectrum.isOpen_basicOpen`).
+- A union of open sets is open (Mathlib, `isOpen_iUnion`), and a set is closed exactly when its complement is open (Mathlib, `isClosed_compl_iff`): each piece $Y_C$ is open as a union of basic opens, and closed as the complement of the union of the other pieces.
+- An element of a finite product of monoids is a unit exactly when each coordinate is (Mathlib, `Pi.isUnit_iff`), applied to the tuple $(v,1,\ldots,1)$; a multiplicative isomorphism preserves and reflects units (Mathlib, `MulEquiv.isUnit_map`), applied to the Chinese remainder isomorphism.
 
 ## Expansion
 
-State the partition of the finite set of denominators by the behavior of $u-1$ for global units $u$. Account explicitly for empty principal opens. Include disjointness and closed-set descriptions of the resulting pieces of the spectrum. Link the localization comparison for each quotient and the local tests for invertibility and nilpotence on a principal cover.
+- Formalize the unit-additive quotients from a reduced affine cover.
 
 ## Sources
 

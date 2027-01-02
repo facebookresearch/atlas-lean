@@ -12,6 +12,7 @@ For smooth $h$ this value is $\langle T,\chi h\rangle$, independent of the compa
 ## Depends on
 
 - [Complex Distribution](../../../AlgebraicGeometry/constructible-sheaves-and-d-modules/subanalytic-sheaves-and-tempered-distributions/tempered-distribution-section-models/complex-distribution.md)
+- [Distributional support](../support-of-a-distribution/the-closed-set-outside-which-tests-vanish.md)
 - [Compactly supported distributions and finite order](../oscillatory-integrals-and-kernels/compactly-supported-distributions.md): extends the pairing to smooth functions.
 - [Real $n$-space with the Euclidean norm](../../function-spaces/radial-sobolev-embedding/rn.md)
 - [Variable-order neighbourhoods in the space of test functions](../spaces-of-test-functions/variable-order-test-function-neighbourhoods.md)
@@ -22,13 +23,21 @@ For smooth $h$ this value is $\langle T,\chi h\rangle$, independent of the compa
 
 ## Proof depends on
 
+- [Evaluation of a scalar-normalized affine pullback](../test-function-pullbacks/affine-scale-clm-apply.md): the dilates $k_\varepsilon(x)=\varepsilon^{-n}k(x/\varepsilon)$ for $\varepsilon>0$.
+- [Support of a scalar-normalized affine pullback](../test-function-pullbacks/tsupport-affine-scale-clm-subset.md): the support bound for the dilates.
 - [Smoothness and derivatives of a distribution convolved with a test function](smoothness-and-derivatives-of-a-test-function-regularization.md)
 - [Support bound for convolution of a distribution with a test function](support-of-a-test-function-regularization.md)
-- [Testing a distribution after mollification](reflected-test-kernel-pairing-for-a-regularized-distribution.md)
+- [Testing a distribution after mollification](reflected-test-kernel-pairing-for-a-regularized-distribution.md): the pairing with the reflected average $h_\varepsilon$.
+- [Pointwise recovery by concentrating Euclidean kernels](../../harmonic-analysis/fourier-transform/approximate-identities/pointwise-recovery-by-concentrating-euclidean-kernels.md): uniform convergence for continuous compactly supported data.
+- [Convergence of test functions](../spaces-of-test-functions/convergence-of-test-functions.md): the sequence criterion in terms of common compact support and uniform convergence of each derivative.
+- [Heine–Borel theorem](../../../Topology/metric-spaces/heine-borel.md): compactness of the closed unit ball in $\mathbb R^n$.
+- [Smooth partitions of unity subordinate to a finite open cover](../test-function-partition-of-unity.md): a smooth compactly supported cutoff equal to one on a prescribed compact set in the single-set case.
 
 ## Expansion
 
-Attach the common-support cutoff step of Proposition 4.15, p. 51, to the compact-test convergence in Theorem 6.7: for $f_j=T*k_{1/j}$ all supports lie in $\operatorname{supp}T+\overline B(0,1)$, so a single cutoff equal to one near that compact set turns each smooth test into a compactly supported one without changing any pairing.
+- Convergence in the test-function topology of the reflected averages $h_{1/j}$ to $h$ for every $h\in C_c^\infty(\mathbb R^n;\mathbb C)$, where $j\ge1$ and $k$ is a nonnegative smooth kernel of integral one supported in $\overline B(0,1)$.
+- Convergence of $T*k_{1/j}$ to $T$ on compactly supported smooth tests (Theorem 6.7), with all supports contained in $\operatorname{supp}T+\overline B(0,1)$.
+- The common-support implication of Proposition 4.15, p. 51: convergence of distributions on compactly supported smooth tests implies convergence on all smooth tests when one compact set contains the supports of every term and the limit.
 
 ## Sources
 

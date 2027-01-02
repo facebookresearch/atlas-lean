@@ -14,17 +14,17 @@ An example is the semiring $(\mathcal{P}(\Sigma^*), \cup, \cdot, \emptyset, \{\v
 
 ## Proof depends on
 
-- [MPCP is undecidable](../../../../undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-mpcp.md)
+- [The Post correspondence problem is undecidable for Claus instances of size 7](../../../../undecidable-problems/post-correspondence-problem/pcp-is-undecidable-for-claus-instances-of-size-7.md)
+- [The nonempty-words test is primitive recursive](../../../../undecidable-problems/post-correspondence-problem/primrec-nonempty-words-b.md)
+- [Decidability transfers along mapping reductions](../../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Expansion
 
-Identify $\{a, b\}^*$ with its image in $K$. For nonempty words $u, v$ put
+A good expansion links the undecidability of this fixed-last-pair problem: given seven pairs of [nonempty words](../../../../undecidable-problems/post-correspondence-problem/nonempty-words.md) over $\{a,b\}$, is there a [PCP solution](../../../../undecidable-problems/post-correspondence-problem/is-solution.md) ending with pair $1$? The prefix may be empty and may use any of the seven pairs, with repetitions.
 
-$$
-A(u, v) = \begin{pmatrix} u & 0 \\ 0 & v \end{pmatrix}, \qquad B(u, v) = \begin{pmatrix} u & 0 \\ v & 0 \end{pmatrix}.
-$$
+The [MPCP theorem](../../../../undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-mpcp.md) prescribes the first pair but does not bound the list length. The seven-pair Claus theorem allows empty images, and its restricted version prescribes both endpoints and excludes them from the interior.
 
-Then $A(u_1, v_1) A(u_2, v_2) = A(u_1 u_2, v_1 v_2)$ and $A(u_1, v_1) B(u_2, v_2) = B(u_1 u_2, v_1 v_2)$; no $A(u, v)$ is synchronizing, and $B(u, v)$ is synchronizing exactly when $u = v$. Hence a product of such matrices is synchronizing if and only if, at the first $B$, the accumulated words agree. This reduces the fixed Post correspondence problem with the *last* pair fixed (an index sequence $i_1, \dots, i_t$ with $i_t = 1$ and $u_{i_1} \cdots u_{i_t} = v_{i_1} \cdots v_{i_t}$) to $\mathbb{K}$-$\mathbf{Sync}$ via $\{(u_i, v_i)\} \mapsto \{A(u_i, v_i) : i \le k\} \cup \{B(u_1, v_1)\}$. Reversing all words turns this problem into the variant with the first pair fixed, so it is undecidable; the source uses that it is already undecidable for $k = 7$ pairs, which gives eight matrices. A good expansion links pages for the undecidability of the Post correspondence problem with a fixed last pair for seven pairs (the source's bound) and for the embedding of $\{a, b\}^*$ into $\mathbb{K}$.
+Using the Claus bound requires a computable reduction to the fixed-last-pair problem above. The reduction from that problem to synchronizability must produce eight distinct matrices even for lists with repeated pairs.
 
 ## Sources
 

@@ -19,15 +19,17 @@ The full period lattice is the set of all $w$ for which translation by $w$ leave
 
 ## Proof depends on
 
+- [Summability of shifted inverse powers on a complex lattice](summability-of-shifted-inverse-powers.md)
+- [Reindexing an unordered sum by a bijection](reindexing-an-unordered-sum-by-a-bijection.md)
+- [A neighbourhood avoiding the other lattice points](neighbourhood-avoiding-other-lattice-points.md)
+- [Separating one term of a summable family](separating-one-term-of-a-summable-family.md)
+- [Summability of real inverse powers of lattice norms](summability-of-real-inverse-powers-of-lattice-norms.md)
 - [A dominated series of holomorphic functions is holomorphic](../../../../complex-analysis/cauchy-theory/holomorphic-sum-of-dominated-series.md): on $|z|<R$ the terms indexed by $|\lambda|\ge2R$ are bounded by $2^k|\lambda|^{-k}$, giving a holomorphic tail.
 - [The order of a periodic function is periodic](../meromorphic-order-at-add.md): any additional period would send the pole at zero to another pole, hence to a lattice point.
 - [The translates of a fundamental parallelogram tile the plane](../../fundamental-parallelograms-of-complex-lattices/exists-unique-sub-mem-fundamental-parall.md): the lattice poles constitute one coset, with one representative in each half-open period cell.
 
-## Expansion
-
-Attach the reindexing by lattice translations and the local separation of the one singular summand from the holomorphic remainder in the inverse-power construction on printed p. 97. Attach summability of inverse powers of the nonzero lattice norms for real exponents greater than two (Wilkins, pp. 96–97; pinned Mathlib, ZLattice.summable_norm_rpow).
-
 ## Sources
 
+- Pinned Mathlib: [translation by a group element](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Units/Equiv.lean#L121-L128 "Equiv.addRight"), the additive permutation `Equiv.addRight`.
 - David R. Wilkins, *Course 214: Functions of a Complex Variable*, Trinity College Dublin, Second Semester 2008, [§9.4](https://www.maths.tcd.ie/~dwilkins/Courses/214/214S9_0708.pdf#page=12), construction of the inverse-power sums and the conclusion on their poles, periods and degree, printed p. 97; §9.3, Proposition 9.11, pp. 96–97, for the holomorphic lattice tail.
 - Pinned Mathlib: [shifted inverse-power summability](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Elliptic/Weierstrass.lean#L607) uses $(\lambda-z)^{-k}$, differing by $(-1)^k$ from the summands here, and totalizes the term at a lattice point. [Summability of lattice norm powers](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Module/ZLattice/Summable.lean#L225) supplies the scalar majorant.

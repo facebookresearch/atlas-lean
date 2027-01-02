@@ -18,10 +18,12 @@ public import Mathlib.Data.Set.Card
 /-!
 # KUROTTO: definitions
 
-The definitions that the statements of `WantedExt.Complexity.NPComplete.KurottoWanted` use, moved
-here unchanged so that their proofs can import them. The module docstring of
-`WantedExt.Complexity.NPComplete.KurottoWanted` states the problem and the encoding conventions that
-these definitions follow.
+KUROTTO asks whether a nonempty rectangular grid admits a coloring in which all circled cells
+are white. A numbered circle's label must equal the number of black cells in the components
+that share an edge with the circle. Components use edge adjacency, and each cell counts once
+even if its component touches the circle on several sides. An unnumbered circle imposes no count.
+
+`kurottoDec` rejects bit strings that fail to decode and grids that fail `WellFormed`.
 
 Source:
 C. Iwamoto and T. Ibusuki, "Polynomial-time reductions from 3SAT to Kurotto and Juosan

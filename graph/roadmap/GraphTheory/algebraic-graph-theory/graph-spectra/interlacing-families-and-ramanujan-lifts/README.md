@@ -1,6 +1,6 @@
 # Interlacing Families, Ramanujan Lifts and Bipartite Ramanujan Graphs
 
-- [Ramanujan graphs and bipartite Ramanujan graphs](ramanujan-graphs-and-bipartite-ramanujan-graphs.md)
+- [Ramanujan graphs](ramanujan-graphs-and-bipartite-ramanujan-graphs.md)
 - [Finite free additive convolution of polynomials](finite-free-additive-convolution.md)
 - [A matching has twice as many vertices as edges](ncard-verts-eq-two-mul-ncard-edge-set.md)
 - [The number of matchings with no edges is one](card-is-matching-ncard-edge-set-zero.md)
@@ -14,7 +14,6 @@
 - [For a forest, the matching polynomial is the characteristic polynomial](matching-polynomial-eq-charpoly.md)
 - [Two-lifts and signings of a graph](two-lifts-and-signings-of-graphs.md)
 - [Friedman: random regular graphs are nearly Ramanujan](random-regular-graphs-are-nearly-ramanujan.md)
-- [Finite free convolution preserves real-rootedness and obeys a root bound](finite-free-convolution-preserves-real-rootedness.md)
 - [Heilmann-Lieb theorem: real roots of the matching polynomial](heilmann-lieb-theorem.md)
 - [Spectrum of a two-lift: old and new eigenvalues](spectrum-of-a-two-lift.md)
 - [The expected characteristic polynomial of a random signing is the matching polynomial](expected-characteristic-polynomial-of-a-random-signing.md)

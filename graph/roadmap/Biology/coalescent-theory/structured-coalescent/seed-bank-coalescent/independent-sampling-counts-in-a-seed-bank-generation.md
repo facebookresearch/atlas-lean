@@ -1,6 +1,6 @@
 # Independent sampling counts in a seed-bank generation
 
-Consider the [Wright–Fisher model with a geometric seed bank](wright-fisher-model-with-geometric-seed-bank.md), with positive integers $N,M$, an integer $0\le c\le\min(N,M)$, and initial frequencies $(x,y)\in I^N\times I^M$.
+Consider the [Wright–Fisher model with a geometric seed bank](wright-fisher-model-with-geometric-seed-bank.md), with positive integers $N,M$, an integer $0\le c\le\min(N,M)$, and initial frequencies $(x,y)\in I^N\times I^M$. The germination sample, the parent choices of the $N-c$ active offspring and those of the $c$ new dormant seeds within a generation are assumed to use independent randomness, conditional on the initial configuration. The description of the model explicitly mentions independence between generations; here we specify the joint sampling law within one generation.
 
 In the first generation let $Z$ count the type-$a$ individuals among the $c$ germinating seeds, let $U$ count the type-$a$ individuals among the $N-c$ offspring produced directly into the active population, and let $V$ count the type-$a$ individuals among the $c$ newly produced dormant seeds. Under $\mathbb P_{x,y}$ these three random variables are independent and have distributions
 
@@ -24,10 +24,6 @@ Here $\operatorname{Hyp}_{M,c,yM}$ is the [hypergeometric distribution](../../..
 
 - The sampling mechanisms in [Wright–Fisher model with a geometric seed bank](wright-fisher-model-with-geometric-seed-bank.md).
 - The proof of Proposition 2.2 in Section 2.1 of the source.
-
-## Expansion
-
-Resolve the dormant-frequency term in the joint transition formula of Proposition 2.2 before stating the complete one-step frequency kernel: its factor involving $V$ must be reconciled with the dormant individuals retained from the preceding generation. Expand the proof of Proposition 2.2 into its sampling and independence steps.
 
 ## Sources
 

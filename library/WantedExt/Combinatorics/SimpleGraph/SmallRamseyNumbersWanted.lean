@@ -80,13 +80,6 @@ and Zhang Ke Min, *The value of the Ramsey number R(3,8)*, J. Graph Theory 16
 SqueezeBench `SqueezeBench/Problems/Ramsey3/README.md`. -/
 public theorem_wanted graphRamsey_three_eight : graphRamsey 3 8 = 28
 
-/-- **The value of $R(3, 9)$.** The classical Ramsey number $R(3, 9)$ equals $36$.
-
-Source: Kalbfleisch (1966), op. cit. (lower bound); Grinstead and Roberts
-(1982), op. cit. (upper bound); Radziszowski, DS1; OEIS A000791; listed in
-SqueezeBench `SqueezeBench/Problems/Ramsey3/README.md`. -/
-public theorem_wanted graphRamsey_three_nine : graphRamsey 3 9 = 36
-
 /-- **Angeltveit's upper bound for $R(3, 10)$.** The classical Ramsey number $R(3, 10)$
 is at most $41$.
 

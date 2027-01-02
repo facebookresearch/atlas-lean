@@ -7,22 +7,18 @@ $$p(r_{ij}; T_i) \;=\; 1 - e^{-h(r_{ij})\, T_i} .$$
 In the early phase of an outbreak, when depletion of susceptibles is negligible:
 
 1. The unit-level reproduction number is $R_i = \sum_{j \ne i} \mathbb{E}\bigl[1 - e^{-h(r_{ij}) T_i}\bigr]$.
-2. If $T_i$ is gamma distributed with mean $\bar T$ and shape $c > 0$ (scale $\bar T/c$), then
+2. If $T_i$ is gamma distributed with mean $\bar T > 0$ and shape $c > 0$ (scale $\bar T/c$), then
 
 $$R_i \;=\; \sum_{j \ne i} \Bigl[1 - \Bigl(1 + \frac{h(r_{ij})\,\bar T}{c}\Bigr)^{-c}\Bigr],$$
 
-which reduces to $\sum_j (1 - e^{-h(r_{ij})\bar T})$ for a fixed infectious period ($c \to \infty$) and to $\sum_j h(r_{ij})\bar T/(1 + h(r_{ij})\bar T)$ for an exponential one ($c = 1$).
-3. If units form a homogeneous planar pattern of density $\rho$ and the infectious period is fixed, then $R = 2\pi\rho \int_0^\infty p(r)\, r\, dr$ with $p(r) = 1 - e^{-h(r)\bar T}$, which is proportional to $\rho$; the threshold $R = 1$ defines the critical density
+which reduces to $\sum_{j \ne i} (1 - e^{-h(r_{ij})\bar T})$ for a fixed infectious period ($c \to \infty$) and to $\sum_{j \ne i} h(r_{ij})\bar T/(1 + h(r_{ij})\bar T)$ for an exponential one ($c = 1$).
+3. In the homogeneous planar approximation with density $\rho \ge 0$ and fixed infectious period $\bar T > 0$, the reproduction number is $R = 2\pi\rho \int_0^\infty p(r)\, r\, dr$ with $p(r) = 1 - e^{-h(r)\bar T}$, provided $r p(r)$ is integrable. It is proportional to $\rho$; for a positive integral the threshold $R = 1$ defines the critical density
 
-$$\rho_c \;=\; \Bigl(2\pi \int_0^\infty p(r)\, r\, dr\Bigr)^{-1},$$
+$$\rho_c \;=\; \Bigl(2\pi \int_0^\infty p(r)\, r\, dr\Bigr)^{-1}.$$
 
-above which a single infected unit can start a major outbreak.
+In the Galton–Watson approximation with Poisson offspring of mean $R$, a single infected unit has positive probability of survival exactly when $\rho > \rho_c$.
 
-A common kernel is $h(r) = h_0 / (1 + (r/r_0)^{\alpha})$, with $h_0$ the hazard at zero distance, $r_0$ the distance at which it halves and $\alpha > 2$ ensuring $\int_0^\infty h(r)\, r\, dr < \infty$.
-
-## Expansion
-
-Each susceptible unit $j$ escapes infection from $i$ with probability $e^{-h(r_{ij})T_i}$ given $T_i$, so the expected number of units infected by $i$ is the sum of the infection probabilities, averaged over $T_i$. For gamma $T$, $\mathbb{E}[e^{-sT}] = (1 + s\bar T/c)^{-c}$, which gives item 2; the limits follow from $(1 + x/c)^{-c} \to e^{-x}$ and direct substitution of $c = 1$. Item 3 replaces the sum by an integral against the intensity $\rho$ in polar coordinates, $\sum_j p(r_{ij}) \approx \int_0^\infty p(r)\, \rho\, 2\pi r\, dr$; solving $R = 1$ gives $\rho_c$. When unit locations form an (inhomogeneous) Poisson process, the offspring number is itself Poisson with mean $R_i$. Applied to the 2003 H7N7 highly pathogenic avian influenza epidemic among Dutch poultry farms, with $\bar T = 7.47$ days and $c = 11.1$, mapping $R_i > 1$ farm by farm identified high-risk areas that contained most of the farms actually infected.
+A common kernel is $h(r) = h_0 / (1 + (r/r_0)^{\alpha})$, with $h_0 \ge 0$ the hazard at zero distance, $r_0 > 0$ the distance at which it halves and $\alpha > 2$ ensuring $\int_0^\infty h(r)\, r\, dr < \infty$.
 
 ## Sources
 

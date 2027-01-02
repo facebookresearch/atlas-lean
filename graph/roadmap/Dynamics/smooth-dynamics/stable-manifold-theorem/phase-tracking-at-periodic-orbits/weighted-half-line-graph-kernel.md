@@ -31,10 +31,12 @@ The second bound covers the entire tail projection $I-S$, including the generali
 - [Modulus of the complex exponential](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/modulus-of-the-complex-exponential.md)
 - [A polynomial divided by the exponential tends to zero](../../../../Analysis/asymptotic-analysis/growth-rates-and-asymptotic-scales/polynomial-growth-is-slower-than-exponential-gro/a-polynomial-divided-by-the-exponential-tends-to.md)
 - [The operator norm is submultiplicative](../../../../Analysis/operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/operator-norm-submultiplicative.md)
+- [Laplace transform of the matrix exponential and of the state of a linear system](../../../../Analysis/control-theory/realization-theory/laplace-transform-of-the-state-of-a-linear-system.md): the bound $\|e^{tC}\|\le Ke^{at}$ for $t\ge0$, when $a$ exceeds the real part of every eigenvalue of $C$
+- [Linear maps on finite-dimensional spaces are continuous](../../../../Topology/topological-modules/linear-maps-on-finite-dimensional-spaces-are-continuous.md): the equivalence of norms on matrices
 
-## Expansion
+## Informally uses
 
-Attach the prescribed-rate bounds on the two invariant subspaces in (9.4) and the passage from Jordan coordinates to the projected operator norms. The rate is strictly inside the spectral gap of $B$.
+- [Exponential decay bound for a Hurwitz matrix exponential](../../../../Analysis/ordinary-differential-equations/periodic-linear-systems-and-floquet-theory/exponential-decay-bound-for-hurwitz-matrix-exponential.md)
 
 ## Sources
 

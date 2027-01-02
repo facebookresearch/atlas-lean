@@ -337,6 +337,14 @@ private theorem verts_eq_append_last {C : Type} {edges : List (C × C)} {u v : C
   | refl => exact ⟨[], by rw [PPath.verts_refl, List.nil_append]⟩
   | step p hmem => exact ⟨p.verts, PPath.verts_step p hmem⟩
 
+/-- Extending a walk `p` by an edge `(w, v)` of the graph adds the length of that edge. -/
+private theorem PPath_polyLength_step {C : Type} [PseudoEMetricSpace C] {edges : List (C × C)}
+    {u w v : C} {k : ℕ} (p : PPath edges u w k) (hmem : (w, v) ∈ edges) :
+    polyLength (PPath.step p hmem).verts = polyLength p.verts + edist w v := by
+  obtain ⟨l, hl⟩ := verts_eq_append_last p
+  rw [PPath.verts_step, hl, List.append_assoc]
+  exact polyLength_append_pair l w v
+
 /-- The length of a realized walk is the polyline length of its vertex sequence. -/
 theorem PPath.pathLength_realize {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {edges : List (E × E)} {u v : E} {k : ℕ} (p : PPath edges u v k) :
@@ -345,10 +353,8 @@ theorem PPath.pathLength_realize {E : Type} [NormedAddCommGroup E] [NormedSpace 
   | refl =>
     simp only [PPath.realize_refl, PPath.verts_refl, pathLength_refl, polyLength]
   | step p _ ih =>
-    obtain ⟨l, hl⟩ := verts_eq_append_last p
     change pathLength (p.realize.trans (Path.segment _ _)) = _
-    rw [PPath.verts_step, hl, List.append_assoc, List.cons_append, List.nil_append,
-      polyLength_append_pair, pathLength_trans, ih, pathLength_segment, hl]
+    rw [PPath_polyLength_step, pathLength_trans, ih, pathLength_segment]
 
 /-- Points of a concatenated path lie in one of the factors. -/
 private theorem trans_mem_of_mem_factors {C : Type*} [TopologicalSpace C] {x y z : C}
@@ -462,125 +468,47 @@ theorem graphBestCost_pathLength_lt_top_iff {E : Type} [NormedAddCommGroup E] [N
     rw [PPath.pathLength_realize p]
     exact hfin p.verts
 
-/-- Appending a vertex does not decrease `polyLength`. -/
-private theorem polyLength_le_append_singleton {C : Type*} [PseudoEMetricSpace C]
-    (l : List C) (v : C) : polyLength l ≤ polyLength (l ++ [v]) := by
+/-- Appending a list `t` to a list `l` does not decrease `polyLength`. -/
+private theorem polyLength_le_append {C : Type*} [PseudoEMetricSpace C] (l t : List C) :
+    polyLength l ≤ polyLength (l ++ t) := by
   induction l using polyLength.induct with
-  | case1 => exact le_rfl
-  | case2 a => simp only [polyLength, List.singleton_append, zero_le]
-  | case3 a b rest ih =>
-    simp only [polyLength, List.cons_append]
-    exact add_le_add_right ih _
+  | case1 => exact zero_le
+  | case2 a => exact zero_le
+  | case3 a b rest ih => exact add_le_add_right ih _
 
-/-- Any vertex on a walk is reachable by a prefix with no larger `polyLength`. -/
-private theorem PPath_prefix_le {C : Type} [PseudoEMetricSpace C] {edges : List (C × C)}
-    {u w : C} {k : ℕ} (p : PPath edges u w k) {v : C} (hmem : v ∈ p.verts) :
-    ∃ (k' : ℕ) (q : PPath edges u v k'), k' ≤ k ∧ polyLength q.verts ≤ polyLength p.verts := by
+/-- Any vertex `v` on a walk `p` is the target of a walk from the same start whose vertex list
+is a prefix of that of `p`. -/
+private theorem PPath_exists_prefix {C : Type} {edges : List (C × C)} {u w v : C} {k : ℕ}
+    (p : PPath edges u w k) (hv : v ∈ p.verts) :
+    ∃ (k' : ℕ) (q : PPath edges u v k'), q.verts <+: p.verts := by
   induction p with
   | refl =>
-    have hv : v = _ := List.mem_singleton.mp (PPath.verts_refl _ ▸ hmem)
-    subst hv
-    exact ⟨0, PPath.refl _, le_rfl, le_rfl⟩
-  | step p hmem2 ih =>
-    rw [PPath.verts_step] at hmem
-    rcases List.mem_append.mp hmem with hleft | hright
-    · obtain ⟨k', q, hk', hcost⟩ := ih hleft
-      refine ⟨k', q, le_trans hk' (Nat.le_succ _), ?_⟩
-      calc polyLength q.verts ≤ polyLength p.verts :=
-            hcost
-        _ ≤ polyLength (p.verts ++ [_]) :=
-            polyLength_le_append_singleton p.verts _
-        _ = polyLength (PPath.step p hmem2).verts := by rw [PPath.verts_step]
-    · have hv : v = _ := List.mem_singleton.mp hright
-      subst hv
-      exact ⟨_, PPath.step p hmem2, le_rfl, le_rfl⟩
-
-/-- `polyLength` of an append adds the last edge. -/
-private theorem polyLength_append_eq {C : Type*} [PseudoEMetricSpace C] (l : List C)
-    (h : l ≠ []) (v : C) : polyLength (l ++ [v]) = polyLength l + edist (l.getLast h) v := by
-  induction l using polyLength.induct with
-  | case1 => exact absurd rfl h
-  | case2 a =>
-    simp only [polyLength, List.singleton_append, List.getLast_singleton, zero_add, add_zero]
-  | case3 a b rest ih =>
-    simp only [polyLength, List.cons_append, List.getLast_cons_cons]
-    have hcons : (b :: rest) ++ [v] = b :: (rest ++ [v]) := rfl
-    have hne : b :: rest ≠ [] := by simp
-    rw [← hcons, ih hne]
-    ring
-
-/-- The last vertex of a walk is its endpoint. -/
-private theorem PPath_verts_getLast {C : Type} {edges : List (C × C)} {u v : C} {k : ℕ}
-    (p : PPath edges u v k) : p.verts.getLast? = some v := by
-  induction p with
-  | refl => rw [PPath.verts_refl, List.getLast?_singleton]
-  | step p _ _ => rw [PPath.verts_step, List.getLast?_concat]
-
-/-- `polyLength` append via `getLast?`. -/
-private theorem polyLength_append_eq_some {C : Type*} [PseudoEMetricSpace C] (l : List C)
-    {w v : C} (hlast : l.getLast? = some w) :
-    polyLength (l ++ [v]) = polyLength l + edist w v := by
-  have h : l ≠ [] := by
-    intro heq
-    rw [heq] at hlast
-    cases hlast
-  have hget : l.getLast? = some (l.getLast h) := List.getLast?_eq_some_getLast h
-  have hw : l.getLast h = w := Option.some_inj.mp (hget.symm.trans hlast)
-  rw [polyLength_append_eq l h v, hw]
-
-/-- Extending a walk adds the new edge length. -/
-private theorem PPath_polyLength_step {C : Type} [PseudoEMetricSpace C] {edges : List (C × C)}
-    {u w v : C} {k : ℕ} (p : PPath edges u w k) (hmem : (w, v) ∈ edges) :
-    polyLength (PPath.step p hmem).verts = polyLength p.verts + edist w v := by
-  rw [PPath.verts_step]
-  exact polyLength_append_eq_some p.verts (PPath_verts_getLast p)
-
-/-- A walk with a repeated vertex shortens with no larger `polyLength`. -/
-private theorem PPath_shorten_of_not_nodup {C : Type} [PseudoEMetricSpace C]
-    {edges : List (C × C)} {u v : C} {k : ℕ} (p : PPath edges u v k)
-    (h : ¬ p.verts.Nodup) :
-    ∃ (k' : ℕ) (q : PPath edges u v k'), k' < k ∧ polyLength q.verts ≤ polyLength p.verts := by
-  induction p with
-  | refl =>
-    have hnod : (PPath.refl (edges := edges) u).verts.Nodup := by simp [PPath.verts_refl]
-    exact absurd hnod h
+    obtain rfl := List.mem_singleton.mp hv
+    exact ⟨0, PPath.refl _, List.prefix_rfl⟩
   | step p hmem ih =>
-    rename_i w v k
-    classical
-    by_cases hsub : p.verts.Nodup
-    · have hmemV : v ∈ p.verts := by
-        by_contra hnot
-        have houter : (PPath.step p hmem).verts.Nodup := by
-          rw [PPath.verts_step]
-          refine List.nodup_append.mpr ⟨hsub, by simp, ?_⟩
-          intro a ha b hb
-          have hbeq : b = v := List.mem_singleton.mp hb
-          subst hbeq
-          exact fun heq => hnot (heq ▸ ha)
-        exact h houter
-      obtain ⟨k', q, hk', hcost⟩ := PPath_prefix_le p hmemV
-      refine ⟨k', q, Nat.lt_succ_of_le hk', ?_⟩
-      calc polyLength q.verts ≤ polyLength p.verts := hcost
-        _ ≤ polyLength (p.verts ++ [_]) := polyLength_le_append_singleton p.verts _
-        _ = polyLength (PPath.step p hmem).verts := by rw [PPath.verts_step]
-    · obtain ⟨k', q', hk', hcost'⟩ := ih hsub
-      refine ⟨k' + 1, PPath.step q' hmem, Nat.succ_lt_succ hk', ?_⟩
-      rw [PPath_polyLength_step q' hmem, PPath_polyLength_step p hmem]
-      exact add_le_add_left hcost' _
+    rcases List.mem_append.mp hv with hv | hv
+    · obtain ⟨k', q, hq⟩ := ih hv
+      exact ⟨k', q, hq.trans (List.prefix_append _ _)⟩
+    · obtain rfl := List.mem_singleton.mp hv
+      exact ⟨_, PPath.step p hmem, List.prefix_rfl⟩
 
 /-- Every walk shortens to a `Nodup` walk with no larger `polyLength`. -/
 private theorem PPath_exists_nodup_le {C : Type} [PseudoEMetricSpace C]
     {edges : List (C × C)} {u v : C} {k : ℕ} (p : PPath edges u v k) :
     ∃ (k' : ℕ) (q : PPath edges u v k'),
       q.verts.Nodup ∧ polyLength q.verts ≤ polyLength p.verts := by
-  induction k using Nat.strong_induction_on with
-  | _ k ih =>
-    classical
-    by_cases hnod : p.verts.Nodup
-    · exact ⟨k, p, hnod, le_rfl⟩
-    · obtain ⟨k', q', hk', hcost'⟩ := PPath_shorten_of_not_nodup p hnod
-      obtain ⟨k'', q'', hnod'', hcost''⟩ := ih k' hk' q'
-      exact ⟨k'', q'', hnod'', le_trans hcost'' hcost'⟩
+  induction p with
+  | refl => exact ⟨0, PPath.refl _, List.nodup_singleton _, le_rfl⟩
+  | @step _ v _ p hmem ih =>
+    obtain ⟨k', q, hnod, hle⟩ := ih
+    rw [PPath_polyLength_step]
+    by_cases hv : v ∈ q.verts
+    · obtain ⟨k'', r, t, ht⟩ := PPath_exists_prefix q hv
+      refine ⟨k'', r, List.IsPrefix.nodup ⟨t, ht⟩ hnod, ?_⟩
+      exact (ht ▸ polyLength_le_append r.verts t).trans (hle.trans le_self_add)
+    · refine ⟨k' + 1, PPath.step q hmem, nodup_append_singleton _ _ hnod hv, ?_⟩
+      rw [PPath_polyLength_step]
+      exact add_le_add_left hle _
 
 /-- Every vertex of a walk is the start or an endpoint of an edge. -/
 private theorem PPath_verts_subset {C : Type} {edges : List (C × C)} {start : C} {v : C} {k : ℕ}
@@ -749,31 +677,6 @@ noncomputable def rrtStarBestCost {E : Type} [NormedAddCommGroup E] [NormedSpace
   graphBestCost (fun σ => pathLength σ) (rrtStar O radiusOf start (rawPrefix N ω)).1
     (rrtStar O radiusOf start (rawPrefix N ω)).2.1 start T
 
-/-- The first vertex of a `PPath` is its source. -/
-private theorem verts_get_zero {C : Type} {Es : List (C × C)} {u v : C} {k : ℕ}
-    (p : PPath Es u v k) (h : 0 < p.verts.length) : p.verts[0]'h = u := by
-  revert h
-  induction p with
-  | refl => intro h; simp [PPath.verts_refl]
-  | step p _hmem ih =>
-    intro h
-    have h0 : 0 < p.verts.length := by rw [PPath.verts_length p]; omega
-    simp only [PPath.verts_step, List.getElem_append_left h0]
-    exact ih h0
-
-/-- The last vertex of a `PPath` is its target. -/
-private theorem verts_get_last {C : Type} {Es : List (C × C)} {u v : C} {k : ℕ}
-    (p : PPath Es u v k) (h : k < p.verts.length) : p.verts[k]'h = v := by
-  revert h
-  induction p with
-  | refl => intro h; simp [PPath.verts_refl]
-  | step p _hmem _ih =>
-    intro h
-    have hlen := PPath.verts_length p
-    have h1 : p.verts.length ≤ _ + 1 := le_of_eq hlen
-    simp only [PPath.verts_step, List.getElem_append_right h1, hlen]
-    simp
-
 /-- Reading a fixed list entry by `List.getD` is measurable. -/
 private theorem measurable_getD_apply {α : Type*} [MeasurableSpace α] (m : ℕ) (d : α) :
     Measurable fun l : List α => l.getD m d := by
@@ -793,421 +696,75 @@ private theorem measurable_getD_apply {α : Type*} [MeasurableSpace α] (m : ℕ
     simp only [eqn]
     exact measurable_const
 
-/-- `polyLength` of a consed `ofFn` list is measurable in the coordinates. -/
-private theorem measurable_polyLength_cons {α : Type*} [PseudoEMetricSpace α]
-    [MeasurableSpace α] [OpensMeasurableSpace α] [SecondCountableTopology α]
-    {Ω : Type*} [MeasurableSpace Ω] {n : ℕ} {x : Ω → α} {u : Fin n → Ω → α}
-    (hx : Measurable x) (hu : ∀ t, Measurable (u t)) :
-    Measurable fun ω => polyLength (x ω :: List.ofFn fun t => u t ω) := by
-  revert x u hx hu
-  induction n with
-  | zero =>
-    intro x u _ _
-    have h0 : ∀ ω, polyLength (x ω :: List.ofFn fun t : Fin 0 => u t ω) = 0 := by
-      intro ω
-      simp [List.ofFn_zero, polyLength]
-    simp only [h0]
-    exact measurable_const
-  | succ n ih =>
-    intro x u hx hu
-    have hdecomp : ∀ ω, polyLength (x ω :: List.ofFn fun t : Fin (n + 1) => u t ω)
-        = edist (x ω) (u 0 ω)
-          + polyLength (u 0 ω :: List.ofFn fun i => u i.succ ω) := by
-      intro ω
-      simp only [List.ofFn_succ, polyLength]
-    simp only [hdecomp]
-    refine Measurable.add ?_ ?_
-    · exact measurable_edist.comp (hx.prodMk (hu 0))
-    · exact ih (hu 0) (fun i => hu i.succ)
+/-- The point number `t` read off from `start` and a list `L` of positions in the edge list `Es`:
+`start` for `t = 0`, and otherwise the target of the edge at position `L[t - 1]`. Entries past
+the end of `L` read as `0`, and edges past the end of `Es` as `(start, start)`. -/
+private def walkPt {C : Type*} (Es : List (C × C)) (start : C) (L : List ℕ) : ℕ → C
+  | 0 => start
+  | t + 1 => (Es.getD (L.getD t 0) (start, start)).2
 
-/-- The set of outcomes where index data encodes a valid walk is measurable. -/
-private theorem measSet_walk_valid {E : Type*} [EMetricSpace E] [MeasurableSpace E]
-    [OpensMeasurableSpace E] [SecondCountableTopology E] {Ω : Type*}
-    [MeasurableSpace Ω] {V : Ω → List E} {Es : Ω → List (E × E)} (hV : Measurable V)
-    (hEs : Measurable Es) (start : E) {T : Set E} (hT : MeasurableSet T) (k : ℕ)
-    (L : List ℕ) :
-    MeasurableSet {ω | (∀ s : Fin k, L.getD s.val 0 < (Es ω).length)
-      ∧ (∀ s : Fin k, s.val = 0 →
-        ((Es ω).getD (L.getD s.val 0) (start, start)).1 = start)
-      ∧ (∀ s₁ s₂ : Fin k, s₁.val + 1 = s₂.val →
-        ((Es ω).getD (L.getD s₁.val 0) (start, start)).2
-          = ((Es ω).getD (L.getD s₂.val 0) (start, start)).1)
-      ∧ (if k = 0 then start
-          else ((Es ω).getD (L.getD (k - 1) 0) (start, start)).2) ∈ V ω
-      ∧ (if k = 0 then start
-          else ((Es ω).getD (L.getD (k - 1) 0) (start, start)).2) ∈ T} := by
-  have heq : {ω | (∀ s : Fin k, L.getD s.val 0 < (Es ω).length)
-        ∧ (∀ s : Fin k, s.val = 0 →
-          ((Es ω).getD (L.getD s.val 0) (start, start)).1 = start)
-        ∧ (∀ s₁ s₂ : Fin k, s₁.val + 1 = s₂.val →
-          ((Es ω).getD (L.getD s₁.val 0) (start, start)).2
-            = ((Es ω).getD (L.getD s₂.val 0) (start, start)).1)
-        ∧ (if k = 0 then start
-            else ((Es ω).getD (L.getD (k - 1) 0) (start, start)).2) ∈ V ω
-        ∧ (if k = 0 then start
-            else ((Es ω).getD (L.getD (k - 1) 0) (start, start)).2) ∈ T}
-      = {ω | ∀ s : Fin k, L.getD s.val 0 < (Es ω).length} ∩ ({ω | ∀ s : Fin k,
-          s.val = 0 → ((Es ω).getD (L.getD s.val 0) (start, start)).1 = start} ∩ ({ω |
-          ∀ s₁ s₂ : Fin k, s₁.val + 1 = s₂.val →
-            ((Es ω).getD (L.getD s₁.val 0) (start, start)).2
-              = ((Es ω).getD (L.getD s₂.val 0) (start, start)).1} ∩ ({ω |
-          (if k = 0 then start
-              else ((Es ω).getD (L.getD (k - 1) 0) (start, start)).2) ∈ V ω} ∩ {ω |
-          (if k = 0 then start
-              else ((Es ω).getD (L.getD (k - 1) 0) (start, start)).2) ∈ T}))) := by
-    ext ω
-    simp only [Set.mem_ofPred_eq, Set.mem_inter_iff]
-  have m1 : MeasurableSet {ω | ∀ s : Fin k, L.getD s.val 0 < (Es ω).length} := by
-    have heq1 : {ω | ∀ s : Fin k, L.getD s.val 0 < (Es ω).length}
-        = ⋂ s : Fin k, {ω | L.getD s.val 0 < (Es ω).length} := by
-      ext ω
-      simp only [Set.mem_ofPred_eq, Set.mem_iInter]
-    rw [heq1]
-    refine MeasurableSet.iInter fun s => ?_
-    exact measurableSet_lt measurable_const (measurable_list_length.comp hEs)
-  have m2 : MeasurableSet {ω | ∀ s : Fin k, s.val = 0 →
-      ((Es ω).getD (L.getD s.val 0) (start, start)).1 = start} := by
-    have heq2 : {ω | ∀ s : Fin k, s.val = 0 →
-          ((Es ω).getD (L.getD s.val 0) (start, start)).1 = start}
-        = ⋂ s : Fin k, (if s.val = 0 then {ω |
-          ((Es ω).getD (L.getD s.val 0) (start, start)).1 = start} else Set.univ) := by
-      ext ω
-      simp only [Set.mem_ofPred_eq, Set.mem_iInter]
-      constructor
-      · intro hall s
-        by_cases hs : s.val = 0
-        · rw [ite_eq_left hs]
-          exact hall s hs
-        · rw [ite_eq_right hs]
-          exact Set.mem_univ ω
-      · intro hall s hs
-        have h2 := hall s
-        rw [ite_eq_left hs] at h2
-        exact h2
-    rw [heq2]
-    refine MeasurableSet.iInter fun s => ?_
-    by_cases hs : s.val = 0
-    · rw [ite_eq_left hs]
-      exact measurableSet_eq_fun (((measurable_getD_apply _ _).comp hEs).fst)
-        measurable_const
-    · rw [ite_eq_right hs]
-      exact MeasurableSet.univ
-  have m3 : MeasurableSet {ω | ∀ s₁ s₂ : Fin k, s₁.val + 1 = s₂.val →
-      ((Es ω).getD (L.getD s₁.val 0) (start, start)).2
-        = ((Es ω).getD (L.getD s₂.val 0) (start, start)).1} := by
-    have heq3 : {ω | ∀ s₁ s₂ : Fin k, s₁.val + 1 = s₂.val →
-          ((Es ω).getD (L.getD s₁.val 0) (start, start)).2
-            = ((Es ω).getD (L.getD s₂.val 0) (start, start)).1}
-        = ⋂ s₁ : Fin k, ⋂ s₂ : Fin k, (if s₁.val + 1 = s₂.val then {ω |
-          ((Es ω).getD (L.getD s₁.val 0) (start, start)).2
-            = ((Es ω).getD (L.getD s₂.val 0) (start, start)).1} else Set.univ) := by
-      ext ω
-      simp only [Set.mem_ofPred_eq, Set.mem_iInter]
-      constructor
-      · intro hall s₁ s₂
-        by_cases hs : s₁.val + 1 = s₂.val
-        · rw [ite_eq_left hs]
-          exact hall s₁ s₂ hs
-        · rw [ite_eq_right hs]
-          exact Set.mem_univ ω
-      · intro hall s₁ s₂ hs
-        have h2 := hall s₁ s₂
-        rw [ite_eq_left hs] at h2
-        exact h2
-    rw [heq3]
-    refine MeasurableSet.iInter fun s₁ => ?_
-    refine MeasurableSet.iInter fun s₂ => ?_
-    by_cases hs : s₁.val + 1 = s₂.val
-    · rw [ite_eq_left hs]
-      exact measurableSet_eq_fun (((measurable_getD_apply _ _).comp hEs).snd)
-        (((measurable_getD_apply _ _).comp hEs).fst)
-    · rw [ite_eq_right hs]
-      exact MeasurableSet.univ
-  have hu : Measurable fun ω => (if k = 0 then start
-      else ((Es ω).getD (L.getD (k - 1) 0) (start, start)).2) := by
-    by_cases hk : k = 0
-    · simp only [hk, ite_true]
-      exact measurable_const
-    · simp only [hk, ite_false]
-      exact ((measurable_getD_apply _ _).comp hEs).snd
-  have m4 : MeasurableSet {ω | (if k = 0 then start
-      else ((Es ω).getD (L.getD (k - 1) 0) (start, start)).2) ∈ V ω} := by
-    classical
-    have hdec : Measurable (fun ω => decide ((if k = 0 then start
-        else ((Es ω).getD (L.getD (k - 1) 0) (start, start)).2) ∈ V ω)) :=
-      measurable_list_mem.comp (hu.prodMk hV)
-    have heq : {ω | (if k = 0 then start
-        else ((Es ω).getD (L.getD (k - 1) 0) (start, start)).2) ∈ V ω}
-        = (fun ω => decide ((if k = 0 then start
-          else ((Es ω).getD (L.getD (k - 1) 0) (start, start)).2) ∈ V ω)) ⁻¹' {true} := by
-      ext ω
-      simp
-    rw [heq]
-    exact hdec (measurableSet_singleton true)
-  have m5 : MeasurableSet {ω | (if k = 0 then start
-      else ((Es ω).getD (L.getD (k - 1) 0) (start, start)).2) ∈ T} := hu hT
-  rw [heq]
-  exact m1.inter (m2.inter (m3.inter (m4.inter m5)))
-
-/-- Valid index data determines a `PPath` with the expected vertices. -/
-private theorem exists_ppath_of_walk {C : Type} (Es : List (C × C)) (start : C)
-    (k : ℕ) (L : List ℕ)
-    (hLen : ∀ s : Fin k, L.getD s.val 0 < Es.length)
-    (hHead : ∀ s : Fin k, s.val = 0 →
-      (Es.getD (L.getD s.val 0) (start, start)).1 = start)
-    (hChain : ∀ s₁ s₂ : Fin k, s₁.val + 1 = s₂.val →
-      (Es.getD (L.getD s₁.val 0) (start, start)).2
-        = (Es.getD (L.getD s₂.val 0) (start, start)).1) :
-    ∃ p : PPath Es start (if k = 0 then start
-      else (Es.getD (L.getD (k - 1) 0) (start, start)).2) k,
-      p.verts = List.ofFn fun t : Fin (k + 1) => (if t.val = 0 then start
-        else (Es.getD (L.getD (t.val - 1) 0) (start, start)).2) := by
-  revert hLen hHead hChain
+/-- Points `w 0, …, w k` with `w 0 = start` whose consecutive pairs are all edges of `Es` give a
+walk from `start` to `w k` whose `polyLength` is the sum of the consecutive distances. -/
+private theorem exists_ppath_of_edges {C : Type} [PseudoEMetricSpace C] {Es : List (C × C)}
+    {start : C} (w : ℕ → C) (h0 : w 0 = start) (k : ℕ)
+    (hw : ∀ s < k, (w s, w (s + 1)) ∈ Es) :
+    ∃ p : PPath Es start (w k) k,
+      polyLength p.verts = ∑ s ∈ Finset.range k, edist (w s) (w (s + 1)) := by
   induction k with
-  | zero =>
-    intro _ _ _
-    have hW0 : (if (0 : ℕ) = 0 then start
-        else (Es.getD (L.getD (0 - 1) 0) (start, start)).2) = start := by simp
-    have hof : (List.ofFn fun t : Fin (0 + 1) => (if t.val = 0 then start
-        else (Es.getD (L.getD (t.val - 1) 0) (start, start)).2)) = [start] := by
-      simp [List.ofFn_succ, List.ofFn_zero]
-    rw [hW0]
-    refine ⟨PPath.refl start, ?_⟩
-    rw [PPath.verts_refl, hof]
+  | zero => exact h0 ▸ ⟨PPath.refl _, rfl⟩
   | succ k ih =>
-    intro hLen' hHead' hChain'
-    have hLen : ∀ s : Fin k, L.getD s.val 0 < Es.length :=
-      fun s => hLen' s.castSucc
-    have hHead : ∀ s : Fin k, s.val = 0 →
-        (Es.getD (L.getD s.val 0) (start, start)).1 = start := by
-      intro s hs
-      exact hHead' s.castSucc hs
-    have hChain : ∀ s₁ s₂ : Fin k, s₁.val + 1 = s₂.val →
-        (Es.getD (L.getD s₁.val 0) (start, start)).2
-          = (Es.getD (L.getD s₂.val 0) (start, start)).1 := by
-      intro s₁ s₂ hs
-      exact hChain' s₁.castSucc s₂.castSucc hs
-    obtain ⟨p, hpverts⟩ := ih hLen hHead hChain
-    have hlenK : L.getD k 0 < Es.length := hLen' ⟨k, by omega⟩
-    have hne : ¬ k + 1 = 0 := by omega
-    have hsub : k + 1 - 1 = k := by omega
-    have hWk1 : (if k + 1 = 0 then start
-        else (Es.getD (L.getD (k + 1 - 1) 0) (start, start)).2)
-        = (Es.getD (L.getD k 0) (start, start)).2 := by
-      rw [ite_eq_right hne, hsub]
-    have hWk : (if k = 0 then start
-        else (Es.getD (L.getD (k - 1) 0) (start, start)).2)
-        = (Es.getD (L.getD k 0) (start, start)).1 := by
-      by_cases hk : k = 0
-      · simp only [hk, ite_true]
-        exact (hHead' ⟨0, by omega⟩ rfl).symm
-      · rw [ite_eq_right hk]
-        exact hChain' (⟨k - 1, by omega⟩ : Fin (k + 1)) (⟨k, by omega⟩ : Fin (k + 1))
-          (by change k - 1 + 1 = k; omega)
-    have hget : Es.getD (L.getD k 0) (start, start) = Es[L.getD k 0]'hlenK :=
-      List.getD_eq_getElem Es (start, start) hlenK
-    have hmem : ((if k = 0 then start
-        else (Es.getD (L.getD (k - 1) 0) (start, start)).2),
-        (if k + 1 = 0 then start
-          else (Es.getD (L.getD (k + 1 - 1) 0) (start, start)).2)) ∈ Es := by
-      rw [hWk, hWk1, hget]
-      exact List.getElem_mem hlenK
-    have hfun : (fun t : Fin (k + 1) => (if t.val = 0 then start
-        else (Es.getD (L.getD (t.val - 1) 0) (start, start)).2))
-        = fun i : Fin (k + 1) => (fun t : Fin (k + 1 + 1) => (if t.val = 0 then start
-          else (Es.getD (L.getD (t.val - 1) 0) (start, start)).2)) i.castSucc := by
-      funext i
-      rfl
-    have hlast : (if k + 1 = 0 then start
-        else (Es.getD (L.getD (k + 1 - 1) 0) (start, start)).2)
-        = (fun t : Fin (k + 1 + 1) => (if t.val = 0 then start
-          else (Es.getD (L.getD (t.val - 1) 0) (start, start)).2))
-          (Fin.last (k + 1)) := rfl
-    have hsnoc : List.ofFn (fun t : Fin (k + 1 + 1) =>
-        (if t.val = 0 then start
-          else (Es.getD (L.getD (t.val - 1) 0) (start, start)).2))
-        = List.ofFn (fun i : Fin (k + 1) => (if i.castSucc.val = 0 then start
-          else (Es.getD (L.getD (i.castSucc.val - 1) 0) (start, start)).2))
-          ++ [(if (Fin.last (k + 1)).val = 0 then start
-            else (Es.getD (L.getD ((Fin.last (k + 1)).val - 1) 0) (start, start)).2)] := by
-      rw [List.ofFn_succ', List.concat_eq_append]
-    refine ⟨p.step hmem, ?_⟩
-    rw [PPath.verts_step, hpverts, hfun, hlast, ← hsnoc]
+    obtain ⟨p, hp⟩ := ih fun s hs => hw s (hs.trans k.lt_succ_self)
+    refine ⟨PPath.step p (hw k k.lt_succ_self), ?_⟩
+    rw [PPath_polyLength_step, hp, Finset.sum_range_succ]
 
-/-- Every `PPath` arises from walk index data with the same vertices. -/
-private theorem exists_walk_idx_of_ppath {C : Type} {Es : List (C × C)} {start : C}
-    {v : C} {k : ℕ} (p : PPath Es start v k) :
-    ∃ L : List ℕ, (∀ s : Fin k, L.getD s.val 0 < Es.length)
-      ∧ (∀ s : Fin k, s.val = 0 → (Es.getD (L.getD s.val 0) (start, start)).1 = start)
-      ∧ (∀ s₁ s₂ : Fin k, s₁.val + 1 = s₂.val →
-        (Es.getD (L.getD s₁.val 0) (start, start)).2
-          = (Es.getD (L.getD s₂.val 0) (start, start)).1)
-      ∧ List.ofFn (fun t : Fin (k + 1) => (if t.val = 0 then start
-        else (Es.getD (L.getD (t.val - 1) 0) (start, start)).2)) = p.verts := by
+/-- Every walk `p` in `Es` with `k` edges is read off by `walkPt` from some list `L` of `k`
+positions: consecutive points are edges of `Es`, point number `k` is the target of `p`, and the
+`polyLength` of `p` is the sum of the consecutive distances. -/
+private theorem exists_walkPt_of_ppath {C : Type} [PseudoEMetricSpace C] {Es : List (C × C)}
+    {start v : C} {k : ℕ} (p : PPath Es start v k) :
+    ∃ L : List ℕ, L.length = k ∧
+      (∀ s < k, (walkPt Es start L s, walkPt Es start L (s + 1)) ∈ Es) ∧
+      walkPt Es start L k = v ∧
+      polyLength p.verts =
+        ∑ s ∈ Finset.range k, edist (walkPt Es start L s) (walkPt Es start L (s + 1)) := by
   induction p with
-  | refl =>
-    refine ⟨[], (fun s => s.elim0), (fun s _ => s.elim0), (fun s₁ _ _ => s₁.elim0), ?_⟩
-    rw [PPath.verts_refl]
-    simp [List.ofFn_succ, List.ofFn_zero]
-  | @step w v kk p hmem ih =>
-    obtain ⟨L, hLen, hHead, hChain, hverts⟩ := ih
-    obtain ⟨m, hm, heq⟩ := List.getElem_of_mem hmem
-    set L' : List ℕ := List.ofFn fun t : Fin (kk + 1) =>
-      (if t.val = kk then m else L.getD t.val 0) with hLdef
-    have hGet : ∀ (t : ℕ) (ht : t < kk + 1),
-        L'.getD t 0 = (if t = kk then m else L.getD t 0) := by
-      intro t ht
-      have hlen : L'.length = kk + 1 := by rw [hLdef, List.length_ofFn]
-      have ht' : t < L'.length := by rw [hlen]; exact ht
-      rw [hLdef, List.getD_eq_getElem _ _ ht']
-      exact List.getElem_ofFn ht'
-    have hgm : Es.getD m (start, start) = (w, v) := by
-      rw [List.getD_eq_getElem _ _ hm]
-      exact heq
-    have hgm1 : (Es.getD m (start, start)).1 = w := by simp only [hgm]
-    have hgm2 : (Es.getD m (start, start)).2 = v := by simp only [hgm]
-    have hLen' : ∀ s : Fin (kk + 1), L'.getD s.val 0 < Es.length := by
-      intro s
-      rw [hGet s.val s.2]
-      by_cases hs : s.val = kk
-      · rw [ite_eq_left hs]
-        exact hm
-      · rw [ite_eq_right hs]
-        exact hLen ⟨s.val, by omega⟩
-    have hHead' : ∀ s : Fin (kk + 1), s.val = 0 →
-        (Es.getD (L'.getD s.val 0) (start, start)).1 = start := by
-      intro s hs0
-      rw [hGet s.val s.2]
-      by_cases hs : s.val = kk
-      · rw [ite_eq_left hs]
-        have hkk : kk = 0 := by omega
-        have hwu : w = start := by
-          rw [hkk] at p
-          have h0 : (0 : ℕ) < p.verts.length := by rw [PPath.verts_length p]; omega
-          exact (verts_get_last p h0).symm.trans (verts_get_zero p h0)
-        exact hgm1.trans hwu
-      · rw [ite_eq_right hs]
-        exact hHead ⟨s.val, by omega⟩ hs0
-    have hcorr : ∀ (t : ℕ) (ht : t < kk + 1), (if t = 0 then start
-        else (Es.getD (L.getD (t - 1) 0) (start, start)).2)
-        = p.verts[t]'(by rw [PPath.verts_length p]; omega) := by
-      intro t ht
-      simp only [← hverts, List.getElem_ofFn]
-    have hChain' : ∀ s₁ s₂ : Fin (kk + 1), s₁.val + 1 = s₂.val →
-        (Es.getD (L'.getD s₁.val 0) (start, start)).2
-          = (Es.getD (L'.getD s₂.val 0) (start, start)).1 := by
-      intro s₁ s₂ hs
-      rw [hGet s₁.val s₁.2, hGet s₂.val s₂.2]
-      by_cases h1 : s₁.val = kk
-      · have hs2 := s₂.2
-        omega
-      · by_cases h2 : s₂.val = kk
-        · rw [ite_eq_right h1, ite_eq_left h2]
-          have hs1 : s₁.val + 1 = kk := by omega
-          rw [hgm1]
-          have hne1 : ¬ s₁.val + 1 = 0 := by omega
-          have hsub1 : s₁.val + 1 - 1 = s₁.val := by omega
-          have eW : (Es.getD (L.getD s₁.val 0) (start, start)).2
-              = (if s₁.val + 1 = 0 then start
-                else (Es.getD (L.getD (s₁.val + 1 - 1) 0) (start, start)).2) := by
-            rw [ite_eq_right hne1, hsub1]
-          rw [eW, hs1]
-          exact (hcorr kk (by omega)).trans
-            (verts_get_last p (by rw [PPath.verts_length p]; omega))
-        · rw [ite_eq_right h1, ite_eq_right h2]
-          exact hChain ⟨s₁.val, by omega⟩ ⟨s₂.val, by omega⟩ hs
-    have hweq : ∀ (t : ℕ) (ht : t ≤ kk), (if t = 0 then start
-        else (Es.getD (L'.getD (t - 1) 0) (start, start)).2)
-        = (if t = 0 then start else (Es.getD (L.getD (t - 1) 0) (start, start)).2) := by
-      intro t ht
-      by_cases ht0 : t = 0
-      · subst ht0
-        simp
-      · have ht1 : t - 1 < kk + 1 := by omega
-        have hne2 : ¬ t - 1 = kk := by omega
-        have eL : L'.getD (t - 1) 0 = L.getD (t - 1) 0 := by
-          rw [hGet (t - 1) ht1, ite_eq_right hne2]
-        rw [ite_eq_right ht0, ite_eq_right ht0, eL]
-    have hWlast : (if kk + 1 = 0 then start
-        else (Es.getD (L'.getD (kk + 1 - 1) 0) (start, start)).2) = v := by
-      have h1 : L'.getD kk 0 = m := by
-        rw [hGet kk (by omega), ite_eq_left rfl]
-      have h2 : kk + 1 - 1 = kk := by omega
-      have hne3 : ¬ kk + 1 = 0 := by omega
-      rw [ite_eq_right hne3, h2, h1, hgm2]
-    have hofeq : (List.ofFn fun i : Fin (kk + 1) => (fun t : Fin (kk + 1 + 1) =>
-          (if t.val = 0 then start else (Es.getD (L'.getD (t.val - 1) 0) (start, start)).2))
-          i.castSucc)
-        = List.ofFn (fun t : Fin (kk + 1) => (if t.val = 0 then start
-          else (Es.getD (L.getD (t.val - 1) 0) (start, start)).2)) := by
+  | refl => exact ⟨[], rfl, fun s hs => absurd hs s.not_lt_zero, rfl, rfl⟩
+  | @step w v k p hmem ih =>
+    obtain ⟨L, rfl, hE, hlast, hsum⟩ := ih
+    obtain ⟨m, hm, hget⟩ := List.getElem_of_mem hmem
+    have hpre : ∀ t ≤ L.length, walkPt Es start (L ++ [m]) t = walkPt Es start L t
+      | 0, _ => rfl
+      | t + 1, ht => by simp only [walkPt, List.getD_append _ _ _ _ ht]
+    have hnew : walkPt Es start (L ++ [m]) (L.length + 1) = v := by
+      simp [walkPt, List.getElem?_eq_getElem hm, hget]
+    refine ⟨L ++ [m], List.length_append, fun s hs => ?_, hnew, ?_⟩
+    · rcases Nat.lt_succ_iff_lt_or_eq.mp hs with hs | rfl
+      · rw [hpre s hs.le, hpre (s + 1) hs]
+        exact hE s hs
+      · rwa [hpre _ le_rfl, hnew, hlast]
+    · rw [PPath_polyLength_step, hsum, Finset.sum_range_succ, hpre _ le_rfl, hnew, hlast]
       congr 1
-      funext i
-      exact hweq _ (by change i.val ≤ kk; have h := i.2; omega)
-    have hsnoc : List.ofFn (fun t : Fin (kk + 1 + 1) =>
-        (if t.val = 0 then start
-          else (Es.getD (L'.getD (t.val - 1) 0) (start, start)).2))
-        = List.ofFn (fun i : Fin (kk + 1) => (if i.castSucc.val = 0 then start
-          else (Es.getD (L'.getD (i.castSucc.val - 1) 0) (start, start)).2))
-          ++ [(if (Fin.last (kk + 1)).val = 0 then start
-            else (Es.getD (L'.getD ((Fin.last (kk + 1)).val - 1) 0) (start, start)).2)] := by
-      rw [List.ofFn_succ', List.concat_eq_append]
-    refine ⟨L', hLen', hHead', hChain', ?_⟩
-    rw [PPath.verts_step, ← hverts, hsnoc, hofeq]
-    congr 1
-    congr 1
+      refine Finset.sum_congr rfl fun s hs => ?_
+      rw [hpre s (Finset.mem_range.mp hs).le, hpre (s + 1) (Finset.mem_range.mp hs)]
 
-/-- Every `PPath` arises from index data attaining the walk conditions. -/
-private theorem exists_idx_of_ppath {C : Type} {Es : List (C × C)} {start : C}
-    {V : List C} {T : Set C} {v : C} {k : ℕ} (p : PPath Es start v k)
-    (hvV : v ∈ V) (hvT : v ∈ T) :
-    ∃ L : List ℕ, (∀ s : Fin k, L.getD s.val 0 < Es.length)
-      ∧ (∀ s : Fin k, s.val = 0 → (Es.getD (L.getD s.val 0) (start, start)).1 = start)
-      ∧ (∀ s₁ s₂ : Fin k, s₁.val + 1 = s₂.val →
-        (Es.getD (L.getD s₁.val 0) (start, start)).2
-          = (Es.getD (L.getD s₂.val 0) (start, start)).1)
-      ∧ (if k = 0 then start else (Es.getD (L.getD (k - 1) 0) (start, start)).2) ∈ V
-      ∧ (if k = 0 then start else (Es.getD (L.getD (k - 1) 0) (start, start)).2) ∈ T
-      ∧ List.ofFn (fun t : Fin (k + 1) => (if t.val = 0 then start
-        else (Es.getD (L.getD (t.val - 1) 0) (start, start)).2)) = p.verts := by
-  obtain ⟨L, hLen, hHead, hChain, hverts⟩ := exists_walk_idx_of_ppath p
-  have hWk : (if k = 0 then start else (Es.getD (L.getD (k - 1) 0) (start, start)).2)
-      = v := by
-    rw [← verts_get_last p (by rw [PPath.verts_length p]; omega)]
-    simp only [← hverts, List.getElem_ofFn]
-  refine ⟨L, hLen, hHead, hChain, ?_, ?_, hverts⟩
-  · rw [hWk]
-    exact hvV
-  · rw [hWk]
-    exact hvT
-
-/-- The length cost is a countable infimum over walk index data. -/
+/-- The length cost is a countable infimum of sums of consecutive distances, over the lists `L`
+of positions in `Es` whose points `walkPt` run along edges of `Es` and end in both `V` and `T`. -/
 private theorem graphBestCost_eq_iInf {E : Type} [NormedAddCommGroup E]
     [NormedSpace ℝ E] (V : List E) (Es : List (E × E)) (start : E) (T : Set E) :
     graphBestCost (fun σ => pathLength σ) V Es start T
-      = ⨅ (k : ℕ) (L : List ℕ), ⨅ _ : ((∀ s : Fin k, L.getD s.val 0 < Es.length)
-        ∧ (∀ s : Fin k, s.val = 0 → (Es.getD (L.getD s.val 0) (start, start)).1 = start)
-        ∧ (∀ s₁ s₂ : Fin k, s₁.val + 1 = s₂.val →
-          (Es.getD (L.getD s₁.val 0) (start, start)).2
-            = (Es.getD (L.getD s₂.val 0) (start, start)).1)
-        ∧ (if k = 0 then start else (Es.getD (L.getD (k - 1) 0) (start, start)).2) ∈ V
-        ∧ (if k = 0 then start else (Es.getD (L.getD (k - 1) 0) (start, start)).2) ∈ T),
-        polyLength (List.ofFn fun t : Fin (k + 1) => (if t.val = 0 then start
-          else (Es.getD (L.getD (t.val - 1) 0) (start, start)).2)) := by
-  refine le_antisymm ?_ ?_
-  · refine le_iInf fun k => le_iInf fun L => le_iInf fun hValid => ?_
-    obtain ⟨hLen, hHead, hChain, hEndV, hEndT⟩ := hValid
-    obtain ⟨p, hpverts⟩ := exists_ppath_of_walk Es start k L hLen hHead hChain
-    have hle := graphBestCost_le_of_walk (fun σ => pathLength σ) hEndV hEndT p
-    rw [PPath.pathLength_realize p, hpverts] at hle
-    exact hle
-  · simp only [graphBestCost]
-    refine le_iInf fun v => le_iInf fun hvV => le_iInf fun hvT => le_iInf fun k =>
+      = ⨅ (L : List ℕ) (_ : (∀ s < L.length,
+            (walkPt Es start L s, walkPt Es start L (s + 1)) ∈ Es) ∧
+          walkPt Es start L L.length ∈ V ∧ walkPt Es start L L.length ∈ T),
+        ∑ s ∈ Finset.range L.length,
+          edist (walkPt Es start L s) (walkPt Es start L (s + 1)) := by
+  refine le_antisymm (le_iInf₂ fun L ⟨hE, hV, hT⟩ => ?_) ?_
+  · obtain ⟨p, hp⟩ := exists_ppath_of_edges (walkPt Es start L) rfl L.length hE
+    have hle := graphBestCost_le_of_walk (fun σ => pathLength σ) hV hT p
+    rwa [PPath.pathLength_realize, hp] at hle
+  · refine le_iInf fun v => le_iInf fun hvV => le_iInf fun hvT => le_iInf fun k =>
       le_iInf fun p => ?_
-    rw [PPath.pathLength_realize]
-    obtain ⟨L, hLen, hHead, hChain, hEndV, hEndT, hverts⟩ :=
-      exists_idx_of_ppath p hvV hvT
-    refine iInf_le_of_le k (iInf_le_of_le L ?_)
-    rw [iInf_pos ⟨hLen, hHead, hChain, hEndV, hEndT⟩, hverts]
+    obtain ⟨L, rfl, hE, rfl, hp⟩ := exists_walkPt_of_ppath p
+    exact (iInf₂_le L ⟨hE, hvV, hvT⟩).trans_eq (hp.symm.trans (PPath.pathLength_realize p).symm)
 
 /-- The shared measurability result, in a Borel second-countable
 standard-Borel space: the geometric length cost of measurable random
@@ -1219,33 +776,18 @@ theorem measurable_graphBestCost_pathLength {E : Type} [NormedAddCommGroup E]
     (hT : MeasurableSet T) :
     Measurable fun ω => graphBestCost (fun σ => pathLength σ) (V ω) (Es ω) start T := by
   classical
-  simp only [graphBestCost_eq_iInf]
-  refine Measurable.iInf fun k => Measurable.iInf fun L => ?_
-  have hset : MeasurableSet {ω | (∀ s : Fin k, L.getD s.val 0 < (Es ω).length)
-      ∧ (∀ s : Fin k, s.val = 0 →
-        ((Es ω).getD (L.getD s.val 0) (start, start)).1 = start)
-      ∧ (∀ s₁ s₂ : Fin k, s₁.val + 1 = s₂.val →
-        ((Es ω).getD (L.getD s₁.val 0) (start, start)).2
-          = ((Es ω).getD (L.getD s₂.val 0) (start, start)).1)
-      ∧ (if k = 0 then start
-          else ((Es ω).getD (L.getD (k - 1) 0) (start, start)).2) ∈ V ω
-      ∧ (if k = 0 then start
-          else ((Es ω).getD (L.getD (k - 1) 0) (start, start)).2) ∈ T} :=
-    measSet_walk_valid hV hEs start hT k L
-  have hcoord : ∀ t : Fin (k + 1), Measurable fun ω => (if t.val = 0 then start
-      else ((Es ω).getD (L.getD (t.val - 1) 0) (start, start)).2) := by
-    intro t
-    by_cases ht : t.val = 0
-    · simp only [ite_eq_left ht]
-      exact measurable_const
-    · simp only [ite_eq_right ht]
-      exact ((measurable_getD_apply _ _).comp hEs).snd
-  have hcost : Measurable fun ω => polyLength (List.ofFn fun t : Fin (k + 1) =>
-      (if t.val = 0 then start else ((Es ω).getD (L.getD (t.val - 1) 0) (start, start)).2)) := by
-    simp only [List.ofFn_succ]
-    exact measurable_polyLength_cons (hcoord 0) (fun i => hcoord i.succ)
-  simp only [iInf_eq_if]
-  exact Measurable.ite hset hcost measurable_const
+  have hw (L : List ℕ) : ∀ t, Measurable fun ω => walkPt (Es ω) start L t
+    | 0 => measurable_const
+    | t + 1 => ((measurable_getD_apply (L.getD t 0) (start, start)).comp hEs).snd
+  simp only [graphBestCost_eq_iInf, iInf_eq_if]
+  refine Measurable.iInf fun L => Measurable.ite (measurableSet_setOfPred.mpr
+    (.and (.forall fun s => .imp measurable_const ?_) (.and ?_ ?_)))
+    (Finset.measurable_sum _ fun s _ => (hw L s).edist (hw L (s + 1))) measurable_const
+  · simpa only [Function.comp_def, decide_eq_true_eq] using
+      (measurable_list_mem.comp (((hw L s).prodMk (hw L (s + 1))).prodMk hEs)).eq_const true
+  · simpa only [Function.comp_def, decide_eq_true_eq] using
+      (measurable_list_mem.comp ((hw L L.length).prodMk hV)).eq_const true
+  · exact measurableSet_setOfPred.mp (hw L L.length hT)
 
 /-- In a Borel, second-countable, standard Borel space, with
 measurable oracles, the sPRM length process is measurable for every

@@ -141,23 +141,27 @@ class RenderUse(unittest.TestCase):
         self.index = self.site / moved.INDEX
         self.index.write_text(json.dumps(_INDEX), encoding="utf-8")
 
+    def served(self, folder: str) -> bool:
+        """Whether the book published the folder's page: none here."""
+        return (self.site / moved.ROOT / folder / "README.md").is_file()
+
     def test_render_reads_the_search_index_it_wrote_and_the_repositorys_ledger(self) -> None:
         root = _checkout(self.top, _ROWS)
         warnings: list[str] = []
-        self.assertEqual(graph_pages.moved_addresses(root, self.index, self.site, warnings), _TABLE)
+        self.assertEqual(graph_pages.moved_addresses(root, self.index, self.served, warnings), _TABLE)
         self.assertEqual(warnings, [])
 
     def test_no_repository_or_no_ledger_is_no_moved_address_and_no_warning(self) -> None:
         warnings: list[str] = []
-        self.assertIsNone(graph_pages.moved_addresses(None, self.index, self.site, warnings))
-        self.assertIsNone(graph_pages.moved_addresses(self.top, self.index, self.site, warnings))
+        self.assertIsNone(graph_pages.moved_addresses(None, self.index, self.served, warnings))
+        self.assertIsNone(graph_pages.moved_addresses(self.top, self.index, self.served, warnings))
         self.assertEqual(warnings, [])
 
     def test_a_ledger_that_cannot_be_read_is_a_warning_never_a_failure(self) -> None:
         root = _checkout(self.top, _ROWS)
         (root / moved.RECEIPT).unlink()
         warnings: list[str] = []
-        self.assertIsNone(graph_pages.moved_addresses(root, self.index, self.site, warnings))
+        self.assertIsNone(graph_pages.moved_addresses(root, self.index, self.served, warnings))
         self.assertEqual(warnings, ["the project map keeps no moved address: there is no build/card-moves.json (the "
                                     "ledger check writes none when the ledger is invalid)"])
 

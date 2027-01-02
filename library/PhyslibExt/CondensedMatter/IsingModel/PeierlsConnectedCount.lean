@@ -119,12 +119,12 @@ lemma pcl_exists_beta_ratio_lt_one (d : ℕ) :
   obtain ⟨β₀, hβ₀⟩ := h
   exact ⟨β₀, hβ₀⟩
 
-lemma pcl_peierls_long_range_order_of_count (hd : 2 ≤ d)
+lemma pcl_peierls_long_range_order_of_count
     (hCount : ∀ n : ℕ, ConnectedContourCount d n) :
     ∃ β₀ : ℝ, ∀ (n : ℕ) (β : ℝ), β₀ ≤ β →
       plusMeasure d n β 0 ≠ minusMeasure d n β 0 := by
   obtain ⟨β₀, hβ₀⟩ := pcl_exists_beta_ratio_lt_one d
-  refine pcc_peierls_long_range_order_of_connected hd ⟨β₀, fun n β hβ => ?_⟩
+  refine pcc_peierls_long_range_order_of_connected ⟨β₀, fun n β hβ => ?_⟩
   exact pcl_connectedContourCountBound_of_count n β (hβ₀ β hβ) (hCount n)
 
 end Ising

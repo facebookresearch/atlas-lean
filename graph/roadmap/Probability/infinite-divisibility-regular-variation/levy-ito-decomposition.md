@@ -1,6 +1,6 @@
 # Lévy–Itô decomposition
 
-Let $X$ be a [Lévy process](spectrally-negative-levy-processes/levy-process.md). Then there are $\gamma \in \mathbb R$, $\sigma \in \mathbb R$ and a measure $\nu$ on $\mathbb R \setminus \{0\}$ with $\int \min(1, y^2)\, \nu(dy) < \infty$ such that the jumps of $X$, $N_t = \sum_{s \le t,\ \Delta X_s \ne 0} \delta_{\Delta X_s}$, form a [Poisson point process](poisson-point-process-with-sigma-finite-intensity.md) of intensity $\nu$, there is a Brownian motion $B$ (Mathlib's [`IsBrownianReal`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Probability/BrownianMotion/Basic.lean#L301)) independent of $N$, and, almost surely, for all $t \ge 0$,
+Let $X$ be a [Lévy process](spectrally-negative-levy-processes/levy-process.md). Then there are $\gamma \in \mathbb R$, $\sigma \in \mathbb R$ and a measure $\nu$ on $\mathbb R \setminus \{0\}$ with $\int \min(1, y^2)\, \nu(dy) < \infty$ such that the jumps of $X$, $N_t = \sum_{s \le t,\ \Delta X_s \ne 0} \delta_{\Delta X_s}$, form a [Poisson point process](../point-processes/is-poisson-point-process.md) of intensity $\nu$, there is a Brownian motion $B$ (Mathlib's [`IsBrownianReal`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Probability/BrownianMotion/Basic.lean#L301)) independent of $N$, and, almost surely, for all $t \ge 0$,
 
 $$X_t = \sigma B_t + \gamma t + \int_{\{|y| > 1\}} y\, N_t(dy) + \int_{\{|y| \le 1\}} y\, \tilde N_t(dy).$$
 
@@ -15,7 +15,7 @@ $$E\bigl[e^{ipX_t}\bigr] = \exp\Bigl(t\Bigl(i\gamma p - \frac{\sigma^2 p^2}{2} +
 ## Depends on
 
 - [Lévy process](spectrally-negative-levy-processes/levy-process.md): $X$.
-- [Poisson point process with σ-finite intensity](poisson-point-process-with-sigma-finite-intensity.md): $N$.
+- [Poisson point process with σ-finite intensity](../point-processes/is-poisson-point-process.md): $N$.
 - [Compensated integrals against a Poisson point process](compensated-integrals-against-a-poisson-point-process.md): the compensated integrals.
 
 ## Proof depends on

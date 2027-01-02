@@ -1428,38 +1428,6 @@ private lemma entry13_cos_even (n m : ℕ) (hn2 : n = 2 * m) :
     ring
   rw [harg, Real.cos_nat_mul_pi]
 
-private lemma entry13_zeta_re (n : ℕ) (hn : 1 ≤ n) :
-    (∑' k : ℕ, (1 : ℝ) / (((k + 1 : ℕ) : ℝ) ^ (n + 1)))
-      = (riemannZeta (((n + 1 : ℕ)) : ℂ)).re := by
-  have hs : (1 : ℝ) < ((((n + 1 : ℕ)) : ℂ)).re := by
-    rw [← Complex.ofReal_natCast, Complex.ofReal_re]
-    have h : (1 : ℕ) < n + 1 := by omega
-    exact_mod_cast h
-  have hz := zeta_eq_tsum_one_div_nat_add_one_cpow
-    (s := (((n + 1 : ℕ)) : ℂ)) hs
-  have hsumC : Summable
-      (fun k : ℕ => (1 : ℂ) / ((k : ℂ) + 1) ^ (((n + 1 : ℕ)) : ℂ)) := by
-    have hbase : Summable
-        (fun k : ℕ => (1 : ℂ) / (k : ℂ) ^ (((n + 1 : ℕ)) : ℂ)) :=
-      Complex.summable_one_div_nat_cpow.mpr hs
-    have hshift := (summable_nat_add_iff 1).mpr hbase
-    have hfun : (fun k : ℕ => (1 : ℂ) / ((k : ℂ) + 1) ^ (((n + 1 : ℕ)) : ℂ))
-        = (fun k : ℕ => (1 : ℂ) / (((k + 1 : ℕ)) : ℂ) ^ (((n + 1 : ℕ)) : ℂ)) := by
-      funext k
-      simp only [Nat.cast_add_one]
-    rw [hfun]
-    exact hshift
-  have hre := Complex.re_tsum hsumC
-  rw [← hz] at hre
-  have hterm : ∀ k : ℕ, ((1 : ℂ) / ((k : ℂ) + 1) ^ (((n + 1 : ℕ)) : ℂ)).re
-      = (1 : ℝ) / (((k + 1 : ℕ)) : ℝ) ^ (n + 1) := by
-    intro k
-    rw [← Nat.cast_add_one, Complex.cpow_natCast, ← Nat.cast_pow,
-      ← Complex.ofReal_natCast, ← Complex.ofReal_one, ← Complex.ofReal_div,
-      Complex.ofReal_re, Nat.cast_pow]
-  rw [tsum_congr hterm] at hre
-  exact hre.symm
-
 private lemma entry13_const_term (n : ℕ) (hn : 1 ≤ n) :
     entry13s n * chapter9Clausen (n + 1) 0
       = Real.cos ((n : ℝ) * Real.pi / 2)
@@ -1468,10 +1436,16 @@ private lemma entry13_const_term (n : ℕ) (hn : 1 ≤ n) :
   · obtain ⟨m, hm⟩ := hev
     have hn2 : n = 2 * m := by omega
     have hCl := entry13_clausen_zero_of_even n m hn hn2
-    have hzeta := entry13_zeta_re n hn
     have hs := entry13s_even n m hn2
     have hc := entry13_cos_even n m hn2
-    rw [hCl, hzeta, hs, hc]
+    rw [hCl, hs, hc]
+    congr 1
+    refine (Complex.ofReal_re _).symm.trans (congrArg Complex.re ?_)
+    rw [Complex.ofReal_tsum, zeta_eq_tsum_one_div_nat_add_one_cpow (by
+      rw [Complex.natCast_re]
+      exact_mod_cast Nat.lt_succ_of_le hn)]
+    simp only [Complex.cpow_natCast]
+    simp
   · have hCl0 := entry13_clausen_zero_of_odd n hn hodd
     have hc0 := entry13_cos_odd n hodd
     rw [hCl0, hc0, mul_zero, zero_mul]

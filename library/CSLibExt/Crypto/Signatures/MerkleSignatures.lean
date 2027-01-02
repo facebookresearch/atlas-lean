@@ -458,18 +458,6 @@ section ForgeryBound
 variable {R : Type*} [Fintype X] [Nonempty X] [Fintype R] [Nonempty R]
 
 omit [Fintype X] [Nonempty X] [Fintype R] [Nonempty R] in
-/-- The success probability of a deterministic test on a uniform sample, as a sum of
-indicators. -/
-private theorem winProb_map_uniform_sum {Ω : Type*} [Fintype Ω] [Nonempty Ω] (g : Ω → Bool) :
-    winProb ((Cslib.Probability.PMF.uniformOfFintype Ω).map g) =
-      (∑ ω, if g ω = true then (1 : ℝ) else 0) / Fintype.card Ω := by
-  classical
-  rw [winProb_map_uniform, card_filter, Nat.cast_sum]
-  congr 1
-  refine sum_congr rfl fun ω _ => ?_
-  split_ifs <;> simp
-
-omit [Fintype X] [Nonempty X] [Fintype R] [Nonempty R] in
 /-- Re-randomizing one key of a family: `∑ x, ∑ sk, G (update sk j x) = |K| · ∑ sk, G sk`. -/
 private theorem sum_sum_update {K : Type*} [Fintype K] {N : ℕ} (j : Fin N)
     (G : (Fin N → K) → ℝ) :
@@ -525,13 +513,8 @@ theorem winProb_forgeGame_le [NeZero ℓ] (N : ℕ) [NeZero N] (F : Forger X Y A
       N * winProb (Lamport.forgeGame f (reduction f H h N F)) +
         winProb (keyMismatchGame f H h N F) := by
   classical
-  have hlg : winProb (Lamport.forgeGame f (reduction f H h N F)) =
-      (∑ ω : (Fin ℓ × Bool → X) × Fin N × (Fin N → Fin ℓ × Bool → X) × R,
-        if decide ((reduction f H h N F).Wins f ω.1 ω.2) = true then (1 : ℝ) else 0) /
-        Fintype.card ((Fin ℓ × Bool → X) × Fin N × (Fin N → Fin ℓ × Bool → X) × R) :=
-    winProb_map_uniform_sum _
-  rw [forgeGame, keyMismatchGame_eq, winProb_map_uniform_sum, winProb_map_uniform_sum, hlg]
-  simp only [Fintype.card_prod, Fintype.card_fin, Nat.cast_mul]
+  simp only [forgeGame, Lamport.forgeGame, keyMismatchGame_eq, winProb_map_uniform,
+    natCast_card_filter, Fintype.card_prod, Fintype.card_fin, Nat.cast_mul]
   -- the reduction wins whenever the forger wins at the guessed index with the honest key
   have step1 : ∀ (x : Fin ℓ × Bool → X) (j : Fin N) (skO : Fin N → Fin ℓ × Bool → X) (r : R),
       (if (win f H h F (Function.update skO j x) r &&

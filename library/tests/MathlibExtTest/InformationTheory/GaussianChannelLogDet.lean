@@ -27,7 +27,7 @@ example :
             (multivariateGaussian 0 (1 : Matrix (Fin 2) (Fin 2) ℝ)),
           inferInstance⟩ :
           ProbabilityMeasure (EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 2))) = 0 :=
-  measureMutualInformation_gaussianInput_zero _ PosDef.one
+  measureMutualInformation_gaussianInput_zero _ 1
 
 /-- The general formula agrees at `K = 0`: the log-determinant ratio is `log 1 = 0`. -/
 example :

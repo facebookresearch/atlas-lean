@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/probabilistic-graphical-models/s-admissibility.md"}], "id": "af_47b4838f32c3063a18192055", "extensions": {"org.atlas-wiki": {"kind": "def", "counterpart": [{"atlas": "Cslib.MachineLearning.GraphicalModels.SelectionDiagram.SAdmissible", "relation": "variant"}]}}}

@@ -15,10 +15,12 @@ public import Mathlib.Algebra.Polynomial.Degree.SmallDegree
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Tactic
+import MathlibExt.NumberTheory.PolynomialFactorCertificates
 
 namespace MetaMathlibExt
 namespace LeidenPrimeNorms
-open Polynomial
+open Polynomial PolynomialFactorCertificates
+open Polynomial renaming ofCoeffList → pol
 /-- **Indices of the primes below 200.** There are 46 such primes. -/
 public abbrev I := Fin 46
 /-- **The primes below 200**, listed in increasing order and indexed by `I`. -/
@@ -29,39 +31,6 @@ public instance primeAt (i : I) : Fact (primes i).Prime := ⟨(by decide +kernel
     (primes i).Prime) i⟩
 /-- **The prime field** $\mathbb F_p$ for the prime $p$ = `primes i`. -/
 public abbrev K (i : I) := ZMod (primes i)
-private def add {A : Type*} [Semiring A] : List A → List A → List A
-  | [],l => l
-  | a::l,[] => a::l
-  | a::l,b::r => (a+b)::add l r
-private def prod {A : Type*} [Semiring A] [DecidableEq A] : List A → List A → List A
-  | [],_ => []
-  | a::l,r => add (r.map (a*·)) (if l=[] then [] else 0::prod l r)
-private noncomputable def pol {A : Type*} [CommRing A] : List A → A[X]
-  | [] => 0
-  | a::l => C a+X*pol l
-private lemma pAdd {A : Type*} [CommRing A] (l r : List A) : pol (add l r)=pol l+pol r := by
-  induction l generalizing r with
-  | nil => simp [add,pol]
-  | cons a l ih => cases r <;> simp [add,pol,ih]; ring
-private lemma pScale {A : Type*} [CommRing A] (a : A) (l : List A) :
-    pol (l.map (a*·))=C a*pol l := by
-  induction l with
-  | nil => simp [pol]
-  | cons b l ih => simp [pol,ih]; ring
-private lemma pProd {A : Type*} [CommRing A] [DecidableEq A] (l r : List A) : pol
-    (prod l r)=pol l*pol r := by
-  induction l with
-  | nil => simp [prod,pol]
-  | cons a l ih =>
-    rw [prod,pAdd,pScale,pol]; split
-    · rename_i eq; subst l; simp [pol]
-    · rw [pol,ih]; simp; ring
-private def compose {A : Type*} [CommRing A] [DecidableEq A] (l : List (List A)) := l.foldr prod [1]
-private lemma productProof {A : Type*} [CommRing A] [DecidableEq A] (l : List (List A)) : pol
-    (compose l)=(l.map pol).prod := by
-  induction l with
-  | nil => simp [compose,pol]
-  | cons a l ih => change pol (prod a (compose l))=_; rw [pProd,ih]; rfl
 /-- **Codes of monic polynomials.** A code `(n,a,b,c,d)` with $1\le n\le4$ stands for the
 monic polynomial of degree $n$ whose lower coefficients, from the constant term up, are the
 first $n$ of $a,b,c,d$; see `list`. -/
@@ -73,25 +42,6 @@ public def list (i : I) (f : F) : List (K i) := let (n,a,b,c,d):=f
   if n=1 then [a,1] else if n=2 then [a,b,1] else if n=3 then [a,b,c,1] else [a,b,c,d,1]
 /-- **The polynomial of a code** over $\mathbb F_p$, with coefficient list `list i f`. -/
 public noncomputable def poly (i : I) (f : F) := pol (list i f)
-private def evalL {A : Type*} [CommRing A] (x : A) : List A → A
-  | [] => 0
-  | a::l => a+x*evalL x l
-private lemma ev {A : Type*} [CommRing A] (x : A) (l : List A) : (pol l).eval x=evalL x l := by
-  induction l with
-  | nil => simp [pol,evalL]
-  | cons a l ih => simp [pol,evalL,ih]
-private lemma mon (i : I) (f : F) : (poly i f).Monic := by
-  rcases f with ⟨n,a,b,c,d⟩; unfold poly list; dsimp only
-  split_ifs <;> simp only [pol,map_one,mul_zero,add_zero,mul_one] <;> monicity!
-private lemma deg (i : I) (f : F) (h : 1 ≤ f.1 ∧ f.1 ≤ 4) : (poly i f).natDegree=f.1 := by
-  rcases f with ⟨n,a,b,c,d⟩; dsimp only at h ⊢; obtain ⟨lo,hi⟩:=h
-  interval_cases n <;> norm_num only [poly,list,pol,ite_true,ite_false,
-      map_one,mul_zero,add_zero,mul_one] <;> compute_degree!
-private def noRoot (i : I) (f : F) := (List.finRange (primes i)).all fun j => evalL (j.val:K i)
-    (list i f) != 0
-private lemma nor (i : I) (f : F) (h : noRoot i f = true) (x : K i) : ¬(poly i f).IsRoot x := by
-  have t:=List.all_eq_true.mp h ⟨x.val,ZMod.val_lt x⟩ (List.mem_finRange _)
-  simp only [bne_iff_ne,ne_eq,ZMod.natCast_zmod_val] at t; rwa [Polynomial.IsRoot.def,poly,ev]
 /-- **The cubic** $X^3+X+1$ over $\mathbb F_p$. The Boolean argument is not used. -/
 public noncomputable def target (i : I) (_b : Bool) : (K i)[X] := X^3+X+1
 private def f0at0 : List F := [(3,1,1,0,0)]
@@ -155,22 +105,16 @@ when a factor repeats. The Boolean argument is not used. -/
 public def tag (i : I) (_b : Bool) := (![2,1,2,2,1,1,1,2,1,1,3,1,2,1,0,1,2,1,0,2,1,1,1,1,2,2,2,2,
     2,2,1,0,1,1,0,1,2,2,1,0,1,1,2,2,1,1]:I → ℕ) i
 private def ok (i : I) (_b : Bool) (f : F) := decide (1≤f.1 ∧ f.1≤3) &&
-  (if f.1=1 then true else noRoot i f)
+  (if f.1=1 then true else hasNoRoot (primes i) f)
 private lemma factorGood (i : I) (b : Bool) (f : F) (h : ok i b f = true) :
     Irreducible (poly i f) := by
   simp only [ok,Bool.and_eq_true,decide_eq_true_eq] at h
-  have bounds : 1≤f.1 ∧ f.1≤3 := h.1
-  have d:=deg i f ⟨bounds.1,by omega⟩
-  by_cases one:f.1=1
-  · apply irreducible_of_degree_eq_one
-    rw [Polynomial.degree_eq_natDegree (mon i f).ne_zero,d,one]; rfl
-  have nr : noRoot i f=true := by simpa only [ite_eq_right one] using h.2
-  apply irreducible_of_degree_le_three_of_not_isRoot _ (nor i f nr); rw [d,Finset.mem_Icc]; omega
+  exact irrSmall (primes i) f h.1 h.2
 private def coeffList (i : I) (_b : Bool) : List (K i) := [1,1,0,1]
 private lemma targets (i : I) (b : Bool) : pol (coeffList i b)=target i b := by
-  cases b <;> simp [coeffList,target,pol] <;> ring
-private def check (i : I) (b : Bool) := decide (compose ((factors i b).map (list i))=coeffList i
-    b) && (factors i b).all (ok i b)
+  simp [coeffList,target,ofCoeffList_cons]; ring
+private def check (i : I) (b : Bool) :=
+  checkFactors (primes i) (factors i b) (coeffList i b) (ok i b)
 private lemma cert0 : ∀ (j:Fin 8) (b:Bool),check (Fin.ofNat 46 (0+j.val)) b=true := by
   decide +kernel
 private lemma cert8 : ∀ (j:Fin 8) (b:Bool),check (Fin.ofNat 46 (8+j.val)) b=true := by
@@ -209,11 +153,9 @@ private lemma checked (i : I) (b : Bool) : check i b=true := by
   exact e ▸ cert40 j b
 private lemma fact (i : I) (b : Bool) : ((factors i b).map (poly i)).prod=target i b ∧
     ∀ f∈factors i b,(poly i f).Monic ∧ Irreducible (poly i f) ∧ (poly i f).natDegree=f.1 := by
-  have h:=checked i b; simp only [check,Bool.and_eq_true,decide_eq_true_eq,List.all_eq_true] at h
-  constructor
-  · have v:=congrArg pol h.1; rw [productProof,List.map_map,targets] at v; exact v
-  · intro f hf; have v:=h.2 f hf; refine ⟨mon i f,factorGood i b f v,deg i f ?_⟩
-    simp only [ok,Bool.and_eq_true,decide_eq_true_eq] at v; omega
+  refine checkFactors_sound (primes i) (factors i b) (coeffList i b) (ok i b) (checked i b)
+    (targets i b) (factorGood i b) ?_
+  intro f hf; simp only [ok,Bool.and_eq_true,decide_eq_true_eq] at hf; omega
 private lemma coverage (p : ℕ) (hp : p ≤ 199) : p.Prime ↔ ∃ i,primes i=p := by
   exact (by decide +kernel : ∀ p:Fin 200,p.val.Prime ↔ ∃ i,primes i=p.val) ⟨p,by omega⟩
 /-- **The norm form** $x^2+xy+8y^2$ of discriminant $-31$. -/
@@ -260,29 +202,9 @@ private lemma count (n b : ℕ) (hb : 4 * n < 31 * (b + 1) ^ 2) : reps n = sumY 
       have bd:=hBound hb h.1; dsimp only at bd; omega
     right_inv := by rintro ⟨i,y⟩; apply pairEq (by apply Fin.ext; dsimp; omega); rfl }
   rw [reps,Nat.card_congr ev,Nat.card_sigma]; simp [sumY,Nat.card_eq_fintype_card]
-private def unpack (i : I) (l : List (K i)) : F := (l.length-1,
-  (l.getD 0 0).val,(if 1<l.length-1 then (l.getD 1 0).val else 0),
-  (if 2<l.length-1 then (l.getD 2 0).val else 0),
-  (if 3<l.length-1 then (l.getD 3 0).val else 0))
-private lemma nth {A : Type*} [CommRing A] (l : List A) (j : ℕ) : (pol l).coeff j=l.getD j 0 := by
-  induction l generalizing j with
-  | nil => simp [pol]
-  | cons a l ih => cases j <;> simp [pol,Polynomial.coeff_X_mul,Polynomial.coeff_C,ih]
-private lemma recover (i : I) (f g : F) (df : (poly i f).natDegree = f.1)
-    (dg : (poly i g).natDegree = g.1)
-    (ef : unpack i (list i f) = f) (eg : unpack i (list i g) = g)
-    (e : poly i f = poly i g) : f=g := by
-  have nd : (list i f).length-1=(list i g).length-1 := by
-    have h:=congrArg Polynomial.natDegree e; rw [df,dg] at h
-    exact (congrArg Prod.fst ef).trans (h.trans (congrArg Prod.fst eg).symm)
-  have h (j:ℕ) : (list i f).getD j 0=(list i g).getD j 0 := by
-    rw [←nth,←nth]; exact congrArg (fun p:(K i)[X] => p.coeff j) e
-  rw [←ef,←eg]; unfold unpack; rw [nd,h 0,h 1,h 2,h 3]
 private lemma recoverAll (i : I) (b : Bool) : Set.InjOn (poly i) {f | f∈factors i b} := by
-  have ok : ∀ f∈factors i b,unpack i (list i f)=f :=
-    (by decide +kernel : ∀ (i:I) (b:Bool),∀ f∈factors i b,unpack i (list i f)=f) i b
-  intro f hf g hg eq
-  exact recover i f g ((fact i b).2 f hf).2.2 ((fact i b).2 g hg).2.2 (ok f hf) (ok g hg) eq
+  refine injOn (primes i) (factors i b) (fun f hf => ((fact i b).2 f hf).2.2) ?_
+  exact (by decide +kernel : ∀ (i:I) (b:Bool),∀ f∈factors i b,unpack (primes i) (list i f)=f) i b
 /-- **Degree pattern of each factorization type**: $[1,1,1]$, $[1,2]$, $[3]$, and the empty
 list for the type with a repeated factor. -/
 public def part : Fin 4 → List ℕ := ![[1,1,1],[1,2],[3],[]]

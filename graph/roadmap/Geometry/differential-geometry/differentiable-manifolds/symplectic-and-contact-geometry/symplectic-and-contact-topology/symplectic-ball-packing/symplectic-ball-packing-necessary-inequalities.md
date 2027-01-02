@@ -11,14 +11,13 @@ The pairwise inequality is Gromov's two ball theorem, which the source states as
 ## Depends on
 
 - Standard symplectic form, smooth neighbourhood embeddings of closed balls and capacity normalization.
+- [Symplectic packing of closed balls](symplectic-packing-of-closed-balls.md)
 
 ## Proof depends on
 
 - Volume preservation and the pairwise capacity obstruction for two disjoint source balls.
-
-## Expansion
-
-Keep the pairwise obstruction separate from volume (the latter alone does not bound each pairwise sum).
+- [Strict volume inequality for symplectic ball packings](strict-volume-inequality-for-symplectic-ball-packings.md)
+- [Pairwise capacity obstruction for higher-dimensional symplectic ball packing](symplectic-ball-packing-pairwise-obstruction.md)
 
 ## Sources
 

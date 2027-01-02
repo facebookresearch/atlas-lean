@@ -1,30 +1,24 @@
 # Emptiness of class automata on data words is undecidable
 
-A class automaton relabels a data word by a letter-to-letter transducer and requires a regular condition to hold for every data class together with its context; no algorithm decides whether such an automaton accepts any data word, while the restricted data automata have decidable emptiness.
+**Theorem (Bojańczyk and Lasota).** There is no algorithm that, given a class automaton on finite data words by finite-state descriptions of its letter-to-letter transducer and regular class condition, decides whether it accepts no data word. The input and work alphabets are finite and are part of the automaton description. Emptiness is also undecidable for class automata on finite ordered data trees.
 
-A *data word* over a finite alphabet $\Sigma$ is a word $w\in\Sigma^*$ with an equivalence relation $\sim$ on its positions, whose classes stand for positions carrying equal data values (data trees are defined in the same way). A *class automaton* is given by an input alphabet $\Sigma$, a work alphabet $\Gamma$, a nondeterministic letter-to-letter transducer $f$ from $\Sigma$ to $\Gamma$, and a regular *class condition* $L\subseteq(\Gamma\times\{0,1\})^*$. It accepts $(w,\sim)$ if some output $v\in f(w)$ satisfies $v\otimes X\in L$ for every class $X$, where $v\otimes X$ marks the positions of $X$ by $1$ and all others by $0$. A *data automaton* is the special case where the condition may only inspect the positions of the class: it is a language over $\Gamma$ applied to the subsequence $v|_X$.
+## Proof idea
 
-**Theorem (Bojańczyk and Lasota).** Emptiness of class automata on data words, and hence on data trees, is undecidable.
+Reduce two-counter machine halting to **nonemptiness**. The machine starts with both counters zero, and it halts when it enters its designated halt state, regardless of the final counter values. Universality gives undecidability of halting for machines with specified initial counter values. To use the zero-initialized version, prepend a finite sequence of increments that sets up those values before entering the original initial state.
 
-The source gives two reasons: class automata capture every unary XPath query over data trees (Theorem 1 of arXiv:1201.0597v2), and XPath satisfiability is undecidable already on data words; and runs of two-counter machines can be encoded directly.
+From the machine, effectively construct a class automaton whose accepted words are halting instruction traces with data classes certifying the counter updates and zero tests. The transducer checks the finite-control path. Each increment creates a token represented by a data class; a decrement must close one live token for the same counter, and a zero test cannot occur while any token for that counter is live. The construction accepts some data word exactly when the machine halts. An emptiness decider would therefore decide halting by negating its answer.
 
-By contrast, emptiness is decidable for data automata (Bojańczyk, David, Muscholl, Schwentick and Segoufin) and for class automata with Wu's *priority* class condition, which corresponds to priority multicounter automata (Wu).
+For the tree result, use the automata produced by this reduction: all their accepted words are nonempty because every trace ends with a separate end marker. Represent each nonempty word by a rooted path, with its positions ordered from root to leaf and with the same data equivalence relation. A regular word test lifts effectively to a regular tree test on paths: a bottom-up automaton stores the state transformation induced by the suffix below and including the current node, composes it with the transition for the next label when moving to its parent, and tests the result at the root. Apply this lifting to the synchronized input-output language of the transducer and to the marked class condition. Reject nonpaths in the transducer. This preserves nonemptiness.
 
 ## Depends on
 
-- [Register automata on data words](../../../automata-and-formal-languages/tree-weighted-and-data-automata/register-automata-on-data-words/part-01/part-01/register-automata-on-data-words.md)
-- [Rational relations and transducers](../../../automata-and-formal-languages/regular-languages-and-finite-automata/rational-relations-and-transductions/part-01/rational-relations-and-transducers.md)
-- [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Class automata on data words and trees](class-automata-on-data-words-and-trees.md)
 
 ## Proof depends on
 
 - [Two-counter machines are universal](../../../equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
-
-## Expansion
-
-Both sources note that emptiness can be shown undecidable directly by encoding runs of two-counter machines in data words, since the class condition sees the whole relabeled word around each marked class; neither writes the encoding out. The route given in detail is the main theorem of Bojańczyk and Lasota, which translates every unary XPath query over data trees into a class automaton, combined with the undecidability of XPath satisfiability over data words (Benedikt, Fan and Geerts).
+- [Two-counter halting reduces to class-automaton nonemptiness](two-counter-halting-to-class-automaton-nonemptiness.md)
 
 ## Sources
 
-- Mikołaj Bojańczyk and Sławomir Lasota, "An extension of data automata that captures XPath", *Logical Methods in Computer Science* 8(1), 2012, paper 5, doi:[10.2168/LMCS-8(1:5)2012](https://doi.org/10.2168/LMCS-8(1:5)2012); read in arXiv:1201.0597v2 ([arXiv](https://arxiv.org/abs/1201.0597v2)): Section 3 (the definition of class automata, the paragraph "Comparison to data automata", which states the undecidability of emptiness, and Theorem 1) and the introduction.
-- Zhilin Wu, "A Decidable Extension of Data Automata", in *Proceedings of GandALF 2011*, Electronic Proceedings in Theoretical Computer Science 54, 2011, pp. 116–130, doi:[10.4204/EPTCS.54.9](https://doi.org/10.4204/EPTCS.54.9); read in arXiv:1106.1235v1 ([arXiv](https://arxiv.org/abs/1106.1235v1)): the abstract and introduction (undecidability of class automata, the priority class condition).
+- Mikołaj Bojańczyk and Sławomir Lasota, [An extension of data automata that captures XPath](https://arxiv.org/html/1201.0597v2), *Logical Methods in Computer Science* 8(1), article 5, 2012. Section 3, “Comparison to data automata,” states undecidability and notes the direct proof by encoding two-counter runs; Section 2, “Binary trees,” treats words as trees with at most one child per node.

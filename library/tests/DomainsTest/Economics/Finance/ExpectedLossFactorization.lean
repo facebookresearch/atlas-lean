@@ -32,7 +32,7 @@ example {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasur
   have h := expectedLoss_eq_pd_mul_lgd_mul_ead (μ := μ) (D := Set.univ)
     (EAD := fun _ => (200 : ℝ)) (LGD := fun _ => (0.45 : ℝ))
     (ead := (200 : ℝ)) (lgd := (0.45 : ℝ))
-    MeasurableSet.univ hμuniv (fun _ _ => rfl) (fun _ _ => rfl) hInt hIntLGD
+    MeasurableSet.univ hμuniv (fun _ _ => rfl) (fun _ _ => rfl)
   have hPD : defaultProbability μ Set.univ = 1 := by
     simp only [defaultProbability, Measure.real, IsProbabilityMeasure.measure_univ,
       ENNReal.toReal_one]
@@ -54,7 +54,7 @@ example {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasur
   have h := expectedLoss_eq_defaultProbability_mul_condExpectedLGD_mul_ead
     (μ := μ) (D := Set.univ)
     (EAD := fun _ => (200 : ℝ)) (LGD := fun _ => (0.45 : ℝ)) (ead := (200 : ℝ))
-    MeasurableSet.univ hμuniv (fun _ _ => rfl) hInt hIntLGD
+    MeasurableSet.univ hμuniv (fun _ _ => rfl)
   have hPD : defaultProbability μ Set.univ = 1 := by
     simp only [defaultProbability, Measure.real, IsProbabilityMeasure.measure_univ,
       ENNReal.toReal_one]
@@ -140,7 +140,6 @@ example : expectedLoss μ4 D4 ead4 lgd4 = 45 := by
   have h := expectedLoss_eq_pd_mul_lgd_mul_ead (μ := μ4) (D := D4)
     (EAD := ead4) (LGD := lgd4) (ead := (200 : ℝ)) (lgd := (0.45 : ℝ))
     (DiscreteMeasurableSpace.forall_measurableSet _) hμD ead4_eq_on_D4 lgd4_eq_on_D4
-    hInt hIntLGD
   rw [defaultProbability_μ4_D4] at h
   exact h.trans (by norm_num)
 

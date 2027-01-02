@@ -20,6 +20,10 @@ open MetaMathlibExt.BitstringEncoding
 
 example : independentSetBZeroCPGDec ∈ Cslib.Complexity.NP := independentSetBZeroCPG_mem_NP
 
+-- Run the decoded check on the same framed pair as `mem_NP_of_polyRaw`, rejecting failed decodes.
+private def verify (q : Bits × Bits) : Bool :=
+  (bitDecode (delimit q.1 ++ q.2)).elim false check
+
 -- Empty certificate, although every one of the 1024 isolated vertices must be selected.
 example : verify (bitEncode ((1024, [], 1024) : IndependentSetBZeroCPGInstance), []) = true := by
   decide

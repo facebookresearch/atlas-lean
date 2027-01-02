@@ -8,6 +8,7 @@ Thus $f$ is real stable if and only if $bc-ad\ge0$. In particular the case $bc=a
 
 ## Depends on
 
+- [Multivariate polynomials over a commutative semiring](../../../polynomials/multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md)
 - [Real stable polynomials](../is-real-stable.md)
 - [Rayleigh difference of a polynomial](rayleigh-difference.md)
 - [Leibniz formula for the determinant](../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md)
@@ -16,11 +17,11 @@ Thus $f$ is real stable if and only if $bc-ad\ge0$. In particular the case $bc=a
 
 - [Rayleigh differences after separating one variable](rayleigh-difference-in-the-remaining-variables.md)
 - [The Rayleigh difference criterion for real stability](all-real-points.md)
-- In Example 5.7, Brändén evaluates the mixed Rayleigh difference of the displayed bivariate polynomial as the negative determinant of its coefficient matrix.
 
 ## Expansion
 
-Formalize the determinant form of the Rayleigh test in Brändén, Example 5.7 (v4, p. 10).
+- The identity $\Delta_{12}(f)=\Delta_{21}(f)=bc-ad$, where $bc-ad$ is the negative of the coefficient determinant (Brändén, Example 5.7, v4, p. 10).
+- Nonnegativity of $\Delta_{11}(f)$ and $\Delta_{22}(f)$ at every point of $\mathbb R^2$.
 
 ## Related results
 

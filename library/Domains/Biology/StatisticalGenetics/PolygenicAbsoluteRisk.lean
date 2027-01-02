@@ -80,16 +80,6 @@ noncomputable def absoluteRisk (β Z : Fin K → ℝ) (I₀ : ℝ → ℝ)
 
 variable {a s : ℝ} {β Z : Fin K → ℝ} {I₀ : ℝ → ℝ} {m : ℝ → (Fin K → ℝ) → ℝ}
 
-/-- **Forward-horizon absolute risk as a set integral.** For `s ≥ 0`, the oriented integral in
-`absoluteRisk` equals the Lebesgue integral of the same integrand over `(a, a+s]`, with no further
-assumptions. The integrand represents the disease event density when the hazards are nonnegative
-and interval-integrable on the horizon. -/
-theorem absoluteRisk_eq_integral_Ioc (hs : 0 ≤ s) :
-    absoluteRisk β Z I₀ m a s = ∫ u in Ioc a (a + s),
-      (I₀ u * Real.exp (β ⬝ᵥ Z)) *
-        Real.exp (-(∫ v in a..u, I₀ v * Real.exp (β ⬝ᵥ Z) + m v Z)) :=
-  intervalIntegral.integral_of_le (le_add_of_nonneg_right hs)
-
 private theorem continuousOn_eventFree {h : ℝ → ℝ} {b : ℝ} (hh : IntervalIntegrable h volume a b) :
     ContinuousOn (fun u ↦ Real.exp (-(∫ v in a..u, h v))) (uIcc a b) :=
   Real.continuous_exp.comp_continuousOn
@@ -155,7 +145,7 @@ theorem absoluteRisk_mem_Ico (hs : 0 ≤ s) (hI₀ : IntervalIntegrable I₀ vol
   let S (u : ℝ) := Real.exp (-(∫ v in a..u, I₀ v * Real.exp (β ⬝ᵥ Z) + m v Z))
   have hab := le_add_of_nonneg_right (a := a) hs
   refine ⟨?_, ?_⟩
-  · rw [absoluteRisk_eq_integral_Ioc hs]
+  · rw [absoluteRisk, intervalIntegral.integral_of_le hab]
     refine setIntegral_nonneg measurableSet_Ioc fun u hu ↦ ?_
     exact mul_nonneg (mul_nonneg (hI₀_nonneg u ⟨hu.1.le, hu.2⟩) (Real.exp_pos _).le)
       (Real.exp_pos _).le
@@ -288,16 +278,6 @@ theorem absoluteRisk_not_proportional_relativeRisk (hZ : Z ≠ 0) (hs : 0 ≤ s)
   rw [hc γ, hg, Real.exp_log (by positivity), hmul] at h
   exact lt_irrefl 1 h
 
-/-- **Mean disease hazard at age `a`.** Under a covariate measure `F a`, the integral of the
-proportional disease hazard equals the age-`a` baseline times the integral of relative risk.
-This is an identity of Bochner integrals; no normalization of `F a` is needed.
-
-Source: Chatterjee, Shi and García-Closas (2016), Box 1, equation for overall incidence. -/
-theorem integral_disease_hazard_eq (β : Fin K → ℝ) (I₀ : ℝ → ℝ)
-    (F : ℝ → Measure (Fin K → ℝ)) (a : ℝ) :
-    (∫ z, I₀ a * Real.exp (β ⬝ᵥ z) ∂(F a)) = I₀ a * ∫ z, Real.exp (β ⬝ᵥ z) ∂(F a) :=
-  MeasureTheory.integral_const_mul _ _
-
 /-- **Baseline-hazard recovery.** Given coefficients `β`, suppose the age-`a` at-risk covariate
 law `F a` is a probability measure and the relative risk is integrable under `F a`. Its mean is
 strictly positive. A registry incidence `Ibar` equals the mean of the covariate-specific disease
@@ -312,6 +292,6 @@ theorem baseline_hazard_eq_div_iff (β : Fin K → ℝ) (I₀ : ℝ → ℝ)
       (I₀ a = Ibar / (∫ z, Real.exp (β ⬝ᵥ z) ∂(F a)) ↔
         Ibar = ∫ z, I₀ a * Real.exp (β ⬝ᵥ z) ∂(F a)) := by
   have hpos := integral_exp_pos hRR
-  exact ⟨hpos, by rw [integral_disease_hazard_eq, eq_div_iff hpos.ne', eq_comm]⟩
+  exact ⟨hpos, by rw [MeasureTheory.integral_const_mul, eq_div_iff hpos.ne', eq_comm]⟩
 
 end Domains.Biology.StatisticalGenetics.PolygenicAbsoluteRisk

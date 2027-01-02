@@ -13,15 +13,8 @@ over the fibre $T_x$, the iterated circle integral with every coordinate circle 
 
 ## Proof depends on
 
-None.
-
-## Proof outline
-
-Changing one coordinate $x_j$ along a segment in $U$ changes only the $j$th circle of the fibre, and the one-variable Cauchy theorem for two concentric circles of an annulus on which the integrand is holomorphic in $z_j$ leaves the integral unchanged. Any two points of the open connected set $U$ are joined by finitely many such steps.
-
-## Expansion
-
-A good expansion adds a page for the one-variable Cauchy theorem that the integrals of a function holomorphic on an annulus over two concentric circles in it are equal, and links it under `## Proof depends on`.
+- [Cauchy–Goursat on an annulus with continuous boundary values](annular-cauchy-goursat-with-boundary-continuity.md)
+- [Taking one coordinate outside a torus integral](one-coordinate-of-a-torus-integral.md)
 
 ## Sources
 

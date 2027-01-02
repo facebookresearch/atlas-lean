@@ -17,9 +17,8 @@ public import CSLibExt.Complexity.NPComplete.MultiPurposeJobShopThreeJobsDefs
 /-!
 # MULTIPURPOSE-MACHINE JOB SHOP JMPM2|chains;p_ij=1|ΣC_i: definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.MultiPurposeUnitJobShopChainsCompletionTimeWanted` use, moved here
-from that module so that their proofs can import them from `CSLibExt`.
+Definitions for `JMPM2|chains;p_ij=1|ΣC_i`. The proofs that the problem is in NP and that SAT
+reduces to it import this module.
 
 INSTANCE: `m = 2` machines `M₁, M₂`; jobs, each a chain of `n_j ≥ 1` unit-time operations
 `O_{j1}, …, O_{jn_j}`, where each operation `O_{jk}` has a nonempty set `μ_{jk} ⊆ {M₁, M₂}` of

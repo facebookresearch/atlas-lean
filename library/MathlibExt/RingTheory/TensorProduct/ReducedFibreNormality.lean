@@ -34,92 +34,12 @@ public import Mathlib.RingTheory.TensorProduct.Quotient
 public import Mathlib.RingTheory.Localization.Away.Basic
 public import Mathlib.RingTheory.IntegralClosure.IntegrallyClosed
 import Mathlib.RingTheory.Polynomial.RationalRoot
-import Mathlib.RingTheory.Polynomial.ScaleRoots
+import MathlibExt.RingTheory.IntegralClosure.IsIntegrallyClosedInAway
 
 @[expose] public section
 
 open scoped TensorProduct
 open Polynomial
-
-private theorem pow_natDegree_mem_of_aeval_scaleRoots_eq_zero_aux {B : Type*} [CommRing B]
-    {p : B[X]} (hp : p.Monic) {s b : B} (I : Ideal B) (hs : s ∈ I)
-    (h : aeval b (p.scaleRoots s) = 0) : b ^ p.natDegree ∈ I := by
-  have hsum : aeval b (p.scaleRoots s) =
-      ∑ i ∈ Finset.range ((p.scaleRoots s).natDegree + 1), (p.scaleRoots s).coeff i * b ^ i := by
-    rw [aeval_def, eval₂_eq_sum_range]
-    rfl
-  rw [h, natDegree_scaleRoots, Finset.sum_range_succ, coeff_scaleRoots, Nat.sub_self, pow_zero,
-    mul_one, hp.coeff_natDegree, one_mul] at hsum
-  have hrest : (∑ i ∈ Finset.range p.natDegree, (p.scaleRoots s).coeff i * b ^ i) ∈ I := by
-    refine sum_mem fun i hi => ?_
-    rw [Finset.mem_range] at hi
-    refine Ideal.mul_mem_right _ _ ?_
-    rw [coeff_scaleRoots]
-    refine Ideal.mul_mem_left _ _ ?_
-    exact Ideal.pow_mem_of_mem I hs (p.natDegree - i) (by omega)
-  have hb : b ^ p.natDegree =
-      -(∑ i ∈ Finset.range p.natDegree, (p.scaleRoots s).coeff i * b ^ i) :=
-    eq_neg_of_add_eq_zero_right hsum.symm
-  rw [hb]
-  exact I.neg_mem_iff.mpr hrest
-
-private theorem mem_span_of_isIntegral_mk_aux {B : Type*} [CommRing B] (ϖ : B)
-    [IsReduced (B ⧸ Ideal.span {ϖ})]
-    (L : Type*) [CommRing L] [Algebra B L] [IsLocalization.Away ϖ L]
-    (hinj : Function.Injective (algebraMap B L))
-    (m : ℕ) (b : B)
-    (hz : IsIntegral B (IsLocalization.mk' L b (⟨ϖ ^ (m + 1), m + 1, rfl⟩ :
-      Submonoid.powers ϖ))) :
-    b ∈ Ideal.span {ϖ} := by
-  obtain ⟨p, hp, hpz⟩ := hz
-  have h1 := scaleRoots_aeval_eq_zero_of_aeval_mk'_eq_zero hpz
-  rw [aeval_algebraMap_apply L b, map_eq_zero_iff _ hinj] at h1
-  have hbn : b ^ p.natDegree ∈ Ideal.span {ϖ} :=
-    pow_natDegree_mem_of_aeval_scaleRoots_eq_zero_aux hp (Ideal.span {ϖ})
-      (Ideal.pow_mem_of_mem _ (Ideal.subset_span (Set.mem_singleton ϖ)) (m + 1)
-        (Nat.succ_pos m)) h1
-  rw [← Ideal.Quotient.eq_zero_iff_mem]
-  apply IsReduced.eq_zero
-  refine ⟨p.natDegree, ?_⟩
-  have := (Ideal.Quotient.eq_zero_iff_mem (I := Ideal.span {ϖ})).mpr hbn
-  simpa only [map_pow] using this
-
-private theorem isIntegrallyClosedIn_of_isReduced_quotient_span_singleton_aux
-    {B : Type*} [CommRing B] (ϖ : B) (hϖ : ϖ ∈ nonZeroDivisors B)
-    [IsReduced (B ⧸ Ideal.span {ϖ})]
-    (L : Type*) [CommRing L] [Algebra B L] [IsLocalization.Away ϖ L] :
-    IsIntegrallyClosedIn B L := by
-  have hle : Submonoid.powers ϖ ≤ nonZeroDivisors B := (Submonoid.powers_le).mpr hϖ
-  have hinj : Function.Injective (algebraMap B L) := IsLocalization.injective L hle
-  rw [isIntegrallyClosedIn_iff]
-  refine ⟨hinj, ?_⟩
-  suffices key : ∀ (m : ℕ) (b : B),
-      IsIntegral B (IsLocalization.mk' L b (⟨ϖ ^ m, m, rfl⟩ : Submonoid.powers ϖ)) →
-      ∃ y, algebraMap B L y = IsLocalization.mk' L b (⟨ϖ ^ m, m, rfl⟩ : Submonoid.powers ϖ) by
-    intro z hz
-    obtain ⟨⟨b, s⟩, rfl⟩ := IsLocalization.mk'_surjective (Submonoid.powers ϖ) z
-    obtain ⟨_, m, rfl⟩ := s
-    exact key m b hz
-  intro m
-  induction m with
-  | zero =>
-    intro b _
-    refine ⟨b, ?_⟩
-    rw [IsLocalization.eq_mk'_iff_mul_eq]
-    simp
-  | succ m ih =>
-    intro b hz
-    have hb : b ∈ Ideal.span {ϖ} := mem_span_of_isIntegral_mk_aux ϖ L hinj m b hz
-    obtain ⟨b', rfl⟩ := Ideal.mem_span_singleton'.mp hb
-    have heq : IsLocalization.mk' L (b' * ϖ) (⟨ϖ ^ (m + 1), m + 1, rfl⟩ :
-        Submonoid.powers ϖ) =
-        IsLocalization.mk' L b' (⟨ϖ ^ m, m, rfl⟩ : Submonoid.powers ϖ) := by
-      rw [IsLocalization.mk'_eq_iff_eq]
-      congr 1
-      simp only [pow_succ]
-      ring
-    rw [heq] at hz ⊢
-    exact ih b' hz
 
 private theorem isIntegrallyClosed_of_isIntegrallyClosedIn_of_isLocalization_aux
     {C : Type*} [CommRing C] [IsDomain C] (M : Submonoid C) (hM : M ≤ nonZeroDivisors C)
@@ -246,7 +166,7 @@ public theorem Algebra.TensorProduct.isDomain_and_isIntegrallyClosed_of_isReduce
   haveI : IsReduced ((R' ⊗[R] B) ⧸ Ideal.span {ϖC}) :=
     isReduced_of_injective etot etot.injective
   haveI : IsIntegrallyClosedIn (R' ⊗[R] B) (K' ⊗[R] B) :=
-    isIntegrallyClosedIn_of_isReduced_quotient_span_singleton_aux ϖC hϖC (K' ⊗[R] B)
+    isIntegrallyClosedIn_of_isReduced_quotient_span_singleton ϖC hϖC (K' ⊗[R] B)
   have hle : Submonoid.powers ϖC ≤ nonZeroDivisors (R' ⊗[R] B) := Submonoid.powers_le.mpr hϖC
   exact ⟨hdom, isIntegrallyClosed_of_isIntegrallyClosedIn_of_isLocalization_aux
     (Submonoid.powers ϖC) hle (K' ⊗[R] B)⟩

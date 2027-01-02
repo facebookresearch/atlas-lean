@@ -10,6 +10,10 @@ Let $a\ne 1$ be a nonzero element of the finite field $\mathbb F_q$, and write $
 - [The fixed polynomials of a scalar dilation](composition-with-the-orbit-polynomial.md)
 - [Degrees of polynomials fixed by a scalar dilation](fixed-degrees.md)
 - [Counting irreducible polynomials fixed by a scalar dilation](fixed-irreducibles.md)
+- [Power compositions and dilation-fixed irreducibles](power-composition-correspondence.md) — the change of variable that reduces the fixed-polynomial count to power compositions.
+- [A root test for irreducible power compositions](power-composition-root-test.md) — tests irreducibility by the order of a power of a root.
+- [Counting full-degree elements with a primitive power](full-degree-primitive-power-count.md) — uses subfields and Möbius inversion to count the roots that pass the order test.
+- [Counting irreducible power compositions](power-composition-enumeration.md) — obtains the polynomial count from the order test and the full-degree root count.
 
 ## Related results
 

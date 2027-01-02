@@ -19,8 +19,10 @@ degree of the compatible operational class applied to the integral orbit
 fundamental cycle. Both Chow groups and degree are the actual integral
 principal-divisor quotient and residue-degree map.
 
-The fan-subdivision map is fixed on all monomial charts. Refined weights are
-the literal sum over containing cones of the same dimension.
+The fan-subdivision map is fixed on all monomial charts. It takes the fan
+subdivision as a parameter and requires the map to be proper and compatible
+with the charts. Refined weights are the literal sum over containing
+cones of the same dimension.
 
 Source: Fulton--Sturmfels, *Intersection Theory on Toric Varieties*,
 alg-geom/9403002v1, Theorems 2.1/3.2 and section 2. Toric chart gluing and
@@ -118,23 +120,28 @@ def refinedWeight (G : FiniteFan n) (k : ℕ) (w : F.Face → ℤ) : G.Face → 
     if gamma.val ≤ sigma.val ∧ coneDimension gamma.val + k = n ∧
       coneDimension sigma.val = coneDimension gamma.val then w sigma else 0
 
-def containingSemigroupMap {sigma gamma : Cone n} (h : gamma ≤ sigma) :
+/-- Inclusion of dual semigroups. Only the inclusion of duals is needed; containing cones
+`gamma ≤ sigma` (the case used by `containingChartMap`) are the special case. -/
+def containingSemigroupMap {sigma gamma : Cone n}
+    (h : dualSemigroup sigma ≤ dualSemigroup gamma) :
     dualSemigroup sigma →+ dualSemigroup gamma where
-  toFun u := ⟨u.val, fun x hx ↦ u.property x (h hx)⟩
+  toFun u := ⟨u.val, h u.property⟩
   map_zero' := rfl
   map_add' _ _ := rfl
 
 def containingChartMap {sigma gamma : Cone n} (h : gamma ≤ sigma) :
     affineChart ℂ gamma ⟶ affineChart ℂ sigma :=
   Over.homMk (Spec.map (CommRingCat.ofHom
-    (AddMonoidAlgebra.mapDomainAlgHom ℂ ℂ (containingSemigroupMap h)).toRingHom)) (by
+    (AddMonoidAlgebra.mapDomainAlgHom ℂ ℂ
+      (containingSemigroupMap (fun _ hu x hx ↦ hu x (h hx)))).toRingHom)) (by
       change Spec.map _ ≫ Spec.map _ = Spec.map _
       rw [← Spec.map_comp, ← CommRingCat.ofHom_comp]
-      have hc : (AddMonoidAlgebra.mapDomainAlgHom ℂ ℂ (containingSemigroupMap h)).toRingHom.comp
+      have hc : (AddMonoidAlgebra.mapDomainAlgHom ℂ ℂ
+          (containingSemigroupMap (fun _ hu x hx ↦ hu x (h hx)))).toRingHom.comp
           (algebraMap ℂ (CoordinateRing ℂ sigma)) =
           algebraMap ℂ (CoordinateRing ℂ gamma) :=
         RingHom.ext fun z ↦ (AddMonoidAlgebra.mapDomainAlgHom ℂ ℂ
-          (containingSemigroupMap h)).commutes z
+          (containingSemigroupMap (fun _ hu x hx ↦ hu x (h hx)))).commutes z
       rw [hc])
 
 structure SubdivisionMorphism (G : FiniteFan n) (R : FanSubdivision F G) (N : Model G) where

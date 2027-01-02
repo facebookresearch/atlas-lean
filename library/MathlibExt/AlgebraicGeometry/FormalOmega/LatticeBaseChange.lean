@@ -419,13 +419,9 @@ theorem latticeWithin_latticeMap_iff (c : Kˣ) (n : ℕ) (g : Matrix.GeneralLine
     LatticeWithin c n (latticeMap g L) (latticeMap g M) ↔ LatticeWithin c n L M := by
   unfold LatticeWithin
   rw [← latticeMap_mul, scalarGL_mul_comm, latticeMap_mul]
-  constructor
-  · rintro ⟨h1, h2⟩
-    refine ⟨?_, ?_⟩
-    · simpa only [latticeMap_inv_latticeMap] using latticeMap_mono g⁻¹ h1
-    · simpa only [latticeMap_inv_latticeMap] using latticeMap_mono g⁻¹ h2
-  · rintro ⟨h1, h2⟩
-    exact ⟨latticeMap_mono g h1, latticeMap_mono g h2⟩
+  have hinj : Function.Injective (mulVecLinR (R := R) g) :=
+    (Matrix.GeneralLinearGroup.toLin g).toLinearEquiv.injective
+  simp only [latticeMap, Submodule.map_le_map_iff_of_injective hinj]
 
 theorem latticeWithin_latticeGal_iff (σ : IntegralAut R K) (c : Kˣ) (n : ℕ)
     (L M : Submodule R (Fin 2 → K)) :
@@ -435,13 +431,10 @@ theorem latticeWithin_latticeGal_iff (σ : IntegralAut R K) (c : Kˣ) (n : ℕ)
     simp only [Units.val_pow_eq_pow_val, IntegralAut.unitMap_coe, map_pow]
   unfold LatticeWithin
   rw [hpow, ← latticeGal_scalarGL]
-  constructor
-  · rintro ⟨h1, h2⟩
-    refine ⟨?_, ?_⟩
-    · simpa only [latticeGal_symm_latticeGal] using latticeGal_mono σ.symm h1
-    · simpa only [latticeGal_symm_latticeGal] using latticeGal_mono σ.symm h2
-  · rintro ⟨h1, h2⟩
-    exact ⟨latticeGal_mono σ h1, latticeGal_mono σ h2⟩
+  change galVec σ '' (latticeMap (scalarGL (c ^ n)) L : Set (Fin 2 → K)) ⊆ galVec σ '' M ∧
+      galVec σ '' (M : Set (Fin 2 → K)) ⊆ galVec σ '' L ↔ _
+  simp only [Set.image_subset_image_iff (Function.LeftInverse.injective (galVec_symm_galVec σ)),
+    SetLike.coe_subset_coe]
 
 end DepthCurrency
 

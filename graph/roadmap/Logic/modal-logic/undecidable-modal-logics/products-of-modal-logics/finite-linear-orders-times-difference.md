@@ -16,10 +16,17 @@ Consequently satisfiability of one-variable first-order linear temporal logic wi
 ## Proof depends on
 
 - [Two-counter machines are universal](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [Counter machines given by labelled transitions](omega-times-difference-satisfiability/counter-machines-given-by-labelled-transitions.md)
+- [Consecutive configurations in a reliable computation](omega-times-difference-satisfiability/reliable-computations-of-a-counter-machine.md)
+- [The immediate-successor test in the forward grid formula](omega-times-difference-satisfiability/forward-grid-formula.md)
+- [The counter formulas](omega-times-difference-satisfiability/counter-formulas.md)
+- [The counter formulas mark where a variable starts to hold](omega-times-difference-satisfiability/counter-formulas-mark-starts.md)
+- [The counter operation formulas](omega-times-difference-satisfiability/counter-operation-formulas.md)
+- [State labels and the initial and transition clauses of the machine formula](omega-times-difference-satisfiability/emulation-formula-of-a-counter-machine.md)
 
 ## Expansion
 
-Undecidability reduces counter machine reachability (from a configuration with zero counters, does the machine reach a given state), which is $\Sigma^0_1$-hard by Minsky. Runs are encoded as in the $\Sigma^1_1$-hardness proof for $\langle\omega, <\rangle \times$ difference frames, now along a finite staircase ending at a point where the target state holds. Recursive enumerability follows from a finite product model property: a formula satisfied in the product of a finite linear order with some, possibly infinite, difference frame is already satisfied in a product with a finite difference frame, obtained by closing a finite set of points under witnesses for the $\Diamond_1$-subformulas, so one can enumerate finite products and check them.
+Undecidability reduces counter machine reachability (from a configuration with zero counters, does the machine reach a given state), which is $\Sigma^0_1$-hard by Minsky. Runs are encoded along a finite staircase ending at a point where the target state holds. Recursive enumerability follows from a finite product model property: a formula satisfied in the product of a finite linear order with some, possibly infinite, difference frame is already satisfied in a product with a finite difference frame, obtained by closing a finite set of points under witnesses for the $\Diamond_1$-subformulas, so one can enumerate finite products and check them.
 
 ## Sources
 

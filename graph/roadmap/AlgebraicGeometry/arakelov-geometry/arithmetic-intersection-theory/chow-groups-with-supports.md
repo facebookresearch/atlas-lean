@@ -39,35 +39,52 @@ support need not.
 
 ## Depends on
 
+- [Algebraic cycles as locally finite coefficients](../../schemes-and-morphisms/ideal-sheaves-closed-subschemes-and-divisors/algebraic-cycles-as-locally-finite-coefficients/statement.md),
+  for the ambient group of cycles on $X$ with integer coefficients
+- [Locally finite coefficients with prescribed support](locally-finite-coefficients-with-prescribed-support.md),
+  for the subgroup with nonzero coefficients only at points of $Y$ of codimension $p$ in $X$
+- [Principal scheme cycle](../../algebraic-stacks/chow-groups-of-stacks-and-intrinsic-normal-cones/stack-cycle-geometry/principal-scheme-cycle.md),
+  for the coefficients of $\operatorname{div}(f)$ on $W$ in the relations defining $CH^p_Y(X)$
 - [Geometrically reduced variety over a field](../../schemes-and-morphisms/schemes-and-varieties-over-a-field/varieties-over-a-field/is-variety.md),
   for the variety convention in the moving-lemma case; smoothness and quasi-projectivity are
   hypotheses of that lemma
 
 ## Proof depends on
 
-Its proof uses the inputs listed under Expansion.
+- [Cycle coordinates](../../intersection-theory/normal-cones-gysin-maps-and-segre-classes/integral-operational-chow/cycle-coordinates.md),
+  for the finitely supported coefficient function of an integer cycle on a noetherian scheme
+- [Codimension under open immersions](codimension-under-open-immersions.md), for preservation of
+  the codimension grading under restriction to $X \setminus Y$ in the localization sequence
 
 ## Expansion
 
-A good expansion has pages for:
+For the statement (Gillet–Soulé, *Adams operations*, §1.2; Gillet–Soulé,
+  4.2.5):
 
-- Chow groups with supports in a closed subset and in a family of supports, with the exact sequence
-  above (Gillet–Soulé, 4.1.1);
-- $K$-theory with supports, its $\lambda$-operations and $\gamma$-filtration, and the isomorphism
-  above (Soulé, §5.2, Theorem 4, and the remark on supports; Gillet and Soulé, *Adams operations*,
-  §1.2 and Theorem 8.2);
-- the products of Chow groups with supports on a regular scheme of finite Krull dimension and their
-  agreement with Serre's Tor formula for cycles that intersect properly (Gillet and Soulé, *Adams
-  operations*, Theorem C; Serre, *Algèbre locale, multiplicités*, Chapter V);
-- Chow's moving lemma for cycles on smooth quasi-projective varieties (Roberts), and the moving
-  lemma for $K_1$-chains above, which the proof of the arithmetic intersection product uses on the
-  generic fibre (Gillet–Soulé 4.2.5–4.2.6 and p. 143).
+- The Grothendieck group of bounded complexes of locally free sheaves acyclic off $Y$.
+- The $\lambda$-operations and $\gamma$-filtration on $K$-theory with supports.
+- $K_1$-chains, their divisors and boundaries.
 
-A good expansion also states and links:
+For cycles and rational equivalence:
 
-- the Grothendieck group of complexes of locally free sheaves acyclic off a closed subset, with its
-  $\gamma$-filtration, and $K_1$-chains (Gillet–Soulé, *Adams operations*, §1.2; Gillet–Soulé,
-  4.2.5), for the statement
+- The free abelian group presentation of $Z^p_Y(X)$ on the integral closed subschemes of $X$
+  of codimension $p$ contained in $Y$.
+- The quotient $CH^p_Y(X)$ by divisors of rational functions on integral closed subschemes of
+  codimension $p-1$ in $X$ contained in $Y$.
+- The localization exact sequence for $Y \subseteq X$.
+- The direct limit $CH^p_\Phi(X)$ over a family of supports (Gillet–Soulé, 4.1.1).
+
+For products and moving lemmas:
+
+- The comparison of $CH^p_Y(X)_\mathbb{Q}$ with the graded piece of $K$-theory above
+  (Soulé, §5.2, Theorem 4, and the remark on supports; Gillet and Soulé, *Adams operations*,
+  §1.2 and Theorem 8.2).
+- The products for closed supports and for families of supports on regular schemes as above.
+- Agreement with Serre's Tor formula for cycles that intersect properly (Gillet and Soulé, *Adams
+  operations*, Theorem C; Serre, *Algèbre locale, multiplicités*, Chapter V).
+- The integral product for schemes smooth over a field.
+- Chow's moving lemma for cycles on smooth quasi-projective varieties (Roberts).
+- The moving lemma for $K_1$-chains above (Gillet–Soulé 4.2.5–4.2.6 and p. 143).
 
 ## Sources
 

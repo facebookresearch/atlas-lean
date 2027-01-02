@@ -97,6 +97,12 @@ theorem braun_node_root_irrel {l r : BinaryTree α} {a b : α} :
     braun (Node l a r) ↔ braun (Node l b r) :=
   Iff.rfl
 
+omit [LinearOrder α] in
+/-- A Braun node with an empty left child has an empty right child. -/
+private theorem eq_leaf_of_braun {a : α} {r : BinaryTree α} (h : braun (Node Leaf a r)) :
+    r = Leaf :=
+  numNodes_eq_zero_iff.mp (by have := h.1; simp only [numNodes] at this; omega)
+
 /-- Replace the root of a tree by `x` and
     sift `x` down. The original root is discarded (hence `_` in the
     patterns). -/
@@ -119,18 +125,7 @@ def replaceMin (x : α) : BinaryTree α → BinaryTree α
     shapes; in each shape both sides have the same equation. -/
 theorem replaceMin_root_irrel {x : α} {l r : BinaryTree α} {a b : α} :
     replaceMin x (Node l a r) = replaceMin x (Node l b r) := by
-  cases l with
-  | nil => rfl
-  | node x₁ l₁ r₁ =>
-      cases l₁ with
-      | nil =>
-          cases r with
-          | nil => rfl
-          | node x₂ l₂ r₂ => rfl
-      | node x₁' l₁' r₁' =>
-          cases r with
-          | nil => rfl
-          | node x₂ l₂ r₂ => rfl
+  rcases l with _ | ⟨_, _ | _, _⟩ <;> cases r <;> rfl
 
 /-- On a `braun` node, `replaceMin` equals `siftDown`: if
     `braun (Node l a r)` then `replaceMin x (Node l a r) = siftDown l x r`.
@@ -139,83 +134,23 @@ theorem replaceMin_siftDown {l : BinaryTree α} {a : α} {r : BinaryTree α} {x 
     (h : braun (Node l a r)) :
     replaceMin x (Node l a r) = siftDown l x r := by
   induction l, x, r using siftDown.induct with
-  | case1 x_elem r =>
-      rw [braun_node] at h
-      have hsize0 : numNodes r = 0 := by
-        have hb := h.1
-        simp only [numNodes] at hb
-        omega
-      have hr : r = Leaf := by
-        cases r with
-        | nil => rfl
-        | node y l' r' => simp [numNodes] at hsize0
-      subst hr
+  | case1 =>
+      obtain rfl := eq_leaf_of_braun h
       simp [replaceMin, siftDown]
-  | case2 x₀ a_sub x_elem hle =>
-      rw [braun_node] at h
-      have hsize0 : numNodes a_sub = 0 := by
-        have hb := h.1
-        simp only [numNodes] at hb
-        omega
-      have ha : a_sub = Leaf := by
-        cases a_sub with
-        | nil => rfl
-        | node y l' r' => simp [numNodes] at hsize0
-      subst ha
+  | case2 _ _ _ hle | case3 _ _ _ hle =>
+      obtain rfl := eq_leaf_of_braun h.2.1
       simp [replaceMin, siftDown, hle]
-  | case3 x₀ a_sub x_elem hle =>
-      rw [braun_node] at h
-      have hsize0 : numNodes a_sub = 0 := by
-        have hb := h.1
-        simp only [numNodes] at hb
-        omega
-      have ha : a_sub = Leaf := by
-        cases a_sub with
-        | nil => rfl
-        | node y l' r' => simp [numNodes] at hsize0
-      subst ha
-      simp [replaceMin, siftDown, hle]
-  | case4 x₂ x₁ l₁ r₁ r₂ a_elem hle =>
-      rw [braun_node] at h
-      exfalso
-      have hb := h.1
-      simp only [numNodes] at hb
+  | case4 | case5 =>
+      have hsize := h.1
+      simp only [numNodes] at hsize
       omega
-  | case5 x₂ x₁ l₁ r₁ r₂ a_elem hle ih =>
-      rw [braun_node] at h
-      exfalso
-      have hb := h.1
-      simp only [numNodes] at hb
-      omega
-  | case6 x₁ l₁ r₁ a_elem x₂ l₂ r₂ hle =>
-      -- `replaceMin` condition `x ≤ x₁ ∧ x ≤ x₂` holds, so both
-      -- sides are `Node (Node l₁ x₁ r₁) a_elem (Node l₂ x₂ r₂)`.
-      simp [replaceMin, siftDown, hle]
-  | case7 x₁ l₁ r₁ a_elem x₂ l₂ r₂ hle h12 ih =>
-      -- `replaceMin` takes the `else / x₁ ≤ x₂` branch, mirroring
-      -- `siftDown`'s. The induction hypothesis is
-      -- `replaceMin a_elem (Node l₁ a_elem r₁) = siftDown l₁ a_elem r₁`
-      -- (with root `a_elem`); `replaceMin` ignores the root, so it
-      -- also holds with root `x₁`.
-      have hbraun1 : braun (Node l₁ a_elem r₁) := by
-        obtain ⟨_, hbl, _⟩ := h
-        rw [braun_node] at hbl
-        rw [braun_node]
-        exact ⟨hbl.1, hbl.2.1, hbl.2.2⟩
-      have hih := ih hbraun1
-      have hroot : replaceMin a_elem (Node l₁ x₁ r₁) =
-          siftDown l₁ a_elem r₁ := by rw [replaceMin_root_irrel]; exact hih
-      simp [replaceMin, siftDown, hle, h12, hroot]
-  | case8 x₁ l₁ r₁ a_elem x₂ l₂ r₂ hle h12 ih =>
-      have hbraun2 : braun (Node l₂ a_elem r₂) := by
-        obtain ⟨_, _, hbr⟩ := h
-        rw [braun_node] at hbr
-        rw [braun_node]
-        exact ⟨hbr.1, hbr.2.1, hbr.2.2⟩
-      have hih := ih hbraun2
-      have hroot : replaceMin a_elem (Node l₂ x₂ r₂) =
-          siftDown l₂ a_elem r₂ := by rw [replaceMin_root_irrel]; exact hih
-      simp [replaceMin, siftDown, hle, h12, hroot]
+  | case6 _ _ _ _ _ _ _ hle => simp [replaceMin, siftDown, hle]
+  -- In the last two cases `replaceMin` ignores the root of the child it recurses into, so the
+  -- induction hypothesis applies to that child.
+  | case7 x₁ _ _ _ _ _ _ hle h12 ih =>
+      simp [replaceMin, siftDown, hle, h12, ← ih h.2.1, replaceMin_root_irrel (a := x₁) (b := a)]
+  | case8 _ _ _ _ x₂ _ _ hle h12 ih =>
+      simp [replaceMin, siftDown, hle, h12, ← ih h.2.2, replaceMin_root_irrel (a := x₂) (b := a)]
 
 /-- `heapMerge`, the heap merge used by `delMin2`. It is correct only for the children of a `braun`
     node; see `mset_merge`, `heap_merge`, and `braun_size_merge` for the hypotheses. -/
@@ -235,71 +170,65 @@ def delMin2 : BinaryTree α → BinaryTree α
   | node _ l r => heapMerge l r
 
 
+/-- Combined specification of `heapMerge` on the children of a `braun` node: it keeps the multiset
+    and the number of nodes, and preserves `braun` and `CartesianTree.HeapOrdered`. -/
+private theorem heapMerge_spec {l : BinaryTree α} {a : α} {r : BinaryTree α}
+    (h : braun (Node l a r)) :
+    msetTree (heapMerge l r) = msetTree l + msetTree r ∧
+    numNodes (heapMerge l r) = numNodes l + numNodes r ∧ braun (heapMerge l r) ∧
+    (CartesianTree.HeapOrdered l → CartesianTree.HeapOrdered r →
+      CartesianTree.HeapOrdered (heapMerge l r)) := by
+  fun_induction heapMerge l r with
+  | case1 =>
+      obtain rfl := eq_leaf_of_braun h
+      exact ⟨rfl, rfl, trivial, fun _ hr => hr⟩
+  | case2 => exact ⟨by simp [msetTree], by simp, h.2.1, fun hl _ => hl⟩
+  | case3 a₁ l₁ r₁ a₂ l₂ r₂ hle ih =>
+      obtain ⟨hsize, hbl, hbr⟩ := h
+      obtain ⟨ihmset, ihsize, ihbraun, ihheap⟩ := ih hbl
+      simp only [numNodes] at hsize
+      refine ⟨?_, by simp only [numNodes]; omega,
+        ⟨by simp only [numNodes]; omega, hbr, ihbraun⟩, fun hl hr => ?_⟩
+      · simp only [msetTree, ihmset]
+        ac_rfl
+      · have hhl := heap_node.mp hl
+        refine heap_node.mpr ⟨fun y hy => hle.trans (heap_root_le hr y hy), fun y hy => ?_, hr,
+          ihheap hhl.2.2.1 hhl.2.2.2⟩
+        rw [ihmset, Multiset.mem_add] at hy
+        exact hy.elim (hhl.1 y) (hhl.2.1 y)
+  | case4 a₁ l₁ r₁ a₂ l₂ r₂ hle x l' hdl =>
+      obtain ⟨hsize, hbl, hbr⟩ := h
+      have hmset := delLeft_mset hdl
+      have hsize' := delLeft_size hdl
+      have hx : braun (Node l₂ x r₂) := hbr
+      rw [replaceMin_siftDown hbr]
+      simp only [numNodes] at hsize hsize'
+      refine ⟨?_, by simp only [numNodes, size_siftDown hx]; omega,
+        ⟨by rw [size_siftDown hx]; omega, braun_siftDown hx, delLeft_braun hdl hbl⟩,
+        fun hl hr => ?_⟩
+      · rw [hmset]
+        simp only [msetTree, mset_siftDown hx]
+        ac_rfl
+      · have hle' : ∀ y ∈ msetTree (Node l₁ a₁ r₁), a₂ ≤ y := fun y hy =>
+          (le_of_not_ge hle).trans (heap_root_le hl y hy)
+        have hhr := heap_node.mp hr
+        rw [hmset] at hle'
+        refine heap_node.mpr ⟨fun y hy => ?_, fun y hy => hle' y (by simp [hy]),
+          heap_siftDown hx hhr.2.2.1 hhr.2.2.2, delLeft_heap hdl hl⟩
+        simp only [mset_siftDown hx, Multiset.mem_add, Multiset.mem_singleton] at hy
+        rcases hy with rfl | hy | hy
+        exacts [hle' y (by simp), hhr.1 y hy, hhr.2.1 y hy]
+  | case5 a₁ l₁ r₁ _ _ _ _ hdl =>
+      obtain ⟨_, _, hdl'⟩ := delLeft_some_of_ne_leaf (t := Node l₁ a₁ r₁) (by simp)
+      simp [hdl'] at hdl
+
 /-- The multiset of a heapMerge is the sum of the multisets of the arguments, when the arguments are
     the children of a `braun` node: if `braun (Node l a r)` then `msetTree (heapMerge l r) =
     msetTree l + msetTree r`. -/
 theorem mset_merge {l : BinaryTree α} {a : α} {r : BinaryTree α}
     (h : braun (Node l a r)) :
-    msetTree (heapMerge l r) = msetTree l + msetTree r := by
-  induction l, r using heapMerge.induct with
-  | case1 r =>
-      rw [braun_node] at h
-      have hsize0 : numNodes r = 0 := by
-        have hb := h.1
-        simp only [numNodes] at hb
-        omega
-      have hr : r = Leaf := by
-        cases r with
-        | nil => rfl
-        | node y l' r' => simp [numNodes] at hsize0
-      subst hr
-      simp [heapMerge, msetTree]
-  | case2 a₁ l₁ r₁ =>
-      simp [heapMerge, msetTree]
-  | case3 a₁ l₁ r₁ a₂ l₂ r₂ hle ih =>
-      have hbraun1 : braun (Node l₁ a r₁) := by
-        obtain ⟨_, hbl, _⟩ := h
-        exact braun_node_root_irrel.mp hbl
-      have hih := ih hbraun1
-      have hmerge : heapMerge (Node l₁ a₁ r₁) (Node l₂ a₂ r₂)
-          = Node (Node l₂ a₂ r₂) a₁ (heapMerge l₁ r₁) := by
-        simp [heapMerge, hle]
-      rw [hmerge]
-      have m1 : msetTree (Node (Node l₂ a₂ r₂) a₁ (heapMerge l₁ r₁))
-          = {a₁} + msetTree (Node l₂ a₂ r₂) + msetTree (heapMerge l₁ r₁) := rfl
-      have m2 : msetTree (Node l₁ a₁ r₁)
-          = {a₁} + msetTree l₁ + msetTree r₁ := rfl
-      have m3 : msetTree (Node l₂ a₂ r₂)
-          = {a₂} + msetTree l₂ + msetTree r₂ := rfl
-      rw [m1, hih, m2, m3]
-      ac_rfl
-  | case4 a₁ l₁ r₁ a₂ l₂ r₂ hle x l' hdl =>
-      have hbraun2 : braun (Node l₂ a₂ r₂) := by
-        obtain ⟨_, _, hbr⟩ := h
-        exact hbr
-      have hbraun2' : braun (Node l₂ x r₂) :=
-        braun_node_root_irrel.mp hbraun2
-      have hrep : replaceMin x (Node l₂ a₂ r₂) = siftDown l₂ x r₂ :=
-        replaceMin_siftDown hbraun2
-      have hmerge : heapMerge (Node l₁ a₁ r₁) (Node l₂ a₂ r₂)
-          = Node (replaceMin x (Node l₂ a₂ r₂)) a₂ l' := by
-        simp [heapMerge, hle, hdl]
-      have hdelm : msetTree (Node l₁ a₁ r₁) = {x} + msetTree l' :=
-        delLeft_mset hdl
-      have m1 : msetTree (Node (siftDown l₂ x r₂) a₂ l')
-          = {a₂} + msetTree (siftDown l₂ x r₂) + msetTree l' := rfl
-      rw [hmerge, hrep, m1, mset_siftDown hbraun2']
-      have m2 : msetTree (Node l₁ a₁ r₁)
-          = {a₁} + msetTree l₁ + msetTree r₁ := rfl
-      have m3 : msetTree (Node l₂ a₂ r₂)
-          = {a₂} + msetTree l₂ + msetTree r₂ := rfl
-      rw [hdelm, m3]
-      ac_rfl
-  | case5 a₁ l₁ r₁ a₂ l₂ r₂ hle hdl =>
-      obtain ⟨y, l'', hdl'⟩ := delLeft_some_of_ne_leaf
-        (show (Node l₁ a₁ r₁ : BinaryTree α) ≠ Leaf by simp)
-      rw [hdl'] at hdl
-      contradiction
+    msetTree (heapMerge l r) = msetTree l + msetTree r :=
+  (heapMerge_spec h).1
 
 /-- Merging the children of a `braun` node yields a heap: if
     `braun (Node l a r)`, `CartesianTree.HeapOrdered l` and
@@ -309,189 +238,16 @@ theorem mset_merge {l : BinaryTree α} {a : α} {r : BinaryTree α}
 theorem heap_merge {l : BinaryTree α} {a : α} {r : BinaryTree α}
     (hbraun : braun (Node l a r)) (hl : CartesianTree.HeapOrdered l)
     (hr : CartesianTree.HeapOrdered r) :
-    CartesianTree.HeapOrdered (heapMerge l r) := by
-  induction l, r using heapMerge.induct with
-  | case1 r =>
-      rw [braun_node] at hbraun
-      have hsize0 : numNodes r = 0 := by
-        have hb := hbraun.1
-        simp only [numNodes] at hb
-        omega
-      have hr0 : r = Leaf := by
-        cases r with
-        | nil => rfl
-        | node y l' r' => simp [numNodes] at hsize0
-      subst hr0
-      exact hr
-  | case2 a₁ l₁ r₁ =>
-      exact hl
-  | case3 a₁ l₁ r₁ a₂ l₂ r₂ hle ih =>
-      have hbraun1 : braun (Node l₁ a r₁) := by
-        obtain ⟨_, hbl, _⟩ := hbraun
-        exact braun_node_root_irrel.mp hbl
-      have hhl : CartesianTree.HeapOrdered (Node l₁ a₁ r₁) := hl
-      rw [heap_node] at hhl
-      obtain ⟨_, _, hhl1, hhr1⟩ := hhl
-      have hih : CartesianTree.HeapOrdered (heapMerge l₁ r₁) := ih hbraun1 hhl1 hhr1
-      have hmerge : heapMerge (Node l₁ a₁ r₁) (Node l₂ a₂ r₂)
-          = Node (Node l₂ a₂ r₂) a₁ (heapMerge l₁ r₁) := by
-        simp [heapMerge, hle]
-      rw [hmerge, heap_node]
-      refine ⟨?_, ?_, hr, hih⟩
-      · intro y hy
-        exact le_trans hle (heap_root_le hr y hy)
-      · intro y hy
-        have hmem : y ∈ msetTree l₁ + msetTree r₁ := by
-          have hm : msetTree (heapMerge l₁ r₁) = msetTree l₁ + msetTree r₁ :=
-            mset_merge hbraun1
-          rw [← hm]
-          exact hy
-        simp only [Multiset.mem_add] at hmem
-        rcases hmem with hy1 | hy1
-        · exact heap_root_le hl y (by
-            rw [show msetTree (Node l₁ a₁ r₁) = {a₁} + msetTree l₁ + msetTree r₁ from rfl]
-            exact (Multiset.mem_add).mpr (Or.inl ((Multiset.mem_add).mpr (Or.inr hy1))))
-        · exact heap_root_le hl y (by
-            rw [show msetTree (Node l₁ a₁ r₁) = {a₁} + msetTree l₁ + msetTree r₁ from rfl]
-            exact (Multiset.mem_add).mpr (Or.inr hy1))
-  | case4 a₁ l₁ r₁ a₂ l₂ r₂ hle x l' hdl =>
-      have hbraun2 : braun (Node l₂ a₂ r₂) := by
-        obtain ⟨_, _, hbr⟩ := hbraun
-        exact hbr
-      have hbraun2' : braun (Node l₂ x r₂) :=
-        braun_node_root_irrel.mp hbraun2
-      have hrep : replaceMin x (Node l₂ a₂ r₂) = siftDown l₂ x r₂ :=
-        replaceMin_siftDown hbraun2
-      have hmerge : heapMerge (Node l₁ a₁ r₁) (Node l₂ a₂ r₂)
-          = Node (replaceMin x (Node l₂ a₂ r₂)) a₂ l' := by
-        simp [heapMerge, hle, hdl]
-      rw [hmerge]
-      have hhl : CartesianTree.HeapOrdered (Node l₁ a₁ r₁) := hl
-      rw [heap_node] at hhl
-      obtain ⟨_, _, hhl1, hhr1⟩ := hhl
-      have hhr : CartesianTree.HeapOrdered (Node l₂ a₂ r₂) := hr
-      rw [heap_node] at hhr
-      obtain ⟨_, _, hhr1, hhr2⟩ := hhr
-      have hrep_heap : CartesianTree.HeapOrdered (replaceMin x (Node l₂ a₂ r₂)) := by
-        rw [hrep]
-        exact heap_siftDown hbraun2' hhr1 hhr2
-      have hl'_heap : CartesianTree.HeapOrdered l' := delLeft_heap hdl hl
-      have hx : a₂ ≤ x := by
-        have hmem : x ∈ msetTree (Node l₁ a₁ r₁) := by
-          rw [delLeft_mset hdl]
-          exact (Multiset.mem_add).mpr (Or.inl (Multiset.mem_singleton.mpr rfl))
-        have ha1x : a₁ ≤ x := heap_root_le hl x hmem
-        exact le_trans (le_of_lt (lt_of_not_ge hle)) ha1x
-      rw [heap_node]
-      refine ⟨?_, ?_, hrep_heap, hl'_heap⟩
-      · intro y hy
-        rw [hrep, mset_siftDown hbraun2'] at hy
-        simp only [Multiset.mem_add, Multiset.mem_singleton] at hy
-        rcases hy with rfl | (hy | hy)
-        · exact hx
-        · exact heap_root_le hr y (by
-            rw [show msetTree (Node l₂ a₂ r₂) = {a₂} + msetTree l₂ + msetTree r₂ from rfl]
-            exact (Multiset.mem_add).mpr (Or.inl ((Multiset.mem_add).mpr (Or.inr hy))))
-        · exact heap_root_le hr y (by
-            rw [show msetTree (Node l₂ a₂ r₂) = {a₂} + msetTree l₂ + msetTree r₂ from rfl]
-            exact (Multiset.mem_add).mpr (Or.inr hy))
-      · intro y hy
-        have hy_in : y ∈ msetTree (Node l₁ a₁ r₁) := by
-          rw [delLeft_mset hdl]
-          exact (Multiset.mem_add).mpr (Or.inr hy)
-        exact le_trans (le_of_lt (lt_of_not_ge hle)) (heap_root_le hl y hy_in)
-  | case5 a₁ l₁ r₁ a₂ l₂ r₂ hle hdl =>
-      obtain ⟨y, l'', hdl'⟩ := delLeft_some_of_ne_leaf
-        (show (Node l₁ a₁ r₁ : BinaryTree α) ≠ Leaf by simp)
-      rw [hdl'] at hdl
-      contradiction
+    CartesianTree.HeapOrdered (heapMerge l r) :=
+  (heapMerge_spec hbraun).2.2.2 hl hr
 
 /-- The heapMerge of a `braun` node's children is `braun`, with numNodes the sum of the sizes:
     if `braun (Node l a r)` then `braun (heapMerge l r)` and
     `numNodes (heapMerge l r) = numNodes l + numNodes r`. -/
 theorem braun_size_merge {l : BinaryTree α} {a : α} {r : BinaryTree α}
     (h : braun (Node l a r)) :
-    braun (heapMerge l r) ∧ numNodes (heapMerge l r) = numNodes l + numNodes r := by
-  induction l, r using heapMerge.induct with
-  | case1 r =>
-      rw [braun_node] at h
-      have hsize0 : numNodes r = 0 := by
-        have hb := h.1
-        simp only [numNodes] at hb
-        omega
-      have hr : r = Leaf := by
-        cases r with
-        | nil => rfl
-        | node y l' r' => simp [numNodes] at hsize0
-      subst hr
-      exact ⟨trivial, by simp [heapMerge, numNodes]⟩
-  | case2 a₁ l₁ r₁ =>
-      obtain ⟨_, hbl, _⟩ := h
-      exact ⟨hbl, by simp [heapMerge, numNodes]⟩
-  | case3 a₁ l₁ r₁ a₂ l₂ r₂ hle ih =>
-      obtain ⟨hsize, hbl, hbr⟩ := h
-      have hbraun1 : braun (Node l₁ a r₁) := braun_node_root_irrel.mp hbl
-      obtain ⟨ihbraun, ihsize⟩ := ih hbraun1
-      have hmerge : heapMerge (Node l₁ a₁ r₁) (Node l₂ a₂ r₂)
-          = Node (Node l₂ a₂ r₂) a₁ (heapMerge l₁ r₁) := by
-        simp [heapMerge, hle]
-      rw [hmerge]
-      constructor
-      · rw [braun_node]
-        refine ⟨?_, hbr, ihbraun⟩
-        have h1 : numNodes (Node l₂ a₂ r₂) = numNodes l₂ + numNodes r₂ + 1 := rfl
-        have h2 : numNodes (heapMerge l₁ r₁) = numNodes l₁ + numNodes r₁ := ihsize
-        have h3 : numNodes (Node l₁ a₁ r₁) = numNodes l₁ + numNodes r₁ + 1 := rfl
-        have h4 : numNodes (Node l₂ a₂ r₂) = numNodes l₂ + numNodes r₂ + 1 := rfl
-        simp only [Node] at h1 h2 h3 h4 ⊢
-        rcases hsize with hs | hs <;> omega
-      · have h1 : numNodes (Node (Node l₂ a₂ r₂) a₁ (heapMerge l₁ r₁))
-            = numNodes (Node l₂ a₂ r₂) + numNodes (heapMerge l₁ r₁) + 1 := rfl
-        have h2 : numNodes (Node l₂ a₂ r₂) = numNodes l₂ + numNodes r₂ + 1 := rfl
-        have h3 : numNodes (Node l₁ a₁ r₁) = numNodes l₁ + numNodes r₁ + 1 := rfl
-        simp only [Node] at h1 h2 h3 ⊢
-        omega
-  | case4 a₁ l₁ r₁ a₂ l₂ r₂ hle x l' hdl =>
-      obtain ⟨hsize, hbl, hbr⟩ := h
-      have hbraun2 : braun (Node l₂ a₂ r₂) := hbr
-      have hbraun2' : braun (Node l₂ x r₂) :=
-        braun_node_root_irrel.mp hbraun2
-      have hrep : replaceMin x (Node l₂ a₂ r₂) = siftDown l₂ x r₂ :=
-        replaceMin_siftDown hbraun2
-      have hmerge : heapMerge (Node l₁ a₁ r₁) (Node l₂ a₂ r₂)
-          = Node (replaceMin x (Node l₂ a₂ r₂)) a₂ l' := by
-        simp [heapMerge, hle, hdl]
-      rw [hmerge]
-      constructor
-      · rw [braun_node]
-        refine ⟨?_, ?_, delLeft_braun hdl hbl⟩
-        · have h1 : numNodes (replaceMin x (Node l₂ a₂ r₂))
-              = numNodes l₂ + numNodes r₂ + 1 := by
-            rw [hrep, size_siftDown hbraun2']
-          have h2 : numNodes l' + 1 = numNodes (Node l₁ a₁ r₁) := by
-            rw [← delLeft_size hdl]
-          have h3 : numNodes (Node l₁ a₁ r₁) = numNodes l₁ + numNodes r₁ + 1 := rfl
-          have h4 : numNodes (Node l₂ a₂ r₂) = numNodes l₂ + numNodes r₂ + 1 := rfl
-          simp only [Node] at h1 h2 h3 h4 ⊢
-          rcases hsize with hs | hs <;> omega
-        · rw [hrep]
-          exact braun_siftDown hbraun2'
-      · have h1 : numNodes (Node (replaceMin x (Node l₂ a₂ r₂)) a₂ l')
-            = numNodes (replaceMin x (Node l₂ a₂ r₂)) + numNodes l' + 1 := rfl
-        have h2 : numNodes (replaceMin x (Node l₂ a₂ r₂))
-            = numNodes l₂ + numNodes r₂ + 1 := by
-          rw [hrep, size_siftDown hbraun2']
-        have h3 : numNodes l' + 1 = numNodes (Node l₁ a₁ r₁) := by
-          rw [← delLeft_size hdl]
-        have h4 : numNodes (Node l₁ a₁ r₁) = numNodes l₁ + numNodes r₁ + 1 := rfl
-        have h5 : numNodes (Node l₂ a₂ r₂) = numNodes l₂ + numNodes r₂ + 1 := rfl
-        simp only [Node] at h1 h2 h3 h4 h5 ⊢
-        omega
-  | case5 a₁ l₁ r₁ a₂ l₂ r₂ hle hdl =>
-      obtain ⟨y, l'', hdl'⟩ := delLeft_some_of_ne_leaf
-        (show (Node l₁ a₁ r₁ : BinaryTree α) ≠ Leaf by simp)
-      rw [hdl'] at hdl
-      contradiction
+    braun (heapMerge l r) ∧ numNodes (heapMerge l r) = numNodes l + numNodes r :=
+  ⟨(heapMerge_spec h).2.2.1, (heapMerge_spec h).2.1⟩
 
 /-- Second deletion: `delMin2` preserves `braun` when `t` is `braun`. -/
 theorem braun_delMin2 {t : BinaryTree α} (ht : braun t) : braun (delMin2 t) := by
@@ -516,12 +272,7 @@ theorem mset_delMin2 {l : BinaryTree α} {a : α} {r : BinaryTree α}
     (hbraun : braun (Node l a r)) :
     msetTree (delMin2 (Node l a r)) =
       msetTree (Node l a r) - {a} := by
-  have hm : msetTree (heapMerge l r) = msetTree l + msetTree r := mset_merge hbraun
-  have h1 : msetTree (Node l a r) = {a} + msetTree l + msetTree r := rfl
-  change msetTree (heapMerge l r) = msetTree (Node l a r) - {a}
-  rw [hm, h1]
-  rw [show ({a} + msetTree l + msetTree r) = {a} + (msetTree l + msetTree r) from by ac_rfl]
-  rw [add_tsub_cancel_left]
+  simp only [delMin2, mset_merge hbraun, msetTree, add_assoc, add_tsub_cancel_left]
 
 /-- The second priority-queue ADT laws, with `delMin` replaced by
     `delMin2`: the empty tree has empty multiset and satisfies `braun`
@@ -545,17 +296,8 @@ theorem pq_spec2 :
     (∀ (l : BinaryTree α) (a : α) (r : BinaryTree α), CartesianTree.HeapOrdered (Node l a r) →
       ∀ y ∈ msetTree (Node l a r), a ≤ y) ∧
     (∀ (t : BinaryTree α), isEmpty t = true ↔ msetTree t = 0) := by
-  refine ⟨rfl, ⟨trivial, trivial⟩, ?_, ?_, ?_, ?_, ?_⟩
-  · intro a t h
-    exact ⟨mset_insert a t, braun_insert a h.1, heap_insert a h.2⟩
-  · intro l a r h
-    exact ⟨mset_delMin2 h.1, braun_delMin2 h.1, heap_delMin2 h.2 h.1⟩
-  · intro t h hm
-    exact root?_eq_Min_mset h.2 (by
-      intro hleaf; subst hleaf; simp [msetTree] at hm)
-  · intro l a r h y hy
-    exact heap_root_le h y hy
-  · intro t
-    exact isEmpty_iff_mset_eq_zero t
+  obtain ⟨hempty, hleaf, hinsert, -, hrest⟩ := pq_spec (α := α)
+  exact ⟨hempty, hleaf, hinsert, fun l a r h =>
+    ⟨mset_delMin2 h.1, braun_delMin2 h.1, heap_delMin2 h.2 h.1⟩, hrest⟩
 
 end Cslib.Algorithms.Lean.BraunTree.ReplaceMin

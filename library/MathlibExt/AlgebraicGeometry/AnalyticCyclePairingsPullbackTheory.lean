@@ -30,7 +30,7 @@ open KahlerClassGeometry ManifoldDifferentialForms AnalyticCyclePairings
 open Set Filter ContinuousAlternatingMap
 open scoped Manifold ContDiff Topology
 
-private theorem smoothPrecomp (n d p : ℕ)
+theorem smoothPrecomp (n d p : ℕ)
     (a : Coordinates d → Coordinates n [⋀^Fin p]→L[ℝ] ℝ)
     (b : Coordinates d → Coordinates d →L[ℝ] Coordinates n) (z : Coordinates d)
     (ha : ContDiffAt ℝ ∞ a z) (hb : ContDiffAt ℝ ∞ b z) :

@@ -8,4 +8,4 @@
 ## The critical inverse temperature
 
 - [Kramers-Wannier critical point](ons-beta-c-sinh.md)
-- [$\beta_c$ is the unique positive solution of $\sinh 2\beta = 1$](ons-beta-c-unique.md)
+- [$\beta_c$ is the unique real solution of $\sinh 2\beta = 1$](ons-beta-c-unique.md)

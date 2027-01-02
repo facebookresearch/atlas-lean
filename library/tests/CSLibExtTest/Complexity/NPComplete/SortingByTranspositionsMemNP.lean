@@ -13,55 +13,51 @@ import all CSLibExt.Complexity.NPComplete.SortingByTranspositionsMemNP
 /-!
 # Tests for the NP verifier of SORTING BY TRANSPOSITIONS
 
-The instances are the permutation `[0, 2, 1, 3]` with a bound. The verifier of NP membership runs
-on the encoded instance and an encoded certificate. The certificate `good` records one move,
-which exchanges the blocks `[2]` and `[1]` of `[0] ++ [2] ++ [1] ++ [3]` and reaches the identity
-`[0, 1, 2, 3]`.
+The instances are the permutation `[0, 2, 1, 3]` with a bound. The check of NP membership runs on an
+instance and a certificate, the list of moves. The certificate `good` has one move, which exchanges
+the blocks `[2]` and `[1]` of `[0] ++ [2] ++ [1] ++ [3]` and reaches the identity `[0, 1, 2, 3]`.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.SortingByTranspositions
 
-open MetaMathlibExt BitstringEncoding
-
 private abbrev perm (k : ℕ) : SortingByTranspositionsInstance := ([0, 2, 1, 3], k)
 
-private abbrev good : Witness := (4, [0, 1, 2, 3], [([0], [2], [1], [3])])
+private abbrev good : Moves := [(1, 2, 3)]
 
 -- With bound `1` the one move meets the bound exactly, and the certificate is accepted.
-private theorem accepted : verifier (bitEncode (perm 1), bitEncode good) = true := by
+private theorem accepted : check (perm 1, good) = true := by
   decide +kernel
 
 -- The accepted certificate gives a well-formed instance sorted within the bound.
-example : WellFormed (perm 1) ∧ SortingByTranspositionsFeasible (perm 1) := by
-  have hd : bitDecode (α := SortingByTranspositionsInstance × Witness)
-      (delimit (bitEncode (perm 1)) ++ bitEncode good) = some (perm 1, good) :=
-    bitDecode_bitEncode (perm 1, good)
-  have hc : checks (delimit (bitEncode (perm 1)) ++ bitEncode good) = true := by
-    simpa [verifier, hd] using accepted
-  exact sound ((checks_iff hd).mp hc)
+example : WellFormed (perm 1) ∧ SortingByTranspositionsFeasible (perm 1) :=
+  ⟨(check_iff.1 accepted).1, good, (check_iff.1 accepted).2⟩
 
 -- With bound `0` the same certificate is rejected.
-example : verifier (bitEncode (perm 0), bitEncode good) = false := by
+example : check (perm 0, good) = false := by
   decide +kernel
 
 -- With bound `2` the certificate with the one move is also accepted.
-example : verifier (bitEncode (perm 2), bitEncode good) = true := by
+example : check (perm 2, good) = true := by
   decide +kernel
 
--- A second move with an empty second block is rejected, although its lists chain to the identity:
--- only the check that every block is nonempty rejects it.
-example : verifier (bitEncode (perm 2),
-    bitEncode ((4, [0, 1, 2, 3], [([0], [2], [1], [3]), ([0, 1], [], [2], [3])]) : Witness)) =
-      false := by
+-- A second move with an empty second block is rejected, although it leaves the identity unchanged:
+-- only the check that every move is valid rejects it.
+example : check (perm 2, [(1, 2, 3), (2, 2, 3)]) = false := by
   decide +kernel
 
--- A certificate whose identity list is longer than the permutation is rejected.
-example : verifier (bitEncode (perm 1),
-    bitEncode ((5, [0, 1, 2, 3, 4], [([0], [2], [1], [3])]) : Witness)) = false := by
+example : run [(1, 2, 3), (2, 2, 3)] [0, 2, 1, 3] = [0, 1, 2, 3] := by
   decide +kernel
 
--- A certificate that does not decode is rejected.
-example : verifier (bitEncode (perm 1), [true]) = false := by
+-- Without a move the identity is not reached.
+example : check (perm 1, []) = false := by
+  decide +kernel
+
+-- A list that is not a permutation is rejected: here `1` is missing.
+example : check (([0, 2, 2, 3], 1), []) = false := by
+  decide +kernel
+
+-- The identity needs no move, and a list with only one entry is not well-formed.
+example : check (([0, 1, 2, 3], 0), []) = true ∧ check (([0], 0), []) = false := by
   decide +kernel
 
 example : sortingByTranspositionsDec ∈ Cslib.Complexity.NP :=

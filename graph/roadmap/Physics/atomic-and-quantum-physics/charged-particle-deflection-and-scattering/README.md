@@ -9,5 +9,6 @@ Idealized point-charge kinematics: velocity and charge-to-mass ratio from electr
 - [Outgoing amplitude with logarithmic Coulomb phases](outgoing-amplitude-with-logarithmic-coulomb-phases.md)
 - [First Born amplitude with exponential screening](first-born-amplitude-with-exponential-screening.md)
 - [Removing the screening in the first Born amplitude](removing-the-screening-in-the-first-born-amplitude.md)
-- [Rutherford law from the quantum Coulomb amplitude](rutherford-law-from-the-quantum-coulomb-amplitude.md)
+- [Radial current of the separated Coulomb branch](radial-current-of-the-separated-coulomb-branch.md)
+- [Exact and screened Born cross sections at an interior angle](exact-and-screened-born-cross-sections-at-an-interior-angle.md)
 - [Electric-slab and magnetic-circle deflection of a Newtonian charge](electric-magnetic-deflection.md)

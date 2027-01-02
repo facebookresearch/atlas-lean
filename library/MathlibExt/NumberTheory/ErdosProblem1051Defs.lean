@@ -18,25 +18,44 @@ Authors: The Formal Conjectures Authors.
 
 module
 
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.NumberTheory.Real.Irrational
+public import Mathlib.Order.Filter.AtTopBot.Basic
 public import Mathlib.Order.Monotone.Basic
 public import Mathlib.Topology.Algebra.InfiniteSum.Basic
 
 /-!
 # Erdős Problem 1051: definitions
 
-The series and the rapid-growth statement of `WantedExt.NumberTheory.ErdosProblem1051Wanted`,
-moved here so that proofs in `MathlibExt` can import them.
+The series, the growth condition and the two statements of Erdős Problem 1051. The two conjoined
+claims of the problem are split into `mainIrrationality`, proved in
+`MathlibExt.NumberTheory.ErdosProblem1051MainIrrationalityHolds`, and `rapidGrowthCase`, proved in
+`MathlibExt.NumberTheory.ErdosProblem1051RapidGrowth`.
 -/
 
 public section
 
 namespace MathlibExt.NumberTheory.ErdosProblem1051Wanted
 
+/-- An integer sequence satisfies the growth condition if its normalized roots
+are eventually bounded below by some real constant strictly greater than one.
+This formulation also includes sequences whose normalized roots tend to
+`+∞`, which a real-valued conditional `liminf` cannot represent. -/
+@[expose] def GrowthCondition (a : ℕ → ℤ) : Prop :=
+  ∃ c : ℝ, 1 < c ∧
+    ∀ᶠ n in Filter.atTop, c ≤ (a n : ℝ) ^ (1 / 2 ^ n : ℝ)
+
 /-- The series `∑ₙ 1 / (aₙ * aₙ₊₁)`. -/
 noncomputable def ErdosSeries (a : ℕ → ℤ) : ℝ :=
   ∑' n : ℕ, 1 / ((a n : ℝ) * (a (n + 1) : ℝ))
+
+/-- The statement that rapidly growing integer sequences give irrational reciprocal-pair sums:
+every strictly increasing integer sequence satisfying `GrowthCondition` has an irrational
+`ErdosSeries`. -/
+@[expose] def mainIrrationality : Prop :=
+  ∀ (a : ℕ → ℤ), StrictMono a → GrowthCondition a →
+    Irrational (ErdosSeries a)
 
 /-- The statement of Erdős's rapid-growth case: every strictly increasing integer sequence with
 `a (n + 1) ≥ C * a n ^ 2` for some `C > 0` and all `n` has an irrational `ErdosSeries`. -/

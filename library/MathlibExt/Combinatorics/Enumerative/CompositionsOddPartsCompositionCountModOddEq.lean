@@ -23,7 +23,8 @@ public import MathlibExt.Combinatorics.Enumerative.CircularCompositionGenerating
 # Compositions into odd parts
 
 Proves the linear and circular odd-part composition formulas using their generating functions,
-Fibonacci and Lucas polynomial identities, and a finite roots-of-unity filter.
+Fibonacci and Lucas polynomial identities, and a finite roots-of-unity filter. The circular count
+is first written as a sum of power series coefficients, for any multiplicity function.
 
 Source: Joshua P. Bowman, *Compositions with an Odd Number of Parts, and Other
 Congruences*, Journal of Integer Sequences 27 (2024), Article 24.3.6, Theorem 13.
@@ -271,6 +272,55 @@ theorem pointed_power_coeff {K : Type*} [Field K] [CharZero K]
       simpa only [Nat.cast_add, Nat.cast_one, mul_comm] using hc.symm
     _ = _ := by rfl
 
+/-- **Circular composition counts from powers of the part series.** Let $\mu$ be a multiplicity
+function and $j(x) = \sum_{a \ge 1} \mu(a) x^a$ its part series. For $q < m$ and $n \ge 1$, the
+number of circular compositions of $n$ whose number of parts is congruent to $q$ modulo $m$, each
+weighted by the product of $\mu$ over its parts, equals
+$$\sum_{i=0}^{n} \frac{n}{q + m i} [x^n] j(x)^{q + m i},$$
+where $[x^n]$ takes the coefficient of $x^n$. For $q = 0$ the term $i = 0$ is zero, because
+$[x^n] 1 = 0$ for $n \ge 1$.
+
+Derived here from `circularSeries_linear` and `linearSeries_eq`. -/
+theorem circularCompositionCountMod_eq_sum_coeff_partSeries_pow (μ : ℕ → ℕ) {m q n : ℕ}
+    (hq : q < m) (hn : 0 < n) :
+    (circularCompositionCountMod μ m q n : ℚ) =
+      ∑ i ∈ Finset.range (n + 1),
+        (n : ℚ) / (q + m * i : ℕ) * coeff n (partSeries μ ^ (q + m * i)) := by
+  let J := partSeries μ
+  let e := if q = 0 then m - 1 else q - 1
+  let f := fun t : ℕ => (n : ℚ) / t * coeff n (J ^ t)
+  have he : e < m := by dsimp only [e]; split <;> omega
+  have hJ : (partSeries μ).constantCoeff = 0 := by
+    rw [← coeff_zero_eq_constantCoeff_apply, coeff_partSeries]
+    simp
+  have hterm (i : ℕ) : coeff n (X * derivative J * J ^ e * (J ^ m) ^ i) = f (e + m * i + 1) := by
+    rw [show X * derivative J * J ^ e * (J ^ m) ^ i = X * J ^ (e + m * i) * derivative J by ring,
+      pointed_power_coeff]
+    simp only [f, Nat.cast_add, Nat.cast_one]
+  have h := congrArg (coeff n) (circularSeries_linear μ hq)
+  rw [coeff_mk, linearSeries_eq μ he, ← mul_assoc,
+    coeff_geometric_product _ _ (by simp [hJ, Nat.ne_zero_of_lt hq])] at h
+  refine (h.trans (Finset.sum_congr rfl fun i _ => hterm i)).trans ?_
+  change _ = ∑ i ∈ Finset.range (n + 1), f (q + m * i)
+  obtain rfl | hq0 := Nat.eq_zero_or_pos q
+  · -- Here `e + m i + 1 = m (i + 1)`, so the sums differ by the terms at `0` and `m (n + 1)`.
+    have hindex (i : ℕ) : e + m * i + 1 = 0 + m * (i + 1) := by
+      simp only [e, ite_true, Nat.mul_succ]
+      omega
+    have hfirst : f (0 + m * 0) = 0 := by
+      simp only [f, mul_zero, add_zero, pow_zero, coeff_one, ite_eq_right hn.ne']
+    have hlast : f (0 + m * (n + 1)) = 0 := by
+      have hlt : n < 0 + m * (n + 1) := by
+        simpa using (Nat.lt_succ_self n).trans_le (Nat.le_mul_of_pos_left (n + 1) hq)
+      simp only [f]
+      rw [coeff_of_lt_order n ((Nat.cast_lt.mpr hlt).trans_le
+        (le_order_pow_of_constantCoeff_eq_zero _ hJ)), mul_zero]
+    simp only [hindex]
+    rw [Finset.sum_range_succ, Finset.sum_range_succ', hfirst, hlast]
+  · refine Finset.sum_congr rfl fun i _ => congrArg f ?_
+    simp only [e, ite_eq_right hq0.ne']
+    omega
+
 /-- The circular count with odd parts, as a sum of power coefficients: for `q < m` and
 `n ≥ 1`, `c(O, m, q; n)` equals the sum over `j ≤ n` of `n / (q + m j)` times the coefficient
 of `xⁿ` in `j^O(x)^{q + m j}` (a term with `q + m j = 0` is zero, as division by zero gives
@@ -281,60 +331,8 @@ theorem odd_circular_eq_power_sum {m q n : ℕ} (hq : q < m) (hn : 0 < n) :
     (circularCompositionCountMod (setMultiplicity {a | Odd a}) m q n : ℚ) =
       ∑ j ∈ Finset.range (n + 1),
         (n : ℚ) / (q + m * j : ℕ) *
-          coeff n (partSeries (setMultiplicity {a | Odd a}) ^ (q + m * j)) := by
-  let J := partSeries (setMultiplicity {a | Odd a})
-  let e := if q = 0 then m - 1 else q - 1
-  let f := fun t : ℕ => (n : ℚ) / t * coeff n (J ^ t)
-  have hm : 0 < m := by omega
-  have hJ : J.constantCoeff = 0 := by
-    rw [← coeff_zero_eq_constantCoeff_apply, odd_parts_coeff]
-    simp
-  have h := congrArg (coeff n) (circularCompositionCountMod_generatingFunction
-    {a | Odd a} hq)
-  rw [coeff_mk] at h
-  change (circularCompositionCountMod (setMultiplicity {a | Odd a}) m q n : ℚ) =
-    coeff n (X * J ^ e * derivative J * (1 - J ^ m)⁻¹) at h
-  rw [coeff_geometric_product _ _ (by simp [hJ, Nat.ne_of_gt hm])] at h
-  have hterms : (∑ j ∈ Finset.range (n + 1),
-      coeff n (X * J ^ e * derivative J * (J ^ m) ^ j)) =
-      ∑ j ∈ Finset.range (n + 1), f (e + m * j + 1) := by
-    apply Finset.sum_congr rfl
-    intro j hj
-    rw [← pow_mul]
-    have heq : X * J ^ e * derivative J * J ^ (m * j) =
-        X * J ^ (e + m * j) * derivative J := by rw [pow_add]; ring
-    rw [heq, pointed_power_coeff]
-    simp only [f, Nat.cast_add, Nat.cast_one]
-  rw [hterms] at h
-  refine h.trans ?_
-  change (∑ j ∈ Finset.range (n + 1), f (e + m * j + 1)) =
-    ∑ j ∈ Finset.range (n + 1), f (q + m * j)
-  by_cases hq0 : q = 0
-  · have hf0 : f 0 = 0 := by simp [f]
-    have htail : f (m * (n + 1)) = 0 := by
-      have hmn : n < m * (n + 1) := by
-        have := Nat.le_mul_of_pos_left (n + 1) hm
-        omega
-      have hz := odd_power_coeff_zero hn (m * (n + 1)) (by omega)
-      simp only [f, J, hz, mul_zero]
-    have hshift := Finset.sum_range_succ' (fun j => f (m * j)) (n + 1)
-    rw [Finset.sum_range_succ] at hshift
-    simp only [Nat.mul_zero, hf0, htail, add_zero] at hshift
-    rw [hq0]
-    simp only [zero_add]
-    rw [hshift]
-    apply Finset.sum_congr rfl
-    intro j hj
-    congr 1
-    dsimp only [e]
-    rw [ite_eq_left hq0, Nat.mul_add, Nat.mul_one]
-    omega
-  · apply Finset.sum_congr rfl
-    intro j hj
-    congr 1
-    dsimp only [e]
-    rw [ite_eq_right hq0]
-    omega
+          coeff n (partSeries (setMultiplicity {a | Odd a}) ^ (q + m * j)) :=
+  circularCompositionCountMod_eq_sum_coeff_partSeries_pow _ hq hn
 
 private theorem circular_binomial_weight {n k : ℕ} (hk : 2 * k < n) :
     (n : ℚ) / (n - 2 * k : ℕ) * ((n - k - 1).choose k : ℚ) =

@@ -23,7 +23,6 @@ public import MathlibExt.NumberTheory.Digits.BasePhiStructureBasePhiRecursiveStr
 public import MathlibExt.NumberTheory.Digits.BasePhiStructureBasePhiPropagationPrinciple
 import Mathlib.Tactic.LinearCombination
 import MathlibExt.NumberTheory.Digits.BasePhiConjugate
-import MathlibExt.NumberTheory.Digits.BasePhiLucasPowers
 import MathlibExt.NumberTheory.Digits.BasePhiRepresentationsBergmanLowestPositionLucasInterval
 
 /-!
@@ -615,114 +614,14 @@ private theorem lucas_odd (n : ℕ) (hn : 1 ≤ n) :
 
 /-! ### The two ends of `Ξ_n` -/
 
--- `φ ^ (2n+1) - φ ^ (-(2n+1)) = L_{2n+1}`.
-private theorem odd_value (n : ℕ) :
-    φ ^ (2 * (n : ℤ) + 1) - φ ^ (-(2 * (n : ℤ) + 1)) = (lucasNumber (2 * n + 1) : ℝ) := by
-  have h₁ := BasePhiLucasPowers.pair_value n
-  have h₂ := BasePhiLucasPowers.pair_value (n + 1)
-  have h₃ := pow_add_prev (2 * (n : ℤ) + 1)
-  have h₄ := pow_add_prev (-(2 * (n : ℤ) + 1))
-  have hL : lucasNumber (2 * (n + 1)) = lucasNumber (2 * n + 1) + lucasNumber (2 * n) := rfl
-  have e₁ : φ ^ (2 * ((n + 1 : ℕ) : ℤ)) = φ ^ (2 * (n : ℤ) + 1 + 1) := by
-    congr 1
-  have e₂ : φ ^ (-(2 * ((n + 1 : ℕ) : ℤ))) = φ ^ (-(2 * (n : ℤ) + 1) - 1) := by
-    congr 1
-  rw [e₁, e₂, hL, Nat.cast_add] at h₂
-  rw [show 2 * (n : ℤ) + 1 - 1 = 2 * (n : ℤ) by ring] at h₃
-  rw [show -(2 * (n : ℤ) + 1) + 1 = -(2 * (n : ℤ)) by ring] at h₄
-  linarith
-
--- `1 + ∑_{i < n} L_{2i+2} = L_{2n+1}`.
-private theorem sum_lucas_even (n : ℕ) :
-    ∑ i ∈ Finset.range n, lucasNumber (2 * i + 2) + 1 = lucasNumber (2 * n + 1) := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    have hL : lucasNumber (2 * (n + 1) + 1) = lucasNumber (2 * n + 2) + lucasNumber (2 * n + 1) :=
-      rfl
-    rw [Finset.sum_range_succ, hL]
-    omega
-
--- The negative powers `φ ^ (-1), φ ^ (-3), …, φ ^ (-(2n-1))` and `φ ^ (-2n)` sum to one.
-private theorem sum_odd_neg (n : ℕ) :
-    ∑ i ∈ Finset.range n, φ ^ (-(2 * (i : ℤ) + 1)) + φ ^ (-(2 * (n : ℤ))) = 1 := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [Finset.sum_range_succ]
-    have h := pow_add_prev (-(2 * (n : ℤ) + 1))
-    rw [show -(2 * (n : ℤ) + 1) - 1 = -(2 * ((n + 1 : ℕ) : ℤ)) by push_cast; ring,
-      show -(2 * (n : ℤ) + 1) + 1 = -(2 * (n : ℤ)) by ring] at h
-    linarith
-
--- The even positions from `-2n` to `2n` give a base phi expansion of `L_{2n+1}`.
-private theorem even_expansion (n : ℕ) :
-    IsBasePhiExpansion (lucasNumber (2 * n + 1))
-      (insert 0 ((Finset.range n).image (fun i : ℕ => 2 * (i : ℤ) + 2) ∪
-        (Finset.range n).image (fun i : ℕ => -(2 * (i : ℤ) + 2)))) := by
-  refine ⟨?_, ?_⟩
-  · apply isBergmanExpansion_iff.mpr
-    intro i hi hj
-    simp only [Finset.mem_insert, Finset.mem_union, Finset.mem_image, Finset.mem_range] at hi hj
-    rcases hi with rfl | ⟨a, -, rfl⟩ | ⟨a, -, rfl⟩ <;>
-      rcases hj with h | ⟨b, -, h⟩ | ⟨b, -, h⟩ <;> omega
-  · have h0 : (0 : ℤ) ∉ (Finset.range n).image (fun i : ℕ => 2 * (i : ℤ) + 2) ∪
-        (Finset.range n).image (fun i : ℕ => -(2 * (i : ℤ) + 2)) := by
-      simp only [Finset.mem_union, Finset.mem_image, Finset.mem_range, not_or, not_exists,
-        not_and]
-      exact ⟨fun a _ => by omega, fun a _ => by omega⟩
-    have hdisj : Disjoint ((Finset.range n).image (fun i : ℕ => 2 * (i : ℤ) + 2))
-        ((Finset.range n).image (fun i : ℕ => -(2 * (i : ℤ) + 2))) := by
-      rw [Finset.disjoint_left]
-      simp only [Finset.mem_image, Finset.mem_range]
-      rintro _ ⟨a, -, rfl⟩ ⟨b, -, h⟩
-      omega
-    rw [basePhiValue_eq_sum, Finset.sum_insert h0, Finset.sum_union hdisj,
-      Finset.sum_image (fun a _ b _ h => by omega),
-      Finset.sum_image (fun a _ b _ h => by omega), ← Finset.sum_add_distrib,
-      ← sum_lucas_even, Nat.cast_add, Nat.cast_sum, Nat.cast_one, zpow_zero, add_comm]
-    congr 1
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [show 2 * i + 2 = 2 * (i + 1) by ring, ← BasePhiLucasPowers.pair_value (i + 1)]
-    push_cast
-    ring_nf
-
--- The positions `2n + 1`, `-1, -3, …, -(2n-1)` and `-2n - 2` give a base phi expansion of
--- `L_{2n+1} + 1`.
-private theorem odd_expansion (n : ℕ) :
-    IsBasePhiExpansion (lucasNumber (2 * n + 1) + 1)
-      (insert (2 * (n : ℤ) + 1) (insert (-(2 * (n : ℤ) + 2))
-        ((Finset.range n).image (fun i : ℕ => -(2 * (i : ℤ) + 1))))) := by
-  refine ⟨?_, ?_⟩
-  · apply isBergmanExpansion_iff.mpr
-    intro i hi hj
-    simp only [Finset.mem_insert, Finset.mem_image, Finset.mem_range] at hi hj
-    rcases hi with rfl | rfl | ⟨a, ha, rfl⟩ <;>
-      rcases hj with h | h | ⟨b, hb, h⟩ <;> omega
-  · have h₁ : -(2 * (n : ℤ) + 2) ∉ (Finset.range n).image (fun i : ℕ => -(2 * (i : ℤ) + 1)) := by
-      simp only [Finset.mem_image, Finset.mem_range, not_exists, not_and]
-      exact fun a _ => by omega
-    have h₂ : 2 * (n : ℤ) + 1 ∉ insert (-(2 * (n : ℤ) + 2))
-        ((Finset.range n).image (fun i : ℕ => -(2 * (i : ℤ) + 1))) := by
-      simp only [Finset.mem_insert, Finset.mem_image, Finset.mem_range, not_or, not_exists,
-        not_and]
-      exact ⟨by omega, fun a _ => by omega⟩
-    have h₃ := pow_add_prev (-(2 * (n : ℤ) + 1))
-    rw [show -(2 * (n : ℤ) + 1) - 1 = -(2 * (n : ℤ) + 2) by ring,
-      show -(2 * (n : ℤ) + 1) + 1 = -(2 * (n : ℤ)) by ring] at h₃
-    rw [basePhiValue_eq_sum, Finset.sum_insert h₂, Finset.sum_insert h₁,
-      Finset.sum_image (fun a _ b _ h => by omega), Nat.cast_add, Nat.cast_one,
-      ← odd_value]
-    linarith [sum_odd_neg n]
-
 -- At the start `L_{2n-1} + 1` of `Ξ_n` the weight is `F_{2n-1}`.
 private theorem bval_start (n : ℕ) (hn : 1 ≤ n) {S : Finset ℤ}
     (h : IsBasePhiExpansion (lucasNumber (2 * n - 1) + 1) S) :
     bval S = Nat.fib (2 * n - 1) := by
   have h' : IsBasePhiExpansion (lucasNumber (2 * (n - 1) + 1) + 1) S := by
     rwa [show 2 * (n - 1) + 1 = 2 * n - 1 by omega]
-  have hS := (IsBasePhiExpansion.iff_eq_of_bergman_value (odd_expansion (n - 1)).1
-    (odd_expansion (n - 1)).2).mp h'
+  have e := isBasePhiExpansion_lucasNumber_two_mul_add_one_add_one (n - 1)
+  have hS := (IsBasePhiExpansion.iff_eq_of_bergman_value e.1 e.2).mp h'
   have hf : S.filter (0 ≤ ·) = {2 * ((n - 1 : ℕ) : ℤ) + 1} := by
     rw [hS]
     ext i
@@ -740,8 +639,8 @@ private theorem bval_start (n : ℕ) (hn : 1 ≤ n) {S : Finset ℤ}
 private theorem bval_end (n : ℕ) {S : Finset ℤ}
     (h : IsBasePhiExpansion (lucasNumber (2 * n + 1)) S) :
     bval S + 1 = Nat.fib (2 * n + 1) := by
-  have hS := (IsBasePhiExpansion.iff_eq_of_bergman_value (even_expansion n).1
-    (even_expansion n).2).mp h
+  have e := isBasePhiExpansion_lucasNumber_two_mul_add_one n
+  have hS := (IsBasePhiExpansion.iff_eq_of_bergman_value e.1 e.2).mp h
   have hf : S.filter (0 ≤ ·) =
       insert 0 ((Finset.range n).image (fun i : ℕ => 2 * (i : ℤ) + 2)) := by
     rw [hS]

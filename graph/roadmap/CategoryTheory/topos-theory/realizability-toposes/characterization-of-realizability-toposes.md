@@ -2,7 +2,7 @@
 
 Combining the characterization of partitioned assemblies with the description of realizability toposes as exact completions, Frey characterized the categories equivalent to a realizability topos.
 
-**Terminology.** An *exact category* is a finite-limit category with pullback-stable regular-epi/mono factorizations in which every equivalence relation is a kernel pair. An object $P$ is *projective* if for every regular epimorphism $e : Y \to X$ and every $f : P \to X$ there is $g : P \to Y$ with $e g = f$. A category *has enough projectives* if every object is the codomain of a regular epimorphism from a projective. $\Gamma = \mathcal X(1, -)$ is the global-sections functor. When $\Gamma$ has a right adjoint, closed arrows and discrete or separated objects are understood as in [the characterization of partitioned assemblies](characterization-of-partitioned-assemblies.md).
+**Terminology.** A category is *exact* when it has finite limits, every arrow factors as a regular epimorphism followed by a monomorphism, these factorizations are preserved by pullback, and each equivalence relation arises as the kernel pair of some arrow. An object $P$ is *projective* when every arrow $f : P \to X$ lifts along each regular epimorphism $e : Y \to X$, that is, $f = e g$ for some $g : P \to Y$. A category *has enough projectives* if every object is the codomain of a regular epimorphism from a projective. $\Gamma = \mathcal X(1, -)$ is the global-sections functor. When $\Gamma$ has a right adjoint, closed arrows and discrete or separated objects are understood as for [local categories](local-categories.md).
 
 **Theorem (Frey).** A locally small category $\mathcal X$ is equivalent to a realizability topos $\mathbf{RT}(A)$ over a PCA $A$ (in Frey's sense) if and only if
 
@@ -15,20 +15,23 @@ Combining the characterization of partitioned assemblies with the description of
 
 ## Depends on
 
-- [Categories of partitioned assemblies are the w.l.c.c. well-pointed local categories with a discrete generic object](characterization-of-partitioned-assemblies.md)
+- [Local categories](local-categories.md)
+- [Functionally complete discrete combinatory objects](functionally-complete-discrete-combinatory-objects.md)
 - [The standard realizability topos over a partial combinatory algebra](standard-realizability-topos.md)
 
 ## Proof depends on
 
-- [Categories of partitioned assemblies are the w.l.c.c. well-pointed local categories with a discrete generic object](characterization-of-partitioned-assemblies.md)
+- [Categories of partitioned assemblies are the w.l.c.c. well-pointed local categories with a discrete generic object](partitioned-assemblies-characterized-as-local-categories.md)
 - [The standard realizability topos over a partial combinatory algebra](standard-realizability-topos.md)
+- [Exact completion of a finite-limit category](finite-limit-exact-completion.md)
+- [Strictification of partial combinatory algebras](strictification-of-pcas.md)
 
 ## Expansion
 
-- Missing subresult: RT(A) ≃ PAsm(A)_ex, the exact completion of partitioned assemblies (Frey Theorem 4.2, stated without proof; Robinson–Rosolini 1990, 2.2 and 4.2, for K1; Hofstra–van Oosten 2003, §2.3, in general). The source notes that this uses the axiom of choice.
-- Missing subresult: characterization of exact completions (Frey Theorem 4.1, attributed to Robinson–Rosolini 1990, Proposition 4.1).
-- Missing subresult: Carboni–Rosolini 2000, an exact completion is locally cartesian closed iff its category of projectives is w.l.c.c.
-- Comparison with the [standard realizability topos](standard-realizability-topos.md), to be stated as its own result. For a PCA in the classical sense, Longley defines $\mathbf{RT}(A)$ as the exact completion of the regular category $\mathbf{Ass}(A)$ and states that it is equivalent to the tripos-theoretic construction of Hyland, Johnstone and Pitts and to the description of Robinson and Rosolini; with the axiom of choice its projectives are the partitioned assemblies, matching Frey's equivalence $\mathbf{RT}(A) \simeq \mathbf{PAsm}(A)_{\mathrm{ex}}$ (an ex/lex completion, where Longley's is an ex/reg completion). For a PCA in Frey's sense, the comparison passes through the Faber–van Oosten theorem that it is isomorphic, in the category of PCAs and applicative morphisms, to a classical PCA; the resulting identification is an equivalence of categories, not an equality.
+- Establish $\mathbf{RT}(A)\simeq\mathbf{PAsm}(A)_{\mathrm{ex}}$, with the use of the axiom of choice made explicit. Frey states this as Theorem 4.2 without proof; the cited results are Robinson–Rosolini (1990), 2.2 and 4.2, for Kleene's first PCA $K_1$, and Hofstra–van Oosten (2003), §2.3, for the general case.
+- Establish existence of [ex/lex completions](finite-limit-exact-completion.md) for finite-limit categories (Carboni–Celia Magno, 1982, cited at the opening of Frey's Section 4). Establish their characterization: the unit is fully faithful with essential image the projectives, and an exact category is an ex/lex completion precisely when it has enough projectives and they are closed under finite limits. Frey recalls both parts of the characterization in Theorem 4.1 and cites Robinson–Rosolini (1990), Proposition 4.1.
+- Establish the Carboni–Rosolini (2000) criterion: an exact completion is locally cartesian closed exactly when its full subcategory of projectives is weakly locally cartesian closed.
+- State and prove the comparison with the [standard realizability topos](standard-realizability-topos.md) as a separate result. For a classical PCA $A$, compare Longley's ex/reg completion of the regular category $\mathbf{Ass}(A)$ with the Hyland–Johnstone–Pitts tripos construction and the Robinson–Rosolini description. With choice, identify the projectives with the partitioned assemblies and relate this presentation to Frey's ex/lex completion of $\mathbf{PAsm}(A)$. For a PCA in Frey's sense, [strictification](strictification-of-pcas.md) gives an isomorphism to a classical PCA in the category of PCAs and applicative morphisms; justify transport of the topos construction along that isomorphism. The conclusion is an equivalence of categories, not an equality.
 
 ## Sources
 

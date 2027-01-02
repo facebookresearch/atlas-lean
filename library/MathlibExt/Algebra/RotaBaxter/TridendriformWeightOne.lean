@@ -15,9 +15,10 @@ public import Mathlib.Tactic.Abel
 /-!
 # Tridendriform identities from a Rota–Baxter operator
 
-Let `R` be an additive endomorphism of a ring satisfying `R x R y - R (x y) = R (R x y + x R y)` (a
-Rota–Baxter-type identity). Then `a ≺ b = a R b`, `a ≻ b = R a b` and the product satisfy the
-tridendriform axioms, and `a ⋆ b = a R b + R a b + a b` is associative.
+Let `R` be an additive endomorphism of a (not necessarily unital) ring satisfying
+`R x R y - R (x y) = R (R x y + x R y)` (a Rota–Baxter-type identity). Then `a ≺ b = a R b`,
+`a ≻ b = R a b` and the product satisfy the tridendriform axioms, and
+`a ⋆ b = a R b + R a b + a b` is associative.
 
 ## Main declarations
 
@@ -28,10 +29,11 @@ tridendriform axioms, and `a ⋆ b = a R b + R a b + a b` is associative.
 
 namespace AddMonoidHom
 
-/-- For an additive `R` with `R x * R y - R (x * y) = R (R x * y + x * R y)`, the operations
-`a ≺ b = a * R b`, `a ≻ b = R a * b` and `*` satisfy the seven tridendriform identities, and
-`a ⋆ b = a * R b + R a * b + a * b` is associative. -/
-theorem tridendriform_of_rotaBaxter {A : Type*} [Ring A] (R : A →+ A)
+/-- In a non-unital ring, for an additive `R` with `R x * R y - R (x * y) = R (R x * y + x * R y)`,
+the operations `a ≺ b = a * R b`, `a ≻ b = R a * b` and `*` satisfy the seven tridendriform
+identities, and `a ⋆ b = a * R b + R a * b + a * b` is associative. No unit is needed; the unital
+case is a special case. -/
+theorem tridendriform_of_rotaBaxter {A : Type*} [NonUnitalRing A] (R : A →+ A)
   (hRB : ∀ x y : A, R x * R y - R (x * y) = R (R x * y + x * R y)) :
   let prec : A → A → A := fun a b => a * R b
   let succ : A → A → A := fun a b => R a * b

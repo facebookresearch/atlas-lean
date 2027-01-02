@@ -10,7 +10,7 @@ module
 public import Mathlib.Geometry.Euclidean.Altitude
 public import Mathlib.Geometry.Euclidean.Circumcenter
 import Mathlib.Geometry.Euclidean.Angle.Sphere
-import Mathlib.Analysis.InnerProductSpace.TwoDim
+public import Mathlib.Analysis.InnerProductSpace.TwoDim
 
 /-!
 # The Simson–Wallace theorem
@@ -39,7 +39,7 @@ namespace Affine.Simplex
 variable {V P : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
   [MetricSpace P] [NormedAddTorsor V P]
 
-private theorem projection_line_eq (a b p : P) :
+theorem projection_line_eq (a b p : P) :
     (orthogonalProjection (line[ℝ, a, b]) p : P) =
       (⟪(b -ᵥ a : V), (p -ᵥ a : V)⟫ / ‖(b -ᵥ a : V)‖ ^ 2) • (b -ᵥ a : V) +ᵥ a := by
   let u : V := b -ᵥ a
@@ -58,7 +58,7 @@ private theorem projection_line_eq (a b p : P) :
     · dsimp only [t]
       rw [div_mul_cancel₀ _ (pow_ne_zero 2 (norm_ne_zero_iff.mpr hu)), sub_self]
 
-private theorem orthogonalProjectionSpan_faceOpposite_eq_line (s : Triangle ℝ P)
+theorem orthogonalProjectionSpan_faceOpposite_eq_line (s : Triangle ℝ P)
     (p : P) (i j k : Fin 3) (h : ({i} : Set (Fin 3))ᶜ = {j, k}) :
     ((s.faceOpposite i).orthogonalProjectionSpan p : P) =
       (orthogonalProjection (line[ℝ, s.points j, s.points k]) p : P) := by
@@ -84,7 +84,7 @@ section
 
 variable [Fact (Module.finrank ℝ V = 2)]
 
-private theorem exists_smul_of_areaForm_zero (ρ : Orientation ℝ V (Fin 2)) {u v : V}
+theorem exists_smul_of_areaForm_zero (ρ : Orientation ℝ V (Fin 2)) {u v : V}
     (hu : u ≠ 0) (hz : ρ.areaForm u v = 0) : ∃ r : ℝ, r • u = v := by
   by_cases h : 0 ≤ ⟪u, v⟫
   · obtain ⟨r, _, hr⟩ :=
@@ -97,7 +97,7 @@ private theorem exists_smul_of_areaForm_zero (ρ : Orientation ℝ V (Fin 2)) {u
         ⟨hv, hz'⟩).exists_nonneg_left hu
     exact ⟨-r, by rw [neg_smul, hr, neg_neg]⟩
 
-private theorem collinear_iff_areaForm_vsub_eq_zero (ρ : Orientation ℝ V (Fin 2)) (a b c : P) :
+theorem collinear_iff_areaForm_vsub_eq_zero (ρ : Orientation ℝ V (Fin 2)) (a b c : P) :
     Collinear ℝ ({a, b, c} : Set P) ↔ ρ.areaForm (b -ᵥ a : V) (c -ᵥ a : V) = 0 := by
   by_cases h : b = a
   · subst b
@@ -121,7 +121,7 @@ private theorem collinear_iff_areaForm_vsub_eq_zero (ρ : Orientation ℝ V (Fin
     · exact ⟨1, by simp⟩
     · exact ⟨r, by rw [hr, vsub_vadd]⟩
 
-private theorem exists_pair_coeffs (ρ : Orientation ℝ V (Fin 2)) {u v : V}
+theorem exists_pair_coeffs (ρ : Orientation ℝ V (Fin 2)) {u v : V}
     (hu : u ≠ 0) (h : ρ.areaForm u v ≠ 0) (q : V) : ∃ x y : ℝ, q = x • u + y • v := by
   let x := ρ.areaForm q v / ρ.areaForm u v
   let y := ρ.areaForm u q / ρ.areaForm u v

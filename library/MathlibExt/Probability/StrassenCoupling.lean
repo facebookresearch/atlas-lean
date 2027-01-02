@@ -21,7 +21,6 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Linarith.Lemmas
 import Mathlib.Tactic.NormNum.Ineq
 import Mathlib.Tactic.Push
-import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Zify
 
 @[expose] public section
@@ -302,26 +301,21 @@ private lemma push_concl {α : Type*} [PartialOrder α] [DecidableEq α]
         simp only [ite_eq_right h, add_zero] at hne; exact hne
       exact hin x y this
 
-private lemma sp_mono {α : Type*} (s : Finset α) (f g : α → ℝ)
-    (h : ∀ x ∈ s, g x ≠ 0 → f x ≠ 0) : sp s g ≤ sp s f := by
-  simp only [sp]
-  apply Finset.card_le_card
-  intro x hx; rw [Finset.mem_filter] at hx ⊢; exact ⟨hx.1, h x hx.1 hx.2⟩
-
-private lemma sp_lt {α : Type*} (s : Finset α) (f g : α → ℝ) (a : α)
-    (haS : a ∈ s) (hfa : f a ≠ 0) (hga : g a = 0)
-    (h : ∀ x ∈ s, g x ≠ 0 → f x ≠ 0) : sp s g < sp s f := by
-  simp only [sp]
-  refine Finset.card_lt_card ((Finset.ssubset_iff_of_subset ?_).mpr ⟨a, ?_, ?_⟩)
-  · intro x hx; rw [Finset.mem_filter] at hx ⊢; exact ⟨hx.1, h x hx.1 hx.2⟩
-  · rw [Finset.mem_filter]; exact ⟨haS, hfa⟩
-  · rw [Finset.mem_filter]; rintro ⟨_, hne⟩; exact hne hga
-
-private lemma M_push_lt {α : Type*} (s : Finset α) (p q p' q' : α → ℝ)
-    (h : sp s p' + sp s q' < sp s p + sp s q) : M s p' q' < M s p q := by
-  simp only [M]
-  set K := s.card * (2 * s.card + 1)
-  omega
+/-- A push at a point of the support cannot enlarge it, and exhausting that point shrinks it. -/
+private lemma sp_push {α : Type*} [inst : DecidableEq α] {s : Finset α} {f : α → ℝ}
+    {a : α} (ha : a ∈ s) (hfa : f a ≠ 0) (t : ℝ) :
+    let g := fun x => f x - if x = a then t else 0
+    sp s g ≤ sp s f ∧ (t = f a → sp s g < sp s f) := by
+  intro g
+  have hsub : s.filter (fun x => g x ≠ 0) ⊆ s.filter (fun x => f x ≠ 0) := by
+    apply Finset.monotone_filter_right
+    intro x _ hx
+    by_cases h : x = a
+    · exact h.symm ▸ hfa
+    · simpa [g, h] using hx
+  refine ⟨Finset.card_le_card hsub, fun ht => Finset.card_lt_card ?_⟩
+  exact (Finset.ssubset_iff_of_subset hsub).mpr
+    ⟨a, Finset.mem_filter.mpr ⟨ha, hfa⟩, by simp [g, ht]⟩
 
 /-- Main carrier-form existence, by strong induction on the measure `M`. -/
 private lemma exists_coupling_carrier {α : Type*} [PartialOrder α]
@@ -360,135 +354,45 @@ private lemma exists_coupling_carrier {α : Type*} [PartialOrder α]
     obtain ⟨b, hbUa, hqb⟩ := Finset.exists_ne_zero_of_sum_ne_zero (ne_of_gt hsumpos)
     have hbS : b ∈ s := Finset.filter_subset _ _ hbUa
     have hab : a ≤ b := by rw [hUadef, Finset.mem_filter] at hbUa; exact hbUa.2
-    -- Tight-cut case split.
-    by_cases hT : ∃ U, UpOn s U ∧ U.Nonempty ∧ U ⊂ s ∧ ∑ x ∈ U, p x = ∑ x ∈ U, q x
-    · obtain ⟨U, hUup, hUne, hUlt, hUtight⟩ := hT
-      exact coupling_split s U p q hp hq hps hqs hsum hUp hUup hUtight hUne hUlt ih'
-    -- Strictly-feasible case: push flow.
-    push Not at hT
-    set slackf : Finset α → ℝ := fun U' => (∑ x ∈ U', q x) - (∑ x ∈ U', p x) with hslackdef
-    set D := s.powerset.filter (fun U' => UpOn s U' ∧ a ∉ U' ∧ b ∈ U') with hDdef
-    have hDmem : ∀ U', UpOn s U' → a ∉ U' → b ∈ U' → U' ∈ D := by
-      intro U' hup ha' hb'
-      rw [hDdef, Finset.mem_filter, Finset.mem_powerset]
-      exact ⟨hup.1, hup, ha', hb'⟩
-    -- Support-preservation facts (used to bound `M` after a push).
-    have hple : ∀ t : ℝ, sp s (fun x => p x - if x = a then t else 0) ≤ sp s p :=
-      fun t => sp_mono s p _ (fun x _ hx => by
-        by_cases hxa : x = a
-        · rw [hxa]; exact hpa
-        · simpa [hxa] using hx)
-    have hqle : ∀ t : ℝ, sp s (fun y => q y - if y = b then t else 0) ≤ sp s q :=
-      fun t => sp_mono s q _ (fun y _ hy => by
-        by_cases hyb : y = b
-        · rw [hyb]; exact hqb
-        · simpa [hyb] using hy)
-    -- The push construction, given a valid `t`.
-    have doPush : ∀ t : ℝ, 0 ≤ t → t ≤ p a → t ≤ q b →
-        (∀ U', UpOn s U' → a ∉ U' → b ∈ U' → t ≤ (∑ x ∈ U', q x) - ∑ x ∈ U', p x) →
-        (sp s (fun x => p x - if x = a then t else 0)
-          + sp s (fun y => q y - if y = b then t else 0) < sp s p + sp s q) →
-        Concl s p q := by
-      intro t ht0 hta htb hslackH hdec
-      have hpush := push_hyps s p q a b t hp hq hps hqs hsum hUp hab haS hbS hta htb hslackH
-      have hMlt : M s (fun x => p x - if x = a then t else 0)
-          (fun y => q y - if y = b then t else 0) < M s p q := M_push_lt s p q _ _ hdec
-      exact push_concl s p q a b t hab haS hbS ht0 (ih' _ _ _ hMlt hpush)
-    by_cases hDne : D.Nonempty
-    · obtain ⟨Us, hUsD, hUsmin⟩ := Finset.exists_min_image D slackf hDne
-      rw [hDdef, Finset.mem_filter, Finset.mem_powerset] at hUsD
-      obtain ⟨hUssub, hUsup, haUs, hbUs⟩ := hUsD
-      have hslackU : ∀ U', UpOn s U' → a ∉ U' → b ∈ U' → slackf Us ≤ (∑ x ∈ U', q x) - ∑ x ∈ U', p
-          x :=
-        fun U' hup ha' hb' => hUsmin U' (hDmem U' hup ha' hb')
-      by_cases htle : slackf Us < min (p a) (q b)
-      · -- Push `t = slackf Us`, making `Us` tight, then split.
-        have ht0 : 0 ≤ slackf Us := by rw [hslackdef]; simp only; linarith [hUp Us hUsup]
-        have hta : slackf Us ≤ p a := le_of_lt (lt_of_lt_of_le htle (min_le_left _ _))
-        have htb : slackf Us ≤ q b := le_of_lt (lt_of_lt_of_le htle (min_le_right _ _))
-        have hpush := push_hyps s p q a b (slackf Us) hp hq hps hqs hsum hUp hab haS hbS
-          hta htb hslackU
-        obtain ⟨hp', hq', hps', hqs', hsum', hUp'⟩ := hpush
-        have hpsum : ∀ T : Finset α, ∑ x ∈ T, (p x - if x = a then slackf Us else 0)
-            = (∑ x ∈ T, p x) - (if a ∈ T then slackf Us else 0) := fun T => by
-          simp only [Finset.sum_sub_distrib, Finset.sum_ite_eq']
-        have hqsum : ∀ T : Finset α, ∑ x ∈ T, (q x - if x = b then slackf Us else 0)
-            = (∑ x ∈ T, q x) - (if b ∈ T then slackf Us else 0) := fun T => by
-          simp only [Finset.sum_sub_distrib, Finset.sum_ite_eq']
-        have hUstight : ∑ x ∈ Us, (p x - if x = a then slackf Us else 0)
-            = ∑ x ∈ Us, (q x - if x = b then slackf Us else 0) := by
-          rw [hpsum Us, hqsum Us, ite_eq_right haUs, ite_eq_left hbUs, hslackdef]; simp only; ring
-        have hMle : M s (fun x => p x - if x = a then slackf Us else 0)
-            (fun y => q y - if y = b then slackf Us else 0) ≤ M s p q := by
-          simp only [M]; have := hple (slackf Us); have := hqle (slackf Us); omega
-        have ihSplit : ∀ (s'' : Finset α) (p'' q'' : α → ℝ),
-            M s'' p'' q'' < M s (fun x => p x - if x = a then slackf Us else 0)
-              (fun y => q y - if y = b then slackf Us else 0) → Hyps s'' p'' q'' → Concl s'' p''
-                  q'' :=
-          fun s'' p'' q'' hlt h => ih' s'' p'' q'' (lt_of_lt_of_le hlt hMle) h
-        exact push_concl s p q a b (slackf Us) hab haS hbS ht0
-          (coupling_split s Us _ _ hp' hq' hps' hqs' hsum' hUp' hUsup hUstight ⟨b, hbUs⟩
-            ((Finset.ssubset_iff_of_subset hUssub).mpr ⟨a, haS, haUs⟩) ihSplit)
-      · -- Push `t = min (p a) (q b)`, reducing support.
-        push Not at htle
-        set t := min (p a) (q b) with htdef
-        have ht0 : 0 ≤ t := le_min (le_of_lt hpa') (le_of_lt (lt_of_le_of_ne (hq b) (Ne.symm hqb)))
-        have hslackH : ∀ U', UpOn s U' → a ∉ U' → b ∈ U' → t ≤ (∑ x ∈ U', q x) - ∑ x ∈ U', p x :=
-          fun U' hup ha' hb' => le_trans htle
-              (le_trans (by rw [hslackdef]) (hslackU U' hup ha' hb'))
-        refine doPush t ht0 (min_le_left _ _) (min_le_right _ _) hslackH ?_
-        by_cases hpq : p a ≤ q b
-        · have hteq : t = p a := min_eq_left hpq
-          have hzero : (fun x => p x - if x = a then t else 0) a = 0 := by
-            change p a - (if a = a then t else 0) = 0; rw [ite_eq_left rfl, hteq]; ring
-          have h1 := sp_lt s p (fun x => p x - if x = a then t else 0) a haS hpa hzero
-              (fun x _ hx => by
-            by_cases hxa : x = a
-            · rw [hxa]; exact hpa
-            · simpa [hxa] using hx)
-          have h2 := hqle t
-          omega
-        · push Not at hpq
-          have hteq : t = q b := min_eq_right (le_of_lt hpq)
-          have hzero : (fun y => q y - if y = b then t else 0) b = 0 := by
-            change q b - (if b = b then t else 0) = 0; rw [ite_eq_left rfl, hteq]; ring
-          have h1 := sp_lt s q (fun y => q y - if y = b then t else 0) b hbS hqb hzero
-              (fun y _ hy => by
-            by_cases hyb : y = b
-            · rw [hyb]; exact hqb
-            · simpa [hyb] using hy)
-          have h2 := hple t
-          omega
-    · -- No dangerous upper sets: push `t = min (p a) (q b)` safely.
-      have hDempty : D = ∅ := Finset.not_nonempty_iff_eq_empty.1 hDne
-      set t := min (p a) (q b) with htdef
-      have ht0 : 0 ≤ t := le_min (le_of_lt hpa') (le_of_lt (lt_of_le_of_ne (hq b) (Ne.symm hqb)))
-      have hslackH : ∀ U', UpOn s U' → a ∉ U' → b ∈ U' → t ≤ (∑ x ∈ U', q x) - ∑ x ∈ U', p x := by
-        intro U' hup ha' hb'
-        exact absurd (hDmem U' hup ha' hb') (by rw [hDempty]; exact Finset.notMem_empty U')
-      refine doPush t ht0 (min_le_left _ _) (min_le_right _ _) hslackH ?_
-      by_cases hpq : p a ≤ q b
-      · have hteq : t = p a := min_eq_left hpq
-        have hzero : (fun x => p x - if x = a then t else 0) a = 0 := by
-          change p a - (if a = a then t else 0) = 0; rw [ite_eq_left rfl, hteq]; ring
-        have h1 := sp_lt s p (fun x => p x - if x = a then t else 0) a haS hpa hzero
-            (fun x _ hx => by
-          by_cases hxa : x = a
-          · rw [hxa]; exact hpa
-          · simpa [hxa] using hx)
-        have h2 := hqle t
-        omega
-      · push Not at hpq
-        have hteq : t = q b := min_eq_right (le_of_lt hpq)
-        have hzero : (fun y => q y - if y = b then t else 0) b = 0 := by
-          change q b - (if b = b then t else 0) = 0; rw [ite_eq_left rfl, hteq]; ring
-        have h1 := sp_lt s q (fun y => q y - if y = b then t else 0) b hbS hqb hzero
-            (fun y _ hy => by
-          by_cases hyb : y = b
-          · rw [hyb]; exact hqb
-          · simpa [hyb] using hy)
-        have h2 := hple t
-        omega
+    -- Only upper sets containing `b` but not `a` lose slack. Include both endpoint
+    -- masses among the bounds so the minimum exists even when there are no such sets.
+    let slack (U : Finset α) := (∑ x ∈ U, q x) - ∑ x ∈ U, p x
+    let cuts := s.powerset.filter (fun U => UpOn s U ∧ a ∉ U ∧ b ∈ U)
+    let bounds := insert (p a) (insert (q b) (cuts.image slack))
+    have hne : bounds.Nonempty := Finset.insert_nonempty _ _
+    let t := bounds.min' hne
+    have ht0 : 0 ≤ t := by
+      apply Finset.le_min'
+      simp only [bounds, Finset.forall_mem_insert, Finset.forall_mem_image]
+      refine ⟨hp a, hq b, ?_⟩
+      intro U hU
+      exact sub_nonneg.mpr (hUp U (Finset.mem_filter.mp hU).2.1)
+    have hmin : ∀ u ∈ bounds, t ≤ u := fun u hu => bounds.min'_le u hu
+    simp only [bounds, Finset.forall_mem_insert, Finset.forall_mem_image] at hmin
+    obtain ⟨hta, htb, hslack⟩ := hmin
+    have hpush := push_hyps s p q a b t hp hq hps hqs hsum hUp hab haS hbS hta htb
+      (fun U hU ha hb => hslack (Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr hU.1, hU, ha, hb⟩))
+    apply push_concl s p q a b t hab haS hbS ht0
+    obtain ⟨hple, hplt⟩ := sp_push haS hpa t
+    obtain ⟨hqle, hqlt⟩ := sp_push hbS hqb t
+    -- An endpoint is exhausted, or a separating upper set becomes tight (possibly at t = 0).
+    have ht : t ∈ bounds := bounds.min'_mem hne
+    simp only [bounds, Finset.mem_insert, Finset.mem_image] at ht
+    rcases ht with ht | ht | ⟨U, hU, ht⟩
+    · exact ih' _ _ _ (Nat.add_lt_add_left (add_lt_add_of_lt_of_le (hplt ht) hqle) _) hpush
+    · exact ih' _ _ _ (Nat.add_lt_add_left (add_lt_add_of_le_of_lt hple (hqlt ht)) _) hpush
+    · obtain ⟨_, hUup, haU, hbU⟩ := Finset.mem_filter.mp hU
+      obtain ⟨hp', hq', hps', hqs', hsum', hUp'⟩ := hpush
+      have htight : ∑ x ∈ U, (p x - if x = a then t else 0) =
+          ∑ x ∈ U, (q x - if x = b then t else 0) := by
+        simp only [Finset.sum_sub_distrib, Finset.sum_ite_eq', ite_eq_right haU, ite_eq_left hbU,
+          sub_zero, ← ht, slack, sub_sub_cancel]
+      have hMle : M s (fun x => p x - if x = a then t else 0)
+          (fun y => q y - if y = b then t else 0) ≤ M s p q :=
+        Nat.add_le_add_left (Nat.add_le_add hple hqle) _
+      exact coupling_split s U _ _ hp' hq' hps' hqs' hsum' hUp' hUup htight ⟨b, hbU⟩
+        ((Finset.ssubset_iff_of_subset hUup.1).mpr ⟨a, haS, haU⟩)
+        (fun s' p' q' hlt => ih' s' p' q' (hlt.trans_le hMle))
 
 /-- Hard direction: the upper-set inequalities give a coupling. -/
 private theorem exists_coupling_of_upper

@@ -8,7 +8,7 @@ A start inside a gap of length $g$ at distance $t \in \{0,\dots,g\}$ from its en
 
 ## Depends on
 
-- [Linear probing with tombstones and periodic rebuilds](linear-probing-with-tombstones.md)
+- [Linear probing with tombstones and periodic rebuilding](linear-probing-with-tombstones-2.md)
 
 ## Sources
 

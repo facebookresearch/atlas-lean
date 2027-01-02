@@ -32,8 +32,8 @@ open scoped Computability
 /-- **DFA-computable functions.** These are the Boolean functions on words over an alphabet
 $A$ whose true inputs form the language accepted by a deterministic finite automaton.
 
-Source: B. Barak, [*Introduction to Theoretical Computer
-Science*](https://files.boazbarak.org/introtcs/lnotes_book.pdf), version of 6 December 2023,
+Source: B. Barak, *Introduction to Theoretical Computer
+Science*, version of 6 December 2023,
 Theorem 6.4, p. 226, which defines DFACOMP for binary words; the definition over an arbitrary
 alphabet is this file's. -/
 def computableFunctions (α : Type*) : Set (List α → Bool) :=
@@ -42,8 +42,8 @@ def computableFunctions (α : Type*) : Set (List α → Bool) :=
 /-- **Countability of DFA-computable functions.** Over a finite alphabet, the set of Boolean
 functions on finite words computed by deterministic finite automata is countable.
 
-Source: B. Barak, [*Introduction to Theoretical Computer
-Science*](https://files.boazbarak.org/introtcs/lnotes_book.pdf), version of 6 December 2023,
+Source: B. Barak, *Introduction to Theoretical Computer
+Science*, version of 6 December 2023,
 Theorem 6.4, p. 226, for binary words; the finite-alphabet form is proved here. -/
 theorem countable_computableFunctions (α : Type*) [Finite α] :
     (computableFunctions α).Countable := by
@@ -63,8 +63,8 @@ theorem countable_computableFunctions (α : Type*) [Finite α] :
 a Boolean function on finite words over that alphabet that no deterministic finite automaton
 computes.
 
-Source: B. Barak, [*Introduction to Theoretical Computer
-Science*](https://files.boazbarak.org/introtcs/lnotes_book.pdf), version of 6 December 2023,
+Source: B. Barak, *Introduction to Theoretical Computer
+Science*, version of 6 December 2023,
 Theorem 6.5, p. 227, for binary words; the form for nonempty finite alphabets is proved here. -/
 theorem exists_notMem_computableFunctions (α : Type*) [Finite α] [Nonempty α] :
     ∃ f : List α → Bool, f ∉ computableFunctions α := by

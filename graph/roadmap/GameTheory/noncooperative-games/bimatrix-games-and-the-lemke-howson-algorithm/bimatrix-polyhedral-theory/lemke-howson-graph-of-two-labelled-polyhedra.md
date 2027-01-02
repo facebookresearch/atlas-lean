@@ -5,7 +5,11 @@ Let $A_1 x \le b_1$ in $\mathbb{R}^{n_1}$ and $A_2 y \le b_2$ in $\mathbb{R}^{n_
 ## Depends on
 
 - [Best response polytopes of a bimatrix game](best-response-polytopes-of-a-bimatrix-game.md)
-- [Abstract labeled-vertex graph for complementary pivoting](../abstract-labeled-vertex-graph-for-complementary-pivoting.md)
+- [Binding inequalities of a polyhedron](../binding-inequalities-of-a-polyhedron.md)
+
+## Related topics
+
+- [Configuration graph for a missing label](../the-labelled-vertex-interface-of-the-lemke-howso/config-graph.md)
 
 ## Sources
 

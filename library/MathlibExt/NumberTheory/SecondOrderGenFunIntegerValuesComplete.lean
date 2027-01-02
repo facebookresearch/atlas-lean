@@ -48,53 +48,11 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-private theorem secondOrderBiSeq_den_ne_zero {p r s : ℤ} (hp : p ≠ 0) (hrs : (r, s) ≠ (0, 0)) :
-    s ^ 2 - p * r * s - r ^ 2 ≠ 0 := by
-  intro h
-  have h1 : (2 * s - p * r) ^ 2 = (p ^ 2 + 4) * r ^ 2 := by linarith
-  by_cases hr : r = 0
-  · subst hr
-    have hs : s = 0 := by nlinarith [sq_nonneg s]
-    exact hrs (Prod.ext rfl hs)
-  · have hsq : ∃ m : ℤ, m ^ 2 = p ^ 2 + 4 := by
-      let q : ℚ := (2 * s - p * r : ℤ) / (r : ℤ)
-      have hq : q ^ 2 = ((p ^ 2 + 4 : ℤ) : ℚ) := by
-        dsimp [q]
-        have hrq : (r : ℚ) ≠ 0 := by exact_mod_cast hr
-        rw [div_pow, div_eq_iff (pow_ne_zero 2 hrq)]
-        exact_mod_cast h1
-      obtain ⟨m, hm⟩ := Rat.exists_intCast_eq_of_sq_eq hq
-      refine ⟨m, ?_⟩
-      have : ((m ^ 2 : ℤ) : ℚ) = ((p ^ 2 + 4 : ℤ) : ℚ) := by
-        rw [Int.cast_pow, ← hm, hq]
-      exact_mod_cast this
-    obtain ⟨m, hm⟩ := hsq
-    have hm_abs : m.natAbs ^ 2 = p.natAbs ^ 2 + 4 := by
-      have : (m.natAbs : ℤ) ^ 2 = (p.natAbs : ℤ) ^ 2 + 4 := by
-        simpa only [Int.natAbs_sq] using hm
-      exact_mod_cast this
-    have hp_pos : 1 ≤ p.natAbs := Int.natAbs_pos.mpr hp
-    have hlt1 : p.natAbs < m.natAbs := by
-      by_contra hle; push Not at hle
-      have : m.natAbs ^ 2 ≤ p.natAbs ^ 2 := by
-        simpa only [sq] using Nat.mul_le_mul hle hle
-      omega
-    have hlt2 : m.natAbs < p.natAbs + 2 := by
-      by_contra hle; push Not at hle
-      have : (p.natAbs + 2) ^ 2 ≤ m.natAbs ^ 2 := by
-        simpa only [sq] using Nat.mul_le_mul hle hle
-      have hexp : (p.natAbs + 2) ^ 2 = p.natAbs ^ 2 + 4 * p.natAbs + 4 := by ring
-      omega
-    have heq : m.natAbs = p.natAbs + 1 := by omega
-    rw [heq] at hm_abs
-    have hexp : (p.natAbs + 1) ^ 2 = p.natAbs ^ 2 + 2 * p.natAbs + 1 := by ring
-    omega
-
 private theorem one_sub_mul_sub_sq_ne_zero {p : ℤ} (hp : p ≠ 0) (x : ℚ) :
     1 - (p : ℚ) * x - x ^ 2 ≠ 0 := by
   have hden : (x.den : ℤ) ≠ 0 := by exact_mod_cast x.den_nz
   have hD : (x.den : ℤ) ^ 2 - p * x.num * x.den - x.num ^ 2 ≠ 0 :=
-    secondOrderBiSeq_den_ne_zero hp (fun h => hden (congrArg Prod.snd h))
+    secondOrderMValue_den_ne_zero hp (fun h => hden (congrArg Prod.snd h))
   have hDq : ((x.den : ℚ) ^ 2 - p * x.num * x.den - x.num ^ 2) ≠ 0 := by exact_mod_cast hD
   have hxq : x = (x.num : ℚ) / x.den := (Rat.num_div_den x).symm
   rw [hxq]
@@ -219,49 +177,13 @@ private theorem secondOrderBiSeq_scale (p c r s : ℤ) (n : ℤ) :
 private theorem secondOrderBiSeq_gcd (p r s : ℤ) (hrs : Int.gcd r s = 1) (n : ℤ) :
     Int.gcd (secondOrderBiSeq p r s n) (secondOrderBiSeq p r s (n + 1)) = 1 := by
   let A := secondOrderBiSeq p r s
-  have hstep : ∀ k : ℤ, IsCoprime (A k) (A (k + 1)) ↔ IsCoprime (A (k + 1)) (A (k + 2)) := by
-    intro k
-    have hrec : A (k + 2) = p * A (k + 1) + A k := secondOrderBiSeq_add_two p r s k
-    rw [hrec]
-    constructor
-    · intro h
-      have := (isCoprime_comm.mp h).add_mul_left_right p
-      convert this using 1
-      ring
-    · intro h
-      have h' : IsCoprime (A (k + 1)) (A k) := by
-        convert h.add_mul_left_right (-p) using 1
-        ring
-      exact isCoprime_comm.mp h'
-  have h0 : IsCoprime (A 0) (A 1) := by
-    rw [Int.isCoprime_iff_gcd_eq_one]
-    simpa [A, secondOrderBiSeq, secondOrderFwd] using hrs
-  have hnat : ∀ k : ℕ, IsCoprime (A k) (A ((k : ℤ) + 1)) := by
-    intro k
-    induction k with
-    | zero => simpa using h0
-    | succ k ih =>
-      have hc1 : ((k + 1 : ℕ) : ℤ) = (k : ℤ) + 1 := by omega
-      have hc2 : (k : ℤ) + 1 + 1 = (k : ℤ) + 2 := by omega
-      rw [hc1, hc2]
-      exact (hstep k).mp ih
-  have hneg : ∀ k : ℕ, IsCoprime (A (-(k : ℤ))) (A (-(k : ℤ) + 1)) := by
-    intro k
-    induction k with
-    | zero => simpa using h0
-    | succ k ih =>
-      have e1 : -((k + 1 : ℕ) : ℤ) + 1 = -(k : ℤ) := by omega
-      have e2 : -((k + 1 : ℕ) : ℤ) + 2 = -(k : ℤ) + 1 := by omega
-      have hs := (hstep (-((k + 1 : ℕ) : ℤ))).mpr
-      rw [e1, e2] at hs
-      rw [e1]
-      exact hs ih
+  let P (i : ℤ) := IsCoprime (A i) (A (i + 1))
+  have step (i : ℤ) : P (i + 1) ↔ P i := by
+    simp only [P, A, add_assoc, one_add_one_eq_two, secondOrderBiSeq_add_two]
+    rw [add_comm (p * _), IsCoprime.add_mul_right_right_iff, isCoprime_comm]
   rw [← Int.isCoprime_iff_gcd_eq_one]
-  rcases n with k | k
-  · exact hnat k
-  · have hEq : Int.negSucc k = -((k + 1 : ℕ) : ℤ) := by omega
-    rw [hEq]
-    exact hneg (k + 1)
+  exact Int.inductionOn' (motive := P) n 0 (Int.isCoprime_iff_gcd_eq_one.mpr hrs)
+    (fun i _ => (step i).2) (fun i _ ih => (step (i - 1)).1 (by simpa using ih))
 
 private theorem mValue_sq_eq {a b p u v k : ℤ} (hp : p ≠ 0) (hv : v ≠ 0)
     (hk : secondOrderGenValue a b p ((u : ℚ) / v) = k) :
@@ -269,11 +191,8 @@ private theorem mValue_sq_eq {a b p u v k : ℤ} (hp : p ≠ 0) (hv : v ≠ 0)
       ((k * p - a * p + b) ^ 2 - 4 * k * (a - k) : ℤ) := by
   have hvq : (v : ℚ) ≠ 0 := by exact_mod_cast hv
   have hD : (v : ℚ) ^ 2 - p * u * v - u ^ 2 ≠ 0 := by
-    exact_mod_cast secondOrderBiSeq_den_ne_zero hp (fun h => hv (congrArg Prod.snd h))
-  have hδ : 1 - (p : ℚ) * ((u : ℚ) / v) - ((u : ℚ) / v) ^ 2 ≠ 0 := by
-    rw [show 1 - (p : ℚ) * ((u : ℚ) / v) - ((u : ℚ) / v) ^ 2 =
-      ((v : ℚ) ^ 2 - p * u * v - u ^ 2) / v ^ 2 by field_simp]
-    exact div_ne_zero hD (pow_ne_zero 2 hvq)
+    exact_mod_cast secondOrderMValue_den_ne_zero hp (fun h => hv (congrArg Prod.snd h))
+  have hδ := one_sub_mul_sub_sq_ne_zero hp ((u : ℚ) / v)
   have hval : secondOrderGenValue a b p ((u : ℚ) / v) =
       v * (a * v - a * p * u + b * u) / (v ^ 2 - p * u * v - u ^ 2) := by
     unfold secondOrderGenValue
@@ -294,46 +213,20 @@ private theorem isInSecondOrderFamily_of_shift {p r s : ℤ} (hs : s ≠ 0)
   set u := secondOrderBiSeq p r s n₀
   set v := secondOrderBiSeq p r s (n₀ + 1)
   set x' : ℚ := (u : ℚ) / v
-  have hscale : ∃ c : ℤ, c ≠ 0 ∧ u = c * x'.num ∧ v = c * x'.den := by
-    have hnum_den : (u : ℚ) * x'.den = (x'.num : ℚ) * v := by
-      have hvq : (v : ℚ) ≠ 0 := by exact_mod_cast hv
-      have hx' : (x'.num : ℚ) / x'.den = (u : ℚ) / v := by
-        rw [Rat.num_div_den]
-      have hdq : (x'.den : ℚ) ≠ 0 := by exact_mod_cast x'.den_nz
-      rw [div_eq_div_iff hdq hvq] at hx'
-      linarith
-    have hint : u * x'.den = x'.num * v := by exact_mod_cast hnum_den
-    have hdvd1 : (x'.den : ℤ) ∣ v := by
-      have hcop' : IsCoprime (x'.den : ℤ) x'.num :=
-        Int.isCoprime_iff_gcd_eq_one.mpr (by rw [Int.gcd_comm]; exact x'.reduced)
-      exact hcop'.dvd_of_dvd_mul_left ⟨u, by linarith⟩
-    obtain ⟨c, hc⟩ := hdvd1
-    have hc0 : c ≠ 0 := by
-      intro h; rw [h, mul_zero] at hc; exact hv hc
-    refine ⟨c, hc0, ?_, by linarith⟩
-    have hden0 : (x'.den : ℤ) ≠ 0 := by exact_mod_cast x'.den_nz
-    have : u * x'.den = (c * x'.num) * x'.den := by rw [hc] at hint; linarith
-    exact mul_right_cancel₀ hden0 this
-  obtain ⟨c, hc0, hu_eq, hv_eq⟩ := hscale
-  refine ⟨-n₀, ?_, ?_⟩
-  · have hA : secondOrderBiSeq p u v (-n₀ + 1) = s := by
-      have := secondOrderBiSeq_shift p r s n₀ (-n₀ + 1)
-      simpa [u, v, secondOrderBiSeq, secondOrderFwd] using this
-    rw [hu_eq, hv_eq, secondOrderBiSeq_scale] at hA
-    intro h0
-    rw [h0, mul_zero] at hA
-    exact hs hA.symm
-  · have hA0 : secondOrderBiSeq p u v (-n₀) = r := by
-      have := secondOrderBiSeq_shift p r s n₀ (-n₀)
-      simpa [u, v, secondOrderBiSeq, secondOrderFwd] using this
-    have hA1 : secondOrderBiSeq p u v (-n₀ + 1) = s := by
-      have := secondOrderBiSeq_shift p r s n₀ (-n₀ + 1)
-      simpa [u, v, secondOrderBiSeq, secondOrderFwd] using this
-    rw [hu_eq, hv_eq, secondOrderBiSeq_scale] at hA0 hA1
-    have hcq : (c : ℚ) ≠ 0 := by exact_mod_cast hc0
-    have h0q : (c : ℚ) * secondOrderBiSeq p x'.num x'.den (-n₀) = r := by exact_mod_cast hA0
-    have h1q : (c : ℚ) * secondOrderBiSeq p x'.num x'.den (-n₀ + 1) = s := by exact_mod_cast hA1
-    rw [← h0q, ← h1q, mul_div_mul_left _ _ hcq]
+  obtain ⟨c, hu_eq, hv_eq⟩ : ∃ c : ℤ, u = c * x'.num ∧ v = c * x'.den :=
+    Rat.exists_eq_mul_div_num_and_eq_mul_div_den u hv
+  have hA1 : secondOrderBiSeq p u v (-n₀ + 1) = s := by
+    simpa [u, v] using secondOrderBiSeq_shift p r s n₀ (-n₀ + 1)
+  rw [hu_eq, hv_eq, secondOrderBiSeq_scale] at hA1
+  have hne : c * secondOrderBiSeq p x'.num x'.den (-n₀ + 1) ≠ 0 := by rwa [hA1]
+  refine ⟨-n₀, right_ne_zero_of_mul hne, ?_⟩
+  have hA0 : secondOrderBiSeq p u v (-n₀) = r := by
+    simpa [u, v] using secondOrderBiSeq_shift p r s n₀ (-n₀)
+  rw [hu_eq, hv_eq, secondOrderBiSeq_scale] at hA0
+  have hcq : (c : ℚ) ≠ 0 := by exact_mod_cast left_ne_zero_of_mul hne
+  have h0q : (c : ℚ) * secondOrderBiSeq p x'.num x'.den (-n₀) = r := by exact_mod_cast hA0
+  have h1q : (c : ℚ) * secondOrderBiSeq p x'.num x'.den (-n₀ + 1) = s := by exact_mod_cast hA1
+  rw [← h0q, ← h1q, mul_div_mul_left _ _ hcq]
 
 /-- **Algorithm for integer values of a second-order generating function.** Let $a, b, p$ be
 integers with $p \ne 0$ and $(a, b) \ne (0, 0)$, let $A(x) = \frac{a(1 - px) + bx}{1 - px - x^2}$
@@ -408,29 +301,9 @@ public theorem secondOrderGenValue_algorithm (a b p : ℤ) (hp : p ≠ 0) (hab :
       rw [hn₀] at hcop
       have hc : A (n₀ + 1) ≠ 0 := by
         intro h0; rw [h0] at hcop; simp at hcop
-      have hA : ∀ k : ℤ, A (n₀ + k) = A (n₀ + 1) * secondOrderBiSeq p 0 1 k := by
-        intro k
-        have h1 : secondOrderBiSeq p (A n₀) (A (n₀ + 1)) k = A (n₀ + k) :=
-          secondOrderBiSeq_shift p r s n₀ k
-        rw [hn₀] at h1
-        have h2 := secondOrderBiSeq_scale p (A (n₀ + 1)) 0 1 k
-        simp only [mul_zero, mul_one] at h2
-        rw [← h1, h2]
-      refine ⟨-n₀, ?_, ?_⟩
-      · have h1 := hA (-n₀ + 1)
-        simp only [add_neg_cancel_left] at h1
-        intro h0
-        rw [h0, mul_zero] at h1
-        exact hs (by simpa [A, secondOrderBiSeq, secondOrderFwd] using h1)
-      · have h0 := hA (-n₀)
-        have h1 := hA (-n₀ + 1)
-        simp only [add_neg_cancel, add_neg_cancel_left] at h0 h1
-        have h0' : (r : ℚ) = (A (n₀ + 1) : ℚ) * secondOrderBiSeq p 0 1 (-n₀) := by
-          exact_mod_cast (by simpa [A, secondOrderBiSeq, secondOrderFwd] using h0)
-        have h1' : (s : ℚ) = (A (n₀ + 1) : ℚ) * secondOrderBiSeq p 0 1 (-n₀ + 1) := by
-          exact_mod_cast (by simpa [A, secondOrderBiSeq, secondOrderFwd] using h1)
-        have hcq : (A (n₀ + 1) : ℚ) ≠ 0 := by exact_mod_cast hc
-        rw [hx_eq, h0', h1', mul_div_mul_left _ _ hcq]
+      rw [hx_eq]
+      change secondOrderBiSeq p r s n₀ = 0 at hn₀
+      simpa [IsInSecondOrderFamily, hn₀] using isInSecondOrderFamily_of_shift hs n₀ hc
     · push Not at hzero
       have hE_sign : 0 ≤ a * b * p ^ 3 + (a ^ 2 - b ^ 2) * p ^ 2 ↔
           0 ≤ a * b * p + a ^ 2 - b ^ 2 := by
@@ -454,13 +327,7 @@ public theorem secondOrderGenValue_algorithm (a b p : ℤ) (hp : p ≠ 0) (hab :
             have hE' : (0 : ℝ) ≤ (a * b * p ^ 3 + (a ^ 2 - b ^ 2) * p ^ 2 : ℤ) := by
               exact_mod_cast hE
             positivity
-          calc
-            (secondOrderMValue a b p (A n₀) (A (n₀ + 1)) : ℝ) ^ 2
-                = |(secondOrderMValue a b p (A n₀) (A (n₀ + 1)) : ℝ)| ^ 2 := (sq_abs _).symm
-            _ ≤ (√(((a * b * p ^ 3 + (a ^ 2 - b ^ 2) * p ^ 2 : ℤ) : ℝ) / (p ^ 2 + 4))) ^ 2 := by
-                exact pow_le_pow_left₀ (abs_nonneg _) hn₀ 2
-            _ = ((a * b * p ^ 3 + (a ^ 2 - b ^ 2) * p ^ 2 : ℤ) : ℝ) / (p ^ 2 + 4) :=
-                Real.sq_sqrt hB0
+          simpa only [sq_abs] using (Real.le_sqrt (abs_nonneg _) hB0).mp hn₀
         · have hneg : a * b * p + a ^ 2 - b ^ 2 < 0 := by
             have := mt hE_sign.mpr hE
             omega
@@ -474,12 +341,7 @@ public theorem secondOrderGenValue_algorithm (a b p : ℤ) (hp : p ≠ 0) (hab :
               ((-a * b * p + b ^ 2 - a ^ 2 : ℤ) : ℝ) := by
             congr 1; ring
           rw [hB_eq] at hn₀
-          calc
-            (secondOrderMValue a b p (A n₀) (A (n₀ + 1)) : ℝ) ^ 2
-                = |(secondOrderMValue a b p (A n₀) (A (n₀ + 1)) : ℝ)| ^ 2 := (sq_abs _).symm
-            _ ≤ (√((-a * b * p + b ^ 2 - a ^ 2 : ℤ) : ℝ)) ^ 2 := by
-                exact pow_le_pow_left₀ (abs_nonneg _) hn₀ 2
-            _ = (-a * b * p + b ^ 2 - a ^ 2 : ℤ) := Real.sq_sqrt hB0
+          simpa only [sq_abs] using (Real.le_sqrt (abs_nonneg _) hB0).mp hn₀
       obtain ⟨n₀, hn₀⟩ := hsmall
       set u := A n₀
       set v := A (n₀ + 1)
@@ -563,9 +425,8 @@ public theorem secondOrderGenValue_algorithm (a b p : ℤ) (hp : p ≠ 0) (hab :
         obtain ⟨M, hM_eq⟩ := Rat.exists_intCast_eq_of_sq_eq hMsq
         have hk_next := secondOrderGenValue_family_integer a b p hp r s hs hrs hint (n₀ + 1)
           (by simpa [show n₀ + 1 + 1 = n₀ + 2 by ring] using hw)
-        obtain ⟨k', hk'⟩ := hk_next
-        have hNsq := mValue_sq_eq hp hw (by simpa [show n₀ + 1 + 1 = n₀ + 2 by ring] using hk')
-        obtain ⟨N, hN_eq⟩ := Rat.exists_intCast_eq_of_sq_eq hNsq
+        rw [add_assoc, one_add_one_eq_two] at hk_next
+        obtain ⟨N, hN_eq⟩ := exists_secondOrderMValue_eq_intCast hw hk_next
         have hrel :=
           (secondOrderMValue_relations a b p hp u v (fun h => hv (congrArg Prod.snd h))).2
         have hw_eq : u + p * v = w := by
@@ -606,156 +467,6 @@ public theorem secondOrderGenValue_algorithm (a b p : ℤ) (hp : p ≠ 0) (hab :
             linarith
         · rw [hx_eq]
           exact isInSecondOrderFamily_of_shift hs n₀ hv
-
-private theorem secondOrderBiSeq_zero_one_ne_zero {p : ℤ} (hp : p ≠ 0) {n : ℤ} (hn : n ≠ 0) :
-    secondOrderBiSeq p 0 1 n ≠ 0 := by
-  -- Use `secondOrderBiSeq_neg_zero_one` symmetry or monotonicity of `|U_k|` for `k ≥ 1`.
-  have hfwd : ∀ k : ℕ, 1 ≤ k → (secondOrderFwd p 0 1 k).natAbs ≥ 1 ∧
-      (secondOrderFwd p 0 1 (k + 1)).natAbs ≥ (secondOrderFwd p 0 1 k).natAbs := by
-    intro k hk
-    induction k with
-    | zero => omega
-    | succ m ih =>
-      cases m with
-      | zero =>
-        refine ⟨by simp [secondOrderFwd], ?_⟩
-        simp only [secondOrderFwd, mul_one, add_zero]
-        exact Int.natAbs_pos.mpr hp
-      | succ m =>
-        obtain ⟨h1, h2⟩ := ih (by omega)
-        refine ⟨le_trans h1 h2, ?_⟩
-        change (p * secondOrderFwd p 0 1 (m + 2) + secondOrderFwd p 0 1 (m + 1)).natAbs ≥
-          (secondOrderFwd p 0 1 (m + 2)).natAbs
-        have hp1 : 1 ≤ p.natAbs := Int.natAbs_pos.mpr hp
-        have hmul : (p * secondOrderFwd p 0 1 (m + 2)).natAbs =
-            p.natAbs * (secondOrderFwd p 0 1 (m + 2)).natAbs := Int.natAbs_mul _ _
-        by_cases hp2 : 2 ≤ p.natAbs
-        · have hge : (p * secondOrderFwd p 0 1 (m + 2)).natAbs ≥
-              (secondOrderFwd p 0 1 (m + 2)).natAbs + (secondOrderFwd p 0 1 (m + 1)).natAbs := by
-            rw [hmul]; nlinarith
-          have htri := Int.natAbs_sub_le (p * secondOrderFwd p 0 1 (m + 2) +
-            secondOrderFwd p 0 1 (m + 1)) (secondOrderFwd p 0 1 (m + 1))
-          simp only [add_sub_cancel_right] at htri
-          omega
-        · -- `p = 1` or `p = -1`: Fibonacci up to alternating signs!
-          have hp_pm : p = 1 ∨ p = -1 := by
-            have : p.natAbs = 1 := by omega
-            exact Int.natAbs_eq_iff.mp this
-          rcases hp_pm with rfl | rfl
-          · have hpos : ∀ t : ℕ, 1 ≤ t → 0 < secondOrderFwd 1 0 1 t := by
-              intro t ht
-              induction t using Nat.strong_induction_on with
-              | ind t iht =>
-                match t with
-                | 0 => omega
-                | 1 => simp [secondOrderFwd]
-                | 2 => simp [secondOrderFwd]
-                | t + 3 =>
-                  have := iht (t + 2) (by omega) (by omega)
-                  have := iht (t + 1) (by omega) (by omega)
-                  change 0 < 1 * secondOrderFwd 1 0 1 (t + 2) + secondOrderFwd 1 0 1 (t + 1)
-                  omega
-            have ha := hpos (m + 2) (by omega)
-            have hb := hpos (m + 1) (by omega)
-            have hsum : 1 * secondOrderFwd 1 0 1 (m + 2) + secondOrderFwd 1 0 1 (m + 1) ≥
-                secondOrderFwd 1 0 1 (m + 2) := by omega
-            omega
-          · have hsign : ∀ t : ℕ, 1 ≤ t →
-                0 < (-1 : ℤ) ^ (t + 1) * secondOrderFwd (-1) 0 1 t := by
-              intro t ht
-              induction t using Nat.strong_induction_on with
-              | ind t iht =>
-                match t with
-                | 0 => omega
-                | 1 => simp [secondOrderFwd]
-                | 2 => simp [secondOrderFwd]
-                | t + 3 =>
-                  have ha := iht (t + 2) (by omega) (by omega)
-                  have hb := iht (t + 1) (by omega) (by omega)
-                  have hrec : secondOrderFwd (-1) 0 1 (t + 3) =
-                      -secondOrderFwd (-1) 0 1 (t + 2) + secondOrderFwd (-1) 0 1 (t + 1) := by
-                    change (-1) * secondOrderFwd (-1) 0 1 (t + 2) +
-                      secondOrderFwd (-1) 0 1 (t + 1) = _
-                    ring
-                  rw [hrec]
-                  have he1 : (-1 : ℤ) ^ (t + 3 + 1) * (-secondOrderFwd (-1) 0 1 (t + 2)) =
-                      (-1 : ℤ) ^ (t + 2 + 1) * secondOrderFwd (-1) 0 1 (t + 2) := by
-                    rw [show t + 3 + 1 = (t + 2 + 1) + 1 by omega, pow_succ]
-                    ring
-                  have he2 : (-1 : ℤ) ^ (t + 3 + 1) * secondOrderFwd (-1) 0 1 (t + 1) =
-                      (-1 : ℤ) ^ (t + 1 + 1) * secondOrderFwd (-1) 0 1 (t + 1) := by
-                    rw [show t + 3 + 1 = (t + 1 + 1) + 2 by omega, pow_add]
-                    ring
-                  rw [mul_add, he1, he2]
-                  omega
-            have ha := hsign (m + 2) (by omega)
-            have hb := hsign (m + 1) (by omega)
-            have hrec : (-1) * secondOrderFwd (-1) 0 1 (m + 2) +
-                secondOrderFwd (-1) 0 1 (m + 1) =
-                (-1 : ℤ) ^ (m + 4) * ((-1 : ℤ) ^ (m + 3) * secondOrderFwd (-1) 0 1 (m + 2) +
-                  (-1 : ℤ) ^ (m + 2) * secondOrderFwd (-1) 0 1 (m + 1)) := by
-              have hsq : ((-1 : ℤ) ^ (m + 2)) ^ 2 = 1 := by
-                rw [← pow_mul, mul_comm, pow_mul]; norm_num
-              rw [show m + 4 = (m + 2) + 2 by omega, show m + 3 = (m + 2) + 1 by omega,
-                pow_add, pow_succ]
-              linear_combination ((-1) * secondOrderFwd (-1) 0 1 (m + 2) +
-                secondOrderFwd (-1) 0 1 (m + 1)) * hsq.symm
-            rw [hrec, Int.natAbs_mul, Int.natAbs_pow, Int.natAbs_neg, Int.natAbs_one, one_pow,
-              one_mul]
-            have h1' : (secondOrderFwd (-1) 0 1 (m + 2)).natAbs =
-                ((-1 : ℤ) ^ (m + 3) * secondOrderFwd (-1) 0 1 (m + 2)).natAbs := by
-              rw [Int.natAbs_mul, Int.natAbs_pow, Int.natAbs_neg, Int.natAbs_one, one_pow, one_mul]
-            rw [h1']
-            set X : ℤ := (-1 : ℤ) ^ (m + 3) * secondOrderFwd (-1) 0 1 (m + 2)
-            set Y : ℤ := (-1 : ℤ) ^ (m + 2) * secondOrderFwd (-1) 0 1 (m + 1)
-            have hX : 0 < X := ha
-            have hY : 0 < Y := hb
-            omega
-  have hsymm : ∀ k : ℕ, secondOrderBiSeq p 0 1 (-(k : ℤ)) =
-      (-1 : ℤ) ^ (k + 1) * secondOrderBiSeq p 0 1 k := by
-    intro k
-    induction k using Nat.strong_induction_on with
-    | ind k ih =>
-      match k with
-      | 0 => simp [secondOrderBiSeq, secondOrderFwd]
-      | 1 =>
-        have := (secondOrderBiSeq_small p 0 1).2.2.2
-        simp only [mul_zero, sub_zero] at this
-        simpa [secondOrderBiSeq, secondOrderFwd] using this
-      | k + 2 =>
-        have hk0 := ih k (by omega)
-        have hk1 := ih (k + 1) (by omega)
-        have hL := secondOrderBiSeq_add_two p 0 1 (-((k + 2 : ℕ) : ℤ))
-        have hR := secondOrderBiSeq_add_two p 0 1 k
-        have e1 : -((k + 2 : ℕ) : ℤ) + 1 = -((k + 1 : ℕ) : ℤ) := by omega
-        have e2 : -((k + 2 : ℕ) : ℤ) + 2 = -(k : ℤ) := by omega
-        rw [e1, e2, hk0, hk1] at hL
-        have hcast : ((k + 2 : ℕ) : ℤ) = (k : ℤ) + 2 := by omega
-        have hcast1 : ((k + 1 : ℕ) : ℤ) = (k : ℤ) + 1 := by omega
-        rw [hcast, hcast1] at hL
-        rw [hcast, hR]
-        simp only [pow_succ] at hL ⊢
-        linarith
-  rcases n with k | k
-  · have hk : 1 ≤ k := by
-      have : k ≠ 0 := by intro h; subst h; exact hn rfl
-      omega
-    have hge := (hfwd k hk).1
-    intro h0
-    have : (secondOrderFwd p 0 1 k).natAbs = 0 := by
-      simpa [secondOrderBiSeq] using congrArg Int.natAbs h0
-    omega
-  · have hEq : Int.negSucc k = -((k + 1 : ℕ) : ℤ) := by omega
-    rw [hEq, hsymm (k + 1)]
-    have hge := (hfwd (k + 1) (by omega)).1
-    intro h0
-    have hpos : secondOrderBiSeq p 0 1 ((k + 1 : ℕ) : ℤ) ≠ 0 := by
-      intro hz
-      have : (secondOrderFwd p 0 1 (k + 1)).natAbs = 0 := by
-        simpa [secondOrderBiSeq] using congrArg Int.natAbs hz
-      omega
-    have hp1 : (-1 : ℤ) ^ (k + 1 + 1) ≠ 0 := pow_ne_zero _ (by decide)
-    exact mul_ne_zero hp1 hpos h0
 
 /-- **Rationals where $x/(1 - px - x^2)$ is an integer.** Let $p \ne 0$ be an integer, let
 $G(x) = \frac{x}{1 - px - x^2}$ for rational $x$, and let $A^{(0,1)}$ be the two-sided integer
@@ -822,26 +533,10 @@ public theorem secondOrderGenValue_zero_one_integer_set (p : ℤ) (hp : p ≠ 0)
 
 private theorem secondOrderBiSeq_zero_one_eq_lucasU (p : ℤ) (n : ℕ) :
     secondOrderBiSeq p 0 1 n = lucasU ⟨p, -1, by norm_num⟩ n := by
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-    match n with
-    | 0 => simp [secondOrderBiSeq, secondOrderFwd, lucasU]
-    | 1 => simp [secondOrderBiSeq, secondOrderFwd, lucasU]
-    | n + 2 =>
-      have h0 := ih n (by omega)
-      have h1 := ih (n + 1) (by omega)
-      have hL : secondOrderBiSeq p 0 1 ((n + 2 : ℕ) : ℤ) =
-          p * secondOrderBiSeq p 0 1 ((n + 1 : ℕ) : ℤ) + secondOrderBiSeq p 0 1 n := by
-        have := secondOrderBiSeq_add_two p 0 1 n
-        have hc1 : ((n + 1 : ℕ) : ℤ) = (n : ℤ) + 1 := by omega
-        have hc2 : ((n + 2 : ℕ) : ℤ) = (n : ℤ) + 2 := by omega
-        rw [hc1, hc2]
-        exact this
-      have hR : lucasU ⟨p, -1, by norm_num⟩ (n + 2) =
-          p * lucasU ⟨p, -1, by norm_num⟩ (n + 1) - (-1) * lucasU ⟨p, -1, by norm_num⟩ n := by
-        simp [lucasU]
-      rw [hL, hR, h0, h1]
-      ring
+  change secondOrderFwd p 0 1 n = _
+  induction n using Nat.twoStepInduction with
+  | zero | one => rfl
+  | more n h0 h1 => simp [secondOrderFwd, lucasU_add_two, h0, h1]
 
 /-- **Integer values of $x/(1 - px - x^2)$ come from Lucas ratios.** Let $p \ne 0$ be an integer,
 let $(U_n)_{n \ge 0}$ be the Lucas sequence $U(p, -1)$, so $U_0 = 0$, $U_1 = 1$ and
@@ -908,10 +603,12 @@ public theorem secondOrderGenValue_lucasU (p : ℤ) (hp : p ≠ 0) :
       have hEq1 : Int.negSucc n = -((n + 1 : ℕ) : ℤ) := by omega
       have hEq2 : Int.negSucc n + 1 = -(n : ℤ) := by omega
       rw [hEq2, hEq1, hsymm (n + 1), hsymm n]
-      have hAn : secondOrderBiSeq p 0 1 n ≠ 0 :=
-        secondOrderBiSeq_zero_one_ne_zero hp (by omega)
-      have hAn1 : secondOrderBiSeq p 0 1 ((n + 1 : ℕ) : ℤ) ≠ 0 :=
-        secondOrderBiSeq_zero_one_ne_zero hp (by omega)
+      have hAn : secondOrderBiSeq p 0 1 n ≠ 0 := by
+        simpa only [sub_add_cancel] using
+          secondOrderTrivialFamily_next_ne_zero (n := (n : ℤ) - 1) hp (by omega)
+      have hAn1 : secondOrderBiSeq p 0 1 ((n + 1 : ℕ) : ℤ) ≠ 0 := by
+        simpa only [Nat.cast_add, Nat.cast_one] using
+          secondOrderTrivialFamily_next_ne_zero (n := n) hp (by omega)
       have hAnq : (secondOrderBiSeq p 0 1 n : ℚ) ≠ 0 := by exact_mod_cast hAn
       have hAn1q : (secondOrderBiSeq p 0 1 ((n + 1 : ℕ) : ℤ) : ℚ) ≠ 0 := by exact_mod_cast hAn1
       have hneg_ratio :
@@ -979,12 +676,7 @@ public theorem secondOrderGenValue_one_one_families (p : ℤ) (hp : p ≠ 0) (x 
     by_cases hk1 : k = 1
     · subst hk1
       have hM1 : M ^ 2 = 1 := by linarith
-      have hMpm : M = 1 ∨ M = -1 := by
-        have h1 : (M.natAbs : ℤ) ^ 2 = 1 := by simpa only [Int.natAbs_sq] using hM1
-        have h2 : M.natAbs ^ 2 = 1 := by exact_mod_cast h1
-        have h3 : M.natAbs = 1 :=
-          Nat.eq_one_of_mul_eq_one_left (by simpa only [sq] using h2)
-        exact Int.natAbs_eq_iff.mp h3
+      have hMpm := sq_eq_one_iff.mp hM1
       have hx'_cases : x' = 0 ∨ x' = -1 := by
         rcases hx' with rfl | rfl <;> rcases hMpm with rfl | rfl <;> norm_num
       rcases hx'_cases with rfl | rfl

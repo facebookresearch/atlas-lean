@@ -903,58 +903,21 @@ private theorem cat_children_card (n : ℕ) (hn : 1 ≤ n) (u : Fin (2 * n - 1))
     omega
   · by_cases hu : u.val < n - 1
     · right
+      have hpair (a : Fin (2 * n - 1))
+          (ha : (u.val = n - 2 ∧ a.val = 2 * n - 2) ∨
+            (u.val < n - 2 ∧ a.val = u.val + 1)) :
+          (Finset.univ.filter ((caterpillar n).Adj u)).card = 2 := by
+        let b : Fin (2 * n - 1) := ⟨n - 1 + u.val, by omega⟩
+        refine Finset.card_eq_two.mpr ⟨a, b, ?_, ?_⟩
+        · simp only [ne_eq, Fin.ext_iff, b]
+          omega
+        · ext v
+          simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
+            Finset.mem_singleton, Fin.ext_iff, b]
+          omega
       by_cases hlast : u.val = n - 2
-      · let a : Fin (2 * n - 1) := ⟨2 * n - 2, by omega⟩
-        let b : Fin (2 * n - 1) := ⟨n - 1 + u.val, by omega⟩
-        have hab : a ≠ b := by
-          intro h
-          have hval := congrArg Fin.val h
-          dsimp [a, b] at hval
-          omega
-        have hchildren : Finset.univ.filter ((caterpillar n).Adj u) = {a, b} := by
-          ext v
-          simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
-            Finset.mem_singleton]
-          dsimp [a, b]
-          constructor
-          · rintro ⟨_, h⟩
-            rcases h with h | h | h
-            · omega
-            · right; apply Fin.ext; exact h
-            · left; apply Fin.ext; exact h.2
-          · rintro (rfl | rfl)
-            · dsimp [a]
-              exact ⟨hu, Or.inr (Or.inr ⟨hlast, rfl⟩)⟩
-            · dsimp [b]
-              exact ⟨hu, Or.inr (Or.inl rfl)⟩
-        rw [hchildren]
-        simp [hab]
-      · have hlt : u.val < n - 2 := by omega
-        let a : Fin (2 * n - 1) := ⟨u.val + 1, by omega⟩
-        let b : Fin (2 * n - 1) := ⟨n - 1 + u.val, by omega⟩
-        have hab : a ≠ b := by
-          intro h
-          have hval := congrArg Fin.val h
-          dsimp [a, b] at hval
-          omega
-        have hchildren : Finset.univ.filter ((caterpillar n).Adj u) = {a, b} := by
-          ext v
-          simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
-            Finset.mem_singleton]
-          dsimp [a, b]
-          constructor
-          · rintro ⟨_, h⟩
-            rcases h with h | h | h
-            · left; apply Fin.ext; exact h.1
-            · right; apply Fin.ext; exact h
-            · omega
-          · rintro (rfl | rfl)
-            · dsimp [a]
-              exact ⟨hu, Or.inl ⟨rfl, by omega⟩⟩
-            · dsimp [b]
-              exact ⟨hu, Or.inr (Or.inl rfl)⟩
-        rw [hchildren]
-        simp [hab]
+      · exact hpair ⟨2 * n - 2, by omega⟩ (.inl ⟨hlast, rfl⟩)
+      · exact hpair ⟨u.val + 1, by omega⟩ (.inr ⟨by omega, rfl⟩)
     · left
       rw [Finset.card_eq_zero]
       ext v
@@ -1116,59 +1079,53 @@ private theorem nsmul_le_sum_Ico (f : ℝ≥0 → ℝ) (hmono : StrictMonoOn f (
       intro i hi
       exact f_nat_mono f hmono ha (Finset.mem_Ico.mp hi).1
 
-private theorem collapse_increment_le_cat_formula (f : ℝ≥0 → ℝ)
+private theorem collapse_increment_bounds (f : ℝ≥0 → ℝ)
     (hmono : StrictMonoOn f (Set.Ici 1)) (hconvex : ConvexOn ℝ≥0 (Set.Ici 1) f)
-    {d m n k : ℕ} (hd : 1 ≤ d) (hm : 2 ≤ m) (hk : 2 ≤ k)
-    (hdm : d + 1 ≤ m) (hn : n = m + k - 1) :
-    k • f ((d + 1 : ℕ) : ℝ≥0) - f (d : ℝ≥0) ≤
-      ((∑ i ∈ Finset.Ico 1 n, f (i : ℝ≥0)) + f ((n - 1 : ℕ) : ℝ≥0)) -
-        ((∑ i ∈ Finset.Ico 1 m, f (i : ℝ≥0)) + f ((m - 1 : ℕ) : ℝ≥0)) := by
+    {d m n k : ℕ} (hd : 1 ≤ d) (hk : 2 ≤ k) (hdm : d + 1 ≤ m) (hn : n = m + k - 1) :
+    let gain := k • f ((d + 1 : ℕ) : ℝ≥0) - f (d : ℝ≥0)
+    let score := fun t : ℕ => (∑ i ∈ Finset.Ico 1 t, f (i : ℝ≥0)) + f ((t - 1 : ℕ) : ℝ≥0)
+    gain ≤ score n - score m ∧ (gain = score n - score m → d + 1 = m ∧ k = 2) := by
+  have hm : 1 ≤ m := by omega
   have hmn : m ≤ n := by omega
-  have hmn' : m ≤ n - 1 := by omega
   have hinc : f ((d + 1 : ℕ) : ℝ≥0) - f (d : ℝ≥0) ≤
       f (m : ℝ≥0) - f ((m - 1 : ℕ) : ℝ≥0) := by
-    simpa [Nat.sub_add_cancel (show 1 ≤ m by omega)] using
+    simpa [Nat.sub_add_cancel hm] using
       (convex_increment_mono f hconvex hd (by omega : d ≤ m - 1))
-  have hfm : f ((d + 1 : ℕ) : ℝ≥0) ≤ f (m : ℝ≥0) :=
-    f_nat_mono f hmono (by omega) hdm
-  have hmul : (k - 1) • f ((d + 1 : ℕ) : ℝ≥0) ≤
-      (k - 1) • f (m : ℝ≥0) := nsmul_le_nsmul_right hfm (k - 1)
-  have hIco := nsmul_le_sum_Ico f hmono (show 1 ≤ m by omega) hmn
-  have hnm : n - m = k - 1 := by omega
-  rw [hnm] at hIco
-  have hlast : f (m : ℝ≥0) ≤ f ((n - 1 : ℕ) : ℝ≥0) :=
-    f_nat_mono f hmono (by omega) hmn'
-  have hsubset : Finset.Ico 1 m ⊆ Finset.Ico 1 n := by
-    intro i hi
-    simp only [Finset.mem_Ico] at hi ⊢
-    omega
-  have hdiff : Finset.Ico 1 n \ Finset.Ico 1 m = Finset.Ico m n := by
-    ext i
-    simp only [Finset.mem_sdiff, Finset.mem_Ico]
-    omega
-  have hsplit := Finset.sum_sdiff (s₁ := Finset.Ico 1 m) (s₂ := Finset.Ico 1 n)
-    (f := fun i => f (i : ℝ≥0)) hsubset
-  rw [hdiff] at hsplit
+  have hmul := nsmul_le_nsmul_right (f_nat_mono f hmono (by omega) hdm) (k - 1)
+  have hIco := nsmul_le_sum_Ico f hmono hm hmn
+  rw [show n - m = k - 1 by omega] at hIco
+  have hlast := f_nat_mono f hmono hm (by omega : m ≤ n - 1)
+  have hsplit := Finset.sum_Ico_consecutive (fun i => f (i : ℝ≥0)) hm hmn
   have hkexpand (x : ℝ) : k • x = (k - 1) • x + x := by
     rw [show k = (k - 1) + 1 by omega, add_nsmul]
     simp
-  have hfirst : k • f ((d + 1 : ℕ) : ℝ≥0) - f (d : ℝ≥0) ≤
-      (k - 1) • f (m : ℝ≥0) +
-        (f (m : ℝ≥0) - f ((m - 1 : ℕ) : ℝ≥0)) := by
-    rw [hkexpand]
-    linarith
-  have hsecond : (k - 1) • f (m : ℝ≥0) +
-      (f (m : ℝ≥0) - f ((m - 1 : ℕ) : ℝ≥0)) ≤
-      (∑ i ∈ Finset.Ico m n, f (i : ℝ≥0)) +
-        f ((n - 1 : ℕ) : ℝ≥0) - f ((m - 1 : ℕ) : ℝ≥0) := by
-    linarith
-  calc
-    k • f ((d + 1 : ℕ) : ℝ≥0) - f (d : ℝ≥0) ≤
-        (∑ i ∈ Finset.Ico m n, f (i : ℝ≥0)) +
-          f ((n - 1 : ℕ) : ℝ≥0) - f ((m - 1 : ℕ) : ℝ≥0) := hfirst.trans hsecond
-    _ = ((∑ i ∈ Finset.Ico 1 n, f (i : ℝ≥0)) + f ((n - 1 : ℕ) : ℝ≥0)) -
-        ((∑ i ∈ Finset.Ico 1 m, f (i : ℝ≥0)) + f ((m - 1 : ℕ) : ℝ≥0)) := by
-      linarith
+  dsimp only
+  rw [hkexpand]
+  refine ⟨by linarith only [hinc, hmul, hIco, hlast, hsplit], fun heq => ?_⟩
+  constructor
+  · apply hdm.eq_or_lt.resolve_right
+    intro hlt
+    have hfm : f ((d + 1 : ℕ) : ℝ≥0) < f (m : ℝ≥0) := by
+      apply hmono
+      · change (1 : ℝ≥0) ≤ ((d + 1 : ℕ) : ℝ≥0)
+        exact_mod_cast (show 1 ≤ d + 1 by omega)
+      · change (1 : ℝ≥0) ≤ (m : ℝ≥0)
+        exact_mod_cast hm
+      · exact_mod_cast hlt
+    have hmul' : (k - 1) • f ((d + 1 : ℕ) : ℝ≥0) < (k - 1) • f (m : ℝ≥0) := by
+      simp only [nsmul_eq_mul]
+      exact mul_lt_mul_of_pos_left hfm (by exact_mod_cast (show 0 < k - 1 by omega))
+    linarith only [heq, hinc, hmul', hIco, hlast, hsplit]
+  · apply (hk.eq_or_lt.resolve_right ?_).symm
+    intro hlt
+    have hlast' : f (m : ℝ≥0) < f ((n - 1 : ℕ) : ℝ≥0) := by
+      apply hmono
+      · change (1 : ℝ≥0) ≤ (m : ℝ≥0)
+        exact_mod_cast hm
+      · change (1 : ℝ≥0) ≤ ((n - 1 : ℕ) : ℝ≥0)
+        exact_mod_cast (show 1 ≤ n - 1 by omega)
+      · exact_mod_cast (show m < n - 1 by omega)
+    linarith only [heq, hinc, hmul, hIco, hlast', hsplit]
 
 private theorem star_score_le_cat_formula (f : ℝ≥0 → ℝ)
     (hmono : StrictMonoOn f (Set.Ici 1)) {n : ℕ} (hn : 2 ≤ n) :
@@ -1200,94 +1157,6 @@ private theorem star_score_lt_cat_formula (f : ℝ≥0 → ℝ)
     simp
   rw [hnexpand]
   linarith
-
-private theorem collapse_increment_lt_cat_formula (f : ℝ≥0 → ℝ)
-    (hmono : StrictMonoOn f (Set.Ici 1)) (hconvex : ConvexOn ℝ≥0 (Set.Ici 1) f)
-    {d m n k : ℕ} (hd : 1 ≤ d) (hm : 2 ≤ m) (hk : 2 ≤ k)
-    (hdm : d + 1 ≤ m) (hn : n = m + k - 1) (hstrict : d + 1 < m ∨ 2 < k) :
-    k • f ((d + 1 : ℕ) : ℝ≥0) - f (d : ℝ≥0) <
-      ((∑ i ∈ Finset.Ico 1 n, f (i : ℝ≥0)) + f ((n - 1 : ℕ) : ℝ≥0)) -
-        ((∑ i ∈ Finset.Ico 1 m, f (i : ℝ≥0)) + f ((m - 1 : ℕ) : ℝ≥0)) := by
-  have hmn : m ≤ n := by omega
-  have hmn' : m ≤ n - 1 := by omega
-  have hinc : f ((d + 1 : ℕ) : ℝ≥0) - f (d : ℝ≥0) ≤
-      f (m : ℝ≥0) - f ((m - 1 : ℕ) : ℝ≥0) := by
-    simpa [Nat.sub_add_cancel (show 1 ≤ m by omega)] using
-      (convex_increment_mono f hconvex hd (by omega : d ≤ m - 1))
-  have hfm : f ((d + 1 : ℕ) : ℝ≥0) ≤ f (m : ℝ≥0) :=
-    f_nat_mono f hmono (by omega) hdm
-  have hmul : (k - 1) • f ((d + 1 : ℕ) : ℝ≥0) ≤
-      (k - 1) • f (m : ℝ≥0) := nsmul_le_nsmul_right hfm (k - 1)
-  have hIco := nsmul_le_sum_Ico f hmono (show 1 ≤ m by omega) hmn
-  have hnm : n - m = k - 1 := by omega
-  rw [hnm] at hIco
-  have hlast : f (m : ℝ≥0) ≤ f ((n - 1 : ℕ) : ℝ≥0) :=
-    f_nat_mono f hmono (by omega) hmn'
-  have hsubset : Finset.Ico 1 m ⊆ Finset.Ico 1 n := by
-    intro i hi
-    simp only [Finset.mem_Ico] at hi ⊢
-    omega
-  have hdiff : Finset.Ico 1 n \ Finset.Ico 1 m = Finset.Ico m n := by
-    ext i
-    simp only [Finset.mem_sdiff, Finset.mem_Ico]
-    omega
-  have hsplit := Finset.sum_sdiff (s₁ := Finset.Ico 1 m) (s₂ := Finset.Ico 1 n)
-    (f := fun i => f (i : ℝ≥0)) hsubset
-  rw [hdiff] at hsplit
-  have hkexpand (x : ℝ) : k • x = (k - 1) • x + x := by
-    rw [show k = (k - 1) + 1 by omega, add_nsmul]
-    simp
-  rcases hstrict with hdlt | hklt
-  · have hfm' : f ((d + 1 : ℕ) : ℝ≥0) < f (m : ℝ≥0) := by
-      apply hmono
-      · change (1 : ℝ≥0) ≤ ((d + 1 : ℕ) : ℝ≥0)
-        exact_mod_cast (show 1 ≤ d + 1 by omega)
-      · change (1 : ℝ≥0) ≤ (m : ℝ≥0)
-        exact_mod_cast (show 1 ≤ m by omega)
-      · exact_mod_cast hdlt
-    have hmul' : (k - 1) • f ((d + 1 : ℕ) : ℝ≥0) <
-        (k - 1) • f (m : ℝ≥0) := by
-      simp only [nsmul_eq_mul]
-      exact mul_lt_mul_of_pos_left hfm' (by exact_mod_cast (show 0 < k - 1 by omega))
-    have hfirst : k • f ((d + 1 : ℕ) : ℝ≥0) - f (d : ℝ≥0) <
-        (k - 1) • f (m : ℝ≥0) +
-          (f (m : ℝ≥0) - f ((m - 1 : ℕ) : ℝ≥0)) := by
-      rw [hkexpand]
-      linarith
-    have hsecond : (k - 1) • f (m : ℝ≥0) +
-        (f (m : ℝ≥0) - f ((m - 1 : ℕ) : ℝ≥0)) ≤
-        (∑ i ∈ Finset.Ico m n, f (i : ℝ≥0)) +
-          f ((n - 1 : ℕ) : ℝ≥0) - f ((m - 1 : ℕ) : ℝ≥0) := by
-      linarith
-    calc
-      _ < (k - 1) • f (m : ℝ≥0) +
-          (f (m : ℝ≥0) - f ((m - 1 : ℕ) : ℝ≥0)) := hfirst
-      _ ≤ (∑ i ∈ Finset.Ico m n, f (i : ℝ≥0)) +
-          f ((n - 1 : ℕ) : ℝ≥0) - f ((m - 1 : ℕ) : ℝ≥0) := hsecond
-      _ = _ := by linarith
-  · have hlast' : f (m : ℝ≥0) < f ((n - 1 : ℕ) : ℝ≥0) := by
-      apply hmono
-      · change (1 : ℝ≥0) ≤ (m : ℝ≥0)
-        exact_mod_cast (show 1 ≤ m by omega)
-      · change (1 : ℝ≥0) ≤ ((n - 1 : ℕ) : ℝ≥0)
-        exact_mod_cast (show 1 ≤ n - 1 by omega)
-      · exact_mod_cast (show m < n - 1 by omega)
-    have hfirst : k • f ((d + 1 : ℕ) : ℝ≥0) - f (d : ℝ≥0) ≤
-        (k - 1) • f (m : ℝ≥0) +
-          (f (m : ℝ≥0) - f ((m - 1 : ℕ) : ℝ≥0)) := by
-      rw [hkexpand]
-      linarith
-    have hsecond : (k - 1) • f (m : ℝ≥0) +
-        (f (m : ℝ≥0) - f ((m - 1 : ℕ) : ℝ≥0)) <
-        (∑ i ∈ Finset.Ico m n, f (i : ℝ≥0)) +
-          f ((n - 1 : ℕ) : ℝ≥0) - f ((m - 1 : ℕ) : ℝ≥0) := by
-      linarith
-    calc
-      _ ≤ (k - 1) • f (m : ℝ≥0) +
-          (f (m : ℝ≥0) - f ((m - 1 : ℕ) : ℝ≥0)) := hfirst
-      _ < (∑ i ∈ Finset.Ico m n, f (i : ℝ≥0)) +
-          f ((n - 1 : ℕ) : ℝ≥0) - f ((m - 1 : ℕ) : ℝ≥0) := hsecond
-      _ = _ := by linarith
 
 private def extendLast (m : ℕ) (hm : 2 ≤ m) (j : Fin (2 * m - 1)) :
     Fin (2 * (m + 1) - 1) :=
@@ -1839,6 +1708,36 @@ private theorem cast_caterpillar_iso {V : Type u} {G : Digraph V}
   · intro u v
     simpa [e', cat_adj, hnm, finCongr] using heAdj u v
 
+private theorem exists_pruning {V : Type*} [instV : Fintype V] {G : Digraph V}
+    [instAdj : DecidableRel G.Adj] {r : V} (hroot : G.IsRootedTree r)
+    (hbranch : ∀ v, (children G v).card ≠ 1) {n : ℕ} (hleaves : G.leaves.card = n)
+    (hn : 2 ≤ n) :
+    ∃ c ∉ G.leaves, children G c ⊆ G.leaves ∧ 2 ≤ (children G c).card ∧
+      (children G c).card ≤ n ∧ (prunedGraph G c).leaves.card = n - (children G c).card + 1 := by
+  obtain ⟨c, hcint, -, hk, hchildren⟩ := exists_deepest_internal hroot hbranch hleaves hn
+  have hc := mem_internalVertices.mp hcint
+  refine ⟨c, hc, hchildren, hk, (Finset.card_le_card hchildren).trans_eq hleaves, ?_⟩
+  rw [pruned_leaves_card hroot hc hchildren, hleaves]
+
+private theorem pruned_center_depth_bounds {V : Type*} [instV : Fintype V] {G : Digraph V}
+    [instAdj : DecidableRel G.Adj] {r c : V} (hroot : G.IsRootedTree r)
+    (hbranch : ∀ v, (children G v).card ≠ 1) (hchildren : children G c ⊆ G.leaves)
+    {m : ℕ} (hleaves : (prunedGraph G c).leaves.card = m) :
+    leafDepth G r c ≤ m - 1 ∧ (2 ≤ m → 1 ≤ leafDepth G r c) := by
+  have hP := pruned_isRootedTree hroot hchildren
+  have hleaf := pruned_center_is_leaf (c := c) hroot
+  constructor
+  · have h := (leafDepth_le_card_internal hP hleaf).trans
+      (card_internal_le_leaves_sub_one hP (pruned_no_unary hroot hbranch))
+    rw [pruned_leafDepth hroot hchildren, hleaves] at h
+    exact h
+  · intro hm
+    rw [leafDepth_eq_rootedRank hroot]
+    apply rootedRank_pos_of_ne hroot
+    intro hcr
+    subst c
+    exact mem_internalVertices.mp (root_mem_internal_of_two_leaves hP hleaves hm) hleaf
+
 private theorem leafDepthMetaconcept_le_caterpillar (f : ℝ≥0 → ℝ)
     (hmono : StrictMonoOn f (Set.Ici 1)) (hconvex : ConvexOn ℝ≥0 (Set.Ici 1) f) :
     ∀ (n : ℕ) (hn : 1 ≤ n), ∀ {V : Type u} [Fintype V] (G : Digraph V)
@@ -1860,55 +1759,23 @@ private theorem leafDepthMetaconcept_le_caterpillar (f : ℝ≥0 → ℝ)
           leafDepthMetaconcept_one_leaf (cat_isRootedTree 1 (by omega)) hcatbranch
             (cat_leaves_card 1 (by omega)) f]
       · have hn2 : 2 ≤ n := by omega
-        obtain ⟨c, hcint, -, hkraw, hchildren⟩ :=
-          exists_deepest_internal hroot hbranch hleaves hn2
-        have hc : c ∉ G.leaves := by
-          rw [internalVertices, Finset.mem_sdiff] at hcint
-          exact hcint.2
+        obtain ⟨c, hc, hchildren, hk, hkn, hleavesP⟩ := exists_pruning hroot hbranch hleaves hn2
         set k : ℕ := (children G c).card with hkdef
         set m : ℕ := n - k + 1 with hmdef
-        have hk : 2 ≤ k := by simpa [k] using hkraw
-        have hkn : k ≤ n := by
-          rw [← hleaves]
-          simpa [k] using Finset.card_le_card hchildren
         have hmpos : 1 ≤ m := by omega
         have hmlt : m < n := by omega
         let rp : PrunedVertex G c := ⟨r, root_not_mem_children hroot⟩
         have hP : (prunedGraph G c).IsRootedTree rp := pruned_isRootedTree hroot hchildren
         have hbranchP : ∀ v, (children (prunedGraph G c) v).card ≠ 1 :=
           pruned_no_unary hroot hbranch
-        have hleavesP : (prunedGraph G c).leaves.card = m := by
-          have h := pruned_leaves_card hroot hc hchildren
-          rw [hleaves] at h
-          simpa [m, k] using h
         have hIH := ih m hmlt hmpos (G := prunedGraph G c) rp hP hbranchP hleavesP
         set d : ℕ := leafDepth G r c with hddef
-        have hbalance : leafDepthMetaconcept G r f + f (d : ℝ≥0) =
-            leafDepthMetaconcept (prunedGraph G c) rp f +
-              k • f ((d + 1 : ℕ) : ℝ≥0) := by
-          simpa [rp, d, k] using
-            pruned_leafDepthMetaconcept_balance hroot hc hchildren f
-        have hdcard : d ≤ (internalVertices (prunedGraph G c)).card := by
-          have h := leafDepth_le_card_internal hP (pruned_center_is_leaf hroot)
-          rw [pruned_leafDepth hroot hchildren] at h
-          simpa [d] using h
-        have hintP := card_internal_le_leaves_sub_one hP hbranchP
-        rw [hleavesP] at hintP
-        have hdm : d ≤ m - 1 := hdcard.trans hintP
+        have hbalance := pruned_leafDepthMetaconcept_balance hroot hc hchildren f
+        rw [← hkdef, ← hddef] at hbalance
+        obtain ⟨hdm, hpos⟩ := pruned_center_depth_bounds hroot hbranch hchildren hleavesP
         by_cases hmone : m = 1
         · have hleavesP1 : (prunedGraph G c).leaves.card = 1 := hleavesP.trans hmone
-          have hrleaf := root_mem_leaves_of_one_leaf hP hbranchP hleavesP1
-          have hcleaf := pruned_center_is_leaf (c := c) hroot
-          obtain ⟨a, ha⟩ := Finset.card_eq_one.mp hleavesP1
-          rw [ha] at hrleaf hcleaf
-          simp only [Finset.mem_singleton] at hrleaf hcleaf
-          have hcr : c = r := by
-            have heq : (⟨c, self_not_mem_children hroot⟩ : PrunedVertex G c) = rp :=
-              hcleaf.trans hrleaf.symm
-            exact congrArg Subtype.val heq
-          have hd0 : d = 0 := by
-            subst c
-            simp [d, leafDepth_eq_rootedRank hroot, rootedRank_root hroot]
+          have hd0 : d = 0 := by omega
           have hscoreP := leafDepthMetaconcept_one_leaf hP hbranchP hleavesP1 f
           have hnk : n = k := by omega
           have hstar := star_score_le_cat_formula f hmono hn2
@@ -1923,19 +1790,7 @@ private theorem leafDepthMetaconcept_le_caterpillar (f : ℝ≥0 → ℝ)
           rw [hnk]
           linarith
         · have hm2 : 2 ≤ m := by omega
-          have hcne : c ≠ r := by
-            intro hcr
-            have hrint := root_mem_internal_of_two_leaves hP hleavesP hm2
-            have hrnotleaf := mem_internalVertices.mp hrint
-            have hrootcenter : rp =
-                (⟨c, self_not_mem_children hroot⟩ : PrunedVertex G c) := by
-              apply Subtype.ext
-              exact hcr.symm
-            exact hrnotleaf (hrootcenter ▸ pruned_center_is_leaf (c := c) hroot)
-          have hdpos : 1 ≤ d := by
-            rw [hddef, leafDepth_eq_rootedRank hroot]
-            exact rootedRank_pos_of_ne hroot hcne
-          have hinc := collapse_increment_le_cat_formula f hmono hconvex hdpos hm2 hk
+          obtain ⟨hinc, -⟩ := collapse_increment_bounds f hmono hconvex (hpos hm2) hk
             (by omega : d + 1 ≤ m) (by omega : n = m + k - 1)
           have hcatm := cat_leafDepthMetaconcept_formula f hm2
           have hcatn := cat_leafDepthMetaconcept_formula f hn2
@@ -1960,17 +1815,9 @@ private theorem equality_implies_caterpillar_iso (f : ℝ≥0 → ℝ)
       rcases hn.eq_or_lt with rfl | hn
       · exact rootedTree_singleton_iso hroot hbranch hleaves
       · have hn2 : 2 ≤ n := by omega
-        obtain ⟨c, hcint, -, hkraw, hchildren⟩ :=
-          exists_deepest_internal hroot hbranch hleaves hn2
-        have hc : c ∉ G.leaves := by
-          rw [internalVertices, Finset.mem_sdiff] at hcint
-          exact hcint.2
+        obtain ⟨c, hc, hchildren, hk, hkn, hleavesP⟩ := exists_pruning hroot hbranch hleaves hn2
         set k : ℕ := (children G c).card with hkdef
         set m : ℕ := n - k + 1 with hmdef
-        have hk : 2 ≤ k := by simpa [k] using hkraw
-        have hkn : k ≤ n := by
-          rw [← hleaves]
-          simpa [k] using Finset.card_le_card hchildren
         have hmpos : 1 ≤ m := by omega
         have hmlt : m < n := by omega
         let rp : PrunedVertex G c := ⟨r, root_not_mem_children hroot⟩
@@ -1978,36 +1825,13 @@ private theorem equality_implies_caterpillar_iso (f : ℝ≥0 → ℝ)
         have hP : (prunedGraph G c).IsRootedTree rp := pruned_isRootedTree hroot hchildren
         have hbranchP : ∀ v, (children (prunedGraph G c) v).card ≠ 1 :=
           pruned_no_unary hroot hbranch
-        have hleavesP : (prunedGraph G c).leaves.card = m := by
-          have h := pruned_leaves_card hroot hc hchildren
-          rw [hleaves] at h
-          simpa [m, k] using h
         set d : ℕ := leafDepth G r c with hddef
-        have hbalance : leafDepthMetaconcept G r f + f (d : ℝ≥0) =
-            leafDepthMetaconcept (prunedGraph G c) rp f +
-              k • f ((d + 1 : ℕ) : ℝ≥0) := by
-          simpa [rp, d, k] using
-            pruned_leafDepthMetaconcept_balance hroot hc hchildren f
-        have hdcard : d ≤ (internalVertices (prunedGraph G c)).card := by
-          have h := leafDepth_le_card_internal hP (pruned_center_is_leaf hroot)
-          rw [pruned_leafDepth hroot hchildren] at h
-          simpa [d, cp] using h
-        have hintP := card_internal_le_leaves_sub_one hP hbranchP
-        rw [hleavesP] at hintP
-        have hdm : d ≤ m - 1 := hdcard.trans hintP
+        have hbalance := pruned_leafDepthMetaconcept_balance hroot hc hchildren f
+        rw [← hkdef, ← hddef] at hbalance
+        obtain ⟨hdm, hpos⟩ := pruned_center_depth_bounds hroot hbranch hchildren hleavesP
         by_cases hmone : m = 1
         · have hleavesP1 : (prunedGraph G c).leaves.card = 1 := hleavesP.trans hmone
-          have hrleaf := root_mem_leaves_of_one_leaf hP hbranchP hleavesP1
-          have hcleaf := pruned_center_is_leaf (c := c) hroot
-          obtain ⟨a, ha⟩ := Finset.card_eq_one.mp hleavesP1
-          rw [ha] at hrleaf hcleaf
-          simp only [Finset.mem_singleton] at hrleaf hcleaf
-          have hcr : c = r := by
-            have hsub : cp = rp := hcleaf.trans hrleaf.symm
-            exact congrArg Subtype.val hsub
-          have hd0 : d = 0 := by
-            subst c
-            simp [d, leafDepth_eq_rootedRank hroot, rootedRank_root hroot]
+          have hd0 : d = 0 := by omega
           have hscoreP := leafDepthMetaconcept_one_leaf hP hbranchP hleavesP1 f
           have hnk : n = k := by omega
           have hcat := cat_leafDepthMetaconcept_formula f hn2
@@ -2050,18 +1874,7 @@ private theorem equality_implies_caterpillar_iso (f : ℝ≥0 → ℝ)
             simpa only [hmone, Nat.reduceMul, Nat.reduceSub] using eP)
           exact cast_caterpillar_iso (by omega : 1 ≤ n) (by omega : 1 ≤ 2) hnval e2 her2 he2
         · have hm2 : 2 ≤ m := by omega
-          have hcne : c ≠ r := by
-            intro hcr
-            have hrint := root_mem_internal_of_two_leaves hP hleavesP hm2
-            have hrnotleaf := mem_internalVertices.mp hrint
-            have hrootcenter : rp = cp := by
-              apply Subtype.ext
-              exact hcr.symm
-            exact hrnotleaf (hrootcenter ▸ pruned_center_is_leaf (c := c) hroot)
-          have hdpos : 1 ≤ d := by
-            rw [hddef, leafDepth_eq_rootedRank hroot]
-            exact rootedRank_pos_of_ne hroot hcne
-          have hinc := collapse_increment_le_cat_formula f hmono hconvex hdpos hm2 hk
+          obtain ⟨hinc, heqCase⟩ := collapse_increment_bounds f hmono hconvex (hpos hm2) hk
             (by omega : d + 1 ≤ m) (by omega : n = m + k - 1)
           have hIHle := leafDepthMetaconcept_le_caterpillar f hmono hconvex m hmpos
             (prunedGraph G c) rp hP hbranchP hleavesP
@@ -2080,13 +1893,7 @@ private theorem equality_implies_caterpillar_iso (f : ℝ≥0 → ℝ)
               ((∑ i ∈ Finset.Ico 1 m, f (i : ℝ≥0)) +
                 f ((m - 1 : ℕ) : ℝ≥0)) := by
             linarith
-          have hnotstrict : ¬(d + 1 < m ∨ 2 < k) := by
-            intro hs
-            have hlt := collapse_increment_lt_cat_formula f hmono hconvex hdpos hm2 hk
-              (by omega : d + 1 ≤ m) (by omega : n = m + k - 1) hs
-            linarith
-          have hdeq : d + 1 = m := by omega
-          have hkeq : k = 2 := by omega
+          obtain ⟨hdeq, hkeq⟩ := heqCase hincEq
           have hPeq : leafDepthMetaconcept (prunedGraph G c) rp f =
               leafDepthMetaconcept (caterpillar m) (caterpillarRoot m hmpos) f := by
             rw [hcatm]

@@ -13,12 +13,10 @@ There is a meromorphic function on $U$ whose zeros are precisely the points $a\i
 
 ## Proof depends on
 
+- [Prescribing zero orders on an arbitrary open subset of the plane](../../../weierstrass-products-on-open-sets/prescribed-zero-orders-in-an-open-set.md): $A$ with orders $n_a$ for the numerator and $B$ with orders $m_b$ for the denominator.
+- [Order of a meromorphic function as a local factorisation](../local-normal-form-of-holomorphic-functions/meromorphic-order-eq-int-iff.md)
 - [Local normal form at a zero, meromorphic order](../local-normal-form-of-holomorphic-functions/exists-eq-pow-of-meromorphic-order-at-eq.md): at a prescribed zero of either holomorphic factor, its local coordinate power records the vanishing order. The other factor is nonzero there because $A$ and $B$ are disjoint.
 - [Regularity of operator inversion at an isomorphism](../../../../calculus-in-normed-spaces/smooth-maps/regularity-of-operator-inversion.md): the reciprocal of a nonvanishing holomorphic factor is holomorphic: identify a nonzero scalar with multiplication on $\mathbb C$, invert, and evaluate at $1$. Thus multiplying a factor by such a reciprocal preserves its order.
-
-## Expansion
-
-Attach the open-plane-set theorem prescribing all zero locations and their positive orders for a holomorphic function (Lebl, *Guide to Cultivating Complex Analysis*, Theorem 8.2.7, pp. 205–207), used separately for the numerator and denominator.
 
 ## Related topics
 

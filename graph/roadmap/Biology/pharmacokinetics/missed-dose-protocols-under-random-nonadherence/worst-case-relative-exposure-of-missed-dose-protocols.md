@@ -32,14 +32,6 @@ where the supremum ranges over all deterministic adherence sequences $\xi \in \{
 
 3. *All-dose protocol.* $\lambda^{\mathrm{all}} = \infty$.
 
-## Depends on
-
-- [Nonadherent bolus dosing model and relative exposure](nonadherent-bolus-dosing-model-and-relative-exposure.md)
-
-## Proof depends on
-
-- [Nonadherent bolus dosing model and relative exposure](nonadherent-bolus-dosing-model-and-relative-exposure.md)
-
 ## Proof sketch
 
 For the boost protocol, the constant sequence $\xi \equiv 1$ gives $Z = 1$, and the alternating sequence $\xi_{2n} = 1, \xi_{2n+1} = 0$ gives $A = (1 + b)/(1 - \alpha^2)$ and hence $Z = (1 + b)/(1 + \alpha)$. Conversely, setting $M = \max\{1/(1 - \alpha),\ (1 + b)/(1 - \alpha^2)\}$, any concentration at most $M$ remains at most $M$ after a single dose ($\alpha M + 1 \le M$) and after $j \ge 1$ consecutive misses followed by a boost dose ($\alpha^{j+1} M + 1 + b \le \alpha^2 M + 1 + b \le M$), yielding the matching upper bound. For the triple-dose protocol, taking every third dose ($\xi_{3n} = 1$, other entries $0$) attains $A = 3/(1 - \alpha^3)$ and $Z = 3/(1 + \alpha + \alpha^2)$, while $M_3 = 3/(1 - \alpha^3)$ is invariant under every valid transition ($1$, $01$, $001$, or extra misses since $\alpha M_3 + 1 < M_3$ and $\alpha^2 M_3 + 2 < M_3$ for $\alpha \in (0, 1)$). For the all-dose protocol, missing $k$ consecutive doses before taking a dose gives $A \ge k + 1$ for arbitrarily large $k \ge 1$, so $\lambda^{\mathrm{all}} = \infty$.

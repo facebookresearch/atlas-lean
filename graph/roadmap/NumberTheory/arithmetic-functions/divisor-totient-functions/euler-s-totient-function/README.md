@@ -9,3 +9,5 @@ For modulus twelve, cross out the multiples of two or three among the residues f
 ## Statements
 
 - [Euler's totient function](euler-totient.md) — `Nat.totient`.
+- [Prime factors above a threshold and their totient factor](prime-factors-above-a-threshold.md)
+- [An explicit lower bound for φ(r)/r](explicit-lower-bound-for-totient-ratio.md)

@@ -32,6 +32,9 @@ $$
 
 ## Proof depends on
 
+- [Positive coefficients and a decreasing Hurwitz determinant on the squid branch for 0 ≤ V ≤ 6](squid-hopf-coefficient-bounds.md)
+- [Signs of the squid Hurwitz determinant at the ends of the Hopf bracket](squid-hopf-endpoint-signs.md)
+- [The squid steady-state current on the Hopf bracket](squid-hopf-current-enclosure.md)
 - [The steady-state current vanishes at rest](../hodgkin-huxley-model/steady-current-squid-zero.md)
 - [The characteristic quartic equals the determinant](../hodgkin-huxley-equilibria-under-an-applied-curre/det-eq-char-q.md)
 - [Continuity of the third Hurwitz determinant](../hodgkin-huxley-equilibria-under-an-applied-curre/continuous-arrow-at.md)
@@ -41,11 +44,11 @@ $$
 
 ## Expansion
 
-Separate the uniform coefficient and derivative bounds on $[0,6]$ from the two endpoint sign
-checks and the enclosure of the current on the voltage bracket.
+The uniform coefficient and derivative bounds on $[0,6]$, the two endpoint sign checks and the enclosure of the current on the voltage bracket have pages of their own, listed first under Proof depends on. The statement follows from them as in the proof; the evaluations on those pages are derived by interval arithmetic, and what is left is a formal proof of them.
 
 ## Sources
 
 - ATLAS, `Domains.Biology.Biophysics.HodgkinHuxleyCurrent`, definitions `Iss`, `arrowAt`,
   `Arrow.charQ` and `Arrow.hdet`, for the model and polynomial conventions. The bounds and
   root isolation are derived here.
+- W. Zhang, V. Kirk, J. Sneyd and M. Wechselberger, [*Changes in the criticality of Hopf bifurcations due to certain model reduction techniques in systems with multiple timescales*](https://pmc.ncbi.nlm.nih.gov/articles/PMC3520151/), Journal of Mathematical Neuroscience 1 (2011), article 9, §2.1, discussion after (10), for the bifurcation reported at $I\approx 9.8$, as background.

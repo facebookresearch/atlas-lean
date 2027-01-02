@@ -1,3 +1,4 @@
 # Birth Past Arrow
 
-The genuine existing diagram supplies every actual predecessor-to-vertex arrow.
+The arrow `b ⟶ a` of the label order `B` for a strict predecessor `b` of `a`; a diagram `D`
+sends it to its predecessor-to-vertex arrow.

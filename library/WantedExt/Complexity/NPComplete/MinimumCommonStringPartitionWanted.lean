@@ -20,6 +20,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.MinimumCommonStringPartitionDefs
+public import CSLibExt.Complexity.NPComplete.MinimumCommonStringPartitionSatDecPolyManyOneRedMinimumCommonStringPartition
 
 @[expose] public section
 
@@ -54,13 +55,5 @@ from SAT (`Cslib.CookLevin.satDec`).
 certificate checkable in polynomial time. -/
 public theorem_wanted minimumCommonStringPartition_mem_NP :
     minimumCommonStringPartitionDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to MINIMUM COMMON STRING PARTITION.** The reduction is polynomial-time and
-preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Goldstein, Kolman and Zheng (2005), Theorem 2.2. -/
-public theorem_wanted satDec_polyManyOneRed_minimumCommonStringPartition :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec minimumCommonStringPartitionDec
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumCommonStringPartition

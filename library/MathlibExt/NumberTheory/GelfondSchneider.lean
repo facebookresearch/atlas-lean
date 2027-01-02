@@ -557,16 +557,6 @@ private theorem gs_numberField (a b c : ℂ) (ha : IsAlgebraic ℚ a)
   to_charZero := gs_charZero a b c
   to_finiteDimensional := gs_finiteDimensional a b c ha hb hc
 
--- The degree is at least one.
-private theorem gs_finrank_pos (a b c : ℂ) (ha : IsAlgebraic ℚ a)
-    (hb : IsAlgebraic ℚ b) (hc : IsAlgebraic ℚ c) :
-    0 < Module.finrank ℚ (IntermediateField.adjoin ℚ ({a, b, c} : Set ℂ)) := by
-  have hFin : Module.Finite ℚ
-      (IntermediateField.adjoin ℚ ({a, b, c} : Set ℂ)) :=
-    @NumberField.to_finiteDimensional _ _
-      (gs_numberField a b c ha hb hc)
-  exact @Module.finrank_pos ℚ _ _ _ _ _ hFin _ _ _
-
 end GS_SETUP
 
 section GS_DENOM
@@ -587,150 +577,22 @@ private theorem gs_clear_denominators (a b c : ℂ) (ha : IsAlgebraic ℚ a)
         (γ' : IntermediateField.adjoin ℚ ({a, b, c} : Set ℂ)) =
           δ • (⟨c, gs_mem_adjoin_c a b c⟩ :
             IntermediateField.adjoin ℚ ({a, b, c} : Set ℂ)) := by
-  have haQ : IsIntegral ℚ a := isAlgebraic_iff_isIntegral.mp ha
-  have hbQ : IsIntegral ℚ b := isAlgebraic_iff_isIntegral.mp hb
-  have hcQ : IsIntegral ℚ c := isAlgebraic_iff_isIntegral.mp hc
-  obtain ⟨m₁, h₁⟩ :=
-    haQ.exists_multiple_integral_of_isLocalization (nonZeroDivisors ℤ) _
-  obtain ⟨m₂, h₂⟩ :=
-    hbQ.exists_multiple_integral_of_isLocalization (nonZeroDivisors ℤ) _
-  obtain ⟨m₃, h₃⟩ :=
-    hcQ.exists_multiple_integral_of_isLocalization (nonZeroDivisors ℤ) _
-  set δ₀ : ℤ := (m₁ : ℤ) * (m₂ : ℤ) * (m₃ : ℤ) with hδ₀
-  have hm₁ : (m₁ : ℤ) ≠ 0 := mem_nonZeroDivisors_iff_ne_zero.mp m₁.2
-  have hm₂ : (m₂ : ℤ) ≠ 0 := mem_nonZeroDivisors_iff_ne_zero.mp m₂.2
-  have hm₃ : (m₃ : ℤ) ≠ 0 := mem_nonZeroDivisors_iff_ne_zero.mp m₃.2
-  have hδ₀ne : δ₀ ≠ 0 := by
-    rw [hδ₀]
-    exact mul_ne_zero (mul_ne_zero hm₁ hm₂) hm₃
-  have hda : IsIntegral ℤ (δ₀ • a) := by
-    have hmod : δ₀ = ((m₂ : ℤ) * (m₃ : ℤ)) * (m₁ : ℤ) := by rw [hδ₀]; ring
-    rw [hmod, mul_smul]
-    exact h₁.smul _
-  have hdb : IsIntegral ℤ (δ₀ • b) := by
-    have hmod : δ₀ = ((m₁ : ℤ) * (m₃ : ℤ)) * (m₂ : ℤ) := by rw [hδ₀]; ring
-    rw [hmod, mul_smul]
-    exact h₂.smul _
-  have hdc : IsIntegral ℤ (δ₀ • c) := by
-    have hmod : δ₀ = ((m₁ : ℤ) * (m₂ : ℤ)) * (m₃ : ℤ) := hδ₀
-    rw [hmod, mul_smul]
-    exact h₃.smul _
-  have hδpos : 0 < δ₀.natAbs := by
-    rw [Nat.pos_iff_ne_zero]
-    intro hz
-    apply hδ₀ne
-    obtain h | h := Int.natAbs_eq δ₀
-    · rw [h, hz, Nat.cast_zero]
-    · rw [h, hz, Nat.cast_zero, neg_zero]
-  have hN : ((((δ₀.natAbs : ℕ))) : ℤ) = δ₀ ∨
-      ((((δ₀.natAbs : ℕ))) : ℤ) = -δ₀ := by
-    obtain h | h := Int.natAbs_eq δ₀
-    · exact Or.inl h.symm
-    · refine Or.inr ?_
-      conv_rhs => rw [h]
-      rw [neg_neg]
-  have hsmul : ∀ x : ℂ, (δ₀.natAbs : ℕ) • x = (((δ₀.natAbs : ℕ) : ℤ)) • x := by
-    intro x
-    rw [nsmul_eq_mul]
-    simp only [Algebra.smul_def, map_natCast]
-  have hca : IsIntegral ℤ ((δ₀.natAbs : ℕ) • a) := by
-    rw [hsmul]
-    obtain h | h := hN
-    · rw [h]; exact hda
-    · rw [h, neg_smul]; exact hda.neg
-  have hcb : IsIntegral ℤ ((δ₀.natAbs : ℕ) • b) := by
-    rw [hsmul]
-    obtain h | h := hN
-    · rw [h]; exact hdb
-    · rw [h, neg_smul]; exact hdb.neg
-  have hcc : IsIntegral ℤ ((δ₀.natAbs : ℕ) • c) := by
-    rw [hsmul]
-    obtain h | h := hN
-    · rw [h]; exact hdc
-    · rw [h, neg_smul]; exact hdc.neg
-  have hfinj : Function.Injective
-      (((IntermediateField.val
-        (IntermediateField.adjoin ℚ ({a, b, c} : Set ℂ))).restrictScalars ℤ)) :=
-    Subtype.val_injective
-  have hKa : IsIntegral ℤ ((δ₀.natAbs : ℕ) •
-      (⟨a, gs_mem_adjoin_a a b c⟩ :
-        IntermediateField.adjoin ℚ ({a, b, c} : Set ℂ))) := by
-    have hmap : (((IntermediateField.val
-        (IntermediateField.adjoin ℚ ({a, b, c} : Set ℂ))).restrictScalars ℤ))
-        ((δ₀.natAbs : ℕ) • (⟨a, gs_mem_adjoin_a a b c⟩ :
-          IntermediateField.adjoin ℚ ({a, b, c} : Set ℂ))) =
-        (δ₀.natAbs : ℕ) • a := by
-      have e : (((IntermediateField.val
-          (IntermediateField.adjoin ℚ ({a, b, c} : Set ℂ))).restrictScalars ℤ))
-          (⟨a, gs_mem_adjoin_a a b c⟩ :
-            IntermediateField.adjoin ℚ ({a, b, c} : Set ℂ)) = a := rfl
-      rw [map_nsmul, e]
-    have hccK : IsIntegral ℤ ((((IntermediateField.val
-        (IntermediateField.adjoin ℚ ({a, b, c} : Set ℂ))).restrictScalars ℤ))
-        ((δ₀.natAbs : ℕ) • (⟨a, gs_mem_adjoin_a a b c⟩ :
-          IntermediateField.adjoin ℚ ({a, b, c} : Set ℂ)))) := by
-      rw [hmap]; exact hca
-    exact (isIntegral_algHom_iff
-      (((IntermediateField.val
-        (IntermediateField.adjoin ℚ ({a, b, c} : Set ℂ))).restrictScalars ℤ))
-      hfinj).mp hccK
-  have hKb : IsIntegral ℤ ((δ₀.natAbs : ℕ) •
-      (⟨b, gs_mem_adjoin_b a b c⟩ :
-        IntermediateField.adjoin ℚ ({a, b, c} : Set ℂ))) := by
-    have hmap : (((IntermediateField.val
-        (IntermediateField.adjoin ℚ ({a, b, c} : Set ℂ))).restrictScalars ℤ))
-        ((δ₀.natAbs : ℕ) • (⟨b, gs_mem_adjoin_b a b c⟩ :
-          IntermediateField.adjoin ℚ ({a, b, c} : Set ℂ))) =
-        (δ₀.natAbs : ℕ) • b := by
-      have e : (((IntermediateField.val
-          (IntermediateField.adjoin ℚ ({a, b, c} : Set ℂ))).restrictScalars ℤ))
-          (⟨b, gs_mem_adjoin_b a b c⟩ :
-            IntermediateField.adjoin ℚ ({a, b, c} : Set ℂ)) = b := rfl
-      rw [map_nsmul, e]
-    have hccK : IsIntegral ℤ ((((IntermediateField.val
-        (IntermediateField.adjoin ℚ ({a, b, c} : Set ℂ))).restrictScalars ℤ))
-        ((δ₀.natAbs : ℕ) • (⟨b, gs_mem_adjoin_b a b c⟩ :
-          IntermediateField.adjoin ℚ ({a, b, c} : Set ℂ)))) := by
-      rw [hmap]; exact hcb
-    exact (isIntegral_algHom_iff
-      (((IntermediateField.val
-        (IntermediateField.adjoin ℚ ({a, b, c} : Set ℂ))).restrictScalars ℤ))
-      hfinj).mp hccK
-  have hKc : IsIntegral ℤ ((δ₀.natAbs : ℕ) •
-      (⟨c, gs_mem_adjoin_c a b c⟩ :
-        IntermediateField.adjoin ℚ ({a, b, c} : Set ℂ))) := by
-    have hmap : (((IntermediateField.val
-        (IntermediateField.adjoin ℚ ({a, b, c} : Set ℂ))).restrictScalars ℤ))
-        ((δ₀.natAbs : ℕ) • (⟨c, gs_mem_adjoin_c a b c⟩ :
-          IntermediateField.adjoin ℚ ({a, b, c} : Set ℂ))) =
-        (δ₀.natAbs : ℕ) • c := by
-      have e : (((IntermediateField.val
-          (IntermediateField.adjoin ℚ ({a, b, c} : Set ℂ))).restrictScalars ℤ))
-          (⟨c, gs_mem_adjoin_c a b c⟩ :
-            IntermediateField.adjoin ℚ ({a, b, c} : Set ℂ)) = c := rfl
-      rw [map_nsmul, e]
-    have hccK : IsIntegral ℤ ((((IntermediateField.val
-        (IntermediateField.adjoin ℚ ({a, b, c} : Set ℂ))).restrictScalars ℤ))
-        ((δ₀.natAbs : ℕ) • (⟨c, gs_mem_adjoin_c a b c⟩ :
-          IntermediateField.adjoin ℚ ({a, b, c} : Set ℂ)))) := by
-      rw [hmap]; exact hcc
-    exact (isIntegral_algHom_iff
-      (((IntermediateField.val
-        (IntermediateField.adjoin ℚ ({a, b, c} : Set ℂ))).restrictScalars ℤ))
-      hfinj).mp hccK
-  refine ⟨δ₀.natAbs, hδpos,
-    ⟨(δ₀.natAbs : ℕ) • (⟨a, gs_mem_adjoin_a a b c⟩ :
-      IntermediateField.adjoin ℚ ({a, b, c} : Set ℂ)),
-      (mem_integralClosure_iff ℤ _).mpr hKa⟩,
-    ⟨(δ₀.natAbs : ℕ) • (⟨b, gs_mem_adjoin_b a b c⟩ :
-      IntermediateField.adjoin ℚ ({a, b, c} : Set ℂ)),
-      (mem_integralClosure_iff ℤ _).mpr hKb⟩,
-    ⟨(δ₀.natAbs : ℕ) • (⟨c, gs_mem_adjoin_c a b c⟩ :
-      IntermediateField.adjoin ℚ ({a, b, c} : Set ℂ)),
-      (mem_integralClosure_iff ℤ _).mpr hKc⟩, ?_, ?_, ?_⟩
-  · rfl
-  · rfl
-  · rfl
+  classical
+  let K := IntermediateField.adjoin ℚ ({a, b, c} : Set ℂ)
+  have : FiniteDimensional ℚ K := gs_finiteDimensional a b c ha hb hc
+  let x : K := ⟨a, gs_mem_adjoin_a a b c⟩
+  let y : K := ⟨b, gs_mem_adjoin_b a b c⟩
+  let z : K := ⟨c, gs_mem_adjoin_c a b c⟩
+  obtain ⟨d, hd, hint⟩ := exists_integral_multiples ℤ ℚ ({x, y, z} : Finset K)
+  have hnat (w : K) (hw : w ∈ ({x, y, z} : Finset K)) : IsIntegral ℤ (d.natAbs • w) := by
+    have h := hint w hw
+    rcases Int.natAbs_eq d with he | he
+    · rw [he, natCast_zsmul] at h
+      exact h
+    · rw [he, neg_smul, natCast_zsmul] at h
+      exact IsIntegral.neg_iff.mp h
+  exact ⟨d.natAbs, Int.natAbs_pos.mpr hd, ⟨_, hnat x (by simp)⟩,
+    ⟨_, hnat y (by simp)⟩, ⟨_, hnat z (by simp)⟩, rfl, rfl, rfl⟩
 
 end GS_DENOM
 
@@ -766,7 +628,7 @@ private def gs_ωK (K : Type*) [Field K] (L : ℕ) (bK : K) (t : Fin (L * L)) : 
     (((finProdFinEquiv (m := L) (n := L)).symm t).2.val : K) * bK)
 
 /-- Auxiliary ring-of-integers matrix entry. -/
-private def gs_e (K : Type*) [Field K] [NumberField K] (δ L : ℕ)
+private def gs_e (K : Type*) [Field K] (δ L : ℕ)
     (α' β' γ' : 𝓞 K) (E' k n : ℕ) (t : Fin (L * L)) : 𝓞 K :=
   (δ : 𝓞 K) ^ (E' - k - ((finProdFinEquiv (m := L) (n := L)).symm t).1.val * n -
       ((finProdFinEquiv (m := L) (n := L)).symm t).2.val * n) *
@@ -774,6 +636,37 @@ private def gs_e (K : Type*) [Field K] [NumberField K] (δ L : ℕ)
       ((((finProdFinEquiv (m := L) (n := L)).symm t).2.val : 𝓞 K)) * β') ^ k *
     α' ^ (((finProdFinEquiv (m := L) (n := L)).symm t).1.val * n) *
     γ' ^ (((finProdFinEquiv (m := L) (n := L)).symm t).2.val * n)
+
+-- Both the Siegel matrix and the nonvanishing derivative use this degree bound.
+private theorem gs_entry_degree {k M n m L : ℕ} (t : Fin (L * L)) (hk : k ≤ M) (hn : n ≤ m) :
+    k + ((finProdFinEquiv (m := L) (n := L)).symm t).1.val * n +
+      ((finProdFinEquiv (m := L) (n := L)).symm t).2.val * n ≤ M + 2 * (L * m) := by
+  rw [two_mul, ← Nat.add_assoc]
+  exact Nat.add_le_add (Nat.add_le_add hk (Nat.mul_le_mul (Fin.is_lt _).le hn))
+    (Nat.mul_le_mul (Fin.is_lt _).le hn)
+
+-- Collect the common scale in an entry, both in the field and in its real house bound.
+private theorem gs_entry_scale {R : Type*} [CommMonoid R] {E k p q : ℕ}
+    (h : k + p + q ≤ E) (d x y z : R) :
+    d ^ (E - k - p - q) * (d * x) ^ k * (d * y) ^ p * (d * z) ^ q =
+      d ^ E * (x ^ k * y ^ p * z ^ q) := by
+  rw [mul_pow, mul_pow, mul_pow]
+  calc
+    _ = (d ^ (E - k - p - q) * d ^ k * d ^ p * d ^ q) * (x ^ k * y ^ p * z ^ q) := by
+      ac_rfl
+    _ = _ := by rw [← pow_add, ← pow_add, ← pow_add, show E - k - p - q + k + p + q = E by omega]
+
+private theorem gs_house_mul_bound {K : Type*} [Field K] [NumberField K]
+    {x y : K} {A B : ℝ} (hx : NumberField.house x ≤ A) (hy : NumberField.house y ≤ B) :
+    NumberField.house (x * y) ≤ A * B :=
+  (NumberField.house_mul_le _ _).trans
+    (mul_le_mul hx hy (NumberField.house_nonneg _) ((NumberField.house_nonneg _).trans hx))
+
+private theorem gs_house_pow_bound {K : Type*} [Field K] [NumberField K]
+    {x : K} {A : ℝ} (hx : NumberField.house x ≤ A) (n : ℕ) :
+    NumberField.house (x ^ n) ≤ A ^ n := by
+  rw [NumberField.house_pow]
+  exact pow_le_pow_left₀ (NumberField.house_nonneg _) hx n
 
 /-- The matrix entry maps to `δ ^ E'` times the
 exponential-sum term, in `K` and in `ℂ`, and satisfies the house bound. -/
@@ -798,79 +691,22 @@ private theorem gs_entry (K : Type*) [Field K] [NumberField K] (ι : K →+* ℂ
           c ^ (((finProdFinEquiv (m := L) (n := L)).symm t).2.val * n))
       ∧ NumberField.house (algebraMap (𝓞 K) K (gs_e K δ L α' β' γ' E' k n t))
         ≤ H ^ E' * (2 * (L : ℝ)) ^ k := by
-  have hexp : (E' - k - ((finProdFinEquiv (m := L) (n := L)).symm t).1.val * n -
-      ((finProdFinEquiv (m := L) (n := L)).symm t).2.val * n) + k +
-      (((finProdFinEquiv (m := L) (n := L)).symm t).1.val * n) +
-      (((finProdFinEquiv (m := L) (n := L)).symm t).2.val * n) = E' := by
-    omega
-  have e_δ : algebraMap (𝓞 K) K ((δ : 𝓞 K) ^ (E' - k -
-      ((finProdFinEquiv (m := L) (n := L)).symm t).1.val * n -
-      ((finProdFinEquiv (m := L) (n := L)).symm t).2.val * n))
-      = (δ : K) ^ (E' - k -
-        ((finProdFinEquiv (m := L) (n := L)).symm t).1.val * n -
-        ((finProdFinEquiv (m := L) (n := L)).symm t).2.val * n) := by
-    rw [map_pow, map_natCast]
-  have e_mid : algebraMap (𝓞 K) K
-      (((((finProdFinEquiv (m := L) (n := L)).symm t).1.val : 𝓞 K)) * (δ : 𝓞 K) +
-        ((((finProdFinEquiv (m := L) (n := L)).symm t).2.val : 𝓞 K)) * β')
-      = (δ : K) * gs_ωK K L bK t := by
-    simp only [map_add, map_mul, map_natCast,
+  let i := ((finProdFinEquiv (m := L) (n := L)).symm t).1
+  let j := ((finProdFinEquiv (m := L) (n := L)).symm t).2
+  let u : K := (i.val : K) * δ + (j.val : K) * (β' : K)
+  have hmap : algebraMap (𝓞 K) K (gs_e K δ L α' β' γ' E' k n t) =
+      (δ : K) ^ (E' - k - i.val * n - j.val * n) * u ^ k *
+        (α' : K) ^ (i.val * n) * (γ' : K) ^ (j.val * n) := by
+    simp only [gs_e, u, i, j, map_mul, map_pow, map_add, map_natCast,
       ← NumberField.RingOfIntegers.coe_eq_algebraMap]
+  have e_mid : u = (δ : K) * gs_ωK K L bK t := by
+    unfold u i j gs_ωK
     rw [hβ, nsmul_eq_mul]
-    unfold gs_ωK
     ring
-  have e_α : algebraMap (𝓞 K) K
-      (α' ^ (((finProdFinEquiv (m := L) (n := L)).symm t).1.val * n))
-      = (δ : K) ^ (((finProdFinEquiv (m := L) (n := L)).symm t).1.val * n) *
-        aK ^ (((finProdFinEquiv (m := L) (n := L)).symm t).1.val * n) := by
-    rw [map_pow]
-    simp only [← NumberField.RingOfIntegers.coe_eq_algebraMap]
-    rw [hα, nsmul_eq_mul, mul_pow]
-  have e_γ : algebraMap (𝓞 K) K
-      (γ' ^ (((finProdFinEquiv (m := L) (n := L)).symm t).2.val * n))
-      = (δ : K) ^ (((finProdFinEquiv (m := L) (n := L)).symm t).2.val * n) *
-        cK ^ (((finProdFinEquiv (m := L) (n := L)).symm t).2.val * n) := by
-    rw [map_pow]
-    simp only [← NumberField.RingOfIntegers.coe_eq_algebraMap]
-    rw [hγ, nsmul_eq_mul, mul_pow]
   have hK : algebraMap (𝓞 K) K (gs_e K δ L α' β' γ' E' k n t)
-      = (δ : K) ^ E' * ((gs_ωK K L bK t) ^ k *
-        aK ^ (((finProdFinEquiv (m := L) (n := L)).symm t).1.val * n) *
-        cK ^ (((finProdFinEquiv (m := L) (n := L)).symm t).2.val * n)) := by
-    have step : algebraMap (𝓞 K) K (gs_e K δ L α' β' γ' E' k n t)
-        = (((δ : K) ^ (E' - k -
-            ((finProdFinEquiv (m := L) (n := L)).symm t).1.val * n -
-            ((finProdFinEquiv (m := L) (n := L)).symm t).2.val * n) *
-          (δ : K) ^ k *
-          (δ : K) ^ (((finProdFinEquiv (m := L) (n := L)).symm t).1.val * n) *
-          (δ : K) ^ (((finProdFinEquiv (m := L) (n := L)).symm t).2.val * n)) *
-          ((gs_ωK K L bK t) ^ k *
-            aK ^ (((finProdFinEquiv (m := L) (n := L)).symm t).1.val * n) *
-            cK ^ (((finProdFinEquiv (m := L) (n := L)).symm t).2.val * n))) := by
-      unfold gs_e
-      rw [map_mul, map_mul, map_mul, e_δ, e_α, e_γ, map_pow, e_mid, mul_pow]
-      ring
-    have hHpow : ((δ : K) ^ (E' - k -
-        ((finProdFinEquiv (m := L) (n := L)).symm t).1.val * n -
-        ((finProdFinEquiv (m := L) (n := L)).symm t).2.val * n) *
-      (δ : K) ^ k *
-      (δ : K) ^ (((finProdFinEquiv (m := L) (n := L)).symm t).1.val * n) *
-      (δ : K) ^ (((finProdFinEquiv (m := L) (n := L)).symm t).2.val * n)) =
-        (δ : K) ^ E' := by
-      calc ((δ : K) ^ (E' - k -
-            ((finProdFinEquiv (m := L) (n := L)).symm t).1.val * n -
-            ((finProdFinEquiv (m := L) (n := L)).symm t).2.val * n) *
-          (δ : K) ^ k *
-          (δ : K) ^ (((finProdFinEquiv (m := L) (n := L)).symm t).1.val * n) *
-          (δ : K) ^ (((finProdFinEquiv (m := L) (n := L)).symm t).2.val * n))
-          = (δ : K) ^ ((E' - k -
-            ((finProdFinEquiv (m := L) (n := L)).symm t).1.val * n -
-            ((finProdFinEquiv (m := L) (n := L)).symm t).2.val * n) + k +
-            (((finProdFinEquiv (m := L) (n := L)).symm t).1.val * n) +
-            (((finProdFinEquiv (m := L) (n := L)).symm t).2.val * n)) := by
-            rw [← pow_add, ← pow_add, ← pow_add]
-        _ = (δ : K) ^ E' := by rw [hexp]
-    rw [step, hHpow]
+      = (δ : K) ^ E' * ((gs_ωK K L bK t) ^ k * aK ^ (i.val * n) * cK ^ (j.val * n)) := by
+    rw [hmap, e_mid, hα, hγ, nsmul_eq_mul, nsmul_eq_mul]
+    exact gs_entry_scale hle _ _ _ _
   have hω : ι (gs_ωK K L bK t) = gs_ω b L t := by
     unfold gs_ωK gs_ω
     simp only [map_add, map_mul, map_natCast]
@@ -881,154 +717,44 @@ private theorem gs_entry (K : Type*) [Field K] [NumberField K] (ι : K →+* ℂ
         c ^ (((finProdFinEquiv (m := L) (n := L)).symm t).2.val * n)) := by
     rw [hK, map_mul, map_mul, map_mul, map_pow, map_pow, map_pow, map_pow,
       map_natCast, hω, haK, hcK]
-  have hH0 : (0 : ℝ) ≤ H := by linarith
-  have hnat_coe : ∀ r : ℕ, NumberField.house (((r : 𝓞 K)) : K) = (r : ℝ) := by
-    intro r
-    rw [NumberField.RingOfIntegers.coe_eq_algebraMap, ← Int.cast_natCast,
-      map_intCast, NumberField.house_intCast, Int.cast_abs, Int.cast_natCast,
-      abs_of_nonneg (Nat.cast_nonneg r)]
-  have hnat : ∀ r : ℕ,
-      NumberField.house (algebraMap (𝓞 K) K ((r : 𝓞 K))) = (r : ℝ) := by
-    intro r
-    rw [← NumberField.RingOfIntegers.coe_eq_algebraMap]
-    exact hnat_coe r
-  have hαh : NumberField.house (algebraMap (𝓞 K) K α') ≤ H := by
-    rw [← NumberField.RingOfIntegers.coe_eq_algebraMap]; exact hHα
-  have hβh : NumberField.house (algebraMap (𝓞 K) K β') ≤ H := by
-    rw [← NumberField.RingOfIntegers.coe_eq_algebraMap]; exact hHβ
-  have hγh : NumberField.house (algebraMap (𝓞 K) K γ') ≤ H := by
-    rw [← NumberField.RingOfIntegers.coe_eq_algebraMap]; exact hHγ
-  have hiR : ((((finProdFinEquiv (m := L) (n := L)).symm t).1.val : ℝ)) ≤ (L : ℝ) := by
-    exact_mod_cast Nat.le_of_lt (Fin.is_lt _)
-  have hjR : ((((finProdFinEquiv (m := L) (n := L)).symm t).2.val : ℝ)) ≤ (L : ℝ) := by
-    exact_mod_cast Nat.le_of_lt (Fin.is_lt _)
-  have h1 : NumberField.house (algebraMap (𝓞 K) K
-      (((((finProdFinEquiv (m := L) (n := L)).symm t).1.val : 𝓞 K)) * (δ : 𝓞 K)))
-      ≤ (L : ℝ) * H := by
-    rw [map_mul]
-    refine (NumberField.house_mul_le _ _).trans ?_
-    rw [hnat, hnat]
-    exact mul_le_mul hiR hδH (Nat.cast_nonneg _) (Nat.cast_nonneg _)
-  have h2 : NumberField.house (algebraMap (𝓞 K) K
-      (((((finProdFinEquiv (m := L) (n := L)).symm t).2.val : 𝓞 K)) * β'))
-      ≤ (L : ℝ) * H := by
-    rw [map_mul]
-    refine (NumberField.house_mul_le _ _).trans ?_
-    rw [hnat]
-    exact mul_le_mul hjR hβh (NumberField.house_nonneg _) (Nat.cast_nonneg _)
-  have hmid : NumberField.house (algebraMap (𝓞 K) K
-      (((((finProdFinEquiv (m := L) (n := L)).symm t).1.val : 𝓞 K)) * (δ : 𝓞 K) +
-        ((((finProdFinEquiv (m := L) (n := L)).symm t).2.val : 𝓞 K)) * β'))
-      ≤ 2 * (L : ℝ) * H := by
-    rw [map_add]
-    refine (NumberField.house_add_le _ _).trans ((add_le_add h1 h2).trans ?_)
-    have heq : (L : ℝ) * H + (L : ℝ) * H = 2 * (L : ℝ) * H := by ring
-    rw [heq]
-  have hA : NumberField.house ((algebraMap (𝓞 K) K (δ : 𝓞 K)) ^ (E' - k -
-      ((finProdFinEquiv (m := L) (n := L)).symm t).1.val * n -
-      ((finProdFinEquiv (m := L) (n := L)).symm t).2.val * n))
-      ≤ H ^ (E' - k -
-        ((finProdFinEquiv (m := L) (n := L)).symm t).1.val * n -
-        ((finProdFinEquiv (m := L) (n := L)).symm t).2.val * n) := by
-    rw [NumberField.house_pow, hnat]
-    exact pow_le_pow_left₀ (Nat.cast_nonneg _) hδH _
-  have hB : NumberField.house (algebraMap (𝓞 K) K
-      (((((finProdFinEquiv (m := L) (n := L)).symm t).1.val : 𝓞 K)) * (δ : 𝓞 K) +
-        ((((finProdFinEquiv (m := L) (n := L)).symm t).2.val : 𝓞 K)) * β') ^ k)
-      ≤ (2 * (L : ℝ) * H) ^ k := by
-    rw [NumberField.house_pow]
-    exact pow_le_pow_left₀ (NumberField.house_nonneg _) hmid _
-  have hCα : NumberField.house ((algebraMap (𝓞 K) K α') ^
-      (((finProdFinEquiv (m := L) (n := L)).symm t).1.val * n))
-      ≤ H ^ (((finProdFinEquiv (m := L) (n := L)).symm t).1.val * n) := by
-    rw [NumberField.house_pow]
-    exact pow_le_pow_left₀ (NumberField.house_nonneg _) hαh _
-  have hDγ : NumberField.house ((algebraMap (𝓞 K) K γ') ^
-      (((finProdFinEquiv (m := L) (n := L)).symm t).2.val * n))
-      ≤ H ^ (((finProdFinEquiv (m := L) (n := L)).symm t).2.val * n) := by
-    rw [NumberField.house_pow]
-    exact pow_le_pow_left₀ (NumberField.house_nonneg _) hγh _
-  have hfin2 : (H ^ (E' - k -
-      ((finProdFinEquiv (m := L) (n := L)).symm t).1.val * n -
-      ((finProdFinEquiv (m := L) (n := L)).symm t).2.val * n) *
-      (2 * (L : ℝ) * H) ^ k) *
-      (H ^ (((finProdFinEquiv (m := L) (n := L)).symm t).1.val * n) *
-        H ^ (((finProdFinEquiv (m := L) (n := L)).symm t).2.val * n))
-      = H ^ E' * (2 * (L : ℝ)) ^ k := by
-    have e : (H ^ (E' - k -
-        ((finProdFinEquiv (m := L) (n := L)).symm t).1.val * n -
-        ((finProdFinEquiv (m := L) (n := L)).symm t).2.val * n) *
-        (2 * (L : ℝ) * H) ^ k) *
-        (H ^ (((finProdFinEquiv (m := L) (n := L)).symm t).1.val * n) *
-          H ^ (((finProdFinEquiv (m := L) (n := L)).symm t).2.val * n))
-        = (H ^ (E' - k -
-          ((finProdFinEquiv (m := L) (n := L)).symm t).1.val * n -
-          ((finProdFinEquiv (m := L) (n := L)).symm t).2.val * n) *
-          H ^ k *
-          H ^ (((finProdFinEquiv (m := L) (n := L)).symm t).1.val * n) *
-          H ^ (((finProdFinEquiv (m := L) (n := L)).symm t).2.val * n)) *
-          (2 * (L : ℝ)) ^ k := by
-      rw [mul_pow]; ring
-    have hHpow : (H ^ (E' - k -
-        ((finProdFinEquiv (m := L) (n := L)).symm t).1.val * n -
-        ((finProdFinEquiv (m := L) (n := L)).symm t).2.val * n) *
-        H ^ k *
-        H ^ (((finProdFinEquiv (m := L) (n := L)).symm t).1.val * n) *
-        H ^ (((finProdFinEquiv (m := L) (n := L)).symm t).2.val * n)) =
-          H ^ E' := by
-      calc (H ^ (E' - k -
-              ((finProdFinEquiv (m := L) (n := L)).symm t).1.val * n -
-              ((finProdFinEquiv (m := L) (n := L)).symm t).2.val * n) *
-            H ^ k *
-            H ^ (((finProdFinEquiv (m := L) (n := L)).symm t).1.val * n) *
-            H ^ (((finProdFinEquiv (m := L) (n := L)).symm t).2.val * n))
-            = H ^ ((E' - k -
-              ((finProdFinEquiv (m := L) (n := L)).symm t).1.val * n -
-              ((finProdFinEquiv (m := L) (n := L)).symm t).2.val * n) + k +
-              (((finProdFinEquiv (m := L) (n := L)).symm t).1.val * n) +
-              (((finProdFinEquiv (m := L) (n := L)).symm t).2.val * n)) := by
-              rw [← pow_add, ← pow_add, ← pow_add]
-          _ = H ^ E' := by rw [hexp]
-    rw [e, hHpow]
+  have hδ : NumberField.house (δ : K) ≤ H := by
+    rw [← Int.cast_natCast, NumberField.house_intCast, Int.cast_abs, Int.cast_natCast,
+      abs_of_nonneg (Nat.cast_nonneg _)]
+    exact hδH
+  have hcoeff (i : Fin L) (x : K) (hx : NumberField.house x ≤ H) :
+      NumberField.house ((i.val : K) * x) ≤ (L : ℝ) * H := by
+    rw [NumberField.house_nat_mul]
+    exact (mul_le_mul_of_nonneg_left hx (Nat.cast_nonneg _)).trans
+      (mul_le_mul_of_nonneg_right (by exact_mod_cast i.isLt.le) (zero_le_one.trans hH))
+  have hmid : NumberField.house u ≤ H * (2 * (L : ℝ)) := by
+    refine (NumberField.house_add_le _ _).trans ?_
+    refine (add_le_add (hcoeff i _ hδ) (hcoeff j _ hHβ)).trans_eq ?_
+    ring
   refine ⟨hK, hC, ?_⟩
-  unfold gs_e
-  rw [map_mul, map_mul, map_mul, map_pow, map_pow, map_pow, map_pow, mul_assoc]
-  refine (NumberField.house_mul_le _ _).trans ?_
-  refine (mul_le_mul (NumberField.house_mul_le _ _) (NumberField.house_mul_le _ _)
-    (NumberField.house_nonneg _) (mul_nonneg (NumberField.house_nonneg _)
-      (NumberField.house_nonneg _))).trans ?_
-  have hABCD : (NumberField.house ((algebraMap (𝓞 K) K (δ : 𝓞 K)) ^ (E' - k -
-        ((finProdFinEquiv (m := L) (n := L)).symm t).1.val * n -
-        ((finProdFinEquiv (m := L) (n := L)).symm t).2.val * n)) *
-      NumberField.house (algebraMap (𝓞 K) K
-        (((((finProdFinEquiv (m := L) (n := L)).symm t).1.val : 𝓞 K)) * (δ : 𝓞 K) +
-          ((((finProdFinEquiv (m := L) (n := L)).symm t).2.val : 𝓞 K)) * β') ^ k)) *
-      (NumberField.house ((algebraMap (𝓞 K) K α') ^
-        (((finProdFinEquiv (m := L) (n := L)).symm t).1.val * n)) *
-      NumberField.house ((algebraMap (𝓞 K) K γ') ^
-        (((finProdFinEquiv (m := L) (n := L)).symm t).2.val * n)))
-      ≤ (H ^ (E' - k -
-        ((finProdFinEquiv (m := L) (n := L)).symm t).1.val * n -
-        ((finProdFinEquiv (m := L) (n := L)).symm t).2.val * n) *
-        (2 * (L : ℝ) * H) ^ k) *
-        (H ^ (((finProdFinEquiv (m := L) (n := L)).symm t).1.val * n) *
-          H ^ (((finProdFinEquiv (m := L) (n := L)).symm t).2.val * n)) := by
-    have hnn2LH : (0 : ℝ) ≤ 2 * (L : ℝ) * H :=
-      mul_nonneg (mul_nonneg (by norm_num) (Nat.cast_nonneg _)) hH0
-    have hnnB : (0 : ℝ) ≤ (2 * (L : ℝ) * H) ^ k := pow_nonneg hnn2LH _
-    have hnnC : (0 : ℝ) ≤ H ^ (((finProdFinEquiv (m := L) (n := L)).symm t).1.val * n) :=
-      pow_nonneg hH0 _
-    have hnnD : (0 : ℝ) ≤ H ^ (((finProdFinEquiv (m := L) (n := L)).symm t).2.val * n) :=
-      pow_nonneg hH0 _
-    have hnnE0 : (0 : ℝ) ≤ H ^ (E' - k -
-        ((finProdFinEquiv (m := L) (n := L)).symm t).1.val * n -
-        ((finProdFinEquiv (m := L) (n := L)).symm t).2.val * n) :=
-      pow_nonneg hH0 _
-    have hAB := mul_le_mul hA hB (NumberField.house_nonneg _) hnnE0
-    have hCD := mul_le_mul hCα hDγ (NumberField.house_nonneg _) hnnC
-    exact mul_le_mul hAB hCD (mul_nonneg (NumberField.house_nonneg _)
-      (NumberField.house_nonneg _)) (mul_nonneg hnnE0 hnnB)
-  exact hABCD.trans hfin2.le
+  rw [hmap]
+  have hleft := gs_house_mul_bound (gs_house_pow_bound hδ (E' - k - i.val * n - j.val * n))
+    (gs_house_pow_bound hmid k)
+  have hleftα := gs_house_mul_bound hleft (gs_house_pow_bound hHα (i.val * n))
+  refine (gs_house_mul_bound hleftα (gs_house_pow_bound hHγ (j.val * n))).trans_eq ?_
+  simpa only [mul_one, one_pow] using gs_entry_scale hle H (2 * (L : ℝ)) 1 1
+
+-- An integral row paired with the coefficients evaluates the scaled derivative.
+private theorem gs_scaled_deriv {K : Type*} [Field K] {ι : K →+* ℂ}
+    {a b c ℓ : ℂ} {δ L E k n : ℕ} (ξ row : Fin (L * L) → 𝓞 K)
+    (hℓa : Complex.exp ℓ = a) (hℓc : Complex.exp (b * ℓ) = c)
+    (hentry : ∀ t, ι (algebraMap (𝓞 K) K (row t)) = (δ : ℂ) ^ E * ((gs_ω b L t) ^ k *
+      a ^ (((finProdFinEquiv (m := L) (n := L)).symm t).1.val * n) *
+      c ^ (((finProdFinEquiv (m := L) (n := L)).symm t).2.val * n))) :
+    ι (algebraMap (𝓞 K) K (∑ t, ξ t * row t)) = (δ : ℂ) ^ E *
+      iteratedDeriv k (fun w : ℂ => ∑ t, ι ((ξ t) : K) * Complex.exp (gs_ω b L t * w))
+        ((n : ℂ) * ℓ) := by
+  rw [gs_iteratedDeriv_expSum, Finset.mul_sum, map_sum, map_sum]
+  apply Finset.sum_congr rfl
+  intro t _
+  rw [map_mul, map_mul, ← NumberField.RingOfIntegers.coe_eq_algebraMap (ξ t), hentry t]
+  unfold gs_ω
+  rw [gs_exp_values hℓa hℓc]
+  ring
 
 /-- Siegel construction of the auxiliary exponential sum
 with vanishing derivatives at the sample points. -/
@@ -1152,52 +878,18 @@ private theorem gs_aux_function (K : Type*) [Field K] [NumberField K]
   refine ⟨ξ, hξne, hξbound, ?_⟩
   intro k n hkM hn1 hn2
   have hnm : n - 1 < m := by omega
-  have hFk : iteratedDeriv k (fun w : ℂ => ∑ t, ι ((ξ t) : K) *
-      Complex.exp (gs_ω b L t * w)) ((n : ℂ) * ℓ)
-      = ∑ t, ι ((ξ t) : K) * (gs_ω b L t) ^ k *
-        Complex.exp (gs_ω b L t * ((n : ℂ) * ℓ)) :=
-    gs_iteratedDeriv_expSum k _ _ _
   have hrow : Matrix.mulVec (fun p : Fin M × Fin m => fun t : Fin (L * L) =>
       gs_e K δ L α' β' γ' E p.1.val (p.2.val + 1) t) ξ
       (⟨k, hkM⟩, ⟨n - 1, hnm⟩) = 0 :=
     congrFun hΦ0 _
-  have hterm : ∀ t : Fin (L * L), (δ : ℂ) ^ E *
-      (ι ((ξ t) : K) * (gs_ω b L t) ^ k *
-        Complex.exp (gs_ω b L t * ((n : ℂ) * ℓ)))
-      = ι (algebraMap (𝓞 K) K (((fun p : Fin M × Fin m => fun s : Fin (L * L) =>
-        gs_e K δ L α' β' γ' E p.1.val (p.2.val + 1) s)
-        (⟨k, hkM⟩, ⟨n - 1, hnm⟩)) t * ξ t)) := by
-    intro t
-    have hle2 := hE k n t hkM hn2
-    obtain ⟨-, hC2, -⟩ :=
-      gs_entry K ι haK hbK hcK hα hβ hγ hle2 hH hδH hHα hHβ hHγ
-    have hexp : Complex.exp (gs_ω b L t * ((n : ℂ) * ℓ))
-        = a ^ (((finProdFinEquiv (m := L) (n := L)).symm t).1.val * n) *
-          c ^ (((finProdFinEquiv (m := L) (n := L)).symm t).2.val * n) := by
-      unfold gs_ω
-      exact gs_exp_values hℓa hℓc _ _ _
-    rw [hexp]
-    change (δ : ℂ) ^ E * (ι ((ξ t) : K) * (gs_ω b L t) ^ k *
-        (a ^ (((finProdFinEquiv (m := L) (n := L)).symm t).1.val * n) *
-          c ^ (((finProdFinEquiv (m := L) (n := L)).symm t).2.val * n)))
-      = ι (algebraMap (𝓞 K) K
-        (gs_e K δ L α' β' γ' E k (n - 1 + 1) t * ↑(ξ t)))
-    rw [Nat.sub_add_cancel hn1, map_mul, map_mul, hC2]
-    ring
+  change ∑ t, gs_e K δ L α' β' γ' E k (n - 1 + 1) t * ξ t = 0 at hrow
+  rw [Nat.sub_add_cancel hn1] at hrow
   have hδE0 : (δ : ℂ) ^ E * iteratedDeriv k (fun w : ℂ => ∑ t, ι ((ξ t) : K) *
       Complex.exp (gs_ω b L t * w)) ((n : ℂ) * ℓ) = 0 := by
-    rw [hFk, Finset.mul_sum]
-    trans ∑ t : Fin (L * L), ι (algebraMap (𝓞 K) K
-      (((fun p : Fin M × Fin m => fun s : Fin (L * L) =>
-        gs_e K δ L α' β' γ' E p.1.val (p.2.val + 1) s)
-        (⟨k, hkM⟩, ⟨n - 1, hnm⟩)) t * ξ t))
-    · exact Finset.sum_congr rfl (fun t _ => hterm t)
-    · rw [← map_sum, ← map_sum]
-      change ι (algebraMap (𝓞 K) K (Matrix.mulVec
-        (fun p : Fin M × Fin m => fun s : Fin (L * L) =>
-          gs_e K δ L α' β' γ' E p.1.val (p.2.val + 1) s) ξ
-        (⟨k, hkM⟩, ⟨n - 1, hnm⟩))) = 0
-      rw [hrow, map_zero, map_zero]
+    rw [← gs_scaled_deriv ξ (gs_e K δ L α' β' γ' E k n) hℓa hℓc
+      (fun t => (gs_entry K ι haK hbK hcK hα hβ hγ (hE k n t hkM hn2) hH hδH hHα hHβ hHγ).2.1)]
+    simp_rw [mul_comm (ξ _)]
+    rw [hrow, map_zero, map_zero]
   exact (mul_eq_zero.mp hδE0).resolve_left (pow_ne_zero _ hδC)
 
 /-- Jensen-based analytic estimate for the first
@@ -1548,17 +1240,7 @@ private theorem gs_lower_bound (K : Type*) [Field K] [NumberField K]
   have hside : ∀ t : Fin (L * L),
       s + ((finProdFinEquiv (m := L) (n := L)).symm t).1.val * n₀ +
         ((finProdFinEquiv (m := L) (n := L)).symm t).2.val * n₀ ≤ E' := by
-    intro t
-    rw [hE'def]
-    have hi : ((finProdFinEquiv (m := L) (n := L)).symm t).1.val ≤ L :=
-      Nat.le_of_lt (Fin.is_lt _)
-    have hj : ((finProdFinEquiv (m := L) (n := L)).symm t).2.val ≤ L :=
-      Nat.le_of_lt (Fin.is_lt _)
-    have h1 : ((finProdFinEquiv (m := L) (n := L)).symm t).1.val * n₀ ≤ L * m :=
-      Nat.mul_le_mul hi hn₀m
-    have h2 : ((finProdFinEquiv (m := L) (n := L)).symm t).2.val * n₀ ≤ L * m :=
-      Nat.mul_le_mul hj hn₀m
-    omega
+    exact fun t => gs_entry_degree t le_rfl hn₀m
   -- The complex value of each entry, and its house bound.
   have hentry : ∀ t : Fin (L * L),
       ι (algebraMap (𝓞 K) K (gs_e K δ L α' β' γ' E' s n₀ t))
@@ -1577,32 +1259,10 @@ private theorem gs_lower_bound (K : Type*) [Field K] [NumberField K]
     rwa [NumberField.RingOfIntegers.coe_eq_algebraMap] at h
   -- The algebraic integer whose image is `δ ^ E'` times the derivative value.
   set Γ : 𝓞 K := ∑ t, ξ t * gs_e K δ L α' β' γ' E' s n₀ t with hΓdef
-  have hexp : ∀ t : Fin (L * L), Complex.exp (gs_ω b L t * ((n₀ : ℂ) * ℓ))
-      = a ^ (((finProdFinEquiv (m := L) (n := L)).symm t).1.val * n₀) *
-        c ^ (((finProdFinEquiv (m := L) (n := L)).symm t).2.val * n₀) := by
-    intro t
-    unfold gs_ω
-    exact gs_exp_values hℓa hℓc _ _ _
-  have hFderiv : iteratedDeriv s F ((n₀ : ℂ) * ℓ)
-      = ∑ t, ι ((ξ t : 𝓞 K) : K) * (gs_ω b L t) ^ s *
-        Complex.exp (gs_ω b L t * ((n₀ : ℂ) * ℓ)) := by
-    have hFlam : F = fun w : ℂ => ∑ t, ι ((ξ t : 𝓞 K) : K) *
-        Complex.exp (gs_ω b L t * w) := funext hF
-    rw [hFlam]
-    exact gs_iteratedDeriv_expSum s _ _ _
-  have hterm : ∀ t : Fin (L * L),
-      ι (algebraMap (𝓞 K) K (ξ t * gs_e K δ L α' β' γ' E' s n₀ t))
-        = (δ : ℂ) ^ E' * (ι ((ξ t : 𝓞 K) : K) * (gs_ω b L t) ^ s *
-          Complex.exp (gs_ω b L t * ((n₀ : ℂ) * ℓ))) := by
-    intro t
-    rw [map_mul, map_mul]
-    rw [← NumberField.RingOfIntegers.coe_eq_algebraMap (ξ t), hentry t, hexp t]
-    ring
   have hbase : ι (algebraMap (𝓞 K) K Γ)
       = (δ : ℂ) ^ E' * iteratedDeriv s F ((n₀ : ℂ) * ℓ) := by
-    rw [hΓdef, hFderiv, Finset.mul_sum]
-    simp only [map_sum]
-    exact Finset.sum_congr rfl (fun t _ => hterm t)
+    rw [funext hF]
+    exact gs_scaled_deriv ξ _ hℓa hℓc hentry
   have hσΓ : ι ((Γ : 𝓞 K) : K)
       = (δ : ℂ) ^ E' * iteratedDeriv s F ((n₀ : ℂ) * ℓ) := by
     rw [← NumberField.RingOfIntegers.coe_eq_algebraMap] at hbase
@@ -1641,8 +1301,7 @@ private theorem gs_lower_bound (K : Type*) [Field K] [NumberField K]
         apply Finset.sum_le_sum
         intro t _
         rw [map_mul]
-        exact (NumberField.house_mul_le _ _).trans
-          (mul_le_mul (hξ' t) (hhouse t) (NumberField.house_nonneg _) hX0)
+        exact gs_house_mul_bound (hξ' t) (hhouse t)
       refine hsum.trans ?_
       rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
       exact le_of_eq (by push_cast; ring)
@@ -2212,7 +1871,7 @@ theorem gelfondSchneider_complex_exp :
               C₀ * (C₀ * q * A) ^ ((p : ℝ) / (q - p)) :=
     gs_siegel_exist (gs_K a b c)
   set d : ℕ := Module.finrank ℚ (gs_K a b c) with hddef
-  have hd_pos : 0 < d := gs_finrank_pos a b c ha hb hc
+  have hd_pos : 0 < d := Module.finrank_pos
   have hd1 : 1 ≤ d := by omega
   have h1δ : 1 ≤ δ := by omega
   set H : ℝ :=
@@ -2295,17 +1954,7 @@ theorem gelfondSchneider_complex_exp :
   have hE : ∀ (k n : ℕ) (t : Fin (L * L)), k < M → n ≤ m →
       k + ((finProdFinEquiv (m := L) (n := L)).symm t).1.val * n +
         ((finProdFinEquiv (m := L) (n := L)).symm t).2.val * n ≤ E := by
-    intro k n t hkM hnm
-    rw [hEdef]
-    have hi : ((finProdFinEquiv (m := L) (n := L)).symm t).1.val ≤ L :=
-      Nat.le_of_lt (Fin.is_lt _)
-    have hj : ((finProdFinEquiv (m := L) (n := L)).symm t).2.val ≤ L :=
-      Nat.le_of_lt (Fin.is_lt _)
-    have h1 : ((finProdFinEquiv (m := L) (n := L)).symm t).1.val * n ≤ L * m :=
-      Nat.mul_le_mul hi hnm
-    have h2 : ((finProdFinEquiv (m := L) (n := L)).symm t).2.val * n ≤ L * m :=
-      Nat.mul_le_mul hj hnm
-    omega
+    exact fun k n t hkM hnm => gs_entry_degree t hkM.le hnm
   have haK : algebraMap (gs_K a b c) ℂ ⟨a, gs_mem_adjoin_a a b c⟩ = a := by simp
   have hbK : algebraMap (gs_K a b c) ℂ ⟨b, gs_mem_adjoin_b a b c⟩ = b := by simp
   have hcK : algebraMap (gs_K a b c) ℂ ⟨c, gs_mem_adjoin_c a b c⟩ = c := by simp

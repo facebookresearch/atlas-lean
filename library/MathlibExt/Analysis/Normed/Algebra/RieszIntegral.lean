@@ -141,78 +141,75 @@ theorem toCycle_integral_smul {E : Type*} [NormedAddCommGroup E]
   change D.reducedIntegral (fun z ↦ c • f z) = c • D.reducedIntegral f
   simpa [L] using hL
 
+-- Both orientations admit a unit-speed parametrization of length 1 / D.scale.
+private theorem exists_edgeIntegral_param (D : GridFilling) (e : GridEdge)
+    (E : Type*) [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E] :
+    ∃ (a b : ℝ) (p : ℝ → ℂ) (c : ℂ),
+      (∀ f : ℂ → E, D.edgeIntegral e f = c • ∫ x in a..b, f (p x)) ∧
+      MapsTo p (uIcc a b) (D.edgeTrace e) ∧ Continuous p ∧
+      (b - a = 1 / D.scale ∧ ‖c‖ = 1) ∧
+      (∀ x, HasDerivAt p c x) ∧ p a = D.edgeStart e ∧ p b = D.edgeEnd e := by
+  have hlen (i : ℤ) : ((i : ℝ) + 1) / D.scale - i / D.scale = 1 / D.scale := by
+    rw [← sub_div, add_sub_cancel_left]
+  have hle (i : ℤ) : (i : ℝ) / D.scale ≤ ((i : ℝ) + 1) / D.scale := by
+    rw [← sub_nonneg, hlen]
+    exact (one_div_pos.mpr D.scale_pos).le
+  cases e with
+  | horizontal v =>
+      refine ⟨(v 0 : ℝ) / D.scale, ((v 0 : ℝ) + 1) / D.scale,
+        fun x ↦ (x : ℂ) + ((v 1 : ℝ) / D.scale : ℂ) * Complex.I, 1,
+        fun f ↦ (one_smul ℂ _).symm, ?_, by fun_prop, ⟨hlen _, norm_one⟩, ?_, ?_, ?_⟩
+      · rw [uIcc_of_le (hle _)]
+        exact fun _ hx ↦ D.horizontal_point_mem_edgeTrace v hx
+      · intro x
+        simpa using (Complex.ofRealCLM.hasDerivAt (x := x)).add_const
+          (((v 1 : ℝ) / D.scale : ℂ) * Complex.I)
+      · simp [edgeStart, point, gridPoint]
+      · simp [edgeEnd, point, gridPoint, GridIndex.succ]
+  | vertical v =>
+      refine ⟨(v 1 : ℝ) / D.scale, ((v 1 : ℝ) + 1) / D.scale,
+        fun y ↦ ((v 0 : ℝ) / D.scale : ℂ) + (y : ℂ) * Complex.I, Complex.I,
+        fun _ ↦ rfl, ?_, by fun_prop, ⟨hlen _, Complex.norm_I⟩, ?_, ?_, ?_⟩
+      · rw [uIcc_of_le (hle _)]
+        exact fun _ hy ↦ D.vertical_point_mem_edgeTrace v hy
+      · intro y
+        simpa using ((Complex.ofRealCLM.hasDerivAt (x := y)).mul_const Complex.I).const_add
+          ((v 0 : ℝ) / D.scale : ℂ)
+      · simp [edgeStart, point, gridPoint]
+      · simp [edgeEnd, point, gridPoint, GridIndex.succ]
+
 private theorem continuousOn_edgeIntegral_param
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
     (D : GridFilling) (e : GridEdge) {S : Set ℂ} (F : ℂ → ℂ → E)
     (hF : ContinuousOn (Function.uncurry F) (S ×ˢ D.edgeTrace e)) :
     ContinuousOn (fun z ↦ D.edgeIntegral e (F z)) S := by
+  obtain ⟨a, b, p, c, heq, hmem, hp, -⟩ := D.exists_edgeIntegral_param e E
+  simp only [heq]
+  apply ContinuousOn.const_smul
   rw [continuousOn_iff_continuous_domRestrict] at hF ⊢
-  cases e with
-  | horizontal v =>
-      let a : ℝ := (v 0 : ℝ) / D.scale
-      let b : ℝ := ((v 0 : ℝ) + 1) / D.scale
-      have hab : a ≤ b := by
-        dsimp [a, b]
-        exact (div_le_div_iff_of_pos_right D.scale_pos).2 (by norm_num)
-      let q : ℝ → ℂ := fun x ↦
-        (Set.projIcc a b hab x : ℝ) + ((v 1 : ℝ) / D.scale : ℂ) * Complex.I
-      have hqmem (x : ℝ) : q x ∈ D.edgeTrace (.horizontal v) := by
-        apply D.horizontal_point_mem_edgeTrace v
-        exact (Set.projIcc a b hab x).property
-      have hjoint : Continuous (Function.uncurry fun
-          (p : {p : ℂ // p ∈ S}) (x : ℝ) ↦ F p (q x)) := by
-        apply hF.comp (f := fun p : {p : ℂ // p ∈ S} × ℝ ↦
-          ⟨((p.1 : ℂ), q p.2), ⟨p.1.property, hqmem p.2⟩⟩)
-        fun_prop
-      have hcont := intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
-        (μ := MeasureTheory.volume) hjoint a b
-      change Continuous fun p : {p : ℂ // p ∈ S} ↦
-        ∫ x : ℝ in a..b,
-          F p (x + ((v 1 : ℝ) / D.scale : ℂ) * Complex.I)
-      convert hcont using 1
-      funext p
-      apply intervalIntegral.integral_congr
-      intro x hx
-      have hx' : x ∈ Set.Icc a b := by
-        simpa [Set.uIcc_of_le hab] using hx
-      change F (p : ℂ)
-        ((x : ℂ) + ((v 1 : ℝ) / D.scale : ℂ) * Complex.I) = F p (q x)
-      rw [show q x =
-          (x : ℂ) + ((v 1 : ℝ) / D.scale : ℂ) * Complex.I by
-        simp [q, Set.projIcc_of_mem hab hx']]
-  | vertical v =>
-      let a : ℝ := (v 1 : ℝ) / D.scale
-      let b : ℝ := ((v 1 : ℝ) + 1) / D.scale
-      have hab : a ≤ b := by
-        dsimp [a, b]
-        exact (div_le_div_iff_of_pos_right D.scale_pos).2 (by norm_num)
-      let q : ℝ → ℂ := fun y ↦
-        ((v 0 : ℝ) / D.scale : ℂ) + (Set.projIcc a b hab y : ℝ) * Complex.I
-      have hqmem (y : ℝ) : q y ∈ D.edgeTrace (.vertical v) := by
-        apply D.vertical_point_mem_edgeTrace v
-        exact (Set.projIcc a b hab y).property
-      have hjoint : Continuous (Function.uncurry fun
-          (p : {p : ℂ // p ∈ S}) (y : ℝ) ↦ F p (q y)) := by
-        apply hF.comp (f := fun p : {p : ℂ // p ∈ S} × ℝ ↦
-          ⟨((p.1 : ℂ), q p.2), ⟨p.1.property, hqmem p.2⟩⟩)
-        fun_prop
-      have hcont := intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
-        (μ := MeasureTheory.volume) hjoint a b
-      have hcont' : Continuous fun p : {p : ℂ // p ∈ S} ↦
-          ∫ y : ℝ in a..b,
-            F p (((v 0 : ℝ) / D.scale : ℂ) + (y : ℂ) * Complex.I) := by
-        convert hcont using 1
-        funext p
-        apply intervalIntegral.integral_congr
-        intro y hy
-        have hy' : y ∈ Set.Icc a b := by
-          simpa [Set.uIcc_of_le hab] using hy
-        change F (p : ℂ)
-          (((v 0 : ℝ) / D.scale : ℂ) + (y : ℂ) * Complex.I) = F p (q y)
-        rw [show q y =
-            ((v 0 : ℝ) / D.scale : ℂ) + (y : ℂ) * Complex.I by
-          simp [q, Set.projIcc_of_mem hab hy']]
-      exact hcont'.const_smul Complex.I
+  let q := Set.projIcc (min a b) (max a b) min_le_max
+  have hjoint : Continuous (Function.uncurry fun (z : S) (x : ℝ) ↦ F z (p (q x))) := by
+    apply hF.comp (f := fun z : S × ℝ ↦
+      ⟨((z.1 : ℂ), p (q z.2)), ⟨z.1.property, hmem (q z.2).property⟩⟩)
+    fun_prop
+  convert intervalIntegral.continuous_parametric_intervalIntegral_of_continuous'
+    (μ := MeasureTheory.volume) hjoint a b using 1
+  funext z
+  apply intervalIntegral.integral_congr
+  intro x hx
+  change F z (p x) = F z (p (q x))
+  simp [q, Set.projIcc_of_mem min_le_max hx]
+
+private theorem continuousOn_boundaryCoeff_smul_edgeIntegral
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
+    (D : GridFilling) {S : Set ℂ} {F : ℂ → ℂ → E}
+    (hF : ContinuousOn (Function.uncurry F) (S ×ˢ D.reducedTrace))
+    (e : GridEdge) (he : e ∈ D.boundaryEdges) :
+    ContinuousOn (fun z ↦ D.boundaryCoeff e • D.edgeIntegral e (F z)) S := by
+  have hedge := D.continuousOn_edgeIntegral_param e F <|
+    hF.mono <| Set.prod_mono Subset.rfl fun _ hw ↦
+      mem_iUnion_of_mem e (mem_iUnion_of_mem he hw)
+  exact hedge.const_smul (D.boundaryCoeff e)
 
 /-- **Continuity of a grid integral in a complex parameter.** Let `E` be a complete complex
 normed vector space and `D` a finite grid filling with positive scale `t`. Write `∮_D f`
@@ -232,15 +229,7 @@ theorem continuousOn_toCycle_integral_param
   rw [heq]
   unfold GridFilling.reducedIntegral
   apply continuousOn_finsetSum
-  intro e he
-  have hedge : ContinuousOn (fun z ↦ D.edgeIntegral e (F z)) S :=
-    continuousOn_edgeIntegral_param D e F <|
-      hF.mono <| Set.prod_mono Subset.rfl fun w hw ↦
-        Set.mem_iUnion_of_mem e (Set.mem_iUnion_of_mem he hw)
-  have hc := hedge.const_smul (D.boundaryCoeff e : ℂ)
-  change ContinuousOn (fun z ↦ (D.boundaryCoeff e : ℂ) •
-    D.edgeIntegral e (F z)) S at hc
-  simpa only [Int.cast_smul_eq_zsmul] using hc
+  exact D.continuousOn_boundaryCoeff_smul_edgeIntegral hF
 
 private theorem edgeIntegral_finsetSum
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
@@ -248,53 +237,11 @@ private theorem edgeIntegral_finsetSum
     (f : I → ℂ → E) (hf : ∀ i ∈ s, ContinuousOn (f i) (D.edgeTrace e)) :
     D.edgeIntegral e (fun z ↦ ∑ i ∈ s, f i z) =
       ∑ i ∈ s, D.edgeIntegral e (f i) := by
-  cases e with
-  | horizontal v =>
-      have hint (i : I) (hi : i ∈ s) : IntervalIntegrable
-          (fun x : ℝ ↦ f i
-            (x + ((v 1 : ℝ) / D.scale : ℂ) * Complex.I))
-          MeasureTheory.volume ((v 0 : ℝ) / D.scale)
-            (((v 0 : ℝ) + 1) / D.scale) := by
-        have hpath : Continuous fun x : ℝ ↦
-            (x : ℂ) + ((v 1 : ℝ) / D.scale : ℂ) * Complex.I := by
-          fun_prop
-        have hcont : ContinuousOn
-            (fun x : ℝ ↦ f i
-              (x + ((v 1 : ℝ) / D.scale : ℂ) * Complex.I))
-            (Set.uIcc ((v 0 : ℝ) / D.scale)
-              (((v 0 : ℝ) + 1) / D.scale)) := by
-          apply (hf i hi).comp hpath.continuousOn
-          intro x hx
-          apply D.horizontal_point_mem_edgeTrace v
-          have hab : (v 0 : ℝ) / D.scale ≤ ((v 0 : ℝ) + 1) / D.scale :=
-            (div_le_div_iff_of_pos_right D.scale_pos).2 (by norm_num)
-          simpa [Set.uIcc_of_le hab] using hx
-        exact hcont.intervalIntegrable
-      simp only [edgeIntegral]
-      exact intervalIntegral.integral_finsetSum hint
-  | vertical v =>
-      have hint (i : I) (hi : i ∈ s) : IntervalIntegrable
-          (fun y : ℝ ↦ f i
-            (((v 0 : ℝ) / D.scale : ℂ) + (y : ℂ) * Complex.I))
-          MeasureTheory.volume ((v 1 : ℝ) / D.scale)
-            (((v 1 : ℝ) + 1) / D.scale) := by
-        have hpath : Continuous fun y : ℝ ↦
-            ((v 0 : ℝ) / D.scale : ℂ) + (y : ℂ) * Complex.I := by
-          fun_prop
-        have hcont : ContinuousOn
-            (fun y : ℝ ↦ f i
-              (((v 0 : ℝ) / D.scale : ℂ) + (y : ℂ) * Complex.I))
-            (Set.uIcc ((v 1 : ℝ) / D.scale)
-              (((v 1 : ℝ) + 1) / D.scale)) := by
-          apply (hf i hi).comp hpath.continuousOn
-          intro y hy
-          apply D.vertical_point_mem_edgeTrace v
-          have hab : (v 1 : ℝ) / D.scale ≤ ((v 1 : ℝ) + 1) / D.scale :=
-            (div_le_div_iff_of_pos_right D.scale_pos).2 (by norm_num)
-          simpa [Set.uIcc_of_le hab] using hy
-        exact hcont.intervalIntegrable
-      simp only [edgeIntegral]
-      rw [intervalIntegral.integral_finsetSum hint, Finset.smul_sum]
+  obtain ⟨a, b, p, c, heq, hmem, hp, -⟩ := D.exists_edgeIntegral_param e E
+  have hint (i : I) (hi : i ∈ s) :
+      IntervalIntegrable (fun x ↦ f i (p x)) MeasureTheory.volume a b :=
+    ((hf i hi).comp hp.continuousOn hmem).intervalIntegrable
+  simp only [heq, intervalIntegral.integral_finsetSum hint, Finset.smul_sum]
 
 private theorem edgeIntegral_zsmul
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
@@ -316,16 +263,7 @@ private theorem edgeIntegral_reducedIntegral
     _ = ∑ d ∈ H.boundaryEdges, D.edgeIntegral e
         (fun z ↦ H.boundaryCoeff d • H.edgeIntegral d (F z)) := by
       apply edgeIntegral_finsetSum
-      intro d hd
-      have hparam : ContinuousOn (fun z ↦ H.edgeIntegral d (F z))
-          (D.edgeTrace e) :=
-        continuousOn_edgeIntegral_param H d F <|
-          hF.mono <| Set.prod_mono Subset.rfl fun w hw ↦
-            Set.mem_iUnion_of_mem d (Set.mem_iUnion_of_mem hd hw)
-      have hc := hparam.const_smul (H.boundaryCoeff d : ℂ)
-      change ContinuousOn (fun z ↦ (H.boundaryCoeff d : ℂ) •
-        H.edgeIntegral d (F z)) (D.edgeTrace e) at hc
-      simpa only [Int.cast_smul_eq_zsmul] using hc
+      exact H.continuousOn_boundaryCoeff_smul_edgeIntegral hF
     _ = _ := by
       apply Finset.sum_congr rfl
       intro d hd
@@ -350,115 +288,14 @@ private theorem edgeIntegral_edgeIntegral_swap
     (hF : ContinuousOn (Function.uncurry F) (D.edgeTrace e ×ˢ H.edgeTrace e')) :
     D.edgeIntegral e (fun z ↦ H.edgeIntegral e' (F z)) =
       H.edgeIntegral e' (fun ζ ↦ D.edgeIntegral e (fun z ↦ F z ζ)) := by
-  have swap_paths (a b c d : ℝ) (p q : ℝ → ℂ)
-      (hp : Continuous p) (hq : Continuous q)
-      (hpmem : Set.MapsTo p (Set.uIcc a b) (D.edgeTrace e))
-      (hqmem : Set.MapsTo q (Set.uIcc c d) (H.edgeTrace e')) :
-      (∫ x : ℝ in a..b, ∫ y : ℝ in c..d, F (p x) (q y)) =
-        ∫ y : ℝ in c..d, ∫ x : ℝ in a..b, F (p x) (q y) := by
-    apply intervalIntegral_intervalIntegral_swap_of_continuousOn
-    apply hF.comp ((hp.comp continuous_fst).prodMk
-      (hq.comp continuous_snd)).continuousOn
-    intro x hx
-    exact ⟨hpmem hx.1, hqmem hx.2⟩
-  cases e with
-  | horizontal v =>
-      let a : ℝ := (v 0 : ℝ) / D.scale
-      let b : ℝ := ((v 0 : ℝ) + 1) / D.scale
-      have hab : a ≤ b := by
-        dsimp [a, b]
-        exact (div_le_div_iff_of_pos_right D.scale_pos).2 (by norm_num)
-      let p : ℝ → ℂ := fun x ↦
-        (x : ℂ) + ((v 1 : ℝ) / D.scale : ℂ) * Complex.I
-      have hp : Continuous p := by fun_prop
-      have hpmem : Set.MapsTo p (Set.uIcc a b)
-          (D.edgeTrace (.horizontal v)) := by
-        intro x hx
-        apply D.horizontal_point_mem_edgeTrace v
-        simpa [a, b, Set.uIcc_of_le hab] using hx
-      cases e' with
-      | horizontal w =>
-          let c : ℝ := (w 0 : ℝ) / H.scale
-          let d : ℝ := ((w 0 : ℝ) + 1) / H.scale
-          have hcd : c ≤ d := by
-            dsimp [c, d]
-            exact (div_le_div_iff_of_pos_right H.scale_pos).2 (by norm_num)
-          let q : ℝ → ℂ := fun y ↦
-            (y : ℂ) + ((w 1 : ℝ) / H.scale : ℂ) * Complex.I
-          have hq : Continuous q := by fun_prop
-          have hqmem : Set.MapsTo q (Set.uIcc c d)
-              (H.edgeTrace (.horizontal w)) := by
-            intro y hy
-            apply H.horizontal_point_mem_edgeTrace w
-            simpa [c, d, Set.uIcc_of_le hcd] using hy
-          simpa [edgeIntegral, p, q, a, b, c, d] using
-            swap_paths a b c d p q hp hq hpmem hqmem
-      | vertical w =>
-          let c : ℝ := (w 1 : ℝ) / H.scale
-          let d : ℝ := ((w 1 : ℝ) + 1) / H.scale
-          have hcd : c ≤ d := by
-            dsimp [c, d]
-            exact (div_le_div_iff_of_pos_right H.scale_pos).2 (by norm_num)
-          let q : ℝ → ℂ := fun y ↦
-            ((w 0 : ℝ) / H.scale : ℂ) + (y : ℂ) * Complex.I
-          have hq : Continuous q := by fun_prop
-          have hqmem : Set.MapsTo q (Set.uIcc c d)
-              (H.edgeTrace (.vertical w)) := by
-            intro y hy
-            apply H.vertical_point_mem_edgeTrace w
-            simpa [c, d, Set.uIcc_of_le hcd] using hy
-          have hswap := swap_paths a b c d p q hp hq hpmem hqmem
-          simpa [edgeIntegral, p, q, a, b, c, d] using
-            congrArg (fun x : E ↦ Complex.I • x) hswap
-  | vertical v =>
-      let a : ℝ := (v 1 : ℝ) / D.scale
-      let b : ℝ := ((v 1 : ℝ) + 1) / D.scale
-      have hab : a ≤ b := by
-        dsimp [a, b]
-        exact (div_le_div_iff_of_pos_right D.scale_pos).2 (by norm_num)
-      let p : ℝ → ℂ := fun x ↦
-        ((v 0 : ℝ) / D.scale : ℂ) + (x : ℂ) * Complex.I
-      have hp : Continuous p := by fun_prop
-      have hpmem : Set.MapsTo p (Set.uIcc a b)
-          (D.edgeTrace (.vertical v)) := by
-        intro x hx
-        apply D.vertical_point_mem_edgeTrace v
-        simpa [a, b, Set.uIcc_of_le hab] using hx
-      cases e' with
-      | horizontal w =>
-          let c : ℝ := (w 0 : ℝ) / H.scale
-          let d : ℝ := ((w 0 : ℝ) + 1) / H.scale
-          have hcd : c ≤ d := by
-            dsimp [c, d]
-            exact (div_le_div_iff_of_pos_right H.scale_pos).2 (by norm_num)
-          let q : ℝ → ℂ := fun y ↦
-            (y : ℂ) + ((w 1 : ℝ) / H.scale : ℂ) * Complex.I
-          have hq : Continuous q := by fun_prop
-          have hqmem : Set.MapsTo q (Set.uIcc c d)
-              (H.edgeTrace (.horizontal w)) := by
-            intro y hy
-            apply H.horizontal_point_mem_edgeTrace w
-            simpa [c, d, Set.uIcc_of_le hcd] using hy
-          have hswap := swap_paths a b c d p q hp hq hpmem hqmem
-          simpa [edgeIntegral, p, q, a, b, c, d] using
-            congrArg (fun x : E ↦ Complex.I • x) hswap
-      | vertical w =>
-          let c : ℝ := (w 1 : ℝ) / H.scale
-          let d : ℝ := ((w 1 : ℝ) + 1) / H.scale
-          have hcd : c ≤ d := by
-            dsimp [c, d]
-            exact (div_le_div_iff_of_pos_right H.scale_pos).2 (by norm_num)
-          let q : ℝ → ℂ := fun y ↦
-            ((w 0 : ℝ) / H.scale : ℂ) + (y : ℂ) * Complex.I
-          have hq : Continuous q := by fun_prop
-          have hqmem : Set.MapsTo q (Set.uIcc c d)
-              (H.edgeTrace (.vertical w)) := by
-            intro y hy
-            apply H.vertical_point_mem_edgeTrace w
-            simpa [c, d, Set.uIcc_of_le hcd] using hy
-          have hswap := swap_paths a b c d p q hp hq hpmem hqmem
-          simpa [edgeIntegral, p, q, a, b, c, d] using
-            congrArg (fun x : E ↦ Complex.I • (Complex.I • x)) hswap
+  obtain ⟨a, b, p, u, heq, hpmem, hpcont, -⟩ := D.exists_edgeIntegral_param e E
+  obtain ⟨c, d, q, v, heq', hqmem, hqcont, -⟩ := H.exists_edgeIntegral_param e' E
+  simp only [heq, heq', intervalIntegral.integral_smul]
+  rw [smul_comm u v]
+  apply congrArg (fun x : E ↦ v • u • x)
+  apply intervalIntegral_intervalIntegral_swap_of_continuousOn
+  exact hF.comp ((hpcont.comp continuous_fst).prodMk (hqcont.comp continuous_snd)).continuousOn
+    fun _ hx ↦ ⟨hpmem hx.1, hqmem hx.2⟩
 
 /-- **Fubini equality for two finite grid contours.** Let `E` be a complete complex normed
 vector space and `D` a finite grid filling with positive scale `t`. Let `H` be another
@@ -545,54 +382,15 @@ theorem norm_toCycle_integral_le_of_norm_le
   unfold reducedIntegral
   have hedge (e : GridEdge) (he : e ∈ D.boundaryEdges) :
       ‖D.edgeIntegral e f‖ ≤ C / D.scale := by
-    cases e with
-    | horizontal v =>
-        have hab : (v 0 : ℝ) / D.scale ≤ ((v 0 : ℝ) + 1) / D.scale :=
-          (div_le_div_iff_of_pos_right D.scale_pos).2 (by norm_num)
-        have hlen :
-            |((v 0 : ℝ) + 1) / D.scale - (v 0 : ℝ) / D.scale| =
-              1 / D.scale := by
-          rw [show ((v 0 : ℝ) + 1) / D.scale - (v 0 : ℝ) / D.scale =
-              1 / D.scale by
-            field_simp [D.scale_pos.ne']
-            ring]
-          exact abs_of_pos (one_div_pos.mpr D.scale_pos)
-        calc
-          ‖D.edgeIntegral (.horizontal v) f‖ ≤
-              C * |((v 0 : ℝ) + 1) / D.scale - (v 0 : ℝ) / D.scale| := by
-            apply intervalIntegral.norm_integral_le_of_norm_le_const
-            intro x hx
-            apply hf
-            apply mem_iUnion_of_mem (.horizontal v)
-            apply mem_iUnion_of_mem he
-            apply D.horizontal_point_mem_edgeTrace v
-            simpa [Set.uIcc_of_le hab] using Set.uIoc_subset_uIcc hx
-          _ = C / D.scale := by rw [hlen]; ring
-    | vertical v =>
-        have hab : (v 1 : ℝ) / D.scale ≤ ((v 1 : ℝ) + 1) / D.scale :=
-          (div_le_div_iff_of_pos_right D.scale_pos).2 (by norm_num)
-        have hlen :
-            |((v 1 : ℝ) + 1) / D.scale - (v 1 : ℝ) / D.scale| =
-              1 / D.scale := by
-          rw [show ((v 1 : ℝ) + 1) / D.scale - (v 1 : ℝ) / D.scale =
-              1 / D.scale by
-            field_simp [D.scale_pos.ne']
-            ring]
-          exact abs_of_pos (one_div_pos.mpr D.scale_pos)
-        calc
-          ‖D.edgeIntegral (.vertical v) f‖ =
-              ‖∫ y : ℝ in (v 1 : ℝ) / D.scale..((v 1 : ℝ) + 1) / D.scale,
-                f (((v 0 : ℝ) / D.scale : ℂ) + (y : ℂ) * Complex.I)‖ := by
-            simp [edgeIntegral, norm_smul]
-          _ ≤ C * |((v 1 : ℝ) + 1) / D.scale - (v 1 : ℝ) / D.scale| := by
-            apply intervalIntegral.norm_integral_le_of_norm_le_const
-            intro y hy
-            apply hf
-            apply mem_iUnion_of_mem (.vertical v)
-            apply mem_iUnion_of_mem he
-            apply D.vertical_point_mem_edgeTrace v
-            simpa [Set.uIcc_of_le hab] using Set.uIoc_subset_uIcc hy
-          _ = C / D.scale := by rw [hlen]; ring
+    obtain ⟨a, b, p, c, heq, hmem, -, ⟨hlen, hc⟩, -⟩ := D.exists_edgeIntegral_param e E
+    rw [heq, norm_smul, hc, one_mul]
+    calc
+      _ ≤ C * |b - a| := by
+        apply intervalIntegral.norm_integral_le_of_norm_le_const
+        intro x hx
+        exact hf _ (mem_iUnion_of_mem e (mem_iUnion_of_mem he (hmem (uIoc_subset_uIcc hx))))
+      _ = C / D.scale := by
+        rw [hlen, abs_of_pos (one_div_pos.mpr D.scale_pos), mul_one_div]
   have hterm (e : GridEdge) (he : e ∈ D.boundaryEdges) :
       ‖D.boundaryCoeff e • D.edgeIntegral e f‖ ≤ C / D.scale := by
     rcases D.boundaryCoeff_eq_one_or_neg_one_of_mem he with h | h
@@ -625,69 +423,15 @@ theorem toCycle_integral_eq_zero_of_hasDerivAt
   classical
   have hedge (e : GridEdge) (he : e ∈ D.boundaryEdges) :
       D.edgeIntegral e f = F (D.edgeEnd e) - F (D.edgeStart e) := by
-    cases e with
-    | horizontal v =>
-        have hab : (v 0 : ℝ) / D.scale ≤ ((v 0 : ℝ) + 1) / D.scale :=
-          (div_le_div_iff_of_pos_right D.scale_pos).2 (by norm_num)
-        let γ : ℝ → ℂ := fun x ↦
-          (x : ℂ) + ((v 1 : ℝ) / D.scale : ℂ) * Complex.I
-        have hγmem {x : ℝ}
-            (hx : x ∈ Set.uIcc ((v 0 : ℝ) / D.scale)
-              (((v 0 : ℝ) + 1) / D.scale)) : γ x ∈ D.reducedTrace := by
-          apply mem_iUnion_of_mem (.horizontal v)
-          apply mem_iUnion_of_mem he
-          apply D.horizontal_point_mem_edgeTrace v
-          simpa [γ, Set.uIcc_of_le hab] using hx
-        have hcont : ContinuousOn (fun x ↦ f (γ x))
-            (Set.uIcc ((v 0 : ℝ) / D.scale)
-              (((v 0 : ℝ) + 1) / D.scale)) := by
-          apply hf.comp (by fun_prop)
-          exact fun x hx ↦ hγmem hx
-        have hderiv (x : ℝ)
-            (hx : x ∈ Set.uIcc ((v 0 : ℝ) / D.scale)
-              (((v 0 : ℝ) + 1) / D.scale)) :
-            HasDerivAt (fun y ↦ F (γ y)) (f (γ x)) x := by
-          have hγ : HasDerivAt γ (1 : ℂ) x := by
-            simpa [γ] using
-              (Complex.ofRealCLM.hasDerivAt (x := x)).add_const
-                (((v 1 : ℝ) / D.scale : ℂ) * Complex.I)
-          simpa [Function.comp_def] using (hF (γ x) (hγmem hx)).scomp x hγ
-        have hFTC := intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv
-          hcont.intervalIntegrable
-        simpa [edgeIntegral, edgeStart, edgeEnd, point, gridPoint,
-          GridIndex.succ, γ] using hFTC
-    | vertical v =>
-        have hab : (v 1 : ℝ) / D.scale ≤ ((v 1 : ℝ) + 1) / D.scale :=
-          (div_le_div_iff_of_pos_right D.scale_pos).2 (by norm_num)
-        let γ : ℝ → ℂ := fun y ↦
-          ((v 0 : ℝ) / D.scale : ℂ) + (y : ℂ) * Complex.I
-        have hγmem {y : ℝ}
-            (hy : y ∈ Set.uIcc ((v 1 : ℝ) / D.scale)
-              (((v 1 : ℝ) + 1) / D.scale)) : γ y ∈ D.reducedTrace := by
-          apply mem_iUnion_of_mem (.vertical v)
-          apply mem_iUnion_of_mem he
-          apply D.vertical_point_mem_edgeTrace v
-          simpa [γ, Set.uIcc_of_le hab] using hy
-        have hcont : ContinuousOn (fun y ↦ f (γ y))
-            (Set.uIcc ((v 1 : ℝ) / D.scale)
-              (((v 1 : ℝ) + 1) / D.scale)) := by
-          apply hf.comp (by fun_prop)
-          exact fun y hy ↦ hγmem hy
-        have hderiv (y : ℝ)
-            (hy : y ∈ Set.uIcc ((v 1 : ℝ) / D.scale)
-              (((v 1 : ℝ) + 1) / D.scale)) :
-            HasDerivAt (fun x ↦ F (γ x))
-              (Complex.I • f (γ y)) y := by
-          have hγ : HasDerivAt γ Complex.I y := by
-            simpa [γ] using
-              ((Complex.ofRealCLM.hasDerivAt (x := y)).mul_const Complex.I).const_add
-                ((v 0 : ℝ) / D.scale : ℂ)
-          simpa [Function.comp_def] using (hF (γ y) (hγmem hy)).scomp y hγ
-        have hFTC := intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv
-          (hcont.const_smul Complex.I).intervalIntegrable
-        rw [intervalIntegral.integral_smul] at hFTC
-        simpa [edgeIntegral, edgeStart, edgeEnd, point, gridPoint,
-          GridIndex.succ, γ] using hFTC
+    obtain ⟨a, b, p, c, heq, hmem, hcont, -, hp, ha, hb⟩ := D.exists_edgeIntegral_param e E
+    have htrace : MapsTo p (uIcc a b) D.reducedTrace := fun _ hx ↦
+      mem_iUnion_of_mem e (mem_iUnion_of_mem he (hmem hx))
+    have hderiv (x : ℝ) (hx : x ∈ uIcc a b) :
+        HasDerivAt (fun y ↦ F (p y)) (c • f (p x)) x :=
+      (hF (p x) (htrace hx)).scomp x (hp x)
+    rw [heq, ← intervalIntegral.integral_smul, ← hb, ← ha]
+    exact intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv
+      ((hf.comp hcont.continuousOn htrace).const_smul c).intervalIntegrable
   let endpointAddHom : (GridEdge →₀ ℤ) →+ E :=
     { toFun := fun c ↦ c.sum fun e n ↦
         n • (F (D.edgeEnd e) - F (D.edgeStart e))
@@ -872,6 +616,14 @@ private theorem toCycle_integral_finsetSum
       intro k hk
       exact hf k (Finset.mem_insert_of_mem hk)
 
+omit [CompleteSpace A] in
+private theorem resolvent_eq_inv_smul_inverse (a : A) {z : ℂ} (hz : z ≠ 0) :
+    resolvent a z = z⁻¹ • Ring.inverse (1 - z⁻¹ • a) := by
+  let u : ℂˣ := Units.mk0 z hz
+  have hu := spectrum.units_smul_resolvent_self (r := u) (a := a)
+  simpa [u, Units.smul_def, resolvent, smul_smul, inv_mul_cancel₀ hz] using
+    congrArg (fun x : A ↦ (u⁻¹ : ℂ) • x) hu
+
 /-- **Finite Neumann expansion with an ordered resolvent remainder.** Let `A` be a complete
 unital complex normed algebra with its given norm and `a∈A`. For `z≠0`, `‖z⁻¹ • a‖<1`, and
 `N∈ℕ`, `(z·1-a)⁻¹=∑_{n<N} z^{-(n+1)} • a^n + (z⁻¹ • a)^N * (z·1-a)⁻¹`. The remainder power
@@ -883,13 +635,7 @@ private theorem resolvent_eq_finsetSum_zpow_add_remainder
     resolvent a z =
       (∑ n ∈ Finset.range N, z ^ (Int.negSucc n) • a ^ n) +
         (z⁻¹ • a) ^ N * resolvent a z := by
-  let u : ℂˣ := Units.mk0 z hz
-  have hscale :
-      resolvent a z = z⁻¹ • Ring.inverse (1 - z⁻¹ • a) := by
-    have hu := spectrum.units_smul_resolvent_self (r := u) (a := a)
-    have hu' := congrArg (fun x : A ↦ ((u⁻¹ : ℂ) • x)) hu
-    simpa [u, Units.smul_def, resolvent, smul_smul,
-      inv_mul_cancel₀ hz] using hu'
+  have hscale := resolvent_eq_inv_smul_inverse a hz
   have hgeom :
       Ring.inverse (1 - z⁻¹ • a) =
         (∑ n ∈ Finset.range N, (z⁻¹ • a) ^ n) +
@@ -944,13 +690,7 @@ private theorem norm_resolvent_le_of_two_mul_norm_lt
         have htwo : (1 - ‖z⁻¹ • a‖)⁻¹ ≤ 2 :=
           inv_le_of_inv_le₀ (by norm_num) (by linarith)
         linarith
-  let u : ℂˣ := Units.mk0 z hzne
-  have hscale :
-      resolvent a z = z⁻¹ • Ring.inverse (1 - z⁻¹ • a) := by
-    have hu := spectrum.units_smul_resolvent_self (r := u) (a := a)
-    have hu' := congrArg (fun x : A ↦ ((u⁻¹ : ℂ) • x)) hu
-    simpa [u, Units.smul_def, resolvent, smul_smul,
-      inv_mul_cancel₀ hzne] using hu'
+  have hscale := resolvent_eq_inv_smul_inverse a hzne
   calc
     ‖resolvent a z‖ = ‖z⁻¹‖ * ‖Ring.inverse (1 - z⁻¹ • a)‖ := by
       rw [hscale, norm_smul]
@@ -967,9 +707,7 @@ private theorem toCycle_integral_inv_eq_two_pi_I
   rw [RectilinearCycle.index] at hindex
   simp only [sub_zero] at hindex
   let c : ℂ := (2 * Real.pi : ℂ) * Complex.I
-  have hc : c ≠ 0 := by
-    dsimp [c]
-    exact mul_ne_zero (by exact_mod_cast Real.two_pi_pos.ne') Complex.I_ne_zero
+  have hc : c ≠ 0 := Complex.two_pi_I_ne_zero
   simpa [c] using (inv_mul_eq_iff_eq_mul₀ hc).mp hindex
 omit [CompleteSpace A] in
 /-- **Ordered first resolvent identity.** Let `A` be a unital complex normed algebra with its
@@ -1063,6 +801,18 @@ theorem rieszIntegral_eq_of_isAdmissibleFor {D E : GridFilling} {a : A}
   exact GridFilling.integral_eq_of_isAdmissibleFor hD hE
     (differentiableOn_rieszIntegrand hf)
 
+omit [CompleteSpace A] in
+private theorem rieszIntegrand_one (a : A) :
+    rieszIntegrand a (fun _ : ℂ ↦ 1) = resolvent a := by
+  funext z
+  simp [rieszIntegrand]
+
+private theorem continuousOn_resolvent_reducedTrace {D : GridFilling} {a : A} {G : Set ℂ}
+    (hD : D.IsAdmissibleFor (spectrum ℂ a) G) :
+    ContinuousOn (resolvent a) D.reducedTrace := by
+  rw [← rieszIntegrand_one a]
+  exact (differentiableOn_rieszIntegrand (differentiableOn_const (1 : ℂ))).continuousOn.mono hD.1
+
 /-- **The constant-one Riesz value on a spectrum contour.** Let `A` be a complete unital
 complex normed algebra with its given norm and `a∈A`. Write `R_Γ(a,f)=(2πi)⁻¹ • ∮_Γ f(z) •
 (z·1-a)⁻¹ dz`, with total inverse. A filling is admissible for `S=spectrum ℂ a` in `G⊆ℂ`
@@ -1126,20 +876,14 @@ theorem rieszIntegral_one_of_isAdmissibleFor
       ContinuousOn (fun z : ℂ ↦ z ^ m) E.reducedTrace :=
     (continuousOn_zpow₀ m).mono fun z hz ↦ by
       simpa only [mem_compl_iff, mem_singleton_iff] using hz_ne z hz
-  have hresCont : ContinuousOn (resolvent a) E.reducedTrace := by
-    intro z hz
-    have hzres : z ∈ resolventSet ℂ a := by
-      exact spectrum.notMem_iff.mp (hEσ.1 hz).2
-    exact (spectrum.hasDerivAt_resolvent_const_left hzres).continuousAt.continuousWithinAt
+  have hresCont := continuousOn_resolvent_reducedTrace hEσ
   have hinvCont : ContinuousOn (fun z : ℂ ↦ z⁻¹) E.reducedTrace :=
     continuousOn_inv₀.mono fun z hz ↦ by
       simpa only [mem_compl_iff, mem_singleton_iff] using hz_ne z hz
   have htCont : ContinuousOn (fun z : ℂ ↦ z⁻¹ • a) E.reducedTrace :=
     hinvCont.smul continuousOn_const
   let c : ℂ := (2 * Real.pi : ℂ) * Complex.I
-  have hc : c ≠ 0 := by
-    dsimp [c]
-    exact mul_ne_zero (by exact_mod_cast Real.two_pi_pos.ne') Complex.I_ne_zero
+  have hc : c ≠ 0 := Complex.two_pi_I_ne_zero
   have hinvIntegral : E.toCycle.integral (fun z : ℂ ↦ z⁻¹) = c := by
     simpa [c] using toCycle_integral_inv_eq_two_pi_I E hE hzeroK
   have htermCont (n : ℕ) : ContinuousOn
@@ -1253,12 +997,7 @@ theorem rieszIntegral_one_of_isAdmissibleFor
         (Eventually.of_forall fun N ↦ (hexpand N).symm) htendSum
     exact (tendsto_nhds_unique htend tendsto_const_nhds).symm
   have hEvalE : rieszIntegral E.toCycle a (fun _ : ℂ ↦ 1) = 1 := by
-    rw [rieszIntegral]
-    change c⁻¹ • E.toCycle.integral
-      (rieszIntegrand a (fun _ : ℂ ↦ 1)) = 1
-    rw [show rieszIntegrand a (fun _ : ℂ ↦ 1) = resolvent a by
-      funext z
-      simp [rieszIntegrand]]
+    rw [rieszIntegral, rieszIntegrand_one]
     rw [hconst]
     rw [smul_smul, inv_mul_cancel₀ hc, one_smul]
   calc
@@ -1279,12 +1018,7 @@ theorem rieszIntegral_id_of_isAdmissibleFor
     {D : GridFilling} {a : A} {G : Set ℂ}
     (hD : D.IsAdmissibleFor (spectrum ℂ a) G) :
     rieszIntegral D.toCycle a id = a := by
-  have hresCont : ContinuousOn (resolvent a) D.reducedTrace := by
-    intro z hz
-    have hzres : z ∈ resolventSet ℂ a :=
-      spectrum.notMem_iff.mp (hD.1 hz).2
-    exact
-      (spectrum.hasDerivAt_resolvent_const_left hzres).continuousAt.continuousWithinAt
+  have hresCont := continuousOn_resolvent_reducedTrace hD
   have hpoint (z : ℂ) (hz : z ∈ D.reducedTrace) :
       z • resolvent a z = 1 + a * resolvent a z := by
     have hzres : z ∈ resolventSet ℂ a :=
@@ -1352,12 +1086,7 @@ theorem rieszIntegral_id_of_isAdmissibleFor
   have honeNormalized :
       c⁻¹ • D.toCycle.integral (resolvent a) = 1 := by
     have hone := rieszIntegral_one_of_isAdmissibleFor hD
-    rw [rieszIntegral] at hone
-    change c⁻¹ • D.toCycle.integral
-      (rieszIntegrand a (fun _ : ℂ ↦ 1)) = 1 at hone
-    rw [show rieszIntegrand a (fun _ : ℂ ↦ 1) = resolvent a by
-      funext z
-      simp [rieszIntegrand]] at hone
+    rw [rieszIntegral, rieszIntegrand_one] at hone
     exact hone
   rw [rieszIntegral]
   change c⁻¹ • D.toCycle.integral (fun z ↦ z • resolvent a z) = a

@@ -9,6 +9,7 @@ Foundations of fpqc and fppf descent on schemes: universal effective epimorphism
 - [Fpqc descent for quasi-coherent sheaves](fpqc-descent-for-quasi-coherent-sheaves.md)
 - [Fpqc descent of finiteness and flatness of quasi-coherent sheaves](fpqc-descent-of-quasi-coherent-module-properties.md)
 - [Fpqc descent of affine and quasi-affine morphism properties](fpqc-descent-of-affine-and-quasi-affine-properties.md)
+- [Étaleness descends along a faithfully flat quasi-compact morphism](etaleness-descends-along-an-fpqc-morphism.md)
 - [Effective fpqc descent for affine morphisms](effective-fpqc-descent-for-affine-morphisms.md)
 - [Effective fpqc descent for quasi-affine morphisms](effective-fpqc-descent-for-quasi-affine-morphisms.md)
 - [Non-effective étale descent for projective morphisms](non-effective-etale-descent-for-projective-morphisms.md)

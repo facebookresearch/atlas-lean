@@ -30,6 +30,8 @@ Main results:
 
 * `kConsistent_one_iff`: 1-consistency means that every variable has a value of its domain
   allowed by its self-arcs.
+* `KConsistent.arcConsistent`: in node consistent domains, 2-consistency makes every listed arc
+  consistent.
 * `stronglyKConsistent_two_iff`, `arcConsistent_iff_stronglyKConsistent_two`: for symmetric
   constraints listed in both orientations and node consistent domains (`NodeConsistent`), strong
   2-consistency is arc consistency of every arc together with nonempty domains.
@@ -276,6 +278,50 @@ private theorem sc_a_singleton_partial {X D : Type*} [DecidableEq X] {P : Binary
   · intro z c hcz
     exact absurd hcz (Option.not_mem_none c)
 
+/-- **Arc consistency from $2$-consistency in node-consistent domains.** Let $P$ be a binary CSP
+with decidable equality on its variables, and let the finite domains $\mathrm{dom}$ be node
+consistent. If $P$ is $2$-consistent within $\mathrm{dom}$, then every listed arc $(x, y)$ of $P$ is
+consistent: each $a \in \mathrm{dom}(x)$ has some $b \in \mathrm{dom}(y)$ such that the arc allows
+$x = a$ together with $y = b$. This includes self-arcs, and it needs neither symmetric constraints
+nor listed reverse arcs.
+
+Source: derived here. -/
+theorem KConsistent.arcConsistent {X D : Type*} [DecidableEq X] {P : BinaryCSP X D}
+    {dom : X → Finset D} (hK2 : KConsistent P dom 2) (hnode : NodeConsistent P dom) :
+    ∀ e ∈ P.arcs, ArcConsistent P dom e := by
+  intro e he a ha
+  by_cases hloop : e.1 = e.2
+  · have hee : (e.1, e.1) ∈ P.arcs := by
+      have h2 : (e.1, e.2) = (e.1, e.1) := by rw [hloop]
+      rw [← h2, Prod.mk.eta]
+      exact he
+    have hallow : P.allowed e.1 e.1 a a = true := hnode e.1 a ha hee
+    rw [← hloop]
+    exact ⟨a, ha, hallow⟩
+  · have hne12 : e.1 ≠ e.2 := hloop
+    have hcard : ({e.1} : Finset X).card + 1 = 2 := by rw [Finset.card_singleton]
+    have hsupp : ∀ x, (Function.update (fun _ => none) e.1 (some a) x).isSome ↔
+        x ∈ ({e.1} : Finset X) := by
+      intro x
+      rw [Function.pred_update (fun ⦃_⦄ (o : Option D) => o.isSome = true)]
+      simp
+    have hsing : IsPartialSolution P dom
+        (Function.update (fun _ => none) e.1 (some a)) :=
+      sc_a_singleton_partial hnode ha
+    have h2mem : e.2 ∉ ({e.1} : Finset X) := by
+      simp only [Finset.mem_singleton]
+      exact Ne.symm hne12
+    obtain ⟨b, hb, hpb⟩ := hK2 {e.1} _ hcard hsupp hsing e.2 h2mem
+    have hy2 : Function.update (fun _ => none) e.1 (some a) e.2 = none :=
+      Function.update_of_ne (Ne.symm hne12) (some a) (fun _ => none)
+    have hcomp := ((isPartialSolution_update_iff hsing hy2).mp hpb).2.2
+    have ha1 : a ∈ Function.update (fun _ => none) e.1 (some a) e.1 :=
+      Option.mem_def.mp (Function.update_self e.1 (some a) (fun _ => none))
+    have he12 : (e.1, e.2) ∈ P.arcs := by
+      rw [Prod.mk.eta]
+      exact he
+    exact ⟨b, hb, (hcomp e.1 a ha1).2 he12⟩
+
 /-- **Arc consistency and strong 2-consistency.** Let $P$ be a binary CSP whose constraints are
 symmetric and whose arcs are listed in both orientations, and let the domains $\mathrm{dom}$ be
 node consistent. Then $P$ is strongly $2$-consistent within $\mathrm{dom}$ exactly when every
@@ -293,38 +339,7 @@ theorem stronglyKConsistent_two_iff {X D : Type*} [DecidableEq X] {P : BinaryCSP
     · intro x
       obtain ⟨b, hb, -⟩ := (kConsistent_one_iff.mp hK1) x
       exact ⟨b, hb⟩
-    · intro e he a ha
-      by_cases hloop : e.1 = e.2
-      · have hee : (e.1, e.1) ∈ P.arcs := by
-          have h2 : (e.1, e.2) = (e.1, e.1) := by rw [hloop]
-          rw [← h2, Prod.mk.eta]
-          exact he
-        have hallow : P.allowed e.1 e.1 a a = true := hnode e.1 a ha hee
-        rw [← hloop]
-        exact ⟨a, ha, hallow⟩
-      · have hne12 : e.1 ≠ e.2 := hloop
-        have hcard : ({e.1} : Finset X).card + 1 = 2 := by rw [Finset.card_singleton]
-        have hsupp : ∀ x, (Function.update (fun _ => none) e.1 (some a) x).isSome ↔
-            x ∈ ({e.1} : Finset X) := by
-          intro x
-          rw [Function.pred_update (fun ⦃_⦄ (o : Option D) => o.isSome = true)]
-          simp
-        have hsing : IsPartialSolution P dom
-            (Function.update (fun _ => none) e.1 (some a)) :=
-          sc_a_singleton_partial hnode ha
-        have h2mem : e.2 ∉ ({e.1} : Finset X) := by
-          simp only [Finset.mem_singleton]
-          exact Ne.symm hne12
-        obtain ⟨b, hb, hpb⟩ := hK2 {e.1} _ hcard hsupp hsing e.2 h2mem
-        have hy2 : Function.update (fun _ => none) e.1 (some a) e.2 = none :=
-          Function.update_of_ne (Ne.symm hne12) (some a) (fun _ => none)
-        have hcomp := ((isPartialSolution_update_iff hsing hy2).mp hpb).2.2
-        have ha1 : a ∈ Function.update (fun _ => none) e.1 (some a) e.1 :=
-          Option.mem_def.mp (Function.update_self e.1 (some a) (fun _ => none))
-        have he12 : (e.1, e.2) ∈ P.arcs := by
-          rw [Prod.mk.eta]
-          exact he
-        exact ⟨b, hb, (hcomp e.1 a ha1).2 he12⟩
+    · exact hK2.arcConsistent hnode
   · intro hBack j hj
     obtain ⟨hne, hac⟩ := hBack
     have hj02 : j = 0 ∨ j = 1 ∨ j = 2 := by omega

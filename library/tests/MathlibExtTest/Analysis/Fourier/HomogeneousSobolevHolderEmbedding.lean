@@ -13,7 +13,7 @@ import MathlibExt.Analysis.Fourier.HomogeneousSobolevHolderEmbedding
 # Tests for the homogeneous Sobolev embedding
 
 At order zero the seminorm recovers the ordinary square-integral norm.
-At the included endpoint the Hölder denominator is the square root of the distance.
+At order one the Hölder denominator is the square root of the distance.
 -/
 
 open MathlibExt.Analysis.Fourier.HomogeneousSobolevHolderEmbeddingWanted
@@ -28,4 +28,4 @@ example : ∃ C > 0, ∀ f : SchwartzMap ℝ ℂ,
       ‖f p.1.1 - f p.1.2‖ / Real.sqrt ‖p.1.1 - p.1.2‖)) ≤ C * dotHSeminorm 1 f := by
   simpa only [show (1 : ℝ) - 1 / 2 = 1 / 2 by norm_num, ← Real.sqrt_eq_rpow,
     Real.rpow_eq_pow] using
-    exists_holderSeminorm_le_mul_dotHSeminorm 1 (by norm_num [Set.mem_Ioc])
+    exists_holderSeminorm_le_mul_dotHSeminorm 1 (by norm_num [Set.mem_Ioo])

@@ -88,12 +88,7 @@ private theorem active_tight :
 -- x=(3,0): the A row and the second nonnegativity row are tight.
 private theorem active_nonnegativity : ∃ z : Fin 2 → ℤ, ∀ i,
     (z i : ℝ) = (![(3 : ℝ), 0] : Fin 2 → ℝ) i := by
-  apply oneRow_tu.exists_int_vec_of_basic_feasible ![3]
-    (by intro j; fin_cases j <;> norm_num)
-    (by
-      intro i; fin_cases i
-      norm_num [oneRow, mulVec, dotProduct, Fin.sum_univ_two])
-    activeRows
+  apply oneRow_tu.exists_int_vec_of_basic_feasible ![3] activeRows
   · rw [active_det]
     norm_num
   · exact active_tight
@@ -103,7 +98,7 @@ private theorem nonnegativity_only : ∃ z : Fin 1 → ℤ,
     ∀ i, (z i : ℝ) = (0 : Fin 1 → ℝ) i := by
   apply (emptyRows_isTotallyUnimodular
     (0 : Matrix (Fin 0) (Fin 1) ℝ)).exists_int_vec_of_basic_feasible
-      (fun _ => 0) (by simp) (by intro i; exact Fin.elim0 i) Sum.inr
+      (fun _ => 0) Sum.inr
   · norm_num [det_fin_one, submatrix, one_apply]
   · ext i
     fin_cases i
@@ -114,7 +109,7 @@ private theorem empty_lp (x : Fin 0 → ℝ) :
     ∃ z : Fin 0 → ℤ, ∀ i, (z i : ℝ) = x i := by
   apply (emptyRows_isTotallyUnimodular
     (0 : Matrix (Fin 0) (Fin 0) ℝ)).exists_int_vec_of_basic_feasible
-      (fun _ => 0) (fun i => Fin.elim0 i) (fun i => Fin.elim0 i) Fin.elim0
+      (fun _ => 0) Fin.elim0
       (by simp)
   ext i
   exact Fin.elim0 i

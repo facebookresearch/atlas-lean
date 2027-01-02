@@ -131,43 +131,12 @@ private theorem inversionNumber_eq_crossingNumber (s : Shuffle p q) :
     · change (s.perm (Fin.castAdd q i), s.perm (Fin.natAdd p j)) = b
       rw [hi, hj]
 
-private theorem shuffleSign_eq_neg_one_pow_inversionNumber (s : Shuffle p q) :
-    shuffleSign s = (-1 : ℤˣ) ^ inversionNumber s := by
-  rw [shuffleSign, Equiv.Perm.sign_eq_prod_prod_Iio]
-  have hinner : ∀ i : Fin (p + q),
-      (∏ j ∈ Finset.Iio i, (if s.perm j < s.perm i then (1 : ℤˣ) else -1)) =
-        (-1 : ℤˣ) ^ ((Finset.univ.filter fun j => j < i ∧ s.perm i < s.perm j).card) := by
-    intro i
-    rw [Finset.prod_ite]
-    simp only [Finset.prod_const_one, one_mul]
-    have hfilter : (Finset.Iio i).filter (fun j => ¬ s.perm j < s.perm i) =
-        Finset.univ.filter (fun j => j < i ∧ s.perm i < s.perm j) := by
-      ext j
-      simp only [Finset.mem_filter, Finset.mem_Iio, Finset.mem_univ, true_and]
-      constructor
-      · intro ⟨hj_lt, hj_nlt⟩
-        refine ⟨hj_lt, ?_⟩
-        rcases lt_trichotomy (s.perm j) (s.perm i) with h | h | h
-        · exact absurd h hj_nlt
-        · exfalso
-          have hj_eq := s.perm.injective h
-          subst hj_eq
-          exact lt_irrefl _ hj_lt
-        · exact h
-      · intro ⟨hj_lt, hj_gt⟩
-        exact ⟨hj_lt, not_lt_of_gt hj_gt⟩
-    rw [hfilter, Finset.prod_const]
-  have hprod : (∏ i : Fin (p + q), ∏ j ∈ Finset.Iio i,
-      (if s.perm j < s.perm i then (1 : ℤˣ) else -1)) =
-      ∏ i : Fin (p + q),
-        (-1 : ℤˣ) ^ ((Finset.univ.filter fun j => j < i ∧ s.perm i < s.perm j).card) :=
-    Finset.prod_congr rfl (fun i _ => hinner i)
-  rw [hprod, Finset.prod_pow_eq_pow_sum]
-  simp only [inversionNumber]
-
 theorem shuffleSign_eq_neg_one_pow_crossingNumber (s : Shuffle p q) :
     shuffleSign s = (-1 : ℤˣ) ^ crossingNumber s := by
-  rw [shuffleSign_eq_neg_one_pow_inversionNumber, inversionNumber_eq_crossingNumber]
+  have hne (i j : Fin (p + q)) : ¬(j < i ∧ i = j) := fun ⟨hlt, heq⟩ => hlt.ne' heq
+  simp [← inversionNumber_eq_crossingNumber, inversionNumber, shuffleSign,
+    Equiv.Perm.sign_eq_prod_prod_Iio, Finset.prod_ite, Finset.prod_pow_eq_pow_sum,
+    ← Finset.filter_gt_eq_Iio, Finset.filter_filter, le_iff_lt_or_eq, and_or_left, hne]
 
 theorem shuffleSignZ_eq_neg_one_pow_crossingNumber (s : Shuffle p q) :
     shuffleSignZ s = (-1 : ℤ) ^ crossingNumber s := by

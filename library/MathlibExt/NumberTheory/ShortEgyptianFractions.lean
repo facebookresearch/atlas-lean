@@ -99,7 +99,9 @@ private theorem denominator_le_mul_prefix {k : ℕ} {n : Fin k → ℕ}
 increasing $k$-tuple of positive integer denominators has reciprocal sum $1$. The denominator
 at index $i$ is at most $k^{2^i}$, with indices starting at $0$.
 
-Source: [*Short Egyptian fractions*, pointwise denominator bound](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/EgyptianFractions.lean#L64-L70). -/
+Source: [*Short Egyptian fractions*, pointwise denominator bound](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/EgyptianFractions.lean#L64-L70).
+
+Sources: The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source. -/
 public theorem denominator_le_pow_in_expansion_one {k : ℕ} {n : Fin k → ℕ}
     (hn : ∀ i, 1 ≤ n i) (hmono : StrictMono n) (hsum : (∑ i : Fin k, (1 : ℚ) / n i) = 1)
     (i : Fin k) : n i ≤ k ^ (2 ^ i.val) := by

@@ -76,13 +76,6 @@ lemma ergodic_invariant_event_zero_or_one {μ : Measure (ConfigSpace E)}
   have := hμ.2 s hs hinv
   rwa [measure_univ] at this
 
-lemma ergodic_invariant_event_eq_one_of_pos {μ : Measure (ConfigSpace E)}
-    [IsProbabilityMeasure μ] (hμ : IsErgodic (G := G) μ)
-    {s : Set (ConfigSpace E)} (hs : MeasurableSet s)
-    (hinv : ∀ g : G, (shift g : ConfigSpace E → ConfigSpace E) ⁻¹' s = s)
-    (hpos : 0 < μ s) : μ s = 1 :=
-  (ergodic_invariant_event_zero_or_one hμ hs hinv).resolve_left hpos.ne'
-
 /-! ## B. Convex decompositions of ergodic measures -/
 
 lemma le_self_of_convexCombo {μ ν₁ ν₂ : Measure (ConfigSpace E)} {a b : ℝ≥0∞}

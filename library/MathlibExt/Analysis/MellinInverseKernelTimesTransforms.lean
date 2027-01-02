@@ -54,9 +54,9 @@ Here the `μ_j` are measures `μ j` on `ℝ` restricted to `Ioi 0`, `J(x)` is Ma
 `mellinInv σ (fun s => (∏ j, μ̂_j s) * G s) x` and `H(x)` is `mellinInv σ G x`. This is the formula
 of `MetaMathlibExt.mellinInv_prod_transform_inv_sub_pow` with `(s - a)^{-m}` replaced by `G`.
 
-Source: recomputed; it is the formula of Oesterlé's Lemme 2 for a general kernel, J. Oesterlé,
-*Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki exposé 631, Astérisque
-121–122 (1985), 309–323, §3.3, Lemme 2 (p. 315). -/
+Source: recomputed; it is the formula of Oesterlé's Lemme 2 for a general kernel,
+[J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (§3.3, Lemme 2,
+p. 315)][oesterle1985nombres]. -/
 theorem mellinInv_prod_transform_mul {r : ℕ} {σ : ℝ} (G : ℂ → ℂ)
     (hG : Integrable fun y : ℝ => G ((σ : ℂ) + y * I)) (μ : Fin r → Measure ℝ)
     (hμ : ∀ j, IntegrableOn (fun t : ℝ => t ^ (-σ)) (Ioi 0) (μ j)) {x : ℝ} (hx : 0 < x) :

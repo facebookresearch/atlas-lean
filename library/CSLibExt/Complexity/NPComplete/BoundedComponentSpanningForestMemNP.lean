@@ -9,14 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.BoundedComponentSpanningForestDefs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
-import CSLibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraphMemNP
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import MathlibExt.Combinatorics.SimpleGraph.ConnectedParent
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Finset.Max
@@ -31,20 +26,21 @@ inside `[0, B)`. Depth decreases along some edge within the block at every nonze
 and at most one vertex has depth zero. Conversely, distances from a root and partial sums of
 weights in vertex order give such rows. Only the labels actually used count as blocks.
 
-The verifier checks coverage starting at vertex zero and requiring each successor up to `n - 1`.
-It checks the edge list by using the endpoints themselves as colors in GRAPH COLORING. All
-loops scan existing frames; none counts up to an arbitrary binary input. The weight list bounds
-`n` by the input length on well-formed instances.
+The verifier is a Boolean test on the decoded instance and rows. It checks that the instance is
+well-formed, that the rows meet the conditions above, that some row has vertex zero, and that the
+vertex of each row is `n - 1` or has its successor in another row. All loops run over the lists of
+the instance and the certificate; none counts up to an arbitrary binary input. A well-formed
+instance has one weight per vertex, which bounds `n` by the length of its canonical encoding, so a
+yes-instance has an accepted certificate of polynomial length.
 
 Source: derived here.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.BoundedComponentSpanningForest
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
+open BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding FrameLoop
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open MaximumWeightConnectedSubgraph (polyNatAdd size_decodeNat_le length_encode_list_le)
+open Cslib.Complexity.PolyTimeKit
 
 private abbrev Row := ℕ × ℕ × ℕ × ℕ × ℕ
 
@@ -231,341 +227,61 @@ private theorem complete {i : BoundedComponentSpanningForestInstance} (hw : Well
     obtain ⟨v, rfl⟩ := List.mem_ofFn.mp he
     exact hd v
 
-/-! ### Checks on raw frames -/
+/-! ### Certificate size and polynomial-time verification -/
 
-private abbrev Bits := List Bool
-
--- The last component of a nested pair occupies the entire remaining suffix.
-private def rest (j : ℕ) (x : Bits) := afterFrame^[j] x
-
-private def col (j : ℕ) (x : Bits) := firstFrame (rest j x)
-
-private def row (x : Bits) : Row :=
-  (decodeNat (col 0 x), decodeNat (col 1 x), decodeNat (col 2 x), decodeNat (col 3 x),
-    decodeNat (rest 4 x))
-
-private theorem row_eq {x : Bits} {e : Row} (h : bitDecode x = some e) : row x = e := by
-  obtain ⟨v, j, d, a, b⟩ := e
-  obtain ⟨hv, h₁⟩ := decode_pair_fields h
-  obtain ⟨hj, h₂⟩ := decode_pair_fields h₁
-  obtain ⟨hd, h₃⟩ := decode_pair_fields h₂
-  obtain ⟨ha, hb⟩ := decode_pair_fields h₃
-  exact Prod.ext (Option.some.inj hv) (Prod.ext (Option.some.inj hj)
-    (Prod.ext (Option.some.inj hd) (Prod.ext (Option.some.inj ha) (Option.some.inj hb))))
-
-private theorem fields {x : Bits} {i : BoundedComponentSpanningForestInstance}
-    (h : bitDecode x = some i) : decodeNat (col 0 x) = i.1 ∧ bitDecode (col 1 x) = some i.2.1 ∧
-    bitDecode (col 2 x) = some i.2.2.1 ∧ decodeNat (col 3 x) = i.2.2.2.1 ∧
-    decodeNat (rest 4 x) = i.2.2.2.2 := by
-  obtain ⟨n, E, W, K, B⟩ := i
-  obtain ⟨hn, h₁⟩ := decode_pair_fields h
-  obtain ⟨hE, h₂⟩ := decode_pair_fields h₁
-  obtain ⟨hW, h₃⟩ := decode_pair_fields h₂
-  obtain ⟨hK, hB⟩ := decode_pair_fields h₃
-  exact ⟨Option.some.inj hn, hE, hW, Option.some.inj hK, Option.some.inj hB⟩
-
-private theorem all_iff {α : Type} [BitstringEncoding α] {P : Bits → Bits → Bool}
-    {Q : α → Prop} {c x : Bits} {L : List α} (h : bitDecode x = some L)
-    (hp : ∀ b a, bitDecode b = some a → (P c b = true ↔ Q a)) :
-    allF P c x = true ↔ ∀ a ∈ L, Q a := by
-  classical
-  rw [allF_decode (Q := fun a => decide (Q a)) h (fun b a hb => by
-    rw [Bool.eq_iff_iff, decide_eq_true_iff, hp b a hb])]
-  simp only [List.all_eq_true, decide_eq_true_eq]
-
-private theorem any_iff {α : Type} [BitstringEncoding α] {P : Bits → Bits → Bool}
-    {Q : α → Prop} {c x : Bits} {L : List α} (h : bitDecode x = some L)
-    (hp : ∀ b a, bitDecode b = some a → (P c b = true ↔ Q a)) :
-    anyF P c x = true ↔ ∃ a ∈ L, Q a := by
-  classical
-  rw [anyF_decode (Q := fun a => decide (Q a)) h (fun b a hb => by
-    rw [Bool.eq_iff_iff, decide_eq_true_iff, hp b a hb])]
-  simp only [List.any_eq_true, decide_eq_true_eq]
-
-private def compatibleRaw (x y : Bits) : Bool :=
-  let e := row x
-  let f := row y
-  (!decide (e.1 = f.1) || (decide (e.2.1 = f.2.1) && decide (e.2.2.1 = f.2.2.1))) &&
-    (!decide (e.2.1 = f.2.1) ||
-      ((!decide (e.2.2.1 = 0) || (!decide (f.2.2.1 = 0) || decide (e.1 = f.1))) &&
-        (!decide (e.1 < f.1) || !decide (f.2.2.2.1 < e.2.2.2.2))))
-
-private theorem compatible_iff (x y : Bits) :
-    compatibleRaw x y = true ↔ Compatible (row x) (row y) := by
-  simp only [compatibleRaw, Compatible, Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true',
-    decide_eq_true_eq, decide_eq_false_iff_not, ← imp_iff_not_or]
-  simp only [not_lt]
-
--- Look up a directed pair; the caller tries both orientations.
-private def edgeRaw (p g : Bits) : Bool :=
-  decide (decodeNat (firstFrame p) = decodeNat (firstFrame g)) &&
-    decide (decodeNat (afterFrame p) = decodeNat (afterFrame g))
-
-private theorem edge_iff {E : List (ℕ × ℕ)} {z : Bits} (hz : bitDecode z = some E) (u v : Bits) :
-    anyF edgeRaw (delimit u ++ v) z = true ↔ (decodeNat u, decodeNat v) ∈ E := by
-  have h : anyF edgeRaw (delimit u ++ v) z = true ↔ ∃ e ∈ E, (decodeNat u, decodeNat v) = e := by
-    refine any_iff hz ?_
-    rintro g ⟨a, b⟩ hg
-    obtain ⟨ha, hb⟩ := decode_pair_fields hg
-    simp only [edgeRaw, firstFrame_delimit, afterFrame_delimit, Option.some.inj ha,
-      Option.some.inj hb, Bool.and_eq_true, decide_eq_true_eq, Prod.mk.injEq]
-  simpa using h
-
-private def closerRaw (p y : Bits) : Bool :=
-  let x := afterFrame p
-  let E := firstFrame p
-  decide ((row x).2.1 = (row y).2.1) && (decide ((row y).2.2.1 < (row x).2.2.1) &&
-    (anyF edgeRaw (delimit (col 0 x) ++ col 0 y) E ||
-      anyF edgeRaw (delimit (col 0 y) ++ col 0 x) E))
-
-private theorem closer_iff {z : Bits} {E : List (ℕ × ℕ)} (hz : bitDecode z = some E) (x y : Bits) :
-    closerRaw (delimit z ++ x) y = true ↔ Closer E (row x) (row y) := by
-  simp only [closerRaw, firstFrame_delimit, afterFrame_delimit, Bool.and_eq_true,
-    Bool.or_eq_true, decide_eq_true_eq, edge_iff hz, Closer, row]
-
-private def rowRaw (p y : Bits) : Bool :=
-  let x := firstFrame p
-  let w := afterFrame p
-  let e := row y
-  decide (e.1 < decodeNat (col 0 x)) && (decide (e.2.1 < decodeNat (col 3 x)) &&
-    (decide (e.2.2.2.1 + decodeNat (frameAt (col 0 y) (col 2 x)) = e.2.2.2.2) &&
-    (!decide (decodeNat (rest 4 x) < e.2.2.2.2) &&
-    ((decide (e.1 + 1 = decodeNat (col 0 x)) ||
-      anyF (fun b t => decide ((row b).1 + 1 = (row t).1)) y w) &&
-    (allF compatibleRaw y w && (decide (e.2.2.1 = 0) ||
-      anyF closerRaw (delimit (col 1 x) ++ y) w))))))
-
-private def rowsRaw (x w : Bits) : Bool :=
-  anyF (fun _ y => decide ((row y).1 = 0)) x w && allF rowRaw (delimit x ++ w) w
-
-private theorem rows_iff {x w : Bits} {i : BoundedComponentSpanningForestInstance} {C : List Row}
-    (hx : bitDecode x = some i) (hw : bitDecode w = some C) (hlen : i.2.2.1.length = i.1) :
-    rowsRaw x w = true ↔ Valid i C := by
-  obtain ⟨hn, hE, hW, hK, hB⟩ := fields hx
-  rw [rowsRaw, Bool.and_eq_true, Valid]
-  refine and_congr (any_iff hw ?_) (all_iff hw ?_)
-  · intro b e hb
-    simp only [row_eq hb, decide_eq_true_eq]
-  intro y e hy
-  have hv : decodeNat (col 0 y) = e.1 := congrArg Prod.fst (row_eq hy)
-  simp only [rowRaw, firstFrame_delimit, afterFrame_delimit, row_eq hy, hn, hK, hB,
-    Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true', decide_eq_true_eq,
-    decide_eq_false_iff_not, not_lt]
-  by_cases hlt : e.1 < i.1
-  · have hj : decodeNat (col 0 y) < i.2.2.1.length := by rwa [hv, hlen]
-    have he : decodeNat (frameAt (col 0 y) (col 2 x)) = i.2.2.1.getD e.1 0 := by
-      rw [Option.some.inj (frameAt_decode hW hj), List.getD_eq_getElem _ _ (hlen ▸ hlt)]
-      simp only [hv]
-    rw [he]
-    refine and_congr_right fun _ => and_congr_right fun _ => and_congr_right fun _ =>
-      and_congr_right fun _ => and_congr (or_congr_right (any_iff hw ?_))
-        (and_congr (all_iff hw ?_) (or_congr_right (any_iff hw ?_)))
-    · intro b f hb
-      simp only [row_eq hy, row_eq hb, decide_eq_true_eq]
-    · intro b f hb
-      rw [compatible_iff, row_eq hy, row_eq hb]
-    · intro b f hb
-      rw [closer_iff hE, row_eq hy, row_eq hb]
-  · simp only [hlt, false_and]
-
-/-! ### Well-formedness and the verifier -/
-
-open GraphColoring.Verification (gcCheck ok recs_map single_iff allPairs_iff pairOk_iff
-  isPolyTime_gcCheck)
-
--- With the identity coloring there is no separate witness for the edge list.
-private theorem identity_colors (n : ℕ) (E : List (ℕ × ℕ)) :
-    ok n n E E = true ↔ GraphColoring.WellFormed (n, E, n) := by
-  refine ⟨fun h => (GraphColoring.Verification.sound h).1, ?_⟩
-  rintro ⟨hnd, hs⟩
-  have hr := recs_map E id
-  rw [List.map_id] at hr
-  simp only [ok, hr, Bool.and_eq_true, beq_iff_eq, true_and, Bool.or_eq_true, bne_iff_ne,
-    List.all_eq_true, allPairs_iff, List.pairwise_map]
-  refine ⟨⟨em _, ?_⟩, ?_⟩
-  · intro r h
-    obtain ⟨e, he, rfl⟩ := List.mem_map.mp h
-    obtain ⟨hu, hv, hne, -⟩ := hs e he
-    exact (single_iff ..).mpr ⟨hu, hv, hu, hv, hne, hne⟩
-  · refine hnd.imp_of_mem fun {e f} he hf hne => (pairOk_iff ..).mpr ?_
-    refine ⟨fun h => hne (Prod.ext h.1 h.2), fun h => (hs e he).2.2.2 ?_, id, id, id, id⟩
-    exact (show f = (e.2, e.1) from Prod.ext h.2.symm h.1.symm) ▸ hf
-
-private def wellRaw (x : Bits) : Bool :=
-  let n := col 0 x
-  let E := col 1 x
-  let K := col 3 x
-  gcCheck (delimit n ++ (delimit E ++ n)) E && (frameCountEq n (col 2 x) &&
-    (decide (0 < decodeNat K) && (!decide (decodeNat n < decodeNat K) &&
-      decide (0 < decodeNat (rest 4 x)))))
-
-private theorem well_iff {x : Bits} {i : BoundedComponentSpanningForestInstance}
-    (hx : bitDecode x = some i) : wellRaw x = true ↔ WellFormed i := by
-  obtain ⟨hn, hE, hW, hK, hB⟩ := fields hx
-  have hgc : bitDecode (α := GraphColoring.GraphColoringInstance)
-      (delimit (col 0 x) ++ (delimit (col 1 x) ++ col 0 x)) = some (i.1, i.2.1, i.1) := by
-    have h₀ : bitDecode (col 0 x) = some i.1 := congrArg some hn
-    simp only [Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq,
-      undelimit_delimit, Option.bind_some, h₀, hE, Option.map_some]
-  simp only [wellRaw, gcCheck, hgc, hE, Bool.and_eq_true, identity_colors, frameCountEq_decode hW,
-    hn, hK, hB, Bool.not_eq_true', decide_eq_true_eq, decide_eq_false_iff_not, not_lt]
-  rfl
-
-private def verify (q : Bits × Bits) : Bool :=
-  (bitDecode (α := BoundedComponentSpanningForestInstance) q.1).isSome &&
-    ((bitDecode (α := List Row) q.2).isSome && (wellRaw q.1 && rowsRaw q.1 q.2))
-
-private theorem verify_iff {x w : Bits} {i : BoundedComponentSpanningForestInstance}
-    (hx : bitDecode x = some i) : verify (x, w) = true ↔
-      WellFormed i ∧ ∃ C, bitDecode w = some C ∧ Valid i C := by
-  simp only [verify, hx, Option.isSome_some, Bool.true_and, Bool.and_eq_true, well_iff hx,
-    Option.isSome_iff_exists]
-  constructor
-  · rintro ⟨⟨C, hC⟩, hw, h⟩
-    exact ⟨hw, C, hC, (rows_iff hx hC hw.2.1).mp h⟩
-  · rintro ⟨hw, C, hC, h⟩
-    exact ⟨⟨C, hC⟩, hw, (rows_iff hx hC hw.2.1).mpr h⟩
-
-/-! ### Polynomial time -/
-
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
-
-private theorem polyRest {X : Bits → Bits} (hx : IsPolyTime X) (j : ℕ) :
-    IsPolyTime fun s => rest j (X s) := by
-  induction j generalizing X with
-  | zero => exact hx
-  | succ j ih => exact ih (hx.comp polyAfterFrame)
-
-private theorem polyCol {X : Bits → Bits} (hx : IsPolyTime X) (j : ℕ) :
-    IsPolyTime fun s => col j (X s) := (polyRest hx j).comp polyFirstFrame
-
-private theorem polyCompatible :
-    IsPolyTime fun s => compatibleRaw (firstFrame s) (afterFrame s) := by
-  have e := polyCol polyFirstFrame
-  have f := polyCol polyAfterFrame
-  have hv := polyNatEq (e 0) (f 0)
-  have hj := polyNatEq (e 1) (f 1)
-  exact combine Bool.and
-    (combine Bool.or (polyNotB hv) (combine Bool.and hj (polyNatEq (e 2) (f 2))))
-    (combine Bool.or (polyNotB hj) (combine Bool.and
-      (combine Bool.or (polyNotB (polyNatEq (e 2) (polyConst [])))
-        (combine Bool.or (polyNotB (polyNatEq (f 2) (polyConst []))) hv))
-      (combine Bool.or (polyNotB (polyNatLt (e 0) (f 0)))
-        (polyNotB (polyNatLt (f 3) (polyRest polyFirstFrame 4))))))
-
-private theorem polyCloser : IsPolyTime fun s => closerRaw (firstFrame s) (afterFrame s) := by
-  have F := polyFirstFrame
-  have A := polyAfterFrame
-  have edge : IsPolyTime fun s => edgeRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.and (polyNatEq (F.comp F) (A.comp F)) (polyNatEq (F.comp A) (A.comp A))
-  have e := polyCol (F.comp A)
-  have f := polyCol A
-  exact combine Bool.and (polyNatEq (e 1) (f 1)) (combine Bool.and (polyNatLt (f 2) (e 2))
-    (combine Bool.or (polyAnyF edge (polyPack (e 0) (f 0)) (F.comp F))
-      (polyAnyF edge (polyPack (f 0) (e 0)) (F.comp F))))
-
-private theorem polyRow : IsPolyTime fun s => rowRaw (firstFrame s) (afterFrame s) := by
-  have F := polyFirstFrame
-  have A := polyAfterFrame
-  have X := F.comp F
-  have W := F.comp A
-  have e := polyCol A
-  have endpt := polyRest A 4
-  have next : IsPolyTime fun s => decide ((row (firstFrame s)).1 + 1 = (row (afterFrame s)).1) :=
-    polyNatAdd (polyCol F 0) (polyConst [true]) (e 0)
-  exact combine Bool.and (polyNatLt (e 0) (polyCol X 0))
-    (combine Bool.and (polyNatLt (e 1) (polyCol X 3))
-    (combine Bool.and (polyNatAdd (e 3) (polyFrameAt (e 0) (polyCol X 2)) endpt)
-    (combine Bool.and (polyNotB (polyNatLt (polyRest X 4) endpt))
-    (combine Bool.and (combine Bool.or (polyNatAdd (e 0) (polyConst [true]) (polyCol X 0))
-      (polyAnyF next A W)) (combine Bool.and (polyAllF polyCompatible A W)
-      (combine Bool.or (polyNatEq (e 2) (polyConst []))
-        (polyAnyF polyCloser (polyPack (polyCol X 1) A) W)))))))
-
-private theorem polyVerify : IsPolyTime verify := by
-  have hu : IsPolyTime StreamScan.unframeBits := StreamScan.polyBlocks _ _ _
-  have X := polyFirstFrame.comp hu
-  have W := polyAfterFrame.comp hu
-  have n := polyCol X 0
-  have E := polyCol X 1
-  have K := polyCol X 3
-  have pair := polyDecodable_prod polyDecodable_nat polyDecodable_nat
-  have inst : PolyDecodable BoundedComponentSpanningForestInstance :=
-    polyDecodable_prod polyDecodable_nat (polyDecodable_prod (polyDecodable_list pair)
-      (polyDecodable_prod (polyDecodable_list polyDecodable_nat) pair))
-  have cert : PolyDecodable (List Row) := polyDecodable_list
-    (polyDecodable_prod polyDecodable_nat (polyDecodable_prod polyDecodable_nat
-      (polyDecodable_prod polyDecodable_nat pair)))
-  have edges := (StreamScan.polyPair (polyPack n (polyPack E n)) E).comp isPolyTime_gcCheck
-  have well : IsPolyTime fun s => wellRaw ((StreamScan.unframeBits ∘ firstFrame) s) :=
-    combine Bool.and edges (combine Bool.and (polyFrameCountEq n (polyCol X 2))
-      (combine Bool.and (polyNatLt (polyConst []) K) (combine Bool.and (polyNotB (polyNatLt n K))
-        (polyNatLt (polyConst []) (polyRest X 4)))))
-  have start := polyAnyF (P := fun _ y => decide ((row y).1 = 0))
-    (polyNatEq (polyCol polyAfterFrame 0) (polyConst [])) X W
-  have h := combine Bool.and (inst _ X) (combine Bool.and (cert _ W) (combine Bool.and well
-    (combine Bool.and start (polyAllF polyRow (polyPack X W) W))))
-  refine polyFromRaw h fun q => ?_
-  obtain ⟨x, w⟩ := q
-  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    StreamScan.unframeBits_encode, verify, rowsRaw]
-
-/-! ### Size and NP membership -/
-
-private theorem rest_le (x : Bits) (j : ℕ) : (rest j x).length ≤ x.length := by
-  induction j generalizing x with
-  | zero => exact le_rfl
-  | succ j ih => exact (ih (afterFrame x)).trans (length_afterFrame_le x)
-
-private theorem short {x : Bits} {i : BoundedComponentSpanningForestInstance} {C : List Row}
-    (hx : bitDecode x = some i) (hw : WellFormed i) (h : Valid i C) (hl : C.length = i.1)
-    (hd : ∀ e ∈ C, e.2.2.1 < i.1) : (bitEncode C).length ≤ x.length * (18 * x.length + 27) := by
-  obtain ⟨-, -, hW, -, hB⟩ := fields hx
-  have hn : i.1 ≤ x.length := by
-    rw [← hw.2.1]
-    apply (decoded_list_length_le hW).trans
-    have := length_frames (rest 2 x)
-    have := rest_le x 2
-    unfold col
+private theorem short {i : BoundedComponentSpanningForestInstance} {C : List Row}
+    (hw : WellFormed i) (h : Valid i C) (hl : C.length = i.1) (hd : ∀ e ∈ C, e.2.2.1 < i.1) :
+    (bitEncode C).length ≤ (bitEncode i).length * (18 * (bitEncode i).length + 9) := by
+  have hL : i.2.2.1.length ≤ (bitEncode i).length ∧ i.2.2.2.2.size ≤ (bitEncode i).length := by
+    have := length_le_length_bitEncode i.2.2.1
+    simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
     omega
-  have hsize : i.1.size ≤ x.length + 1 :=
-    Nat.size_le.mpr (hn.trans_lt (Nat.lt_succ_self _ |>.trans (Nat.lt_two_pow_self)))
-  have hb : i.2.2.2.2.size ≤ x.length + 1 := by
-    rw [← hB]
-    exact (size_decodeNat_le _).trans (Nat.add_le_add_right (rest_le x 4) 1)
-  have entry : ∀ e ∈ C, (bitEncode e).length ≤ 9 * x.length + 13 := by
-    rintro ⟨v, j, d, a, b⟩ he
-    obtain ⟨hv, hj, ha, hend, -⟩ := h.2 _ he
-    have hv' := (Nat.size_le_size hv.le).trans hsize
-    have hj' := (Nat.size_le_size (hj.le.trans hw.2.2.2.1)).trans hsize
-    have hd' := (Nat.size_le_size (hd _ he).le).trans hsize
-    have ha' := (Nat.size_le_size ((Nat.le_add_right _ _).trans (ha.le.trans hend))).trans hb
-    have hb' := (Nat.size_le_size hend).trans hb
-    change (delimit (bitEncode v) ++ (delimit (bitEncode j) ++ (delimit (bitEncode d) ++
-      (delimit (bitEncode a) ++ bitEncode b)))).length ≤ _
-    simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
-    dsimp only at hv' hj' hd' ha' hb'
-    omega
-  exact (length_encode_list_le _ C entry).trans (Nat.mul_le_mul (hl.trans_le hn) (by omega))
+  generalize (bitEncode i).length = L at hL ⊢
+  obtain ⟨-, hn, -, hK, -⟩ := hw
+  have hs := size_le_self i.1
+  refine (length_bitEncode_list_le (m := 9 * L + 4) fun e he => ?_).trans
+    (Nat.mul_le_mul (by omega) (by omega))
+  obtain ⟨hv, hj, ha, hb, -⟩ := h.2 e he
+  have hv' := Nat.size_le_size hv.le
+  have hj' := Nat.size_le_size (hj.le.trans hK)
+  have hd' := Nat.size_le_size (hd e he).le
+  have ha' := Nat.size_le_size ((Nat.le_add_right _ _).trans (ha.trans_le hb))
+  have hb' := Nat.size_le_size hb
+  simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
+  omega
+
+open Classical in
+private theorem polyCheck : PolyRaw fun z : BoundedComponentSpanningForestInstance × List Row =>
+    decide (WellFormed z.1 ∧ Valid z.1 z.2) := by
+  simp only [WellFormed, Valid, Compatible, Closer, ne_eq, ← List.dedup_eq_self, ← Nat.not_lt,
+    List.decide_forall_mem, List.decide_exists_mem, Bool.decide_and, Bool.decide_or, decide_not]
+  -- Expand the implications only after converting the bounded quantifiers.
+  simp only [Decidable.imp_iff_not_or, Bool.decide_and, Bool.decide_or, decide_not]
+  fun_prop
 
 /-- **BOUNDED COMPONENT SPANNING FOREST belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem boundedComponentSpanningForest_mem_NP :
     boundedComponentSpanningForestDec ∈ Cslib.Complexity.NP := by
   classical
-  refine ⟨Polynomial.X * (Polynomial.C 18 * Polynomial.X + Polynomial.C 27), verify, polyVerify,
-    fun x => ?_⟩
-  cases hx : bitDecode (α := BoundedComponentSpanningForestInstance) x with
-  | none => simp [boundedComponentSpanningForestDec, hx, verify]
-  | some i =>
-    simp only [boundedComponentSpanningForestDec, hx, decide_eq_true_eq, verify_iff hx,
-      Polynomial.eval_mul, Polynomial.eval_add, Polynomial.eval_C, Polynomial.eval_X]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨C, h, hl, hd⟩ := complete hw hf
-      exact ⟨bitEncode C, short hx hw h hl hd, hw, C, bitDecode_bitEncode C, h⟩
-    · rintro ⟨_, -, hw, _, -, h⟩
-      exact ⟨hw, sound h⟩
+  have cn := polyCanonical_nat
+  have dn := polyDecodable_nat
+  have cp := polyCanonical_prod cn cn
+  have dp := polyDecodable_prod dn dn
+  refine mem_NP_of_polyRaw
+    (P := fun i => WellFormed i ∧ BoundedComponentSpanningForestFeasible i)
+    (polyCanonical_prod cn (polyCanonical_prod (polyCanonical_list cp)
+      (polyCanonical_prod (polyCanonical_list cn) cp)))
+    (polyDecodable_prod dn (polyDecodable_prod (polyDecodable_list dp)
+      (polyDecodable_prod (polyDecodable_list dn) dp)))
+    (polyCanonical_list (polyCanonical_prod cn (polyCanonical_prod cn (polyCanonical_prod cn cp))))
+    (polyDecodable_list (polyDecodable_prod dn (polyDecodable_prod dn (polyDecodable_prod dn dp))))
+    (fun x => ?_) polyCheck (fun i C h => (of_decide_eq_true h).imp_right sound)
+    (Polynomial.X * (Polynomial.C 18 * Polynomial.X + Polynomial.C 9)) ?_
+  · unfold boundedComponentSpanningForestDec
+    cases bitDecode (α := BoundedComponentSpanningForestInstance) x <;> simp
+  · rintro i ⟨hw, hf⟩
+    obtain ⟨C, h, hl, hd⟩ := complete hw hf
+    exact ⟨C, decide_eq_true ⟨hw, h⟩, by simpa using short hw h hl hd⟩
 
 end MetaMathlibExt.Complexity.NPComplete.BoundedComponentSpanningForest

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/atmosphere-and-climate/radiative-convective-equilibrium/co2-step-flux.md"}], "id": "af_de6e48a1adcad87a093de214", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "EarthScience.co2StepFlux"}}]}

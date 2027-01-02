@@ -106,15 +106,6 @@ theorem polyLen_append_cons (a : plane) (rest : List plane) :
     rw [ih]
     ring
 
-/-- If `0 ≤ u`, `0 < r`, `d ≤ M` with `0 < M`, and `u ≤ r / (2 * M)`, then `u * d < r`. -/
-private lemma mul_lt_of_le_div_two_mul {u M d r : ℝ} (hu : 0 ≤ u) (hM : 0 < M) (hr : 0 < r)
-    (hd : d ≤ M) (h : u ≤ r / (2 * M)) : u * d < r := by
-  have h1 : u * d ≤ (r / (2 * M)) * M :=
-    (mul_le_mul_of_nonneg_left hd hu).trans (mul_le_mul_of_nonneg_right h hM.le)
-  have h2 : (r / (2 * M)) * M = r / 2 := by
-    field_simp
-  linarith
-
 /-- (L-core) Shared shortening core: shortcut a non-between bend given a
 locally convex feasible neighborhood. Both `local_shortening` and
 `local_shortening_of_locally_convex` derive from this lemma. -/
@@ -126,90 +117,47 @@ theorem local_shortening_core (F : Set plane) (l₁ l₂ : List plane) (a b c : 
       dist a' b < ε ∧ dist c' b < ε ∧
       Feasible F (l₁ ++ [a, a', c', c] ++ l₂) ∧
       polyLen (l₁ ++ [a, a', c', c] ++ l₂) < polyLen (l₁ ++ [a, b, c] ++ l₂) := by
-  have hab_ne : a ≠ b := fun h' => hbc (by subst h'; exact wbtw_self_left ℝ _ _)
-  have hbc_ne : b ≠ c := fun h' => hbc (by subst h'; exact wbtw_self_right ℝ _ _)
-  have hD1 : 0 < dist a b := dist_pos.mpr hab_ne
-  have hD2 : 0 < dist b c := dist_pos.mpr hbc_ne
   obtain ⟨U, hU_mem, hU_conv⟩ := hconv
-  rw [Metric.mem_nhds_iff] at hU_mem
-  obtain ⟨δ, hδpos, hδsub⟩ := hU_mem
-  set M : ℝ := max (dist a b) (dist b c) with hM_def
-  have hM1 : dist a b ≤ M := le_max_left _ _
-  have hM2 : dist b c ≤ M := le_max_right _ _
-  have hMpos : 0 < M := lt_max_iff.mpr (Or.inl hD1)
-  set u : ℝ := min (min (1 / 2) (ε / (2 * M))) (δ / (2 * M)) with hu_def
-  have hu_pos : 0 < u := by
-    rw [hu_def]
-    exact lt_min (lt_min (by norm_num) (div_pos hε (mul_pos (by norm_num) hMpos)))
-      (div_pos hδpos (mul_pos (by norm_num) hMpos))
-  have hu_half : u ≤ 1 / 2 := by
-    rw [hu_def]
-    exact le_trans (min_le_left _ _) (min_le_left _ _)
-  have hu_eps : u ≤ ε / (2 * M) := by
-    rw [hu_def]
-    exact le_trans (min_le_left _ _) (min_le_right _ _)
-  have hu_small : u ≤ δ / (2 * M) := by
-    rw [hu_def]
-    exact min_le_right _ _
-  have hu_lt1 : u < 1 := lt_of_le_of_lt hu_half (by norm_num)
-  have hu_Icc : u ∈ Set.Icc (0 : ℝ) 1 := ⟨hu_pos.le, hu_lt1.le⟩
-  have huD1 : u * dist a b < δ := mul_lt_of_le_div_two_mul hu_pos.le hMpos hδpos hM1 hu_small
-  have huD2 : u * dist b c < δ := mul_lt_of_le_div_two_mul hu_pos.le hMpos hδpos hM2 hu_small
-  have huD1_eps : u * dist a b < ε := mul_lt_of_le_div_two_mul hu_pos.le hMpos hε hM1 hu_eps
-  have huD2_eps : u * dist b c < ε := mul_lt_of_le_div_two_mul hu_pos.le hMpos hε hM2 hu_eps
-  set a' : plane := AffineMap.homothety b u a with ha'_def
-  set c' : plane := AffineMap.homothety b u c with hc'_def
+  -- Choose the same small positive parameter on both segments out of b.
+  have hnear (x : plane) : ∀ᶠ u in nhdsWithin (0 : ℝ) (Set.Ioi 0),
+      AffineMap.lineMap b x u ∈ U ∩ ball b ε :=
+    AffineMap.lineMap_continuous.continuousWithinAt.eventually_mem (by
+      rw [AffineMap.lineMap_apply_zero]
+      exact Filter.inter_mem hU_mem (ball_mem_nhds b hε))
+  obtain ⟨u, hu, ⟨ha'_U, ha'_ball⟩, hc'_U, hc'_ball⟩ :=
+    (Filter.Eventually.and (Ioo_mem_nhdsGT zero_lt_one) ((hnear a).and (hnear c))).exists
+  let a' := AffineMap.lineMap b a u
+  let c' := AffineMap.lineMap b c u
+  have hu_Icc := Set.Ioo_subset_Icc_self hu
   have ha'_mem : a' ∈ segment ℝ a b := by
-    rw [ha'_def, AffineMap.homothety_eq_lineMap, segment_symm ℝ a b]
+    rw [segment_symm]
     exact lineMap_mem_segment ℝ b a hu_Icc
-  have hc'_mem : c' ∈ segment ℝ b c := by
-    rw [hc'_def, AffineMap.homothety_eq_lineMap]
-    exact lineMap_mem_segment ℝ b c hu_Icc
-  have hu_norm : ‖u‖ = u := Real.norm_of_nonneg hu_pos.le
-  have hdist_a'b : dist a' b = u * dist a b := by
-    rw [dist_homothety_center, hu_norm, dist_comm b a]
-  have hdist_bc' : dist b c' = u * dist b c := by
-    rw [dist_center_homothety, hu_norm]
-  have hdist_a'c' : dist a' c' = u * dist a c := by
-    rw [dist_homothety, hu_norm]
-  have hadd1 : dist a a' + dist a' b = dist a b := dist_add_dist_of_mem_segment ha'_mem
-  have hadd2 : dist b c' + dist c' c = dist b c := dist_add_dist_of_mem_segment hc'_mem
-  have hstrict : dist a c < dist a b + dist b c := dist_lt_dist_add_dist_iff.mpr hbc
-  have hmul : u * dist a c < u * dist a b + u * dist b c := by
-    have h := mul_lt_mul_of_pos_left hstrict hu_pos
-    rwa [mul_add] at h
-  have hmid : dist a a' + dist a' c' + dist c' c < dist a b + dist b c := by
-    linarith [hadd1, hdist_a'b, hadd2, hdist_bc', hdist_a'c', hmul]
-  have ha'_ball : a' ∈ ball b δ := by
-    rw [mem_ball, hdist_a'b]
-    exact huD1
-  have hc'_ball : c' ∈ ball b δ := by
-    rw [mem_ball, dist_comm c' b, hdist_bc']
-    exact huD2
+  have hc'_mem : c' ∈ segment ℝ b c := lineMap_mem_segment ℝ b c hu_Icc
+  -- The dilation fixes b and preserves the failure of betweenness.
+  have hstrict : dist a' c' < dist a' b + dist b c' := by
+    apply dist_lt_dist_add_dist_iff.mpr
+    have hinj := AffineMap.homothety_injective b hu.1.ne'
+    simpa only [AffineMap.homothety_eq_lineMap, AffineMap.lineMap_same_apply] using
+      hinj.wbtw_map_iff.not.mpr hbc
   simp only [List.append_assoc, List.cons_append, List.nil_append] at hfeas ⊢
   rw [feasible_append_cons] at hfeas
   simp only [feasible_cons_cons] at hfeas
   obtain ⟨hpre, hab_seg, hbc_seg, hsuf⟩ := hfeas
   have hseg1 : segment ℝ a a' ⊆ F :=
     ((convex_segment a b).segment_subset (left_mem_segment ℝ a b) ha'_mem).trans hab_seg
-  have ha'_U : a' ∈ U := hδsub ha'_ball
-  have hc'_U : c' ∈ U := hδsub hc'_ball
   have hseg2 : segment ℝ a' c' ⊆ F :=
     (hU_conv.segment_subset ⟨ha'_U, hab_seg ha'_mem⟩
       ⟨hc'_U, hbc_seg hc'_mem⟩).trans Set.inter_subset_right
   have hseg3 : segment ℝ c' c ⊆ F :=
     ((convex_segment b c).segment_subset hc'_mem (right_mem_segment ℝ b c)).trans hbc_seg
-  refine ⟨a', c', ha'_mem, hc'_mem, ?_, ?_, ?_, ?_⟩
-  · rw [hdist_a'b]
-    exact huD1_eps
-  · rw [dist_comm c' b, hdist_bc']
-    exact huD2_eps
+  refine ⟨a', c', ha'_mem, hc'_mem, mem_ball.mp ha'_ball, mem_ball.mp hc'_ball, ?_, ?_⟩
   · rw [feasible_append_cons]
     simp only [feasible_cons_cons]
     exact ⟨hpre, hseg1, hseg2, hseg3, hsuf⟩
   · rw [polyLen_append_cons a (a' :: c' :: c :: l₂), polyLen_append_cons a (b :: c :: l₂)]
     simp only [polyLen_cons_cons]
-    linarith [hmid]
+    linarith only [hstrict, dist_add_dist_of_mem_segment ha'_mem,
+      dist_add_dist_of_mem_segment hc'_mem]
 
 /-- (L) Local shortening at an interior non-between bend. -/
 theorem local_shortening (F : Set plane) (l₁ l₂ : List plane) (a b c : plane)

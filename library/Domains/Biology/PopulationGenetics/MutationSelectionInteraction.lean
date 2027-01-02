@@ -664,8 +664,12 @@ Long-term behaviour for `γ > 0` and `ν₀ = 0` (Corollary 2.4), for every solu
     `y(0) = ȳ₊`, and `y(t) → 1` if `y(0) > ȳ₊`: bistability, in which a rare fit type
     (`y(0) > ȳ₊`) goes extinct.
 
-12. If `s > 0`, then `ȳ₋ → u / s` as `γ → 0⁺` (Proposition 3.1). -/
-theorem equilibria_and_convergence (hs : 0 ≤ s) (hγ : 0 ≤ γ) (hu : 0 < u) :
+12. If `s > 0`, then `ȳ₋ → u / s` as `γ → 0⁺` (Proposition 3.1).
+
+Baake, Cordero, and Hummel assume `γ ≥ 0`; items 1–3 and 12 also hold for arbitrary real `γ`
+(items 4–11 explicitly condition on `γ = 0` or `γ > 0`), and that broader signature is derived
+here. -/
+theorem equilibria_and_convergence (hs : 0 ≤ s) (hu : 0 < u) :
     (∀ ν₀ ∈ Icc (0 : ℝ) 1, ∀ y₀ ∈ Icc (0 : ℝ) 1,
       (∃ y, IsSolution s γ u ν₀ y ∧ y 0 = y₀) ∧
       ∀ y z, IsSolution s γ u ν₀ y → IsSolution s γ u ν₀ z → y 0 = y₀ → z 0 = y₀ →

@@ -178,73 +178,36 @@ theorem jec_crossCount_quad_decomp (z : Site 2) {x y : Site 2}
   obtain ⟨u, v⟩ := e
   exact jec_ray_wall_excl z u v
 
+/-- A site of a list that does not contain `z` differs from `z` in some coordinate. -/
+private theorem jec_coord_ne {z p : Site 2} {l : List (Site 2)} (hz : z ∉ l) (hp : p ∈ l) :
+    p 0 ≠ z 0 ∨ p 1 ≠ z 1 := by
+  have h := ne_of_mem_of_not_mem hp hz
+  rw [Ne, funext_iff, Fin.forall_fin_two] at h
+  omega
+
 theorem jec_rayCount_horizontalStep (z z' : Site 2) (hz'0 : z' 0 = z 0 + 1)
     (hz'1 : z' 1 = z 1) {x y : Site 2} (w : (hypercubicLattice 2).Walk x y)
     (hz : z ∉ w.support) :
     jec_rayCount z' w = jec_rayCount z w := by
   classical
-  rw [jec_rayCount, jec_rayCount]
   refine List.countP_congr ?_
-  intro e he
-  obtain ⟨p, q⟩ := e
-  have hadj : (hypercubicLattice 2).Adj p q := w.adj_of_mem_edges he
-  have hp : p ∈ w.support := w.fst_mem_support_of_mem_edges he
-  have hq : q ∈ w.support := w.snd_mem_support_of_mem_edges he
+  rintro ⟨p, q⟩ he
+  have hp := jec_coord_ne hz (w.fst_mem_support_of_mem_edges he)
+  have hq := jec_coord_ne hz (w.snd_mem_support_of_mem_edges he)
   simp only [decide_eq_true_eq, jec_rayEdge_mk]
-  rw [hypercubicLattice_adj, Fin.sum_univ_two] at hadj
-  constructor
-  · rintro ⟨⟨h1, h2⟩, h3⟩
-    refine ⟨⟨h1, ?_⟩, ?_⟩
-    · by_contra hcon
-      push Not at hcon
-      have hp0 : p 0 = z 0 := by omega
-      rcases h3 with ⟨hpr, hqr⟩ | ⟨hqr, hpr⟩
-      · rw [hz'1] at hqr
-        have hq0 : q 0 = z 0 := by omega
-        have hq1 : q 1 = z 1 := hqr
-        have : q = z := by funext i; fin_cases i <;> assumption
-        exact hz (this ▸ hq)
-      · rw [hz'1] at hpr
-        have hp1 : p 1 = z 1 := hpr
-        have : p = z := by funext i; fin_cases i <;> assumption
-        exact hz (this ▸ hp)
-    · rw [hz'1] at h3; exact h3
-  · rintro ⟨⟨h1, h2⟩, h3⟩
-    exact ⟨⟨h1, by omega⟩, by rw [hz'1]; exact h3⟩
+  omega
 
 theorem jec_wallCount_verticalStep (z z' : Site 2) (hz'0 : z' 0 = z 0)
     (hz'1 : z' 1 = z 1 + 1) {x y : Site 2} (w : (hypercubicLattice 2).Walk x y)
     (hz : z ∉ w.support) :
     jec_wallCount z' w = jec_wallCount z w := by
   classical
-  rw [jec_wallCount, jec_wallCount]
   refine List.countP_congr ?_
-  intro e he
-  obtain ⟨p, q⟩ := e
-  have hadj : (hypercubicLattice 2).Adj p q := w.adj_of_mem_edges he
-  have hp : p ∈ w.support := w.fst_mem_support_of_mem_edges he
-  have hq : q ∈ w.support := w.snd_mem_support_of_mem_edges he
+  rintro ⟨p, q⟩ he
+  have hp := jec_coord_ne hz (w.fst_mem_support_of_mem_edges he)
+  have hq := jec_coord_ne hz (w.snd_mem_support_of_mem_edges he)
   simp only [decide_eq_true_eq, jec_wallEdge_mk]
-  rw [hypercubicLattice_adj, Fin.sum_univ_two] at hadj
-  constructor
-  · rintro ⟨⟨h1, h2⟩, h3⟩
-    refine ⟨⟨h1, ?_⟩, ?_⟩
-    · by_contra hcon
-      push Not at hcon
-      have hp1 : p 1 = z 1 := by omega
-      rcases h3 with ⟨hpc, hqc⟩ | ⟨hqc, hpc⟩
-      · rw [hz'0] at hqc
-        have hq1 : q 1 = z 1 := by omega
-        have hq0 : q 0 = z 0 := hqc
-        have : q = z := by funext i; fin_cases i <;> assumption
-        exact hz (this ▸ hq)
-      · rw [hz'0] at hpc
-        have hp0 : p 0 = z 0 := hpc
-        have : p = z := by funext i; fin_cases i <;> assumption
-        exact hz (this ▸ hp)
-    · rw [hz'0] at h3; exact h3
-  · rintro ⟨⟨h1, h2⟩, h3⟩
-    exact ⟨⟨h1, by omega⟩, by rw [hz'0]; exact h3⟩
+  omega
 
 theorem jec_loop_ray_wall_parity (z : Site 2) {a : Site 2}
     (Vc : (hypercubicLattice 2).Walk a a) :

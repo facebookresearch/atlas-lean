@@ -288,10 +288,6 @@ the least natural number `N` (possibly `0`; `W 0 = 0`) such that every 2-colouri
 -/
 noncomputable abbrev W : ℕ → ℕ := monoAPNumber 2
 
-lemma W_mem_monoAP_guarantee_set (k : ℕ) :
-    W k ∈ monoAP_guarantee_set 2 k := by
-  exact Nat.sInf_mem (monoAP_guarantee_set_two_nonempty k)
-
 lemma two_mul_sub_one_le_W (k : ℕ) (hk : 1 ≤ k) : 2 * k - 1 ≤ W k := by
   apply le_W_of_bad_colorings
   intro N hN

@@ -12,6 +12,7 @@ public import CSLibExt.Databases.ConjunctiveQueriesConstants
 public import Mathlib.Data.Finset.Card
 import Mathlib.Algebra.Order.BigOperators.Group.List
 import Mathlib.Algebra.Order.Group.Nat
+import Mathlib.Dynamics.PeriodicPts.Lemmas
 
 /-!
 # Minimizations and cores of conjunctive queries, and containment of unions
@@ -78,18 +79,12 @@ theorem Term.subst_subst (h g : ℕ → Term) (t : Term) :
 theorem Term.subst_var (t : Term) : t.subst Term.var = t := by
   cases t <;> rfl
 
-/-- Mapping `Term.subst Term.var` over a term list is the identity. -/
-private theorem map_subst_var (l : List Term) : l.map (Term.subst Term.var) = l := by
-  have h : Term.subst Term.var = id := funext fun t => Term.subst_var t
-  rw [h, List.map_id]
-
 /-- **Identity homomorphism.** Every query maps to itself by the map sending each variable to
 itself. -/
 theorem Hom.refl (Q : Query) : Hom Q Q Term.var := by
-  refine ⟨map_subst_var Q.head, ?_⟩
+  refine ⟨List.map_id'' Term.subst_var Q.head, ?_⟩
   intro a ha
-  have h2 := map_subst_var a.2
-  rw [h2]
+  rw [List.map_id'' Term.subst_var]
   exact ha
 
 /-- **Homomorphisms compose.** If `h` maps `Q₁` to `Q₂` and `g` maps `Q₂` to `Q₃` (heads onto
@@ -170,11 +165,6 @@ theorem Equivalent.trans {Q Q' Q'' : Query} (h1 : Equivalent Q Q')
     obtain ⟨υ, hυ, hh2⟩ := h1.2 D τ hτ
     exact ⟨υ, hυ, hh2.trans hh1⟩
 
-/-- Two queries with homomorphisms both ways are equivalent. -/
-private theorem Equivalent.of_hom_hom {Q Q' : Query} {h g : ℕ → Term} (hh : Hom Q Q' h)
-    (hg : Hom Q' Q g) : Equivalent Q Q' :=
-  ⟨(contained_iff_hom Q Q').mpr ⟨g, hg⟩, (contained_iff_hom Q' Q).mpr ⟨h, hh⟩⟩
-
 /-- **Admissibility is closed under equivalence.** If `Q` is admissible over `S` and `Q'` is
 equivalent to `Q`, then `Q'` is admissible over `S`: its body is nonempty, its head is made of
 variables that occur in its body, and its body atoms name relations of `S` with their arities. -/
@@ -234,47 +224,27 @@ theorem isMinimization_iff_native {S : Schema} {Q Q' : Query} (hQ : Q.Admissible
   · rintro ⟨hE, hmin⟩
     exact ⟨hQ.of_equivalent hE, hE, fun Q'' _ hE' => hmin Q'' hE'⟩
 
-/-- Membership in the atom set is membership in the body list. -/
-private theorem mem_atoms_iff {Q : Query} {x : ℕ × List Term} :
-    x ∈ Q.atoms ↔ x ∈ Q.body :=
-  List.mem_toFinset
-
 /-- A query maps back by the identity when it shares the head list and its atoms are
 included. -/
 private theorem hom_var_of_head_atoms {Q' Q : Query} (hhead : Q'.head = Q.head)
     (hsub : Q'.atoms ⊆ Q.atoms) : Hom Q' Q Term.var := by
   constructor
-  · rw [map_subst_var, hhead]
+  · rw [List.map_id'' Term.subst_var, hhead]
   · intro a ha
-    have haQ : a ∈ Q.body := List.mem_toFinset.mp (hsub (List.mem_toFinset.mpr ha))
-    have h2 := map_subst_var a.2
-    rw [h2]
-    exact haQ
+    rw [List.map_id'' Term.subst_var]
+    exact List.mem_toFinset.mp (hsub (List.mem_toFinset.mpr ha))
 
 /-- The image of `Q''` under `g`, with head list `H`: each body atom `a` of `Q''` becomes
 `(a.1, a.2.map (Term.subst g))`. Used for minimization arguments. -/
 private def imageQuery (H : List Term) (Q'' : Query) (g : ℕ → Term) : Query :=
   ⟨H, Q''.body.map fun a => (a.1, a.2.map (Term.subst g))⟩
 
-/-- The head list of an image query. -/
-private theorem imageQuery_head (H : List Term) (Q'' : Query) (g : ℕ → Term) :
-    (imageQuery H Q'' g).head = H :=
-  rfl
-
-/-- The body of an image query. -/
-private theorem imageQuery_body (H : List Term) (Q'' : Query) (g : ℕ → Term) :
-    (imageQuery H Q'' g).body =
-      Q''.body.map fun a => (a.1, a.2.map (Term.subst g)) :=
-  rfl
-
 /-- The atoms of the image of `Q''` under a homomorphism into `Q'` are atoms of `Q'`. -/
 private theorem imageQuery_atoms_subset {H : List Term} {Q' Q'' : Query} {g : ℕ → Term}
     (hg : Hom Q'' Q' g) : (imageQuery H Q'' g).atoms ⊆ Q'.atoms := by
   intro x hx
-  rw [mem_atoms_iff, imageQuery_body, List.mem_map] at hx
-  obtain ⟨a, ha, rfl⟩ := hx
-  rw [mem_atoms_iff]
-  exact hg.2 a ha
+  obtain ⟨a, ha, rfl⟩ := List.mem_map.mp (List.mem_toFinset.mp hx)
+  exact List.mem_toFinset.mpr (hg.2 a ha)
 
 /-- The image of `Q''` has at most as many distinct atoms as `Q''`, since its atoms are the
 image of the atoms of `Q''` under the atom map. -/
@@ -283,21 +253,14 @@ private theorem imageQuery_card_le {H : List Term} {Q'' : Query} {g : ℕ → Te
   have hsub : (imageQuery H Q'' g).atoms ⊆
       Q''.atoms.image (fun a : ℕ × List Term => (a.1, a.2.map (Term.subst g))) := by
     intro x hx
-    rw [mem_atoms_iff, imageQuery_body, List.mem_map] at hx
-    obtain ⟨a, ha, rfl⟩ := hx
-    rw [Finset.mem_image]
-    exact ⟨a, List.mem_toFinset.mpr ha, rfl⟩
+    obtain ⟨a, ha, rfl⟩ := List.mem_map.mp (List.mem_toFinset.mp hx)
+    exact Finset.mem_image.mpr ⟨a, List.mem_toFinset.mpr ha, rfl⟩
   exact (Finset.card_le_card hsub).trans Finset.card_image_le
 
 /-- The homomorphism into the image: `Q''` maps to its own image under `g`. -/
 private theorem imageQuery_hom {Q' Q'' : Query} {g : ℕ → Term} (hg : Hom Q'' Q' g) :
-    Hom Q'' (imageQuery Q'.head Q'' g) g := by
-  constructor
-  · rw [imageQuery_head]
-    exact hg.1
-  · intro a ha
-    rw [imageQuery_body, List.mem_map]
-    exact ⟨a, ha, rfl⟩
+    Hom Q'' (imageQuery Q'.head Q'' g) g :=
+  ⟨hg.1, fun a ha => List.mem_map.mpr ⟨a, ha, rfl⟩⟩
 
 /-- The image of `Q''` under a homomorphism into a minimal query `Q'` covers all atoms of
 `Q'`: it is equivalent to `Q'` and admissible, so minimality forces the atom sets equal. -/
@@ -312,7 +275,7 @@ private theorem imageQuery_atoms_eq {S : Schema} {Q' Q'' : Query} {hm hr : ℕ �
   have hkm : Hom (imageQuery Q'.head Q'' hm) Q' Term.var :=
     hom_var_of_head_atoms rfl hsub
   have hequiv : Equivalent Q' (imageQuery Q'.head Q'' hm) :=
-    Equivalent.of_hom_hom (Hom.comp hrh hmk) hkm
+    (equivalent_iff_hom _ _).mpr ⟨⟨_, hkm⟩, ⟨_, Hom.comp hrh hmk⟩⟩
   have hge : Q'.size ≤ (imageQuery Q'.head Q'' hm).size :=
     hmin _ (hadm.of_equivalent hequiv) hequiv
   exact Finset.eq_of_subset_of_card_le hsub hge
@@ -368,17 +331,15 @@ exists, and it is admissible over `S`. -/
 theorem exists_isCore {S : Schema} {Q : Query} (hQ : Q.Admissible S) :
     ∃ Q', IsCore Q' Q ∧ Q'.Admissible S := by
   obtain ⟨C, hC⟩ := exists_core_of Q
-  obtain ⟨_, hhom⟩ := hC.2.2.1
-  exact ⟨C, hC, hQ.of_equivalent
-    (Equivalent.of_hom_hom hhom (hom_var_of_head_atoms hC.1 hC.2.1))⟩
+  refine ⟨C, hC, hQ.of_equivalent ((equivalent_iff_hom _ _).mpr ?_)⟩
+  exact ⟨⟨_, hom_var_of_head_atoms hC.1 hC.2.1⟩, hC.2.2.1⟩
 
 /-- **Every core is a minimization.** If `Q` is admissible over `S` and `Q'` is a core of `Q`,
 then `Q'` is a minimization of `Q` over `S`. -/
 theorem IsCore.isMinimization {S : Schema} {Q Q' : Query} (hQ : Q.Admissible S)
     (hC : IsCore Q' Q) : IsMinimization S Q' Q := by
   refine (isMinimization_iff_native hQ).mpr ⟨?_, ?_⟩
-  · obtain ⟨_, hhom⟩ := hC.2.2.1
-    exact Equivalent.of_hom_hom hhom (hom_var_of_head_atoms hC.1 hC.2.1)
+  · exact (equivalent_iff_hom _ _).mpr ⟨⟨_, hom_var_of_head_atoms hC.1 hC.2.1⟩, hC.2.2.1⟩
   · intro Q'' hE
     by_contra hcon
     rw [not_le] at hcon
@@ -426,87 +387,6 @@ private theorem Term.getVar?_eq_some {t : Term} {v : ℕ} :
 private def Query.vars (Q : Query) : Finset ℕ :=
   ((Q.head ++ Q.body.flatMap (fun a => a.2)).filterMap Term.getVar?).toFinset
 
-/-- The edge set of the variable-hitting relation: pairs `(u, w)` with `u ∈ V₁`, `w ∈ V₂`
-and `m u = var w`, as a finset built from the product list. -/
-private noncomputable def hitEdges (V₁ V₂ : Finset ℕ) (m : ℕ → Term) : Finset (ℕ × ℕ) :=
-  ((V₁.toList.flatMap fun u => V₂.toList.map fun w => (u, w)).filter
-    fun p => decide (m p.1 = .var p.2)).toFinset
-
-/-- Membership in the edge set. -/
-private theorem mem_hitEdges {V₁ V₂ : Finset ℕ} {m : ℕ → Term} {p : ℕ × ℕ} :
-    p ∈ hitEdges V₁ V₂ m ↔ p.1 ∈ V₁ ∧ p.2 ∈ V₂ ∧ m p.1 = .var p.2 := by
-  unfold hitEdges
-  rw [List.mem_toFinset, List.mem_filter, List.mem_flatMap]
-  constructor
-  · intro h
-    obtain ⟨⟨u, hu, hpu⟩, hdec⟩ := h
-    rw [List.mem_map] at hpu
-    obtain ⟨w, hw, huw⟩ := hpu
-    subst huw
-    exact ⟨Finset.mem_toList.mp hu, Finset.mem_toList.mp hw, of_decide_eq_true hdec⟩
-  · intro h
-    obtain ⟨hu, hw, heq⟩ := h
-    refine ⟨⟨p.1, Finset.mem_toList.mpr hu, ?_⟩, decide_eq_true heq⟩
-    rw [List.mem_map]
-    exact ⟨p.2, Finset.mem_toList.mpr hw, Prod.mk.eta⟩
-
-/-- First projection is injective on hitting edges: an edge is determined by its source,
-since the target is forced by the map. -/
-private theorem hitEdges_injOn_fst (V₁ V₂ : Finset ℕ) (m : ℕ → Term) :
-    Set.InjOn (Prod.fst : ℕ × ℕ → ℕ) ↑(hitEdges V₁ V₂ m) := by
-  intro x hx y hy hxy
-  have hx' := mem_hitEdges.mp (Finset.mem_coe.mp hx)
-  have hy' := mem_hitEdges.mp (Finset.mem_coe.mp hy)
-  obtain ⟨-, -, hxeq⟩ := hx'
-  obtain ⟨-, -, hyeq⟩ := hy'
-  have h2 : x.2 = y.2 := by
-    have e : Term.var x.2 = Term.var y.2 := by rw [← hxeq, ← hyeq, hxy]
-    exact Term.var.inj e
-  exact Prod.ext hxy h2
-
-/-- Edge counting: every variable of `V₂` hit from `V₁` gives `|V₂| ≤ |E| ≤ |V₁|`. -/
-private theorem hitEdges_card {V₁ V₂ : Finset ℕ} {m : ℕ → Term}
-    (hhit : ∀ w ∈ V₂, ∃ u ∈ V₁, m u = .var w) :
-    V₂.card ≤ (hitEdges V₁ V₂ m).card ∧ (hitEdges V₁ V₂ m).card ≤ V₁.card := by
-  constructor
-  · have hsub : V₂ ⊆ (hitEdges V₁ V₂ m).image Prod.snd := by
-      intro w hw
-      rw [Finset.mem_image]
-      obtain ⟨u, hu, huw⟩ := hhit w hw
-      exact ⟨(u, w), mem_hitEdges.mpr ⟨hu, hw, huw⟩, rfl⟩
-    exact (Finset.card_le_card hsub).trans Finset.card_image_le
-  · exact Finset.card_le_card_of_injOn Prod.fst
-      (fun x hx => Finset.mem_coe.mpr (mem_hitEdges.mp (Finset.mem_coe.mp hx)).1)
-      (hitEdges_injOn_fst V₁ V₂ m)
-
-/-- If every variable of `V₂` is hit by `m` from `V₁` and the two sets have the same size,
-then `m` maps every variable of `V₁` to a variable: otherwise the edges would land in a
-smaller set. -/
-private theorem maps_to_var_of_hit {V₁ V₂ : Finset ℕ} {m : ℕ → Term}
-    (hhit : ∀ w ∈ V₂, ∃ u ∈ V₁, m u = .var w) (heq : V₁.card = V₂.card) :
-    ∀ u ∈ V₁, ∃ w, m u = .var w := by
-  obtain ⟨hle1, hle2⟩ := hitEdges_card hhit
-  have hEeq : (hitEdges V₁ V₂ m).card = V₁.card := by omega
-  intro u₀ hu₀
-  by_contra hcon
-  have hcon' : ∀ w, m u₀ ≠ .var w := fun w hw => hcon ⟨w, hw⟩
-  have hmaps : Set.MapsTo (Prod.fst : ℕ × ℕ → ℕ) ↑(hitEdges V₁ V₂ m) ↑(V₁ \ {u₀}) := by
-    intro x hx
-    have hx' := mem_hitEdges.mp (Finset.mem_coe.mp hx)
-    obtain ⟨hx1, -, hxeq⟩ := hx'
-    rw [Finset.mem_coe, Finset.mem_sdiff, Finset.mem_singleton]
-    refine ⟨hx1, ?_⟩
-    intro hcon2
-    have hxeq' : m u₀ = .var x.2 := by
-      rw [← hcon2]
-      exact hxeq
-    exact hcon' _ hxeq'
-  have hle := Finset.card_le_card_of_injOn Prod.fst hmaps (hitEdges_injOn_fst V₁ V₂ m)
-  have hsdiff : (V₁ \ {u₀}).card = V₁.card - 1 := by
-    rw [Finset.sdiff_singleton_eq_erase, Finset.card_erase_of_mem hu₀]
-  have hpos : 1 ≤ V₁.card := Finset.card_pos.mpr ⟨u₀, hu₀⟩
-  omega
-
 /-- Iterating the endomorphism `v ↦ (h v).subst g` on terms, starting from variables. -/
 private def termIterate (h g : ℕ → Term) : ℕ → ℕ → Term
   | 0, v => .var v
@@ -518,114 +398,12 @@ point is periodic (pigeonhole on its orbit), and `L` is a common multiple of the
 private theorem exists_iterate_id {V : Finset ℕ} {F : ℕ → ℕ}
     (hmaps : ∀ u ∈ V, F u ∈ V) (hinj : Set.InjOn F ↑V) :
     ∃ L, 1 ≤ L ∧ ∀ u ∈ V, Nat.iterate F L u = u := by
-  have hmapsIt : ∀ k u, u ∈ V → Nat.iterate F k u ∈ V := by
-    intro k
-    induction k with
-    | zero => intro u hu; exact hu
-    | succ k ih =>
-      intro u hu
-      rw [Function.iterate_succ_apply']
-      exact hmaps _ (ih u hu)
-  have hpeel : ∀ k x, x ∈ V → ∀ y ∈ V, Nat.iterate F k x = Nat.iterate F k y → x = y := by
-    intro k
-    induction k with
-    | zero =>
-      intro x _ y _ hxy
-      exact hxy
-    | succ k ih =>
-      intro x hx y hy hxy
-      rw [Function.iterate_succ_apply', Function.iterate_succ_apply'] at hxy
-      have hFx : Nat.iterate F k x ∈ V := hmapsIt k x hx
-      have hFy : Nat.iterate F k y ∈ V := hmapsIt k y hy
-      have e := hinj (Finset.mem_coe.mpr hFx) (Finset.mem_coe.mpr hFy) hxy
-      exact ih x hx y hy e
-  have hper : ∀ u ∈ V, ∃ n, 1 ≤ n ∧ Nat.iterate F n u = u := by
-    intro u hu
-    have hcard : V.card < (Finset.range (V.card + 1)).card := by
-      rw [Finset.card_range]
-      omega
-    have hmaps' : Set.MapsTo (fun k => Nat.iterate F k u) ↑(Finset.range (V.card + 1))
-        ↑V := by
-      intro k _
-      exact Finset.mem_coe.mpr (hmapsIt k u hu)
-    obtain ⟨a, _, b, _, hne, heq⟩ :=
-      Finset.exists_ne_map_eq_of_card_lt_of_maps_to hcard hmaps'
-    rcases lt_or_gt_of_ne hne with hlt | hgt
-    · refine ⟨b - a, by omega, ?_⟩
-      have hba : b = a + (b - a) := (Nat.add_sub_cancel' hlt.le).symm
-      have heq' : Nat.iterate F a u = Nat.iterate F (a + (b - a)) u := by
-        rw [← hba]
-        exact heq
-      rw [Function.iterate_add_apply] at heq'
-      have hmem : Nat.iterate F (b - a) u ∈ V := hmapsIt _ u hu
-      have e := hpeel a u hu _ hmem heq'
-      exact e.symm
-    · refine ⟨a - b, by omega, ?_⟩
-      have hab : a = b + (a - b) := (Nat.add_sub_cancel' hgt.le).symm
-      have heq' : Nat.iterate F b u = Nat.iterate F (b + (a - b)) u := by
-        rw [← hab]
-        exact heq.symm
-      rw [Function.iterate_add_apply] at heq'
-      have hmem : Nat.iterate F (a - b) u ∈ V := hmapsIt _ u hu
-      have e := hpeel b u hu _ hmem heq'
-      exact e.symm
-  have hcoll : ∀ u, ∃ n, u ∈ V → 1 ≤ n ∧ Nat.iterate F n u = u := by
-    intro u
-    by_cases hu : u ∈ V
-    · obtain ⟨n, hn1, hnn⟩ := hper u hu
-      exact ⟨n, fun _ => ⟨hn1, hnn⟩⟩
-    · exact ⟨1, fun hcon => absurd hcon hu⟩
-  obtain ⟨P, hP⟩ := Classical.skolem.mp hcoll
-  have hpos : ∀ x ∈ V.toList.map P, 1 ≤ x := by
-    intro x hx
-    rw [List.mem_map] at hx
-    obtain ⟨u, hu, rfl⟩ := hx
-    exact (hP u (Finset.mem_toList.mp hu)).1
-  have hgen1 : ∀ l : List ℕ, (∀ x ∈ l, 1 ≤ x) → 1 ≤ l.prod := by
-    intro l
-    induction l with
-    | nil => intro _; simp
-    | cons b bs ih =>
-      intro h
-      rw [List.prod_cons]
-      have hb : 1 ≤ b := h b (by simp)
-      have hbs : 1 ≤ bs.prod := ih (fun x hx => h x (List.mem_cons.mpr (Or.inr hx)))
-      exact Nat.mul_le_mul hb hbs
-  have hL1 : 1 ≤ (V.toList.map P).prod := hgen1 _ hpos
-  have hgenDvd : ∀ l : List ℕ, ∀ a ∈ l, a ∣ l.prod := by
-    intro l
-    induction l with
-    | nil =>
-      intro a ha
-      simp at ha
-    | cons b bs ih =>
-      intro a ha
-      rw [List.mem_cons] at ha
-      rcases ha with rfl | hmem
-      · rw [List.prod_cons]
-        exact ⟨bs.prod, rfl⟩
-      · rw [List.prod_cons]
-        obtain ⟨k, hk⟩ := ih a hmem
-        exact ⟨b * k, by rw [hk]; exact Nat.mul_left_comm b a k⟩
-  have hdvd : ∀ u ∈ V, P u ∣ (V.toList.map P).prod := by
-    intro u hu
-    exact hgenDvd _ _ (List.mem_map.mpr ⟨u, Finset.mem_toList.mpr hu, rfl⟩)
-  refine ⟨(V.toList.map P).prod, hL1, ?_⟩
+  have hV : Set.MapsTo F ↑V ↑V := fun ⦃u⦄ hu => hmaps u hu
+  have hid := Function.injective_iff_iterate_factorial_card_eq_id.mp (hV.restrict_inj.mpr hinj)
+  refine ⟨Nat.factorial (Fintype.card (V : Set ℕ)), Nat.factorial_pos _, ?_⟩
   intro u hu
-  obtain ⟨k, hk⟩ := hdvd u hu
-  have hPu := (hP u hu).2
-  have hmul : ∀ j, Nat.iterate F (P u * j) u = u := by
-    intro j
-    induction j with
-    | zero =>
-      change Nat.iterate F 0 u = u
-      exact Function.iterate_zero_apply F u
-    | succ j ih =>
-      have e : P u * (j + 1) = P u + P u * j := by rw [Nat.mul_succ, Nat.add_comm]
-      rw [e, Function.iterate_add_apply, ih]
-      exact hPu
-  rw [hk]
-  exact hmul k
+  exact (hV.coe_iterate_restrict ⟨u, hu⟩ _).symm.trans
+    (congrArg Subtype.val (congrFun hid ⟨u, hu⟩))
 
 /-- The variable `v` occurs in `Q`, in its head or in one of its body atoms. -/
 def Query.HasVar (Q : Query) (v : ℕ) : Prop :=
@@ -674,8 +452,7 @@ private theorem hit_of_atoms_eq {S : Schema} {Q' Q'' : Query} {hm : ℕ → Term
   have haM : a ∈ (imageQuery Q'.head Q'' hm).atoms := by
     rw [hatoms]
     exact List.mem_toFinset.mpr ha
-  rw [mem_atoms_iff, imageQuery_body, List.mem_map] at haM
-  obtain ⟨b, hb, rfl⟩ := haM
+  obtain ⟨b, hb, rfl⟩ := List.mem_map.mp (List.mem_toFinset.mp haM)
   have hmem' : Term.var w ∈ b.2.map (Term.subst hm) := hmem
   obtain ⟨t, ht, hteq⟩ := List.mem_map.mp hmem'
   cases t with
@@ -735,11 +512,28 @@ theorem IsMinimization.iso {S : Schema} {Q Q₁ Q₂ : Query} (h₁ : IsMinimiza
     hit_of_atoms_eq hadm₂ hatoms_h
   have hhit_g : ∀ v ∈ Q₁.vars, ∃ w ∈ Q₂.vars, g w = .var v :=
     hit_of_atoms_eq hadm₁ hatoms_g
-  obtain ⟨hle1, hle2⟩ := hitEdges_card hhit_h
-  obtain ⟨hle3, hle4⟩ := hitEdges_card hhit_g
-  have hVeq : Q₁.vars.card = Q₂.vars.card := by omega
-  have hvar_h : ∀ u ∈ Q₁.vars, ∃ w, h u = .var w := maps_to_var_of_hit hhit_h hVeq
-  have hvar_g : ∀ w ∈ Q₂.vars, ∃ v, g w = .var v := maps_to_var_of_hit hhit_g hVeq.symm
+  have hsub_h : Q₂.vars.image Term.var ⊆ Q₁.vars.image h :=
+    Finset.image_subset_iff.mpr fun w hw => Finset.mem_image.mpr (hhit_h w hw)
+  have hsub_g : Q₁.vars.image Term.var ⊆ Q₂.vars.image g :=
+    Finset.image_subset_iff.mpr fun v hv => Finset.mem_image.mpr (hhit_g v hv)
+  have hcard (V : Finset ℕ) : (V.image Term.var).card = V.card :=
+    Finset.card_image_of_injective _ fun _ _ => Term.var.inj
+  have mapsToVar {V W : Finset ℕ} {m n : ℕ → Term}
+      (hm : W.image Term.var ⊆ V.image m) (hn : V.image Term.var ⊆ W.image n) :
+      ∀ u ∈ V, ∃ w, m u = .var w := by
+    have heq : W.image Term.var = V.image m := by
+      apply Finset.eq_of_subset_of_card_le hm
+      calc
+        (V.image m).card ≤ V.card := Finset.card_image_le
+        _ = (V.image Term.var).card := (hcard V).symm
+        _ ≤ (W.image n).card := Finset.card_le_card hn
+        _ ≤ W.card := Finset.card_image_le
+        _ = (W.image Term.var).card := (hcard W).symm
+    intro u hu
+    obtain ⟨w, -, hw⟩ := Finset.mem_image.mp (heq.symm.subset (Finset.mem_image_of_mem m hu))
+    exact ⟨w, hw.symm⟩
+  have hvar_h := mapsToVar hsub_h hsub_g
+  have hvar_g := mapsToVar hsub_g hsub_h
   have hH : ∀ u ∈ Q₁.vars, ∃ w, w ∈ Q₂.vars ∧ h u = .var w := by
     intro u hu
     obtain ⟨w, hw⟩ := hvar_h u hu

@@ -19,11 +19,17 @@ This proves the existence part of the conjecture that permanence of the infected
 
 ## Depends on
 
-- [Threshold dynamics of compartmental epidemic models in periodic environments](../../../../../../epidemiology/reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/threshold-dynamics-in-periodic-environments.md)
+- [Next-generation operator and reproduction number in a periodic environment](../../../../../../epidemiology/reproduction-numbers/basic-reproduction-number-in-periodic-environments/next-generation-operator-in-a-periodic-environment.md)
+- [The periodic reproduction number and the Floquet multipliers of the infected subsystem](../../../../../../epidemiology/reproduction-numbers/basic-reproduction-number-in-periodic-environments/periodic-reproduction-number-by-floquet-multipliers.md)
+
+## Proof depends on
+
+- [Disease-free periodic orbits of the periodic eco-epidemic model](disease-free-orbits-of-the-periodic-eco-epidemic-model.md), for items 1 and 3
+- [The linear periodic equation with supply and loss](linear-periodic-supply-and-loss-equation.md) and [the periodic logistic equation with variable self-limitation](periodic-logistic-equation-with-variable-self-limitation.md), for $s_0$, $y_0$ and the reduced system
 
 ## Expansion
 
-On the disease-free face the equations decouple into the linear periodic equation for $S$ and the periodic logistic equation for $Y$, each with a unique globally attracting positive periodic solution. Linearizing the $I$-equation along $\mathcal{O}_2$ gives $I' = (\beta s_0 - c - \eta y_0) I$, whose Floquet exponent is $\overline{\beta s_0} - \overline c - \overline{\eta y_0}$, positive iff $\mathcal{R} > 1$; for $\mathcal{R} \le 1$ a comparison argument drives $I \to 0$ and the asymptotically periodic reduced system then converges to the disease-free orbit. For the endemic orbit, substitute $S = e^{u_1}$, $I = e^{u_2}$, $Y = e^{u_3}$ and apply Mawhin's continuation theorem: the operator $u \mapsto u'$ on $\omega$-periodic functions is Fredholm of index zero, a priori bounds on solutions of the homotopy $u' = \lambda N(u)$ built from period averages and $\mathcal{R} > 1$ define a bounded open set avoiding solutions on its boundary, and the Brouwer degree of the averaged vector field on the kernel (constants) is nonzero.
+The disease-free orbits and the dynamics on the disease-free face, items 1 and 3, have pages of their own, listed above; on that face the equations decouple into the linear periodic equation for $S$, whose positive periodic solution attracts every solution, and the periodic logistic equation for $Y$, whose positive periodic solution attracts every solution with a positive start, while the solution with $Y(0)=0$ stays $0$. What is left are items 2 and 4. Linearizing the $I$-equation along $\mathcal{O}_2$ gives $I' = (\beta s_0 - c - \eta y_0) I$, whose Floquet exponent is $\overline{\beta s_0} - \overline c - \overline{\eta y_0}$, positive iff $\mathcal{R} > 1$; for $\mathcal{R} \le 1$ a comparison argument drives $I \to 0$ and the asymptotically periodic reduced system then converges to the disease-free orbit. For the endemic orbit, substitute $S = e^{u_1}$, $I = e^{u_2}$, $Y = e^{u_3}$ and apply Mawhin's continuation theorem: the operator $u \mapsto u'$ on $\omega$-periodic functions is Fredholm of index zero, a priori bounds on solutions of the homotopy $u' = \lambda N(u)$ built from period averages and $\mathcal{R} > 1$ define a bounded open set avoiding solutions on its boundary, and the Brouwer degree of the averaged vector field on the kernel (constants) is nonzero.
 
 ## Sources
 

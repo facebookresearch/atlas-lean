@@ -31,11 +31,7 @@ and $\mathcal{U}(\mathfrak{g})$ the enveloping algebra.
 
 ## Expansion
 
-A good expansion has pages for the algebra of bi-$K$-finite distributions supported in $K$ with the
-multiplier action of $\mathcal{U}(\mathfrak{g})$, for its description through
-$\mathcal{U}(\mathfrak{g}) \otimes_{\mathcal{U}(\mathfrak{k})} \mathcal{A}(K)$, for the idempotents of irreducible
-$K$-types, and for the equivalence of module categories, each citing a pinned source with locators
-besides the one below.
+The unital-corner lemma isolates the directed-union statement. The remaining pages should treat the enveloping algebra’s left and right multiplier actions, the balanced tensor-product isomorphism, the normalized irreducible $K$-type projectors and their finite sums, and the equivalence between $(\mathfrak{g},K)$-modules and nondegenerate Hecke modules. Each remaining page should cite a pinned source with exact locators in addition to Cogdell.
 
 ## Depends on
 
@@ -47,14 +43,15 @@ besides the one below.
 ## Proof depends on
 
 - [Vector-valued integrals and distributions on Lie groups](../../lie-and-topological-representations/vector-valued-integrals-and-distributions-on-lie-groups.md), for the structure of distributions supported in $K$, through normal derivatives transverse to $K$, for the description of $\mathcal{H}(G, K)$ through $\mathcal{U}(\mathfrak{g}) \otimes_{\mathcal{U}(\mathfrak{k})} \mathcal{A}(K)$, with the product computed among distributions
-- [Poincaré–Birkhoff–Witt theorem](../../../Algebra/nonassociative-algebras/poincare-birkhoff-witt-theorem.md), for the freeness of $U(\mathfrak{g})$ over $U(\mathfrak{k})$, through the ordered monomials in a basis of $\mathfrak{g}$ extending one of $\mathfrak{k}$, in that description
+- [Ordered Basis](../../../Algebra/not-yet-classified/basis/ordered-basis.md), for the freeness of $U(\mathfrak{g})$ over $U(\mathfrak{k})$, through the ordered monomials in a basis of $\mathfrak{g}$ extending one of $\mathfrak{k}$, in that description
 - [Unitary representations of locally compact groups and representations of compact groups](../../lie-and-topological-representations/unitary-representations-and-representations-of-compact-groups.md), for the Schur orthogonality relations for the characters of irreducible representations of a compact group, for the idempotents $\xi_\tau$
+- [Unital corners of the archimedean Hecke algebra](unital-corners-of-the-archimedean-hecke-algebra.md), for the directed union of corners and the identity of each corner
 
 ## Sources
 
 - J. W. Cogdell, "Lectures on L-functions, converse theorems, and functoriality for GL_n", in
   *Lectures on Automorphic L-functions*, Fields Institute Monographs 20, American Mathematical Society,
-  2004; author's version <https://people.math.osu.edu/cogdell.1/fields-www.pdf>: Lecture 3, §1.0.1,
+  2004; author's version: Lecture 3, §1.0.1,
   pp. 21–22 (the local Hecke algebras as idempotented algebras without identity; at an archimedean place
   "the convolution algebra of bi-$K_v$-finite distributions on $G_v$ with support in $K_v$", with the
   shorthand $\mathcal{H}_v = \mathcal{U}(\mathfrak{g}_v) \otimes_{\mathcal{U}(\mathfrak{k}_v)} \mathcal{A}(K_v)$ and fundamental

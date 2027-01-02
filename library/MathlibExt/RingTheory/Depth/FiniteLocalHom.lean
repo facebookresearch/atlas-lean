@@ -36,9 +36,9 @@ import Mathlib.RingTheory.Ideal.GoingUp
 import Mathlib.RingTheory.IntegralClosure.Algebra.Basic
 import Mathlib.RingTheory.Ideal.AssociatedPrime.Finiteness
 import Mathlib.RingTheory.LocalRing.RingHom.Basic
-import Mathlib.RingTheory.Regular.Category
 import Mathlib.RingTheory.Regular.IsSMulRegular
 import Mathlib.RingTheory.Regular.RegularSequence
+import MathlibExt.RingTheory.Depth.QuotSMulTop
 
 @[expose] public section
 
@@ -81,54 +81,6 @@ private lemma le_depth_of_exists_isRegular {rs : List T}
   rw [IsLocalRing.depth_eq_sSup_length_isRegular]
   apply le_sSup
   exact ⟨rs, hreg, hmem, rfl⟩
-
-omit [IsLocalRing T] [IsNoetherianRing T] in
-private lemma natCast_le_moduleCat_depth {P Q : ModuleCat.{w} T} {n : ℕ}
-    (h : ∀ i < n, Subsingleton (CategoryTheory.Abelian.Ext P Q i)) :
-    (n : ℕ∞) ≤ P.depth Q := by
-  by_contra hlt
-  push Not at hlt
-  have htop : P.depth Q ≠ ⊤ := by
-    intro htop
-    rw [htop] at hlt
-    exact (lt_irrefl (⊤ : ℕ∞)) (lt_of_lt_of_le hlt le_top)
-  obtain ⟨m, hm⟩ := WithTop.ne_top_iff_exists.mp htop
-  have hmn : m < n := by
-    rw [← hm] at hlt
-    exact Nat.cast_lt.mp hlt
-  have hdepth := (ModuleCat.depth_eq_iff P Q m).mp hm.symm
-  exact (not_nontrivial_iff_subsingleton.mpr (h m hmn)) hdepth.1
-
-omit [IsNoetherianRing T] [Module.Finite T M] in
-private lemma natCast_le_depth_quotSMulTop {x : T} (hreg : IsSMulRegular M x)
-    {n : ℕ} (hn : ((n + 1 : ℕ) : ℕ∞) ≤ IsLocalRing.depth (ModuleCat.of T M)) :
-    (n : ℕ∞) ≤ IsLocalRing.depth (ModuleCat.of T (QuotSMulTop x M)) := by
-  apply natCast_le_moduleCat_depth
-    (P := (↧(Shrink.{w} (T ⧸ maximalIdeal T)) : ModuleCat.{w} T))
-  intro i hi
-  have zero1 : CategoryTheory.Limits.IsZero
-      (AddCommGrpCat.of
-        (CategoryTheory.Abelian.Ext ↧(Shrink.{w} (T ⧸ maximalIdeal T))
-          (ModuleCat.of T M) i)) :=
-    AddCommGrpCat.isZero_of_iff_subsingleton.mpr
-      (ModuleCat.subsingleton_ext_of_lt_depth
-        (lt_of_lt_of_le (by exact_mod_cast (by omega : i < n + 1)) hn))
-  have zero2 : CategoryTheory.Limits.IsZero
-      (AddCommGrpCat.of
-        (CategoryTheory.Abelian.Ext ↧(Shrink.{w} (T ⧸ maximalIdeal T))
-          (ModuleCat.of T M) (i + 1))) :=
-    AddCommGrpCat.isZero_of_iff_subsingleton.mpr
-      (ModuleCat.subsingleton_ext_of_lt_depth
-        (lt_of_lt_of_le (by exact_mod_cast (by omega : i + 1 < n + 1)) hn))
-  have hS : (ModuleCat.smulShortComplex (ModuleCat.of T M) x).ShortExact :=
-    IsSMulRegular.smulShortComplex_shortExact (M := ModuleCat.of T M) hreg
-  exact AddCommGrpCat.subsingleton_of_isZero
-    (CategoryTheory.ShortComplex.Exact.isZero_of_both_isZero
-      ((CategoryTheory.Abelian.Ext.covariant_sequence_exact₃'
-        (↧(Shrink.{w} (T ⧸ maximalIdeal T)) : ModuleCat.{w} T)
-        hS)
-        i (i + 1) rfl)
-      zero1 zero2)
 
 end Helpers
 
@@ -285,8 +237,9 @@ public theorem _root_.IsLocalRing.depth_eq_depth_of_finite_of_isLocalHom :
         haveI : Nontrivial (QuotSMulTop (algebraMap R S x) N) :=
           nontrivial_quotSMulTop_of_mem_maximalIdeal N hymem
         have hquot : (n : ℕ∞) ≤
-            IsLocalRing.depth (ModuleCat.of S (QuotSMulTop (algebraMap R S x) N)) :=
-          ModuleDepthFiniteLocalHom.natCast_le_depth_quotSMulTop (T := S) (M := N) hyreg hnS
+            IsLocalRing.depth (ModuleCat.of S (QuotSMulTop (algebraMap R S x) N)) := by
+          rw [IsLocalRing.depth_quotSMulTop hymem hyreg]
+          simpa using tsub_le_tsub_right hnS 1
         obtain ⟨rsq, hrsqlen, hrsqmem, hrsqreg⟩ :=
           ModuleDepthFiniteLocalHom.exists_isRegular_of_le_depth (T := S)
             (M := QuotSMulTop (algebraMap R S x) N) hquot

@@ -258,6 +258,13 @@ private theorem pop_runs_nil {K : Type} [DecidableEq K]
     {k : K} {S : K → List Bool} (h : S k = []) : (pop k).Runs 1 S none S :=
   Code.atom_runs fun _ _ _ => ⟨false, by simp [TM2.stepAux, h]⟩
 
+/-- Popping `k` returns its top bit, if any, and leaves the bits below it. -/
+private theorem pop_runs {K : Type} [DecidableEq K] (k : K) (S : K → List Bool) :
+    (pop k).Runs 1 S (S k).head? (update S k (S k).tail) := by
+  cases h : S k with
+  | nil => exact (pop_runs_nil h).store (by rw [List.tail_nil, ← h, update_eq_self])
+  | cons x xs => exact pop_runs_cons h
+
 private theorem peek_runs_cons {K : Type} [DecidableEq K]
     {k : K} {x : Bool} {xs : List Bool} {S : K → List Bool}
     (h : S k = x :: xs) : (peek k).Runs 1 S (some x) S :=
@@ -317,13 +324,8 @@ private theorem drain_runs {K : Type} [DecidableEq K]
 private def drop {K : Type} (k : K) : Code K Unit := (pop k).bind fun _ => ret ()
 
 private theorem drop_runs {K : Type} [DecidableEq K] (k : K) (S : K → List Bool) :
-    (drop k).Runs 2 S () (update S k (S k).tail) := by
-  cases h : S k with
-  | nil =>
-    refine Code.Runs.of (Code.bind_runs (pop_runs_nil h) (ret_runs _ _)) le_rfl ?_
-    rw [List.tail_nil, ← h, update_eq_self]
-  | cons x xs =>
-    exact Code.Runs.of (Code.bind_runs (pop_runs_cons h) (ret_runs _ _)) le_rfl (by simp)
+    (drop k).Runs 2 S () (update S k (S k).tail) :=
+  Code.bind_runs (q := fun _ => ret ()) (pop_runs k S) (ret_runs _ _)
 
 /-- Pop every bit of `t`, pushing it onto both `a` and `u`. -/
 private def split {K : Type} (t a u : K) : Code K Unit :=
@@ -339,27 +341,13 @@ private theorem split_runs {K : Type} [DecidableEq K]
   | [], S, h => by
     refine Code.Runs.of (Code.loop_exit (Code.bind_runs (pop_runs_nil h) (ret_runs _ _)))
       (by simp) ?_
-    funext k
-    by_cases hk : k = u
-    · subst hk; simp
-    · by_cases hk' : k = a
-      · subst hk'; simp [hk]
-      · by_cases hk'' : k = t
-        · subst hk''; simp [hk, hk', h]
-        · simp [hk, hk', hk'']
+    store_ext
   | x :: xs, S, h => by
     refine Code.Runs.of (Code.loop_next (Code.bind_runs (pop_runs_cons h)
       (Code.seq_runs (push_runs a x _) (Code.seq_runs (push_runs u x _)
         (ret_runs (Sum.inl ()) _))))
       (split_runs hta htu hau xs _ (by simp [hta, htu]))) (by simp; omega) ?_
-    funext k
-    by_cases hk : k = u
-    · subst hk; simp [htu.symm, hau.symm]
-    · by_cases hk' : k = a
-      · subst hk'; simp [hk, hta.symm]
-      · by_cases hk'' : k = t
-        · subst hk''; simp [hk, hk']
-        · simp [hk, hk', hk'']
+    store_ext
 
 /-- Copy `a` onto `u` through the empty scratch stack `t`, keeping `a`. -/
 private def copy {K : Type}
@@ -367,18 +355,11 @@ private def copy {K : Type}
 
 private theorem copy_runs {K : Type} [DecidableEq K]
     {a u t : K} (hau : a ≠ u) (hat : a ≠ t) (hut : u ≠ t) {xs : List Bool}
-    {S : K → List Bool} (ha : S a = xs) (ht : S t = []) :
-    (copy a u t).Runs (7 * xs.length + 4) S () (update S u (xs ++ S u)) := by
+    {S : K → List Bool} (ha : S a = xs) (hu : S u = []) (ht : S t = []) :
+    (copy a u t).Runs (7 * xs.length + 4) S () (update S u xs) := by
   refine Code.Runs.of (Code.seq_runs (move_runs hat xs S ha)
     (split_runs hat.symm hut.symm hau xs.reverse _ (by simp [ht]))) (by simp; omega) ?_
-  funext k
-  by_cases hk : k = u
-  · subst hk; simp [hut, hau.symm]
-  · by_cases hk' : k = a
-    · subst hk'; simp [hk, hat, ha]
-    · by_cases hk'' : k = t
-      · subst hk''; simp [hk, hk', ht]
-      · simp [hk, hk', hk'']
+  store_ext
 
 /-- Pop one self-delimited block from `src`, pushing its payload onto `t` in reverse. -/
 private def unpack {K : Type} (src t : K) : Code K Unit :=
@@ -403,12 +384,7 @@ private theorem unpack_runs {K : Type} [DecidableEq K]
       (Code.bind_runs (pop_runs_cons (xs := delimit p ++ rest) (by simp))
         (Code.seq_runs (push_runs t x _) (ret_runs (Sum.inl ()) _))))
       (unpack_runs hst rest p _ (by simp [hst]))) (by simp; omega) ?_
-    funext k
-    by_cases hk : k = t
-    · subst hk; simp [hst.symm]
-    · by_cases hk' : k = src
-      · subst hk'; simp [hk]
-      · simp [hk, hk']
+    store_ext
 
 /-- Read one self-delimited block of `src` onto `dst` in order, through the empty stack `t`. -/
 private def readFrame {K : Type}
@@ -416,19 +392,12 @@ private def readFrame {K : Type}
 
 private theorem readFrame_runs {K : Type} [DecidableEq K]
     {src dst t : K} (hsd : src ≠ dst) (hst : src ≠ t) (hdt : dst ≠ t)
-    {p rest : List Bool} {S : K → List Bool} (h : S src = delimit p ++ rest) (ht : S t = []) :
-    (readFrame src dst t).Runs (7 * p.length + 4) S ()
-      (update (update S src rest) dst (p ++ S dst)) := by
+    {p rest : List Bool} {S : K → List Bool} (h : S src = delimit p ++ rest) (hd : S dst = [])
+    (ht : S t = []) :
+    (readFrame src dst t).Runs (7 * p.length + 4) S () (update (update S src rest) dst p) := by
   refine Code.Runs.of (Code.seq_runs (unpack_runs hst rest p S h)
     (move_runs hdt.symm p.reverse _ (by simp [ht]))) (by simp; omega) ?_
-  funext k
-  by_cases hk : k = dst
-  · subst hk; simp [hdt, hsd.symm]
-  · by_cases hk' : k = t
-    · subst hk'; simp [hk, ht, hst.symm]
-    · by_cases hk'' : k = src
-      · subst hk''; simp [hk, hk']
-      · simp [hk, hk', hk'']
+  store_ext
 
 /-- Pop every bit of `src`, pushing its self-delimited block onto `dst`, last symbol on top: the
 frame-emitting loop `emitFrame`. -/
@@ -528,6 +497,27 @@ private def subLoop {K : Type} (x y r : K) : Bool → Code K Bool :=
     | none, some c => (push r (c ^^ b)).seq (ret (Sum.inl (c || b)))
     | some a, some c => (push r (a ^^ c ^^ b)).seq (ret (Sum.inl (!a && (c || b) || a && c && b)))
 
+/-- One round of a loop that pops the operands `x` and `y`, either of which may be empty: if on
+the two popped values the round pushes the bit `d` onto `r` and goes on from state `s'`, and the
+loop from `s'` empties the rest of `x` and `y` and pushes the bits `l` onto `r`, then the loop from
+`s` empties `x` and `y` and pushes `d :: l`. -/
+private theorem serialLoop_next {K : Type} [DecidableEq K] {β : Type} {σ : Type} [Fintype σ]
+    {x y r : K} (hxy : x ≠ y) (hxr : x ≠ r) (hyr : y ≠ r)
+    {f : σ → Option Bool → Option Bool → Code K (σ ⊕ β)} {s s' : σ} {d : Bool} {l : List Bool}
+    {b : β} {B : ℕ} {S : K → List Bool}
+    (hf : f s (S x).head? (S y).head? = (push r d).seq (ret (Sum.inl s')))
+    (h : ∀ T, T x = (S x).tail → T y = (S y).tail →
+      (Code.loop (fun s => (pop x).bind fun ox => (pop y).bind fun oy => f s ox oy) s').Runs B T b
+        (update (update (update T x []) y []) r (l.reverse ++ T r))) :
+    (Code.loop (fun s => (pop x).bind fun ox => (pop y).bind fun oy => f s ox oy) s).Runs (B + 4)
+      S b (update (update (update S x []) y []) r ((d :: l).reverse ++ S r)) := by
+  have hy := pop_runs y (update S x (S x).tail)
+  rw [update_of_ne hxy.symm] at hy
+  refine Code.Runs.of (Code.loop_next (Code.bind_runs (pop_runs x S) (Code.bind_runs hy
+    (hf ▸ Code.seq_runs (push_runs r d _) (ret_runs (Sum.inl s') _))))
+    (h _ (by simp [hxr, hxy]) (by simp [hyr]))) (by omega) ?_
+  store_ext
+
 private theorem addLoop_runs {K : Type} [DecidableEq K] {x y r : K}
     (hxy : x ≠ y) (hxr : x ≠ r) (hyr : y ≠ r) :
     ∀ (c : Bool) (xs ys : List Bool) (S : K → List Bool), S x = xs → S y = ys →
@@ -544,49 +534,18 @@ private theorem addLoop_runs {K : Type} [DecidableEq K] {x y r : K}
           (ret_runs _ _))))) (by simp) ?_
       simp only [addB_nil_nil]
       store_ext
-  | c, a :: xs, [], S, hx, hy => by
-    refine Code.Runs.of (Code.loop_next (Code.bind_runs (pop_runs_cons hx)
-      (Code.bind_runs (pop_runs_nil (by simp [hxy.symm, hy]))
-        (Code.seq_runs (push_runs r (a ^^ c) _) (ret_runs (Sum.inl (a && c)) _))))
-      (addLoop_runs hxy hxr hyr (a && c) xs [] _ (by simp [hxr]) (by simp [hyr, hxy.symm, hy])))
-      (by simp; omega) ?_
-    funext k
-    by_cases hk : k = r
-    · subst hk; simp [addB_cons_nil, hxr.symm]
-    · by_cases hk' : k = y
-      · subst hk'; simp [hk]
-      · by_cases hk'' : k = x
-        · subst hk''; simp [hk, hk']
-        · simp [hk, hk', hk'']
-  | c, [], b :: ys, S, hx, hy => by
-    refine Code.Runs.of (Code.loop_next (Code.bind_runs (pop_runs_nil hx)
-      (Code.bind_runs (pop_runs_cons hy)
-        (Code.seq_runs (push_runs r (b ^^ c) _) (ret_runs (Sum.inl (b && c)) _))))
-      (addLoop_runs hxy hxr hyr (b && c) [] ys _ (by simp [hxr, hxy, hx]) (by simp [hyr])))
-      (by simp; omega) ?_
-    funext k
-    by_cases hk : k = r
-    · subst hk; simp [addB_nil_cons, hyr.symm]
-    · by_cases hk' : k = y
-      · subst hk'; simp [hk]
-      · by_cases hk'' : k = x
-        · subst hk''; simp [hk, hk']
-        · simp [hk, hk', hk'']
-  | c, a :: xs, b :: ys, S, hx, hy => by
-    refine Code.Runs.of (Code.loop_next (Code.bind_runs (pop_runs_cons hx)
-      (Code.bind_runs (pop_runs_cons (x := b) (xs := ys) (by simp [hxy.symm, hy]))
-        (Code.seq_runs (push_runs r (a ^^ b ^^ c) _)
-          (ret_runs (Sum.inl (a && b || (a ^^ b) && c)) _))))
-      (addLoop_runs hxy hxr hyr (a && b || (a ^^ b) && c) xs ys _ (by simp [hxr, hxy])
-        (by simp [hyr]))) (by simp; omega) ?_
-    funext k
-    by_cases hk : k = r
-    · subst hk; simp [addB_cons_cons, hxr.symm, hyr.symm]
-    · by_cases hk' : k = y
-      · subst hk'; simp [hk]
-      · by_cases hk'' : k = x
-        · subst hk''; simp [hk, hk']
-        · simp [hk, hk', hk'']
+  | c, a :: xs, [], S, hx, hy =>
+    (serialLoop_next hxy hxr hyr (by rw [hx, hy]; rfl) fun T hx' hy' =>
+      addLoop_runs hxy hxr hyr (a && c) xs [] T (by simp [hx', hx]) (by simp [hy', hy])).of
+      (by simp; omega) (by rw [addB_cons_nil])
+  | c, [], b :: ys, S, hx, hy =>
+    (serialLoop_next hxy hxr hyr (by rw [hx, hy]; rfl) fun T hx' hy' =>
+      addLoop_runs hxy hxr hyr (b && c) [] ys T (by simp [hx', hx]) (by simp [hy', hy])).of
+      (by simp; omega) (by rw [addB_nil_cons])
+  | c, a :: xs, b :: ys, S, hx, hy =>
+    (serialLoop_next hxy hxr hyr (by rw [hx, hy]; rfl) fun T hx' hy' =>
+      addLoop_runs hxy hxr hyr _ xs ys T (by simp [hx', hx]) (by simp [hy', hy])).of
+      (by simp; omega) (by rw [addB_cons_cons])
 
 private theorem subLoop_runs {K : Type} [DecidableEq K] {x y r : K}
     (hxy : x ≠ y) (hxr : x ≠ r) (hyr : y ≠ r) :
@@ -594,58 +553,26 @@ private theorem subLoop_runs {K : Type} [DecidableEq K] {x y r : K}
     (subLoop x y r b).Runs (4 * (xs.length + ys.length) + 4) S (subOut b xs ys)
       (update (update (update S x []) y []) r ((subL b xs ys).reverse ++ S r))
   | b, [], [], S, hx, hy => by
-    rw [show subOut b [] [] = b by simp [subOut]]
+    rw [subOut]
     refine Code.Runs.of (Code.loop_exit (Code.bind_runs (pop_runs_nil hx)
       (Code.bind_runs (pop_runs_nil hy) (ret_runs _ _)))) (by simp) ?_
     simp only [subL]
     store_ext
   | b, a :: xs, [], S, hx, hy => by
-    rw [show subOut b (a :: xs) [] = subOut (!a && b) xs [] by simp [subOut]]
-    refine Code.Runs.of (Code.loop_next (Code.bind_runs (pop_runs_cons hx)
-      (Code.bind_runs (pop_runs_nil (by simp [hxy.symm, hy]))
-        (Code.seq_runs (push_runs r (a ^^ b) _) (ret_runs (Sum.inl (!a && b)) _))))
-      (subLoop_runs hxy hxr hyr (!a && b) xs [] _ (by simp [hxr]) (by simp [hyr, hxy.symm, hy])))
-      (by simp; omega) ?_
-    funext k
-    by_cases hk : k = r
-    · subst hk; simp [subL, hxr.symm]
-    · by_cases hk' : k = y
-      · subst hk'; simp [hk]
-      · by_cases hk'' : k = x
-        · subst hk''; simp [hk, hk']
-        · simp [hk, hk', hk'']
+    rw [subOut, subL]
+    exact (serialLoop_next hxy hxr hyr (by rw [hx, hy]; rfl) fun T hx' hy' =>
+      subLoop_runs hxy hxr hyr (!a && b) xs [] T (by simp [hx', hx]) (by simp [hy', hy])).mono
+      (by simp; omega)
   | b, [], c :: ys, S, hx, hy => by
-    rw [show subOut b [] (c :: ys) = subOut (c || b) [] ys by simp [subOut]]
-    refine Code.Runs.of (Code.loop_next (Code.bind_runs (pop_runs_nil hx)
-      (Code.bind_runs (pop_runs_cons hy)
-        (Code.seq_runs (push_runs r (c ^^ b) _) (ret_runs (Sum.inl (c || b)) _))))
-      (subLoop_runs hxy hxr hyr (c || b) [] ys _ (by simp [hxr, hxy, hx]) (by simp [hyr])))
-      (by simp; omega) ?_
-    funext k
-    by_cases hk : k = r
-    · subst hk; simp [subL, hyr.symm]
-    · by_cases hk' : k = y
-      · subst hk'; simp [hk]
-      · by_cases hk'' : k = x
-        · subst hk''; simp [hk, hk']
-        · simp [hk, hk', hk'']
+    rw [subOut, subL]
+    exact (serialLoop_next hxy hxr hyr (by rw [hx, hy]; rfl) fun T hx' hy' =>
+      subLoop_runs hxy hxr hyr (c || b) [] ys T (by simp [hx', hx]) (by simp [hy', hy])).mono
+      (by simp; omega)
   | b, a :: xs, c :: ys, S, hx, hy => by
-    rw [show subOut b (a :: xs) (c :: ys) = subOut (!a && (c || b) || a && c && b) xs ys by
-      simp [subOut]]
-    refine Code.Runs.of (Code.loop_next (Code.bind_runs (pop_runs_cons hx)
-      (Code.bind_runs (pop_runs_cons (x := c) (xs := ys) (by simp [hxy.symm, hy]))
-        (Code.seq_runs (push_runs r (a ^^ c ^^ b) _)
-          (ret_runs (Sum.inl (!a && (c || b) || a && c && b)) _))))
-      (subLoop_runs hxy hxr hyr (!a && (c || b) || a && c && b) xs ys _ (by simp [hxr, hxy])
-        (by simp [hyr]))) (by simp; omega) ?_
-    funext k
-    by_cases hk : k = r
-    · subst hk; simp [subL, hxr.symm, hyr.symm]
-    · by_cases hk' : k = y
-      · subst hk'; simp [hk]
-      · by_cases hk'' : k = x
-        · subst hk''; simp [hk, hk']
-        · simp [hk, hk', hk'']
+    rw [subOut, subL]
+    exact (serialLoop_next hxy hxr hyr (by rw [hx, hy]; rfl) fun T hx' hy' =>
+      subLoop_runs hxy hxr hyr _ xs ys T (by simp [hx', hx]) (by simp [hy', hy])).mono
+      (by simp; omega)
 
 /-! ### Values of little-endian bit lists
 
@@ -817,14 +744,9 @@ private theorem condSubQ_runs {s : Stk} (hsq1 : s ≠ q1) (hst : s ≠ tmp) (hss
     (h₄ : S dif = []) :
     (condSubQ s).Runs (25 * ((encodeNat v).length + (encodeNat Q).length) + 25) S ()
       (update S s (encodeNat (condSub Q v))) := by
-  have r₁ : (copy q q1 tmp).Runs (7 * (encodeNat Q).length + 4) S ()
-      (update S q1 (encodeNat Q)) :=
-    Code.Runs.of (copy_runs (by decide) (by decide) (by decide) hQ h₂) le_rfl
-      (by rw [h₁, List.append_nil])
-  have r₂ : (copy s sc tmp).Runs (7 * (encodeNat v).length + 4) (update S q1 (encodeNat Q)) ()
-      (update (update S q1 (encodeNat Q)) sc (encodeNat v)) :=
-    Code.Runs.of (copy_runs hssc hst (by decide) (by simp [hsq1, hv]) (by simp [h₂])) le_rfl
-      (by simp [h₃])
+  have r₁ := copy_runs (a := q) (u := q1) (t := tmp) (by decide) (by decide) (by decide) hQ h₁ h₂
+  have r₂ := copy_runs (S := update S q1 (encodeNat Q)) (xs := encodeNat v) hssc hst (by decide)
+    (by simp [hsq1, hv]) (by simp [h₃]) (by simp [h₂])
   have r₃ := subLoop_runs (x := sc) (y := q1) (r := dif) (by decide) (by decide) (by decide)
     false (encodeNat v) (encodeNat Q) (update (update S q1 (encodeNat Q)) sc (encodeNat v))
     (by simp) (by simp)
@@ -863,10 +785,7 @@ private theorem truncSubQ_runs {c Q : ℕ} {S : Stk → List Bool} (hc : S acc =
     (h₄ : S t1 = []) :
     truncSubQ.Runs (25 * ((encodeNat c).length + (encodeNat Q).length) + 25) S ()
       (update (update S acc []) t1 (encodeNat (Q - c))) := by
-  have r₁ : (copy q q1 tmp).Runs (7 * (encodeNat Q).length + 4) S ()
-      (update S q1 (encodeNat Q)) :=
-    Code.Runs.of (copy_runs (by decide) (by decide) (by decide) hQ h₂) le_rfl
-      (by rw [h₁, List.append_nil])
+  have r₁ := copy_runs (a := q) (u := q1) (t := tmp) (by decide) (by decide) (by decide) hQ h₁ h₂
   have r₂ := subLoop_runs (x := q1) (y := acc) (r := dif) (by decide) (by decide) (by decide)
     false (encodeNat Q) (encodeNat c) (update S q1 (encodeNat Q)) (by simp) (by simp [hc])
   rw [subOut_encodeNat] at r₂
@@ -935,10 +854,8 @@ private theorem halfInto_runs {a Q : ℕ} {S : Stk → List Bool} (ha : S ent = 
   · have hS := ha.trans (encodeNat_eq_cons ha0)
     by_cases hodd : a % 2 = 1
     · rw [decide_eq_true hodd] at hS
-      have r₁ : (copy q q1 tmp).Runs (7 * (encodeNat Q).length + 4) S ()
-          (update S q1 (encodeNat Q)) :=
-        Code.Runs.of (copy_runs (by decide) (by decide) (by decide) hQ h₂) le_rfl
-          (by rw [h₁, List.append_nil])
+      have r₁ := copy_runs (a := q) (u := q1) (t := tmp) (by decide) (by decide) (by decide)
+        hQ h₁ h₂
       have hl := len_add a Q
       refine Code.Runs.of (Code.bind_runs (peek_runs_cons hS) (Code.seq_runs r₁ (Code.seq_runs
         (addInto_runs (x := ent) (y := q1) (by decide) (by decide) (by decide) (a := a) (b := Q)
@@ -1030,36 +947,24 @@ private theorem entry_runs (md : Bool) {a c Q : ℕ} {rest : List Bool} {S : Stk
         (encodeNat (modAdd Q c (accVal md Q a)))) := by
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, -, -, -, -, -, -⟩ := hC
   have r₁ := readFrame_runs (src := row) (dst := ent) (t := tmp) (by decide) (by decide)
-    (by decide) hrow h4
-  rw [h1, List.append_nil] at r₁
+    (by decide) hrow h1 h4
   cases md
   · -- doubling
-    have r₂ := copy_runs (a := ent) (u := half) (t := tmp) (by decide) (by decide) (by decide)
-      (xs := encodeNat a) (S := update (update S row rest) ent (encodeNat a)) (by simp)
-      (by simp [h4])
-    have r₃ := copy_runs (a := ent) (u := ent2) (t := tmp) (by decide) (by decide) (by decide)
-      (xs := encodeNat a)
-      (S := update (update (update S row rest) ent (encodeNat a)) half
-        (encodeNat a ++ update (update S row rest) ent (encodeNat a) half)) (by simp) (by simp [h4])
-    have r₄ := addInto_runs (x := ent) (y := ent2) (by decide) (by decide) (by decide) (a := a)
-      (b := a) (S := update (update (update (update S row rest) ent (encodeNat a)) half
-        (encodeNat a ++ update (update S row rest) ent (encodeNat a) half)) ent2
-        (encodeNat a ++ update (update (update S row rest) ent (encodeNat a)) half
-          (encodeNat a ++ update (update S row rest) ent (encodeNat a) half) ent2))
-      (by simp) (by simp [h2]) (by simp [h6])
     have hl := len_add a a
     have hl' := len_modAdd Q a a
     have hl'' := len_modAdd Q c a
-    refine Code.Runs.of (Code.seq_runs r₁ (Code.seq_runs r₂ (Code.seq_runs r₃ (Code.seq_runs r₄
+    refine Code.Runs.of (Code.seq_runs r₁
+      (Code.seq_runs (copy_runs (u := half) (by decide) (by decide) (by decide) rfl h3 h4)
+      (Code.seq_runs (copy_runs (u := ent2) (by decide) (by decide) (by decide) rfl h2 h4)
+      (Code.seq_runs (addInto_runs (x := ent) (y := ent2) (by decide) (by decide) (by decide)
+        (a := a) (b := a) rfl rfl h6)
       (Code.seq_runs (condSubQ_runs (s := ent) (by decide) (by decide) (by decide) (by decide)
-        (v := a + a) (Q := Q) (by simp) (by simp [hQ]) (by simp [h5])
-        (by simp [h4]) (by simp [h7]) (by simp [h8]))
+        (v := a + a) rfl hQ h5 h4 h7 h8)
       (Code.seq_runs (frameOut_runs (src := ent) (dst := orow) (by decide) _ _ rfl)
         (modAddInto_runs (x := acc) (y := half) (by decide) (by decide) (by decide) (by decide)
-          (by decide) (by decide) (by decide) (by decide) (by decide) (a := c) (b := a) (Q := Q)
-          (by simp [hacc]) (by simp [h3]) (by simp [hQ]) (by simp [h6]) (by simp [h5])
-          (by simp [h4]) (by simp [h7]) (by simp [h8])))))))) ?_ ?_
-    · simp [h3, modAdd] at hl hl' hl'' ⊢
+          (by decide) (by decide) (by decide) (by decide) (by decide) hacc rfl hQ h6 h5 h4 h7
+          h8))))))) ?_ ?_
+    · simp [modAdd] at hl hl' hl'' ⊢
       omega
     · simp only [outVal, accVal, Bool.false_eq_true, ite_false, modAdd]
       store_ext
@@ -1067,17 +972,13 @@ private theorem entry_runs (md : Bool) {a c Q : ℕ} {rest : List Bool} {S : Stk
     have hh := len_halfMod (Q := Q) (a := a) (W := max (encodeNat a).length (encodeNat Q).length)
       (le_max_left _ _) (le_max_right _ _)
     have hl'' := len_modAdd Q c (halfMod Q a)
-    refine Code.Runs.of (Code.seq_runs r₁ (Code.seq_runs
-      (halfInto_runs (a := a) (Q := Q) (by simp) (by simp [hQ]) (by simp [h6]) (by simp [h5])
-        (by simp [h4]))
-      (Code.seq_runs (copy_runs (a := ent) (u := half) (t := tmp) (by decide) (by decide)
-        (by decide) (xs := encodeNat (halfMod Q a)) (by simp) (by simp [h4]))
+    refine Code.Runs.of (Code.seq_runs r₁ (Code.seq_runs (halfInto_runs (a := a) rfl hQ h6 h5 h4)
+      (Code.seq_runs (copy_runs (u := half) (by decide) (by decide) (by decide) rfl h3 h4)
       (Code.seq_runs (frameOut_runs (src := ent) (dst := orow) (by decide) _ _ rfl)
         (modAddInto_runs (x := acc) (y := half) (by decide) (by decide) (by decide) (by decide)
-          (by decide) (by decide) (by decide) (by decide) (by decide) (a := c)
-          (b := halfMod Q a) (Q := Q) (by simp [hacc]) (by simp [h3]) (by simp [hQ])
-          (by simp [h6]) (by simp [h5]) (by simp [h4]) (by simp [h7]) (by simp [h8])))))) ?_ ?_
-    · simp [h3] at hh hl'' ⊢
+          (by decide) (by decide) (by decide) (by decide) (by decide) hacc rfl hQ h6 h5 h4 h7
+          h8))))) ?_ ?_
+    · simp at hh hl'' ⊢
       omega
     · simp only [outVal, accVal, ite_true]
       store_ext
@@ -1237,11 +1138,8 @@ private theorem row_runs (md : Bool) {Q W K : ℕ} (hQW : (encodeNat Q).length �
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14⟩ := hC'
   set out := encList (r.map (outVal md Q)) with hout
   set c := rowAcc md Q r with hcdef
-  have r₁ : (readFrame rows row tmp).Runs (7 * (encList r).length + 4) S ()
-      (update (update S rows restRows) row (encList r)) := by
-    have := readFrame_runs (src := rows) (dst := row) (t := tmp) (by decide) (by decide)
-      (by decide) hrows h4
-    rwa [hrow, List.append_nil] at this
+  have r₁ := readFrame_runs (src := rows) (dst := row) (t := tmp) (by decide) (by decide)
+    (by decide) hrows hrow h4
   have r₂ : (whileSome row (entry md)).Runs (r.length * (300 * (3 * W + K) + 302) + 2)
       (update (update S rows restRows) row (encList r)) ()
       (update (update (update S rows restRows) orow out.reverse) acc (encodeNat c)) := by
@@ -1291,12 +1189,9 @@ private theorem row_runs (md : Bool) {Q W K : ℕ} (hQW : (encodeNat Q).length �
     have hbo := len_bOut md hbW' hc hQW
     set S₄ := update (update (update S rows restRows) orows ((delimit out).reverse ++ S orows))
       acc (encodeNat c) with hS₄
-    have r₅ : (readFrame inp bb tmp).Runs (7 * (encodeNat b).length + 4) S₄ ()
-        (update (update S₄ inp (encList bs)) bb (encodeNat b)) := by
-      refine Code.Runs.of (readFrame_runs (src := inp) (dst := bb) (t := tmp) (by decide)
-        (by decide) (by decide) (p := encodeNat b) (rest := encList bs) (by simp [hS₄, hinp])
-        (by simp [hS₄, h4])) le_rfl ?_
-      simp [hS₄, h10]
+    have r₅ := readFrame_runs (src := inp) (dst := bb) (t := tmp) (by decide) (by decide)
+      (by decide) (p := encodeNat b) (rest := encList bs) (S := S₄) (by simp [hS₄, hinp])
+      (by simp [hS₄, h10]) (by simp [hS₄, h4])
     have r₆ := finish_runs md (b := b) (c := c) (Q := Q)
       (S := update (update S₄ inp (encList bs)) bb (encodeNat b))
       (by simp) (by simp [hS₄]) (by simp [hS₄, hQ]) (by simp [hS₄, h6]) (by simp [hS₄, h5])
@@ -1403,23 +1298,13 @@ private theorem bitEncode_sample (Q n m : ℕ) (rs : List (List ℕ)) (bs : List
 private theorem length_encList_ge (l : List ℕ) : l.length ≤ (encList l).length := by
   simp [encList, Function.comp_def]
 
-private theorem length_encodeNat_le_encList :
-    ∀ (l : List ℕ), ∀ a ∈ l, (encodeNat a).length ≤ (encList l).length
-  | [], _, h => by simp at h
-  | b :: l, a, h => by
-    rw [encList_cons, List.length_append, length_delimit]
-    rcases List.mem_cons.mp h with rfl | h
-    · omega
-    · have := length_encodeNat_le_encList l a h; omega
-
-private theorem length_encList_le_encRows : ∀ (rs : List (List ℕ)), ∀ r ∈ rs,
-    (encList r).length ≤ (encRows rs).length
-  | [], _, h => by simp at h
-  | r' :: rs, r, h => by
-    rw [encRows_cons, List.length_append, length_delimit]
-    rcases List.mem_cons.mp h with rfl | h
-    · omega
-    · have := length_encList_le_encRows rs r h; omega
+/-- The payload of one of several self-delimited blocks is no longer than their concatenation. -/
+private theorem length_le_flatten_delimit {α : Type} (f : α → List Bool) {l : List α} {a : α}
+    (h : a ∈ l) : (f a).length ≤ (l.map fun a => delimit (f a)).flatten.length := by
+  have hs := List.sublist_flatten_of_mem (List.mem_map_of_mem (f := fun a => delimit (f a)) h)
+  have := hs.length_le
+  rw [length_delimit] at this
+  omega
 
 private theorem rowsSum_le : ∀ rs : List (List ℕ),
     (rs.map fun r => r.length + 1).sum ≤ (encRows rs).length
@@ -1464,42 +1349,18 @@ private theorem header_runs (eQ en em R B : List Bool) :
       (update (fun _ => []) inp (delimit eQ ++ (delimit en ++ (delimit em ++ (delimit R ++ B)))))
       () (update (update (update (update (fun _ => []) inp B) q eQ) oacc
         ((delimit em).reverse ++ ((delimit en).reverse ++ (delimit eQ).reverse))) rows R) := by
-  have s₁ := readFrame_runs (src := inp) (dst := q) (t := tmp) (by decide) (by decide)
-    (by decide) (p := eQ) (rest := delimit en ++ (delimit em ++ (delimit R ++ B)))
-    (S := update (fun _ => []) inp (delimit eQ ++ (delimit en ++ (delimit em ++
-      (delimit R ++ B))))) (by simp) (by simp)
-  have s₂ := copy_runs (a := q) (u := q1) (t := tmp) (by decide) (by decide) (by decide)
-    (xs := eQ) (S := update (update (fun _ => []) inp (delimit en ++ (delimit em ++
-      (delimit R ++ B)))) q eQ) (by simp) (by simp)
-  have s₃ := frameOut_runs (src := q1) (dst := oacc) (by decide) eQ
-    (update (update (update (fun _ => []) inp (delimit en ++ (delimit em ++
-      (delimit R ++ B)))) q eQ) q1 eQ) (by simp)
-  have s₄ := readFrame_runs (src := inp) (dst := nb) (t := tmp) (by decide) (by decide)
-    (by decide) (p := en) (rest := delimit em ++ (delimit R ++ B))
-    (S := update (update (update (fun _ => []) inp (delimit en ++ (delimit em ++
-      (delimit R ++ B)))) q eQ) oacc (delimit eQ).reverse) (by simp) (by simp)
-  have s₅ := frameOut_runs (src := nb) (dst := oacc) (by decide) en
-    (update (update (update (update (fun _ => []) inp (delimit em ++ (delimit R ++ B))) q eQ)
-      oacc (delimit eQ).reverse) nb en) (by simp)
-  have s₆ := readFrame_runs (src := inp) (dst := nb) (t := tmp) (by decide) (by decide)
-    (by decide) (p := em) (rest := delimit R ++ B)
-    (S := update (update (update (fun _ => []) inp (delimit em ++ (delimit R ++ B))) q eQ) oacc
-      ((delimit en).reverse ++ (delimit eQ).reverse)) (by simp) (by simp)
-  have s₇ := frameOut_runs (src := nb) (dst := oacc) (by decide) em
-    (update (update (update (update (fun _ => []) inp (delimit R ++ B)) q eQ) oacc
-      ((delimit en).reverse ++ (delimit eQ).reverse)) nb em) (by simp)
-  have s₈ := readFrame_runs (src := inp) (dst := rows) (t := tmp) (by decide) (by decide)
-    (by decide) (p := R) (rest := B)
-    (S := update (update (update (fun _ => []) inp (delimit R ++ B)) q eQ) oacc
-      ((delimit em).reverse ++ ((delimit en).reverse ++ (delimit eQ).reverse))) (by simp)
-      (by simp)
-  refine Code.Runs.of (Code.seq_runs (Code.Runs.store s₁ (by stk_ext))
-    (Code.seq_runs (Code.Runs.store s₂ (by stk_ext))
-    (Code.seq_runs (Code.Runs.store s₃ (by stk_ext))
-    (Code.seq_runs (Code.Runs.store s₄ (by stk_ext))
-    (Code.seq_runs (Code.Runs.store s₅ (by stk_ext))
-    (Code.seq_runs (Code.Runs.store s₆ (by stk_ext))
-    (Code.seq_runs (Code.Runs.store s₇ (by stk_ext)) s₈))))))) (by omega) (by stk_ext)
+  refine Code.Runs.of
+    (Code.seq_runs (readFrame_runs (dst := q) (by decide) (by decide) (by decide) rfl rfl rfl)
+    (Code.seq_runs (copy_runs (a := q) (by decide) (by decide) (by decide) rfl rfl rfl)
+    (Code.seq_runs (frameOut_runs (src := q1) (dst := oacc) (by decide) _ _ rfl)
+    (Code.seq_runs (readFrame_runs (dst := nb) (by decide) (by decide) (by decide) rfl rfl rfl)
+    (Code.seq_runs (frameOut_runs (src := nb) (dst := oacc) (by decide) _ _ rfl)
+    (Code.seq_runs (readFrame_runs (dst := nb) (by decide) (by decide) (by decide) rfl rfl rfl)
+    (Code.seq_runs (frameOut_runs (src := nb) (dst := oacc) (by decide) _ _ rfl)
+      (readFrame_runs (by decide) (by decide) (by decide) rfl rfl rfl)))))))) ?_ ?_
+  · simp
+    omega
+  · stk_ext
 
 private theorem assemble_runs (D eQ H R' B' : List Bool) :
     assembleCode.Runs (2 * D.length + 13 * R'.length + 9 * B'.length + 2 * eQ.length +
@@ -1529,16 +1390,16 @@ private theorem main_runs (md : Bool) (Q n m : ℕ) (rs : List (List ℕ)) (bs :
     rs.map (fun r => r.map (outVal md Q)),
     List.zipWith (fun r b => bOut md Q b (rowAcc md Q r)) rs bs) from rfl, bitEncode_sample]
   have hQW : (encodeNat Q).length ≤ N := by omega
+  have hrN : ∀ r ∈ rs, (encList r).length ≤ N := fun r hr =>
+    (length_le_flatten_delimit encList hr).trans (by rw [encRows] at hlen; omega)
   have hrW : ∀ r ∈ rs, ∀ a ∈ r, (encodeNat a).length ≤ N := fun r hr a ha =>
-    (length_encodeNat_le_encList r a ha).trans
-      ((length_encList_le_encRows rs r hr).trans (by omega))
+    (length_le_flatten_delimit encodeNat ha).trans (hrN r hr)
   have hbW : ∀ b ∈ bs, (encodeNat b).length ≤ N := fun b hb =>
-    (length_encodeNat_le_encList bs b hb).trans (by omega)
-  have hrK : ∀ r ∈ rs, r.length ≤ N := fun r hr =>
-    (length_encList_ge r).trans ((length_encList_le_encRows rs r hr).trans (by omega))
+    (length_le_flatten_delimit encodeNat hb).trans (by rw [← encList]; omega)
+  have hrK : ∀ r ∈ rs, r.length ≤ N := fun r hr => (length_encList_ge r).trans (hrN r hr)
   have hP := rowsSum_le rs
   have hF : rs.length ≤ (rs.map fun r => r.length + 1).sum := by
-    clear hlen hN hrW hrK hP
+    clear hlen hN hrN hrW hrK hP
     induction rs with
     | nil => simp
     | cons r rs ih => simp only [List.length_cons, List.map_cons, List.sum_cons]; omega
@@ -1611,23 +1472,11 @@ private theorem machine_run (md : Bool) (x : ℕ × ℕ × ℕ × List (List ℕ
   refine ⟨k + 1, by omega, ?_⟩
   have e₁ : initList (machine md) (bitEncode (Q, n, m, rs, bs)) =
       ⟨some (Sum.inl (mainCode md).start), false,
-        update (fun _ => []) inp (bitEncode (Q, n, m, rs, bs))⟩ := by
-    simp only [initList]
-    congr 1
-    funext j
-    by_cases hj : j = inp
-    · subst hj; rfl
-    · rw [dite_eq_right (show ¬j = (machine md).k₀ from hj)]
-      exact (update_of_ne (f := fun _ : Stk => ([] : List Bool)) hj _).symm
+        update (fun _ => []) inp (bitEncode (Q, n, m, rs, bs))⟩ :=
+    congrArg _ (eq_update_iff.mpr ⟨rfl, fun _ hj => dite_eq_right hj⟩)
   have e₂ : haltList (machine md) (bitEncode (sampleMap md (Q, n, m, rs, bs))) =
-      ⟨none, false, update (fun _ => []) res (bitEncode (sampleMap md (Q, n, m, rs, bs)))⟩ := by
-    simp only [haltList]
-    congr 1
-    funext j
-    by_cases hj : j = res
-    · subst hj; rfl
-    · rw [dite_eq_right (show ¬j = (machine md).k₁ from hj)]
-      exact (update_of_ne (f := fun _ : Stk => ([] : List Bool)) hj _).symm
+      ⟨none, false, update (fun _ => []) res (bitEncode (sampleMap md (Q, n, m, rs, bs)))⟩ :=
+    congrArg _ (eq_update_iff.mpr ⟨rfl, fun _ hj => dite_eq_right hj⟩)
   rw [e₁, e₂]
   exact hrun.trans hhalt
 
@@ -1718,41 +1567,29 @@ private theorem rowAcc_val {q : ℕ} [NeZero q]
   simp only [ZMod.val_zero, zero_add, List.map_ofFn, List.sum_ofFn, Function.comp_def] at h
   exact h
 
+/-- `sampleMap md` sends the data of a sample `p` to those of `p'` if the entries of `p'` are the
+values `outVal` and `bOut` computed from the entries of `p`. -/
+private theorem sampleMap_data (md : Bool) {q n m : ℕ} {p p' : BinarySignSample q n m}
+    (hA : ∀ i j, outVal md q (p.1 i j).val = (p'.1 i j).val)
+    (hb : ∀ i, bOut md q (p.2 i).val (rowAcc md q (List.ofFn fun j => (p.1 i j).val)) =
+      (p'.2 i).val) :
+    sampleMap md (binarySignSampleData p) = binarySignSampleData p' := by
+  simp only [sampleMap, binarySignSampleData, List.map_ofFn, zipWith_ofFn, Function.comp_def, hA,
+    hb]
+
 private theorem sampleMap_binaryToSign {q : ℕ} [NeZero q]
     (hq : Odd q) {n m : ℕ} (p : BinarySignSample q n m) :
-    sampleMap true (binarySignSampleData p) = binarySignSampleData (binaryToSign p) := by
-  obtain ⟨A, b⟩ := p
-  simp only [sampleMap, binarySignSampleData, binaryToSign, Prod.mk.injEq, true_and]
-  constructor
-  · simp only [List.map_ofFn, Function.comp_def]
-    congr 1
-    funext i
-    congr 1
-    funext j
-    simp [outVal, halfMod_val hq]
-  · rw [zipWith_ofFn]
-    congr 1
-    funext i
-    simp only [bOut, ite_true, rowAcc_val true hq, Pi.sub_apply, Matrix.mulVec, dotProduct,
-      Matrix.smul_apply, smul_eq_mul, mul_one]
+    sampleMap true (binarySignSampleData p) = binarySignSampleData (binaryToSign p) :=
+  sampleMap_data true (fun i j => by simp [binaryToSign, outVal, halfMod_val hq]) fun i => by
+    simp only [bOut, ite_true, rowAcc_val true hq, binaryToSign, Pi.sub_apply, Matrix.mulVec,
+      dotProduct, Matrix.smul_apply, smul_eq_mul, mul_one]
     exact modAdd_sub_val _ _
 
 private theorem sampleMap_signToBinary {q : ℕ} [NeZero q]
     (hq : Odd q) {n m : ℕ} (p : BinarySignSample q n m) :
-    sampleMap false (binarySignSampleData p) = binarySignSampleData (signToBinary p) := by
-  obtain ⟨A, b⟩ := p
-  simp only [sampleMap, binarySignSampleData, signToBinary, Prod.mk.injEq, true_and]
-  constructor
-  · simp only [List.map_ofFn, Function.comp_def]
-    congr 1
-    funext i
-    congr 1
-    funext j
-    simp [outVal, modAdd_val, two_mul]
-  · rw [zipWith_ofFn]
-    congr 1
-    funext i
-    simp only [bOut, Bool.false_eq_true, ite_false, rowAcc_val false hq, Pi.add_apply,
+    sampleMap false (binarySignSampleData p) = binarySignSampleData (signToBinary p) :=
+  sampleMap_data false (fun i j => by simp [signToBinary, outVal, modAdd_val, two_mul]) fun i => by
+    simp only [bOut, Bool.false_eq_true, ite_false, rowAcc_val false hq, signToBinary, Pi.add_apply,
       Matrix.mulVec, dotProduct, mul_one]
     exact modAdd_val _ _
 

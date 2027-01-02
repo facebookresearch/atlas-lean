@@ -26,9 +26,10 @@ import Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
 # Capelli's theorem for polynomial power composition
 
 This file proves the prime-divisor and fourth-power criterion for reducibility of
-`f.comp (X ^ r)`, where `f : ℤ[X]` is irreducible and `2 ≤ r`. The proof treats
-constant polynomials separately, applies Gauss's lemma and composition irreducibility,
-and proves the even-exponent binomial criterion using norms in root extensions.
+`f.comp (X ^ r)`, where `f : ℤ[X]` and `2 ≤ r`. For irreducible `f` (Capelli's theorem, the
+setting of the source) the proof treats constant polynomials separately, applies Gauss's lemma
+and composition irreducibility, and proves the even-exponent binomial criterion using norms in
+root extensions; for reducible `f` both sides of the criterion hold.
 
 Source: Pradipto Banerjee and Amit Kundu, "On
 an Irreducibility Question Concerning Palindromic
@@ -63,9 +64,12 @@ private theorem two_pow_irreducible_of_signs (K : Type*) [Field K] (a : K)
       exact ha _ hnorm
 
 private theorem two_pow_irreducible (K : Type*) [Field K] (a : K) (k : ℕ)
-    (h2 : Irreducible (X ^ 2 - C a))
     (h4 : Irreducible (X ^ 4 - C a)) :
     Irreducible (X ^ (2 ^ k) - C a) := by
+  have h2 : Irreducible (X ^ 2 - C a) := by
+    refine of_irreducible_expand two_ne_zero ?_
+    rw [expand_eq_comp_X_pow]
+    simpa [sub_comp, pow_comp, X_comp, C_comp, ← pow_mul] using h4
   cases k with
   | zero => simpa using irreducible_X_sub_C a
   | succ k =>
@@ -105,7 +109,7 @@ private theorem binomial_irreducible (K : Type*) [Field K] (a : K) (n : ℕ)
       cases k with
       | zero => simpa using h2
       | succ k =>
-        apply two_pow_irreducible K a (k + 1 + 1) h2
+        apply two_pow_irreducible K a (k + 1 + 1)
         apply h4
         have hd : 4 ∣ 2 ^ (k + 1 + 1) := by
           have hd := pow_dvd_pow 2 (by omega : 2 ≤ k + 1 + 1)
@@ -161,8 +165,8 @@ private theorem comp_pow_iff_binomial (f : ℤ[X]) (hf : f.IsPrimitive)
 
 namespace MathlibExt.Algebra.PalindromicZeroOneWanted
 
-/-- **Capelli's theorem for $f(x^r)$.** Let $f \in \mathbb{Z}[x]$ be irreducible in
-$\mathbb{Z}[x]$ and let $r \ge 2$ be an integer. Then $f(x^r)$ is reducible if and only if
+/-- **Capelli's theorem for $f(x^r)$.** Let $f \in \mathbb{Z}[x]$ and let $r \ge 2$ be an
+integer. Then $f(x^r)$ is reducible if and only if
 either $f(x^p)$ is reducible for some prime $p$ dividing $r$, or $4$ divides $r$ and
 $f(x^4)$ is reducible. Here reducible means not irreducible in $\mathbb{Z}[x]$.
 
@@ -171,13 +175,18 @@ Irreducibility Question Concerning Palindromic
 Non-cyclotomic 0,1-Polynomials", Theorem 1.2 (Capelli;
 the root-theoretic equivalents stated there are
 omitted). -/
-public theorem not_irreducible_comp_pow_iff (f : ℤ[X]) (r : ℕ)
-    (hirr : Irreducible f) (hr : 2 ≤ r) :
+public theorem not_irreducible_comp_pow_iff (f : ℤ[X]) (r : ℕ) (hr : 2 ≤ r) :
     ¬ Irreducible (f.comp (X ^ r)) ↔
       (∃ p : ℕ, p.Prime ∧ p ∣ r ∧ ¬ Irreducible (f.comp (X ^ p))) ∨
         (4 ∣ r ∧ ¬ Irreducible (f.comp (X ^ 4))) := by
   classical
   have hr0 : r ≠ 0 := by omega
+  by_cases hirr : Irreducible f
+  swap
+  · have hnot (n : ℕ) (hn : n ≠ 0) : ¬ Irreducible (f.comp (X ^ n)) := fun hi =>
+      hirr (of_irreducible_expand hn (by rwa [expand_eq_comp_X_pow]))
+    have hp := Nat.minFac_prime (show r ≠ 1 by omega)
+    exact iff_of_true (hnot r hr0) (Or.inl ⟨r.minFac, hp, r.minFac_dvd, hnot _ hp.ne_zero⟩)
   constructor
   · intro hred
     by_contra hnone

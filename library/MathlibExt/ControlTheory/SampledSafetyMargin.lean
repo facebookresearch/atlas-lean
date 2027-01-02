@@ -18,7 +18,8 @@ import Mathlib.Tactic.Ring
 
 A forward error bound for a sampled safety margin gives a strict positivity certificate on a
 closed latency window. At equality in the threshold, an affine margin can reach zero at the
-right endpoint. The theorem assumes nonnegative bounds for observation error, drift and latency.
+right endpoint. The theorem assumes nonnegative bounds for observation error and drift
+(with arbitrary real latency).
 
 ## References
 
@@ -35,7 +36,7 @@ public section
 namespace ControlTheory
 
 /-- **A sampled safety margin with bounded drift certifies safety over a latency window.**
-Let the error allowance `ε`, drift bound `v`, and latency bound `τ` be nonnegative. For any
+Let the error allowance `ε` and drift bound `v` be nonnegative, and let `τ` be any real. For any
 trajectory `x : ℝ → X`, margin `m : X → ℝ`, and estimate `mhat` at time `ts`, suppose
 `|m (x t) - mhat| ≤ ε + v * (t - ts)` for all `t ≥ ts`. If `ε + v * τ < mhat`, the margin
 is strictly positive at every time in the closed interval `[ts, ts + τ]`, including both endpoints.
@@ -49,7 +50,7 @@ For the monitoring and switching context, see Hobbs et al., “The Simplex Archi
 “Latched and Unlatched Implementations” (https://arxiv.org/abs/2110.03506, pp. 27–28 and 20–21).
 The quantitative bound and equality case are derived on the ATLAS page. -/
 theorem sampled_safety_margin_latency {X : Type*} {ts ε v τ : ℝ}
-    (hε : 0 ≤ ε) (hv : 0 ≤ v) (_hτ : 0 ≤ τ) :
+    (hε : 0 ≤ ε) (hv : 0 ≤ v) :
     (∀ (x : ℝ → X) (m : X → ℝ) (mhat : ℝ),
       (∀ t ≥ ts, |m (x t) - mhat| ≤ ε + v * (t - ts)) →
         ε + v * τ < mhat → ∀ t ∈ Set.Icc ts (ts + τ), 0 < m (x t)) ∧

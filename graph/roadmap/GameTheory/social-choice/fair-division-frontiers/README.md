@@ -18,3 +18,4 @@
 - [Top-trading envy-cycle elimination, one step](step.md)
 - [Ordered Instance Reduction](ordered-instance-reduction/README.md)
 - [Valid reductions for the maximin share](maximin-share-le-restricted-maximin-shar.md)
+- [Cake cutting and fair allocation theorems](cake-cutting-and-fair-allocation/README.md)

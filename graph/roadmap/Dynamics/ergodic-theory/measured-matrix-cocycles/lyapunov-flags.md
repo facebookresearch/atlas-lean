@@ -12,6 +12,8 @@ Suppose $T$ preserves a probability on $X$, $d\ge1$, and $M:X\to GL_d(\mathbb R)
 - In dimension two with $|\det M|=1$, write the rates with repetition as $\chi,-\chi$. If $\chi=0$ the two extreme singular values squeeze every vector rate to zero. Where $\chi>0$, successive least-stretched right singular lines have angles with exponentially decaying sine: it is bounded by $\|M(T^n x)\|/(\|P_n\|\|P_{n+1}\|)$. Their limit is the unique line of rate $-\chi$; every vector outside it has rate $\chi$.
 - If the base is also invertible with measurable inverse (modulo null sets), put $P_{-n}(x)=P_n(T^{-n}x)^{-1}$ for $n>0$. Intersecting the forward and backward flags yields measurable equivariant summands $E_i$ with $V_i=\bigoplus_{j\ge i}E_j$. On $E_i\setminus\{0\}$ the limit of $(1/n)\log\|P_n v\|$ in **both** signed time directions is $\lambda_i$; dividing the backward logarithm by $|n|$ instead gives $-\lambda_i$.
 
+Filip’s proof of Theorem 2.2.6 uses the growth dichotomy and the invariant-complement lemma to induct on dimension over an ergodic base (§2.3, pp. 8–9). These lemmas do not by themselves assemble the general forward flag or establish its singular-value, limiting-operator, or backward descriptions.
+
 ## Depends on
 
 - [Norm growth of measured products](norm-growth.md)
@@ -21,6 +23,8 @@ Suppose $T$ preserves a probability on $X$, $d\ge1$, and $M:X\to GL_d(\mathbb R)
 
 - [Birkhoff averages over the invariant sigma-algebra](../ergodic-theorems-and-averages/birkhoff-ergodic-theorem/tendsto-birkhoff-average-cond-exp-ae.md)
 - [An integrable observable at the endpoint is sublinear](../ergodic-theorems-and-averages/kingman-s-subadditive-ergodic-theorem/tendsto-comp-div-at-top.md)
+- [Uniform growth or an invariant subbundle](uniform-growth-or-invariant-subbundle.md)
+- [A faster subbundle has an invariant complement](faster-subbundle-invariant-complement.md)
 
 ## Sources
 

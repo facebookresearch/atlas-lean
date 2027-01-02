@@ -1019,6 +1019,104 @@ private theorem not_transient_one {S : Finset (Fin 1)} (hS0 : S ≠ ∅) : S = u
   simp only [mem_univ, iff_true]
   rwa [Subsingleton.elim w v]
 
+-- Choose a positive cut scale and a constant that absorbs both terms in `ratio_le_bound`.
+private theorem exists_cut_scale (hμp : 0 < μ (Set.Ioi 0)) (C₀ : ℝ) :
+    ∃ c₀ C : ℝ,
+      let q := (μ (Set.Ici c₀)).toReal
+      let γ := c₀ * q / 2
+      0 < c₀ ∧ 0 < q ∧ 0 < γ ∧ 0 < C ∧ 12 / γ ≤ C ∧ 2 * C₀ + 1 ≤ C + C * 1 := by
+  obtain ⟨c₀, hc₀, hc₀pos⟩ :=
+    exists_measure_Icc_mul_pos_of_measure_Ioi_pos hμp (κ := 2) (by norm_num)
+  set q := (μ (Set.Ici c₀)).toReal
+  have hq : 0 < q := ENNReal.toReal_pos
+    (lt_of_lt_of_le hc₀pos (measure_mono Set.Icc_subset_Ici_self)).ne' (measure_ne_top _ _)
+  set γ := c₀ * q / 2
+  have hγ : 0 < γ := by positivity
+  set C := max (12 / γ) (C₀ + 1 / 2)
+  have hC : 0 < C := lt_of_lt_of_le (by positivity) (le_max_left _ _)
+  have hC1 : 12 / γ ≤ C := le_max_left _ _
+  have hC2 : 2 * C₀ + 1 ≤ C + C * 1 := by linarith [le_max_right (12 / γ) (C₀ + 1 / 2)]
+  exact ⟨c₀, C, hc₀, hq, hγ, hC, hC1, hC2⟩
+
+-- Choose one probability exponent for the narrow weight boxes at all sizes `2 ≤ n < N`.
+private theorem exists_small_box (hμ0 : μ (Set.Iio 0) = 0) (hμp : 0 < μ (Set.Ioi 0))
+    {C : ℝ} (hC : 0 < C) {N : ℕ} (hN : 3 ≤ N) :
+    ∃ ν : ℝ, 0 < ν ∧ ν ≤ 1 / 4 ∧ ∀ n : ℕ, 2 ≤ n → n < N →
+      ∃ a η : ℝ, 0 < a ∧ 0 < η ∧ η ≤ 1 / 4 ∧
+        (1 + η) ^ 2 - 1 ≤ C * Real.log n ^ (C + C * 1) / Real.sqrt n ∧
+        ∃ E : Set (Fin n × Fin n → ℝ), MeasurableSet E ∧
+          ENNReal.ofReal (1 - Real.exp (-ν * Real.log n ^ 2)) <
+            (Measure.pi fun _ : Fin n × Fin n => μ) E ∧
+          ∀ x ∈ E, (∀ c, 0 ≤ x c) ∧ ∀ c : Fin n × Fin n, c.1 ≠ c.2 →
+            a ≤ x c ∧ x c ≤ a * (1 + η) := by
+  have hNR : (3 : ℝ) ≤ N := by exact_mod_cast hN
+  have hlogN : 0 < Real.log N := Real.log_pos (by linarith)
+  set τ := C * Real.log 2 ^ (C + C * 1) / Real.sqrt N with hτ
+  have hτ0 : 0 < τ := by
+    have : 0 < Real.log 2 := Real.log_pos (by norm_num)
+    have : 0 < Real.sqrt N := Real.sqrt_pos.mpr (by linarith)
+    positivity
+  set η := min (1 / 4) (τ / 3)
+  have hη0 : 0 < η := lt_min (by norm_num) (by positivity)
+  have hη14 : η ≤ 1 / 4 := min_le_left _ _
+  have hητ : η ≤ τ / 3 := min_le_right _ _
+  obtain ⟨a, ha, hapos⟩ :=
+    exists_measure_Icc_mul_pos_of_measure_Ioi_pos hμp (κ := 1 + η) (by linarith)
+  set m := (μ (Set.Icc a (a * (1 + η)))).toReal with hm
+  have hm0 : 0 < m := ENNReal.toReal_pos hapos.ne' (measure_ne_top _ _)
+  have hm1 : m ≤ 1 := by
+    have := prob_le_one (μ := μ) (s := Set.Icc a (a * (1 + η)))
+    rw [hm]
+    exact ENNReal.toReal_le_of_le_ofReal zero_le_one (by rwa [ENNReal.ofReal_one])
+  set ν := min (1 / 4) (m ^ (N * N) / (2 * Real.log N ^ 2))
+  have hν0 : 0 < ν := lt_min (by norm_num) (by positivity)
+  have hν14 : ν ≤ 1 / 4 := min_le_left _ _
+  have hνm : ν ≤ m ^ (N * N) / (2 * Real.log N ^ 2) := min_le_right _ _
+  have hD : μ (Set.Icc a (a * (1 + η))) ≤ μ (Set.Ici 0) := prob_le_one.trans (by
+    rw [← Set.compl_Iio, prob_compl_eq_one_sub measurableSet_Iio, hμ0, tsub_zero])
+  refine ⟨ν, hν0, hν14, fun n hn2 hnN => ?_⟩
+  have hnR : (1 : ℝ) ≤ n := by exact_mod_cast (show 1 ≤ n by omega)
+  have hnpos : (0 : ℝ) < n := by linarith
+  refine ⟨a, η, ha, hη0, hη14, ?_, ?_⟩
+  · -- `(1 + η)² - 1 ≤ τ ≤ C (log n)^{2C} / √n`
+    have h1 : (1 + η) ^ 2 - 1 ≤ τ := by nlinarith
+    refine h1.trans ?_
+    have hl2 : Real.log 2 ≤ Real.log n :=
+      Real.log_le_log (by norm_num) (by exact_mod_cast hn2)
+    have hl20 : 0 < Real.log 2 := Real.log_pos (by norm_num)
+    have hsq : Real.sqrt n ≤ Real.sqrt N :=
+      Real.sqrt_le_sqrt (by exact_mod_cast hnN.le)
+    have hsqn : 0 < Real.sqrt n := Real.sqrt_pos.mpr hnpos
+    rw [hτ]
+    apply div_le_div₀ (by positivity) _ hsqn hsq
+    exact mul_le_mul_of_nonneg_left
+      (Real.rpow_le_rpow hl20.le hl2 (by positivity)) hC.le
+  · refine ⟨_, measurableSet_box measurableSet_Icc measurableSet_Ici n,
+      lt_of_lt_of_le ?_ (measure_pi_box_ge hD n), ?_⟩
+    · -- `1 - exp(-ν (log n)²) < m^{N²} ≤ m^{n²}`
+      have hlog : Real.log n ≤ Real.log N := Real.log_le_log hnpos (by exact_mod_cast hnN.le)
+      have hlog0 : 0 ≤ Real.log n := Real.log_nonneg hnR
+      have h1 : 1 - Real.exp (-ν * Real.log n ^ 2) ≤ ν * Real.log n ^ 2 := by
+        have := Real.add_one_le_exp (-ν * Real.log n ^ 2)
+        linarith
+      have h2 : ν * Real.log n ^ 2 ≤ m ^ (N * N) / 2 := by
+        calc ν * Real.log n ^ 2 ≤ m ^ (N * N) / (2 * Real.log N ^ 2) * Real.log N ^ 2 :=
+              mul_le_mul hνm (by nlinarith) (by positivity) (by positivity)
+          _ = m ^ (N * N) / 2 := by field_simp
+      have h3 : m ^ (N * N) ≤ m ^ (n * n) :=
+        pow_le_pow_of_le_one hm0.le hm1 (Nat.mul_le_mul hnN.le hnN.le)
+      have h4 : 1 - Real.exp (-ν * Real.log n ^ 2) < m ^ (n * n) := by
+        have : 0 < m ^ (N * N) := by positivity
+        linarith
+      rw [show μ (Set.Icc a (a * (1 + η))) = ENNReal.ofReal m from
+        (ENNReal.ofReal_toReal (measure_ne_top _ _)).symm, ← ENNReal.ofReal_pow hm0.le]
+      exact (ENNReal.ofReal_lt_ofReal_iff (by positivity)).mpr h4
+    · intro x hx
+      refine ⟨fun c => ?_, fun c hc => (hx c).1 hc⟩
+      by_cases hc : c.1 = c.2
+      · exact (hx c).2 hc
+      · exact ha.le.trans ((hx c).1 hc).1
+
 /-- **Universality of Moran fixation on random graphs, row-normalized weights.** Let $\mu$ be a
 probability measure on $\mathbb{R}$ with $\mu((-\infty, 0)) = 0$ and $\mu((0, \infty)) > 0$, whose
 tail satisfies $\mu((x, \infty)) \le C_0 e^{-x^{1/C_0}}$ for every $x > 0$, for some $C_0 > 0$. For
@@ -1055,48 +1153,13 @@ theorem universality_normalized (hμ0 : μ (Set.Iio 0) = 0) (hμp : 0 < μ (Set.
         ENNReal.ofReal (1 - Real.exp (-ν * Real.log n ^ (1 + ξ))) <
           (Measure.pi fun _ : Fin n × Fin n => μ) G := by
   classical
-  -- the constants
-  obtain ⟨c₀, hc₀, hc₀pos⟩ :=
-    exists_measure_Icc_mul_pos_of_measure_Ioi_pos hμp (κ := 2) (by norm_num)
-  set q := (μ (Set.Ici c₀)).toReal with hqdef
-  have hq : 0 < q := ENNReal.toReal_pos
-    (lt_of_lt_of_le hc₀pos (measure_mono Set.Icc_subset_Ici_self)).ne' (measure_ne_top _ _)
-  set γ := c₀ * q / 2 with hγdef
-  have hγ : 0 < γ := by positivity
-  set C := max (12 / γ) (C₀ + 1 / 2) with hCdef
-  have hC : 0 < C := lt_of_lt_of_le (by positivity) (le_max_left _ _)
-  have hC1 : 12 / γ ≤ C := le_max_left _ _
-  have hC2 : 2 * C₀ + 1 ≤ C + C * 1 := by linarith [le_max_right (12 / γ) (C₀ + 1 / 2)]
+  obtain ⟨c₀, C, hc₀, hq, hγ, hC, hC1, hC2⟩ := exists_cut_scale hμp C₀
+  set q := (μ (Set.Ici c₀)).toReal
+  set γ := c₀ * q / 2
   obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp
     (eventually_large hC₀ hq hγ (by positivity : 0 < c₀ * q))
-  set N₁ := max N 3 with hN₁
-  have hN₁3 : 3 ≤ N₁ := le_max_right _ _
-  have hN₁R : (3 : ℝ) ≤ N₁ := by exact_mod_cast hN₁3
-  have hlogN₁ : 0 < Real.log N₁ := Real.log_pos (by linarith)
-  -- the event for small `n`
-  set τ := C * Real.log 2 ^ (C + C * 1) / Real.sqrt N₁ with hτ
-  have hτ0 : 0 < τ := by
-    have : 0 < Real.log 2 := Real.log_pos (by norm_num)
-    have : 0 < Real.sqrt N₁ := Real.sqrt_pos.mpr (by linarith)
-    positivity
-  set η := min (1 / 4) (τ / 3) with hη
-  have hη0 : 0 < η := lt_min (by norm_num) (by positivity)
-  have hη14 : η ≤ 1 / 4 := min_le_left _ _
-  have hητ : η ≤ τ / 3 := min_le_right _ _
-  obtain ⟨a, ha, hapos⟩ :=
-    exists_measure_Icc_mul_pos_of_measure_Ioi_pos hμp (κ := 1 + η) (by linarith)
-  set m := (μ (Set.Icc a (a * (1 + η)))).toReal with hm
-  have hm0 : 0 < m := ENNReal.toReal_pos hapos.ne' (measure_ne_top _ _)
-  have hm1 : m ≤ 1 := by
-    have := prob_le_one (μ := μ) (s := Set.Icc a (a * (1 + η)))
-    rw [hm]
-    exact ENNReal.toReal_le_of_le_ofReal zero_le_one (by rwa [ENNReal.ofReal_one])
-  set ν := min (1 / 4) (m ^ (N₁ * N₁) / (2 * Real.log N₁ ^ 2)) with hν
-  have hν0 : 0 < ν := lt_min (by norm_num) (by positivity)
-  have hν14 : ν ≤ 1 / 4 := min_le_left _ _
-  have hνm : ν ≤ m ^ (N₁ * N₁) / (2 * Real.log N₁ ^ 2) := min_le_right _ _
+  obtain ⟨ν, hν0, hν14, hsmall⟩ := exists_small_box hμ0 hμp hC (hN N le_rfl).1
   refine ⟨C, 1, ν, hC, one_pos, hν0, fun n hn => ?_⟩
-  set P := Measure.pi fun _ : Fin n × Fin n => μ
   have hpow : Real.log n ^ ((1 : ℝ) + 1) = Real.log n ^ 2 := by
     rw [show (1 : ℝ) + 1 = (2 : ℕ) by norm_num, Real.rpow_natCast]
   rw [hpow]
@@ -1125,72 +1188,26 @@ theorem universality_normalized (hμ0 : μ (Set.Iio 0) = 0) (hμp : 0 < μ (Set.
     rw [measure_univ, Nat.cast_one, Real.log_one, show (0 : ℝ) ^ 2 = 0 by norm_num, mul_zero,
       Real.exp_zero, sub_self, ENNReal.ofReal_zero]
     exact one_pos
-  rcases Nat.lt_or_ge n N₁ with hnN | hnN
-  · -- small `n`: weights off the diagonal between `a` and `a (1 + η)`
-    set E := {x : Fin n × Fin n → ℝ | ∀ c : Fin n × Fin n,
-      (c.1 ≠ c.2 → x c ∈ Set.Icc a (a * (1 + η))) ∧ (c.1 = c.2 → x c ∈ Set.Ici 0)}
-    have hPE : μ (Set.Icc a (a * (1 + η))) ^ (n * n) ≤ P E :=
-      measure_pi_box_ge (μ := μ) (prob_le_one.trans (by
-        rw [← Set.compl_Iio, prob_compl_eq_one_sub measurableSet_Iio, hμ0, tsub_zero])) n
-    have hEsub : E ⊆ {x | ∀ r > 0, (∃ φ, IsFixationFunction r (normalizedWeights x) φ) ∧
-        ∀ φ, IsFixationFunction r (normalizedWeights x) φ →
-          |(∑ v, φ {v}) / n - moranFixation r n 1| ≤
-            C * Real.log n ^ (C + C * 1) / Real.sqrt n} := by
-      intro x hx r hr
-      have hx0 : ∀ c, 0 ≤ x c := fun c => by
-        by_cases hc : c.1 = c.2
-        · exact (hx c).2 hc
-        · exact ha.le.trans ((hx c).1 hc).1
-      have hbd : ∀ c : Fin n × Fin n, c.1 ≠ c.2 → a ≤ x c ∧ x c ≤ a * (1 + η) :=
-        fun c hc => (hx c).1 hc
-      have hratio : ∀ S : Finset (Fin n), S ≠ ∅ → S ≠ univ →
-          |outWeight (normalizedWeights x) S / inWeight (normalizedWeights x) S - 1| ≤
-            (1 + η) ^ 2 - 1 := fun S hS0 hSU =>
-        abs_ratio_sub_one_le_of_bounds (b := 1 / ((n - 1) * (1 + η))) (κ := (1 + η) ^ 2)
-          (by have : (1 : ℝ) ≤ n - 1 := by
-                have : (2 : ℝ) ≤ n := by exact_mod_cast hn2
-                linarith
-              positivity) (by nlinarith)
-          (fun i j hij => normalizedWeights_bounds hn2 ha (by linarith) hbd i j hij) hS0 hSU
-      have hε1 : (1 + η) ^ 2 - 1 < 1 := by nlinarith
-      obtain ⟨hex, h⟩ := robust_isothermal_theorem (N := n) (by omega)
-        (normalizedWeights_nonneg hx0) (sum_normalizedWeights x) (by nlinarith) hε1 hratio hr
-      refine ⟨hex, fun φ hφ => (h φ hφ).2.trans ?_⟩
-      -- `(1 + η)² - 1 ≤ τ ≤ C (log n)^{2C} / √n`
-      have h1 : (1 + η) ^ 2 - 1 ≤ τ := by nlinarith
-      refine h1.trans ?_
-      have hl2 : Real.log 2 ≤ Real.log n :=
-        Real.log_le_log (by norm_num) (by exact_mod_cast hn2)
-      have hl20 : 0 < Real.log 2 := Real.log_pos (by norm_num)
-      have hsq : Real.sqrt n ≤ Real.sqrt N₁ :=
-        Real.sqrt_le_sqrt (by exact_mod_cast hnN.le)
-      have hsqn : 0 < Real.sqrt n := Real.sqrt_pos.mpr hnpos
-      rw [hτ]
-      apply div_le_div₀ (by positivity) _ hsqn hsq
-      exact mul_le_mul_of_nonneg_left
-        (Real.rpow_le_rpow hl20.le hl2 (by positivity)) hC.le
-    refine ⟨E, measurableSet_box measurableSet_Icc measurableSet_Ici n, hEsub,
-      lt_of_lt_of_le ?_ hPE⟩
-    -- `1 - exp(-ν (log n)²) < m^{N₁²} ≤ m^{n²}`
-    have hlog : Real.log n ≤ Real.log N₁ := Real.log_le_log hnpos (by exact_mod_cast hnN.le)
-    have hlog0 : 0 ≤ Real.log n := Real.log_nonneg hnR
-    have h1 : 1 - Real.exp (-ν * Real.log n ^ 2) ≤ ν * Real.log n ^ 2 := by
-      have := Real.add_one_le_exp (-ν * Real.log n ^ 2)
-      linarith
-    have h2 : ν * Real.log n ^ 2 ≤ m ^ (N₁ * N₁) / 2 := by
-      calc ν * Real.log n ^ 2 ≤ m ^ (N₁ * N₁) / (2 * Real.log N₁ ^ 2) * Real.log N₁ ^ 2 :=
-            mul_le_mul hνm (by nlinarith) (by positivity) (by positivity)
-        _ = m ^ (N₁ * N₁) / 2 := by field_simp
-    have h3 : m ^ (N₁ * N₁) ≤ m ^ (n * n) :=
-      pow_le_pow_of_le_one hm0.le hm1 (Nat.mul_le_mul hnN.le hnN.le)
-    have h4 : 1 - Real.exp (-ν * Real.log n ^ 2) < m ^ (n * n) := by
-      have : 0 < m ^ (N₁ * N₁) := by positivity
-      linarith
-    rw [show μ (Set.Icc a (a * (1 + η))) = ENNReal.ofReal m from
-      (ENNReal.ofReal_toReal (measure_ne_top _ _)).symm, ← ENNReal.ofReal_pow hm0.le]
-    exact (ENNReal.ofReal_lt_ofReal_iff (by positivity)).mpr h4
+  rcases Nat.lt_or_ge n N with hnN | hnN
+  · obtain ⟨a, η, ha, hη0, hη14, hbound, E, hE, hPE, hbox⟩ := hsmall n hn2 hnN
+    refine ⟨E, hE, ?_, hPE⟩
+    intro x hx r hr
+    obtain ⟨hx0, hbd⟩ := hbox x hx
+    have hratio : ∀ S : Finset (Fin n), S ≠ ∅ → S ≠ univ →
+        |outWeight (normalizedWeights x) S / inWeight (normalizedWeights x) S - 1| ≤
+          (1 + η) ^ 2 - 1 := fun S hS0 hSU =>
+      abs_ratio_sub_one_le_of_bounds (b := 1 / ((n - 1) * (1 + η))) (κ := (1 + η) ^ 2)
+        (by have : (1 : ℝ) ≤ n - 1 := by
+              have : (2 : ℝ) ≤ n := by exact_mod_cast hn2
+              linarith
+            positivity) (by nlinarith)
+        (fun i j hij => normalizedWeights_bounds hn2 ha (by linarith) hbd i j hij) hS0 hSU
+    have hε1 : (1 + η) ^ 2 - 1 < 1 := by nlinarith
+    obtain ⟨hex, h⟩ := robust_isothermal_theorem (N := n) (by omega)
+      (normalizedWeights_nonneg hx0) (sum_normalizedWeights x) (by nlinarith) hε1 hratio hr
+    exact ⟨hex, fun φ hφ => (h φ hφ).2.trans hbound⟩
   · -- large `n`: the good event
-    obtain ⟨hn3, hl4, hrL, hE3, hE4, hE5, hE6⟩ := hN n (le_trans (le_max_left _ _) hnN)
+    obtain ⟨hn3, hl4, hrL, hE3, hE4, hE5, hE6⟩ := hN n hnN
     set ℓ := Real.log n with hℓ
     set L := ℓ ^ (2 * C₀) with hLdef
     set Δ := L * ℓ * Real.sqrt n with hΔdef
@@ -1281,48 +1298,12 @@ theorem universality_unnormalized (hμ0 : μ (Set.Iio 0) = 0) (hμp : 0 < μ (Se
         ENNReal.ofReal (1 - Real.exp (-ν * Real.log n ^ (1 + ξ))) <
           (Measure.pi fun _ : Fin n × Fin n => μ) G := by
   classical
-  -- the constants
-  obtain ⟨c₀, hc₀, hc₀pos⟩ :=
-    exists_measure_Icc_mul_pos_of_measure_Ioi_pos hμp (κ := 2) (by norm_num)
-  set q := (μ (Set.Ici c₀)).toReal with hqdef
-  have hq : 0 < q := ENNReal.toReal_pos
-    (lt_of_lt_of_le hc₀pos (measure_mono Set.Icc_subset_Ici_self)).ne' (measure_ne_top _ _)
-  set γ := c₀ * q / 2 with hγdef
-  have hγ : 0 < γ := by positivity
-  set C := max (12 / γ) (C₀ + 1 / 2) with hCdef
-  have hC : 0 < C := lt_of_lt_of_le (by positivity) (le_max_left _ _)
-  have hC1 : 12 / γ ≤ C := le_max_left _ _
-  have hC2 : 2 * C₀ + 1 ≤ C + C * 1 := by linarith [le_max_right (12 / γ) (C₀ + 1 / 2)]
+  obtain ⟨c₀, C, hc₀, hq, hγ, hC, hC1, hC2⟩ := exists_cut_scale hμp C₀
+  set q := (μ (Set.Ici c₀)).toReal
+  set γ := c₀ * q / 2
   obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp
     (eventually_large hC₀ hq hγ (by positivity : 0 < c₀ * q))
-  set N₁ := max N 3 with hN₁
-  have hN₁3 : 3 ≤ N₁ := le_max_right _ _
-  have hN₁R : (3 : ℝ) ≤ N₁ := by exact_mod_cast hN₁3
-  have hlogN₁ : 0 < Real.log N₁ := Real.log_pos (by linarith)
-  -- the event for small `n`
-  set τ := C * Real.log 2 ^ (C + C * 1) / Real.sqrt N₁ with hτ
-  have hτ0 : 0 < τ := by
-    have : 0 < Real.log 2 := Real.log_pos (by norm_num)
-    have : 0 < Real.sqrt N₁ := Real.sqrt_pos.mpr (by linarith)
-    positivity
-  set η := min (1 / 4) (τ / 3) with hη
-  have hη0 : 0 < η := lt_min (by norm_num) (by positivity)
-  have hη14 : η ≤ 1 / 4 := min_le_left _ _
-  have hητ : η ≤ τ / 3 := min_le_right _ _
-  obtain ⟨a, ha, hapos⟩ :=
-    exists_measure_Icc_mul_pos_of_measure_Ioi_pos hμp (κ := 1 + η) (by linarith)
-  set m := (μ (Set.Icc a (a * (1 + η)))).toReal with hm
-  have hm0 : 0 < m := ENNReal.toReal_pos hapos.ne' (measure_ne_top _ _)
-  have hm1 : m ≤ 1 := by
-    have := prob_le_one (μ := μ) (s := Set.Icc a (a * (1 + η)))
-    rw [hm]
-    exact ENNReal.toReal_le_of_le_ofReal zero_le_one (by rwa [ENNReal.ofReal_one])
-  set ν := min (1 / 4) (m ^ (N₁ * N₁) / (2 * Real.log N₁ ^ 2)) with hν
-  have hν0 : 0 < ν := lt_min (by norm_num) (by positivity)
-  have hν14 : ν ≤ 1 / 4 := min_le_left _ _
-  have hνm : ν ≤ m ^ (N₁ * N₁) / (2 * Real.log N₁ ^ 2) := min_le_right _ _
-  have hD : μ (Set.Icc a (a * (1 + η))) ≤ μ (Set.Ici 0) := prob_le_one.trans (by
-    rw [← Set.compl_Iio, prob_compl_eq_one_sub measurableSet_Iio, hμ0, tsub_zero])
+  obtain ⟨ν, hν0, hν14, hsmall⟩ := exists_small_box hμ0 hμp hC (hN N le_rfl).1
   refine ⟨C, 1, ν, hC, one_pos, hν0, fun n hn => ?_⟩
   set P := Measure.pi fun _ : Fin n × Fin n => μ
   have hpow : Real.log n ^ ((1 : ℝ) + 1) = Real.log n ^ 2 := by
@@ -1363,62 +1344,22 @@ theorem universality_unnormalized (hμ0 : μ (Set.Iio 0) = 0) (hμp : 0 < μ (Se
       exact MeasurableSet.iInter fun c => measurableSet_le measurable_const (measurable_pi_apply c)
     · rw [Nat.cast_one, Real.log_one, show (0 : ℝ) ^ 2 = 0 by norm_num, mul_zero, Real.exp_zero]
       norm_num
-  rcases Nat.lt_or_ge n N₁ with hnN | hnN
-  · -- small `n`: weights off the diagonal between `a` and `a (1 + η)`
-    set E := {x : Fin n × Fin n → ℝ | ∀ c : Fin n × Fin n,
-      (c.1 ≠ c.2 → x c ∈ Set.Icc a (a * (1 + η))) ∧ (c.1 = c.2 → x c ∈ Set.Ici 0)}
-    have hPE : μ (Set.Icc a (a * (1 + η))) ^ (n * n) ≤ P E := measure_pi_box_ge (μ := μ) hD n
-    have hEsub : E ⊆ {x | ∀ r > 0,
-        (∃ φ, IsEdgeFixationFunction r (Matrix.of fun i j => x (i, j)) φ) ∧
-        ∀ φ, IsEdgeFixationFunction r (Matrix.of fun i j => x (i, j)) φ →
-          |(∑ v, φ {v}) / n - moranFixation r n 1| ≤
-            C * Real.log n ^ (C + C * 1) / Real.sqrt n} := by
-      intro x hx r hr
-      have hx0 : ∀ c, 0 ≤ x c := fun c => by
-        by_cases hc : c.1 = c.2
-        · exact (hx c).2 hc
-        · exact ha.le.trans ((hx c).1 hc).1
-      have hratio : ∀ S : Finset (Fin n), S ≠ ∅ → S ≠ univ →
-          |outWeight (Matrix.of fun i j => x (i, j)) S /
-            inWeight (Matrix.of fun i j => x (i, j)) S - 1| ≤ (1 + η) - 1 := fun S hS0 hSU =>
-        abs_ratio_sub_one_le_of_bounds (b := a) (κ := 1 + η) ha (by linarith)
-          (fun i j hij => (hx (i, j)).1 hij) hS0 hSU
-      obtain ⟨hex, h⟩ := robust_isothermal_theorem_edge (N := n) (by omega)
-        (fun i j => hx0 (i, j)) (by linarith) (by linarith) hratio hr
-      refine ⟨hex, fun φ hφ => (h φ hφ).2.trans ?_⟩
-      have h1 : (1 + η) - 1 ≤ τ := by linarith
-      refine h1.trans ?_
-      have hl2 : Real.log 2 ≤ Real.log n :=
-        Real.log_le_log (by norm_num) (by exact_mod_cast hn2)
-      have hl20 : 0 < Real.log 2 := Real.log_pos (by norm_num)
-      have hsq : Real.sqrt n ≤ Real.sqrt N₁ :=
-        Real.sqrt_le_sqrt (by exact_mod_cast hnN.le)
-      have hsqn : 0 < Real.sqrt n := Real.sqrt_pos.mpr hnpos
-      rw [hτ]
-      apply div_le_div₀ (by positivity) _ hsqn hsq
-      exact mul_le_mul_of_nonneg_left
-        (Real.rpow_le_rpow hl20.le hl2 (by positivity)) hC.le
-    refine ⟨E, measurableSet_box measurableSet_Icc measurableSet_Ici n, hEsub,
-      lt_of_lt_of_le ?_ hPE⟩
-    have hlog : Real.log n ≤ Real.log N₁ := Real.log_le_log hnpos (by exact_mod_cast hnN.le)
-    have hlog0 : 0 ≤ Real.log n := Real.log_nonneg hnR
-    have h1 : 1 - Real.exp (-ν * Real.log n ^ 2) ≤ ν * Real.log n ^ 2 := by
-      have := Real.add_one_le_exp (-ν * Real.log n ^ 2)
-      linarith
-    have h2 : ν * Real.log n ^ 2 ≤ m ^ (N₁ * N₁) / 2 := by
-      calc ν * Real.log n ^ 2 ≤ m ^ (N₁ * N₁) / (2 * Real.log N₁ ^ 2) * Real.log N₁ ^ 2 :=
-            mul_le_mul hνm (by nlinarith) (by positivity) (by positivity)
-        _ = m ^ (N₁ * N₁) / 2 := by field_simp
-    have h3 : m ^ (N₁ * N₁) ≤ m ^ (n * n) :=
-      pow_le_pow_of_le_one hm0.le hm1 (Nat.mul_le_mul hnN.le hnN.le)
-    have h4 : 1 - Real.exp (-ν * Real.log n ^ 2) < m ^ (n * n) := by
-      have : 0 < m ^ (N₁ * N₁) := by positivity
-      linarith
-    rw [show μ (Set.Icc a (a * (1 + η))) = ENNReal.ofReal m from
-      (ENNReal.ofReal_toReal (measure_ne_top _ _)).symm, ← ENNReal.ofReal_pow hm0.le]
-    exact (ENNReal.ofReal_lt_ofReal_iff (by positivity)).mpr h4
+  rcases Nat.lt_or_ge n N with hnN | hnN
+  · obtain ⟨a, η, ha, hη0, hη14, hbound, E, hE, hPE, hbox⟩ := hsmall n hn2 hnN
+    refine ⟨E, hE, ?_, hPE⟩
+    intro x hx r hr
+    obtain ⟨hx0, hbd⟩ := hbox x hx
+    have hratio : ∀ S : Finset (Fin n), S ≠ ∅ → S ≠ univ →
+        |outWeight (Matrix.of fun i j => x (i, j)) S /
+          inWeight (Matrix.of fun i j => x (i, j)) S - 1| ≤ (1 + η) - 1 := fun S hS0 hSU =>
+      abs_ratio_sub_one_le_of_bounds (b := a) (κ := 1 + η) ha (by linarith)
+        (fun i j hij => hbd (i, j) hij) hS0 hSU
+    obtain ⟨hex, h⟩ := robust_isothermal_theorem_edge (N := n) (by omega)
+      (fun i j => hx0 (i, j)) (by linarith) (by linarith) hratio hr
+    refine ⟨hex, fun φ hφ => (h φ hφ).2.trans (le_trans ?_ hbound)⟩
+    nlinarith
   · -- large `n`: the good event
-    obtain ⟨hn3, hl4, hrL, hE3, hE4, hE5, hE6⟩ := hN n (le_trans (le_max_left _ _) hnN)
+    obtain ⟨hn3, hl4, hrL, hE3, hE4, hE5, hE6⟩ := hN n hnN
     set ℓ := Real.log n with hℓ
     set L := ℓ ^ (2 * C₀) with hLdef
     set Δ := L * ℓ * Real.sqrt n with hΔdef

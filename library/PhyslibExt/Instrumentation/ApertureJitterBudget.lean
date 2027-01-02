@@ -14,6 +14,7 @@ public import Mathlib.Algebra.Order.Round
 public import Mathlib.Analysis.Convolution
 public import Mathlib.Order.Interval.Set.ProjIcc
 public import Mathlib.Topology.EMetricSpace.Lipschitz
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-!
 # Aperture jitter budget
@@ -87,13 +88,6 @@ lemma IsApertureKernel.halfWidth_nonneg {A : ℝ} {w : ℝ → ℝ} (hw : IsAper
   rw [hz] at h1
   simp at h1
 
-/-- Lipschitz bound on a set, stated with absolute values. -/
-private lemma abs_sub_le_of_lipschitzOnWith_aux {x : ℝ → ℝ} {L : ℝ≥0} {s : Set ℝ}
-    (hx : LipschitzOnWith L x s) {a b : ℝ} (ha : a ∈ s) (hb : b ∈ s) :
-    |x a - x b| ≤ (L : ℝ) * |a - b| := by
-  have h := hx.dist_le_mul a ha b hb
-  rwa [Real.dist_eq, Real.dist_eq] at h
-
 /-- **Jitter bound.** If `x` is `L`-Lipschitz on `[k Ts - J, k Ts + J]` and `|j| ≤ J`, the
 jittered sample `x (k Ts + j)` differs from the nominal sample `x (k Ts)` by at most `L J`. -/
 lemma abs_sub_le_of_abs_jitter_le {x : ℝ → ℝ} {L : ℝ≥0} {Ts J j : ℝ} (k : ℤ)
@@ -104,7 +98,7 @@ lemma abs_sub_le_of_abs_jitter_le {x : ℝ → ℝ} {L : ℝ≥0} {Ts J j : ℝ}
   have h2 : (k : ℝ) * Ts ∈ Icc ((k : ℝ) * Ts - J) ((k : ℝ) * Ts + J) := by
     constructor <;> linarith [(abs_le.mp hj).1, (abs_le.mp hj).2]
   calc |x ((k : ℝ) * Ts + j) - x ((k : ℝ) * Ts)|
-      ≤ (L : ℝ) * |(k : ℝ) * Ts + j - (k : ℝ) * Ts| := abs_sub_le_of_lipschitzOnWith_aux hx h1 h2
+      ≤ (L : ℝ) * |(k : ℝ) * Ts + j - (k : ℝ) * Ts| := hx.dist_le_mul _ h1 _ h2
     _ = (L : ℝ) * |j| := by rw [show (k : ℝ) * Ts + j - (k : ℝ) * Ts = j by ring]
     _ ≤ (L : ℝ) * J := mul_le_mul_of_nonneg_left hj L.coe_nonneg
 
@@ -124,7 +118,7 @@ lemma abs_convolution_sub_le_of_isApertureKernel {x w : ℝ → ℝ} {L : ℝ≥
   have hlip : ∀ τ ∈ Icc (-(A / 2)) (A / 2), |x (t - τ) - x t| ≤ (L : ℝ) * (A / 2) :=
     fun τ hτ => by
       calc |x (t - τ) - x t| ≤ (L : ℝ) * |t - τ - t| :=
-            abs_sub_le_of_lipschitzOnWith_aux hx (hmaps τ hτ) ht
+            hx.dist_le_mul _ (hmaps τ hτ) _ ht
         _ ≤ (L : ℝ) * (A / 2) := by
           apply mul_le_mul_of_nonneg_left _ L.coe_nonneg
           rw [show t - τ - t = -τ by ring, abs_neg, abs_le]
@@ -198,7 +192,7 @@ lemma abs_convolution_jitter_sub_le {x w : ℝ → ℝ} {L : ℝ≥0} {A J j t�
     constructor <;> linarith
   have h2 : |x (t₀ + j) - x t₀| ≤ (L : ℝ) * J := by
     calc |x (t₀ + j) - x t₀| ≤ (L : ℝ) * |t₀ + j - t₀| :=
-          abs_sub_le_of_lipschitzOnWith_aux hx hm1 hm2
+          hx.dist_le_mul _ hm1 _ hm2
       _ ≤ (L : ℝ) * J := by
         rw [show t₀ + j - t₀ = j by ring]
         exact mul_le_mul_of_nonneg_left hj L.coe_nonneg
@@ -354,20 +348,6 @@ lemma boxKernel_isApertureKernel {A : ℝ} (hA : 0 < A) : IsApertureKernel A (bo
   · unfold boxKernel
     exact Set.support_indicator_subset
 
-/-- `∫ x in 0..a, x = a ^ 2 / 2`, by the reflection `x ↦ a - x`. -/
-private lemma integral_id_zero_aux (a : ℝ) : ∫ x in (0 : ℝ)..a, x = a ^ 2 / 2 := by
-  have h1 : ∫ x in (0 : ℝ)..a, (a - x) = ∫ x in (0 : ℝ)..a, x := by
-    rw [intervalIntegral.integral_comp_sub_left (fun x => x) a]
-    simp
-  have h2 : ∫ x in (0 : ℝ)..a, (x + (a - x)) =
-      (∫ x in (0 : ℝ)..a, x) + ∫ x in (0 : ℝ)..a, (a - x) :=
-    intervalIntegral.integral_add (continuous_id.intervalIntegrable _ _)
-      ((continuous_const.sub continuous_id).intervalIntegrable _ _)
-  have h3 : ∫ x in (0 : ℝ)..a, (x + (a - x)) = a * a := by
-    simp
-  rw [sq]
-  linarith
-
 /-- `∫ x in -a..a, |x| = a ^ 2` for `a ≥ 0`. -/
 private lemma integral_abs_symm_aux {a : ℝ} (ha : 0 ≤ a) : ∫ x in (-a)..a, |x| = a ^ 2 := by
   have hc : Continuous fun x : ℝ => |x| := continuous_abs
@@ -381,7 +361,7 @@ private lemma integral_abs_symm_aux {a : ℝ} (ha : 0 ≤ a) : ∫ x in (-a)..a,
     refine intervalIntegral.integral_congr fun x hx => ?_
     rw [uIcc_of_le ha] at hx
     exact abs_of_nonneg hx.1
-  rw [hneg, hpos, integral_id_zero_aux]
+  rw [hneg, hpos, integral_id]
   ring
 
 /-- **Nonzero aperture bias.** The box kernel acquires the `1`-Lipschitz signal `|t|` at

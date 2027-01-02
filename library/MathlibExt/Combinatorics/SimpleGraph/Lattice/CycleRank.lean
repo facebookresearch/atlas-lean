@@ -31,6 +31,9 @@ the number of faces; the lattice Jordan modules prove this for subgraphs of `ℤ
 * `StatMech.Lattice.card_components_sup_edge_of_reachable`,
   `StatMech.Lattice.card_components_sup_edge_of_not_reachable`: the effect of adding one edge on the
   number of components.
+* `StatMech.Lattice.jsf_card_components_sup_edge_merge`: adding an edge between two components
+  merges them; see also `StatMech.Lattice.card_components_sup_edge_of_not_reachable`, which assumes
+  a finite vertex type instead of finitely many components.
 * `StatMech.Lattice.euler_relation`: `|V| + faceCount G = |E| + c + 1`.
 * `StatMech.Lattice.faceCount_eq_one_of_isAcyclic`: a forest has one face.
 * `StatMech.Lattice.faceCount_eq_cyclomaticNumber_add_one`: for connected graphs, `faceCount` is the
@@ -136,19 +139,28 @@ theorem card_components_sup_edge_of_reachable (G : SimpleGraph V) (a b : V)
   have hsurj := ConnectedComponent.surjective_map_ofLE (le_sup_left : G ≤ G ⊔ edge a b)
   exact (Nat.card_congr (Equiv.ofBijective _ ⟨hinj, hsurj⟩)).symm
 
-omit [DecidableEq V] in
-theorem card_components_sup_edge_of_not_reachable (G : SimpleGraph V) (a b : V)
-    (hab : ¬ G.Reachable a b) :
+/-- Adding an edge between two components merges them. This assumes only finitely many
+components; see also `StatMech.Lattice.card_components_sup_edge_of_not_reachable` for finite
+vertex types. -/
+theorem jsf_card_components_sup_edge_merge {V : Type*}
+    (G : SimpleGraph V) [Finite G.ConnectedComponent] {a b : V} (hab : ¬ G.Reachable a b) :
     Nat.card (G ⊔ edge a b).ConnectedComponent + 1 = Nat.card G.ConnectedComponent := by
   classical
   let f : G.ConnectedComponent → (G ⊔ edge a b).ConnectedComponent :=
     ConnectedComponent.map (Hom.ofLE (le_sup_left : G ≤ G ⊔ edge a b))
   let cb := G.connectedComponentMk b
   let ca := G.connectedComponentMk a
+  have hid : ∀ x : V, (Hom.ofLE (le_sup_left : G ≤ G ⊔ edge a b)) x = x := fun _ => rfl
+  have key : ∀ x y : V, (f (G.connectedComponentMk x) = f (G.connectedComponentMk y)) ↔
+      (G.Reachable x y ∨ (G.Reachable x a ∧ G.Reachable b y) ∨
+        (G.Reachable x b ∧ G.Reachable a y)) := by
+    intro x y
+    change (G ⊔ edge a b).connectedComponentMk _ = (G ⊔ edge a b).connectedComponentMk _ ↔ _
+    rw [hid, hid, ConnectedComponent.eq, reachable_sup_edge]
   have hane : ca ≠ cb := by simp only [ca, cb, Ne, ConnectedComponent.eq]; exact hab
   have hfeq : f ca = f cb := by
     rw [show ca = G.connectedComponentMk a from rfl, show cb = G.connectedComponentMk b from rfl,
-      map_ofLE_sup_edge_eq_iff]
+      key]
     right; left; exact ⟨Reachable.refl _, Reachable.refl _⟩
   let φ : {c : G.ConnectedComponent // c ≠ cb} → (G ⊔ edge a b).ConnectedComponent := fun c => f c.1
   have hφsurj : Function.Surjective φ := by
@@ -163,7 +175,7 @@ theorem card_components_sup_edge_of_not_reachable (G : SimpleGraph V) (a b : V)
     refine Subtype.ext ?_
     revert hc hc' h
     refine ConnectedComponent.ind₂ (fun x y hx hy h => ?_) c c'
-    rw [map_ofLE_sup_edge_eq_iff] at h
+    rw [key] at h
     rcases h with hg | ⟨h1, h2⟩ | ⟨h1, h2⟩
     · rw [ConnectedComponent.eq]; exact hg
     · exfalso; apply hy; show G.connectedComponentMk y = cb
@@ -174,6 +186,12 @@ theorem card_components_sup_edge_of_not_reachable (G : SimpleGraph V) (a b : V)
       = Nat.card (G ⊔ edge a b).ConnectedComponent :=
     Nat.card_congr (Equiv.ofBijective φ ⟨hφinj, hφsurj⟩)
   rw [← hcard]; exact card_subtype_ne_add_one cb
+
+omit [DecidableEq V] in
+theorem card_components_sup_edge_of_not_reachable (G : SimpleGraph V) (a b : V)
+    (hab : ¬ G.Reachable a b) :
+    Nat.card (G ⊔ edge a b).ConnectedComponent + 1 = Nat.card G.ConnectedComponent :=
+  jsf_card_components_sup_edge_merge G hab
 
 omit [Finite V] [DecidableEq V] in
 theorem deleteEdges_sup_edge_eq (G : SimpleGraph V) (a b : V) (he : s(a, b) ∈ G.edgeSet) :

@@ -14,10 +14,17 @@ The limits have jumps when $\Lambda \ne \Lambda(\{0\}) \delta_0$, so the continu
 ## Depends on
 
 - [The Λ-coalescent on the natural numbers](../multiple-merger-coalescents/speed-of-coming-down-from-infinity/lambda-coalescent-on-n-as-a-time-indexed-cadlag.md)
+- [Empirical measure of a sample](../../../Probability/large-deviations/sanov-s-theorem/sample-empirical-measure.md)
+- [Càdlàg paths in a metric space on a bounded time interval](../../../Probability/convergence-of-measures/skorokhod-space/skorokhod-space-d-0-t-e-for-a-metric-space-e-j1.md)
+- [Martingale problems](../../../Probability/markov-chains/martingale-problems/martingale-problems-generic-definition.md)
 
 ## Proof depends on
 
+- [Poisson random measure with σ-finite intensity](../../../Probability/infinite-divisibility-regular-variation/levy-processes-and-functional-limits/poisson-random-measure-with-sigma-finite-intensity.md)
+- [Poisson construction of finite Markov chains by random maps](../../../Probability/markov-chains/finite-continuous-time-markov-chains/poisson-maps-for-finite-markov-chains.md), for finite type spaces and finite prefixes
 - [de Finetti's theorem for exchangeable sequences in a standard Borel space](../../../Probability/foundations/exchangeable-sequences/de-finetti-theorem-for-exchangeable-sequences-in.md)
+- [Pitman's integral formula for merger rates](merger-rate-of-le.md)
+- [The Λ-coalescent rate matrix on partitions of a finite sample](the-coalescent-rate-matrix-on-partitions-of-a-fi.md)
 
 ## Expansion
 
@@ -27,6 +34,9 @@ Split the programme into separately stated results, each with hypotheses fixed f
 2. Existence of the empirical measure process and its càdlàg modification. Càdlàg paths in the space of probability measures are a missing prerequisite. The [Poisson point process with finite intensity](../../../Probability/point-processes/poisson-point-processes/poisson-point-process.md) is not measure-valued path infrastructure.
 3. The martingale problem satisfied by the limit.
 4. The genealogy of the levels as the Λ-coalescent on $\mathbb{N}$.
+5. State exchangeability of the initial levels and their independence from the driving events as hypotheses.
+6. Distinguish the positive-impact events of the [Poisson construction](poisson-construction-gives-the-lambda-coalescent.md) from the binary clocks for $\Lambda(\{0\})$. Specify how each event moves nonparticipating levels.
+7. Specify the domain of the Λ-Fleming–Viot polynomial operator and its binary and positive-impact terms.
 
 Prerequisites:
 

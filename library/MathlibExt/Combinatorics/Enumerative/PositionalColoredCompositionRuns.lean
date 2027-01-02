@@ -70,20 +70,7 @@ private theorem toComposition_bijective (b : Bool) (k : ℕ) :
     simpa [toComposition, expand_runs] using he
   · simp [composition_card]
 
-/-- Product of alternating parts, starting with a colored part exactly when `b` is true. -/
-private def weight (b : Bool) : List ℕ → ℕ
-  | [] => 1
-  | p :: ps => (if b then p else 1) * weight (!b) ps
-
-private theorem weight_eq_mapIdx (ps : List ℕ) (j : ℕ) :
-    weight (decide (j % 2 = 0)) ps =
-      (ps.mapIdx fun i p => if (i + j) % 2 = 0 then p else 1).prod := by
-  induction ps generalizing j with
-  | nil => simp [weight]
-  | cons p ps ih =>
-    have flip : (!decide (j % 2 = 0)) = decide ((j + 1) % 2 = 0) := by
-      by_cases h : j % 2 = 0 <;> simp [h] <;> omega
-    simp [weight, List.mapIdx_cons, flip, ih, Nat.add_left_comm, Nat.add_comm]
+open PositionalColoredCompositions (weight weight_eq_mapIdx)
 
 private theorem weight_runs (b : Bool) (n : ℕ) (xs : List Bool) :
     weight b (runs b n xs) =

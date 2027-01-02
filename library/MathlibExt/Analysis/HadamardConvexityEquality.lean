@@ -135,7 +135,7 @@ private theorem qt_eq (r : ℝ) : q r * (5 - 2 * t r) = 1 := by
   unfold t
   convert q_eq r using 1; ring
 
-private theorem t_bounds (r : ℝ) (hr : 1 < r) : -r ≤ t r ∧ t r ≤ r := by
+private theorem t_bounds (r : ℝ) (hr : 1 / 2 ≤ r) : -r ≤ t r ∧ t r ≤ r := by
   have hq := q_pos r
   have he := q_eq r
   have hfactor : (r - 1) ^ 2 * ((r - 1) ^ 2 + 4 - r ^ 2) ≤ 1 := by
@@ -221,22 +221,21 @@ private theorem norm_candidate (r : ℝ) (z : ℂ) (hz : ‖z‖ = r) :
     nlinarith
   rw [candidate, norm_mul, Complex.norm_exp, he, Complex.norm_def, hn1]
 
-private theorem norm_candidate_exp (r : ℝ) (hr : 1 < r) (z : ℂ) (hz : ‖z‖ = r) :
+private theorem norm_candidate_exp (r : ℝ) (z : ℂ) (hz : ‖z‖ = r)
+    (hpos : 0 < 1 + r ^ 2 - 2 * z.re) :
     ‖candidate z‖ = Real.exp (Real.log (1 + r ^ 2 - 2 * z.re) / 2 +
       5 * z.re - z.re ^ 2 + r ^ 2 / 2) := by
-  have hre : z.re ≤ r := (Complex.re_le_norm z).trans_eq hz
-  have hpos : 0 < 1 + r ^ 2 - 2 * z.re := by
-    nlinarith [sq_pos_of_pos (sub_pos.mpr hr)]
   rw [norm_candidate r z hz, ← Real.exp_log (Real.sqrt_pos.mpr hpos),
     Real.log_sqrt hpos.le, ← Real.exp_add]
   congr 1
   ring
 
-private theorem norm_candidate_le (r : ℝ) (hr : 1 < r) (z : ℂ) (hz : ‖z‖ = r) :
+private theorem norm_candidate_le (r : ℝ) (z : ℂ) (hz : ‖z‖ = r) :
     ‖candidate z‖ ≤ Real.exp (A r) := by
-  have hre : z.re ≤ r := (Complex.re_le_norm z).trans_eq hz
-  have hpos : 0 < 1 + r ^ 2 - 2 * z.re := by
-    nlinarith [sq_pos_of_pos (sub_pos.mpr hr)]
+  by_cases hpos : 0 < 1 + r ^ 2 - 2 * z.re
+  swap
+  · rw [norm_candidate r z hz, Real.sqrt_eq_zero'.mpr (not_lt.mp hpos), zero_mul]
+    exact (Real.exp_pos _).le
   have hq := q_pos r
   have ht : 5 - 2 * t r = 1 / q r := by
     apply (eq_div_iff hq.ne').mpr
@@ -253,13 +252,17 @@ private theorem norm_candidate_le (r : ℝ) (hr : 1 < r) (z : ℂ) (hz : ‖z‖
       (5 - 2 * t r) * (z.re - t r) - (z.re - t r) ^ 2 := by ring
   rw [ht] at he
   simp only [div_eq_mul_inv, one_mul] at hlog he
-  rw [norm_candidate_exp r hr z hz]
+  rw [norm_candidate_exp r z hz hpos]
   apply Real.exp_le_exp.mpr
   unfold A
   nlinarith [sq_nonneg (z.re - t r)]
 
-private theorem maximum_candidate (r : ℝ) (hr : 1 < r) :
-    Complex.wimanMaximumModulus candidate r = Real.exp (A r) := by
+private theorem maximum_candidate (r₀ : ℝ) (hr₀ : 1 / 2 ≤ |r₀|) :
+    Complex.wimanMaximumModulus candidate r₀ = Real.exp (A r₀) := by
+  have hA : A r₀ = A |r₀| := by simp only [A, t, q, sq_abs]
+  rw [← Complex.wimanMaximumModulus_abs, hA]
+  generalize |r₀| = r at hr₀ ⊢
+  have hr := hr₀
   obtain ⟨htlow, hthigh⟩ := t_bounds r hr
   have hdiff : 0 ≤ r ^ 2 - t r ^ 2 := by
     nlinarith [mul_nonneg (sub_nonneg.mpr hthigh) (by linarith : 0 ≤ r + t r)]
@@ -270,8 +273,8 @@ private theorem maximum_candidate (r : ℝ) (hr : 1 < r) :
     simp only [Complex.normSq_apply, z]
     nlinarith [Real.sq_sqrt hdiff]
   have hnorm : ‖candidate z‖ = Real.exp (A r) := by
-    rw [norm_candidate_exp r hr z hz]
     have he : 1 + r ^ 2 - 2 * t r = q r := by unfold t; ring
+    rw [norm_candidate_exp r z hz (by change 0 < 1 + r ^ 2 - 2 * t r; rw [he]; exact q_pos r)]
     change Real.exp (Real.log (1 + r ^ 2 - 2 * t r) / 2 +
       5 * t r - t r ^ 2 + r ^ 2 / 2) = Real.exp (A r)
     rw [he]
@@ -284,7 +287,7 @@ private theorem maximum_candidate (r : ℝ) (hr : 1 < r) :
       ⟨‖candidate z‖, ⟨z, hzs, rfl⟩⟩
     apply csSup_le hne
     rintro b ⟨w, hw, rfl⟩
-    exact norm_candidate_le r hr w (by simpa [Metric.mem_sphere] using hw)
+    exact norm_candidate_le r w (by simpa [Metric.mem_sphere] using hw)
   · rw [← hnorm]
     exact Complex.norm_le_wimanMaximumModulus candidate_entire.continuous hz
 
@@ -371,16 +374,20 @@ private theorem L_second_deriv_continuous : Continuous (deriv (deriv L)) := by
   change ContDiff ℝ ∞ (deriv (deriv L)) at h
   exact h.continuous
 
-private theorem log_eq (s : ℝ) (hs : 0 < s) :
+private theorem log_eq (s : ℝ) (hs : -Real.log 2 ≤ s) :
     logMaxModulus candidate s = L s := by
-  rw [logMaxModulus, maximum_candidate (Real.exp s) (Real.one_lt_exp_iff.mpr hs),
-    Real.log_exp]
+  have h : 1 / 2 ≤ |Real.exp s| := by
+    rw [abs_of_pos (Real.exp_pos s)]
+    calc (1 : ℝ) / 2 = Real.exp (-Real.log 2) := by
+          rw [Real.exp_neg, Real.exp_log (by norm_num : (0 : ℝ) < 2), one_div]
+      _ ≤ Real.exp s := Real.exp_le_exp.mpr hs
+  rw [logMaxModulus, maximum_candidate (Real.exp s) h, Real.log_exp]
   rfl
 
-private theorem log_eq_nhds (s : ℝ) (hs : 0 < s) :
+private theorem log_eq_nhds (s : ℝ) (hs : -Real.log 2 < s) :
     logMaxModulus candidate =ᶠ[nhds s] L := by
   filter_upwards [eventually_gt_nhds hs] with u hu
-  exact log_eq u hu
+  exact log_eq u hu.le
 
 /-- There exist a transcendental entire function $f$ and a radius $r>0$ with the following property.
 Write $M_f(t)=\max_{|z|=t}|f(z)|$ for $t>0$ and $G(s)=\log M_f(e^s)$. Both $G$ and $G'$ are
@@ -397,7 +404,7 @@ arXiv:1809.07200v2 (2018), Update 2.18: 'London [530] has given a positive answe
 by constructing an example of the form f(z) = (1 − z)e^{αz+βz²+γz³} for which b(2 + 0) = b(2 − 0) =
 0.' -/
 public theorem conjecture_holds : conjecture := by
-  have hlog : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have hlog : -Real.log 2 < Real.log 2 := by linarith [Real.log_pos (by norm_num : (1 : ℝ) < 2)]
   have heq := log_eq_nhds (Real.log 2) hlog
   have hreg : ∀ᶠ s in nhds (Real.log 2),
       DifferentiableAt ℝ (logMaxModulus candidate) s ∧

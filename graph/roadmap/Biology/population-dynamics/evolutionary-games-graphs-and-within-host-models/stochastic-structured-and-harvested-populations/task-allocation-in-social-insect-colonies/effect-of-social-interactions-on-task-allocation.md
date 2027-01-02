@@ -1,6 +1,6 @@
 # Effect of social interactions on task allocation
 
-**Setting.** Consider the two-task response threshold colony model with positive parameters, Allee exponent $s=2$, inside-task mortality $\mu_1<\mu_2$ and relative demands $\hat D_i=\gamma_i/(\theta_i\alpha_i)$. Assume Condition **H**: $r^2>4b\mu_2^2$ and $N(0)>N_2^-$, where $r$ is the reproduction rate of the queens, $b$ the saturation constant, $N(0)$ the initial colony size, and $N_2^-$ the smaller root of $\mu_2(b+N^2)-rN=0$. The inside allocation $x_1^R$ at an interior equilibrium of the full model solves
+**Setting.** Consider the two-task response threshold colony model with positive parameters, Allee exponent $s=2$, inside-task mortality $\mu_1<\mu_2$ and relative demands $\hat D_i=\gamma_i/(\theta_i\alpha_i)$. Assume Condition **H**: $r^2>4b\mu_2^2$, where $r$ is the reproduction rate of the queens and $b$ the saturation constant. The full model has an equilibrium in the state space, with $N\ge0$, $x_1,x_2\ge0$, $x_1+x_2=1$ and $D_1,D_2\ge0$, and with a nonzero colony size, and the inside allocation $x_1^R$ at every such equilibrium lies in $(0,1)$ and solves
 
 $$
 (1-x_1)^2=\frac{\mu_1\hat D_2}{\mu_2\hat D_1}x_1^2+SI(x_1),\qquad SI(x_1)=\frac{x_1(1-x_1)}{\mu_2}\Bigl[\Bigl(1+\frac{\hat D_2}{\hat D_1}\Bigr)x_1-1\Bigr],
@@ -8,7 +8,7 @@ $$
 
 where $SI$ is the contribution of social-contact-driven task switching.
 
-**Lemma (no social interactions).** If the social switching term is removed from the model, the task allocation is unique and explicit:
+**Lemma (no social interactions).** If the social switching term is removed from the model, the resulting model has an equilibrium in the state space with a nonzero colony size, and every such equilibrium has the task allocation
 
 $$
 x_1^{NS}=\frac{1}{1+\sqrt{\dfrac{\mu_1\hat D_2}{\mu_2\hat D_1}}},\qquad x_2^{NS}=1-x_1^{NS};
@@ -16,19 +16,14 @@ $$
 
 thus $x_1^{NS}<x_2^{NS}$ if $\mu_1/\mu_2>\hat D_1/\hat D_2$ and $x_1^{NS}>x_2^{NS}$ if $\mu_1/\mu_2<\hat D_1/\hat D_2$.
 
-**Theorem (direction of the social effect).** Let $x_1^{SI}=1/(1+\hat D_2/\hat D_1)$, the zero of $SI$ in $(0,1)$ ($SI>0$ above it, $SI<0$ below). Then
+**Theorem (direction of the social effect).** Let $x_1^{SI}=1/(1+\hat D_2/\hat D_1)$, the zero of $SI$ in $(0,1)$ (on $(0,1)$, $SI>0$ above it and $SI<0$ below it). Then
 
 1. if $\mu_1/\mu_2>\hat D_2/\hat D_1$, then $x_1^{NS}<x_1^R<x_1^{SI}$;
 2. if $\mu_1/\mu_2<\hat D_2/\hat D_1$, then $x_1^{SI}<x_1^R<x_1^{NS}$.
 
-## Depends on
+## Remarks
 
-- [Response threshold colony model](../response-threshold-colony.md)
-- [Vector field of the response threshold colony model](../colony-field.md)
-
-## Proof depends on
-
-- [Colony size and task allocation equilibria in a response threshold model](colony-size-and-task-allocation-equilibria-in-a-response-threshold-model.md)
+The statement above contains, as a special case, the allocation equation at an interior equilibrium of the full model under Condition **H** together with $N(0)>N_2^-$, where $N(0)$ is the initial colony size and $N_2^-$ the smaller root of $\mu_2(b+N^2)-rN=0$.
 
 ## Expansion
 

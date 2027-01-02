@@ -22,16 +22,22 @@ The following is a conceptual prerequisite (an exact model behind the $n = 0.5$ 
 
 - [Fickian release from a slab into a perfect sink](fickian-release-from-a-slab.md)
 
+Two comparisons with $kt^n$ distinguish a limiting power from an exact law:
+
+- [Short-time Fickian release from slabs, cylinders and spheres](short-time-fickian-release.md): $n=1/2$ in the limit $t\downarrow0$.
+- [Surface-erosion release from a slab, cylinder or sphere](surface-erosion-release-from-slab-cylinder-and-sphere.md), part 2: for a uniformly loaded slab eroding at constant speed, $n=1$ and $k=1/t_f$ give the exact fraction $t/t_f$ from $t=0$ through exhaustion at $t_f$.
+
 ## Proof depends on
 
 None.
 
 ## Expansion
 
-To connect fits to theorems: state and prove the short-time asymptotics of the exact Fickian solutions for the slab, cylinder and sphere, and quantify the best single power law over $0 \le M_t/M_\infty \le 0.6$ under a stated norm, which yields geometry-dependent exponents as derived quantities; state the surface-eroding slab as the exact $n = 1$ case. Inference of mechanism from fitted $n$ for swelling or degrading gels remains empirical.
+Quantify the best single power law for the slab, cylinder and sphere over $0 \le M_t/M_\infty \le 0.6$ under a stated norm, with the geometry-dependent exponents as derived quantities. Inference of mechanism from fitted $n$ for swelling or degrading gels remains empirical.
 
 ## Sources
 
+- C. Mircioiu, V. Voicu, V. Anuta, A. Tudose, C. Celia, D. Paolino, M. Fresta, R. Sandulovici and I. Mircioiu, [*Mathematical Modeling of Release Kinetics from Supramolecular Drug Delivery Systems*](https://doi.org/10.3390/pharmaceutics11030140), *Pharmaceutics* 11(3), 140 (2019), PMC6471682.1: §3.2.2, Eq. (40) and the fractional power law after Eq. (41); §§3.3–3.3.1, uniform loading, constant erosion speed and Eqs. (42)–(44) for the sheet and its exhaustion time.
 - J. Li and D. J. Mooney, "Designing hydrogels for controlled drug delivery", Nature Reviews Materials 1, 16071 (2016), <https://doi.org/10.1038/natrevmats.2016.71>; author manuscript read at <https://pmc.ncbi.nlm.nih.gov/articles/PMC5898614/>: section "Release kinetics of hydrogel systems": Eq. (2), the reading of $n$, and Figure 5 (release property chart with 24 h fraction and $t_{1/2}$)
 - C. Mircioiu, V. Voicu, V. Anuta, A. Tudose, C. Celia, D. Paolino, M. Fresta, R. Sandulovici and I. Mircioiu, "Mathematical Modeling of Release Kinetics from Supramolecular Drug Delivery Systems", Pharmaceutics 11(3), 140 (2019), <https://doi.org/10.3390/pharmaceutics11030140>; open-access copy read at <https://pmc.ncbi.nlm.nih.gov/articles/PMC6471682/>: Section 3.2.2, Eqs. (40)–(41) and the remark on the first 60% of release; Section 4.2, Eqs. (70)–(75) (Noyes–Whitney extension, Weibull function, linearization, dataset-specific $\beta$ thresholds, small-time reduction to the power law)
 - P. L. Ritger and N. A. Peppas, "A simple equation for description of solute release I. Fickian and non-fickian release from non-swellable devices in the form of slabs, spheres, cylinders or discs", Journal of Controlled Release 5, 23–36 (1987), <https://doi.org/10.1016/0168-3659(87)90034-4>; only a truncated abstract was read: abstract: introduction of $M_t/M_\infty = kt^n$ with $n$ characteristic of the release mechanism; the rest of the abstract and the paper were not accessible

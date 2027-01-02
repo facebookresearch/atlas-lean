@@ -41,9 +41,9 @@ is its price minus its fundamental value.
 
 ## Main results
 
-* `marginalUtilityOfIncome_eq_of_isCollateralEquilibrium`: at a collateral equilibrium, for a
-  consumer whose plan is financially interior, the marginal utilities of income do not depend on
-  the good used to compute them.
+* `marginalUtilityOfIncome_eq_of_isCollateralEquilibrium`: at a collateral equilibrium with
+  nonnegative collateral bundles, for a consumer whose plan is financially interior, the marginal
+  utilities of income do not depend on the good used to compute them.
 
 ## Implementation notes
 
@@ -102,8 +102,10 @@ $$\mu_s = \frac{MU_{s\ell}}{p_{s\ell}}$$
 
 for a commodity $\ell$ with $x_{s\ell} > 0$, where $MU_{s\ell}$ is the partial derivative of $u$ at
 $x$ in good $s\ell$ (`marginalUtility`) and $p_{s\ell}$ is the price of commodity $\ell$ in state
-$s$. One such commodity is chosen, and $\mu_s = 0$ when there is none. At a collateral equilibrium
-the value does not depend on the commodity
+$s$. One such commodity is chosen, and $\mu_s = 0$ when there is none. If $p$ are the commodity
+prices of a collateral equilibrium of an economy with nonnegative collateral bundles, and $u$ and
+$x$ are the utility and the consumption of a consumer whose plan there is financially interior for
+$u$ (`IsFinanciallyInterior`), then the value does not depend on the commodity chosen
 (`marginalUtilityOfIncome_eq_of_isCollateralEquilibrium`).
 
 Source: introduced here, for all prices and bundles, for the marginal utility of income of
@@ -151,9 +153,11 @@ $$\mu_0 = \frac{MU_{0\ell}}{p_{0\ell}}$$
 
 for a commodity $\ell$ with $x_{0\ell} > \operatorname{Coll}(\psi)_\ell$, where $MU_{0\ell}$ is
 the marginal utility of the date-$0$ good $0\ell$ (`dateZeroMarginalUtility`) and $p_{0\ell}$ its
-price. One such commodity is chosen, and $\mu_0 = 0$ when there is none. At a collateral
-equilibrium the value does not depend on the commodity
-(`marginalUtilityOfIncome_eq_of_isCollateralEquilibrium`).
+price. One such commodity is chosen, and $\mu_0 = 0$ when there is none. If $p$ are the commodity
+prices of a collateral equilibrium of an economy with durability maps $F_s$ and collateral bundles
+$c_j \ge 0$, and $u$ and $(x, \varphi, \psi)$ are the utility and the plan of a consumer there, the
+plan being financially interior for $u$ (`IsFinanciallyInterior`), then the value does not depend
+on the commodity chosen (`marginalUtilityOfIncome_eq_of_isCollateralEquilibrium`).
 
 Source: introduced here, for all prices and plans, for the marginal utility of income at date $0$
 of [J. Geanakoplos and W. R. Zame, *Collateral equilibrium, I: a basic framework* (Section 4,

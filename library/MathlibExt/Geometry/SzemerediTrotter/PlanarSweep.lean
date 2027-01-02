@@ -302,7 +302,6 @@ theorem eq_of_overlapping_gaps {A : Type*} {active : Set A} {h : A → ℝ}
     (hinj : Set.InjOn h active)
     {e f g k : A} (he : e ∈ active) (hf : f ∈ active)
     (hg : g ∈ active) (hk : k ∈ active)
-    (_hef : h e < h f) (_hgk : h g < h k)
     (hn₁ : ∀ a ∈ active, ¬ (h e < h a ∧ h a < h f))
     (hn₂ : ∀ a ∈ active, ¬ (h g < h a ∧ h a < h k))
     (heK : h e < h k) (hgF : h g < h f) :
@@ -550,7 +549,7 @@ theorem empty_before_charge (gap : D.OutgoingGap) {x : ℝ}
 
 theorem eq_of_same_charge {a b : D.OutgoingGap} (hpoint : a.firstTerminal = b.firstTerminal)
     (hslot : a.charge.upperSlot ↔ b.charge.upperSlot) : a = b := by
-  obtain ⟨x, hxt, ha, hb, haLt, hbLt, hl, hr⟩ := ChargedGap.exists_overlap
+  obtain ⟨x, hxt, ha, hb, _, _, hl, hr⟩ := ChargedGap.exists_overlap
     (a := a.charge) (b := b.charge) hpoint hslot
   change x < a.firstTerminal.1 at hxt
   have hxt' : x < b.firstTerminal.1 := by rwa [← hpoint]
@@ -561,7 +560,7 @@ theorem eq_of_same_charge {a b : D.OutgoingGap} (hpoint : a.firstTerminal = b.fi
       ⟨g.upperMem, (le_max_right _ _).trans_lt hg, ht.trans_le g.charge.upperActive⟩⟩
   obtain ⟨ha₁, ha₂⟩ := avail a ha hxt
   obtain ⟨hb₁, hb₂⟩ := avail b hb hxt'
-  have heq := eq_of_overlapping_gaps (D.height_injective x) ha₁ ha₂ hb₁ hb₂ haLt hbLt
+  have heq := eq_of_overlapping_gaps (D.height_injective x) ha₁ ha₂ hb₁ hb₂
     (fun _ he => a.empty_before_charge ha₁.2.1 hxt he)
     (fun _ he => b.empty_before_charge hb₁.2.1 hxt' he) hl hr
   cases a

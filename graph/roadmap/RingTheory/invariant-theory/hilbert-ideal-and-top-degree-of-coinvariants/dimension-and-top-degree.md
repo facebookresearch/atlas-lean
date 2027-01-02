@@ -16,14 +16,10 @@ The left side counts all homogeneous parts together; the right side is one more 
 
 ## Proof depends on
 
-- [Detecting top degree by monomials in the Hilbert ideal](monomial-cutoff.md)
+- [Detecting top degree by monomials in the Hilbert ideal](monomial-cutoff.md), for a monomial of top degree outside the ideal.
 - [The Hilbert ideal of a finite group representation](hilbert-ideal.md)
 - [The graded algebra of polynomial coinvariants](coinvariant-algebra.md)
 - [A linearly independent family is no larger than a finite spanning set](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/linear-independent-le-span.md), applied to the nonzero classes in distinct degrees and a basis of the coinvariant algebra.
-
-## Expansion
-
-In the proof of Lemma 9, a monomial that survives in top degree has surviving divisors in the lower degrees. Their nonzero classes have distinct degrees.
 
 ## Sources
 

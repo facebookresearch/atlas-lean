@@ -50,7 +50,9 @@ variable {X : Type*}
 
 /-- **Pearson chi-square divergence.** For functions $p, q$ from a set $X$ to $[0, \infty]$, the
 Pearson $\chi^2$ divergence of $p$ from the reference $q$ is
+
 $$\chi^2(p \,\|\, q) = \sum_{x \in X} \frac{|p(x) - q(x)|^2}{q(x)} \in [0, \infty],$$
+
 a sum of nonnegative terms, read with $0/0 = 0$ and $a/0 = \infty$ for $a > 0$: a point with
 $p(x) > 0 = q(x)$ makes the divergence $\infty$. The definition is meant for discrete
 probability distributions $p, q$ and accepts any masses; for an infinite mass,

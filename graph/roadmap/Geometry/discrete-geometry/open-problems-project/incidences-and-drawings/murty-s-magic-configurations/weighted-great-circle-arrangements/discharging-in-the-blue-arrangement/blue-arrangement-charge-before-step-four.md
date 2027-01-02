@@ -15,11 +15,11 @@ Starting with charge $k-3$ on a $k$-sided blue face and on a vertex on $k$ blue 
 - [Nonnegative crossing charges after Step 1](nonnegative-charge-at-blue-crossings.md), for blue vertices.
 - [Step 1 charge bound for blue faces with red diagonals](blue-face-charge-bound-after-step-one.md), for triangles.
 - [Nonnegative quadrangle charges after Step 2](nonnegative-charge-on-blue-quadrangles.md), for quadrangles.
-- [Nonnegative charge on large blue faces after Step 3](nonnegative-charge-on-large-blue-faces.md) (Claim 7), for all faces with at least five edges.
+- [Nonnegative charge on blue faces with at least five edges after Step 3](nonnegative-charge-on-blue-faces-after-step-three.md) (Claim 7), for all faces with at least five edges.
 
 ## Informally uses
 
-- [A blue triangle borders at most one bad two-diagonal quadrangle](blue-triangles-at-most-one-bad-quadrangle.md), which supplies the one-neighbour hypothesis in the classification proof (Claim 3 in the authors' version).
+- [A blue triangle borders at most one bad two-diagonal quadrangle](../blue-triangle-has-at-most-one-bad-neighbour.md), which supplies the one-neighbour hypothesis in the classification proof (Claim 3 in the authors' version).
 
 ## Sources
 

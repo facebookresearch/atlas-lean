@@ -152,13 +152,6 @@ def dual (upper lower ir : Fin 2 → ℚ) (ic : Fin 2 → Fin 2 → ℚ) :
 
 /-! ### Bridge to the screening model -/
 
-private theorem profile_eq_const (r : Profile T1) : r = fun _ => r 0 :=
-  funext fun i => by fin_cases i; rfl
-
-private theorem update_const (θ θ' : Fin 2) :
-    Function.update (fun _ => θ : Profile T1) 0 θ' = fun _ => θ' :=
-  funext fun i => by fin_cases i; simp
-
 private theorem sum_profile {M : Type*} [AddCommMonoid M] (f : Profile T1 → M) :
     ∑ r, f r = f (fun _ => 0) + f (fun _ => 1) := by
   rw [← (Equiv.funUnique (Fin 1) (Fin 2)).symm.sum_comp, Fin.sum_univ_two]
@@ -210,7 +203,7 @@ theorem isFeasibleRule_menu_iff (p : Fin 2 → ℚ) (m : Menu) :
             (![m.tL, m.tH] : Fin 2 → ℝ) θ := by
       intro θ θ'
       have := h.dsic rfl 0 (fun _ => θ) θ'
-      rwa [update_const, hu, hu] at this
+      rwa [Function.update_eq_const_of_subsingleton, ← Function.const_def, hu, hu] at this
     obtain ⟨hq0, hq0'⟩ := hq 0
     obtain ⟨hq1, hq1'⟩ := hq 1
     have hir0 := hir 0
@@ -225,17 +218,17 @@ theorem isFeasibleRule_menu_iff (p : Fin 2 → ℚ) (m : Menu) :
     simp only [Screening.utility] at hir0 hir1 hic0 hic1
     refine ⟨fun r o => ?_, fun r => ?_, fun r o h => ?_, fun _ i r θ' => ?_, fun _ i r => ?_,
       fun h => absurd h (by decide), fun h => absurd h (by decide)⟩
-    · rw [profile_eq_const r]
+    · rw [eq_const_of_subsingleton r 0]
       fin_cases o <;> generalize r 0 = θ <;> fin_cases θ <;> simp [ruleQ] <;> linarith
     · simp [ruleQ, Fin.sum_univ_two]
     · simp [buyerInstance] at h
     · obtain rfl : i = 0 := Subsingleton.elim _ _
-      obtain ⟨θ, rfl⟩ : ∃ θ, r = fun _ => θ := ⟨r 0, profile_eq_const r⟩
+      obtain ⟨θ, rfl⟩ : ∃ θ, r = fun _ => θ := ⟨r 0, eq_const_of_subsingleton r 0⟩
       beta_reduce
-      rw [update_const, hu, hu]
+      rw [Function.update_eq_const_of_subsingleton, ← Function.const_def, hu, hu]
       fin_cases θ <;> fin_cases θ' <;> simp <;> linarith
     · obtain rfl : i = 0 := Subsingleton.elim _ _
-      obtain ⟨θ, rfl⟩ : ∃ θ, r = fun _ => θ := ⟨r 0, profile_eq_const r⟩
+      obtain ⟨θ, rfl⟩ : ∃ θ, r = fun _ => θ := ⟨r 0, eq_const_of_subsingleton r 0⟩
       beta_reduce
       rw [hu]
       simp only [Instance.map_outside, buyerInstance, map_zero]
@@ -362,7 +355,7 @@ theorem decode_primalFull_individuallyRational :
     fin_cases o <;> fin_cases θ <;> simp [fullExtraction]
   · simp [ruleQ, Fin.sum_univ_two]
   · obtain rfl : i = 0 := Subsingleton.elim _ _
-    obtain ⟨θ, rfl⟩ : ∃ θ, r = fun _ => θ := ⟨r 0, profile_eq_const r⟩
+    obtain ⟨θ, rfl⟩ : ∃ θ, r = fun _ => θ := ⟨r 0, eq_const_of_subsingleton r 0⟩
     beta_reduce
     rw [utility_rule]
     fin_cases θ <;> simp [buyerInstance, values, fullExtraction]

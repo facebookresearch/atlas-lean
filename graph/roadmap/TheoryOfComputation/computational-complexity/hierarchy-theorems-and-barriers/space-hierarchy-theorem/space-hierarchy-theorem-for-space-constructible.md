@@ -4,6 +4,9 @@ If $f$ and $g$ are space-constructible, $g(n) \ge \log n$ and $f(n) = o(g(n))$, 
 
 ## Depends on
 
+- [Deterministic space classes on multi-tape machines](../../../complexity-classes/machine-models-and-simulation-overheads/time-and-space-classes-on-multi-tape-machines/dspace.md), for $\mathsf{DSPACE}(f(n))$
+- [Is Space Constructible](../../../randomized-and-quantum-complexity/interactive-proofs-and-arthur-merlin-protocols/interactive-proofs/quantum-interactive-proofs-in-polynomial-space/is-space-constructible.md), for space-constructible bounds
+- [Deterministic logarithmic space](../../../complexity-classes/time-and-space-complexity-classes/log-space.md), for $\mathsf{L}$
 - [Polynomial space for decision problems](../../../complexity-classes/time-and-space-complexity-classes/pspace.md)
 
 ## Proof depends on
@@ -14,7 +17,7 @@ If $f$ and $g$ are space-constructible, $g(n) \ge \log n$ and $f(n) = o(g(n))$, 
 
 This page becomes ready once:
 
-- Space-constructible functions (statement prerequisite; not yet stated)
+- Space-efficient universal simulation (proof prerequisite; not yet stated): a fixed multi-tape machine that, given the code of a multi-tape machine $M$ and an input $w$, simulates $M$ on $w$ within a number of work-tape cells bounded by a constant depending only on $M$ times the number of cells $M$ visits on $w$, plus the cells needed to hold the code of $M$, together with a step counter in the same space that stops runs longer than the number of configurations within that space.
 
 ## Sources
 

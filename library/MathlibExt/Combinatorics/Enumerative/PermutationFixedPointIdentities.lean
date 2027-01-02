@@ -56,10 +56,8 @@ private theorem signed_fixedPoint_polynomial (n : ℕ) :
       simp [A, u, Matrix.det_add_vecMulVec, Matrix.adjugate_smul,
         Matrix.smul_mulVec, dotProduct, nsmul_eq_mul]
 
--- The polynomial argument also applies at order zero. Keep the stated positive-order hypothesis.
-set_option linter.unusedVariables false in
 /-- **Pain's signed falling-factorial identity for fixed points.** Let $n$ and $k$ be natural
-numbers with $n \ge 2$, $k \ge 1$ and $k + 1 \le n$, and let $x$ be a real number. For a
+numbers with $n \ge 2$ and $k + 1 \le n$, and let $x$ be a real number. For a
 permutation $\sigma$ of $\lbrace 0, 1, \dots, n-1 \rbrace$, write $\operatorname{sgn}(\sigma)$ for
 its sign and $\operatorname{fix}(\sigma)$ for its number of fixed points, and for a natural number
 $m$ write $(m)_k = m(m-1)\cdots(m-k+1)$ for the falling factorial. Then, summing over all
@@ -73,9 +71,10 @@ The left side is the $k$-th derivative in $x$ of
 $\sum_{\sigma} \operatorname{sgn}(\sigma) x^{\operatorname{fix}(\sigma)}$.
 
 Source: Jean-Christophe Pain, "Identities for Permutations with Fixed
-Points", Theorem 2. -/
+Points", Theorem 2.
+The source assumes $k \ge 1$; the case $k = 0$ is derived here. -/
 theorem sum_perm_sign_falling_fixedPoints_mul_pow
-    (n k : ℕ) (hn : 2 ≤ n) (hk : 1 ≤ k) (hkn : k + 1 ≤ n) (x : ℝ) :
+    (n k : ℕ) (hn : 2 ≤ n) (hkn : k + 1 ≤ n) (x : ℝ) :
     (∑ σ : Equiv.Perm (Fin n),
       ((Equiv.Perm.sign σ : ℤ) : ℝ) *
         (∏ j ∈ Finset.range k,

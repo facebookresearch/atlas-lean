@@ -17,11 +17,10 @@ Here $c,C_0>0$ are independent of the sample and comparison parameters.
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-Construct a partition with controlled diameters and lower volume bounds, control its counts by multiplicative Chernoff estimates and split the adjusted mass inside each cell among its sample points.
+- [Maximal separated nets in the Gromov precompactness theorem](../../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/riemannian-volume/volume-comparison/gromov-precompactness-ricci-lower-bound.md)
+- [Bishop–Gromov relative volume comparison theorem](../../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/riemannian-volume/volume-comparison/bishop-gromov-volume-comparison.md)
+- [Multiplicative Chernoff bounds](../../../../../Probability/concentration-inequalities/chernoff-and-bernoulli-comparison-bounds/multiplicative-chernoff-bounds.md)
+- [Sierpiński's theorem on atomless measures](../../../../../MeasureTheory/measures/atomless-measures/is-atomless-exists-subset-measure-eq.md)
 
 ## Sources
 

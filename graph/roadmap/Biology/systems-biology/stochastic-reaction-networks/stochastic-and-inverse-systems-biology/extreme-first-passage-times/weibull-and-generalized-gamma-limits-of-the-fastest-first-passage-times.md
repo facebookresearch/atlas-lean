@@ -12,7 +12,11 @@ $$\mathbb E[(T_{k,N})^m] \sim \frac{\Gamma(k + m/p)/\Gamma(k)}{(AN)^{m/p}} \qqua
 
 in particular $\mathbb E[T_N] \sim \Gamma(1 + 1/p)(AN)^{-1/p}$.
 
-**Proposition (slow-escape regime).** If instead $\lambda\tau \to \mathrm{Exp}(1)$ as a small parameter $\varepsilon \to 0$ (narrow escape, deep potential well), then for fixed $N$ the order statistics satisfy $\lambda T_{k,N} \to$ the $k$-th order statistic of $N$ independent unit exponentials, so $\mathbb E[T_N] \approx 1/(N\lambda)$.
+**Proposition (slow-escape regime).** If instead $\lambda\tau \to \mathrm{Exp}(1)$ in distribution as a small parameter $\varepsilon \to 0$ (narrow escape, deep potential well), then for every fixed $N \ge 1$ and $k \in \{1,\dots,N\}$
+
+$$\lambda T_{k,N} \to \sum_{j=1}^{k} \frac{X_j}{N-j+1} \qquad \text{in distribution as } \varepsilon \to 0,$$
+
+where $X_1,\dots,X_N$ are independent unit exponentials; in fact $\lambda(T_{1,N},\dots,T_{N,N})$ converges in distribution to $\big(\tfrac{X_1}{N},\, \tfrac{X_1}{N}+\tfrac{X_2}{N-1},\, \dots,\, \sum_{j=1}^{N}\tfrac{X_j}{N-j+1}\big)$.
 
 **Competition.** In the Gaussian short-time case $\mathbb P(\tau_1 \le t) \sim At^pe^{-C/t}$ the fastest time obeys a Gumbel law, and if $\mathbb E[T_N] < \infty$ for some $N$, then $\mathbb E[T_N] \sim C/\ln N$ (without that hypothesis the mean can be infinite for every $N$, as for escape to a ball in three dimensions, where a searcher never hits with positive probability). Which regime describes a given system depends on whether $N$ is large compared to the ratio of the slow mean escape time to the fast diffusive timescale: the fastest searcher ignores the slow exponential escape and instead follows rare direct trajectories.
 

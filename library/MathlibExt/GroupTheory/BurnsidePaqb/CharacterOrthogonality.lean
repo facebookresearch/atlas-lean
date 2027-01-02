@@ -90,99 +90,20 @@ theorem irreducible_of_simple_fdrep_aux (V : FDRep ℂ G) [Simple V] [Finite G]
       _ = Module.finrank ℂ (V ⟶ V) := LinearEquiv.finrank_eq e1
       _ = 1 := h1
   rw [Representation.irreducible_iff_isSimpleModule_asModule σ, isSimpleModule_iff]
-  have h1nt : Nontrivial (V ⟶ V) := ⟨0, 𝟙 V, Ne.symm (id_nonzero V)⟩
-  obtain ⟨f, g, hfg⟩ := h1nt
-  obtain ⟨x, hx⟩ : ∃ x, f x ≠ g x := by
-    by_contra hcon
-    push Not at hcon
-    exact hfg (ConcreteCategory.hom_ext f g hcon)
-  have hMnt : Nontrivial σ.asModule := ⟨f x, g x, hx⟩
-  have hlat : Nontrivial (Submodule (MonoidAlgebra ℂ G) σ.asModule) := by
-    obtain ⟨a, b, hab⟩ := hMnt
-    refine ⟨⊥, ⊤, fun hcon => hab ?_⟩
-    have ha : a ∈ (⊥ : Submodule (MonoidAlgebra ℂ G) σ.asModule) := by
-      rw [hcon]; exact Submodule.mem_top
-    have hb : b ∈ (⊥ : Submodule (MonoidAlgebra ℂ G) σ.asModule) := by
-      rw [hcon]; exact Submodule.mem_top
-    rw [Submodule.mem_bot] at ha hb
-    rw [ha, hb]
+  have : Nontrivial σ.asModule := by
+    by_contra! h
+    exact one_ne_zero (hEnd.symm.trans Module.finrank_zero_of_subsingleton)
   refine IsSimpleOrder.of_forall_eq_top fun N hN => ?_
   obtain ⟨Q, hQ⟩ := MonoidAlgebra.Submodule.exists_isCompl N
-  -- projections along the complement, as algebra-linear endomorphisms
-  set pN : Module.End (MonoidAlgebra ℂ G) σ.asModule :=
-    (Submodule.prodEquivOfIsCompl N Q hQ).toLinearMap ∘ₗ LinearMap.prodMap
-      LinearMap.id 0 ∘ₗ
-      (Submodule.prodEquivOfIsCompl N Q hQ).symm.toLinearMap with hpN
-  set pQ : Module.End (MonoidAlgebra ℂ G) σ.asModule :=
-    (Submodule.prodEquivOfIsCompl N Q hQ).toLinearMap ∘ₗ LinearMap.prodMap
-      0 LinearMap.id ∘ₗ
-      (Submodule.prodEquivOfIsCompl N Q hQ).symm.toLinearMap with hpQ
-  have hidemN : pN ∘ₗ pN = pN := by
-    apply LinearMap.ext; intro x
-    simp [hpN, LinearMap.prodMap_apply]
-  have hmul : pN ∘ₗ pQ = 0 := by
-    apply LinearMap.ext; intro x
-    simp [hpN, hpQ, LinearMap.prodMap_apply]
-  have hidN : ∀ y : ↥N, pN (↑y : σ.asModule) = ↑y := by
-    intro y
-    have h1 : (Submodule.prodEquivOfIsCompl N Q hQ).symm.toLinearMap (↑y : σ.asModule)
-        = (y, 0) :=
-      Submodule.prodEquivOfIsCompl_symm_apply_left N Q hQ y
-    have h2 : (Submodule.prodEquivOfIsCompl N Q hQ).toLinearMap ((y, 0) : ↥N × ↥Q)
-        = ↑y := by
-      simp
-    simp only [hpN, LinearMap.comp_apply, LinearMap.prodMap_apply, h1,
-      LinearMap.id_apply, LinearMap.zero_apply, h2]
-  have hNne : pN ≠ 0 := by
-    obtain ⟨y, hyN, hym⟩ : ∃ y ∈ N, (y : σ.asModule) ≠ 0 := by
-      by_contra hcon
-      push Not at hcon
-      apply hN
-      rw [Submodule.eq_bot_iff]
-      intro y hy
-      simpa using hcon y hy
-    intro hzero
-    apply hym
-    have hpy : pN (↑(⟨y, hyN⟩ : ↥N) : σ.asModule) = 0 := by rw [hzero]; rfl
-    rw [hidN] at hpy
-    simpa using hpy
-  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' pN hNne).mp hEnd pQ
-  have hidemNfun : ∀ x, pN (pN x) = pN x := fun x => DFunLike.congr_fun hidemN x
-  have hsmul : ∀ (y : σ.asModule) (c : ℂ), pN (c • y) = c • pN y := by
-    intro y c
-    have h := map_smul pN (algebraMap ℂ (MonoidAlgebra ℂ G) c) y
-    simp only [Algebra.algebraMap_eq_smul_one, smul_assoc, one_smul] at h
-    exact h
-  have hcpN : c • pN = 0 := by
-    have hcp : pN ∘ₗ pQ = c • pN := by
-      rw [← hc]
-      ext x
-      simp only [LinearMap.comp_apply, LinearMap.smul_apply, hsmul, hidemNfun]
-    rw [hmul] at hcp
-    exact hcp.symm
-  rcases smul_eq_zero.mp hcpN with h | h
-  · -- `c = 0`, so `pQ = 0` and `Q = ⊥`
-    have hpQ0 : pQ = 0 := by rw [← hc, h, zero_smul]
-    have hidQ : ∀ q : ↥Q, pQ (↑q : σ.asModule) = ↑q := by
-      intro q
-      have h1 : (Submodule.prodEquivOfIsCompl N Q hQ).symm.toLinearMap (↑q : σ.asModule)
-          = (0, q) :=
-        Submodule.prodEquivOfIsCompl_symm_apply_right N Q hQ q
-      have h2 : (Submodule.prodEquivOfIsCompl N Q hQ).toLinearMap ((0, q) : ↥N × ↥Q)
-          = ↑q := by
-        simp
-      simp only [hpQ, LinearMap.comp_apply, LinearMap.prodMap_apply, h1,
-        LinearMap.id_apply, LinearMap.zero_apply, h2]
-    have hQbot : Q = ⊥ := by
-      rw [Submodule.eq_bot_iff]
-      intro q hq
-      have hpq : pQ (↑(⟨q, hq⟩ : ↥Q) : σ.asModule) = 0 := by rw [hpQ0]; rfl
-      rw [hidQ] at hpq
-      simpa using hpq
-    rw [hQbot] at hQ
-    rw [← sup_bot_eq N]
-    exact IsCompl.sup_eq_top hQ
-  · exact absurd h hNne
+  -- The projection onto a nonzero submodule spans the endomorphism space,
+  -- so even the identity takes values in that submodule.
+  have hp : N.projection Q hQ ≠ 0 := by
+    intro h
+    exact hN ((Submodule.range_projection hQ).symm.trans (LinearMap.range_eq_bot.mpr h))
+  obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' _ hp).mp hEnd LinearMap.id
+  refine eq_top_iff.mpr fun x _ => ?_
+  have hx : c • N.projection Q hQ x = x := DFunLike.congr_fun hc x
+  exact hx ▸ N.smul_of_tower_mem c (Submodule.projection_apply_mem hQ x)
 
 omit [Fintype G] in
 /-- **Simple finite-dimensional complex representations of a finite group are irreducible.** Let

@@ -10,7 +10,7 @@ module
 
 public import Mathlib.Algebra.Group.Subgroup.Even
 public import Mathlib.AlgebraicGeometry.EllipticCurve.Projective.Point
-import Mathlib.GroupTheory.Index
+import Mathlib.GroupTheory.IndexNSmul
 import Mathlib.LinearAlgebra.Dimension.Torsion.Basic
 import Mathlib.LinearAlgebra.FreeModule.PID
 import Mathlib.Data.Rat.Squarefree
@@ -18,6 +18,7 @@ import Mathlib.NumberTheory.Height.EllipticCurve
 import Mathlib.NumberTheory.Height.NumberField
 public import Mathlib.NumberTheory.LegendreSymbol.JacobiSymbol
 import Mathlib.NumberTheory.Padics.PadicVal.Basic
+import Mathlib.RingTheory.Localization.NumDen
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -41,10 +42,8 @@ namespace MetaMathlibExt.TwoPQDescent
 private lemma val_add {p : ℕ} [Fact p.Prime] {x y : ℚ} (hx : x ≠ 0) (hy : y ≠ 0)
     (h : padicValRat p x < padicValRat p y) :
     x + y ≠ 0 ∧ padicValRat p (x + y) = padicValRat p x := by
-  have hne : x + y ≠ 0 := by
-    intro he
-    have hy' : y = -x := by linarith
-    simp [hy'] at h
+  have hne : x + y ≠ 0 := fun he ↦
+    h.ne (by rw [eq_neg_of_add_eq_zero_left he, padicValRat.neg])
   exact ⟨hne, padicValRat.add_eq_of_lt hne hx hy h⟩
 
 private lemma even_val_away {l : ℕ} [Fact l.Prime] {B : ℤ} {x y : ℚ}
@@ -72,64 +71,39 @@ private lemma even_val_away {l : ℕ} [Fact l.Prime] {B : ℤ} {x y : ℚ}
 
 private lemma squarefree_part (x : ℚ) :
     ∃ (d : ℤ) (s : ℚ), Squarefree d ∧ x = (d : ℚ) * s ^ 2 := by
-  let n : ℤ := x.num * x.den
-  obtain ⟨b, a, hab, ha⟩ := exists_sq_mul_squarefree n.natAbs
-  have hab' : (n.natAbs : ℤ) = (a : ℤ) * (b : ℤ) ^ 2 := by
-    exact_mod_cast (mul_comm (b ^ 2) a ▸ hab.symm)
-  have hd : (x.den : ℚ) ≠ 0 := by exact_mod_cast x.den_ne_zero
-  have hnum : (x.num : ℚ) = x * (x.den : ℚ) := (div_eq_iff hd).mp x.num_div_den
-  have hrat : x = (n : ℚ) / (x.den : ℚ) ^ 2 := by
-    dsimp [n]
-    push_cast
-    rw [hnum]
-    field_simp
-  rcases Int.natAbs_eq n with h | h
-  · refine ⟨a, b / (x.den : ℚ), Int.squarefree_natCast.mpr ha, hrat.trans ?_⟩
-    rw [h, hab']
-    push_cast
-    ring
-  · refine ⟨-(a : ℤ), b / (x.den : ℚ), ?_, hrat.trans ?_⟩
-    · simpa [← Int.squarefree_natAbs] using ha
-    · rw [h, hab']
-      push_cast
-      ring
+  obtain ⟨s, d, h, hd⟩ := IsFractionRing.exists_sq_mul_squarefree ℤ x
+  exact ⟨d, s, hd, by simpa [mul_comm] using h.symm⟩
 
-private lemma val_squarefree {l : ℕ} [Fact l.Prime] {d : ℤ} (hd : Squarefree d) :
-    padicValRat l (d : ℚ) = if (l : ℤ) ∣ d then 1 else 0 := by
-  rw [padicValRat.of_int]
-  split_ifs with hl
-  · have h1 : 1 ≤ padicValInt l d := by
-      simpa [hd.ne_zero] using (padicValInt_dvd_iff (p := l) 1 d).mp (by simpa using hl)
-    have h2 : ¬2 ≤ padicValInt l d := by
-      intro hh
-      have hs := (padicValInt_dvd_iff (p := l) 2 d).mpr (.inr hh)
-      exact (Int.squarefree_iff_prime_sq_not_dvd.mp hd l Fact.out) hs
-    omega
-  · simp [padicValInt.eq_zero_of_not_dvd hl]
+/-- If a prime `l` divides a squarefree integer `d` and `d s² ≠ 0`, then `d s²` has odd
+`l`-adic valuation. -/
+private lemma not_even_val_mul_sq {l : ℕ} [Fact l.Prime] {d : ℤ} {s : ℚ} (hd : Squarefree d)
+    (hl : (l : ℤ) ∣ d) (h0 : (d : ℚ) * s ^ 2 ≠ 0) :
+    ¬Even (padicValRat l ((d : ℚ) * s ^ 2)) := by
+  have h1 : 1 ≤ padicValInt l d := by
+    simpa [hd.ne_zero] using (padicValInt_dvd_iff (p := l) 1 d).mp (by simpa using hl)
+  have h2 : ¬2 ≤ padicValInt l d := fun hh ↦
+    Int.squarefree_iff_prime_sq_not_dvd.mp hd l Fact.out
+      ((padicValInt_dvd_iff (p := l) 2 d).mpr (.inr hh))
+  rintro ⟨i, hi⟩
+  rw [padicValRat.mul (left_ne_zero_of_mul h0) (right_ne_zero_of_mul h0), padicValRat.pow,
+    padicValRat.of_int] at hi
+  omega
 
 private lemma part_dvd {B d : ℤ} {x y s : ℚ} (hx : x ≠ 0)
     (hxy : OnCurve B x y) (hd : Squarefree d) (hxs : x = (d : ℚ) * s ^ 2) : d ∣ B := by
-  rw [← Int.natAbs_dvd_natAbs]
   by_cases hB : B = 0
   · simp [hB]
-  apply (Nat.factorization_le_iff_dvd (by simpa using hd.ne_zero) (by simpa using hB)).mp
-  intro l
-  by_cases hl : l.Prime
-  · let : Fact l.Prime := ⟨hl⟩
-    have hd' := Int.squarefree_natAbs.mpr hd
-    by_cases hld : l ∣ d.natAbs
-    · rw [Nat.factorization_eq_one_of_squarefree hd' hl hld]
-      have hld' : (l : ℤ) ∣ d := Int.natCast_dvd.mpr hld
-      have hlB : (l : ℤ) ∣ B := by
-        by_contra hn
-        obtain ⟨z, hz⟩ := even_val_away hn hx hxy
-        have hs : s ≠ 0 := by rintro rfl; exact hx (by simpa using hxs)
-        rw [hxs, padicValRat.mul (Int.cast_ne_zero.mpr hd.ne_zero) (pow_ne_zero 2 hs),
-          padicValRat.pow, val_squarefree hd, ite_eq_left hld'] at hz
-        omega
-      exact (hl.dvd_iff_one_le_factorization (by simpa using hB)).mp (Int.natCast_dvd.mp hlB)
-    · simp [Nat.factorization_eq_zero_of_not_dvd hld]
-  · simp [Nat.factorization_eq_zero_of_not_prime d.natAbs hl]
+  have hB' := Int.natAbs_ne_zero.mpr hB
+  rw [← Int.natAbs_dvd_natAbs,
+    ← Nat.prod_primeFactors_of_squarefree (Int.squarefree_natAbs.mpr hd),
+    Nat.prod_primeFactors_dvd_iff hB']
+  intro l hl
+  obtain ⟨hl, hld, _⟩ := Nat.mem_primeFactors.mp hl
+  let : Fact l.Prime := ⟨hl⟩
+  refine Nat.mem_primeFactors.mpr ⟨hl, Int.natCast_dvd.mp ?_, hB'⟩
+  by_contra hn
+  exact not_even_val_mul_sq hd (Int.natCast_dvd.mpr hld) (hxs ▸ hx)
+    (hxs ▸ even_val_away hn hx hxy)
 
 /-- If `(x, y)` with `x ≠ 0` lies on `y² = x(x² + B)`, then so does `(B / x, B y / x²)`. -/
 public lemma invert_x {B x y : ℚ} (hx : x ≠ 0) (hxy : OnCurve B x y) :
@@ -171,13 +145,8 @@ private lemma odd_part {B : ℤ} {x y : ℚ} (hB : B ≠ 0)
       ∃ (d : ℤ) (s : ℚ), Squarefree d ∧ ¬(2 : ℤ) ∣ d ∧ d ∣ B ∧
         X = (d : ℚ) * s ^ 2 := by
     obtain ⟨d, s, hd, hds⟩ := squarefree_part X
-    have hs : s ≠ 0 := by rintro rfl; exact hX (by simpa using hds)
-    refine ⟨d, s, hd, ?_, part_dvd hX hXY hd hds, hds⟩
-    intro h2
-    obtain ⟨i, hi⟩ := h
-    rw [hds, padicValRat.mul (Int.cast_ne_zero.mpr hd.ne_zero) (pow_ne_zero 2 hs),
-      padicValRat.pow, val_squarefree hd, ite_eq_left (show ((2 : ℕ) : ℤ) ∣ d from h2)] at hi
-    omega
+    exact ⟨d, s, hd, fun h2 ↦ not_even_val_mul_sq (l := 2) hd h2 (hds ▸ hX) (hds ▸ h),
+      part_dvd hX hXY hd hds, hds⟩
   by_cases h : Even (padicValRat 2 x)
   · obtain ⟨d, s, hd, h2, hdvd, hds⟩ := oddpart hx h hxy
     exact ⟨d, s, y, hd, h2, hdvd, hds ▸ hxy, .inl hds⟩
@@ -189,6 +158,18 @@ private lemma odd_part {B : ℤ} {x y : ℚ} (hB : B ≠ 0)
       exact ⟨a - b, by omega⟩
     obtain ⟨d, s, hd, h2, hdvd, hds⟩ := oddpart (div_ne_zero hb hx) h' hinv
     exact ⟨d, s, _, hd, h2, hdvd, hds ▸ hinv, .inr hds⟩
+
+/-- If `B` and `x` are nonzero and `z` equals `x` or `B / x`, then `z` is nonzero. -/
+private lemma ne_zero_of_eq_or_div_eq {B x z : ℚ} (hB : B ≠ 0) (hx : x ≠ 0)
+    (h : x = z ∨ B / x = z) : z ≠ 0 := by
+  rcases h with rfl | rfl
+  exacts [hx, div_ne_zero hB hx]
+
+/-- For primes `p` and `q`, the coefficient `-2pq` is a negative rational number. -/
+private lemma neg_two_mul_mul_neg {p q : ℕ} (hp : p.Prime) (hq : q.Prime) :
+    -(2 * p * q : ℚ) < 0 :=
+  neg_neg_of_pos
+    (mul_pos (mul_pos (by norm_num) (by exact_mod_cast hp.pos)) (by exact_mod_cast hq.pos))
 
 private lemma odd_dvd {k : ℕ} {d : ℤ} {n : ℕ} (h2 : ¬(2 : ℤ) ∣ d)
     (h : d.natAbs ∣ 2 ^ k * n) : d ∣ (n : ℤ) := by
@@ -234,15 +215,10 @@ private lemma coeff_val {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
   have hp0 : (p : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
   have hq0 : (q : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hq.ne_zero
   have hk0 : (k : ℚ) ≠ 0 := by rcases hk with rfl | rfl <;> norm_num
-  have hvalp : padicValRat 2 (p : ℚ) = 0 := by
-    rw [← padicValRat_of_nat, multiplicity_primes (Ne.symm hp2)]
-    rfl
-  have hvalq : padicValRat 2 (q : ℚ) = 0 := by
-    rw [← padicValRat_of_nat, multiplicity_primes (Ne.symm hq2)]
-    rfl
   push_cast
-  rw [padicValRat.mul (mul_ne_zero hk0 hp0) hq0, padicValRat.mul hk0 hp0, hvalp, hvalq]
-  simp only [add_zero]
+  rw [padicValRat.mul (mul_ne_zero hk0 hp0) hq0, padicValRat.mul hk0 hp0, padicValRat.of_nat,
+    padicValRat.of_nat, multiplicity_primes hp2.symm, multiplicity_primes hq2.symm]
+  simp only [Nat.cast_zero, add_zero]
   rcases hk with rfl | rfl
   · change Odd (padicValRat 2 (-(2 : ℚ)))
     rw [padicValRat.neg, show (2 : ℚ) = ((2 : ℕ) : ℚ) by rfl,
@@ -275,29 +251,28 @@ private lemma normalized_point {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
     · exact odd_dvd h2 (k := 1) hdk
     · exact odd_dvd h2 (k := 3) hdk
   obtain ⟨e, he, hm⟩ := divisor_cases hp hq hdpq
-  have hds : (d : ℚ) * s ^ 2 ≠ 0 := by
-    rcases hs with h | h
-    · exact h ▸ hx
-    · exact h ▸ div_ne_zero (Int.cast_ne_zero.mpr hB) hx
+  have hds := ne_zero_of_eq_or_div_eq (Int.cast_ne_zero.mpr hB) hx hs
   obtain ⟨u, v, w, huv, hw⟩ := quartic hds ht rfl
     (show k * (p : ℤ) * q = d * (k * e) from by rw [mul_assoc, ← he]; ring)
   exact ⟨d, e, u, v, w, s, he, hm, huv, hw, hs⟩
 
 
 private lemma no_common_prime {l : ℕ} (hl : l.Prime) {u v : ℤ}
-    (hc : u.natAbs.Coprime v.natAbs) (hu : (l : ℤ) ∣ u) (hv : (l : ℤ) ∣ v) : False := by
-  have h := Nat.dvd_gcd (Int.natCast_dvd.mp hu) (Int.natCast_dvd.mp hv)
-  rw [hc.gcd_eq_one] at h
-  exact hl.not_dvd_one h
+    (hc : u.natAbs.Coprime v.natAbs) (hu : (l : ℤ) ∣ u) (hv : (l : ℤ) ∣ v) : False :=
+  Nat.not_coprime_of_dvd_of_dvd hl.one_lt (Int.natCast_dvd.mp hu) (Int.natCast_dvd.mp hv) hc
+
+/-- For a nonzero even modulus `n`, the least nonnegative residue of an integer `u` modulo `n`
+is even exactly when `u` is even. -/
+private lemma val_mod_two_iff {n : ℕ} [NeZero n] (hn : 2 ∣ n) (u : ℤ) :
+    (u : ZMod n).val % 2 = 0 ↔ (2 : ℤ) ∣ u := by
+  have := ZMod.val_intCast (n := n) u
+  have := Int.emod_emod_of_dvd u (Int.natCast_dvd_natCast.mpr hn)
+  omega
 
 private lemma fourth16 (u : ℤ) :
     (u : ZMod 16) ^ 4 = if 2 ∣ u then 0 else 1 := by
   have h : ∀ a : ZMod 16, a ^ 4 = if a.val % 2 = 0 then 0 else 1 := by decide
-  have hv := ZMod.val_intCast (n := 16) u
-  have hv' : ((u : ZMod 16).val % 2 = 0) ↔ (2 : ℤ) ∣ u := by
-    rw [Int.dvd_iff_emod_eq_zero]
-    omega
-  simpa [hv'] using h (u : ZMod 16)
+  simpa only [val_mod_two_iff (show 2 ∣ 16 by decide)] using h (u : ZMod 16)
 
 private lemma quartic_u_odd {d e u v w k : ℤ} (hk : k = -2 ∨ k = 8)
     (he : ¬(2 : ℤ) ∣ e) (hc : u.natAbs.Coprime v.natAbs)
@@ -310,10 +285,8 @@ private lemma quartic_u_odd {d e u v w k : ℤ} (hk : k = -2 ∨ k = 8)
   simp only [ite_eq_left hu, ite_eq_right hv, mul_zero, zero_add, mul_one] at hh
   have h : ∀ a w : ZMod 16, a.val % 2 = 1 →
       w ^ 2 ≠ -2 * a ∧ w ^ 2 ≠ 8 * a := by decide
-  have he' : (e : ZMod 16).val % 2 = 1 := by
-    rw [Int.dvd_iff_emod_eq_zero] at he
-    have := ZMod.val_intCast (n := 16) e
-    omega
+  have he' : (e : ZMod 16).val % 2 = 1 :=
+    Nat.mod_two_ne_zero.mp (mt (val_mod_two_iff (by decide) e).mp he)
   obtain ⟨hneg, hpos⟩ := h (e : ZMod 16) (w : ZMod 16) he'
   rcases hk with rfl | rfl
   · exact hneg (by simpa using hh)
@@ -322,11 +295,7 @@ private lemma quartic_u_odd {d e u v w k : ℤ} (hk : k = -2 ∨ k = 8)
 private lemma fourth8 (u : ℤ) :
     (u : ZMod 8) ^ 4 = if 2 ∣ u then 0 else 1 := by
   have h : ∀ a : ZMod 8, a ^ 4 = if a.val % 2 = 0 then 0 else 1 := by decide
-  have hv := ZMod.val_intCast (n := 8) u
-  have hv' : ((u : ZMod 8).val % 2 = 0) ↔ (2 : ℤ) ∣ u := by
-    rw [Int.dvd_iff_emod_eq_zero]
-    omega
-  simpa [hv'] using h (u : ZMod 8)
+  simpa only [val_mod_two_iff (show 2 ∣ 8 by decide)] using h (u : ZMod 8)
 
 private lemma odd_factors {d e : ℤ} {p q : ℕ} (hp : p % 2 = 1) (hq : q % 2 = 1)
     (he : d * e = (p : ℤ) * q) : ¬(2 : ℤ) ∣ d ∧ ¬(2 : ℤ) ∣ e := by
@@ -352,10 +321,8 @@ private lemma original_admissible {d e u v w : ℤ}
   have hh := congrArg (fun z : ℤ ↦ (z : ZMod 8)) hw
   push_cast at hh
   rw [fourth8, fourth8] at hh
-  have hd' : (d : ZMod 8).val % 2 = 1 := by
-    rw [Int.dvd_iff_emod_eq_zero] at hd
-    have := ZMod.val_intCast (n := 8) d
-    omega
+  have hd' : (d : ZMod 8).val % 2 = 1 :=
+    Nat.mod_two_ne_zero.mp (mt (val_mod_two_iff (by decide) d).mp hd)
   have h : ∀ d : ZMod 8, d.val % 2 = 1 → ∀ e w : ZMod 8,
       (w ^ 2 = d ∨ w ^ 2 = d - 2 * e) → d = 1 ∨ d - 2 * e = 1 := by decide
   refine h (d : ZMod 8) hd' (e : ZMod 8) (w : ZMod 8) ?_
@@ -372,10 +339,8 @@ private lemma dual_admissible {d e u v w : ℤ}
   rw [fourth8] at hh
   have hh' : (w : ZMod 8) ^ 2 = (d : ZMod 8) := by
     simpa [hu, show (8 : ZMod 8) = 0 by decide] using hh
-  have hd' : (d : ZMod 8).val % 2 = 1 := by
-    rw [Int.dvd_iff_emod_eq_zero] at hd
-    have := ZMod.val_intCast (n := 8) d
-    omega
+  have hd' : (d : ZMod 8).val % 2 = 1 :=
+    Nat.mod_two_ne_zero.mp (mt (val_mod_two_iff (by decide) d).mp hd)
   have h : ∀ w : ZMod 8, (w ^ 2).val % 2 = 1 → w ^ 2 = 1 := by decide
   exact hh' ▸ h (w : ZMod 8) (hh'.symm ▸ hd')
 
@@ -399,16 +364,11 @@ public lemma cast_mod8 {p a : ℕ} (h : p % 8 = a) : (p : ZMod 8) = (a : ZMod 8)
 private lemma originalReps_length {p q : ℕ} (h : Cases p q) :
     (originalReps p q).length ≤ 4 := by
   simp only [Cases, List.mem_cons, List.not_mem_nil, Prod.mk.injEq, or_false] at h
-  rcases h with h | ⟨hp, hq, _⟩
-  · rcases h with h | h | h | h | h <;>
-      obtain ⟨hp, hq⟩ := h <;>
-      simp only [originalReps, signedFactors, List.filter_cons, List.filter_nil,
-        admissible, Int.cast_one, Int.cast_mul, Int.cast_neg, Int.cast_natCast,
-        cast_mod8 hp, cast_mod8 hq] <;> exact of_decide_eq_true rfl
-  · rcases hq with hq | hq | hq <;>
-      simp only [originalReps, signedFactors, List.filter_cons, List.filter_nil,
-        admissible, Int.cast_one, Int.cast_mul, Int.cast_neg, Int.cast_natCast,
-        cast_mod8 hp, cast_mod8 hq] <;> exact of_decide_eq_true rfl
+  rcases h with (⟨hp, hq⟩ | ⟨hp, hq⟩ | ⟨hp, hq⟩ | ⟨hp, hq⟩ | ⟨hp, hq⟩) |
+      ⟨hp, hq | hq | hq, _⟩ <;>
+    simp only [originalReps, signedFactors, List.filter_cons, List.filter_nil,
+      admissible, Int.cast_one, Int.cast_mul, Int.cast_neg, Int.cast_natCast,
+      cast_mod8 hp, cast_mod8 hq] <;> exact of_decide_eq_true rfl
 
 
 /-- If `l` is prime, `l ∤ b`, `u` and `v` are coprime and `w² = l b u⁴ + a v⁴`, then `a` is a
@@ -457,10 +417,8 @@ private lemma dual_pair {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q
   · exact h1.1
   · omega
   · obtain ⟨rfl, rfl⟩ := h3
-    rw [Int.cast_natCast] at hm8
-    have hmod : p % 8 = 1 := by
-      have hh := congrArg ZMod.val hm8
-      rwa [ZMod.val_natCast, show (1 : ZMod 8).val = 1 by decide] at hh
+    have hmod : p % 8 = 1 :=
+      (ZMod.natCast_eq_natCast_iff' p 1 8).mp (by simpa using hm8)
     have hJacobi : jacobiSym p q = -1 := by
       rcases h with hpairs | ⟨_, _, hj⟩
       · simp [hmod] at hpairs
@@ -475,10 +433,8 @@ private lemma dual_pair {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q
     exact (ZMod.nonsquare_of_jacobiSym_eq_neg_one hJacobi hs).elim
   · omega
   · obtain ⟨rfl, rfl⟩ := h5
-    rw [Int.cast_natCast] at hm8
-    have hmod : q % 8 = 1 := by
-      have hh := congrArg ZMod.val hm8
-      rwa [ZMod.val_natCast, show (1 : ZMod 8).val = 1 by decide] at hh
+    have hmod : q % 8 = 1 :=
+      (ZMod.natCast_eq_natCast_iff' q 1 8).mp (by simpa using hm8)
     simp [Cases, hmod] at h
   · omega
   · obtain ⟨rfl, rfl⟩ := h7
@@ -550,15 +506,10 @@ public lemma original_quartic {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp2 : p
   have ⟨hdodd, heodd⟩ := odd_factors (odd_prime hp hp2) (odd_prime hq hq2) he
   have hloc := original_admissible hdodd heodd hc hw
   rw [heB] at hs
-  have hB : (-(2 * p * q : ℚ)) ≠ 0 := neg_ne_zero.mpr
-    (mul_ne_zero (mul_ne_zero (by norm_num) (Nat.cast_ne_zero.mpr hp.ne_zero))
-      (Nat.cast_ne_zero.mpr hq.ne_zero))
+  have hB := (neg_two_mul_mul_neg hp hq).ne
   have hs0 : s ≠ 0 := by
     rintro rfl
-    rcases hs with hs | hs
-    · exact hx (by simpa using hs)
-    · exact div_ne_zero hB hx
-        (by simpa only [zero_pow (by decide : (2 : ℕ) ≠ 0), mul_zero] using hs)
+    exact ne_zero_of_eq_or_div_eq hB hx hs (by simp)
   exact ⟨d, e, u, v, w, s, hm, hc, hw, hloc, hs0, hs⟩
 
 private lemma dual_squares_of_cases {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q)
@@ -625,9 +576,7 @@ private lemma square_x_double {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
   let B : ℚ := -(2 * p * q)
   let D : ℚ := 8 * p * q
   have hBD : -4 * B = D := by dsimp [B, D]; ring
-  have hB : B ≠ 0 := neg_ne_zero.mpr
-    (mul_ne_zero (mul_ne_zero (by norm_num) (Nat.cast_ne_zero.mpr hp.ne_zero))
-      (Nat.cast_ne_zero.mpr hq.ne_zero))
+  have hB : B ≠ 0 := (neg_two_mul_mul_neg hp hq).ne
   have hD : D ≠ 0 := hBD ▸ mul_ne_zero (by norm_num) hB
   obtain ⟨d, hd⟩ := hs
   rw [← pow_two] at hd
@@ -947,9 +896,9 @@ public lemma descentMap_bound_of_list {B : ℚ} (hB : B ≠ 0) (L : List ℤ) (h
   let values (d : ℤ) : List (Additive SquareClasses) :=
     [Additive.ofMul (squareClass (d : ℚ)), Additive.ofMul (squareClass (B * d))]
   let l := L.flatMap values
-  have hsubset (v : (descentMap hB).range) : (v : Additive SquareClasses) ∈ l.toFinset := by
-    obtain ⟨P, hP⟩ := v.prop
-    rw [← hP, List.mem_toFinset, List.mem_flatMap]
+  have hsubset : ((descentMap hB).range : Set (Additive SquareClasses)) ⊆ l.toFinset := by
+    rintro _ ⟨P, rfl⟩
+    rw [Finset.mem_coe, List.mem_toFinset, List.mem_flatMap]
     have hbase' : (0 : Additive SquareClasses) ∈ values 1 := by
       have h1 := (squareClass_eq_one (by norm_num : (1 : ℚ) ≠ 0)).mpr (by simp)
       change Additive.ofMul (1 : SquareClasses) ∈ _
@@ -963,11 +912,7 @@ public lemma descentMap_bound_of_list {B : ℚ} (hB : B ≠ 0) (L : List ℤ) (h
       · subst x
         exact ⟨_, h1, hbase''⟩
       · obtain ⟨d, hd, s, hs0, hs⟩ := hL x y hx (equation_iff.mp hy.1)
-        have hd0 : (d : ℚ) ≠ 0 := by
-          rintro h0
-          rcases hs with hs | hs
-          · exact hx (by rw [hs, h0, zero_mul])
-          · exact div_ne_zero hB hx (by rw [hs, h0, zero_mul])
+        have hd0 : (d : ℚ) ≠ 0 := left_ne_zero_of_mul (ne_zero_of_eq_or_div_eq hB hx hs)
         refine ⟨d, hd, ?_⟩
         change Additive.ofMul (if x = 0 then squareClass B else squareClass x) ∈ values d
         rw [ite_eq_right hx]
@@ -980,16 +925,10 @@ public lemma descentMap_bound_of_list {B : ℚ} (hB : B ≠ 0) (L : List ℤ) (h
           have hcls' : squareClass x = squareClass (B * (d : ℚ)) := by
             rw [squareClass_mul hB hd0, ← hcls, ← mul_assoc, squareClasses_mul_self, one_mul]
           simp [values, hcls']
-  let f : (descentMap hB).range → l.toFinset := fun v ↦ ⟨v.val, hsubset v⟩
-  have hf : Function.Injective f := fun a b hab ↦
-    Subtype.ext (congrArg (fun v : l.toFinset ↦ (v : Additive SquareClasses)) hab)
-  refine ⟨Finite.of_injective f hf, (Nat.card_le_card_of_injective f hf).trans ?_⟩
-  have hlen (m : List ℤ) : (m.flatMap values).length = 2 * m.length := by
-    induction m with
-    | nil => rfl
-    | cons a m ih => simp [values, ih, Nat.mul_succ]
-  rw [Nat.card_eq_fintype_card, Fintype.card_coe]
-  exact (List.toFinset_card_le l).trans (hlen _).le
+  refine ⟨l.toFinset.finite_toSet.subset hsubset,
+    (Nat.card_mono l.toFinset.finite_toSet hsubset).trans ?_⟩
+  rw [Nat.card_coe_set_eq, Set.ncard_coe_finset]
+  exact l.toFinset_card_le.trans (by simp [l, values, mul_comm])
 
 /-- For odd primes `p, q` and `B = -2pq ≠ 0`, the descent image is finite and has at most
 twice as many elements as the list of admissible signed factor pairs of `pq`. -/
@@ -1010,58 +949,25 @@ public lemma two_mul_two_pow_finrank_le_card {G : Type*} [AddCommGroup G] [Modul
     {T : G} (hT : 2 • T = 0) (hT' : T ∉ (nsmulAddMonoidHom (α := G) 2).range)
     [Finite (G ⧸ (nsmulAddMonoidHom (α := G) 2).range)] :
     2 * 2 ^ Module.finrank ℤ G ≤ Nat.card (G ⧸ (nsmulAddMonoidHom (α := G) 2).range) := by
-  classical
-  -- Reduction modulo two on the free quotient has a nontrivial kernel, witnessed by `T`.
-  let S := Submodule.torsion ℤ G
-  let r := Module.finrank ℤ G
-  let e : (G ⧸ S) ≃ₗ[ℤ] (Fin r → ℤ) :=
-    (Module.finBasisOfFinrankEq ℤ (G ⧸ S)
-      (finrank_quotient_eq_of_le_torsion le_rfl)).equivFun
-  let cast : (Fin r → ℤ) →+ (Fin r → ZMod 2) :=
-    AddMonoidHom.pi fun i ↦ (Int.castAddHom (ZMod 2)).comp (Pi.evalAddMonoidHom _ i)
-  let f := cast.comp (e.toAddEquiv.toAddMonoidHom.comp S.mkQ.toAddMonoidHom)
-  have hf : Function.Surjective f := by
-    intro a
-    obtain ⟨x, hx⟩ := S.mkQ_surjective (e.symm fun i ↦ (a i).val)
-    refine ⟨x, funext fun i ↦ ?_⟩
-    change ((e (S.mkQ x) i : ℤ) : ZMod 2) = a i
-    rw [hx, e.apply_symm_apply]
-    simp
+  -- Compare `2G` with the preimage `K` of the doubles of the free quotient `G / torsion`.
+  let f : G →+ G ⧸ Submodule.torsion ℤ G := (Submodule.torsion ℤ G).mkQ.toAddMonoidHom
   let D := (nsmulAddMonoidHom (α := G) 2).range
-  have hD : D ≤ f.ker := by
-    intro y hy
-    obtain ⟨x, hx⟩ := AddMonoidHom.mem_range.mp hy
-    change 2 • x = y at hx
-    change f y = 0
-    rw [← hx, map_nsmul]
-    ext i
-    change (2 : ℕ) • f x i = 0
-    rw [nsmul_eq_mul, show ((2 : ℕ) : ZMod 2) = 0 from ZMod.natCast_self 2, zero_mul]
-  let F : G ⧸ D →+ (Fin r → ZMod 2) := QuotientAddGroup.lift D f hD
-  have hF : Function.Surjective F := by
-    intro a
-    obtain ⟨x, rfl⟩ := hf a
-    exact ⟨QuotientAddGroup.mk x, rfl⟩
-  have hT0 : S.mkQ T = 0 := by
-    rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
-    refine ⟨⟨2, by norm_num⟩, ?_⟩
-    change (2 : ℤ) • T = 0
-    exact_mod_cast hT
-  have hTk : (QuotientAddGroup.mk T : G ⧸ D) ∈ F.ker := by
-    change f T = 0
-    simp [f, hT0]
-  have hne : (⟨QuotientAddGroup.mk T, hTk⟩ : F.ker) ≠ 0 := by
-    intro he
-    apply hT'
-    exact (QuotientAddGroup.eq_zero_iff T).mp (congrArg Subtype.val he)
-  have ht : 2 ≤ Nat.card F.ker := by
-    have : Nontrivial F.ker := ⟨⟨_, 0, hne⟩⟩
-    exact Finite.one_lt_card
-  have hmul := AddSubgroup.card_ker_mul_card_range F
-  rw [AddMonoidHom.range_eq_top_of_surjective _ hF, AddSubgroup.card_top] at hmul
-  have hpow : Nat.card (Fin r → ZMod 2) = 2 ^ r := by simp
-  rw [hpow] at hmul
-  exact (Nat.mul_le_mul_right _ ht).trans hmul.le
+  let K := (nsmulAddMonoidHom (α := G ⧸ Submodule.torsion ℤ G) 2).range.comap f
+  have hK : K.index = 2 ^ Module.finrank ℤ G := by
+    rw [AddSubgroup.index_comap_of_surjective _ (Submodule.mkQ_surjective _),
+      AddSubgroup.index_range_nsmul, finrank_quotient_eq_of_le_torsion le_rfl]
+  have hDK : D ≤ K := by
+    rintro _ ⟨x, rfl⟩
+    exact ⟨f x, (map_nsmul f 2 x).symm⟩
+  have hTK : T ∈ K := by
+    refine ⟨0, (map_zero _).trans (Eq.symm ?_)⟩
+    exact (Submodule.Quotient.mk_eq_zero _).mpr ⟨⟨2, by norm_num⟩, (natCast_zsmul T 2).trans hT⟩
+  have hmul := AddSubgroup.relIndex_mul_index hDK
+  have h0 : D.relIndex K ≠ 0 :=
+    left_ne_zero_of_mul (hmul ▸ AddSubgroup.index_ne_zero_of_finite (H := D))
+  have h1 : D.relIndex K ≠ 1 := fun h ↦ hT' (AddSubgroup.relIndex_eq_one.mp h hTK)
+  rw [← AddSubgroup.index_eq_card, ← hmul, hK]
+  exact Nat.mul_le_mul_right _ (by omega)
 
 private lemma rank_le_two {G : Type*} [AddCommGroup G] [Module.Finite ℤ G] {T : G}
     (hT : 2 • T = 0) (hT' : T ∉ (nsmulAddMonoidHom (α := G) 2).range)
@@ -1099,8 +1005,7 @@ private lemma rank_bound {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ 
     (h : Cases p q) : Module.finrank ℤ (Curve (-(2 * p * q : ℚ))).toAffine.Point ≤ 2 := by
   let B := -(2 * p * q : ℚ)
   let W := (Curve B).toAffine
-  have hBneg : B < 0 := neg_neg_of_pos
-    (mul_pos (mul_pos (by norm_num) (by exact_mod_cast hp.pos)) (by exact_mod_cast hq.pos))
+  have hBneg : B < 0 := neg_two_mul_mul_neg hp hq
   have hB := hBneg.ne
   have hBn : ¬IsSquare B := fun hs ↦ hBneg.not_ge hs.nonneg
   have hk := descentMap_ker hp hq hpq h hB hBn

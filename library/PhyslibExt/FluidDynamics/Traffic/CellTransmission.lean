@@ -116,8 +116,7 @@ theorem supply_nonneg_le {v w kj k : ℝ} (hv : 0 < v) (hw : 0 < w)
 
 /-- The capacity is attained at the critical density
 `kc = w * kj / (v + w)` from both branches. -/
-theorem capacity_attained {v w kj : ℝ} (hv : 0 < v) (hw : 0 < w)
-    (_hkj : 0 < kj) :
+theorem capacity_attained {v w kj : ℝ} (hv : 0 < v) (hw : 0 < w) :
     demand v w kj (w * kj / (v + w)) = capacity v w kj
       ∧ supply v w kj (w * kj / (v + w)) = capacity v w kj := by
   have hvw : v + w ≠ 0 := ne_of_gt (add_pos hv hw)

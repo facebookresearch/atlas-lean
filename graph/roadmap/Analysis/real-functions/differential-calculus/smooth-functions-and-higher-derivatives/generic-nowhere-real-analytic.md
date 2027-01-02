@@ -28,12 +28,7 @@ For $j\le N$ we have $p_j(h)\le(\varepsilon/2)\lambda^{j-N}\le\varepsilon/2$. Bu
 
 By Baire's theorem the intersection $G$ of the complements of these countably many closed sets is a dense $G_\delta$. Every function in $G$ fails the Taylor coefficient bound at every interior rational, so none can be analytic anywhere. This proves **containment**, not equality: a bound on the Taylor coefficients at one point does not say that the series represents the function near that point.
 
-## Depends on
-
-- [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
-- [Supremum norm on a set](../../../sequences-and-series/convergence/uniform-convergence/normal-convergence-of-series-of-functions/sup-norm-on.md)
-
-## Proof depends on
+## Informally uses
 
 - [Uniform limits of continuous functions are continuous](../../../../Topology/uniform-spaces/uniform-limit-theorem.md)
 - [Integral of a derivative on an ordered interval](../../integration/integral-of-a-derivative-on-an-ordered-interval.md)

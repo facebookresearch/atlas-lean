@@ -23,3 +23,4 @@ Verify the two inequalities $d<\ell(d)$ and $2d<\ell(d)$ for the shared source s
 - [Finite prime choices and a totient witness](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/NumberTheory/TotientAsymptotic/SeedArithmetic.lean#L12-L36)
 - [Minimality of the source seed’s preimage](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/NumberTheory/TotientAsymptotic/SeedMinimum.lean#L65-L106)
 - [Unconditional seed application](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/NumberTheory/TotientAsymptotic/SeedConsequences.lean#L10-L24)
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

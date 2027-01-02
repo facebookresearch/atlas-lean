@@ -8,6 +8,7 @@ Grouping nonzero zero divisors by their annihilators makes each such ideal a sin
 - [A missing edge among zero-divisor classes](nonadjacent-classes.md)
 - [Degree comparison under inclusion of annihilators](degree-under-annihilator-inclusion.md)
 - [The unique highest-degree class has a maximal annihilator](unique-largest-degree.md)
+- [Strictly nested annihilators at a finite degree tie have zero product](annihilator-product-at-a-degree-tie.md)
 - [Associated primes at vertices of maximum degree](maximum-degree-and-maximal-annihilators.md)
 
 ## Related results

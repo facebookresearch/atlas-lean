@@ -10,22 +10,14 @@ Sylow and normal subgroups.
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links:
+The [simple-module test](../tests-for-cohomological-dimension/simple-module-dimension-criterion.md)
+anchors the comparisons below. Three points still need independent sources in the indicated generality:
 
-- Proposition (3.3.2): the equivalence of $\operatorname{cd}_p G \le n$, of $H^q(G, A) = 0$ for all $q > n$ and all
-  $p$-torsion $A$, and of $H^{n+1}(G, A) = 0$ for all simple $A$ with $pA = 0$;
-- Proposition (3.3.3), $\operatorname{cd}_p G \le \operatorname{scd}_p G \le \operatorname{cd}_p G + 1$, and Corollary
-  (3.3.4): if $\operatorname{cd}_p G = n < \infty$, then $\operatorname{scd}_p G = n$ if and only if
-  $H^{n+1}(U, \mathbb{Z})(p) = 0$ for all open subgroups $U$; and the example $\operatorname{cd}_p \hat{\mathbb{Z}} = 1$,
-  $\operatorname{scd}_p \hat{\mathbb{Z}} = 2$;
-- Proposition (3.3.5): $\operatorname{cd}_p H \le \operatorname{cd}_p G$ and $\operatorname{scd}_p H \le \operatorname{scd}_p G$
-  for a closed subgroup $H$, with equality if $(G : H)$ is prime to $p$, or if $H$ is open and
-  $\operatorname{cd}_p G < \infty$;
-- Corollary (3.3.6): $\operatorname{cd}_p G = \operatorname{cd}_p G_p = \operatorname{cd} G_p$ and
-  $\operatorname{scd}_p G = \operatorname{scd}_p G_p = \operatorname{scd} G_p$ for a $p$-Sylow subgroup $G_p$; and
-  Corollary (3.3.7): $\operatorname{cd}_p G = 0$ if and only if $\#G$ is prime to $p$;
-- Proposition (3.3.8): $\operatorname{cd}_p G \le \operatorname{cd}_p G/H + \operatorname{cd}_p H$ for a closed normal
-  subgroup $H$, with equality under the finiteness hypotheses stated there.
+- Extend the finite-group result to the assertion about elements of order $p$ in arbitrary profinite groups.
+- Supply the pro-$p$ test for the ordinary dimension in the opening paragraph. Harari's Theorem 3.16
+  tests $\operatorname{cd}_p$.
+- Identify hypotheses for equality in the extension bound, including the role of finiteness of cohomology
+  for open subgroups of the kernel. Harari's Proposition 3.22 gives the inequality only.
 
 ## Depends on
 
@@ -34,6 +26,17 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Proof depends on
 
+- [The simple-module criterion](../tests-for-cohomological-dimension/simple-module-dimension-criterion.md)
+  and [the pro-$p$ test](../tests-for-cohomological-dimension/pro-p-dimension-criterion.md)
+- The [lower bound](cohomological-pdimension-le-strict-cohom.md) and
+  [upper bound](../tests-for-cohomological-dimension/strict-dimension-upper-bound.md) for strict dimension
+- [The open-subgroup test](../tests-for-cohomological-dimension/strict-dimension-open-subgroup-test.md)
+  and [the profinite integers](../tests-for-cohomological-dimension/dimensions-of-the-profinite-integers.md)
+- [Comparison with closed subgroups](../tests-for-cohomological-dimension/dimensions-of-closed-subgroups.md)
+  and [computation on a Sylow subgroup](../tests-for-cohomological-dimension/dimensions-on-sylow-subgroups.md)
+- [Dimension zero](../tests-for-cohomological-dimension/cohomological-p-dimension-zero.md)
+  and [infinite dimension for finite groups](../tests-for-cohomological-dimension/infinite-dimension-from-p-torsion.md)
+- [The extension inequality](../tests-for-cohomological-dimension/dimension-in-extensions.md)
 - [Shapiro's lemma for profinite groups](discrete-coefficients/shapiro-s-lemma.md), for (3.3.5)
 - [Corestriction after restriction](discrete-coefficients/change-of-group/corestriction-after-restriction.md),
   for the injectivity of restriction to subgroups of index prime to $p$
@@ -43,39 +46,12 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Sources
 
-- J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., electronic edition, version 2.3
-  (May 2020), <https://www.mathi.uni-heidelberg.de/~schmidt/NSW2e/>: Chapter III, §3, the remark after Definition
-  (3.3.1), p. 172, Propositions (3.3.2)–(3.3.8) and the example after (3.3.4), pp. 172–175. The statements, with
-  $\mathrm{Mod}_p(G)$ the $p$-primary discrete $G$-modules:
-
-  > If $G$ has an element of order $p$ − in particular, if $G$ is finite and $p \mid \#G$ − then
-  > $\operatorname{cd}_p G = \infty$. (p. 172)
-  >
-  > (3.3.2) Proposition. The following conditions are equivalent. (i) $\operatorname{cd}_p G \le n$, (ii)
-  > $H^q(G, A) = 0$ for all $q > n$ and all $A \in \mathrm{Mod}_p(G)$, (iii) $H^{n+1}(G, A) = 0$ for all simple
-  > $G$-modules $A$ with $pA = 0$. For a pro-$p$-group $G$, we have, in particular,
-  > $\operatorname{cd} G \le n \Leftrightarrow H^{n+1}(G, \mathbb{Z}/p\mathbb{Z}) = 0$. (p. 172)
-  >
-  > (3.3.3) Proposition. $\operatorname{cd}_p G \le \operatorname{scd}_p G \le \operatorname{cd}_p G + 1$. (p. 173)
-  >
-  > (3.3.4) Corollary. Assume that $\operatorname{cd}_p G = n$ is finite. Then $\operatorname{scd}_p G = n$ if and
-  > only if $H^{n+1}(U, \mathbb{Z})(p) = 0$ for all open subgroups $U$ of $G$. (p. 173)
-  >
-  > Example: Let $G = \hat{\mathbb{Z}} = \varprojlim_n \mathbb{Z}/n\mathbb{Z}$. Then $\operatorname{cd}_p G = 1$ and
-  > $\operatorname{scd}_p G = 2$. (p. 173)
-  >
-  > (3.3.5) Proposition. If $H$ is a closed subgroup of $G$, then $\operatorname{cd}_p H \le \operatorname{cd}_p G$
-  > and $\operatorname{scd}_p H \le \operatorname{scd}_p G$. We have equality in each of the following cases: (i)
-  > $(G : H)$ is prime to $p$, (ii) $H$ is open and $\operatorname{cd}_p G < \infty$. (p. 174)
-  >
-  > (3.3.6) Corollary. If $G_p$ is a $p$-Sylow subgroup of $G$, then
-  > $\operatorname{cd}_p G = \operatorname{cd}_p G_p = \operatorname{cd} G_p$ and
-  > $\operatorname{scd}_p G = \operatorname{scd}_p G_p = \operatorname{scd} G_p$. (p. 174)
-  >
-  > (3.3.7) Corollary. Let $G$ be a profinite group. Then $\operatorname{cd}_p G = 0$ if and only if $\#G$ is prime
-  > to $p$. (p. 174)
-  >
-  > (3.3.8) Proposition. If $H$ is a closed normal subgroup of $G$, then
-  > $\operatorname{cd}_p G \le \operatorname{cd}_p G/H + \operatorname{cd}_p H$. If $\operatorname{cd}_p G/H < \infty$
-  > and $\operatorname{cd}_p H < \infty$, and if $H^n(U, \mathbb{Z}/p\mathbb{Z})$ is finite for $n = \operatorname{cd}_p H$
-  > and all open subgroups $U$ of $H$, then equality holds. (p. 175)
+- D. Harari, [*Cohomologie galoisienne et théorie des nombres*](https://www.imo.universite-paris-saclay.fr/~david.harari/enseignement/cogal/poly.pdf),
+  Orsay M2, final 2011–2012 lecture notes, §3.4, Theorems 3.14 and 3.16, pp. 41–43, Propositions 3.18–3.19,
+  Corollary 3.21 and Propositions 3.22–3.23 including footnote 19, pp. 44–46; §3.5, Exercise 1(a), p. 47.
+- D. Harari, [*Théorie du corps de classes*](https://www.imo.universite-paris-saclay.fr/~david.harari/enseignement/corpsclass/poly.pdf),
+  Orsay M2, final revision of 29 April 2013, §3.3, paragraph before Definition 3.11, p. 37, for finite groups;
+  example (a) after Corollary 3.16, p. 39, for the profinite integers.
+- J. Neukirch, A. Schmidt and K. Wingberg, *Cohomology of Number Fields*,
+  Springer, 2nd ed., electronic version 2.3 (May 2020), Chapter III, §3, remark after Definition (3.3.1),
+  results (3.3.2)–(3.3.8) and the example after (3.3.4), pp. 172–175 (not read; unverified).

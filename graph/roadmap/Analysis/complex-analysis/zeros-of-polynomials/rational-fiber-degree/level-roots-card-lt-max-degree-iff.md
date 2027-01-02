@@ -1,11 +1,12 @@
 # The only possible exceptional finite level of a polynomial quotient
 
 Let $p,q$
-be polynomials over an algebraically closed field with $q\ne0$, put $d=\max(\deg p,\deg q)$
+be polynomials over an algebraically closed field, put $d=\max(\deg p,\deg q)$
 (using natural degrees), and fix a scalar $w$ with $p\ne wq$. The polynomial $p-wq$ has fewer
 than $d$ roots counted with multiplicity exactly when the coefficient $q_d$ is nonzero and
 $w=p_d/q_d$. This is an algebraic statement about the level polynomial, without a coprimality
-assumption.
+assumption. The quotient case $q\ne0$ is the special case of interest; if $q=0$, then $p\ne0$
+and neither side holds.
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/varieties-and-equations/equationally-noetherian-groups/equationally-noetherian-of-is-free-group.md"}], "id": "af_467715f79cd95856ee5165c3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.GroupTheory.equationallyNoetherian_of_isFreeGroup"}}]}

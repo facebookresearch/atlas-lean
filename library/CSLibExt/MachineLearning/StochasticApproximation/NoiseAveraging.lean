@@ -209,16 +209,25 @@ theorem IsCenteredNoise.condLExp_abs_lt_top {m : MeasurableSpace Ω} {w B : Ω �
   exact lt_of_le_of_lt h
     (ENNReal.add_lt_top.mpr ⟨ENNReal.ofReal_lt_top, ENNReal.ofReal_lt_top⟩)
 
-/-- **Vanishing set integral.** For an integrable real function `f` and any set `s`, the integral
-of `f` over `s` vanishes iff the lower integrals over `s` of its positive part `ofReal f` and of
-its negative part `ofReal (-f)` are equal. -/
-private theorem setIntegral_eq_zero_iff_setLIntegral_eq {f : Ω → ℝ} (hf : Integrable f μ)
-    (s : Set Ω) :
-    ∫ x in s, f x ∂μ = 0 ↔
-      ∫⁻ x in s, ENNReal.ofReal (f x) ∂μ = ∫⁻ x in s, ENNReal.ofReal (-f x) ∂μ := by
-  rw [integral_eq_lintegral_pos_part_sub_lintegral_neg_part hf.integrableOn, sub_eq_zero]
-  exact ENNReal.toReal_eq_toReal_iff' hf.integrableOn.lintegral_lt_top.ne
-    hf.integrableOn.neg.lintegral_lt_top.ne
+/-- **Centering equivalence.** For an integrable real function `f`, the conditional expectation
+`μ[f | m]` vanishes almost everywhere iff the conditional Lebesgue expectations of its positive
+part `ofReal f` and of its negative part `ofReal (-f)` agree almost everywhere. -/
+private theorem condExp_eq_zero_iff_condLExp_eq {m : MeasurableSpace Ω} {f : Ω → ℝ}
+    (hf : Integrable f μ) :
+    μ[f | m] =ᵐ[μ] 0 ↔
+      μ⁻[fun ω => ENNReal.ofReal (f ω) | m] =ᵐ[μ] μ⁻[fun ω => ENNReal.ofReal (-f ω) | m] := by
+  have hpos := toReal_condLExp m hf.1.aemeasurable.ennreal_ofReal hf.lintegral_lt_top.ne
+  have hneg := toReal_condLExp m hf.neg.1.aemeasurable.ennreal_ofReal hf.neg.lintegral_lt_top.ne
+  have hsub := condExp_sub hf.pos_part hf.neg_part m
+  simp only [Pi.neg_apply, ENNReal.toReal_ofReal'] at hpos hneg
+  have hf0 : (fun ω => max (f ω) 0) - (fun ω => max (-f ω) 0) = f :=
+    funext fun ω => max_zero_sub_max_neg_zero_eq_self (f ω)
+  rw [hf0] at hsub
+  refine eventually_congr ?_
+  filter_upwards [hpos, hneg, hsub, condLExp_ne_top (mΩ := m) hf.lintegral_lt_top.ne,
+    condLExp_ne_top (mΩ := m) hf.neg.lintegral_lt_top.ne] with ω h₁ h₂ h₃ h₄ h₅
+  rw [h₃, Pi.sub_apply, ← h₁, ← h₂, Pi.zero_apply, sub_eq_zero]
+  exact ENNReal.toReal_eq_toReal_iff' h₄ h₅
 
 /-- **Localized moment bridge.** Let `μ` be a finite measure and `m ≤ m0` a sub-σ-algebra, let
 `w` be measurable and satisfy the contract, and let `A` be an `m`-measurable event on which
@@ -231,100 +240,33 @@ theorem IsCenteredNoise.localize [IsFiniteMeasure μ] {m : MeasurableSpace Ω} (
     (hBk : ∀ ω ∈ A, B ω ≤ k) :
     MemLp (A.indicator w) 2 μ ∧ μ[A.indicator w | m] =ᵐ[μ] 0 ∧
       μ[fun ω => A.indicator w ω ^ 2 | m] ≤ᵐ[μ] fun _ => k := by
-  have hA0 : MeasurableSet[m0] A := hm _ hA
-  have hw_ind : Measurable[m0] (A.indicator w) := hwm.indicator hA0
-  have hXsq : AEMeasurable[m0] (fun ω => ENNReal.ofReal (w ω ^ 2)) μ :=
-    (ENNReal.measurable_ofReal.comp (hwm.pow_const 2)).aemeasurable
-  have hsq_congr : (fun ω => ENNReal.ofReal ((A.indicator w ω) ^ 2))
-      = A.indicator (fun ω => ENNReal.ofReal (w ω ^ 2)) := by
-    ext ω
-    by_cases hω : ω ∈ A
-    · rw [Set.indicator_of_mem hω, Set.indicator_of_mem hω]
-    · rw [Set.indicator_of_notMem hω, Set.indicator_of_notMem hω]
-      have h00 : ((0 : ℝ) ^ 2) = 0 := by norm_num
-      rw [h00, ENNReal.ofReal_zero]
-  have hpull : μ⁻[A.indicator (fun ω => ENNReal.ofReal (w ω ^ 2)) | m]
-      =ᵐ[μ] A.indicator (μ⁻[fun ω => ENNReal.ofReal (w ω ^ 2) | m]) :=
-    condLExp_indicator hA hXsq
-  have hle : μ⁻[A.indicator (fun ω => ENNReal.ofReal (w ω ^ 2)) | m] ≤ᵐ[μ]
+  have hind : ∀ g : ℝ → ℝ≥0∞, g 0 = 0 → Measurable g →
+      μ⁻[fun ω => g (A.indicator w ω) | m] =ᵐ[μ] A.indicator (μ⁻[fun ω => g (w ω) | m]) :=
+    fun g hg0 hg => by
+      rw [show (fun ω => g (A.indicator w ω)) = A.indicator (fun ω => g (w ω)) from
+        (Set.indicator_comp_of_zero hg0).symm]
+      exact condLExp_indicator hA (hg.comp hwm).aemeasurable
+  have hle : μ⁻[fun ω => ENNReal.ofReal (A.indicator w ω ^ 2) | m] ≤ᵐ[μ]
       fun _ => ENNReal.ofReal k := by
-    filter_upwards [hpull, hw.condLExp_sq_le] with ω hp hsq
-    by_cases hω : ω ∈ A
-    · rw [hp, Set.indicator_of_mem hω]
-      exact hsq.trans (ENNReal.ofReal_le_ofReal (hBk ω hω))
-    · rw [hp, Set.indicator_of_notMem hω]
-      exact zero_le
-  have hfin : ∫⁻ ω, ‖A.indicator w ω ^ 2‖ₑ ∂μ < ∞ := by
-    have hcongr : (fun ω => ‖A.indicator w ω ^ 2‖ₑ) =ᵐ[μ]
-        fun ω => ENNReal.ofReal ((A.indicator w ω) ^ 2) := by
-      filter_upwards with ω
-      exact Real.eNorm_eq_ofReal (sq_nonneg _)
-    rw [lintegral_congr_ae hcongr, hsq_congr]
-    calc ∫⁻ ω, A.indicator (fun ω => ENNReal.ofReal (w ω ^ 2)) ω ∂μ
-        = ∫⁻ ω, μ⁻[A.indicator (fun ω => ENNReal.ofReal (w ω ^ 2)) | m] ω ∂μ :=
-          (lintegral_condLExp hm μ _).symm
-      _ ≤ ∫⁻ _ : Ω, ENNReal.ofReal k ∂μ := lintegral_mono_ae hle
-      _ < ∞ := by
-          rw [lintegral_const]
-          exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top (measure_lt_top μ _)
-  have hsq_int : Integrable (fun ω => A.indicator w ω ^ 2) μ :=
-    ⟨(hw_ind.pow_const 2).aestronglyMeasurable, hfin⟩
-  have hmem : MemLp (A.indicator w) 2 μ := by
-    rw [memLp_two_iff_integrable_sq hw_ind.aestronglyMeasurable]
-    exact hsq_int
-  have hg_int : Integrable (A.indicator w) μ := hmem.integrable one_le_two
-  have hcond0 : μ[A.indicator w | m] =ᵐ[μ] 0 := by
-    have h0 : (0 : Ω → ℝ) =ᵐ[μ] μ[A.indicator w | m] := by
-      refine ae_eq_condExp_of_forall_setIntegral_eq hm hg_int ?_ ?_ ?_
-      · intro s hs hμs
-        exact (integrable_const (0 : ℝ)).integrableOn
-      · intro s hs hμs
-        have hzero : ∫ x in s, (0 : Ω → ℝ) x ∂μ = 0 := by
-          simp only [Pi.zero_apply, setIntegral_const, smul_zero]
-        rw [hzero]
-        symm
-        have ht : MeasurableSet[m] (A ∩ s) := hA.inter hs
-        have hind : ∀ g : ℝ → ℝ≥0∞, g 0 = 0 →
-            ∫⁻ x in s, g (A.indicator w x) ∂μ = ∫⁻ x in A ∩ s, g (w x) ∂μ := fun g hg => by
-          rw [← setLIntegral_indicator hA0, ← Function.comp_def g w,
-            Set.indicator_comp_of_zero hg]
-          rfl
-        have hAB : ∫⁻ x in A ∩ s, ENNReal.ofReal (w x) ∂μ
-            = ∫⁻ x in A ∩ s, ENNReal.ofReal (-w x) ∂μ := by
-          have e1 : ∫⁻ x in A ∩ s, ENNReal.ofReal (w x) ∂μ
-              = ∫⁻ x in A ∩ s, μ⁻[fun ω => ENNReal.ofReal (w ω) | m] x ∂μ :=
-            (setLIntegral_condLExp hm μ _ ht).symm
-          have e2 : ∫⁻ x in A ∩ s, μ⁻[fun ω => ENNReal.ofReal (w ω) | m] x ∂μ
-              = ∫⁻ x in A ∩ s, μ⁻[fun ω => ENNReal.ofReal (-w ω) | m] x ∂μ := by
-            apply setLIntegral_congr_fun_ae (hm _ ht)
-            filter_upwards [hw.condLExp_pos_eq_neg] with x h _ using h
-          have e3 : ∫⁻ x in A ∩ s, μ⁻[fun ω => ENNReal.ofReal (-w ω) | m] x ∂μ
-              = ∫⁻ x in A ∩ s, ENNReal.ofReal (-w x) ∂μ :=
-            setLIntegral_condLExp hm μ _ ht
-          exact e1.trans (e2.trans e3)
-        rw [setIntegral_eq_zero_iff_setLIntegral_eq hg_int,
-          hind (fun y => ENNReal.ofReal y) ENNReal.ofReal_zero,
-          hind (fun y => ENNReal.ofReal (-y)) (by rw [neg_zero, ENNReal.ofReal_zero])]
-        exact hAB
-      · exact aestronglyMeasurable_zero
-    exact h0.symm
-  have hcondle : μ[fun ω => A.indicator w ω ^ 2 | m] ≤ᵐ[μ] fun _ => k := by
-    have hnonneg : 0 ≤ᵐ[μ] (fun ω => A.indicator w ω ^ 2) := by
-      filter_upwards with ω
-      exact sq_nonneg _
-    have heq : μ⁻[fun ω => ENNReal.ofReal ((A.indicator w ω) ^ 2) | m] =ᵐ[μ]
-        (fun ω => ENNReal.ofReal (μ[fun ω => A.indicator w ω ^ 2 | m] ω)) :=
-      condLExp_ofReal m hsq_int hnonneg
-    have hLHS : μ⁻[fun ω => ENNReal.ofReal ((A.indicator w ω) ^ 2) | m] ≤ᵐ[μ]
-        fun _ => ENNReal.ofReal k := by
-      rw [hsq_congr]
-      exact hle
-    have hle2 : (fun ω => ENNReal.ofReal (μ[fun ω => A.indicator w ω ^ 2 | m] ω)) ≤ᵐ[μ]
-        fun _ => ENNReal.ofReal k :=
-      heq.symm.trans_le hLHS
-    filter_upwards [hle2] with ω h
-    exact (ENNReal.ofReal_le_ofReal_iff hk).mp h
-  exact ⟨hmem, hcond0, hcondle⟩
+    filter_upwards [hind (fun y => ENNReal.ofReal (y ^ 2)) (by simp) (by fun_prop),
+      hw.condLExp_sq_le] with ω h hsq
+    rw [h]
+    exact Set.indicator_apply_le' (fun hω => hsq.trans (ENNReal.ofReal_le_ofReal (hBk ω hω)))
+      fun _ => zero_le
+  have hw_ind := (hwm.indicator (hm _ hA)).aestronglyMeasurable (μ := μ)
+  have hsq_nonneg : 0 ≤ᵐ[μ] fun ω => A.indicator w ω ^ 2 := .of_forall fun _ => sq_nonneg _
+  have hsq_int : Integrable (fun ω => A.indicator w ω ^ 2) μ := by
+    refine ⟨hw_ind.pow 2, (hasFiniteIntegral_iff_ofReal hsq_nonneg).2 ?_⟩
+    rw [← lintegral_condLExp hm]
+    exact (lintegral_mono_ae hle).trans_lt (by simp [ENNReal.mul_lt_top_iff])
+  have hmem : MemLp (A.indicator w) 2 μ := (memLp_two_iff_integrable_sq hw_ind).2 hsq_int
+  refine ⟨hmem, (condExp_eq_zero_iff_condLExp_eq (hmem.integrable one_le_two)).2 ?_, ?_⟩
+  · filter_upwards [hind ENNReal.ofReal ENNReal.ofReal_zero ENNReal.measurable_ofReal,
+      hind (fun y => ENNReal.ofReal (-y)) (by simp) (by fun_prop),
+      hw.condLExp_pos_eq_neg] with ω h₁ h₂ h
+    by_cases hω : ω ∈ A <;> simp [h₁, h₂, hω, h]
+  · filter_upwards [condLExp_ofReal m hsq_int hsq_nonneg, hle] with ω h₁ h₂
+    exact (ENNReal.ofReal_le_ofReal_iff hk).1 (h₁ ▸ h₂)
 
 /-- **Square-integrable noise satisfies the contract.** Under a finite measure `μ`, if `w` is
 square integrable with the usual conditional moment conditions, `μ[w | m] = 0` and
@@ -333,44 +275,10 @@ theorem IsCenteredNoise.of_memLp [IsFiniteMeasure μ] {m : MeasurableSpace Ω}
     {w B : Ω → ℝ} (hw2 : MemLp w 2 μ) (hmean : μ[w | m] =ᵐ[μ] 0)
     (hsq : μ[fun ω => w ω ^ 2 | m] ≤ᵐ[μ] B) :
     IsCenteredNoise m μ w B := by
-  have hw_int : Integrable w μ := hw2.integrable one_le_two
-  have hsq_int : Integrable (fun ω => w ω ^ 2) μ := hw2.integrable_sq
-  refine ⟨?_, ?_⟩
-  · have hnonneg : 0 ≤ᵐ[μ] (fun ω => w ω ^ 2) := by
-      filter_upwards with ω
-      exact sq_nonneg _
-    have heq : μ⁻[fun ω => ENNReal.ofReal (w ω ^ 2) | m] =ᵐ[μ]
-        (fun ω => ENNReal.ofReal (μ[fun ω => w ω ^ 2 | m] ω)) :=
-      condLExp_ofReal m hsq_int hnonneg
-    have hle : (fun ω => ENNReal.ofReal (μ[fun ω => w ω ^ 2 | m] ω)) ≤ᵐ[μ]
-        (fun ω => ENNReal.ofReal (B ω)) := by
-      filter_upwards [hsq] with ω h
-      exact ENNReal.ofReal_le_ofReal h
-    exact heq.trans_le hle
-  · by_cases hm : m ≤ m0
-    · have hY : Measurable[m] (μ⁻[fun ω => ENNReal.ofReal (-w ω) | m]) :=
-        measurable_condLExp m μ _
-      have hXY : ∀ s, MeasurableSet[m] s →
-          ∫⁻ ω in s, μ⁻[fun ω => ENNReal.ofReal (-w ω) | m] ω ∂μ
-            = ∫⁻ ω in s, ENNReal.ofReal (w ω) ∂μ := by
-        intro s hs
-        rw [setLIntegral_condLExp hm μ _ hs]
-        have hset0 : ∫ x in s, w x ∂μ = 0 := by
-          have h1 : ∫ x in s, w x ∂μ = ∫ x in s, μ[w | m] x ∂μ :=
-            (setIntegral_condExp hm hw_int hs).symm
-          have h2 : ∫ x in s, μ[w | m] x ∂μ = ∫ x in s, (0 : Ω → ℝ) x ∂μ := by
-            apply setIntegral_congr_ae (hm _ hs)
-            filter_upwards [hmean] with x hx _ using hx
-          rw [h1, h2]
-          simp only [Pi.zero_apply, setIntegral_const, smul_zero]
-        exact ((setIntegral_eq_zero_iff_setLIntegral_eq hw_int s).mp hset0).symm
-      have heq : μ⁻[fun ω => ENNReal.ofReal (-w ω) | m] =ᵐ[μ]
-          μ⁻[fun ω => ENNReal.ofReal (w ω) | m] :=
-        ae_eq_condLExp hm μ _ hY hXY
-      exact heq.symm
-    · have e1 : μ⁻[fun ω => ENNReal.ofReal (w ω) | m] = 0 := condLExp_of_not_le hm
-      have e2 : μ⁻[fun ω => ENNReal.ofReal (-w ω) | m] = 0 := condLExp_of_not_le hm
-      rw [e1, e2]
+  refine ⟨?_, (condExp_eq_zero_iff_condLExp_eq (hw2.integrable one_le_two)).1 hmean⟩
+  filter_upwards [condLExp_ofReal m hw2.integrable_sq (.of_forall fun _ => sq_nonneg _), hsq]
+    with ω h₁ h₂
+  exact h₁.trans_le (ENNReal.ofReal_le_ofReal h₂)
 
 /-- **Pulling a nonnegative factor out of `μ⁻[ofReal · | m]`.** If `c` is `m`-measurable and
 almost everywhere nonnegative and `x` is measurable for the ambient σ-algebra `m0`, then
@@ -395,54 +303,20 @@ theorem IsCenteredNoise.div {m : MeasurableSpace Ω}
     {w B G : Ω → ℝ} {G₀ : ℝ} (hwm : Measurable[m0] w) (hGm : StronglyMeasurable[m] G)
     (hG₀ : 0 < G₀) (hG : ∀ᵐ ω ∂μ, G₀ ≤ G ω) (hw : IsCenteredNoise m μ w B) :
     IsCenteredNoise m μ (fun ω => w ω / G ω) (fun ω => B ω / G ω ^ 2) := by
-  have hGnn : ∀ᵐ ω ∂μ, 0 ≤ 1 / G ω := by
-    filter_upwards [hG] with ω h
-    exact one_div_nonneg.mpr (le_trans hG₀.le h)
-  have hGmeas : Measurable[m] G := hGm.measurable
-  have hInv : Measurable[m] (fun ω => 1 / G ω) := measurable_const.div hGmeas
-  have hInv2 : Measurable[m] (fun ω => 1 / G ω ^ 2) :=
-    measurable_const.div (hGmeas.pow_const 2)
-  refine ⟨?_, ?_⟩
-  · show μ⁻[fun ω => ENNReal.ofReal ((w ω / G ω) ^ 2) | m] ≤ᵐ[μ]
-        fun ω => ENNReal.ofReal (B ω / G ω ^ 2)
-    have hG2nn : ∀ᵐ ω ∂μ, 0 ≤ 1 / G ω ^ 2 := by
-      filter_upwards with ω
-      exact one_div_nonneg.mpr (sq_nonneg _)
-    have heq1 : μ⁻[fun ω => ENNReal.ofReal ((w ω / G ω) ^ 2) | m] =ᵐ[μ]
-        fun ω => ENNReal.ofReal (1 / G ω ^ 2) * μ⁻[fun ω => ENNReal.ofReal (w ω ^ 2) | m] ω := by
-      have halb : ∀ ω, (w ω / G ω) ^ 2 = (1 / G ω ^ 2) * w ω ^ 2 := fun ω => by
-        rw [div_pow, div_eq_mul_one_div, mul_comm]
-      simp_rw [halb]
-      exact condLExp_ofReal_mul_left hInv2 (hwm.pow_const 2) hG2nn
-    filter_upwards [heq1, hw.condLExp_sq_le] with ω he hsq
-    have hG2nn' : (0 : ℝ) ≤ 1 / G ω ^ 2 := one_div_nonneg.mpr (sq_nonneg _)
-    calc μ⁻[fun ω => ENNReal.ofReal ((w ω / G ω) ^ 2) | m] ω
-        = ENNReal.ofReal (1 / G ω ^ 2) * μ⁻[fun ω => ENNReal.ofReal (w ω ^ 2) | m] ω := he
-      _ ≤ ENNReal.ofReal (1 / G ω ^ 2) * ENNReal.ofReal (B ω) := by gcongr
-      _ ≤ ENNReal.ofReal (B ω / G ω ^ 2) := by
-          by_cases hB : 0 ≤ B ω
-          · have halb : (1 / G ω ^ 2) * B ω = B ω / G ω ^ 2 := by
-              conv_rhs => rw [div_eq_mul_one_div]
-              rw [mul_comm]
-            have heq : ENNReal.ofReal (1 / G ω ^ 2) * ENNReal.ofReal (B ω)
-                = ENNReal.ofReal (B ω / G ω ^ 2) := by
-              calc ENNReal.ofReal (1 / G ω ^ 2) * ENNReal.ofReal (B ω)
-                  = ENNReal.ofReal ((1 / G ω ^ 2) * B ω) := (ENNReal.ofReal_mul hG2nn').symm
-                _ = ENNReal.ofReal (B ω / G ω ^ 2) := by rw [halb]
-            exact le_of_eq heq
-          · have hB0 : ENNReal.ofReal (B ω) = 0 :=
-              ENNReal.ofReal_of_nonpos (le_of_lt (lt_of_not_ge hB))
-            rw [hB0, mul_zero]
-            exact zero_le
-  · show μ⁻[fun ω => ENNReal.ofReal (w ω / G ω) | m] =ᵐ[μ]
-        μ⁻[fun ω => ENNReal.ofReal (-(w ω / G ω)) | m]
-    have halb : ∀ ω, w ω / G ω = (1 / G ω) * w ω := fun ω => by
-      rw [div_eq_mul_one_div, mul_comm]
-    simp_rw [halb, ← mul_neg]
-    filter_upwards [condLExp_ofReal_mul_left hInv hwm hGnn,
-      condLExp_ofReal_mul_left (x := fun ω => -w ω) hInv hwm.neg hGnn,
-      hw.condLExp_pos_eq_neg] with ω hL hR h
-    rw [hL, hR, h]
+  have hInv : Measurable[m] fun ω => (G ω)⁻¹ := hGm.measurable.inv
+  simp only [div_eq_inv_mul, ← inv_pow]
+  constructor
+  · simp only [mul_pow]
+    filter_upwards [condLExp_ofReal_mul_left (hInv.pow_const 2) (hwm.pow_const 2)
+      (.of_forall fun _ => sq_nonneg _), hw.condLExp_sq_le] with ω h hsq
+    rw [h, ENNReal.ofReal_mul (sq_nonneg _)]
+    gcongr
+  · have hnn : ∀ᵐ ω ∂μ, 0 ≤ (G ω)⁻¹ := hG.mono fun ω h => inv_nonneg.2 (hG₀.le.trans h)
+    simp only [← mul_neg]
+    filter_upwards [condLExp_ofReal_mul_left hInv hwm hnn,
+      condLExp_ofReal_mul_left (x := fun ω => -w ω) hInv hwm.neg hnn,
+      hw.condLExp_pos_eq_neg] with ω h₁ h₂ h
+    rw [h₁, h₂, h]
 
 variable [IsProbabilityMeasure μ] {ℱ : Filtration ℕ m0} {α w B W : ℕ → Ω → ℝ} {C : ℝ}
 
@@ -451,95 +325,6 @@ private noncomputable def localizedNoise (B w : ℕ → Ω → ℝ) (k : ℝ) (t
 
 private noncomputable def localizedSum (α B w : ℕ → Ω → ℝ) (k : ℝ) (n : ℕ) : Ω → ℝ :=
   ∑ t ∈ Finset.range n, (α t * localizedNoise B w k t)
-
-private theorem localizedSum_succ_sub (α B w : ℕ → Ω → ℝ) (k : ℝ) (i : ℕ) :
-    localizedSum α B w k (i + 1) - localizedSum α B w k i
-      = α i * localizedNoise B w k i := by
-  funext ω
-  simp only [localizedSum, Pi.sub_apply, Finset.sum_apply, Finset.sum_range_succ,
-    Pi.mul_apply, Pi.add_apply]
-  ring
-
-private theorem measurableSet_envelope_le {Ω : Type*} {m0 : MeasurableSpace Ω}
-    {ℱ : Filtration ℕ m0} {B : ℕ → Ω → ℝ}
-    (hB_adapted : StronglyAdapted ℱ B) (t : ℕ) (k : ℕ) :
-    MeasurableSet[ℱ t] {ω | B t ω ≤ (k : ℝ)} :=
-  measurableSet_le (hB_adapted t).measurable measurable_const
-
-private theorem localizedNoise_moments {Ω : Type*} {m0 : MeasurableSpace Ω} {μ : Measure Ω}
-    [IsProbabilityMeasure μ] {ℱ : Filtration ℕ m0} {w B : ℕ → Ω → ℝ}
-    (hB_adapted : StronglyAdapted ℱ B)
-    (hw_meas : ∀ t, StronglyMeasurable[ℱ (t + 1)] (w t))
-    (hw : ∀ t, IsCenteredNoise (ℱ t) μ (w t) (B t))
-    (t : ℕ) (k : ℕ) :
-    MemLp (localizedNoise B w ↑k t) 2 μ
-      ∧ μ[localizedNoise B w ↑k t | ℱ t] =ᵐ[μ] 0
-      ∧ μ[fun ω => localizedNoise B w ↑k t ω ^ 2 | ℱ t] ≤ᵐ[μ] fun _ => (k : ℝ) := by
-  have hA := measurableSet_envelope_le hB_adapted t k
-  have hw0 : Measurable[m0] (w t) := ((hw_meas t).mono (ℱ.le (t + 1))).measurable
-  exact (hw t).localize (ℱ.le t) hw0 hA (Nat.cast_nonneg k) (fun ω h => h)
-
-private theorem stepSize_bounds {Ω : Type*} {m0 : MeasurableSpace Ω} {μ : Measure Ω}
-    {ℱ : Filtration ℕ m0} {α : ℕ → Ω → ℝ}
-    (hα_adapted : StronglyAdapted ℱ α)
-    (hα01 : ∀ᵐ ω ∂μ, ∀ t, α t ω ∈ Set.Icc (0 : ℝ) 1) (t : ℕ) :
-    AEStronglyMeasurable (α t) μ ∧ (∀ᵐ ω ∂μ, ‖α t ω‖ ≤ (1 : ℝ))
-      ∧ AEStronglyMeasurable ((α t) ^ 2) μ
-      ∧ (∀ᵐ ω ∂μ, ‖((α t) ^ 2) ω‖ ≤ (1 : ℝ)) := by
-  have hm0 : StronglyMeasurable[m0] (α t) := (hα_adapted t).mono (ℱ.le t)
-  have h01 : ∀ᵐ ω ∂μ, α t ω ∈ Set.Icc (0 : ℝ) 1 := hα01.mono (fun ω h => h t)
-  refine ⟨hm0.aestronglyMeasurable, ?_, (hm0.pow 2).aestronglyMeasurable, ?_⟩
-  · filter_upwards [h01] with ω h
-    rw [Real.norm_eq_abs]
-    exact abs_le.mpr ⟨by linarith [h.1], h.2⟩
-  · filter_upwards [h01] with ω h
-    have h2 : (α t ω) ^ 2 ≤ 1 := pow_le_one₀ h.1 h.2
-    rw [Pi.pow_apply, Real.norm_eq_abs, abs_of_nonneg (sq_nonneg (α t ω))]
-    exact h2
-
-private theorem martingale_localizedSum {Ω : Type*} {m0 : MeasurableSpace Ω} {μ : Measure Ω}
-    [IsProbabilityMeasure μ] {ℱ : Filtration ℕ m0} {α w B : ℕ → Ω → ℝ}
-    (hα_adapted : StronglyAdapted ℱ α) (hB_adapted : StronglyAdapted ℱ B)
-    (hw_meas : ∀ t, StronglyMeasurable[ℱ (t + 1)] (w t))
-    (hw : ∀ t, IsCenteredNoise (ℱ t) μ (w t) (B t))
-    (hα01 : ∀ᵐ ω ∂μ, ∀ t, α t ω ∈ Set.Icc (0 : ℝ) 1) (k : ℕ) :
-    Martingale (localizedSum α B w ↑k) ℱ μ := by
-  have hmem : ∀ t, MemLp (localizedNoise B w ↑k t) 2 μ :=
-    fun t => (localizedNoise_moments hB_adapted hw_meas hw t k).1
-  have hmean : ∀ t, μ[localizedNoise B w ↑k t | ℱ t] =ᵐ[μ] 0 :=
-    fun t => (localizedNoise_moments hB_adapted hw_meas hw t k).2.1
-  have hα := fun t => stepSize_bounds hα_adapted hα01 t
-  have hwk_int : ∀ t, Integrable (localizedNoise B w ↑k t) μ :=
-    fun t => (hmem t).integrable (by norm_num)
-  have hterm_int : ∀ t, Integrable (α t * localizedNoise B w ↑k t) μ := fun t =>
-    Integrable.bdd_mul (hwk_int t) (hα t).1 (hα t).2.1
-  have hadp : StronglyAdapted ℱ (localizedSum α B w ↑k) := fun n => by
-    change StronglyMeasurable[ℱ n]
-      (∑ t ∈ Finset.range n, (α t * localizedNoise B w ↑k t))
-    refine Finset.stronglyMeasurable_sum _ (fun t ht => ?_)
-    have htn : t < n := Finset.mem_range.mp ht
-    have hαn : StronglyMeasurable[ℱ n] (α t) :=
-      (hα_adapted t).mono (ℱ.mono (Nat.le_of_lt htn))
-    have hwn : StronglyMeasurable[ℱ n] (w t) :=
-      (hw_meas t).mono (ℱ.mono (Nat.succ_le_of_lt htn))
-    have hBtn : StronglyMeasurable[ℱ n] (B t) :=
-      (hB_adapted t).mono (ℱ.mono (Nat.le_of_lt htn))
-    have hAn : MeasurableSet[ℱ n] {ω | B t ω ≤ (k : ℝ)} :=
-      measurableSet_le hBtn.measurable measurable_const
-    exact hαn.mul (hwn.indicator hAn)
-  have hint : ∀ n, Integrable (localizedSum α B w ↑k n) μ := fun n => by
-    change Integrable (∑ t ∈ Finset.range n, (α t * localizedNoise B w ↑k t)) μ
-    exact integrable_finsetSum' _ (fun t _ => hterm_int t)
-  have hsub : ∀ i, μ[localizedSum α B w ↑k (i + 1) - localizedSum α B w ↑k i
-      | ℱ i] =ᵐ[μ] 0 := fun i => by
-    rw [localizedSum_succ_sub]
-    calc μ[α i * localizedNoise B w ↑k i | ℱ i]
-        =ᵐ[μ] α i * μ[localizedNoise B w ↑k i | ℱ i] :=
-          condExp_mul_of_stronglyMeasurable_left (hα_adapted i) (hterm_int i)
-            (hwk_int i)
-      _ =ᵐ[μ] α i * 0 := (hmean i).mul_left
-      _ = 0 := by simp
-  exact martingale_of_condExp_sub_eq_zero_nat hadp hint hsub
 
 private theorem ae_exists_tendsto_localizedSum {Ω : Type*} {m0 : MeasurableSpace Ω} {μ : Measure Ω}
     [IsProbabilityMeasure μ] {ℱ : Filtration ℕ m0} {α w B : ℕ → Ω → ℝ} {C : ℝ}
@@ -550,109 +335,51 @@ private theorem ae_exists_tendsto_localizedSum {Ω : Type*} {m0 : MeasurableSpac
     (hα_sq : ∀ᵐ ω ∂μ, ∀ n, ∑ t ∈ Finset.range n, α t ω ^ 2 ≤ C)
     (k : ℕ) :
     ∀ᵐ ω ∂μ, ∃ l, Tendsto (fun n => localizedSum α B w ↑k n ω) atTop (𝓝 l) := by
-  have hmem : ∀ t, MemLp (localizedNoise B w ↑k t) 2 μ :=
-    fun t => (localizedNoise_moments hB_adapted hw_meas hw t k).1
-  have hsqc : ∀ t, μ[fun ω => localizedNoise B w ↑k t ω ^ 2 | ℱ t] ≤ᵐ[μ]
-      fun _ => (k : ℝ) :=
-    fun t => (localizedNoise_moments hB_adapted hw_meas hw t k).2.2
-  have hα := fun t => stepSize_bounds hα_adapted hα01 t
-  have hwk2_int : ∀ t, Integrable (fun ω => localizedNoise B w ↑k t ω ^ 2) μ :=
-    fun t => (memLp_two_iff_integrable_sq (hmem t).aestronglyMeasurable).mp (hmem t)
-  have hprod_int : ∀ t,
-      Integrable ((α t) ^ 2 * (fun ω => localizedNoise B w ↑k t ω ^ 2)) μ :=
-    fun t => by
-      change Integrable (fun ω => ((α t) ^ 2) ω * localizedNoise B w ↑k t ω ^ 2) μ
-      exact Integrable.bdd_mul (hwk2_int t) (hα t).2.2.1 (hα t).2.2.2
-  have hQeq : ∀ t, (fun ω' => (localizedSum α B w ↑k (t + 1) ω'
-        - localizedSum α B w ↑k t ω') ^ 2)
-      = (α t) ^ 2 * (fun ω => localizedNoise B w ↑k t ω ^ 2) := fun t => by
-    funext ω'
-    have h := congrFun (localizedSum_succ_sub α B w ↑k t) ω'
-    simp only [Pi.sub_apply, Pi.mul_apply] at h
-    rw [h, mul_pow, Pi.mul_apply, Pi.pow_apply]
-  have hpull2 : ∀ t, μ[fun ω' => (localizedSum α B w ↑k (t + 1) ω'
-        - localizedSum α B w ↑k t ω') ^ 2 | ℱ t]
-      =ᵐ[μ] (α t) ^ 2 * μ[fun ω => localizedNoise B w ↑k t ω ^ 2 | ℱ t] :=
-    fun t => by
-      rw [hQeq t]
-      exact condExp_mul_of_stronglyMeasurable_left ((hα_adapted t).pow 2)
-        (hprod_int t) (hwk2_int t)
-  have hQ : ∀ t, ∀ᵐ ω ∂μ, 0 ≤ (μ[fun ω' => (localizedSum α B w ↑k (t + 1) ω'
-        - localizedSum α B w ↑k t ω') ^ 2 | ℱ t]) ω
-        ∧ (μ[fun ω' => (localizedSum α B w ↑k (t + 1) ω'
-          - localizedSum α B w ↑k t ω') ^ 2 | ℱ t]) ω
-          ≤ (α t ω) ^ 2 * (k : ℝ) := fun t => by
-    have hnn : ∀ᵐ ω ∂μ, 0 ≤ (μ[fun ω' => (localizedSum α B w ↑k (t + 1) ω'
-        - localizedSum α B w ↑k t ω') ^ 2 | ℱ t]) ω :=
-      condExp_nonneg (Eventually.of_forall (fun ω' => sq_nonneg _))
-    have hle : ∀ᵐ ω ∂μ, (μ[fun ω' => (localizedSum α B w ↑k (t + 1) ω'
-        - localizedSum α B w ↑k t ω') ^ 2 | ℱ t]) ω
-        ≤ (α t ω) ^ 2 * (k : ℝ) := by
-      filter_upwards [hpull2 t, hsqc t] with ω heqω hsqω
-      rw [heqω, Pi.mul_apply, Pi.pow_apply]
-      exact mul_le_mul_of_nonneg_left hsqω (sq_nonneg _)
-    exact hnn.and hle
-  have hQall : ∀ᵐ ω ∂μ, ∀ t, 0 ≤ (μ[fun ω' => (localizedSum α B w ↑k (t + 1) ω'
-        - localizedSum α B w ↑k t ω') ^ 2 | ℱ t]) ω
-        ∧ (μ[fun ω' => (localizedSum α B w ↑k (t + 1) ω'
-          - localizedSum α B w ↑k t ω') ^ 2 | ℱ t]) ω
-          ≤ (α t ω) ^ 2 * (k : ℝ) :=
-    ae_all_iff.mpr hQ
-  have hquad : ∀ᵐ ω ∂μ, ∃ l, Tendsto
-      (fun n => predictableQuadraticVariation μ ℱ (localizedSum α B w ↑k) n ω)
-      atTop (𝓝 l) := by
-    filter_upwards [hQall, hα_sq] with ω hQω hsqω
-    refine ⟨_, tendsto_atTop_ciSup ?_ ?_⟩
-    · apply monotone_nat_of_le_succ
-      intro n
-      have h0 := (hQω n).1
-      simp only [predictableQuadraticVariation, Finset.sum_range_succ]
-      linarith
-    · refine ⟨(k : ℝ) * C, ?_⟩
-      rintro _ ⟨n, rfl⟩
-      simp only [predictableQuadraticVariation]
-      calc ∑ j ∈ Finset.range n, (μ[fun ω' => (localizedSum α B w ↑k (j + 1) ω'
-              - localizedSum α B w ↑k j ω') ^ 2 | ℱ j]) ω
-            ≤ ∑ j ∈ Finset.range n, ((α j ω) ^ 2 * (k : ℝ)) :=
-              Finset.sum_le_sum (fun j _ => (hQω j).2)
-        _ = (∑ j ∈ Finset.range n, (α j ω) ^ 2) * (k : ℝ) := by
-              rw [← Finset.sum_mul]
-        _ ≤ C * (k : ℝ) :=
-              mul_le_mul_of_nonneg_right (hsqω n) (Nat.cast_nonneg k)
-        _ = (k : ℝ) * C := mul_comm _ _
-  have hmem2 : ∀ t, MemLp (α t * localizedNoise B w ↑k t) 2 μ := fun t => by
-    refine (memLp_two_iff_integrable_sq ?_).mpr ?_
-    · have hαm0 : StronglyMeasurable[m0] (α t) := (hα_adapted t).mono (ℱ.le t)
-      have hwm0 : StronglyMeasurable[m0] (w t) := (hw_meas t).mono (ℱ.le (t + 1))
-      have hBm0 : StronglyMeasurable[m0] (B t) := (hB_adapted t).mono (ℱ.le t)
-      have hAm0 : MeasurableSet[m0] {ω | B t ω ≤ (k : ℝ)} :=
-        measurableSet_le hBm0.measurable measurable_const
-      have hwkm0 : StronglyMeasurable[m0] (localizedNoise B w ↑k t) :=
-        hwm0.indicator hAm0
-      exact (hαm0.mul hwkm0).aestronglyMeasurable
-    · have hfeq : (fun ω => ((α t * localizedNoise B w ↑k t) ω) ^ 2)
-          = fun ω => ((α t) ^ 2) ω * localizedNoise B w ↑k t ω ^ 2 := by
-        funext ω
-        simp only [Pi.mul_apply, Pi.pow_apply, mul_pow]
-      rw [hfeq]
-      exact Integrable.bdd_mul (hwk2_int t) (hα t).2.2.1 (hα t).2.2.2
-  have hMmem : ∀ n, MemLp (localizedSum α B w ↑k n) 2 μ := fun n => by
-    change MemLp (∑ t ∈ Finset.range n, (α t * localizedNoise B w ↑k t)) 2 μ
-    induction n with
-    | zero =>
-      simp only [Finset.range_zero, Finset.sum_empty]
-      exact MemLp.zero
-    | succ n ih =>
-      rw [Finset.sum_range_succ]
-      exact ih.add (hmem2 n)
-  have hinteg : ∀ n, Integrable (fun ω => (localizedSum α B w ↑k n ω) ^ 2) μ :=
-    fun n => (memLp_two_iff_integrable_sq (hMmem n).aestronglyMeasurable).mp
-      (hMmem n)
-  have hmart := martingale_localizedSum hα_adapted hB_adapted hw_meas hw hα01 k
-  have hprov := MeasureTheory.Martingale.ae_tendsto_of_tendsto_predictableQuadVar
-    hmart hinteg
-  filter_upwards [hprov, hquad] with ω h1 h2
-  exact h1 h2
+  have hA : ∀ t, MeasurableSet[ℱ t] {ω | B t ω ≤ (k : ℝ)} := fun t =>
+    measurableSet_le (hB_adapted t).measurable measurable_const
+  have hx : ∀ t, MemLp (localizedNoise B w k t) 2 μ ∧ μ[localizedNoise B w k t | ℱ t] =ᵐ[μ] 0 ∧
+      μ[fun ω => localizedNoise B w k t ω ^ 2 | ℱ t] ≤ᵐ[μ] fun _ => (k : ℝ) := fun t =>
+    (hw t).localize (ℱ.le t) ((hw_meas t).mono (ℱ.le (t + 1))).measurable (hA t)
+      k.cast_nonneg fun _ h => h
+  have hmeas : ∀ t, StronglyMeasurable[ℱ (t + 1)] (α t * localizedNoise B w k t) := fun t =>
+    ((hα_adapted t).mono (ℱ.mono t.le_succ)).mul
+      ((hw_meas t).indicator (ℱ.mono t.le_succ _ (hA t)))
+  have hmem : ∀ t, MemLp (α t * localizedNoise B w k t) 2 μ := fun t => by
+    refine (hx t).1.of_le ((hmeas t).mono (ℱ.le (t + 1))).aestronglyMeasurable ?_
+    filter_upwards [hα01] with ω h
+    rw [Pi.mul_apply, norm_mul, Real.norm_of_nonneg (h t).1]
+    exact mul_le_of_le_one_left (norm_nonneg _) (h t).2
+  have hsub : ∀ t, localizedSum α B w k (t + 1) - localizedSum α B w k t
+      = α t * localizedNoise B w k t := fun t => by
+    rw [localizedSum, localizedSum, Finset.sum_range_succ, add_sub_cancel_left]
+  have hmart : Martingale (localizedSum α B w k) ℱ μ := by
+    refine martingale_of_condExp_sub_eq_zero_nat
+      (fun n => Finset.stronglyMeasurable_sum _ fun t ht =>
+        (hmeas t).mono (ℱ.mono (Finset.mem_range.1 ht)))
+      (fun n => integrable_finsetSum' _ fun t _ => (hmem t).integrable one_le_two) fun t => ?_
+    rw [hsub]
+    filter_upwards [condExp_mul_of_stronglyMeasurable_left (hα_adapted t)
+      ((hmem t).integrable one_le_two) ((hx t).1.integrable one_le_two), (hx t).2.1] with ω h₁ h₂
+    rw [h₁, Pi.mul_apply, h₂, Pi.zero_apply, mul_zero]
+  have hQ : ∀ t, ∀ᵐ ω ∂μ, (μ[fun ω' => (localizedSum α B w k (t + 1) ω'
+      - localizedSum α B w k t ω') ^ 2 | ℱ t]) ω ≤ α t ω ^ 2 * k := fun t => by
+    have hsq : (fun ω => (α t * localizedNoise B w k t) ω ^ 2)
+        = α t ^ 2 * fun ω => localizedNoise B w k t ω ^ 2 := funext fun ω => mul_pow _ _ _
+    simp only [← Pi.sub_apply, hsub, hsq]
+    filter_upwards [condExp_mul_of_stronglyMeasurable_left ((hα_adapted t).pow 2)
+      (hsq ▸ (hmem t).integrable_sq) (hx t).1.integrable_sq, (hx t).2.2] with ω h₁ h₂
+    exact h₁.trans_le (mul_le_mul_of_nonneg_left h₂ (sq_nonneg _))
+  have hnn : ∀ t, ∀ᵐ ω ∂μ, 0 ≤ (μ[fun ω' => (localizedSum α B w k (t + 1) ω'
+      - localizedSum α B w k t ω') ^ 2 | ℱ t]) ω := fun t =>
+    condExp_nonneg (.of_forall fun _ => sq_nonneg _)
+  filter_upwards [hmart.ae_tendsto_of_tendsto_predictableQuadVar
+      fun n => (memLp_finsetSum' _ fun t _ => hmem t).integrable_sq,
+    ae_all_iff.2 hQ, ae_all_iff.2 hnn, hα_sq] with ω h hQω hnnω hsqω
+  refine h ⟨_, (summable_of_sum_range_le (c := C * k) hnnω fun n => ?_).hasSum.tendsto_sum_nat⟩
+  calc _ ≤ ∑ t ∈ Finset.range n, α t ω ^ 2 * (k : ℝ) := Finset.sum_le_sum fun t _ => hQω t
+    _ ≤ C * k := by
+        rw [← Finset.sum_mul]
+        exact mul_le_mul_of_nonneg_right (hsqω n) k.cast_nonneg
 
 /-- **Tsitsiklis (1994), Lemma 1.** On a probability space with a filtration `ℱ` indexed by `ℕ`,
 let `W (t + 1) = (1 - α t) * W t + α t * w t` almost surely, where the step sizes `α t` and the
@@ -679,24 +406,11 @@ theorem ae_tendsto_zero
   filter_upwards [hall, hα01, hα_div, hW, hB_bdd] with ω hallω hα01ω hαdivω hWω
     hBddω
   obtain ⟨K, hK⟩ := hBddω
-  have hKt : ∀ t, B t ω ≤ K := fun t => hK (Set.mem_range_self t)
-  have hkle : ∀ t, B t ω ≤ ((Nat.ceil (max K 0) : ℕ) : ℝ) := fun t =>
-    le_trans (hKt t) (le_trans (le_max_left K 0) (Nat.le_ceil _))
-  obtain ⟨l, hl⟩ := hallω (Nat.ceil (max K 0))
-  have hMeq : ∀ n, localizedSum α B w ↑(Nat.ceil (max K 0)) n ω
-      = ∑ t ∈ Finset.range n, α t ω * w t ω := fun n => by
-    change (∑ t ∈ Finset.range n, (α t * localizedNoise B w ↑(Nat.ceil (max K 0)) t)) ω
-      = _
-    rw [Finset.sum_apply]
-    refine Finset.sum_congr rfl (fun t _ => ?_)
-    show (α t * localizedNoise B w ↑(Nat.ceil (max K 0)) t) ω = α t ω * w t ω
-    rw [Pi.mul_apply]
-    congr 1
-    show localizedNoise B w ↑(Nat.ceil (max K 0)) t ω = w t ω
-    change ({ω | B t ω ≤ ↑(Nat.ceil (max K 0))}.indicator (w t)) ω = w t ω
-    exact Set.indicator_of_mem (hkle t) _
+  have hkle : ∀ t, B t ω ≤ ((Nat.ceil K : ℕ) : ℝ) := fun t =>
+    (hK (Set.mem_range_self t)).trans (Nat.le_ceil _)
+  obtain ⟨l, hl⟩ := hallω (Nat.ceil K)
   have hS : Tendsto (fun n => ∑ t ∈ Finset.range n, α t ω * w t ω) atTop (𝓝 l) :=
-    Tendsto.congr hMeq hl
+    hl.congr fun n => by simp [localizedSum, localizedNoise, hkle]
   exact MetaMathlibExt.tendsto_zero_of_averaging_of_tendsto_sum hα01ω hαdivω hS hWω
 
 private theorem restart_zero_add {Ω : Type*} (α w : ℕ → Ω → ℝ) (ω : Ω) (t₀ n : ℕ) :
@@ -799,36 +513,11 @@ theorem ae_tendsto_zero_and_uniform_tail_fintype {ι : Type*} [Finite ι]
     (hW : ∀ᵐ ω ∂μ, ∀ i t, W i (t + 1) ω = (1 - α i t ω) * W i t ω + α i t ω * w i t ω) :
     ∀ᵐ ω ∂μ, (∀ i, Tendsto (fun t => W i t ω) atTop (𝓝 0)) ∧
       ∀ δ > 0, ∃ T, ∀ i, ∀ t₀ ≥ T, ∀ n, |restart (α i) (w i) t₀ n ω| ≤ δ := by
-  have htend : ∀ i, ∀ᵐ ω ∂μ, Tendsto (fun t => W i t ω) atTop (𝓝 0) := by
-    intro i
-    apply ae_tendsto_zero (α := α i) (w := w i) (B := B i) (W := W i) (C := C)
-    · exact hα_adapted i
-    · exact hB_adapted i
-    · exact hw_meas i
-    · exact hw i
-    · filter_upwards [hα01] with ω h using fun t => h i t
-    · filter_upwards [hα_div] with ω h using h i
-    · filter_upwards [hα_sq] with ω h using fun n => h i n
-    · filter_upwards [hB_bdd] with ω h using h i
-    · filter_upwards [hW] with ω h using fun t => h i t
-  have htail : ∀ i, ∀ᵐ ω ∂μ, ∀ δ > 0, ∃ T, ∀ t₀ ≥ T, ∀ n,
-      |restart (α i) (w i) t₀ n ω| ≤ δ := by
-    intro i
-    apply ae_uniform_tail_restart (α := α i) (w := w i) (B := B i) (C := C)
-    · exact hα_adapted i
-    · exact hB_adapted i
-    · exact hw_meas i
-    · exact hw i
-    · filter_upwards [hα01] with ω h using fun t => h i t
-    · filter_upwards [hα_div] with ω h using h i
-    · filter_upwards [hα_sq] with ω h using fun n => h i n
-    · filter_upwards [hB_bdd] with ω h using h i
-  have htend_all : ∀ᵐ ω ∂μ, ∀ i, Tendsto (fun t => W i t ω) atTop (𝓝 0) :=
-    ae_all_iff.mpr htend
-  have htail_all : ∀ᵐ ω ∂μ, ∀ i, ∀ δ > 0, ∃ T, ∀ t₀ ≥ T, ∀ n,
-      |restart (α i) (w i) t₀ n ω| ≤ δ :=
-    ae_all_iff.mpr htail
-  filter_upwards [htend_all, htail_all] with ω h1 h2
+  rw [ae_all_iff] at hα01 hα_div hα_sq hB_bdd hW
+  filter_upwards [ae_all_iff.2 fun i => ae_tendsto_zero (hα_adapted i) (hB_adapted i) (hw_meas i)
+      (hw i) (hα01 i) (hα_div i) (hα_sq i) (hB_bdd i) (hW i),
+    ae_all_iff.2 fun i => ae_uniform_tail_restart (hα_adapted i) (hB_adapted i) (hw_meas i)
+      (hw i) (hα01 i) (hα_div i) (hα_sq i) (hB_bdd i)] with ω h1 h2
   refine ⟨h1, fun δ hδ => ?_⟩
   choose T hT using fun i => h2 i δ hδ
   refine ⟨(@Finset.univ ι (Fintype.ofFinite ι)).sup T, fun i t₀ ht₀ n => hT i t₀ ?_ n⟩

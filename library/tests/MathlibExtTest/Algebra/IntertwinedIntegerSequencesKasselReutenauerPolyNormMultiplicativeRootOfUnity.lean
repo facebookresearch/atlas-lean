@@ -35,7 +35,7 @@ example :
   simpa only [inv_one, one_add_one_eq_two] using
     kasselReutenauerPoly_norm_multiplicative_rootOfUnity (1 : ℂ) 1
       (Or.inl rfl) (IsPrimitiveRoot.one_right_iff.mpr rfl)
-      2 3 (by decide) (by decide) (by decide)
+      2 3 (by decide)
 
 example :
     ‖aeval (-2 : ℂ) (kasselReutenauerPoly (5 * 13))‖ =
@@ -44,7 +44,7 @@ example :
   simpa only [inv_neg, inv_one, show (-1 : ℂ) + -1 = -2 by ring] using
     kasselReutenauerPoly_norm_multiplicative_rootOfUnity (-1 : ℂ) 2
       (Or.inr (Or.inl rfl)) (IsPrimitiveRoot.neg_one 0 (by decide))
-      5 13 (by decide) (by decide) (by decide)
+      5 13 (by decide)
 
 example :
     let q := Complex.exp (2 * Real.pi * Complex.I / 3)
@@ -53,7 +53,7 @@ example :
         ‖aeval (q + q⁻¹) (kasselReutenauerPoly 7)‖ := by
   exact kasselReutenauerPoly_norm_multiplicative_rootOfUnity _ 3
     (Or.inr (Or.inr (Or.inl rfl))) (Complex.isPrimitiveRoot_exp 3 (by decide))
-    3 7 (by decide) (by decide) (by decide)
+    3 7 (by decide)
 
 example :
     ‖aeval (0 : ℂ) (kasselReutenauerPoly (3 * 11))‖ =
@@ -62,7 +62,7 @@ example :
   simpa only [Complex.inv_I, add_neg_cancel] using
     kasselReutenauerPoly_norm_multiplicative_rootOfUnity Complex.I 4
       (Or.inr (Or.inr (Or.inr rfl))) Complex.isPrimitiveRoot_I
-      3 11 (by decide) (by decide) (by decide)
+      3 11 (by decide)
 
 end IntertwinedIntegerSequencesKasselReutenauerPolyNormMultiplicativeRootOfUnity
 

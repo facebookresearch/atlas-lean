@@ -39,30 +39,12 @@ private theorem moebiusTotient_antidiagonal (n : ℕ) (hn : 1 ≤ n) :
   simpa using h
 
 /-- N1(b): Möbius sum over an antidiagonal is the unit indicator. -/
-private theorem moebiusUnit_antidiagonal (n : ℕ) (hn : 1 ≤ n) :
+private theorem moebiusUnit_antidiagonal (n : ℕ) :
     ∑ x ∈ n.divisorsAntidiagonal, (ArithmeticFunction.moebius x.1 : ℤ) =
       (if n = 1 then (1 : ℤ) else 0) := by
-  have hfun := congrArg (fun f : ArithmeticFunction ℤ => f n)
-    ArithmeticFunction.moebius_mul_coe_zeta
-  rw [ArithmeticFunction.mul_apply, ArithmeticFunction.one_apply] at hfun
-  have hz : ∀ x ∈ n.divisorsAntidiagonal,
-      (ArithmeticFunction.zeta : ArithmeticFunction ℤ) x.2 = 1 := by
-    intro x hx
-    have hmem := Nat.mem_divisorsAntidiagonal.mp hx
-    have hx2 : x.2 ≠ 0 := by
-      intro h0
-      rw [h0, mul_zero] at hmem
-      omega
-    rw [ArithmeticFunction.natCoe_apply, ArithmeticFunction.zeta_apply_ne hx2,
-      Nat.cast_one]
-  have h2 : (∑ x ∈ n.divisorsAntidiagonal,
-      ArithmeticFunction.moebius x.1 * (ArithmeticFunction.zeta : ArithmeticFunction ℤ) x.2)
-      = ∑ x ∈ n.divisorsAntidiagonal, ArithmeticFunction.moebius x.1 := by
-    apply Finset.sum_congr rfl
-    intro x hx
-    rw [hz x hx, mul_one]
-  rw [h2] at hfun
-  simpa using hfun
+  rw [Nat.sum_divisorsAntidiagonal (fun a _ => ArithmeticFunction.moebius a),
+    ← ArithmeticFunction.coe_mul_zeta_apply, ArithmeticFunction.moebius_mul_coe_zeta,
+    ArithmeticFunction.one_apply]
 
 /-- N2: Möbius sum of a gcd-closed, up-closed predicate indicator. -/
 private theorem moebiusIte_gcdClosed (n : ℕ) (hn : 1 ≤ n) (P : ℕ → Prop)
@@ -94,23 +76,12 @@ private theorem moebiusIte_gcdClosed (n : ℕ) (hn : 1 ≤ n) (P : ℕ → Prop)
     set r := Nat.find hex with hr_def
     have hrP : P r := (Nat.find_spec hex).2
     have hrn : r ∣ n := (Nat.find_spec hex).1
-    have hrne : r ≠ 0 := by
-      intro hr0
-      rw [hr0] at hrn
-      simp only [zero_dvd_iff] at hrn
-      omega
-    have hrpos : 0 < r := Nat.pos_of_ne_zero hrne
-    have hnrpos : 0 < n / r := Nat.div_pos (Nat.le_of_dvd (by omega) hrn) hrpos
+    have hrpos := Nat.pos_of_dvd_of_pos hrn hn
+    have hnrpos := Nat.div_pos (Nat.le_of_dvd hn hrn) hrpos
     have hkey : ∀ d, d ∣ n → (P d ↔ r ∣ d) := by
       intro d hdn
       constructor
       · intro hPd
-        have hdpos : 0 < d := by
-          rcases Nat.eq_zero_or_pos d with rfl | h
-          · exfalso
-            simp only [zero_dvd_iff] at hdn
-            omega
-          · exact h
         have hg : P (Nat.gcd r d) := hgcd r d hrP hPd
         have hgdvd : Nat.gcd r d ∣ n := (Nat.gcd_dvd_right r d).trans hdn
         have hle : r ≤ Nat.gcd r d := Nat.find_min' hex ⟨hgdvd, hg⟩
@@ -118,31 +89,11 @@ private theorem moebiusIte_gcdClosed (n : ℕ) (hn : 1 ≤ n) (P : ℕ → Prop)
         have heq : Nat.gcd r d = r := le_antisymm hge hle
         rw [← heq]
         exact Nat.gcd_dvd_right r d
-      · intro hrd
-        obtain ⟨c, rfl⟩ := hrd
-        exact hup r (r * c) hrP (dvd_mul_right r c)
-    have hterm : ∀ b ∈ n.divisors,
-        (ArithmeticFunction.moebius (n / b) : ℤ) * (if P b then (1 : ℤ) else 0)
-          = (ArithmeticFunction.moebius (n / b) : ℤ) *
-            (if r ∣ b then (1 : ℤ) else 0) := by
-      intro b hb
-      have hbd : b ∣ n := (Nat.mem_divisors.mp hb).1
-      by_cases hPb : P b
-      · have hrb : r ∣ b := (hkey b hbd).mp hPb
-        rw [ite_eq_left hPb, ite_eq_left hrb]
-      · have hrb : ¬ r ∣ b := fun h => hPb ((hkey b hbd).mpr h)
-        rw [ite_eq_right hPb, ite_eq_right hrb]
-    trans ∑ b ∈ n.divisors, (ArithmeticFunction.moebius (n / b) : ℤ) *
-      (if r ∣ b then (1 : ℤ) else 0)
-    · exact Finset.sum_congr rfl hterm
-    have hite : ∀ b : ℕ,
-        (ArithmeticFunction.moebius (n / b) : ℤ) * (if r ∣ b then (1 : ℤ) else 0)
-          = (if r ∣ b then (ArithmeticFunction.moebius (n / b) : ℤ) else 0) := by
-      intro b
-      by_cases h : r ∣ b <;> simp [h]
+      · exact hup r d hrP
     trans ∑ b ∈ n.divisors, (if r ∣ b then
       (ArithmeticFunction.moebius (n / b) : ℤ) else 0)
-    · exact Finset.sum_congr rfl (fun b _ => hite b)
+    · refine Finset.sum_congr rfl fun b hb => ?_
+      simp only [hkey b (Nat.dvd_of_mem_divisors hb), mul_ite, mul_one, mul_zero]
     rw [← Finset.sum_filter]
     have hdiv_iff : ∀ e : ℕ, (e ∣ n / r ↔ r * e ∣ n) :=
       fun e => Nat.dvd_div_iff_mul_dvd hrn
@@ -157,61 +108,27 @@ private theorem moebiusIte_gcdClosed (n : ℕ) (hn : 1 ≤ n) (P : ℕ → Prop)
       · rintro ⟨e, ⟨hem, -⟩, rfl⟩
         exact ⟨⟨(hdiv_iff e).mp hem, ne_of_gt (by omega : 0 < n)⟩,
           dvd_mul_right r e⟩
-    have hinj : ∀ e1 ∈ (n / r).divisors, ∀ e2 ∈ (n / r).divisors,
-        r * e1 = r * e2 → e1 = e2 := by
-      intro e1 _ e2 _ h
-      exact mul_left_cancel₀ hrne h
-    rw [himage, Finset.sum_image hinj]
-    have hdiv2 : ∀ e ∈ (n / r).divisors, n / (r * e) = (n / r) / e := by
-      intro e _
-      exact (Nat.div_div_eq_div_mul n r e).symm
-    have hsum : (∑ e ∈ (n / r).divisors,
-          (ArithmeticFunction.moebius (n / (r * e)) : ℤ))
-        = (∑ e ∈ (n / r).divisors,
-          (ArithmeticFunction.moebius ((n / r) / e) : ℤ)) := by
-      refine Finset.sum_congr rfl fun e he => ?_
-      rw [hdiv2 e he]
-    rw [hsum]
+    rw [himage, Finset.sum_image (fun _ _ _ _ h => mul_left_cancel₀ hrpos.ne' h)]
+    simp only [← Nat.div_div_eq_div_mul]
     have hrev : (∑ y ∈ (n / r).divisorsAntidiagonal,
           (ArithmeticFunction.moebius y.1 : ℤ))
         = (∑ i ∈ (n / r).divisors,
           (ArithmeticFunction.moebius ((n / r) / i) : ℤ)) :=
       Nat.sum_divisorsAntidiagonal'
         (fun a _ => (ArithmeticFunction.moebius a : ℤ)) (n := n / r)
-    have hN1 := moebiusUnit_antidiagonal (n / r) hnrpos
     have hrcond : (r = n) ↔ (P n ∧ ∀ d ∈ n.divisors, d < n → ¬ P d) := by
       constructor
       · intro h
         refine ⟨by rw [← h]; exact hrP, fun d hd hdn hPd => ?_⟩
-        have hbd : d ∣ n := (Nat.mem_divisors.mp hd).1
-        have hdpos : 0 < d := by
-          rcases Nat.eq_zero_or_pos d with rfl | hh
-          · exfalso
-            simp only [zero_dvd_iff] at hbd
-            omega
-          · exact hh
-        have hle : r ≤ d := Nat.le_of_dvd hdpos ((hkey d hbd).mp hPd)
-        omega
+        exact hdn.not_ge (h ▸ (Nat.find_min' hex ⟨Nat.dvd_of_mem_divisors hd, hPd⟩ : r ≤ d))
       · intro h
         by_contra hne
         have hlt : r < n := lt_of_le_of_ne (Nat.le_of_dvd (by omega) hrn) hne
         exact (h.2 r (Nat.mem_divisors.mpr ⟨hrn, by omega⟩) hlt) hrP
     have hrn1 : (n / r = 1) ↔ (r = n) := by
-      constructor
-      · intro h
-        have h2 := Nat.div_mul_cancel hrn
-        rw [h, one_mul] at h2
-        exact h2
-      · intro h
-        rw [h]
-        exact Nat.div_self (by omega)
-    rw [← hrev, hN1]
-    by_cases h1 : n / r = 1
-    · have hc : (P n ∧ ∀ d ∈ n.divisors, d < n → ¬ P d) := hrcond.mp (hrn1.mp h1)
-      rw [ite_eq_left h1, ite_eq_left hc]
-    · have hc : ¬ (P n ∧ ∀ d ∈ n.divisors, d < n → ¬ P d) :=
-        fun h => h1 (hrn1.mpr (hrcond.mpr h))
-      rw [ite_eq_right h1, ite_eq_right hc]
+      rw [Nat.div_eq_iff_eq_mul_left hrpos hrn, one_mul, eq_comm]
+    rw [← hrev, moebiusUnit_antidiagonal]
+    simp only [hrn1, hrcond]
 
 /-- N3 auxiliary: layer-cake formula for padic valuations. -/
 private theorem padicVal_layerCake (p b K : ℕ) [Fact (Nat.Prime p)]
@@ -221,36 +138,16 @@ private theorem padicVal_layerCake (p b K : ℕ) [Fact (Nat.Prime p)]
   have hfilter : (Finset.range K).filter (fun j => p ^ (j + 1) ∣ Nat.fib b)
       = Finset.range (padicValNat p (Nat.fib b)) := by
     ext j
-    simp only [Finset.mem_filter, Finset.mem_range]
-    constructor
-    · intro h
-      have hle : j + 1 ≤ padicValNat p (Nat.fib b) :=
-        ((multiplicity_dvd_iff_le hb).mp h.2).trans_eq Nat.padicValNat_def.symm
-      omega
-    · intro h
-      refine ⟨by omega, (multiplicity_dvd_iff_le hb).mpr (by rw [← Nat.padicValNat_def]; omega)⟩
+    simp only [Finset.mem_filter, Finset.mem_range, multiplicity_dvd_iff_le hb,
+      ← Nat.padicValNat_def]
+    omega
   rw [Finset.sum_boole, hfilter, Finset.card_range]
 
-/-- N3 auxiliary: uniform bound v_p(F_b) ≤ F_n + 1 for b ∣ n. -/
-private theorem padicVal_fib_le (n : ℕ) (p : ℕ) [Fact (Nat.Prime p)]
-    (b : ℕ) (hbn : b ∣ n) (hn : 1 ≤ n) :
-    padicValNat p (Nat.fib b) ≤ Nat.fib n + 1 := by
-  have hpprime : p.Prime := Fact.out
-  have hnpos : 0 < n := by omega
-  have hbpos : 0 < b := by
-    rcases Nat.eq_zero_or_pos b with rfl | hpos
-    · exfalso
-      rw [zero_dvd_iff] at hbn
-      omega
-    · exact hpos
-  have hFbpos : 0 < Nat.fib b := Nat.fib_pos.mpr hbpos
-  have hle1 : p ^ padicValNat p (Nat.fib b) ≤ Nat.fib b := by
-    rw [Nat.padicValNat_def]
-    exact Nat.le_of_dvd hFbpos (pow_multiplicity_dvd _ _)
-  have hlt : padicValNat p (Nat.fib b) < p ^ padicValNat p (Nat.fib b) :=
-    Nat.lt_pow_self hpprime.one_lt
-  have hle2 : Nat.fib b ≤ Nat.fib n := Nat.fib_mono (Nat.le_of_dvd hnpos hbn)
-  omega
+/-- For a prime `p`, if `a ∣ b` and `b ≠ 0`, then `v_p(a) ≤ v_p(b)`. -/
+private theorem padicVal_mono_of_dvd {p a b : ℕ} [hp : Fact p.Prime] (hb : b ≠ 0)
+    (hab : a ∣ b) : padicValNat p a ≤ padicValNat p b := by
+  simp only [Nat.padicValNat_def]
+  exact (multiplicity_dvd_iff_le hb).mp ((pow_multiplicity_dvd _ _).trans hab)
 
 /-- N3: Möbius-weighted valuation sum bounded by the drop at a proper divisor. -/
 private theorem moebiusVal_le (n : ℕ) (hn : 1 ≤ n) (p : ℕ) [Fact (Nat.Prime p)]
@@ -258,134 +155,46 @@ private theorem moebiusVal_le (n : ℕ) (hn : 1 ≤ n) (p : ℕ) [Fact (Nat.Prim
     ∑ x ∈ n.divisorsAntidiagonal,
         (ArithmeticFunction.moebius x.1 : ℤ) * (padicValNat p (Nat.fib x.2) : ℤ)
       ≤ (padicValNat p (Nat.fib n) : ℤ) - (padicValNat p (Nat.fib d) : ℤ) := by
-  have hdn' : d ∣ n := (Nat.mem_divisors.mp hd).1
-  have hdpos : 0 < d := by
-    rcases Nat.eq_zero_or_pos d with rfl | hpos
-    · exfalso
-      rw [zero_dvd_iff] at hdn'
-      omega
-    · exact hpos
-  have hFne_d : Nat.fib d ≠ 0 := (Nat.fib_pos.mpr hdpos).ne'
-  have hFne_n : Nat.fib n ≠ 0 := (Nat.fib_pos.mpr (by omega : 0 < n)).ne'
-  have hFdn : Nat.fib d ∣ Nat.fib n := Nat.fib_dvd _ _ hdn'
-  have hle : padicValNat p (Nat.fib d) ≤ padicValNat p (Nat.fib n) := by
-    simp only [Nat.padicValNat_def]
-    exact (multiplicity_dvd_iff_le hFne_n).mp ((pow_multiplicity_dvd _ _).trans hFdn)
-  set K := Nat.fib n + 1 with hKdef
-  have hx2pos : ∀ x ∈ n.divisorsAntidiagonal, 0 < x.2 := by
-    intro x hx
-    have hmem := Nat.mem_divisorsAntidiagonal.mp hx
-    rcases Nat.eq_zero_or_pos x.2 with h0 | hpos
-    · exfalso
-      rw [h0, mul_zero] at hmem
-      omega
-    · exact hpos
-  have hne_b : ∀ x ∈ n.divisorsAntidiagonal, Nat.fib x.2 ≠ 0 := by
-    intro x hx
-    exact (Nat.fib_pos.mpr (hx2pos x hx)).ne'
-  have hK : ∀ x ∈ n.divisorsAntidiagonal, padicValNat p (Nat.fib x.2) ≤ K := by
-    intro x hx
-    have hmem := Nat.mem_divisorsAntidiagonal.mp hx
-    have hdvdx : x.2 ∣ n := by
-      rw [← hmem.1]
-      exact Nat.dvd_mul_left x.2 x.1
-    exact padicVal_fib_le n p x.2 hdvdx hn
-  have hPgcd : ∀ j a b, p ^ (j + 1) ∣ Nat.fib a → p ^ (j + 1) ∣ Nat.fib b →
-      p ^ (j + 1) ∣ Nat.fib (Nat.gcd a b) := by
-    intro j a b ha hb
-    have h : p ^ (j + 1) ∣ Nat.gcd (Nat.fib a) (Nat.fib b) := Nat.dvd_gcd ha hb
-    rwa [← Nat.fib_gcd] at h
-  have hPup : ∀ j a b, p ^ (j + 1) ∣ Nat.fib a → a ∣ b → p ^ (j + 1) ∣ Nat.fib b := by
-    intro j a b ha hab
-    exact ha.trans (Nat.fib_dvd _ _ hab)
-  have hN2 : ∀ j : ℕ, (∑ x ∈ n.divisorsAntidiagonal,
-        (ArithmeticFunction.moebius x.1 : ℤ)
-          * (if p ^ (j + 1) ∣ Nat.fib x.2 then (1 : ℤ) else 0))
-      = (if (p ^ (j + 1) ∣ Nat.fib n)
-          ∧ ∀ b ∈ n.divisors, b < n → ¬ p ^ (j + 1) ∣ Nat.fib b
-        then (1 : ℤ) else 0) := by
-    intro j
-    exact moebiusIte_gcdClosed n hn (fun b => p ^ (j + 1) ∣ Nat.fib b) (hPgcd j) (hPup j)
-  have hswap : (∑ x ∈ n.divisorsAntidiagonal,
-        (ArithmeticFunction.moebius x.1 : ℤ) * (padicValNat p (Nat.fib x.2) : ℤ))
-      = ∑ j ∈ Finset.range K, ∑ x ∈ n.divisorsAntidiagonal,
-        (ArithmeticFunction.moebius x.1 : ℤ)
-          * (if p ^ (j + 1) ∣ Nat.fib x.2 then (1 : ℤ) else 0) := by
-    have h1 : ∀ x ∈ n.divisorsAntidiagonal,
-        (ArithmeticFunction.moebius x.1 : ℤ) * (padicValNat p (Nat.fib x.2) : ℤ)
-          = ∑ j ∈ Finset.range K,
-            (ArithmeticFunction.moebius x.1 : ℤ)
-              * (if p ^ (j + 1) ∣ Nat.fib x.2 then (1 : ℤ) else 0) := by
-      intro x hx
-      rw [padicVal_layerCake p x.2 K (hne_b x hx) (hK x hx), Finset.mul_sum]
-    rw [Finset.sum_congr rfl h1, Finset.sum_comm]
-  have hI01 : ∀ j ∈ Finset.range K,
-      (∑ x ∈ n.divisorsAntidiagonal,
-        (ArithmeticFunction.moebius x.1 : ℤ)
-          * (if p ^ (j + 1) ∣ Nat.fib x.2 then (1 : ℤ) else 0))
-      ≤ (if padicValNat p (Nat.fib d) ≤ j ∧ j < padicValNat p (Nat.fib n)
-        then (1 : ℤ) else 0) := by
-    intro j _
-    by_cases hC : ((p ^ (j + 1) ∣ Nat.fib n)
-      ∧ ∀ b ∈ n.divisors, b < n → ¬ p ^ (j + 1) ∣ Nat.fib b)
-    · have hvd : padicValNat p (Nat.fib d) ≤ j := by
-        have hnd : ¬ p ^ (j + 1) ∣ Nat.fib d := hC.2 d hd hdn
-        rw [multiplicity_dvd_iff_le hFne_d, ← Nat.padicValNat_def] at hnd
-        omega
-      have hvn : j < padicValNat p (Nat.fib n) := by
-        have h1 : j + 1 ≤ padicValNat p (Nat.fib n) :=
-          ((multiplicity_dvd_iff_le hFne_n).mp hC.1).trans_eq Nat.padicValNat_def.symm
-        omega
-      rw [hN2 j, ite_eq_left hC, ite_eq_left ⟨hvd, hvn⟩]
-    · rw [hN2 j, ite_eq_right hC]
-      split_ifs with hV
-      · exact zero_le_one
-      · exact le_refl _
-  have hcard : (∑ j ∈ Finset.range K,
-        (∑ x ∈ n.divisorsAntidiagonal,
-          (ArithmeticFunction.moebius x.1 : ℤ)
-            * (if p ^ (j + 1) ∣ Nat.fib x.2 then (1 : ℤ) else 0)))
-      ≤ ((Finset.Ico (padicValNat p (Nat.fib d))
-        (padicValNat p (Nat.fib n))).card : ℤ) := by
-    have hpt : ∀ j ∈ Finset.range K,
-        (∑ x ∈ n.divisorsAntidiagonal,
-          (ArithmeticFunction.moebius x.1 : ℤ)
-            * (if p ^ (j + 1) ∣ Nat.fib x.2 then (1 : ℤ) else 0))
-        ≤ (if j ∈ Finset.Ico (padicValNat p (Nat.fib d))
-          (padicValNat p (Nat.fib n)) then (1 : ℤ) else 0) := by
-      intro j hj
-      simpa [Finset.mem_Ico] using hI01 j hj
-    calc (∑ j ∈ Finset.range K, (∑ x ∈ n.divisorsAntidiagonal,
-            (ArithmeticFunction.moebius x.1 : ℤ)
-              * (if p ^ (j + 1) ∣ Nat.fib x.2 then (1 : ℤ) else 0)))
-          ≤ ∑ j ∈ Finset.range K,
-            (if j ∈ Finset.Ico (padicValNat p (Nat.fib d))
-              (padicValNat p (Nat.fib n)) then (1 : ℤ) else 0) :=
-            Finset.sum_le_sum hpt
-      _ = (((Finset.range K).filter
-          (· ∈ Finset.Ico (padicValNat p (Nat.fib d))
-            (padicValNat p (Nat.fib n)))).card : ℤ) := by
-          rw [Finset.sum_boole]
-      _ ≤ ((Finset.Ico (padicValNat p (Nat.fib d))
-          (padicValNat p (Nat.fib n))).card : ℤ) := by
-          norm_cast
-          apply Finset.card_le_card
-          intro j hj
-          exact (Finset.mem_filter.mp hj).2
-  have hfinal : ((Finset.Ico (padicValNat p (Nat.fib d))
-      (padicValNat p (Nat.fib n))).card : ℤ)
-      = (padicValNat p (Nat.fib n) : ℤ) - (padicValNat p (Nat.fib d) : ℤ) := by
-    rw [Nat.card_Ico, Nat.cast_sub hle]
-  calc (∑ x ∈ n.divisorsAntidiagonal,
-          (ArithmeticFunction.moebius x.1 : ℤ)
-            * (padicValNat p (Nat.fib x.2) : ℤ))
-      = ∑ j ∈ Finset.range K, ∑ x ∈ n.divisorsAntidiagonal,
-        (ArithmeticFunction.moebius x.1 : ℤ)
-          * (if p ^ (j + 1) ∣ Nat.fib x.2 then (1 : ℤ) else 0) := hswap
-    _ ≤ ((Finset.Ico (padicValNat p (Nat.fib d))
-        (padicValNat p (Nat.fib n))).card : ℤ) := hcard
-    _ = (padicValNat p (Nat.fib n) : ℤ) - (padicValNat p (Nat.fib d) : ℤ) := hfinal
+  let K := padicValNat p (Nat.fib n)
+  have layer (b : ℕ) (hb : b ∈ n.divisors) : (padicValNat p (Nat.fib b) : ℤ) =
+      ∑ j ∈ Finset.range K, (if p ^ (j + 1) ∣ Nat.fib b then (1 : ℤ) else 0) :=
+    padicVal_layerCake p b K (Nat.fib_pos.mpr (Nat.pos_of_mem_divisors hb)).ne'
+      (padicVal_mono_of_dvd (Nat.fib_pos.mpr hn).ne' (Nat.fib_dvd _ _ (Nat.dvd_of_mem_divisors hb)))
+  rw [layer n (Nat.mem_divisors_self n (Nat.ne_of_gt hn)), layer d hd, ← Finset.sum_sub_distrib]
+  trans ∑ j ∈ Finset.range K, ∑ x ∈ n.divisorsAntidiagonal,
+    ArithmeticFunction.moebius x.1 * (if p ^ (j + 1) ∣ Nat.fib x.2 then (1 : ℤ) else 0)
+  · rw [Finset.sum_comm (s := Finset.range K)]
+    apply le_of_eq
+    refine Finset.sum_congr rfl fun x hx => ?_
+    rw [layer x.2 (Nat.snd_mem_divisors_of_mem_antidiagonal hx), Finset.mul_sum]
+  refine Finset.sum_le_sum fun j _ => ?_
+  rw [moebiusIte_gcdClosed n hn (fun b => p ^ (j + 1) ∣ Nat.fib b)
+    (fun a b ha hb => by rw [Nat.fib_gcd]; exact Nat.dvd_gcd ha hb)
+    (fun a b ha hab => ha.trans (Nat.fib_dvd a b hab))]
+  -- A layer already present at d contributes nothing; every other layer contributes at most one.
+  by_cases hpd : p ^ (j + 1) ∣ Nat.fib d
+  · have hpn := hpd.trans (Nat.fib_dvd d n (Nat.dvd_of_mem_divisors hd))
+    rw [ite_eq_left hpn, ite_eq_left hpd, sub_self]
+    split
+    · next h => exact (h.2 d hd hdn hpd).elim
+    · exact le_rfl
+  · rw [ite_eq_right hpd, sub_zero]
+    split
+    · next h => rw [ite_eq_left h.1]
+    · split <;> simp
 
+/-- If `F_t ≡ 1` and `F_{t+1} ≡ 0` modulo `m`, shifting by `t + 1` preserves `F_k` modulo `m`. -/
+private theorem fib_shift_modEq (k t : ℕ) {m : ℕ} (h₁ : Nat.fib t ≡ 1 [MOD m])
+    (h₀ : Nat.fib (t + 1) ≡ 0 [MOD m]) : Nat.fib (k + t + 1) ≡ Nat.fib k [MOD m] := by
+  rw [Nat.fib_add]
+  simpa only [mul_one, mul_zero, add_zero] using
+    (h₁.mul_left (Nat.fib k)).add (h₀.mul_left (Nat.fib (k + 1)))
+
+/-- A nonzero remainder of `a` modulo `p ^ (k + 1)` bounds the multiplicity of `p` in `a` by `k`. -/
+private theorem multiplicity_le_of_mod_ne {p a k : ℕ} (h : a % p ^ (k + 1) ≠ 0) :
+    multiplicity p a ≤ k := by
+  by_contra! hlt
+  exact h (Nat.dvd_iff_mod_eq_zero.mp (pow_dvd_of_le_multiplicity hlt))
 
 /-- N4 auxiliary: odd-index Fibonacci numbers are 1 or 2 mod 4. -/
 private theorem fibOdd_modFour : ∀ n : ℕ, Odd n → Nat.fib n % 4 = 1 ∨ Nat.fib n % 4 = 2 := by
@@ -394,27 +203,13 @@ private theorem fibOdd_modFour : ∀ n : ℕ, Odd n → Nat.fib n % 4 = 1 ∨ Na
   | _ k ihk =>
     intro hodd
     by_cases hk6 : 6 ≤ k
-    · have hsub : k - 6 < k := by omega
-      have hjodd : Odd (k - 6) := by
-        obtain ⟨t, rfl⟩ := hodd
-        have ht3 : 3 ≤ t := by omega
-        obtain ⟨s, rfl⟩ : ∃ s, t = s + 3 := ⟨t - 3, by omega⟩
-        have he : 2 * (s + 3) + 1 - 6 = 2 * s + 1 := by omega
-        rw [he]
-        exact ⟨s, rfl⟩
-      have hIH := ihk (k - 6) hsub hjodd
-      have hfib : Nat.fib k = Nat.fib (k - 6) * 5 + Nat.fib (k - 6 + 1) * 8 := by
-        have h := Nat.fib_add (k - 6) 5
-        have e1 : k - 6 + 5 + 1 = k := by omega
-        rw [e1] at h
-        have h5 : Nat.fib 5 = 5 := by decide
-        have h6 : Nat.fib (5 + 1) = 8 := by decide
-        rw [h5, h6] at h
-        exact h
-      have hmod : Nat.fib k % 4 = Nat.fib (k - 6) % 4 := by omega
-      rcases hIH with h1 | h2
-      · rw [hmod]; exact Or.inl h1
-      · rw [hmod]; exact Or.inr h2
+    · obtain ⟨j, rfl⟩ : ∃ j, k = j + 6 := ⟨k - 6, by omega⟩
+      have hmod : Nat.fib (j + 6) % 4 = Nat.fib j % 4 :=
+        fib_shift_modEq j 5 (by decide) (by decide)
+      rw [hmod]
+      apply ihk j (by omega)
+      rw [Nat.odd_iff] at hodd ⊢
+      omega
     · have hk5 : k ≤ 5 := by omega
       interval_cases k
       all_goals revert hodd
@@ -423,65 +218,31 @@ private theorem fibOdd_modFour : ∀ n : ℕ, Odd n → Nat.fib n % 4 = 1 ∨ Na
 /-- N4(a): the 2-adic valuation at odd index is at most 1. -/
 private theorem twoAdic_fib_odd (n : ℕ) (hodd : Odd n) :
     padicValNat 2 (Nat.fib n) ≤ 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hn : 0 < n := by
-    obtain ⟨t, rfl⟩ := hodd
-    omega
-  have hne : Nat.fib n ≠ 0 := (Nat.fib_pos.mpr hn).ne'
-  have hmod := fibOdd_modFour n hodd
-  have hnot : ¬ (2 ^ 2 ∣ Nat.fib n) := by
-    intro hd
-    obtain ⟨c, hc⟩ := hd
-    omega
-  rw [multiplicity_dvd_iff_le hne (p := 2) (n := 2), ← Nat.padicValNat_def] at hnot
+  rw [Nat.padicValNat_def]
+  apply multiplicity_le_of_mod_ne
+  change Nat.fib n % 4 ≠ 0
+  have := fibOdd_modFour n hodd
   omega
 
 /-- N4 auxiliary: the doubling bracket is never 0 mod 8. -/
 private theorem bracket_modEight_ne : ∀ m : ℕ, 1 ≤ m →
     (2 * Nat.fib (m + 1) - Nat.fib m) % 8 ≠ 0 := by
-  have hF12 : ∀ k, Nat.fib (k + 12) = 89 * Nat.fib k + 144 * Nat.fib (k + 1) := by
-    intro k
-    have h := Nat.fib_add k 11
-    have e : k + 11 + 1 = k + 12 := by omega
-    rw [e] at h
-    have h11 : Nat.fib 11 = 89 := by decide
-    have h12 : Nat.fib (11 + 1) = 144 := by decide
-    rw [h11, h12] at h
-    linear_combination h
+  have hF12 (k : ℕ) : Nat.fib (k + 12) ≡ Nat.fib k [MOD 8] :=
+    fib_shift_modEq k 11 (by decide) (by decide)
+  have hle (k : ℕ) : Nat.fib k ≤ 2 * Nat.fib (k + 1) := by
+    have := Nat.fib_le_fib_succ (n := k)
+    omega
   intro m
   induction m using Nat.strong_induction_on with
   | _ k ihk =>
     intro hk
     by_cases hk13 : 13 ≤ k
-    · have hsub : k - 12 < k := by omega
-      have hk1 : 1 ≤ k - 12 := by omega
-      have e1 : Nat.fib k = 89 * Nat.fib (k - 12) + 144 * Nat.fib (k - 12 + 1) := by
-        have h := hF12 (k - 12)
-        rw [show k - 12 + 12 = k from by omega] at h
-        exact h
-      have e2 : Nat.fib (k + 1)
-          = 89 * Nat.fib (k - 12 + 1) + 144 * Nat.fib (k - 12 + 2) := by
-        have h := hF12 (k - 12 + 1)
-        rw [show k - 12 + 1 + 12 = k + 1 from by omega,
-          show k - 12 + 1 + 1 = k - 12 + 2 from by omega] at h
-        exact h
-      have h1 : Nat.fib (k - 12) ≤ 2 * Nat.fib (k - 12 + 1) := by
-        have hmono := Nat.fib_le_fib_succ (n := k - 12)
-        omega
-      have h2 : Nat.fib k ≤ 2 * Nat.fib (k + 1) := by
-        have hmono := Nat.fib_le_fib_succ (n := k)
-        omega
-      have hmod : (2 * Nat.fib (k + 1) - Nat.fib k) % 8
-          = (2 * Nat.fib (k - 12 + 1) - Nat.fib (k - 12)) % 8 := by
-        set K1 := Nat.fib (k + 1) with hK1
-        set K := Nat.fib k with hK
-        set B := Nat.fib (k - 12 + 1) with hB
-        set A := Nat.fib (k - 12) with hA
-        set C := Nat.fib (k - 12 + 2) with hC
-        omega
-      have hIH := ihk (k - 12) hsub hk1
+    · obtain ⟨j, rfl⟩ : ∃ j, k = j + 12 := ⟨k - 12, by omega⟩
+      have hmod : (2 * Nat.fib (j + 12 + 1) - Nat.fib (j + 12)) % 8 =
+          (2 * Nat.fib (j + 1) - Nat.fib j) % 8 :=
+        Nat.ModEq.sub (hle (j + 12)) (hle j) ((hF12 (j + 1)).mul_left 2) (hF12 j)
       rw [hmod]
-      exact hIH
+      exact ihk j (by omega) (by omega)
     · have hk12 : k ≤ 12 := by omega
       interval_cases k
       all_goals decide
@@ -489,34 +250,14 @@ private theorem bracket_modEight_ne : ∀ m : ℕ, 1 ≤ m →
 /-- N4(b): doubling adds at most 2 to the 2-adic valuation. -/
 private theorem twoAdic_fib_twoMul (m : ℕ) (hm : 1 ≤ m) :
     padicValNat 2 (Nat.fib (2 * m)) ≤ padicValNat 2 (Nat.fib m) + 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hFpos : 0 < Nat.fib m := Nat.fib_pos.mpr hm
-  have hFne : Nat.fib m ≠ 0 := hFpos.ne'
-  have hFm : Nat.fib m ≤ Nat.fib (m + 1) := Nat.fib_le_fib_succ (n := m)
-  have hBpos : 0 < 2 * Nat.fib (m + 1) - Nat.fib m := by omega
-  have hBne : (2 * Nat.fib (m + 1) - Nat.fib m) ≠ 0 := hBpos.ne'
-  have hFib : Nat.fib (2 * m) = Nat.fib m * (2 * Nat.fib (m + 1) - Nat.fib m) :=
-    Nat.fib_two_mul m
-  have hBmod := bracket_modEight_ne m hm
-  have hBnot : ¬ (2 ^ 3 ∣ (2 * Nat.fib (m + 1) - Nat.fib m)) := by
-    intro hd
-    obtain ⟨c, hc⟩ := hd
-    omega
-  have hle : ¬ (3 ≤ padicValNat 2 (2 * Nat.fib (m + 1) - Nat.fib m)) := by
-    rw [Nat.padicValNat_def, ← multiplicity_dvd_iff_le hBne (p := 2) (n := 3)]
-    exact hBnot
-  rw [hFib]
-  simp only [Nat.padicValNat_def] at hle ⊢
-  rw [Nat.multiplicity_mul hFne hBne]
-  omega
-
-
-/-- N5: Fibonacci LTE at a prime multiplier, inequality form. -/
-private theorem lteVal_fib_mulPrime (p : ℕ) [Fact (Nat.Prime p)] (hp2 : p ≠ 2)
-    (d : ℕ) (hd : 1 ≤ d) (hdiv : p ∣ Nat.fib d) (q : ℕ) (hq : q.Prime) :
-    padicValNat p (Nat.fib (d * q))
-      ≤ padicValNat p (Nat.fib d) + padicValNat p q := by
-  exact le_of_eq (padicValNat_fib_mul p hp2 d hd hdiv q hq.one_lt.le)
+  have hmod := bracket_modEight_ne m hm
+  have hne : 2 * Nat.fib (m + 1) - Nat.fib m ≠ 0 := by
+    intro h
+    rw [h] at hmod
+    exact hmod rfl
+  rw [Nat.fib_two_mul, Nat.padicValNat_def, Nat.padicValNat_def,
+    Nat.multiplicity_mul (Nat.fib_pos.mpr hm).ne' hne]
+  exact Nat.add_le_add_left (multiplicity_le_of_mod_ne (p := 2) (k := 2) hmod) _
 
 /-- N6 auxiliary: if a prime `p` divides `5 * F_1 * ⋯ * F_{n-1}` in `ℤ`, then `p ∣ 5` or
 `p ∣ F_k` for some `1 ≤ k < n`. -/
@@ -551,32 +292,18 @@ private theorem properDivisor_valLe (n : ℕ) (hn : 7 ≤ n) (p : ℕ) (hp : p.P
         have hN4 := twoAdic_fib_twoMul (n / 2) hd1
         rw [hnm] at hN4
         have hv2n : 2 ≤ padicValNat 2 (2 * n) := by
-          have h1 : multiplicity 2 (2 * n) = multiplicity 2 2 + multiplicity 2 n :=
-            Nat.multiplicity_mul (by omega) (by omega)
-          have h2 : multiplicity 2 2 = 1 := Nat.Prime.multiplicity_self
-          have h3 : 1 ≤ multiplicity 2 n := by
-            have h21 : (2 : ℕ) ^ 1 ∣ n := by simpa using h2dvd
-            exact (multiplicity_dvd_iff_le (by omega : n ≠ 0) (p := 2) (n := 1)).mp h21
-          rw [Nat.padicValNat_def]
-          omega
-        have hdvd : n / 2 ∣ n := ⟨2, (Nat.div_mul_cancel h2dvd).symm⟩
+          rw [Nat.padicValNat_def, ← multiplicity_dvd_iff_le (by omega : 2 * n ≠ 0), pow_two]
+          exact Nat.mul_dvd_mul_left 2 h2dvd
+        have hdvd := Nat.div_dvd_of_dvd h2dvd
         refine ⟨n / 2, Nat.mem_divisors.mpr ⟨hdvd, by omega⟩,
           Nat.div_lt_self (by omega) (by omega), ?_⟩
         omega
       · -- n odd: take d = 1
-        have h2n : ¬ (2 ∣ n) := by
-          intro hdvd
-          obtain ⟨t, rfl⟩ := hodd
-          omega
-        have hv1 : padicValNat 2 (Nat.fib n) ≤ 1 := twoAdic_fib_odd n hodd
-        have hv2n : padicValNat 2 (2 * n) = 1 := by
-          have h1 : multiplicity 2 (2 * n) = multiplicity 2 2 + multiplicity 2 n :=
-            Nat.multiplicity_mul (by omega) (by omega)
-          have h2 : multiplicity 2 2 = 1 := Nat.Prime.multiplicity_self
-          have h3 : multiplicity 2 n = 0 := multiplicity_eq_zero_of_not_dvd h2n
+        have hv1 := twoAdic_fib_odd n hodd
+        have hv2n : 1 ≤ padicValNat 2 (2 * n) := by
           rw [Nat.padicValNat_def]
-          omega
-        refine ⟨1, Nat.mem_divisors.mpr ⟨one_dvd n, by omega⟩, by omega, ?_⟩
+          exact one_le_multiplicity_of_dvd (by omega) (dvd_mul_right 2 n)
+        refine ⟨1, Nat.one_mem_divisors.mpr (by omega), by omega, ?_⟩
         omega
     · -- p odd: find k, then g = gcd k n, then q ∣ n / g, d = n / q
       have hexk : ∃ k, 1 ≤ k ∧ k < n ∧ p ∣ Nat.fib k := by
@@ -601,45 +328,24 @@ private theorem properDivisor_valLe (n : ℕ) (hn : 7 ≤ n) (p : ℕ) (hp : p.P
         rw [Nat.fib_gcd]
         exact Nat.dvd_gcd hkfib hdiv
       have hgne1 : n / Nat.gcd k n ≠ 1 := by
-        intro h
-        have h2 := Nat.div_mul_cancel hgdvd
-        rw [h, one_mul] at h2
-        omega
+        rw [Ne, Nat.div_eq_iff_eq_mul_left hgpos hgdvd, one_mul]
+        exact hgltn.ne'
       obtain ⟨q, hq, hqdvd⟩ := Nat.exists_prime_and_dvd hgne1
       have hqg : q * Nat.gcd k n ∣ n := by
-        obtain ⟨t, ht⟩ := hqdvd
-        have h1 := Nat.div_mul_cancel hgdvd
-        use t
-        nth_rewrite 1 [← h1]
-        rw [ht]
-        ring
+        rw [mul_comm, ← Nat.dvd_div_iff_mul_dvd hgdvd]
+        exact hqdvd
       have hqn : q ∣ n := (dvd_mul_right q _).trans hqg
-      have hqd : n / q * q = n := Nat.div_mul_cancel hqn
-      have hdvd : n / q ∣ n := ⟨q, hqd.symm⟩
       have hd1 : 1 ≤ n / q :=
         Nat.div_pos (Nat.le_of_dvd (by omega) hqn) hq.pos
       have hgd : Nat.gcd k n ∣ n / q :=
         (Nat.dvd_div_iff_mul_dvd hqn).mpr hqg
       have hpd : p ∣ Nat.fib (n / q) := hpg.trans (Nat.fib_dvd _ _ hgd)
-      have hN5 := lteVal_fib_mulPrime p hp2 (n / q) hd1 hpd q hq
+      have hN5 := padicValNat_fib_mul p hp2 (n / q) hd1 hpd q hq.one_lt.le
       rw [Nat.div_mul_cancel hqn] at hN5
-      by_cases hqp : q = p
-      · rw [hqp] at hqn hN5 hdvd hd1
-        have hvq : padicValNat p p = 1 := Nat.padicValNat_def.trans Nat.Prime.multiplicity_self
-        have h1n : 1 ≤ padicValNat p (2 * n) := by
-          have h2n : p ∣ 2 * n := hqn.trans (dvd_mul_left n 2)
-          have h21 : p ^ 1 ∣ 2 * n := by simpa using h2n
-          exact ((multiplicity_dvd_iff_le (by omega : 2 * n ≠ 0) (p := p) (n := 1)).mp
-            h21).trans_eq Nat.padicValNat_def.symm
-        refine ⟨n / p, Nat.mem_divisors.mpr ⟨hdvd, by omega⟩,
-          Nat.div_lt_self (by omega) hp.one_lt, ?_⟩
-        omega
-      · have hfactq : Fact (Nat.Prime q) := ⟨hq⟩
-        have hvq : padicValNat p q = 0 :=
-          Nat.padicValNat_def.trans (multiplicity_primes (Ne.symm hqp))
-        refine ⟨n / q, Nat.mem_divisors.mpr ⟨hdvd, by omega⟩,
-          Nat.div_lt_self (by omega) hq.two_le, ?_⟩
-        omega
+      refine ⟨n / q, Nat.mem_divisors.mpr ⟨Nat.div_dvd_of_dvd hqn, by omega⟩,
+        Nat.div_lt_self (by omega) hq.one_lt, ?_⟩
+      rw [hN5]
+      exact Nat.add_le_add_left (padicVal_mono_of_dvd (by omega) (hqn.trans (dvd_mul_left n 2))) _
   · refine ⟨1, Nat.mem_divisors.mpr ⟨one_dvd n, by omega⟩, by omega, ?_⟩
     rw [Nat.padicValNat_def (n := Nat.fib n), multiplicity_eq_zero_of_not_dvd hdiv]
     omega
@@ -653,15 +359,16 @@ private theorem zpowProd_accum (c : ℝ) (hc : c ≠ 0) (e : ℕ × ℕ → ℤ)
   | insert a s has ih =>
     rw [Finset.prod_insert has, Finset.sum_insert has, ih, zpow_add₀ hc]
 
-/-- N7 auxiliary: second components of the antidiagonal are positive. -/
-private theorem antidiag_snd_pos (n : ℕ) (hn : 1 ≤ n) (x : ℕ × ℕ)
-    (hx : x ∈ n.divisorsAntidiagonal) : 0 < x.2 := by
-  have hmem := Nat.mem_divisorsAntidiagonal.mp hx
-  rcases Nat.eq_zero_or_pos x.2 with h0 | hpos
-  · exfalso
-    rw [h0, mul_zero] at hmem
-    omega
-  · exact hpos
+/-- For `(d, e)` on the divisor antidiagonal of `n`, `F_e` is positive. -/
+private theorem fib_pos_of_antidiag {n : ℕ} {x : ℕ × ℕ} (hx : x ∈ n.divisorsAntidiagonal) :
+    0 < Nat.fib x.2 :=
+  Nat.fib_pos.mpr (Nat.pos_of_mem_divisors (Nat.snd_mem_divisors_of_mem_antidiagonal hx))
+
+/-- A product of `F_e` over `(d, e)` on the divisor antidiagonal of `n`, each raised to
+an arbitrary natural power, is positive. -/
+private theorem prod_fib_pow_pos (n : ℕ) (g : ℕ × ℕ → ℕ) :
+    0 < ∏ x ∈ n.divisorsAntidiagonal, Nat.fib x.2 ^ g x :=
+  Finset.prod_pos fun _ hx => pow_pos (fib_pos_of_antidiag hx) _
 
 /-- N7 auxiliary: the positive Möbius part of the Fibonacci primitive part. -/
 private def fibMoebiusPos (n : ℕ) : ℕ :=
@@ -671,15 +378,15 @@ private def fibMoebiusPos (n : ℕ) : ℕ :=
 private def fibMoebiusNeg (n : ℕ) : ℕ :=
   ∏ x ∈ n.divisorsAntidiagonal, Nat.fib x.2 ^ (-ArithmeticFunction.moebius x.1).toNat
 
-/-- N7 auxiliary: for `1 ≤ n`, a prime `p` and exponents `g`, the exponent of `p` in
+/-- For a prime `p` and natural exponents `g`, the exponent of `p` in
 `∏ (d, e) ∈ n.divisorsAntidiagonal, F_e ^ g (d, e)` is `∑ g (d, e) * v_p(F_e)`. -/
-private theorem factorization_prod_fib_pow (n : ℕ) (hn : 1 ≤ n) (p : ℕ) (hp : p.Prime)
+private theorem factorization_prod_fib_pow (n : ℕ) (p : ℕ) (hp : p.Prime)
     (g : ℕ × ℕ → ℕ) :
     (∏ x ∈ n.divisorsAntidiagonal, Nat.fib x.2 ^ g x).factorization p
       = ∑ x ∈ n.divisorsAntidiagonal, g x * padicValNat p (Nat.fib x.2) := by
   have hfact : Fact (Nat.Prime p) := ⟨hp⟩
   rw [Nat.factorization_prod_apply
-    (fun x hx => (pow_pos (Nat.fib_pos.mpr (antidiag_snd_pos n hn x hx)) _).ne')]
+    (fun x hx => (pow_pos (fib_pos_of_antidiag hx) _).ne')]
   refine Finset.sum_congr rfl fun x _ => ?_
   rw [Nat.factorization_def _ hp, Nat.multiplicity_pow, Nat.padicValNat_def]
 
@@ -688,17 +395,10 @@ private theorem fibDiv_le (n : ℕ) (hn : 7 ≤ n)
     (hno : ∀ p, ¬ LucasSequence.IsPrimitiveDivisor (fun k => (Nat.fib k : Int)) 5 n p) :
     fibMoebiusPos n ∣ 2 * n * fibMoebiusNeg n := by
   have hnpos : 0 < n := by omega
-  have hfibpos : ∀ x ∈ n.divisorsAntidiagonal, 0 < Nat.fib x.2 := by
-    intro x hx
-    exact Nat.fib_pos.mpr (antidiag_snd_pos n (by omega) x hx)
-  have hApos : 0 < fibMoebiusPos n := by
-    apply Finset.prod_pos
-    intro x hx
-    exact pow_pos (hfibpos x hx) _
-  have hBpos : 0 < fibMoebiusNeg n := by
-    apply Finset.prod_pos
-    intro x hx
-    exact pow_pos (hfibpos x hx) _
+  have hApos : 0 < fibMoebiusPos n :=
+    prod_fib_pow_pos n (fun x => (ArithmeticFunction.moebius x.1).toNat)
+  have hBpos : 0 < fibMoebiusNeg n :=
+    prod_fib_pow_pos n (fun x => (-ArithmeticFunction.moebius x.1).toNat)
   have h2nBpos : 0 < 2 * n * fibMoebiusNeg n :=
     Nat.mul_pos (Nat.mul_pos (by omega) hnpos) hBpos
   rw [← Nat.factorization_prime_le_iff_dvd hApos.ne' h2nBpos.ne']
@@ -706,24 +406,9 @@ private theorem fibDiv_le (n : ℕ) (hn : 7 ≤ n)
   have hfact : Fact (Nat.Prime p) := ⟨hp⟩
   obtain ⟨d, hd, hdn, hN6d⟩ := properDivisor_valLe n hn p hp (hno p)
   have hN3 := moebiusVal_le n (by omega) p d hd hdn
-  have hA : (fibMoebiusPos n).factorization p
-      = ∑ x ∈ n.divisorsAntidiagonal,
-        (ArithmeticFunction.moebius x.1).toNat * padicValNat p (Nat.fib x.2) :=
-    factorization_prod_fib_pow n (by omega) p hp
-      (fun x => (ArithmeticFunction.moebius x.1).toNat)
-  have hR : (2 * n * fibMoebiusNeg n).factorization p
-      = padicValNat p (2 * n)
-        + ∑ x ∈ n.divisorsAntidiagonal,
-          (-ArithmeticFunction.moebius x.1).toNat * padicValNat p (Nat.fib x.2) := by
-    have e1 : (2 * n * fibMoebiusNeg n).factorization p
-        = (2 * n).factorization p + (fibMoebiusNeg n).factorization p := by
-      rw [Nat.factorization_mul (by omega) hBpos.ne', Finsupp.add_apply]
-    have e2 : (fibMoebiusNeg n).factorization p
-        = ∑ x ∈ n.divisorsAntidiagonal,
-          (-ArithmeticFunction.moebius x.1).toNat * padicValNat p (Nat.fib x.2) :=
-      factorization_prod_fib_pow n (by omega) p hp
-        (fun x => (-ArithmeticFunction.moebius x.1).toNat)
-    rw [e1, e2, Nat.factorization_def _ hp, Nat.padicValNat_def]
+  rw [Nat.factorization_mul (by omega) hBpos.ne', Finsupp.add_apply,
+    Nat.factorization_def (2 * n) hp, ← Nat.padicValNat_def, fibMoebiusPos, fibMoebiusNeg,
+    factorization_prod_fib_pow n p hp, factorization_prod_fib_pow n p hp]
   have hcomb : ((∑ x ∈ n.divisorsAntidiagonal,
         (ArithmeticFunction.moebius x.1).toNat * padicValNat p (Nat.fib x.2) : ℕ) : ℤ)
       - ((∑ x ∈ n.divisorsAntidiagonal,
@@ -734,19 +419,7 @@ private theorem fibDiv_le (n : ℕ) (hn : 7 ≤ n)
     apply Finset.sum_congr rfl
     intro x _
     rw [Nat.cast_mul, Nat.cast_mul, ← sub_mul, Int.toNat_sub_toNat_neg]
-  have hN6dZ : ((padicValNat p (Nat.fib n) : ℕ) : ℤ)
-      ≤ ((padicValNat p (Nat.fib d) : ℕ) : ℤ)
-        + ((padicValNat p (2 * n) : ℕ) : ℤ) := by
-    exact_mod_cast hN6d
-  rw [hA, hR]
-  have hgoal : ((∑ x ∈ n.divisorsAntidiagonal,
-        (ArithmeticFunction.moebius x.1).toNat * padicValNat p (Nat.fib x.2) : ℕ) : ℤ)
-      ≤ ((padicValNat p (2 * n)
-        + ∑ x ∈ n.divisorsAntidiagonal,
-          (-ArithmeticFunction.moebius x.1).toNat * padicValNat p (Nat.fib x.2) : ℕ) : ℤ) := by
-    rw [Nat.cast_add]
-    omega
-  exact Nat.cast_le.mp hgoal
+  omega
 
 /-- N8: real Binet formula for the Möbius-weighted Fibonacci product. -/
 private theorem fibMoebius_real_eq (n : ℕ) (hn : 2 ≤ n) :
@@ -758,11 +431,11 @@ private theorem fibMoebius_real_eq (n : ℕ) (hn : 2 ≤ n) :
   have hphi : Real.goldenRatio ≠ 0 := Real.goldenRatio_ne_zero
   have hne : ∀ x ∈ n.divisorsAntidiagonal, (((Nat.fib x.2 : ℕ) : ℝ)) ≠ 0 := by
     intro x hx
-    exact ne_of_gt (Nat.cast_pos.mpr (Nat.fib_pos.mpr (antidiag_snd_pos n (by omega) x hx)))
-  have hBinet : ∀ b : ℕ, 1 ≤ b → (((Nat.fib b : ℕ) : ℝ))
+    exact ne_of_gt (Nat.cast_pos.mpr (fib_pos_of_antidiag hx))
+  have hBinet : ∀ b : ℕ, (((Nat.fib b : ℕ) : ℝ))
       = Real.goldenRatio ^ b * (1 - (Real.goldenConj / Real.goldenRatio) ^ b)
         / Real.sqrt 5 := by
-    intro b hb
+    intro b
     have h := Real.coe_fib_eq b
     have hphib : Real.goldenRatio ^ b ≠ 0 := pow_ne_zero b Real.goldenRatio_ne_zero
     have hpsi : Real.goldenConj ^ b
@@ -824,7 +497,7 @@ private theorem fibMoebius_real_eq (n : ℕ) (hn : 2 ≤ n) :
   have hsqrt_prod : ∏ x ∈ n.divisorsAntidiagonal,
         ((Real.sqrt 5 : ℝ)) ^ (ArithmeticFunction.moebius x.1 : ℤ) = 1 := by
     rw [zpowProd_accum _ hsqrt _ _,
-      moebiusUnit_antidiagonal n (by omega),
+      moebiusUnit_antidiagonal n,
       ite_eq_right (by omega : ¬ n = 1), zpow_zero]
   have hsub : ∀ x ∈ n.divisorsAntidiagonal,
       ((((Nat.fib x.2 : ℕ) : ℝ)) ^ (ArithmeticFunction.moebius x.1 : ℤ))
@@ -832,9 +505,8 @@ private theorem fibMoebius_real_eq (n : ℕ) (hn : 2 ≤ n) :
           * (((1 - (Real.goldenConj / Real.goldenRatio) ^ x.2 : ℝ))
             ^ (ArithmeticFunction.moebius x.1 : ℤ)
             / (((Real.sqrt 5 : ℝ)) ^ (ArithmeticFunction.moebius x.1 : ℤ))) := by
-    intro x hx
-    have hb : 1 ≤ x.2 := antidiag_snd_pos n (by omega) x hx
-    rw [hBinet x.2 hb, div_zpow, mul_zpow, mul_div_assoc]
+    intro x _
+    rw [hBinet x.2, div_zpow, mul_zpow, mul_div_assoc]
   have hprod : ∏ x ∈ n.divisorsAntidiagonal,
         ((((Nat.fib x.2 : ℕ) : ℝ)) ^ (ArithmeticFunction.moebius x.1 : ℤ))
       = (∏ x ∈ n.divisorsAntidiagonal,
@@ -1011,11 +683,7 @@ private theorem fibMoebius_lower_bound (n : ℕ) (hn : 2 ≤ n) :
     Real.goldenRatio ^ ((Nat.totient n : ℤ) - 2) * ((fibMoebiusNeg n : ℕ) : ℝ)
       ≤ ((fibMoebiusPos n : ℕ) : ℝ) := by
   have hphipos : 0 < Real.goldenRatio := Real.goldenRatio_pos
-  have h0 : (0 : ℕ) ∉ n.divisors := by
-    intro h
-    have hd := (Nat.mem_divisors.mp h).1
-    rw [zero_dvd_iff] at hd
-    omega
+  have h0 : (0 : ℕ) ∉ n.divisors := fun h => (Nat.pos_of_mem_divisors h).false
   have he : ∀ b ∈ n.divisors,
       (ArithmeticFunction.moebius (n / b) : ℤ) = -1
         ∨ (ArithmeticFunction.moebius (n / b) : ℤ) = 0
@@ -1275,10 +943,8 @@ theorem exists_isPrimitiveDivisor_fib {n : Nat} (hn : 7 ≤ n) (hne : n ≠ 12) 
     have hall : ∀ p, ¬ LucasSequence.IsPrimitiveDivisor (fun k => (Nat.fib k : Int))
         (5 : Int) n p := fun p hp => hno ⟨p, hp⟩
     have hphipos : 0 < Real.goldenRatio := Real.goldenRatio_pos
-    have hBpos : 0 < fibMoebiusNeg n := by
-      apply Finset.prod_pos
-      intro x hx
-      exact pow_pos (Nat.fib_pos.mpr (antidiag_snd_pos n (by omega) x hx)) _
+    have hBpos : 0 < fibMoebiusNeg n :=
+      prod_fib_pow_pos n (fun x => (-ArithmeticFunction.moebius x.1).toNat)
     have hdiv := fibDiv_le n hn hall
     have h2nB : 0 < 2 * n * fibMoebiusNeg n :=
       Nat.mul_pos (Nat.mul_pos (by omega) (by omega)) hBpos

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/convergence/truncation-error-of-discounted-sums/summable-discounted.md"}], "id": "af_290aee54326ff866e1a35bc5", "object": [{"location": {"declaration": "MathlibExt.DiscountedSum.summable_discounted"}}]}

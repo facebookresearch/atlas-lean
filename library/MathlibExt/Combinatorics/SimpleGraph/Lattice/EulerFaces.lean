@@ -130,28 +130,13 @@ theorem mem_boxEdges_iff (n : ℕ) (x y : Site 2) :
       x ∈ box 2 n ∧ y ∈ box 2 n ∧ (hypercubicLattice 2).Adj x y := by
   constructor
   · intro h
-    rw [boxEdges, Finset.mem_union] at h
+    rw [boxEdges, Finset.mem_union, mem_hEdges, mem_vEdges] at h
     rcases h with h | h
-    · rw [mem_hEdges] at h
+    all_goals
       obtain ⟨a, b, h1, h2, h3, h4, heq⟩ := h
-      rw [Sym2.eq_iff] at heq
-      rcases heq with ⟨hx, hy⟩ | ⟨hx, hy⟩ <;> subst hx <;> subst hy <;>
-        refine ⟨?_, ?_, ?_⟩ <;>
-          first
-          | (rw [mem_box2']; refine ⟨?_, ?_⟩ <;>
-              simp only [Matrix.cons_val_zero, Matrix.cons_val_one] <;> omega)
-          | (rw [hypercubicLattice_adj, Fin.sum_univ_two];
-              simp only [Matrix.cons_val_zero, Matrix.cons_val_one]; omega)
-    · rw [mem_vEdges] at h
-      obtain ⟨a, b, h1, h2, h3, h4, heq⟩ := h
-      rw [Sym2.eq_iff] at heq
-      rcases heq with ⟨hx, hy⟩ | ⟨hx, hy⟩ <;> subst hx <;> subst hy <;>
-        refine ⟨?_, ?_, ?_⟩ <;>
-          first
-          | (rw [mem_box2']; refine ⟨?_, ?_⟩ <;>
-              simp only [Matrix.cons_val_zero, Matrix.cons_val_one] <;> omega)
-          | (rw [hypercubicLattice_adj, Fin.sum_univ_two];
-              simp only [Matrix.cons_val_zero, Matrix.cons_val_one]; omega)
+      rcases Sym2.eq_iff.mp heq with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
+        simp only [mem_box2', hypercubicLattice_adj, Fin.sum_univ_two,
+          Matrix.cons_val_zero, Matrix.cons_val_one] <;> omega
   · rintro ⟨hx, hy, hadj⟩; exact adj_box_mem_boxEdges n hx hy hadj
 
 theorem icc_card_n (n : ℕ) : (Finset.Icc (-(n : ℤ)) (n : ℤ)).card = 2 * n + 1 := by
@@ -271,88 +256,48 @@ theorem hadj_step (a b : ℤ) : (hypercubicLattice 2).Adj ![a, b] ![a + 1, b] :=
 theorem vadj_step (a b : ℤ) : (hypercubicLattice 2).Adj ![a, b] ![a, b + 1] := by
   simp [hypercubicLattice_adj, Fin.sum_univ_two]
 
+/-- For $n \in \mathbb{N}$, suppose $f : \mathbb{Z} \to \mathbb{Z}^2$ maps $[-n,n]$ into
+$[-n,n]^2$ and sends consecutive integers to adjacent lattice sites. Then for each integer $k$
+with $|k| \le n$, $f(k)$ can reach $f(0)$ inside the box $[-n,n]^2$. -/
+private theorem reach_to_zero {n : ℕ} (f : ℤ → Site 2)
+    (hmem : ∀ k : ℤ, k.natAbs ≤ n → f k ∈ box 2 n)
+    (hstep : ∀ k, (hypercubicLattice 2).Adj (f k) (f (k + 1)))
+    (k : ℤ) (hk : k.natAbs ≤ n) :
+    (boxInduce n).Reachable ⟨f k, hmem k hk⟩ ⟨f 0, hmem 0 (by simp)⟩ := by
+  induction k using Int.induction_on with
+  | zero => exact Reachable.refl _
+  | succ i ih =>
+    refine Reachable.trans (Adj.reachable ?_) (ih (by omega))
+    exact (hstep i).symm
+  | pred i ih =>
+    refine Reachable.trans (Adj.reachable ?_) (ih (by omega))
+    have step := hstep (-(i : ℤ) - 1)
+    rwa [sub_add_cancel] at step
+
 theorem reach_to_zero0 {n : ℕ} (b : ℤ) (hb : b.natAbs ≤ n) :
     ∀ a : ℤ, (ha : a.natAbs ≤ n) →
       (boxInduce n).Reachable ⟨![a, b], mem_box2 ha hb⟩
         ⟨![0, b], mem_box2 (by simp) hb⟩ := by
-  intro a
-  induction a using Int.induction_on with
-  | zero => intro _; exact Reachable.refl _
-  | succ k ih =>
-    intro ha
-    have hk : (k : ℤ).natAbs ≤ n := by
-      have : ((k : ℤ) + 1).natAbs ≤ n := ha; omega
-    have step : (boxInduce n).Adj ⟨![(k : ℤ), b], mem_box2 hk hb⟩
-        ⟨![(k : ℤ) + 1, b], mem_box2 ha hb⟩ :=
-      boxInduce_adj _ _ (hadj_step k b)
-    exact (step.symm.reachable).trans (ih hk)
-  | pred k ih =>
-    intro ha
-    have hk : ((-(k : ℤ))).natAbs ≤ n := by
-      have : ((-(k : ℤ)) - 1).natAbs ≤ n := ha; omega
-    have step : (boxInduce n).Adj ⟨![-(k : ℤ) - 1, b], mem_box2 ha hb⟩
-        ⟨![-(k : ℤ), b], mem_box2 hk hb⟩ := by
-      have := hadj_step (-(k : ℤ) - 1) b
-      simp only [show -(k : ℤ) - 1 + 1 = -(k : ℤ) by ring] at this
-      exact boxInduce_adj _ _ this
-    exact (step.reachable).trans (ih hk)
+  exact reach_to_zero (fun a => ![a, b]) (fun _ ha => mem_box2 ha hb) (fun a => hadj_step a b)
 
 theorem reach_to_zero1 {n : ℕ} (a : ℤ) (ha : a.natAbs ≤ n) :
     ∀ b : ℤ, (hb : b.natAbs ≤ n) →
       (boxInduce n).Reachable ⟨![a, b], mem_box2 ha hb⟩
         ⟨![a, 0], mem_box2 ha (by simp)⟩ := by
-  intro b
-  induction b using Int.induction_on with
-  | zero => intro _; exact Reachable.refl _
-  | succ k ih =>
-    intro hb
-    have hk : (k : ℤ).natAbs ≤ n := by
-      have : ((k : ℤ) + 1).natAbs ≤ n := hb; omega
-    have step : (boxInduce n).Adj ⟨![a, (k : ℤ)], mem_box2 ha hk⟩
-        ⟨![a, (k : ℤ) + 1], mem_box2 ha hb⟩ :=
-      boxInduce_adj _ _ (vadj_step a k)
-    exact (step.symm.reachable).trans (ih hk)
-  | pred k ih =>
-    intro hb
-    have hk : ((-(k : ℤ))).natAbs ≤ n := by
-      have : ((-(k : ℤ)) - 1).natAbs ≤ n := hb; omega
-    have step : (boxInduce n).Adj ⟨![a, -(k : ℤ) - 1], mem_box2 ha hb⟩
-        ⟨![a, -(k : ℤ)], mem_box2 ha hk⟩ := by
-      have := vadj_step a (-(k : ℤ) - 1)
-      simp only [show -(k : ℤ) - 1 + 1 = -(k : ℤ) by ring] at this
-      exact boxInduce_adj _ _ this
-    exact (step.reachable).trans (ih hk)
+  exact reach_to_zero (fun b => ![a, b]) (fun _ hb => mem_box2 ha hb) (vadj_step a)
 
 theorem reach_origin {n : ℕ} {a b : ℤ} (ha : a.natAbs ≤ n) (hb : b.natAbs ≤ n) :
     (boxInduce n).Reachable ⟨![a, b], mem_box2 ha hb⟩
       ⟨![0, 0], mem_box2 (by simp) (by simp)⟩ := by
-  have h1 : (boxInduce n).Reachable ⟨![a, b], mem_box2 ha hb⟩
-      ⟨![a, 0], mem_box2 ha (by simp)⟩ := reach_to_zero1 a ha b hb
-  have h2 : (boxInduce n).Reachable ⟨![a, 0], mem_box2 ha (by simp)⟩
-      ⟨![0, 0], mem_box2 (by simp) (by simp)⟩ := reach_to_zero0 0 (by simp) a ha
-  exact h1.trans h2
+  exact (reach_to_zero1 a ha b hb).trans (reach_to_zero0 0 (by simp) a ha)
 
 theorem boxInduce_connected (n : ℕ) : (boxInduce n).Connected := by
-  rw [connected_iff]
-  refine ⟨?_, ⟨⟨![0, 0], mem_box2 (by simp) (by simp)⟩⟩⟩
-  rintro ⟨x, hx⟩ ⟨y, hy⟩
-  have hax : (x 0).natAbs ≤ n := hx 0
-  have hbx : (x 1).natAbs ≤ n := hx 1
-  have hay : (y 0).natAbs ≤ n := hy 0
-  have hby : (y 1).natAbs ≤ n := hy 1
-  have ex : x = ![x 0, x 1] := by funext i; fin_cases i <;> rfl
-  have ey : y = ![y 0, y 1] := by funext i; fin_cases i <;> rfl
-  have rx : (boxInduce n).Reachable ⟨x, hx⟩ ⟨![0, 0], mem_box2 (by simp) (by simp)⟩ := by
-    have key := reach_origin (n := n) hax hbx
-    have hcast : (⟨![x 0, x 1], mem_box2 hax hbx⟩ : {z // z ∈ box 2 n}) = ⟨x, hx⟩ :=
-      Subtype.ext ex.symm
-    rwa [hcast] at key
-  have ry : (boxInduce n).Reachable ⟨y, hy⟩ ⟨![0, 0], mem_box2 (by simp) (by simp)⟩ := by
-    have key := reach_origin (n := n) hay hby
-    have hcast : (⟨![y 0, y 1], mem_box2 hay hby⟩ : {z // z ∈ box 2 n}) = ⟨y, hy⟩ :=
-      Subtype.ext ey.symm
-    rwa [hcast] at key
-  exact rx.trans ry.symm
+  rw [connected_iff_exists_forall_reachable]
+  refine ⟨⟨![0, 0], mem_box2 (by simp) (by simp)⟩, ?_⟩
+  rintro ⟨x, hx⟩
+  obtain ⟨a, b, rfl⟩ : ∃ a b, x = ![a, b] :=
+    ⟨x 0, x 1, by funext i; fin_cases i <;> rfl⟩
+  exact (reach_origin (hx 0) (hx 1)).symm
 
 end Lattice
 

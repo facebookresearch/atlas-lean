@@ -10,7 +10,6 @@ module
 
 import CSLibExt.Complexity.NPComplete.CutCover
 import CSLibExt.Computability.Complexity.Basic
-import CSLibExt.Computability.Complexity.CookLevin.BinaryHardness
 
 /-!
 # Tests for the reduction from SAT to CUT COVER
@@ -41,16 +40,19 @@ theorem exists_reduction :
   obtain ⟨f, hf, hx⟩ := satDec_polyManyOneRed_cutCover
   exact ⟨f, hf, fun x h => (hx x).symm.trans h, fun x h => (hx x).symm.trans h⟩
 
-/-- **CUT COVER is NP-hard.** Every problem in NP reduces to it, via SAT. -/
-theorem cutCover_npHard (L : MetaMathlibExt.ComplexityTheory.DecisionProblem)
-    (hL : L ∈ MetaMathlibExt.ComplexityTheory.NP) :
-    Cslib.Complexity.PolyManyOneRed L cutCoverDec :=
-  Cslib.Complexity.PolyManyOneRed.trans
-    (Cslib.Complexity.CookLevin.Hardness.satDec_npHard L hL) satDec_polyManyOneRed_cutCover
+-- The empty graph needs no cuts, even when there are no vertices.
+open MetaMathlibExt.BitstringEncoding MetaMathlibExt.Complexity.NPComplete.GraphColoring in
+example : cutCoverDec (bitEncode ((0, [], 0) : GraphColoringInstance)) = true := by
+  classical
+  simp only [cutCoverDec, bitDecode_bitEncode, decide_eq_true_eq]
+  exact ⟨by simp [WellFormed], 0, le_rfl, Fin.elim0, fun u => Fin.elim0 u⟩
 
-/-- **CUT COVER is NP-complete.** -/
-theorem cutCover_npComplete : Cslib.Complexity.NPComplete cutCoverDec :=
-  Cslib.Complexity.NPComplete.mk cutCover_mem_NP cutCover_npHard
+example : Cslib.Complexity.NPComplete cutCoverDec := cutCover_npComplete
+
+-- The reduction goes from an arbitrary problem in NP to CUT COVER.
+example (L : MetaMathlibExt.ComplexityTheory.DecisionProblem)
+    (hL : L ∈ Cslib.Complexity.NP) : Cslib.Complexity.PolyManyOneRed L cutCoverDec :=
+  Cslib.Complexity.NPComplete.npHard cutCover_npComplete L hL
 
 -- An NP-complete problem is in NP.
 example : cutCoverDec ∈ Cslib.Complexity.NP :=

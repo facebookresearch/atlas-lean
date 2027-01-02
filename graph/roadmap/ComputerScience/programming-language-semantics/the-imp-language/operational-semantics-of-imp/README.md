@@ -21,6 +21,7 @@
 - [Small-step termination is deterministic](deterministic-2.md)
 - [Hoare validity via small-step termination](iff-terminates.md)
 - [Transition systems for operational semantics](transition-systems-for-operational-semantics.md)
+- [Behaviour of a terminal transition system](behaviour-of-a-terminal-transition-system.md)
 - [Arithmetic release sites](release-site.md)
 - [Release sites in Boolean expressions](release-site-2.md)
 - [Release sites in IMP commands](release-site-3.md)

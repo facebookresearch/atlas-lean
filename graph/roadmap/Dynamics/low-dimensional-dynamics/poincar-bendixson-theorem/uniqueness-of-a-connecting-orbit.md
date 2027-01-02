@@ -7,7 +7,8 @@ Let $M\subseteq\mathbb R^2$ be open and let $f:M\to\mathbb R^2$ be a $C^1$ vecto
 - [The Euclidean plane](plane.md)
 - [Continuous differentiability on a set](../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Topological space](../../../Topology/topological-spaces/topological-space.md)
-- [Forward and backward limit sets of an integral curve](forward-and-backward-limit-sets.md)
+- [Forward limit set of an integral curve](forward-limit-set.md)
+- [Backward limit set of an integral curve](backward-limit-set.md)
 - [Compact subset](../../../Topology/compactness/compact-subsets/compact-subset.md)
 - [Fixed and regular points of an autonomous vector field](fixed-and-regular-points.md)
 - [Orbits and half-orbits of an autonomous equation](orbits-and-half-orbits.md)
@@ -20,10 +21,11 @@ Let $M\subseteq\mathbb R^2$ be open and let $f:M\to\mathbb R^2$ be a $C^1$ vecto
 - [Approximating a limit point on a transversal arc by crossings](approximating-limit-points-by-crossings.md)
 - [Monotonicity of successive crossings of a transversal arc](monotonicity-of-successive-crossings.md)
 - [Maximality of the curve](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/integral-curve-of-a-vector-field/eq-on-maximal-mintegral-curve.md)
+- [Convergence of a confined half-orbit to its limit set](convergence-of-a-confined-half-orbit-to-its-limit-set.md), for the two singleton end sets
 
 ## Expansion
 
-Attach convergence to the limit set for a half-orbit in a compact set (§6.3, Lemma 6.7, p. 194), used with singleton end sets in the proof on p. 223.
+Remaining results: continuous extension of a connecting trajectory to its two endpoints and the Jordan curve formed by two distinct connections with those endpoints.
 
 ## Sources
 

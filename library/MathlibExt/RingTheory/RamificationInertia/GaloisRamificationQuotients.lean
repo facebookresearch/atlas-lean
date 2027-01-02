@@ -56,9 +56,9 @@ noetherian, being an `A`-submodule of the finite `A`-module `B`), and
   `p`-subgroup of `G_0` of index prime to `p` with a cyclic complement, `G_0` is solvable, and so
   is `G` when the residue field of `K` is finite (Proposition 1.64 (3) and Remark 1.65 (b)).
 
-Each is proved from a private version for discrete valuation rings `A ⊆ B` with `B` the integral
-closure of `A` in `L`, assumed to be a discrete valuation ring, in place of the completeness of
-`A`.
+The first and third follow from the results they specialize, the others from private versions for
+discrete valuation rings `A ⊆ B` with `B` the integral closure of `A` in `L`, assumed to be a
+discrete valuation ring, in place of the completeness of `A`.
 -/
 
 @[expose] public section
@@ -199,18 +199,6 @@ private theorem exists_adjoin_eq_top_of_isIntegralClosure {ϖ : B} (hϖ : Irredu
   exact ⟨_, inferInstance, adjoin_fixedPoints_eq_top (A := A) (G := Gal(L/K)) hϖ⟩
 
 include A in
-private theorem mem_ramificationGroup_iff_uniformizerRatio_mem_principalUnits_aux {ϖ : B}
-    (hϖ : Irreducible ϖ) {σ : Gal(L/K)} (hσ : σ ∈ ramificationGroup Gal(L/K) (maximalIdeal B) 0)
-    (i : ℕ) :
-    (σ ∈ ramificationGroup Gal(L/K) (maximalIdeal B) i ↔
-        (uniformizerRatio hϖ σ : B) - 1 ∈ maximalIdeal B ^ i) ∧
-      ((uniformizerRatio hϖ σ : B) - 1 ∈ maximalIdeal B ^ i ↔
-        uniformizerRatio hϖ σ ∈ principalUnits B i) := by
-  obtain ⟨A₀, _, hgen⟩ := exists_adjoin_eq_top_of_isIntegralClosure (K := K) (L := L) A hϖ
-  exact ⟨mem_ramificationGroup_iff_uniformizerRatio_sub_one_mem hϖ hgen hσ i,
-    mem_principalUnits_iff.symm⟩
-
-include A in
 private theorem ramificationQuotientUnitsHom_injective_aux {ϖ : B} (hϖ : Irreducible ϖ)
     (n : ℕ) :
     Function.Injective (ramificationQuotientUnitsHom (G := Gal(L/K)) hϖ n) ∧
@@ -222,33 +210,6 @@ private theorem ramificationQuotientUnitsHom_injective_aux {ϖ : B} (hϖ : Irred
     fun hϖ' => QuotientGroup.monoidHom_ext _ (MonoidHom.ext fun σ => ?_)⟩
   simp only [MonoidHom.comp_apply, QuotientGroup.mk'_apply, ramificationQuotientUnitsHom_mk,
     ramificationGroupUnitsHom_eq hϖ hϖ']
-
-include A in
-private theorem ramificationQuotient_structure_aux {ϖ : B} (hϖ : Irreducible ϖ) (p : ℕ)
-    [Fact p.Prime] [CharP (IsLocalRing.ResidueField B) p] :
-    (IsCyclic (ramificationGroup Gal(L/K) (maximalIdeal B) 0 ⧸
-        (ramificationGroup Gal(L/K) (maximalIdeal B) 1).subgroupOf
-          (ramificationGroup Gal(L/K) (maximalIdeal B) 0)) ∧
-      (Nat.card (ramificationGroup Gal(L/K) (maximalIdeal B) 0 ⧸
-        (ramificationGroup Gal(L/K) (maximalIdeal B) 1).subgroupOf
-          (ramificationGroup Gal(L/K) (maximalIdeal B) 0))).Coprime p ∧
-      Function.Injective (ramificationQuotientZeroHom (G := Gal(L/K)) hϖ) ∧
-      (ramificationQuotientZeroHom (G := Gal(L/K)) hϖ).range =
-        rootsOfUnity (Nat.card (ramificationGroup Gal(L/K) (maximalIdeal B) 0 ⧸
-          (ramificationGroup Gal(L/K) (maximalIdeal B) 1).subgroupOf
-            (ramificationGroup Gal(L/K) (maximalIdeal B) 0))) (IsLocalRing.ResidueField B)) ∧
-    ∀ n : ℕ, 1 ≤ n →
-      (∀ x y : ramificationGroup Gal(L/K) (maximalIdeal B) n ⧸
-          (ramificationGroup Gal(L/K) (maximalIdeal B) (n + 1)).subgroupOf
-            (ramificationGroup Gal(L/K) (maximalIdeal B) n), x * y = y * x) ∧
-      (∃ k : ℕ, Nat.card (ramificationGroup Gal(L/K) (maximalIdeal B) n ⧸
-          (ramificationGroup Gal(L/K) (maximalIdeal B) (n + 1)).subgroupOf
-            (ramificationGroup Gal(L/K) (maximalIdeal B) n)) = p ^ k) ∧
-      ∃ (ι : Type) (_ : Fintype ι), Nonempty (ramificationGroup Gal(L/K) (maximalIdeal B) n ⧸
-          (ramificationGroup Gal(L/K) (maximalIdeal B) (n + 1)).subgroupOf
-            (ramificationGroup Gal(L/K) (maximalIdeal B) n) ≃* (ι → Multiplicative (ZMod p))) := by
-  obtain ⟨A₀, _, hgen⟩ := exists_adjoin_eq_top_of_isIntegralClosure (K := K) (L := L) A hϖ
-  exact ramificationQuotient_structure hϖ hgen p
 
 private theorem exists_isComplement'_ramificationGroup_one_aux {ϖ : B} (hϖ : Irreducible ϖ)
     (p : ℕ) [Fact p.Prime] [CharP (IsLocalRing.ResidueField B) p] :
@@ -331,7 +292,9 @@ theorem mem_ramificationGroup_iff_uniformizerRatio_mem_principalUnits_of_isAdicC
             uniformizerRatio hϖ σ ∈ principalUnits B i) := by
   have := IsIntegralClosure.isDiscreteValuationRing_of_isAdicComplete A K L B
   intro ϖ hϖ σ hσ i _hi
-  exact mem_ramificationGroup_iff_uniformizerRatio_mem_principalUnits_aux A hϖ hσ i
+  obtain ⟨A₀, _, hgen⟩ := exists_adjoin_eq_top_of_isIntegralClosure (K := K) (L := L) A hϖ
+  exact ⟨mem_ramificationGroup_iff_uniformizerRatio_sub_one_mem hϖ hgen hσ i,
+    mem_principalUnits_iff.symm⟩
 
 /-- **Embeddings of the quotients of the ramification filtration into the unit filtration**
 (Fontaine–Ouyang, §1.3.1, p. 23, Proposition 1.64, the map (1.34) and its independence of the
@@ -390,7 +353,8 @@ theorem ramificationQuotient_structure_of_isAdicComplete :
                 (ι → Multiplicative (ZMod p))) := by
   have := IsIntegralClosure.isDiscreteValuationRing_of_isAdicComplete A K L B
   intro ϖ hϖ p _ _
-  exact ramificationQuotient_structure_aux A hϖ p
+  obtain ⟨A₀, _, hgen⟩ := exists_adjoin_eq_top_of_isIntegralClosure (K := K) (L := L) A hϖ
+  exact ramificationQuotient_structure hϖ hgen p
 
 /-- **Wild inertia is a `p`-group with a cyclic complement in the inertia group**
 (Fontaine–Ouyang, §1.3.1, p. 23, Proposition 1.64 (3) and Remark 1.65 (b)). In the setting of

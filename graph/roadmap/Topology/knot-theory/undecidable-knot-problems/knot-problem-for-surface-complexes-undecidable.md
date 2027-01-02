@@ -24,15 +24,22 @@ Conventions: knotting is defined through simplicial isotopies in subdivisions of
 - [Stillwell’s surface complex of a finite presentation](surface-complex-of-presentation.md)
 - [An elementary word edit gives a simplicial isotopy](word-edits-give-triangle-moves.md)
 - [Word curves realize the presented fundamental group](presentation-complex-fundamental-group.md)
+- [The finite set of walks of length n between two vertices](../../../GraphTheory/paths-cycles-connectivity/enumerating-graph-walks-of-a-prescribed-length/the-finite-set-of-walks-of-length-n-between-two.md): enumeration of walks of a given length in the graph of triangle moves at a fixed subdivision.
+- [Reachability by a walk shorter than the vertex count](../../../GraphTheory/paths-cycles-connectivity/reachability-by-a-walk-shorter-than-the-vertex-c/reachability-by-a-walk-shorter-than-the-vertex-count.md): reachability of a disk-bounding curve from the input curve in the finite graph of triangle moves at that subdivision.
 
 ## Expansion
 
 The linked construction pages specify how the annuli, square, and relator disks form $K(G)$ and how a word gives the simple closed curve $c(w)$. The elementary-edit lemma treats both a slide across a relator disk and the insertion or removal of an adjacent inverse pair within the annular part. The fundamental-group computation identifies the based homotopy class of $c(w)$ with the element represented by $w$.
 
-Recognizability still requires the search argument. Start with a triangulation compatible with the input curve. At each fixed subdivision, search the finite graph of simple closed edge paths joined by triangle moves for a vertex that bounds an embedded disk; this uses a decision procedure for disk bounding. Run these searches on successive barycentric subdivisions. The sufficiently fine subdivision criterion ensures that an unknotted curve is eventually detected.
-
-To assemble the reduction, give the effective input-to-output construction, choosing rational coordinates for the word arcs and attaching arcs. For the forward implication, show that a word representing the identity reduces to the empty word by relator edits and insertions or deletions of adjacent inverse pairs. Realize all the moves in a common sufficiently fine triangulation; the empty word gives the boundary of the square. For the reverse implication, use the fundamental-group computation together with the facts that triangle moves preserve the free homotopy class and that a disk boundary is null-homotopic. This yields the many-one reduction. Completeness requires a recursively enumerable hardness result for the finite-presentation word problem; the existing Novikov–Boone dependency supplies the undecidability consequence.
+- Effective triangulation compatible with the input curve and enumeration of simple closed edge paths and triangle moves.
+- Decision procedure for bounding an embedded disk at a fixed subdivision.
+- Search over successive barycentric subdivisions and the sufficiently fine subdivision criterion for unknotting.
+- Effective construction of the complex and word curve with rational coordinates on the word arcs and attaching arcs.
+- Reduction of identity words to the empty word by relator edits and adjacent inverse pairs.
+- Common triangulation for the moves and identification of the empty word curve with the boundary of the square.
+- Invariance of free homotopy under triangle moves and null-homotopy of disk boundaries.
+- Many-one reduction from the word problem and recursively enumerable hardness of the word problem for finite presentations.
 
 ## Sources
 
-- John C. Stillwell, *Unsolvability of the knot problem for surface complexes*, Bull. Austral. Math. Soc. 20 (1979), no. 1, 131–137, https://doi.org/10.1017/S000497270000914X, read in the open-access copy at <https://www.cambridge.org/core/services/aop-cambridge-core/content/view/1606629E4F78A69D919B5F3C4E93774C/S000497270000914Xa.pdf/div-class-title-unsolvability-of-the-knot-problem-for-surface-complexes-div.pdf>: the statement is in the abstract and the paragraph before Theorem 1, and the reduction is Theorem 1 there.
+- John C. Stillwell, *Unsolvability of the knot problem for surface complexes*, Bull. Austral. Math. Soc. 20 (1979), no. 1, 131–137, https://doi.org/10.1017/S000497270000914X, read in the open-access copy: the statement is in the abstract and the paragraph before Theorem 1, and the reduction is Theorem 1 there.

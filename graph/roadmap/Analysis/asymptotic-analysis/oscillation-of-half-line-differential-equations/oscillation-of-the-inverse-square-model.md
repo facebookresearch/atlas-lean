@@ -13,9 +13,15 @@ If $\mu<-1/4$, every nonzero real solution has zeros arbitrarily far to the righ
 - [Oscillation at the infinite endpoint](oscillation-at-the-infinite-endpoint.md)
 - [Continuous differentiability on a set](../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
-Attach the Euler power solutions for distinct exponents, their real and imaginary parts for nonreal exponents and the logarithmic companion in the repeated-root case, §4.2, pp. 116–117, (4.25)–(4.27), and §5.5, p. 174.
+- Prove that for $\mu>-1/4$ the real solutions of $-u''+\mu x^{-2}u=0$ on $(0,\infty)$ are exactly the real linear combinations of $x^{\alpha_+}$ and $x^{\alpha_-}$, where $\alpha_\pm=\tfrac12\pm\sqrt{\mu+1/4}$ (Teschl, 2012, §4.2, (4.24)–(4.26), pp. 116–117).
+- Prove that for $\mu<-1/4$ the real solutions of $-u''+\mu x^{-2}u=0$ on $(0,\infty)$ are exactly the real linear combinations of $x^{1/2}\cos(\nu\log x)$ and $x^{1/2}\sin(\nu\log x)$, where $\nu=\sqrt{-\mu-1/4}$ (stated without proof in Teschl, 2012, §5.5, proof of Theorem 5.26, p. 174).
+- Prove that for $\mu=-1/4$ the real solutions of $-u''+\mu x^{-2}u=0$ on $(0,\infty)$ are exactly the real linear combinations of $x^{1/2}$ and $x^{1/2}\log x$ (Teschl, 2012, §4.2, (4.27), p. 117).
 
 ## Sources
 

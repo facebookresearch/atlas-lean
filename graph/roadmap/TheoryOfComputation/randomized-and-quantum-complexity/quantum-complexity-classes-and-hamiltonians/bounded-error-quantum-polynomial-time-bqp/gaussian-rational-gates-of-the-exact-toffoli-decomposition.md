@@ -16,9 +16,12 @@ $\lvert (1+i)/\sqrt 2 \rvert = 1$. A controlled unitary is block diagonal with b
 
 ## Depends on
 
-- [Exact Gaussian-rational Toffoli and multi-controlled NOT decompositions](exact-2-local-gaussian-rational-toffoli-and-multi-controlled.md)
 - [Encoded 2-local quantum gate](../../../complexity-classes/time-and-space-complexity-classes/qgate.md)
 - [Well-formed quantum gate](../../../complexity-classes/time-and-space-complexity-classes/qgate-well-formed.md)
+
+## Related topics
+
+- [Basis action of the five encoded Toffoli gates](exact-gaussian-rational-quantum-gates/five-gate-toffoli-basis-action.md)
 
 ## Sources
 

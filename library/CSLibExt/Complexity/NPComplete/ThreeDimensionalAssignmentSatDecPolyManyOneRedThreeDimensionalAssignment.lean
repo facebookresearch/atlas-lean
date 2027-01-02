@@ -742,9 +742,6 @@ private theorem polyTagWords : IsPolyTime tagWords := by
   · exact polyMap (f := fun _ r => delimit (delimit [true] ++ r))
       ((polyPack (polyConst [true]) polyAfterFrame).comp polyDelimit) (polyConst []) polyTagPairs
 
-private theorem frames_append (a b : List Word) : frames (a ++ b) = frames a ++ frames b := by
-  simp [frames]
-
 private theorem indices_code (n : ℕ) :
     (indices n).map (fun i => encodeNat i.val) = (List.range (n + 1)).reverse.map encodeNat := by
   have h : (List.finRange (n + 1)).map Fin.val = List.range (n + 1) := by
@@ -1044,5 +1041,48 @@ public theorem satDec_polyManyOneRed_threeDimensionalAssignment :
   obtain ⟨f, hf, he⟩ := Cslib.Complexity.CookLevin.Hardness.denseSatDec_npHard
     Cslib.CookLevin.satDec Cslib.Complexity.SatVerifier.Machine.satDec_mem_NP
   exact ⟨reduction ∘ f, hf.comp polyReduction, fun x => (he x).trans (dense_correct (f x))⟩
+
+/-- A polynomial-time map takes every bit string to a well-formed assignment cube of positive
+side with costs zero or two and budget one. SAT accepts the input exactly when two permutations
+of the indices select zero entries, using each index on each axis exactly once. -/
+public theorem satDec_reduction_zeroCostPermutations :
+    ∃ r : List Bool → List Bool, IsPolyTime r ∧ ∀ s, ∃ q : ℕ, ∃ t : List (List (List ℕ)),
+      0 < q ∧ r s = bitEncode (q, q, q, t, (1 : ℕ)) ∧ WellFormed (q, q, q, t, 1) ∧
+      (∀ a, cost (q, q, q, t, 1) a = 0 ∨ cost (q, q, q, t, 1) a = 2) ∧
+      (Cslib.CookLevin.satDec s = true ↔ ∃ f g : Equiv.Perm (Fin q),
+        ∀ x, cost (q, q, q, t, 1) (x, f x, g x) = 0) := by
+  classical
+  obtain ⟨u, hu, he⟩ := Cslib.Complexity.CookLevin.Hardness.denseSatDec_npHard
+    Cslib.CookLevin.satDec Cslib.Complexity.SatVerifier.Machine.satDec_mem_NP
+  refine ⟨reduction ∘ u, hu.comp polyReduction, fun s => ?_⟩
+  let v := u s
+  let K := keys v.length
+  let e := keyEquiv v.length
+  let P := allowed (requiredAt v) (literalAt v)
+  have hp : 0 < K.length := List.length_pos_of_mem (keys_mem (false, 0, 0))
+  refine ⟨K.length, (denseCube v).2.2.2.1, hp, reduction_eq v, cube_wellFormed K (priceOf v),
+    ?_, ?_⟩
+  · intro a
+    have h := cube_cost K (priceOf v) a
+    unfold priceOf at h
+    split at h
+    · exact Or.inl h
+    · exact Or.inr h
+  · rw [he s, dense_correct, reduction_eq]
+    simp only [threeDimensionalAssignmentDec, bitDecode_bitEncode, decide_eq_true_eq,
+      denseCube, and_iff_right (cube_wellFormed _ _)]
+    refine (cube_feasible K P e (fun _ => rfl)).trans ?_
+    have hz (x y z : Fin K.length) : cost (cube K (priceOf v)) (x, y, z) = 0 ↔
+        P (e x) (e y) (e z) := by
+      have h : cost (cube K (priceOf v)) (x, y, z) = (if P (e x) (e y) (e z) then 0 else 2) :=
+        cube_cost K (priceOf v) (x, y, z)
+      exact (congrArg (· = 0) h).to_iff.trans (by split <;> simp [*])
+    constructor
+    · rintro ⟨f, g, h⟩
+      refine ⟨e.trans (f.trans e.symm), e.trans (g.trans e.symm), fun x => (hz _ _ _).2 ?_⟩
+      simpa using h (e x)
+    · rintro ⟨f, g, h⟩
+      refine ⟨e.symm.trans (f.trans e), e.symm.trans (g.trans e), fun x => ?_⟩
+      simpa using (hz _ _ _).1 (h (e.symm x))
 
 end MetaMathlibExt.Complexity.NPComplete.ThreeDimensionalAssignment

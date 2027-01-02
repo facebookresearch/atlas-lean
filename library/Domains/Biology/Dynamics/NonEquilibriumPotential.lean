@@ -316,65 +316,56 @@ private lemma term_bounds {k V : ℝ} (hk : 0 ≤ k) (hV : 0 < V) {y Y i : ℕ} 
 
 variable {κ}
 
+/-- In a finite one-species network with all rate constants nonnegative and positive volume,
+the source bound gives polynomial bounds on the total rate of any subset of reactions. -/
+private lemma rateSum_bounds (s : Finset ρ) (hκ : ∀ r, 0 ≤ κ r) {V : ℝ} (hV : 0 < V) (i : ℕ) :
+    V * ∑ r ∈ s, κ r * (((i + 1 - srcBound N : ℕ) : ℝ) / V) ^ N.src r () ≤
+        ∑ r ∈ s, κ r * V / V ^ N.src r () * (i.descFactorial (N.src r ()) : ℝ) ∧
+      ∑ r ∈ s, κ r * V / V ^ N.src r () * (i.descFactorial (N.src r ()) : ℝ) ≤
+        V * ∑ r ∈ s, κ r * ((i : ℝ) / V) ^ N.src r () := by
+  rw [Finset.mul_sum, Finset.mul_sum]
+  have bounds (r : ρ) := term_bounds (i := i) (hκ r) hV (src_le_srcBound N r)
+  exact ⟨Finset.sum_le_sum fun r _ => (bounds r).1, Finset.sum_le_sum fun r _ => (bounds r).2⟩
+
 private lemma birthRate_bounds (hκ : ∀ r, 0 ≤ κ r) {V : ℝ} (hV : 0 < V) (i : ℕ) :
     V * (birthPolynomial N κ).eval (((i + 1 - srcBound N : ℕ) : ℝ) / V) ≤ birthRate N κ V i ∧
       birthRate N κ V i ≤ V * (birthPolynomial N κ).eval ((i : ℝ) / V) := by
-  classical
-  rw [eval_birthPolynomial, eval_birthPolynomial, birthRate_eq, Finset.mul_sum, Finset.mul_sum]
-  constructor
-  · refine Finset.sum_le_sum fun r _ => ?_
-    split_ifs
-    · exact (term_bounds (hκ r) hV (src_le_srcBound N r)).1
-    · simp
-  · refine Finset.sum_le_sum fun r _ => ?_
-    split_ifs
-    · exact (term_bounds (hκ r) hV (src_le_srcBound N r)).2
-    · simp
+  simp only [eval_birthPolynomial, birthRate_eq, ← Finset.sum_filter]
+  exact rateSum_bounds N _ hκ hV i
 
 private lemma deathRate_bounds (hκ : ∀ r, 0 ≤ κ r) {V : ℝ} (hV : 0 < V) (i : ℕ) :
     V * (deathPolynomial N κ).eval (((i + 1 - srcBound N : ℕ) : ℝ) / V) ≤ deathRate N κ V i ∧
       deathRate N κ V i ≤ V * (deathPolynomial N κ).eval ((i : ℝ) / V) := by
-  classical
-  rw [eval_deathPolynomial, eval_deathPolynomial, deathRate_eq, Finset.mul_sum, Finset.mul_sum]
-  constructor
-  · refine Finset.sum_le_sum fun r _ => ?_
-    split_ifs
-    · exact (term_bounds (hκ r) hV (src_le_srcBound N r)).1
-    · simp
-  · refine Finset.sum_le_sum fun r _ => ?_
-    split_ifs
-    · exact (term_bounds (hκ r) hV (src_le_srcBound N r)).2
-    · simp
+  simp only [eval_deathPolynomial, deathRate_eq, ← Finset.sum_filter]
+  exact rateSum_bounds N _ hκ hV i
+
+variable {N} in
+private lemma birth_term_le (hκ : ∀ r, 0 ≤ κ r) {r : ρ} (hb : N.prod r () = N.src r () + 1) {u : ℝ}
+    (hu : 0 ≤ u) : κ r * u ^ N.src r () ≤ (birthPolynomial N κ).eval u := by
+  rw [eval_birthPolynomial, ← Finset.sum_filter]
+  refine Finset.single_le_sum (f := fun a => κ a * u ^ N.src a ())
+    (fun a _ => mul_nonneg (hκ a) (pow_nonneg hu _)) ?_
+  exact Finset.mem_filter.mpr ⟨Finset.mem_univ r, hb⟩
+
+variable {N} in
+private lemma death_term_le (hκ : ∀ r, 0 ≤ κ r) {r : ρ} (hb : N.src r () = N.prod r () + 1) {u : ℝ}
+    (hu : 0 ≤ u) : κ r * u ^ N.src r () ≤ (deathPolynomial N κ).eval u := by
+  rw [eval_deathPolynomial, ← Finset.sum_filter]
+  refine Finset.single_le_sum (f := fun a => κ a * u ^ N.src a ())
+    (fun a _ => mul_nonneg (hκ a) (pow_nonneg hu _)) ?_
+  exact Finset.mem_filter.mpr ⟨Finset.mem_univ r, hb⟩
 
 private lemma eval_birthPolynomial_pos (hκ : ∀ r, 0 ≤ κ r)
     (hbirth : ∃ r, 0 < κ r ∧ N.prod r () = N.src r () + 1) {u : ℝ} (hu : 0 < u) :
     0 < (birthPolynomial N κ).eval u := by
-  classical
-  obtain ⟨r₀, hr₀, hb⟩ := hbirth
-  rw [eval_birthPolynomial]
-  refine lt_of_lt_of_le ?_ (Finset.single_le_sum (f := fun r =>
-    if N.prod r () = N.src r () + 1 then κ r * u ^ N.src r () else 0)
-    (fun r _ => by
-      split_ifs
-      · exact mul_nonneg (hκ r) (pow_nonneg hu.le _)
-      · exact le_rfl) (Finset.mem_univ r₀))
-  simp only [hb, ↓reduceIte]
-  exact mul_pos hr₀ (pow_pos hu _)
+  obtain ⟨r, hr, hb⟩ := hbirth
+  exact (mul_pos hr (pow_pos hu _)).trans_le (birth_term_le hκ hb hu.le)
 
 private lemma eval_deathPolynomial_pos (hκ : ∀ r, 0 ≤ κ r)
     (hdeath : ∃ r, 0 < κ r ∧ N.src r () = N.prod r () + 1) {u : ℝ} (hu : 0 < u) :
     0 < (deathPolynomial N κ).eval u := by
-  classical
-  obtain ⟨r₀, hr₀, hb⟩ := hdeath
-  rw [eval_deathPolynomial]
-  refine lt_of_lt_of_le ?_ (Finset.single_le_sum (f := fun r =>
-    if N.src r () = N.prod r () + 1 then κ r * u ^ N.src r () else 0)
-    (fun r _ => by
-      split_ifs
-      · exact mul_nonneg (hκ r) (pow_nonneg hu.le _)
-      · exact le_rfl) (Finset.mem_univ r₀))
-  simp only [hb, ↓reduceIte]
-  exact mul_pos hr₀ (pow_pos hu _)
+  obtain ⟨r, hr, hb⟩ := hdeath
+  exact (mul_pos hr (pow_pos hu _)).trans_le (death_term_le hκ hb hu.le)
 
 private lemma eval_birthPolynomial_mono (hκ : ∀ r, 0 ≤ κ r) {u v : ℝ} (hu : 0 ≤ u) (huv : u ≤ v) :
     (birthPolynomial N κ).eval u ≤ (birthPolynomial N κ).eval v := by
@@ -441,30 +432,6 @@ private lemma leadingCoeff_deathPolynomial_pos (hκ : ∀ r, 0 ≤ κ r)
     simp at this
   exact lt_of_le_of_ne (coeff_deathPolynomial_nonneg hκ _)
     (Ne.symm (Polynomial.leadingCoeff_ne_zero.mpr hne))
-
-private lemma birth_term_le (hκ : ∀ r, 0 ≤ κ r) {r : ρ} (hb : N.prod r () = N.src r () + 1) {u : ℝ}
-    (hu : 0 ≤ u) : κ r * u ^ N.src r () ≤ (birthPolynomial N κ).eval u := by
-  classical
-  rw [eval_birthPolynomial]
-  refine le_trans (le_of_eq ?_) (Finset.single_le_sum (f := fun r =>
-    if N.prod r () = N.src r () + 1 then κ r * u ^ N.src r () else 0)
-    (fun r _ => by
-      split_ifs
-      · exact mul_nonneg (hκ r) (pow_nonneg hu _)
-      · exact le_rfl) (Finset.mem_univ r))
-  simp [hb]
-
-private lemma death_term_le (hκ : ∀ r, 0 ≤ κ r) {r : ρ} (hb : N.src r () = N.prod r () + 1) {u : ℝ}
-    (hu : 0 ≤ u) : κ r * u ^ N.src r () ≤ (deathPolynomial N κ).eval u := by
-  classical
-  rw [eval_deathPolynomial]
-  refine le_trans (le_of_eq ?_) (Finset.single_le_sum (f := fun r =>
-    if N.src r () = N.prod r () + 1 then κ r * u ^ N.src r () else 0)
-    (fun r _ => by
-      split_ifs
-      · exact mul_nonneg (hκ r) (pow_nonneg hu _)
-      · exact le_rfl) (Finset.mem_univ r))
-  simp [hb]
 
 variable (N κ)
 
@@ -582,6 +549,16 @@ private lemma classDeathRate_of_lt {V : ℝ} {i₀ j : ℕ} (hj : i₀ < j) :
   unfold classDeathRate
   rw [ite_eq_right_of_eq_false _ _ (eq_false (by omega))]
 
+/-- If `V` and `a` are positive and `V * a ≤ R ≤ V * b`, then `R` is positive and
+its logarithm lies between the endpoint logarithms shifted by `log V`. -/
+private lemma scaled_log_bounds {V a R b : ℝ} (hV : 0 < V) (ha : 0 < a)
+    (hr : V * a ≤ R ∧ R ≤ V * b) :
+    0 < R ∧ Real.log V + Real.log a ≤ Real.log R ∧ Real.log R ≤ Real.log V + Real.log b := by
+  have hR := (mul_pos hV ha).trans_le hr.1
+  have hb := pos_of_mul_pos_right (hR.trans_le hr.2) hV.le
+  rw [← Real.log_mul hV.ne' ha.ne', ← Real.log_mul hV.ne' hb.ne']
+  exact ⟨hR, Real.log_le_log (mul_pos hV ha) hr.1, Real.log_le_log hR hr.2⟩
+
 private lemma lr_bounds (h : Hyp N κ) {V : ℝ} (hV : 0 < V) {i₀ j : ℕ} (hj0 : i₀ < j)
     (hjY : srcBound N ≤ j) :
     logB N κ (((j + 1 - srcBound N : ℕ) : ℝ) / V) - logD N κ (((j + 1 : ℕ) : ℝ) / V) ≤
@@ -589,42 +566,15 @@ private lemma lr_bounds (h : Hyp N κ) {V : ℝ} (hV : 0 < V) {i₀ j : ℕ} (hj
       lr N κ V i₀ j ≤
         logB N κ ((j : ℝ) / V) - logD N κ (((j + 1 + 1 - srcBound N : ℕ) : ℝ) / V) := by
   rw [lr, classBirthRate_of_lt hj0, classDeathRate_of_lt (by omega : i₀ < j + 1)]
-  obtain ⟨hB1, hB2⟩ := birthRate_bounds N h.nonneg hV j
-  obtain ⟨hD1, hD2⟩ := deathRate_bounds N h.nonneg hV (j + 1)
-  have hpos1 : 0 < (((j + 1 - srcBound N : ℕ) : ℝ)) / V := by
-    have : 1 ≤ j + 1 - srcBound N := by omega
-    exact div_pos (by exact_mod_cast (show 0 < j + 1 - srcBound N by omega)) hV
-  have hpos2 : 0 < (((j + 1 + 1 - srcBound N : ℕ) : ℝ)) / V :=
-    div_pos (by exact_mod_cast (show 0 < j + 1 + 1 - srcBound N by omega)) hV
-  have hpos3 : 0 < ((j : ℝ)) / V := div_pos (by exact_mod_cast (show 0 < j by omega)) hV
-  have hpos4 : 0 < (((j + 1 : ℕ) : ℝ)) / V := div_pos (by positivity) hV
-  have hb1 := eval_birthPolynomial_pos N h.nonneg h.birth hpos1
-  have hb3 := eval_birthPolynomial_pos N h.nonneg h.birth hpos3
-  have hd2 := eval_deathPolynomial_pos N h.nonneg h.death hpos2
-  have hd4 := eval_deathPolynomial_pos N h.nonneg h.death hpos4
-  have hBpos : 0 < birthRate N κ V j := lt_of_lt_of_le (mul_pos hV hb1) hB1
-  have hDpos : 0 < deathRate N κ V (j + 1) := lt_of_lt_of_le (mul_pos hV hd2) hD1
-  rw [Real.log_div hBpos.ne' hDpos.ne']
-  have e : ∀ t : ℝ, 0 < t → Real.log (V * t) = Real.log V + Real.log t := fun t ht =>
-    Real.log_mul hV.ne' ht.ne'
-  unfold logB logD
-  constructor
-  · have h1 : Real.log (V * (birthPolynomial N κ).eval (((j + 1 - srcBound N : ℕ) : ℝ) / V)) ≤
-        Real.log (birthRate N κ V j) := Real.log_le_log (mul_pos hV hb1) hB1
-    have h2 : Real.log (deathRate N κ V (j + 1)) ≤
-        Real.log (V * (deathPolynomial N κ).eval (((j + 1 : ℕ) : ℝ) / V)) :=
-      Real.log_le_log hDpos hD2
-    rw [e _ hb1] at h1
-    rw [e _ hd4] at h2
-    linarith
-  · have h1 : Real.log (birthRate N κ V j) ≤
-        Real.log (V * (birthPolynomial N κ).eval ((j : ℝ) / V)) := Real.log_le_log hBpos hB2
-    have h2 : Real.log (V * (deathPolynomial N κ).eval
-        (((j + 1 + 1 - srcBound N : ℕ) : ℝ) / V)) ≤ Real.log (deathRate N κ V (j + 1)) :=
-      Real.log_le_log (mul_pos hV hd2) hD1
-    rw [e _ hb3] at h1
-    rw [e _ hd2] at h2
-    linarith
+  have hb := eval_birthPolynomial_pos N h.nonneg h.birth
+    (div_pos (Nat.cast_pos.mpr (show 0 < j + 1 - srcBound N by omega)) hV)
+  have hd := eval_deathPolynomial_pos N h.nonneg h.death
+    (div_pos (Nat.cast_pos.mpr (show 0 < j + 1 + 1 - srcBound N by omega)) hV)
+  obtain ⟨hB, hBl, hBu⟩ := scaled_log_bounds hV hb (birthRate_bounds N h.nonneg hV j)
+  obtain ⟨hD, hDl, hDu⟩ := scaled_log_bounds hV hd (deathRate_bounds N h.nonneg hV (j + 1))
+  rw [Real.log_div hB.ne' hD.ne']
+  simpa only [add_sub_add_left_eq_sub, logB, logD] using
+    And.intro (sub_le_sub hBl hDu) (sub_le_sub hBu hDl)
 
 /-- Riemann-sum control of the log-ratio sums beyond `A = i₀ + 1 + Y`. -/
 private lemma sum_lr_bounds (h : Hyp N κ) {V : ℝ} (hV : 0 < V) (i₀ i : ℕ)
@@ -695,26 +645,11 @@ private lemma sum_lr_bounds (h : Hyp N κ) {V : ℝ} (hV : 0 < V) (i₀ i : ℕ)
   have hsum1 := Finset.sum_le_sum fun k hk => (hlr k hk).1
   have hsum2 := Finset.sum_le_sum fun k hk => (hlr k hk).2
   rw [Finset.sum_sub_distrib] at hsum1 hsum2
-  have hVinv : V * (1 / V) = 1 := by field_simp
-  constructor
-  · have k1 : V * (primB N κ (((i : ℝ) - Y) / V) - primB N κ (((A : ℝ) - Y) / V)) ≤
-        ∑ k ∈ Finset.range n, logB N κ (((A : ℝ) - Y) / V + (k + 1) * (1 / V)) := by
-      have := mul_le_mul_of_nonneg_left RBl hV.le
-      rwa [← mul_assoc, hVinv, one_mul] at this
-    have k2 : ∑ k ∈ Finset.range n, logD N κ (((A : ℝ) + 1) / V + k * (1 / V)) ≤
-        V * (primD N κ (((i : ℝ) + 1) / V) - primD N κ (((A : ℝ) + 1) / V)) := by
-      have := mul_le_mul_of_nonneg_left RDu hV.le
-      rwa [← mul_assoc, hVinv, one_mul] at this
-    nlinarith
-  · have k1 : ∑ k ∈ Finset.range n, logB N κ ((A : ℝ) / V + k * (1 / V)) ≤
-        V * (primB N κ ((i : ℝ) / V) - primB N κ ((A : ℝ) / V)) := by
-      have := mul_le_mul_of_nonneg_left RBu hV.le
-      rwa [← mul_assoc, hVinv, one_mul] at this
-    have k2 : V * (primD N κ (((i : ℝ) + 1 - Y) / V) - primD N κ (((A : ℝ) + 1 - Y) / V)) ≤
-        ∑ k ∈ Finset.range n, logD N κ (((A : ℝ) + 1 - Y) / V + (k + 1) * (1 / V)) := by
-      have := mul_le_mul_of_nonneg_left RDl hV.le
-      rwa [← mul_assoc, hVinv, one_mul] at this
-    nlinarith
+  simp only [one_div] at RBl RDu RBu RDl hsum1 hsum2
+  rw [le_inv_mul_iff₀ hV] at RBl RDl
+  rw [inv_mul_le_iff₀ hV] at RDu RBu
+  simpa only [← mul_sub] using
+    And.intro ((sub_le_sub RBl RDu).trans hsum1) (hsum2.trans (sub_le_sub RBu RDl))
 
 end Discrete
 
@@ -875,6 +810,11 @@ variable (N κ) in
 private noncomputable def wt (V : ℝ) (i₀ i : ℕ) : ℝ :=
   if i₀ ≤ i then Real.exp (psum N κ V i₀ i) else 0
 
+/-- For a finite one-species network, split the log-ratio sum at any count `i₀ ≤ A ≤ i`. -/
+private lemma psum_split {V : ℝ} {i₀ A i : ℕ} (hA : i₀ ≤ A) (hi : A ≤ i) :
+    psum N κ V i₀ i = psum N κ V i₀ A + ∑ j ∈ Finset.Ico A i, lr N κ V i₀ j :=
+  (Finset.sum_Ico_consecutive _ hA hi).symm
+
 private lemma psum_succ {V : ℝ} {i₀ i : ℕ} (hi : i₀ ≤ i) :
     psum N κ V i₀ (i + 1) = psum N κ V i₀ i + lr N κ V i₀ i := by
   rw [psum, psum, Finset.sum_Ico_succ_top hi]
@@ -997,10 +937,7 @@ private lemma exists_stationary (h : Hyp N κ) {i₀ : ℕ}
     {V : ℝ} (hV : 0 < V) : ∃ π : ℕ → ℝ, IsStationary N κ V i₀ π := by
   have hs := summable_wt (i₀ := i₀) h hdominance hV
   set Z := ∑' i, wt N κ V i₀ i with hZ
-  have hZpos : 0 < Z := by
-    have := hs.le_tsum i₀ (fun i _ => wt_nonneg _ _ _)
-    rw [wt_of_le le_rfl] at this
-    exact lt_of_lt_of_le (Real.exp_pos _) this
+  have hZpos : 0 < Z := hs.tsum_pos (wt_nonneg _ _) i₀ (by rw [wt_of_le le_rfl]; positivity)
   refine ⟨fun i => wt N κ V i₀ i / Z, fun i hi => ?_, fun i hi => ?_, ?_, fun i hi => ?_⟩
   · simp [wt, show ¬ i₀ ≤ i by omega]
   · change 0 < wt N κ V i₀ i / Z
@@ -1098,6 +1035,15 @@ private lemma tendsto_comp_of_contOn {ι : Type*} {l : Filter ι} {f : ℝ → �
     (hmem : ∀ᶠ t in l, g t ∈ Icc 0 T) : Tendsto (fun t => f (g t)) l (𝓝 (f a)) :=
   (hf a ha).tendsto.comp (tendsto_nhdsWithin_iff.mpr ⟨hg, hmem⟩)
 
+/-- If `f` is continuous on `[0, 1]`, `c ≥ 0` and the volumes tend to infinity,
+then `f (c / V)` tends to `f 0`. -/
+private lemma tendsto_comp_const_div {ι : Type*} {l : Filter ι} {Vs : ι → ℝ} {f : ℝ → ℝ}
+    (hf : ContinuousOn f (Icc 0 1)) (hV : Tendsto Vs l atTop) {c : ℝ} (hc : 0 ≤ c) :
+    Tendsto (fun t => f (c / Vs t)) l (𝓝 (f 0)) := by
+  refine tendsto_comp_of_contOn hf ⟨le_rfl, zero_le_one⟩ (hV.const_div_atTop c) ?_
+  filter_upwards [hV.eventually_gt_atTop 0, hV.eventually_ge_atTop c] with t ht hct
+  exact ⟨div_nonneg hc ht.le, (div_le_one ht).mpr hct⟩
+
 private lemma primB_zero : primB N κ 0 = 0 := by simp [primB]
 private lemma primD_zero : primD N κ 0 = 0 := by simp [primD]
 
@@ -1110,57 +1056,26 @@ private lemma tendsto_psum (h : Hyp N κ) {i₀ : ℕ}
     Tendsto (fun t => psum N κ (Vs t) i₀ (is t) / Vs t) l (𝓝 (primitive N κ x)) := by
   set Y := srcBound N with hY
   set A := i₀ + 1 + Y with hA
-  have hinv : Tendsto (fun t => (Vs t)⁻¹) l (𝓝 0) := tendsto_inv_atTop_zero.comp hV
-  have hc : ∀ c : ℝ, Tendsto (fun t => c / Vs t) l (𝓝 0) := fun c => by
-    simpa [div_eq_mul_inv] using hinv.const_mul c
-  have hshift : ∀ c : ℝ, Tendsto (fun t => ((is t : ℝ) + c) / Vs t) l (𝓝 x) := fun c => by
-    have := hi.add (hc c)
-    simp only [add_zero] at this
-    refine this.congr' ?_
-    filter_upwards [hV.eventually_gt_atTop 0] with t ht
-    field_simp
-  have hVpos : ∀ᶠ t in l, 0 < Vs t := hV.eventually_gt_atTop 0
+  have hVpos := hV.eventually_gt_atTop 0
   have hlarge : ∀ᶠ t in l, A ≤ is t := by
-    have h1 : ∀ᶠ t in l, x / 2 < (is t : ℝ) / Vs t := hi.eventually (lt_mem_nhds (by linarith))
-    have h2 : ∀ᶠ t in l, 2 * (A : ℝ) / x < Vs t := hV.eventually_gt_atTop _
-    filter_upwards [h1, h2, hVpos] with t h1 h2 hpos
-    rw [lt_div_iff₀ hpos] at h1
-    have : (A : ℝ) < is t := by
-      have hx2 : 0 < x / 2 := by linarith
-      calc (A : ℝ) = x / 2 * (2 * A / x) := by field_simp
-        _ < x / 2 * Vs t := mul_lt_mul_of_pos_left h2 hx2
-        _ < is t := h1
-    exact_mod_cast this.le
-  set T := x + 1 with hT
-  have hxT : x ∈ Icc 0 T := ⟨hx.le, by linarith⟩
-  have h0T : (0 : ℝ) ∈ Icc 0 T := ⟨le_rfl, by linarith⟩
-  have hB := primB_contOn h (show (0 : ℝ) ≤ T by linarith)
-  have hD := primD_contOn h (show (0 : ℝ) ≤ T by linarith)
-  -- eventual membership of the moving arguments
-  have hmemx : ∀ c : ℝ, 0 ≤ (A : ℝ) + c → ∀ᶠ t in l, ((is t : ℝ) + c) / Vs t ∈ Icc 0 T := by
-    intro c hc0
-    have hlt : ∀ᶠ t in l, ((is t : ℝ) + c) / Vs t < T := (hshift c).eventually (gt_mem_nhds (by
-      linarith))
-    filter_upwards [hlt, hlarge, hVpos] with t h1 h2 h3
-    refine ⟨div_nonneg ?_ h3.le, h1.le⟩
-    have : (A : ℝ) ≤ is t := by exact_mod_cast h2
-    linarith
-  have hmem0 : ∀ c : ℝ, 0 ≤ c → ∀ᶠ t in l, c / Vs t ∈ Icc 0 T := by
-    intro c hc0
-    have hlt : ∀ᶠ t in l, c / Vs t < T := (hc c).eventually (gt_mem_nhds (by linarith))
-    filter_upwards [hlt, hVpos] with t h1 h3
-    exact ⟨div_nonneg hc0 h3.le, h1.le⟩
-  have hAY : (Y : ℝ) + 1 ≤ A := by rw [hA]; push_cast; linarith [Nat.cast_nonneg (α := ℝ) i₀]
-  have hY0 : (0 : ℝ) ≤ Y := Nat.cast_nonneg _
-  -- the lower and upper envelopes
-  have tB1 := tendsto_comp_of_contOn hB hxT (hshift (-(Y : ℝ))) (hmemx _ (by linarith))
-  have tD1 := tendsto_comp_of_contOn hD hxT (hshift 1) (hmemx _ (by linarith))
-  have tB2 := tendsto_comp_of_contOn hB hxT (hshift 0) (hmemx _ (by linarith))
-  have tD2 := tendsto_comp_of_contOn hD hxT (hshift (1 - (Y : ℝ))) (hmemx _ (by linarith))
-  have sB1 := tendsto_comp_of_contOn hB h0T (hc ((A : ℝ) - Y)) (hmem0 _ (by linarith))
-  have sD1 := tendsto_comp_of_contOn hD h0T (hc ((A : ℝ) + 1)) (hmem0 _ (by linarith))
-  have sB2 := tendsto_comp_of_contOn hB h0T (hc (A : ℝ)) (hmem0 _ (by linarith))
-  have sD2 := tendsto_comp_of_contOn hD h0T (hc ((A : ℝ) + 1 - Y)) (hmem0 _ (by linarith))
+    filter_upwards [(hV.const_div_atTop (A : ℝ)).eventually_lt hi hx, hVpos] with t ht hpos
+    exact_mod_cast ((div_lt_div_iff_of_pos_right hpos).mp ht).le
+  have hshift (c : ℝ) : Tendsto (fun t => ((is t : ℝ) + c) / Vs t) l (𝓝 x) := by
+    simpa only [add_div, add_zero] using hi.add (hV.const_div_atTop c)
+  have hmem := Icc_mem_nhds hx (lt_add_one x)
+  have hB := (primB_contOn h (by linarith : 0 ≤ x + 1)).continuousAt hmem
+  have hD := (primD_contOn h (by linarith : 0 ≤ x + 1)).continuousAt hmem
+  have tB1 := hB.tendsto.comp (hshift (-(Y : ℝ)))
+  have tD1 := hD.tendsto.comp (hshift 1)
+  have tB2 := hB.tendsto.comp hi
+  have tD2 := hD.tendsto.comp (hshift (1 - (Y : ℝ)))
+  have hAY : (Y : ℝ) ≤ A := by exact_mod_cast (show Y ≤ A by omega)
+  have sB1 := tendsto_comp_const_div (primB_contOn h zero_le_one) hV (sub_nonneg.mpr hAY)
+  have sD1 := tendsto_comp_const_div (primD_contOn h zero_le_one) hV
+    (show 0 ≤ (A : ℝ) + 1 by positivity)
+  have sB2 := tendsto_comp_const_div (primB_contOn h zero_le_one) hV (Nat.cast_nonneg A)
+  have sD2 := tendsto_comp_const_div (primD_contOn h zero_le_one) hV
+    (show 0 ≤ (A : ℝ) + 1 - Y by linarith)
   have hpA := (tendsto_psum_div h hclass A).comp hV
   rw [primB_zero] at sB1 sB2
   rw [primD_zero] at sD1 sD2
@@ -1170,35 +1085,14 @@ private lemma tendsto_psum (h : Hyp N κ) {i₀ : ℕ}
   have lowT := hpA.add ((tB1.sub sB1).sub (tD1.sub sD1))
   have upT := hpA.add ((tB2.sub sB2).sub (tD2.sub sD2))
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' lowT upT ?_ ?_
-  · filter_upwards [hlarge, hVpos] with t h1 h2
-    obtain ⟨hl, -⟩ := sum_lr_bounds h h2 i₀ (is t) h1
-    have hsplit : psum N κ (Vs t) i₀ (is t) = psum N κ (Vs t) i₀ A +
-        ∑ j ∈ Finset.Ico A (is t), lr N κ (Vs t) i₀ j := by
-      rw [psum, psum, Finset.sum_Ico_consecutive _ (by omega) h1]
-    have e1 : ((is t : ℝ) + -(Y : ℝ)) = (is t : ℝ) - Y := by ring
-    simp only [Function.comp_apply, e1]
-    set S := ∑ j ∈ Finset.Ico A (is t), lr N κ (Vs t) i₀ j
-    have key : (primB N κ (((is t : ℝ) - Y) / Vs t) - primB N κ (((A : ℝ) - Y) / Vs t)) -
-        (primD N κ (((is t : ℝ) + 1) / Vs t) - primD N κ (((A : ℝ) + 1) / Vs t)) ≤ S / Vs t := by
-      rw [← hY, ← hA] at hl; rw [le_div_iff₀ h2]; linarith
-    rw [hsplit]
-    have hd := add_div (psum N κ (Vs t) i₀ A) S (Vs t)
-    linarith
-  · filter_upwards [hlarge, hVpos] with t h1 h2
-    obtain ⟨-, hu⟩ := sum_lr_bounds h h2 i₀ (is t) h1
-    have hsplit : psum N κ (Vs t) i₀ (is t) = psum N κ (Vs t) i₀ A +
-        ∑ j ∈ Finset.Ico A (is t), lr N κ (Vs t) i₀ j := by
-      rw [psum, psum, Finset.sum_Ico_consecutive _ (by omega) h1]
-    have e2 : ((is t : ℝ) + 0) = (is t : ℝ) := by ring
-    have e3 : ((is t : ℝ) + (1 - (Y : ℝ))) = (is t : ℝ) + 1 - Y := by ring
-    simp only [Function.comp_apply, e2, e3]
-    set S := ∑ j ∈ Finset.Ico A (is t), lr N κ (Vs t) i₀ j
-    have key : S / Vs t ≤ (primB N κ ((is t : ℝ) / Vs t) - primB N κ ((A : ℝ) / Vs t)) -
-        (primD N κ (((is t : ℝ) + 1 - Y) / Vs t) - primD N κ (((A : ℝ) + 1 - Y) / Vs t)) := by
-      rw [← hY, ← hA] at hu; rw [div_le_iff₀ h2]; linarith
-    rw [hsplit]
-    have hd := add_div (psum N κ (Vs t) i₀ A) S (Vs t)
-    linarith
+  · filter_upwards [hlarge, hVpos] with t hiA hpos
+    simp only [Function.comp_apply, ← sub_eq_add_neg]
+    rw [psum_split (A := A) (by omega) hiA, add_div (psum N κ (Vs t) i₀ A)]
+    exact add_le_add le_rfl ((le_div_iff₀' hpos).mpr (sum_lr_bounds h hpos i₀ (is t) hiA).1)
+  · filter_upwards [hlarge, hVpos] with t hiA hpos
+    simp only [Function.comp_apply, ← add_sub_assoc (is t : ℝ) 1]
+    rw [psum_split (A := A) (by omega) hiA, add_div (psum N κ (Vs t) i₀ A)]
+    exact add_le_add le_rfl ((div_le_iff₀' hpos).mpr (sum_lr_bounds h hpos i₀ (is t) hiA).2)
 
 end Limits
 
@@ -1360,11 +1254,9 @@ private lemma eventually_log_Z_lt (h : Hyp N κ) {i₀ : ℕ}
   set K := (1 - θ)⁻¹ with hK
   have hK0 : 0 < K := inv_pos.mpr (by linarith)
   -- eventual facts
-  have hinv : Tendsto (fun V : ℝ => V⁻¹) atTop (𝓝 0) := tendsto_inv_atTop_zero
-  have hcdiv : ∀ c : ℝ, Tendsto (fun V : ℝ => c / V) atTop (𝓝 0) := fun c => by
-    simpa [div_eq_mul_inv] using hinv.const_mul c
   have E1 : ∀ᶠ V : ℝ in atTop, max (Y : ℝ) (C + K + 1) ≤ V := eventually_ge_atTop _
-  have E2 : ∀ᶠ V : ℝ in atTop, (Y : ℝ) / V < δ := (hcdiv Y).eventually (gt_mem_nhds hδ0)
+  have E2 : ∀ᶠ V : ℝ in atTop, (Y : ℝ) / V < δ :=
+    (tendsto_id.const_div_atTop (Y : ℝ)).eventually (gt_mem_nhds hδ0)
   have E3 : ∀ᶠ V : ℝ in atTop, (∑ j ∈ Finset.Ico i₀ A, |lr N κ V i₀ j|) / V < η := by
     have ht : Tendsto (fun V : ℝ => ∑ j ∈ Finset.Ico i₀ A, |lr N κ V i₀ j / V|) atTop (𝓝 0) := by
       have := tendsto_finsetSum (Finset.Ico i₀ A) (fun j hj => (tendsto_lr_div h hclass
@@ -1375,20 +1267,15 @@ private lemma eventually_log_Z_lt (h : Hyp N κ) {i₀ : ℕ}
     refine lt_of_le_of_lt (le_of_eq ?_) h1
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [abs_div, abs_of_pos h2]
-  have h01 : (0 : ℝ) ∈ Icc 0 1 := ⟨le_rfl, zero_le_one⟩
-  have hmem : ∀ c : ℝ, 0 ≤ c → ∀ᶠ V : ℝ in atTop, c / V ∈ Icc (0 : ℝ) 1 := fun c hc0 => by
-    filter_upwards [(hcdiv c).eventually (gt_mem_nhds one_pos), eventually_gt_atTop 0] with V h1 h2
-    exact ⟨div_nonneg hc0 h2.le, h1.le⟩
   have hAY : (Y : ℝ) + 1 ≤ A := by rw [hA]; push_cast; linarith [Nat.cast_nonneg (α := ℝ) i₀]
   have E4 : ∀ᶠ V : ℝ in atTop, -primB N κ ((A : ℝ) / V) < η := by
-    have := tendsto_comp_of_contOn (primB_contOn h zero_le_one) h01 (hcdiv A)
-      (hmem _ (Nat.cast_nonneg _))
+    have := tendsto_comp_const_div (primB_contOn h zero_le_one) tendsto_id (Nat.cast_nonneg A)
     rw [primB_zero] at this
     filter_upwards [this.neg.eventually (gt_mem_nhds (by simpa using hη0))] with V hV
     exact hV
   have E5 : ∀ᶠ V : ℝ in atTop, primD N κ (((A : ℝ) + 1 - Y) / V) < η := by
-    have := tendsto_comp_of_contOn (primD_contOn h zero_le_one) h01 (hcdiv ((A : ℝ) + 1 - Y))
-      (hmem _ (by linarith))
+    have := tendsto_comp_const_div (primD_contOn h zero_le_one) tendsto_id
+      (show 0 ≤ (A : ℝ) + 1 - Y by linarith)
     rw [primD_zero] at this
     exact this.eventually (gt_mem_nhds hη0)
   have E6 : ∀ᶠ V : ℝ in atTop, A ≤ ⌈C * V⌉₊ := by
@@ -1428,9 +1315,6 @@ private lemma eventually_log_Z_lt (h : Hyp N κ) {i₀ : ℕ}
       linarith
     · obtain ⟨-, hu⟩ := sum_lr_bounds h hV0 i₀ i hiA
       rw [← hYdef, ← hA] at hu
-      have hsplit : psum N κ V i₀ i = psum N κ V i₀ A +
-          ∑ j ∈ Finset.Ico A i, lr N κ V i₀ j := by
-        rw [psum, psum, Finset.sum_Ico_consecutive _ (by omega) hiA]
       have hpA : psum N κ V i₀ A < η * V := lt_of_le_of_lt (hsmall A (by omega) le_rfl) hsmallV
       have hi_le : (i : ℝ) ≤ C * V + 1 := by
         have : (i : ℝ) ≤ jC := by exact_mod_cast hiC
@@ -1465,7 +1349,7 @@ private lemma eventually_log_Z_lt (h : Hyp N κ) {i₀ : ℕ}
           M + 3 * η := by linarith
       have hVbr := mul_le_mul_of_nonneg_left hbr hV0.le
       have e : V * (M + 4 * η) = V * (M + 3 * η) + η * V := by ring
-      rw [hsplit]
+      rw [psum_split (A := A) (by omega) hiA]
       linarith
   -- (U2) the tail
   have U2 : ∀ j, jC ≤ j → lr N κ V i₀ j ≤ Real.log θ := by
@@ -1497,10 +1381,7 @@ private lemma eventually_log_Z_lt (h : Hyp N κ) {i₀ : ℕ}
   have hZle : ∑' i, wt N κ V i₀ i ≤ Real.exp (V * (M + 4 * η)) * (jC + K) := by
     rw [← tsum_pow_sub hθ0.le hθ1 jC, ← tsum_mul_left]
     exact hs.tsum_le_tsum U3 ((summable_pow_sub hθ0.le hθ1 jC).mul_left _)
-  have hZpos : 0 < ∑' i, wt N κ V i₀ i := by
-    have := hs.le_tsum i₀ (fun j _ => wt_nonneg _ _ _)
-    rw [wt_of_le le_rfl] at this
-    exact lt_of_lt_of_le (Real.exp_pos _) this
+  have hZpos := hs.tsum_pos (wt_nonneg _ _) i₀ (by rw [wt_of_le le_rfl]; positivity)
   have hjK : 0 < (jC : ℝ) + K := by positivity
   have hlogZ : Real.log (∑' i, wt N κ V i₀ i) ≤ V * (M + 4 * η) + Real.log ((jC : ℝ) + K) := by
     have := Real.log_le_log hZpos hZle

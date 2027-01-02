@@ -18,7 +18,7 @@ import Mathlib.Analysis.InnerProductSpace.StarOrder
 import Mathlib.Analysis.InnerProductSpace.l2Space
 import Mathlib.Analysis.Normed.Lp.lpHolder
 import Mathlib.Analysis.Normed.Module.HahnBanach
-import Mathlib.Tactic.Positivity
+import MathlibExt.Analysis.CStarAlgebra.HilbertDirectSum
 
 @[expose] public section
 
@@ -36,68 +36,6 @@ GNS spaces of all positive linear functionals. -/
 private noncomputable abbrev UH (A : Type u) [CStarAlgebra A] [PartialOrder A]
     [StarOrderedRing A] : Type u :=
   ↥(lp (fun f : A →ₚ[ℂ] ℂ => f.GNS) 2)
-
-/-- The operator of the universal representation at `a`: acts as `f.gnsStarAlgHom a` in each
-component `f`. Uniformly bounded by `‖a‖`. -/
-private noncomputable def repOp (A : Type u) [CStarAlgebra A] [PartialOrder A]
-    [StarOrderedRing A] (a : A) : (UH A) →L[ℂ] (UH A) :=
-  lp.mapCLM 2 (fun f => f.gnsStarAlgHom a) (K := ‖a‖) (by positivity)
-    (fun f => NonUnitalStarAlgHom.norm_apply_le (f.gnsStarAlgHom) a)
-
-/-- Componentwise action of `repOp`. -/
-private theorem repOp_apply (A : Type u) [CStarAlgebra A] [PartialOrder A]
-    [StarOrderedRing A] (a : A) (x : UH A) (f : A →ₚ[ℂ] ℂ) :
-    (repOp A a x) f = f.gnsStarAlgHom a (x f) := rfl
-
-/-- Two operators on `UH A` agree if all their components agree. -/
-private theorem repOp_ext (A : Type u) [CStarAlgebra A] [PartialOrder A]
-    [StarOrderedRing A] (X Y : (UH A) →L[ℂ] (UH A))
-    (h : ∀ (x : UH A) (f : A →ₚ[ℂ] ℂ), (X x) f = (Y x) f) : X = Y :=
-  ContinuousLinearMap.ext fun x => lp.ext (funext fun f => h x f)
-
-/-- The universal GNS representation as a star-algebra homomorphism. -/
-private noncomputable def repHom (A : Type u) [CStarAlgebra A] [PartialOrder A]
-    [StarOrderedRing A] : A →⋆ₐ[ℂ] ((UH A) →L[ℂ] (UH A)) where
-  toFun a := repOp A a
-  map_one' := by
-    apply repOp_ext A
-    intro x f
-    simp only [repOp_apply, map_one, one_apply_eq_self]
-  map_mul' := by
-    intro a b
-    apply repOp_ext A
-    intro x f
-    simp [repOp_apply]
-  map_zero' := by
-    apply repOp_ext A
-    intro x f
-    simp [repOp_apply]
-  map_add' := by
-    intro a b
-    apply repOp_ext A
-    intro x f
-    simp [repOp_apply]
-  commutes' := by
-    intro r
-    apply repOp_ext A
-    intro x f
-    rw [repOp_apply, AlgHomClass.commutes (f.gnsStarAlgHom) r]
-    simp [Algebra.algebraMap_eq_smul_one]
-  map_star' := by
-    intro a
-    show repOp A (star a) = star (repOp A a)
-    rw [ContinuousLinearMap.star_eq_adjoint]
-    refine (ContinuousLinearMap.eq_adjoint_iff _ _).mpr ?_
-    intro x y
-    rw [lp.inner_eq_tsum, lp.inner_eq_tsum]
-    refine tsum_congr fun f => ?_
-    rw [repOp_apply, repOp_apply]
-    have hcomp : f.gnsStarAlgHom (star a)
-        = ContinuousLinearMap.adjoint (f.gnsStarAlgHom a) := by
-      rw [← ContinuousLinearMap.star_eq_adjoint]
-      exact map_star _ _
-    rw [hcomp]
-    exact ContinuousLinearMap.adjoint_inner_left _ _ _
 
 /-- Key analytic input: for `c ≠ 0` there is a positive linear functional attaining the
 norm at `star c * c`. -/
@@ -177,23 +115,19 @@ private theorem exists_posMap_norm (A : Type u) [CStarAlgebra A] [PartialOrder A
   refine ⟨PositiveLinearMap.mk g.toLinearMap (by exact hmon), ?_⟩
   exact hgb
 
-/-- Componentwise action of `repHom`. -/
-private theorem repHom_apply (A : Type u) [CStarAlgebra A] [PartialOrder A]
-    [StarOrderedRing A] (a : A) (x : UH A) (f : A →ₚ[ℂ] ℂ) :
-    ((repHom A a) x) f = f.gnsStarAlgHom a (x f) :=
-  repOp_apply A a x f
-
 /-- The universal representation kills only zero. -/
 private theorem repHom_eq_zero (A : Type u) [CStarAlgebra A] [PartialOrder A]
-    [StarOrderedRing A] (c : A) (hc : repHom A c = 0) : c = 0 := by
+    [StarOrderedRing A] (c : A)
+    (hc : StarAlgHom.hilbertDirectSum (H := fun f : A →ₚ[ℂ] ℂ => f.GNS)
+      (fun f => f.gnsStarAlgHom) c = 0) : c = 0 := by
   classical
   by_cases hc0 : c = 0
   · exact hc0
   · obtain ⟨f, hf⟩ := exists_posMap_norm A c hc0
-    have h0 : ((repHom A c) (lp.single 2 f (↑(f.toPreGNS 1) : f.GNS))) f = 0 := by
-      rw [hc]
-      simp
-    rw [repHom_apply, lp.single_apply_self] at h0
+    have h0 := congrArg (fun T : UH A →L[ℂ] UH A =>
+      T (lp.single 2 f (↑(f.toPreGNS 1) : f.GNS)) f) hc
+    simp only [StarAlgHom.hilbertDirectSum_apply, lp.single_apply_self,
+      zero_apply, lp.coeFn_zero, Pi.zero_apply] at h0
     have h1 : f.gnsStarAlgHom c (↑(f.toPreGNS 1) : f.GNS)
         = (↑(f.toPreGNS c) : f.GNS) := by
       change f.gnsNonUnitalStarAlgHom c (↑(f.toPreGNS 1) : f.GNS) = _
@@ -223,12 +157,12 @@ private theorem repHom_eq_zero (A : Type u) [CStarAlgebra A] [PartialOrder A]
 
 /-- The universal representation is injective. -/
 private theorem repHom_injective (A : Type u) [CStarAlgebra A] [PartialOrder A]
-    [StarOrderedRing A] : Function.Injective (repHom A) := by
+    [StarOrderedRing A] : Function.Injective (StarAlgHom.hilbertDirectSum
+      (H := fun f : A →ₚ[ℂ] ℂ => f.GNS) (fun f => f.gnsStarAlgHom)) := by
   intro x y hxy
-  have h0 : repHom A (x - y) = 0 := by
-    rw [map_sub, hxy, sub_self]
-  have hxy0 : x - y = 0 := repHom_eq_zero A _ h0
-  exact sub_eq_zero.mp hxy0
+  apply sub_eq_zero.mp
+  apply repHom_eq_zero A
+  rw [map_sub, hxy, sub_self]
 
 set_option linter.unusedVariables false in
 /--
@@ -250,9 +184,10 @@ theorem cStarAlgebra_gelfandNaimark
       Function.Injective π ∧ ∀ a : A, ‖π a‖ = ‖a‖ := by
   let := CStarAlgebra.spectralOrder A
   let := CStarAlgebra.spectralOrderedRing A
-  exact ⟨UH A, inferInstance, inferInstance, inferInstance, repHom A,
-    repHom_injective A,
-    fun a => NonUnitalStarAlgHom.norm_map (repHom A) (repHom_injective A) a⟩
+  let π := StarAlgHom.hilbertDirectSum (H := fun f : A →ₚ[ℂ] ℂ => f.GNS)
+    (fun f => f.gnsStarAlgHom)
+  exact ⟨UH A, inferInstance, inferInstance, inferInstance, π, repHom_injective A,
+    fun a => NonUnitalStarAlgHom.norm_map π (repHom_injective A) a⟩
 
 end MathlibExt.Analysis.CStarAlgebra.LandmarkWanted
 end

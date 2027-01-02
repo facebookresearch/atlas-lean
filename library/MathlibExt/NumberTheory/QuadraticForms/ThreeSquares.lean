@@ -38,16 +38,16 @@ def threeSquareRepresentationCount (n : ℕ) : ℕ :=
 
 /-- **Numbers congruent to 7 modulo 8 are not sums of three squares.** For a natural number $m$,
 let $r_3(m)$ denote the number of ordered triples of integers $(x, y, z)$ with
-$x^2 + y^2 + z^2 = m$. For every positive natural number $n$ with $n \equiv 7 \pmod 8$,
+$x^2 + y^2 + z^2 = m$. For every natural number $n$ with $n \equiv 7 \pmod 8$ (which is
+necessarily positive),
 $r_3(n) = 0$. This is the case $n \equiv 7 \pmod 8$ of Gauss's formula for $r_3$.
 
 Source: arXiv:2307.05244
     `main.tex` lines 191-199 (span SHA-256
     `39c31ed010dd887f8865ff9c7c36f814bf598c58f691b2954a6d0f62ad1fc1e2`). -/
 theorem threeSquareRepresentationCount_eq_zero_of_mod_eight_eq_seven
-    (n : ℕ) (hn : 0 < n) (h : n % 8 = 7) :
+    (n : ℕ) (h : n % 8 = 7) :
     threeSquareRepresentationCount n = 0 := by
-  have _hn : 0 < n := hn
   have key : ∀ a b c : ZMod 8, a ^ 2 + b ^ 2 + c ^ 2 ≠ 7 := by decide
   have h8 : ((8 : ℕ) : ZMod 8) = 0 := by decide
   have hn7 : ((n : ℕ) : ZMod 8) = 7 := by

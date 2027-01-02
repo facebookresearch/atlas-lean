@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Analysis.Normed.Group.AddCircle
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Nat.Totient
 public import Mathlib.NumberTheory.ArithmeticFunction.Moebius
@@ -20,7 +21,9 @@ open scoped BigOperators
 
 namespace MathlibExt.NumberTheory.PrimeCounting
 
-private theorem btFareySpacing (a b r s z : ℕ) (hr : 0 < r) (hs : 0 < s)
+/-- For naturals `a < r` and `b < s` with positive denominators, `s ≤ z` and `a * s ≠ b * r`,
+the distance between `a / r` and `b / s` on the unit circle `ℝ / ℤ` is at least `1 / (r * z)`. -/
+public theorem btFareySpacing (a b r s z : ℕ) (hr : 0 < r) (hs : 0 < s)
     (har : a < r) (hbs : b < s) (hsz : s ≤ z)
     (hne : a * s ≠ b * r) :
     1 / ((r : ℝ) * z) ≤

@@ -12,12 +12,12 @@ In a commutative ring with $1\ne0$ and prime absorbance, each descending chain o
 
 ## Proof depends on
 
-- [Two topological tests for prime absorbance](open-sets-and-flat-topology.md)
+- [Noetherianity of the inverse topology detects prime absorbance](noetherianity-of-the-inverse-topology-detects-prime-absorbance.md)
 - [The radical of an ideal is the intersection of the prime ideals containing it](../../../../commutative-rings/ideals-and-ideal-operations/products-and-powers-of-ideals/radical-intersection-primes.md)
 
 ## Expansion
 
-A descending chain of primes gives a descending chain of flat-closed sets $\Lambda(\mathfrak p)$. In the second case the sets $V(I)$ form an ascending chain of flat opens by finite generation. Recover equality of the ideals from equality of the sets using radicality. The link between point closures and prime containment in the flat topology remains to be supplied.
+A descending chain of primes gives a descending chain of flat-closed sets $\Lambda(\mathfrak p)$. In the second case the sets $V(I)$ form an ascending chain of flat opens by finite generation. Recover equality of the ideals from equality of the sets using radicality. Identify $\Lambda(\mathfrak p)$ with the closure of $\{\mathfrak p\}$ in the flat topology.
 
 ## Sources
 

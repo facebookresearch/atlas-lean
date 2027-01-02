@@ -49,7 +49,7 @@ The instance format (a nonempty list of distinct integer points, each coordinate
 `(p, q)` of naturals standing for `p - q`, and `B`) and its well-formedness are those of
 GEOMETRIC TRAVELING SALESMAN; the question is TRAVELING SALESMAN
 (`WantedExt.Complexity.NPComplete.TspWanted`) on the matrix of pairwise `L∞` distances, as in
-`RectilinearTravelingSalesmanWanted` for `L₁`.
+`RectilinearTravelingSalesmanDefs` for `L₁`.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and

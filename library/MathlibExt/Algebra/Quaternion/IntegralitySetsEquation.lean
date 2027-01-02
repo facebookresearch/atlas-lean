@@ -39,11 +39,10 @@ reduced norm $1$. With $S_{a,b} = -S_{a,b}$ (`QuaternionAlgebra.neg_mem_reducedT
 $t = (-2x_1) + (2x_1 + t - n) + n$ is then an element of $T_{a,b}$, and conversely. The source takes
 $a, b \in \mathbb{Q}^\times$; the statement holds for all $a, b$.
 
-Source: B. Poonen, "Characterizing integers among rational numbers with a universal-existential
-formula", Amer. J. Math. 131 (2009), 675–682, proof of Theorem 4.1, p. 4 of the author's version
-with the corrections of April 15, 2019 (<https://math.mit.edu/~poonen/papers/ae.pdf>): "Next we
-solve $2x_1 + 2y_1 + n - t = 0$ for $y_1$ to eliminate $y_1$, and we clear denominators. Finally,
-the quantifier for $n$ is unnecessary because $n$ takes on only finitely many values." The factor
+Source: [B. Poonen, *Characterizing integers among rational numbers with a universal-existential
+formula* (proof of Theorem 4.1, p. 4)][poonen2009characterizing], where $y_1$ is eliminated using
+$2x_1 + 2y_1 + n - t = 0$, denominators are cleared, and the quantifier over $n$ is dropped since
+$n$ has only finitely many values. The factor
 is as printed, $(n - t - 2x_1)^2$; it corresponds to $2y_1 = n - t - 2x_1$, which defines the same
 set as $2y_1 = t - n - 2x_1$ because $S_{a,b} = -S_{a,b}$. -/
 theorem mem_integralitySet_iff_exists_eq_zero (a b t : ℚ) :

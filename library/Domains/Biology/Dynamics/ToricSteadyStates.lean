@@ -17,7 +17,7 @@ import Mathlib.LinearAlgebra.Dual.Lemmas
 /-!
 # Positive toric steady states of mass-action systems
 
-For finitely many complexes and species, nonnegative reaction rates, and a basis of the
+For finitely many complexes and species, arbitrary real reaction rates, and a basis of the
 complex-to-species rate matrix's kernel whose supports partition the complexes (Condition 3.1),
 `exists_pos_steadyState_iff` characterizes existence of a positive steady state. Each support
 block must have a common sign (Condition 3.4), and the linear system for the logarithms of the
@@ -26,7 +26,7 @@ self-pairs contribute zero. The proof uses the disjoint supports to compute kern
 directly, the pointwise counterpart of the binomial description in Theorem 3.3.
 
 For a positive reference steady state, `pos_solutions_eq_monomial_image` gives a monomial
-parametrization of the positive binomial solutions assuming Conditions 3.1, 3.4 and 3.6. The
+parametrization of the positive binomial solutions assuming Condition 3.1 alone. The
 integer exponent matrix has independent rows and kernel spanned by the within-block exponent
 differences. The parametrization is injective on the positive parameter space.
 
@@ -155,19 +155,20 @@ private theorem log_monomial_div {x : S → ℝ} (hx : ∀ s, 0 < x s) (p q : S 
 
 /-- **Existence of positive toric steady states** (Pérez Millán–Dickenstein–Shiu–Conradi 2012,
 Theorem 3.8). For finitely many complexes (`[Fintype C]`) and species (`[Fintype S]`), complexes
-`y`, nonnegative rate constants `κ`, and a partition `part` with a basis `b` of `ker Σ` satisfying
-Condition 3.1, the mass-action system has a positive steady state if and only if Conditions 3.4
-and 3.6 hold.
+`y`, arbitrary real rate constants `κ` (no nonnegativity assumption on `κ` is needed), and a
+partition `part` with a basis `b` of `ker Σ` satisfying Condition 3.1, the mass-action system has
+a positive steady state if and only if Conditions 3.4 and 3.6 hold.
+
+Pérez Millán, Dickenstein, Shiu and Conradi (2012, Theorem 3.8) assume nonnegative rate
+constants `κ`; the general statement for arbitrary real rate constants `κ` is derived here.
 
 Source: M. Pérez Millán, A. Dickenstein, A. Shiu, C. Conradi, Bull. Math. Biol. 74 (2012)
 1027–1065, Theorem 3.8. -/
 theorem exists_pos_steadyState_iff (y : C → S → ℕ) {κ : C → C → ℝ}
-    (hκ : ∀ c c', 0 ≤ κ c c') {ι : Type*} (b : Module.Basis ι ℝ (LinearMap.ker (sigmaMap y κ)))
+    {ι : Type*} (b : Module.Basis ι ℝ (LinearMap.ker (sigmaMap y κ)))
     (part : C → ι) (h31 : Condition31 y κ b part) :
     (∃ x : S → ℝ, (∀ s, 0 < x s) ∧ massActionField y κ x = 0) ↔
       Condition34 b part ∧ Condition36 y b part := by
-  -- The rate-sign hypothesis specifies the mass-action setting; the kernel argument is algebraic.
-  have _ := hκ
   let w (x : S → ℝ) (c : C) : ℝ := ∏ s, x s ^ y c s
   have hwLog {x : S → ℝ} (hx : ∀ s, 0 < x s) (c c' : C) :
       Real.log (w x c / w x c') = ∑ s, Real.log (x s) * ((y c s : ℝ) - y c' s) :=
@@ -252,19 +253,24 @@ theorem solvesBinomials_iff_mem_ker (y : C → S → ℕ) {κ : C → C → ℝ}
 
 /-- **Monomial parametrization of the positive steady states** (Pérez Millán–Dickenstein–Shiu–
 Conradi 2012, Theorem 3.11). For finitely many complexes (`[Fintype C]`) and species
-(`[Fintype S]`), assume Conditions 3.1, 3.4 and 3.6, let `A : W → S → ℤ`, for a finite index set
+(`[Fintype S]`), assume Condition 3.1 (given a positive steady state `x̃`, neither rate
+nonnegativity nor separate Conditions 3.4 and 3.6 are needed), let `A : W → S → ℤ`, for a finite
+index set
 `W` (`[Fintype W]`), have linearly independent rows (rank `w = card W`) and kernel equal to the
 span of the differences `y_{c'} - y_c` for `c, c'` in a common block, and let `x̃` be a positive
 steady state. Then a positive `x` solves the binomial system (3.1) if and only if
 `x = (x̃_s ∏_{w : W} t_w ^ A_{ws})_s` for some positive `t : W → ℝ`, and this monomial map is
 injective on positive `t`.
 
+Pérez Millán, Dickenstein, Shiu and Conradi (2012, Theorem 3.11) assume nonnegative rate
+constants `κ` and Conditions 3.1, 3.4 and 3.6; the general statement assuming Condition 3.1
+alone (given a positive steady state `x̃`) for arbitrary real rate constants is derived here.
+
 Source: M. Pérez Millán, A. Dickenstein, A. Shiu, C. Conradi, Bull. Math. Biol. 74 (2012)
 1027–1065, Theorem 3.11. -/
 theorem pos_solutions_eq_monomial_image (y : C → S → ℕ) {κ : C → C → ℝ}
-    (hκ : ∀ c c', 0 ≤ κ c c') {ι : Type*} (b : Module.Basis ι ℝ (LinearMap.ker (sigmaMap y κ)))
-    (part : C → ι) (h31 : Condition31 y κ b part) (h34 : Condition34 b part)
-    (h36 : Condition36 y b part) {W : Type*} [Fintype W] (A : W → S → ℤ)
+    {ι : Type*} (b : Module.Basis ι ℝ (LinearMap.ker (sigmaMap y κ)))
+    (part : C → ι) (h31 : Condition31 y κ b part) {W : Type*} [Fintype W] (A : W → S → ℤ)
     (hA : LinearIndependent ℝ fun w s => (A w s : ℝ))
     (hker : ∀ v : S → ℝ, (∀ w, ∑ s, (A w s : ℝ) * v s = 0) ↔
       v ∈ Submodule.span ℝ {u | ∃ c c', part c = part c' ∧ u = fun s => (y c' s : ℝ) - y c s})
@@ -275,10 +281,6 @@ theorem pos_solutions_eq_monomial_image (y : C → S → ℕ) {κ : C → C → 
     ∀ t t' : W → ℝ, (∀ w, 0 < t w) → (∀ w, 0 < t' w) →
       (fun s => x₀ s * ∏ w, t w ^ A w s) = (fun s => x₀ s * ∏ w, t' w ^ A w s) → t = t' := by
   classical
-  -- The positive reference state supplies the ratios used in this argument.
-  have _ := hκ
-  have _ := h34
-  have _ := h36
   let M : Matrix W S ℝ := fun w s => (A w s : ℝ)
   let dprod (v : S → ℝ) : Module.Dual ℝ (S → ℝ) := dotProductBilin ℝ ℝ v
   let rows (u : W → ℝ) (s : S) := ∑ w, u w * (A w s : ℝ)

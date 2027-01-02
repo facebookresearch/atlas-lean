@@ -49,40 +49,22 @@ noncomputable def eraseSuccAbove
       x = r ∨ ∃ y ∈ s, r.succAbove y = x := by
   change x ∈ insert r (s.val.map r.succAboveEmb) ↔ _
   rw [Finset.mem_insert, Finset.mem_map]
-  constructor
-  · rintro (rfl | ⟨y, hy, rfl⟩)
-    · exact Or.inl rfl
-    · exact Or.inr ⟨y, hy, rfl⟩
-  · rintro (rfl | ⟨y, hy, rfl⟩)
-    · exact Or.inl rfl
-    · exact Or.inr ⟨y, hy, rfl⟩
+  rfl
 
 @[simp] theorem mem_eraseSuccAbove_iff
     (s : Set.powersetCard (Fin (n + 1)) (k + 1))
     (r : Fin (n + 1)) (hr : r ∈ s) (x : Fin n) :
     x ∈ eraseSuccAbove s r hr ↔ r.succAbove x ∈ s := by
   change x ∈ (s.val.erase r).preimage r.succAbove Fin.succAbove_right_injective.injOn ↔ _
-  rw [Finset.mem_preimage, Finset.mem_erase]
-  constructor
-  · rintro ⟨_, hmem⟩
-    exact hmem
-  · intro hmem
-    exact ⟨Fin.succAbove_ne _ _, hmem⟩
+  rw [Finset.mem_preimage, Finset.mem_erase, and_iff_right (Fin.succAbove_ne r x)]
+  rfl
 
 @[simp] theorem eraseSuccAbove_insertSuccAbove (r : Fin (n + 1))
     (s : Set.powersetCard (Fin n) k) :
     eraseSuccAbove (insertSuccAbove r s) r (by simp) = s := by
   apply SetLike.ext
   intro x
-  rw [mem_eraseSuccAbove_iff, mem_insertSuccAbove_iff]
-  constructor
-  · rintro (heq | ⟨y, hy, heq⟩)
-    · exact absurd heq (Fin.succAbove_ne _ _)
-    · have hyx : y = x := Fin.succAbove_right_injective heq
-      rw [hyx] at hy
-      exact hy
-  · intro hx
-    exact Or.inr ⟨x, hx, rfl⟩
+  simp
 
 @[simp] theorem insertSuccAbove_eraseSuccAbove
     (s : Set.powersetCard (Fin (n + 1)) (k + 1))
@@ -113,30 +95,9 @@ theorem insertSuccAbove_injective (r : Fin (n + 1)) :
         Set.powersetCard (Fin n) k →
           Set.powersetCard (Fin (n + 1)) (k + 1)) := by
   intro a b h
-  apply SetLike.ext
-  intro x
-  have hmem : r.succAbove x ∈ insertSuccAbove r a ↔
-    r.succAbove x ∈ insertSuccAbove r b := by rw [h]
-  rw [mem_insertSuccAbove_iff, mem_insertSuccAbove_iff] at hmem
-  have hne : r.succAbove x ≠ r := Fin.succAbove_ne _ _
-  simp only [hne, false_or] at hmem
-  have ha : (∃ y ∈ a, r.succAbove y = r.succAbove x) ↔ x ∈ a := by
-    constructor
-    · rintro ⟨y, hy, heq⟩
-      have hyx : y = x := Fin.succAbove_right_injective heq
-      rw [hyx] at hy
-      exact hy
-    · intro hx
-      exact ⟨x, hx, rfl⟩
-  have hb : (∃ y ∈ b, r.succAbove y = r.succAbove x) ↔ x ∈ b := by
-    constructor
-    · rintro ⟨y, hy, heq⟩
-      have hyx : y = x := Fin.succAbove_right_injective heq
-      rw [hyx] at hy
-      exact hy
-    · intro hx
-      exact ⟨x, hx, rfl⟩
-  exact ha.symm.trans (hmem.trans hb)
+  apply Subtype.ext
+  apply Finset.map_injective r.succAboveEmb
+  exact (Finset.insert_right_inj (a := r) (by simp) (by simp)).mp (congrArg Subtype.val h)
 
 theorem map_comp {γ : Type*} (f : α ↪ β) (g : β ↪ γ)
     (s : Set.powersetCard α n) :
@@ -152,24 +113,12 @@ theorem map_comp {γ : Type*} (f : α ↪ β) (g : β ↪ γ)
 @[simp] theorem map_equiv_left_inv (e : α ≃ β)
     (s : Set.powersetCard α n) :
     map n e.symm.toEmbedding (map n e.toEmbedding s) = s := by
-  rw [← map_comp]
-  have h : e.toEmbedding.trans e.symm.toEmbedding =
-    Function.Embedding.refl α := by
-    apply Function.Embedding.ext
-    intro x
-    simp
-  rw [h, map_refl]
+  rw [← map_comp, Function.Embedding.equiv_toEmbedding_trans_symm_toEmbedding, map_refl]
 
 @[simp] theorem map_equiv_right_inv (e : α ≃ β)
     (s : Set.powersetCard β n) :
     map n e.toEmbedding (map n e.symm.toEmbedding s) = s := by
-  rw [← map_comp]
-  have h : e.symm.toEmbedding.trans e.toEmbedding =
-    Function.Embedding.refl β := by
-    apply Function.Embedding.ext
-    intro x
-    simp
-  rw [h, map_refl]
+  exact map_equiv_left_inv e.symm s
 
 noncomputable def mapEquiv (n : ℕ) (e : α ≃ β) : Set.powersetCard α n ≃ Set.powersetCard β n where
   toFun := Set.powersetCard.map n e.toEmbedding
@@ -206,13 +155,7 @@ noncomputable def mapEquiv (n : ℕ) (e : α ≃ β) : Set.powersetCard α n ≃
 theorem mem_map_iff (f : α ↪ β)
     (s : Set.powersetCard α n) (y : β) :
     y ∈ map n f s ↔ ∃ x ∈ s, f x = y := by
-  change y ∈ s.val.map f ↔ _
-  rw [Finset.mem_map]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact ⟨x, hx, rfl⟩
-  · rintro ⟨x, hx, rfl⟩
-    exact ⟨x, hx, rfl⟩
+  exact mem_map_iff_mem_range n f s y
 
 theorem map_orderEmbOfFin_comp [LinearOrder α] {l : ℕ}
     (T : Set.powersetCard α k) (S : Set.powersetCard (Fin k) l) :

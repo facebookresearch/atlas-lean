@@ -9,7 +9,11 @@ Powers of a sufficiently large base $K$ act as a symbolic lexicographic perturba
 ## Depends on
 
 - [Best response polytopes of a bimatrix game](best-response-polytopes-of-a-bimatrix-game.md)
-- [Completely labelled vertex pairs are exactly the Nash equilibria](completely-labelled-vertex-pairs-are-exactly-the-nash-equilibria.md)
+- [Nash equilibrium of a bimatrix game](../is-bimatrix-nash.md)
+
+## Proof depends on
+
+- [Nash equilibria as completely labelled pairs of best response regions](completely-labelled-vertex-pairs-are-exactly-the-nash-equilibria.md)
 
 ## Sources
 

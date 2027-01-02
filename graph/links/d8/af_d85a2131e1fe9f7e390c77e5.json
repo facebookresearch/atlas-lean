@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/concurrency-logics/owicki-gries-proof-outlines/interference-freedom-of-proof-outlines.md"}], "id": "af_d85a2131e1fe9f7e390c77e5", "object": [{"location": {"declaration": "Cslib.IMP.OwickiGries.InterferenceFree"}}]}

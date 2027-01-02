@@ -17,7 +17,10 @@ Without common knowledge, the reduction axioms allow elimination of action modal
 - [Action-friendly modal logics](action-friendly-logic.md)
 - [Reduction axioms for epistemic action logic](reduction-axioms.md)
 - [Theorems of epistemic action logic](derivable.md)
+- [Normality of a fixed action from Boolean reduction and necessitation](normality-of-a-fixed-action-from-boolean-reduction-and-necessitation.md)
+- [Simultaneous congruence at disjoint action formula positions](simultaneous-congruence-at-disjoint-action-formula-positions.md)
 - [Reduction theorem for epistemic action logic](reduction-theorem.md)
+- [Soundness of epistemic action logic](soundness.md)
 - [Soundness and completeness for action-friendly logics](soundness-and-completeness.md)
 
 ## Common knowledge
@@ -25,6 +28,8 @@ Without common knowledge, the reduction axioms allow elimination of action modal
 - [Action-model formulas with common knowledge](common-knowledge-formula.md)
 - [Satisfaction of action-model formulas with common knowledge](common-knowledge-satisfaction.md)
 - [Axiomatizing action-model logic with common knowledge](common-knowledge-calculus.md)
+- [The action-model calculus with common knowledge](eal-c-calculus.md)
+- [Soundness and completeness of action-model logic with common knowledge](soundness-and-completeness-with-common-knowledge.md)
 
 ## Sources
 

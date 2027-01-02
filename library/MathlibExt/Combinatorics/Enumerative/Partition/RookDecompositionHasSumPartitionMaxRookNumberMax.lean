@@ -154,78 +154,26 @@ private theorem jacobi_product_value (q : ℂ) (hq : ‖q‖ < 1) (hq0 : q ≠ 0
   have hq2 : ‖q ^ 2‖ < 1 := by
     rw [norm_pow]
     exact pow_lt_one₀ (norm_nonneg q) hq two_ne_zero
-  have hq4 : ‖q ^ 4‖ < 1 := by
+  have hq4 : ‖(q ^ 2) ^ 2‖ < 1 := by
     rw [norm_pow]
-    exact pow_lt_one₀ (norm_nonneg q) hq (by decide)
-  let A := QPochhammer.qPochhammerInf (q ^ 2) (q ^ 2) hq2
-  let B := QPochhammer.qPochhammerInf (-q) q hq
-  let C := QPochhammer.qPochhammerInf (-q) (q ^ 4) hq4
-  let D := QPochhammer.qPochhammerInf (-(q ^ 3)) (q ^ 4) hq4
-  let E := QPochhammer.qPochhammerInf (-(q ^ 2)) (q ^ 2) hq2
-  have hA : HasProd (fun n : ℕ => 1 - q ^ (2 * n + 2)) A := by
-    apply (QPochhammer.hasProd_qPochhammerInf _ _ hq2).congr_fun
-    intro n
-    rw [← pow_mul, ← pow_add]
-    congr 2
-    omega
-  have hC : HasProd (fun n : ℕ => 1 + q ^ (4 * n + 1)) C := by
-    apply (QPochhammer.hasProd_qPochhammerInf _ _ hq4).congr_fun
-    intro n
-    simp only [neg_mul, sub_neg_eq_add, ← pow_mul]
-    rw [← pow_succ']
-  have hD : HasProd (fun n : ℕ => 1 + q ^ (4 * n + 3)) D := by
-    apply (QPochhammer.hasProd_qPochhammerInf _ _ hq4).congr_fun
-    intro n
-    simp only [neg_mul, sub_neg_eq_add, ← pow_mul, ← pow_add]
-    congr 2
-    omega
-  have hE : HasProd (fun n : ℕ => 1 + q ^ (2 * n + 2)) E := by
-    apply (QPochhammer.hasProd_qPochhammerInf _ _ hq2).congr_fun
-    intro n
-    simp only [neg_mul, sub_neg_eq_add, ← pow_mul, ← pow_add]
-    congr 2
-    omega
-  have hCD : HasProd (fun n : ℕ => 1 + q ^ (2 * n + 1)) (C * D) := by
-    apply HasProd.even_mul_odd
-    · convert hC using 1
-      ext n
-      congr 2
-      omega
-    · convert hD using 1
-      ext n
-      congr 2
-      omega
-  have hB : HasProd (fun n : ℕ => 1 + q ^ (n + 1)) ((C * D) * E) := by
-    apply HasProd.even_mul_odd
-    · exact hCD
-    · exact hE
-  have hB' : HasProd (fun n : ℕ => 1 + q ^ (n + 1)) B := by
-    apply (QPochhammer.hasProd_qPochhammerInf _ _ hq).congr_fun
-    intro n
-    simp [pow_succ']
-  have hBE : B = C * D * E := hB'.unique hB
-  have hp : HasProd (fun n : ℕ => (1 - (q ^ 2) ^ (2 * n + 2)) *
-        (1 + q * (q ^ 2) ^ (2 * n + 1)) * (1 + q⁻¹ * (q ^ 2) ^ (2 * n + 1)))
-      ((A * E) * D * C) := by
-    apply (((hA.mul hE).mul hD).mul hC).congr_fun
-    intro n
-    rw [← pow_mul, ← pow_mul]
-    have h1 : q * q ^ (2 * (2 * n + 1)) = q ^ (4 * n + 3) := by
-      rw [← pow_succ']
-      congr 1
-      omega
-    have h2 : q⁻¹ * q ^ (2 * (2 * n + 1)) = q ^ (4 * n + 1) := by
-      have he : 2 * (2 * n + 1) = (4 * n + 1) + 1 := by omega
-      rw [he, pow_succ', inv_mul_cancel_left₀ hq0]
-    rw [h1, h2]
-    have h3 : q ^ (2 * (2 * n + 2)) = (q ^ (2 * n + 2)) ^ 2 := by
-      rw [← pow_mul]
-      congr 1
-      omega
-    rw [h3]
-    ring
-  change _ = A * B
-  rw [hp.tprod_eq, hBE]
+    exact pow_lt_one₀ (norm_nonneg _) hq2 two_ne_zero
+  -- Separate the even exponents, then split the odd ones modulo four.
+  have hsplit := QPochhammer.qPochhammerInfRaw_split (-q) q hq 2
+  have hodd := QPochhammer.qPochhammerInfRaw_split (-q) (q ^ 2) hq2 2
+  simp only [Fin.prod_univ_two, Fin.val_zero, Fin.val_one, pow_zero, mul_one, pow_one]
+    at hsplit hodd
+  unfold QPochhammer.qPochhammerInf
+  rw [hsplit, hodd]
+  have hEvenMinus := QPochhammer.hasProd_qPochhammerInf (q ^ 2) (q ^ 2) hq2
+  have hOneModFour := QPochhammer.hasProd_qPochhammerInf (-q) ((q ^ 2) ^ 2) hq4
+  have hThreeModFour := QPochhammer.hasProd_qPochhammerInf (-q * q ^ 2) ((q ^ 2) ^ 2) hq4
+  have hEvenPlus := QPochhammer.hasProd_qPochhammerInf (-q * q) (q ^ 2) hq2
+  apply HasProd.tprod_eq
+  apply (hEvenMinus.mul ((hOneModFour.mul hThreeModFour).mul hEvenPlus)).congr_fun
+  intro n
+  have hinv : q⁻¹ * q ^ 2 = q := by rw [sq, inv_mul_cancel_left₀ hq0]
+  rw [pow_succ' (q ^ 2) (2 * n), ← mul_assoc q⁻¹, hinv, pow_add (q ^ 2) (2 * n),
+    pow_mul, pow_right_comm (q ^ 2) 2 n]
   ring
 
 private theorem jacobi_triangular_hasSum (q : ℂ) (hq : ‖q‖ < 1) (hq0 : q ≠ 0) :

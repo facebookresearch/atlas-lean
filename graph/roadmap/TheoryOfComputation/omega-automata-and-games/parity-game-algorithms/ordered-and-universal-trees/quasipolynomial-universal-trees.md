@@ -8,10 +8,6 @@ $$f(n, h) \le n \binom{h - 1 + \lfloor \log_2 n \rfloor}{\lfloor \log_2 n \rfloo
 
 which is quasipolynomial in $n$ and $h$, and polynomial in $n$ when $h = O(\log n)$ (Jurdziński and Lazić).
 
-## Depends on
-
-- [Universal trees](universal-trees.md)
-
 ## Sources
 
 - N. Fijalkow (ed.), *Games on Graphs: From Logic and Automata to Algorithms*, Cambridge University Press, 2026, doi:10.1017/9781009500678 (numbering of the version arXiv:2305.10546v2, 2025), Chapter 2 (J. Fearnley and N. Fijalkow, "Parity games"): Theorem 2.7 and its proof, and the bibliographic references of Chapter 2, which credit the succinct progress measures to Jurdziński and Lazić.

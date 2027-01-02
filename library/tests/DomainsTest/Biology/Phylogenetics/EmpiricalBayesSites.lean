@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.Phylogenetics.EmpiricalBayesSites
+import Domains.Biology.Phylogenetics.EmpiricalBayesSiteIdentification
 import Mathlib.Tactic.NormNum
 
 /-!
@@ -29,7 +29,10 @@ ratio `ω`, so the data carry no information about the classes:
   branch lengths and `κ`, rejects at no level below `1`, so no site is identified, although its
   BEB posterior probability of `ω > 1` exceeds the cutoff `1/4`; against a null model whose
   proportions sum to `1/2`, M2a is preferred at the level `9/10` and the site is identified;
-* the BEB posterior standard deviation of `ω` on the grid is `√(1171/1600)`.
+* the BEB posterior standard deviation of `ω` on the grid is `√(1171/1600)`;
+* for one site, the BEB posterior probability of `ω > 1` computed from the joint weights of
+  `empiricalBayes_siteIdentification` is `3/8` as well, and the joint test of `SiteModelJointLRT`
+  does not reject M1a in favour of M2a either.
 -/
 
 namespace DomainsTest.Biology.Phylogenetics.EmpiricalBayesSites
@@ -239,7 +242,8 @@ example {n : ℕ} (X : Fin n → Unit → Fin 2) (h : Fin n) :
 -- On the tree with one leaf the joint fits of M1a and M2a all have the log-likelihood
 -- `n log (1/2)`, so the test of M1a against M2a rejects at no level below `1`, and no site is
 -- identified, though the BEB posterior probability `3/8` of `ω > 1` exceeds the cutoff `1/4`.
-example {n : ℕ} (X : Fin n → Unit → Fin 2) (h : Fin n) {a : ℝ} (ha : a ∈ Set.Ioo (0 : ℝ) 1) :
+private theorem not_isIdentifiedSite {n : ℕ} (X : Fin n → Unit → Fin 2) (h : Fin n) {a : ℝ}
+    (ha : a ∈ Set.Ioo (0 : ℝ) 1) :
     ¬IsIdentifiedSite m1a m2a leafData false grid (fun _ => 1 / 2) X a (1 / 4) h := by
   rintro ⟨hrej, -⟩
   have h0 := jointMaxLogLik_leaf (M := m1a) one_pos hM1 ⟨![1 / 2, 1 / 2], by norm_num [m1a]⟩ X
@@ -270,5 +274,35 @@ example (X : Fin 1 → Unit → Fin 2) :
     chiSquareLRTRejects_two_iff ⟨by norm_num, by norm_num⟩, h0, h1, Fin.sum_univ_one,
     Fin.sum_univ_one, ← Real.log_div (by norm_num) (by norm_num), Real.exp_log (by norm_num)]
   norm_num
+
+/-! ### The values as posterior quantities -/
+
+private theorem grid_mem (g : Fin 2) : grid g ∈ m2a.space := by
+  fin_cases g <;> norm_num [grid, θ₁, θ₂, m2a]
+
+-- For one site the joint weights of the grid point and the class give the BEB posterior probability
+-- `3/8` of `ω > 1` without the NEB values.
+example (X : Fin 1 → Unit → Fin 2) :
+    bebSelectedProb m2a leafData grid (fun _ => 1 / 2) X 0 = 3 / 8 := by
+  have hZ : 0 < ∑ g : Fin 2, (1 / 2 : ℝ) * alignLik m2a leafData (grid g) X := by
+    simp [alignLik, m2a_siteLik]
+  obtain ⟨-, -, -, h⟩ := ((empiricalBayes_siteIdentification isAdmissible_m2a leafData_admissible
+    false X).2 grid (fun _ => 1 / 2)).1 grid_mem (fun _ => by norm_num) hZ
+  rw [(h 0).2.1]
+  have hsum (f : (Fin 1 → Fin 3) → ℝ) : ∑ z, f z = ∑ k, f fun _ => k :=
+    Fintype.sum_equiv (Equiv.funUnique (Fin 1) (Fin 3)) _ _ fun z =>
+      congrArg f (funext fun i => by rw [Subsingleton.elim i 0]; rfl)
+  simp only [sum_filter, hsum, Fin.sum_univ_two, Fin.sum_univ_three, Fin.prod_univ_one,
+    siteLik_leaf leafData rfl]
+  simp [grid, θ₁, θ₂, leafData]
+  norm_num
+
+-- The joint test of `SiteModelJointLRT` does not reject M1a either: otherwise the site with BEB
+-- posterior probability `3/8` would be identified at the cutoff `1/4`.
+example (X : Fin 1 → Unit → Fin 2) {a : ℝ} (ha : a ∈ Set.Ioo (0 : ℝ) 1) :
+    ¬WantedExt.Biology.SiteModelLRTWanted.jointLRTRejects m1a m2a leafData false X a := fun h =>
+  not_isIdentifiedSite X 0 ha <| (((empiricalBayes_siteIdentification isAdmissible_m2a
+    leafData_admissible false X).2 grid (fun _ => 1 / 2)).2 m1a a (1 / 4) 0).mpr
+      ⟨h, by rw [bebSelectedProb_grid]; norm_num⟩
 
 end DomainsTest.Biology.Phylogenetics.EmpiricalBayesSites

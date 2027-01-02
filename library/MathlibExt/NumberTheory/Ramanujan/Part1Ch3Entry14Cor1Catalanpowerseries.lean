@@ -59,63 +59,32 @@ private theorem rcatCoeff_eq_of_ne_zero {n : ℝ} {k : ℕ} (hk : k ≠ 0) :
 private theorem rcatProd_one (n : ℝ) : rcatProd n 1 = 1 := by
   simp [rcatProd]
 
+/-- For real `n` and natural `q`, the product at `q + 1` has `q` factors starting at `n + q + 2`. -/
+private theorem rcatProd_succ (n : ℝ) (q : ℕ) :
+    rcatProd n (q + 1) = ∏ i ∈ Finset.range q, (n + q + 2 + i) := by
+  rw [rcatProd, Finset.prod_Ico_eq_prod_range, show 2 * (q + 1) - (q + 1 + 1) = q by omega]
+  apply Finset.prod_congr rfl
+  intro i _
+  push_cast
+  ring
+
 private theorem rcatCoeff_succ_succ (n : ℝ) (q : ℕ) :
     rcatCoeff (n + 1) (q + 1) = rcatCoeff n (q + 1) + rcatCoeff (n + 2) q := by
-  have hq1 : q + 1 ≠ 0 := by omega
-  rw [rcatCoeff_eq_of_ne_zero hq1, rcatCoeff_eq_of_ne_zero hq1]
-  rcases Nat.eq_zero_or_pos q with rfl | hq
-  · have e1 : rcatProd (n + 1) (0 + 1) = 1 := by simp [rcatProd]
-    have e2 : rcatProd n (0 + 1) = 1 := by simp [rcatProd]
-    have f1 : Nat.factorial (0 + 1) = 1 := by simp
-    rw [e1, e2, rcatCoeff_zero_eq, f1]
+  rw [rcatCoeff_eq_of_ne_zero (Nat.succ_ne_zero q), rcatCoeff_eq_of_ne_zero (Nat.succ_ne_zero q)]
+  cases q with
+  | zero => simp [rcatProd_one, rcatCoeff_zero_eq]
+  | succ q =>
+    -- Removing opposite endpoints leaves the same product in both terms.
+    have hA : rcatProd (n + 1) (q + 1 + 1) = rcatProd (n + 2) (q + 1) * (n + 2 * (q + 2)) := by
+      rw [rcatProd_succ, rcatProd_succ, Finset.prod_range_succ]
+      push_cast
+      ring_nf
+    have hB : rcatProd n (q + 1 + 1) = rcatProd (n + 2) (q + 1) * (n + q + 3) := by
+      rw [rcatProd_succ, rcatProd_succ, Finset.prod_range_succ']
+      push_cast
+      ring_nf
+    rw [rcatCoeff_eq_of_ne_zero (Nat.succ_ne_zero q), hA, hB, Nat.factorial_succ (q + 1)]
     push_cast
-    ring
-  · obtain ⟨q', rfl⟩ : ∃ q', q = q' + 1 := ⟨q - 1, by omega⟩
-    have eA : 2 * (q' + 1 + 1) - (q' + 1 + 1 + 1) = q' + 1 := by omega
-    have eB : 2 * (q' + 1 + 1) - (q' + 1 + 1 + 1) = q' + 1 := by omega
-    have eC : 2 * (q' + 1) - (q' + 1 + 1) = q' := by omega
-    have hA : rcatProd (n + 1) (q' + 1 + 1)
-        = (∏ i ∈ Finset.range q', (n + (q' : ℝ) + 4 + (i : ℝ))) *
-          (n + 2 * ((q' : ℝ) + 2)) := by
-      simp only [rcatProd]
-      rw [Finset.prod_Ico_eq_prod_range, eA, Finset.prod_range_succ]
-      congr 1
-      · apply Finset.prod_congr rfl
-        intro i _
-        push_cast
-        ring
-      · push_cast
-        ring
-    have hB : rcatProd n (q' + 1 + 1)
-        = (∏ i ∈ Finset.range q', (n + (q' : ℝ) + 4 + (i : ℝ))) *
-          (n + ((q' : ℝ) + 3)) := by
-      simp only [rcatProd]
-      rw [Finset.prod_Ico_eq_prod_range, eB, Finset.prod_range_succ']
-      congr 1
-      · apply Finset.prod_congr rfl
-        intro i _
-        push_cast
-        ring
-      · push_cast
-        ring
-    have hC : rcatProd (n + 2) (q' + 1)
-        = (∏ i ∈ Finset.range q', (n + (q' : ℝ) + 4 + (i : ℝ))) := by
-      simp only [rcatProd]
-      rw [Finset.prod_Ico_eq_prod_range, eC]
-      apply Finset.prod_congr rfl
-      intro i _
-      push_cast
-      ring
-    have hfact : ((Nat.factorial (q' + 1 + 1) : ℕ) : ℝ)
-        = ((q' : ℝ) + 2) * ((Nat.factorial (q' + 1) : ℕ) : ℝ) := by
-      have h := Nat.factorial_succ (q' + 1)
-      rw [h]
-      push_cast
-      ring
-    have hf1 : ((Nat.factorial (q' + 1) : ℕ) : ℝ) ≠ 0 :=
-      Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-    have hq2 : ((q' : ℝ) + 2) ≠ 0 := by positivity
-    rw [rcatCoeff_eq_of_ne_zero (by omega : q' + 1 ≠ 0), hA, hB, hC, hfact]
     field_simp
     ring
 
@@ -308,30 +277,9 @@ private theorem rcat_summable_catalan_quarter :
   have hsum : ∀ K : ℕ, ∑ k ∈ Finset.range K, (catalan k : ℝ) * (1 / 4 : ℝ) ^ k
       = 2 * (1 - (Nat.centralBinom K : ℝ) / 4 ^ K) := by
     intro K
-    have e : ∀ k ∈ Finset.range K, (catalan k : ℝ) * (1 / 4 : ℝ) ^ k
-        = 2 * ((Nat.centralBinom k : ℝ) / 4 ^ k
-          - (Nat.centralBinom (k + 1) : ℝ) / 4 ^ (k + 1)) :=
-      fun k _ => htele k
-    have htel_sum : (∑ k ∈ Finset.range K,
-        ((Nat.centralBinom k : ℝ) / 4 ^ k
-          - (Nat.centralBinom (k + 1) : ℝ) / 4 ^ (k + 1)))
-        = 1 - (Nat.centralBinom K : ℝ) / 4 ^ K := by
-      have hsub := Finset.sum_range_sub
-        (fun k : ℕ => (Nat.centralBinom k : ℝ) / 4 ^ k) K
-      have hneg : (∑ k ∈ Finset.range K,
-          ((Nat.centralBinom k : ℝ) / 4 ^ k
-            - (Nat.centralBinom (k + 1) : ℝ) / 4 ^ (k + 1)))
-          = -(∑ k ∈ Finset.range K,
-            ((Nat.centralBinom (k + 1) : ℝ) / 4 ^ (k + 1)
-              - (Nat.centralBinom k : ℝ) / 4 ^ k)) := by
-        rw [← Finset.sum_neg_distrib]
-        refine Finset.sum_congr rfl (fun k _ => ?_)
-        ring
-      have hb0 : (Nat.centralBinom 0 : ℝ) / (4 : ℝ) ^ 0 = 1 := by
-        simp [Nat.centralBinom_zero]
-      rw [hneg, hsub, hb0]
-      ring
-    rw [Finset.sum_congr rfl e, ← Finset.mul_sum, htel_sum]
+    simp only [htele, ← Finset.mul_sum]
+    rw [Finset.sum_range_sub' (fun k => (Nat.centralBinom k : ℝ) / 4 ^ k)]
+    simp [Nat.centralBinom_zero]
   have hbound : ∀ K : ℕ,
       (∑ k ∈ Finset.range K, (catalan k : ℝ) * (1 / 4 : ℝ) ^ k) ≤ 2 := by
     intro K
@@ -382,11 +330,11 @@ private theorem rcat_norm_mul_pow_le (c C t : ℝ) (k : ℕ) (hc : |c| ≤ C)
 private theorem rcat_hasSum_catalan (a : ℝ) (ha : |a| ≤ 1 / 4) :
     HasSum (fun k : ℕ => (catalan k : ℝ) * a ^ k)
       (2 / (1 + Real.sqrt (1 - 4 * a))) := by
-  have hsum : Summable (fun k : ℕ => (catalan k : ℝ) * a ^ k) := by
-    apply Summable.of_norm_bounded rcat_summable_catalan_quarter.1
-    intro k
-    exact rcat_norm_mul_pow_le (catalan k) (catalan k) a k
-      (abs_of_nonneg (Nat.cast_nonneg _)).le ha
+  have hbound (t : ℝ) (ht : |t| ≤ 1 / 4) (k : ℕ) :
+      ‖(catalan k : ℝ) * t ^ k‖ ≤ (catalan k : ℝ) * (1 / 4 : ℝ) ^ k :=
+    rcat_norm_mul_pow_le _ _ _ k (abs_of_nonneg (Nat.cast_nonneg _)).le ht
+  have hsum : Summable (fun k : ℕ => (catalan k : ℝ) * a ^ k) :=
+    Summable.of_norm_bounded rcat_summable_catalan_quarter.1 (hbound a ha)
   have hagree : ∀ t : ℝ, t ∈ Set.Ioo (-1 / 4 : ℝ) (1 / 4) →
       (∑' k : ℕ, (catalan k : ℝ) * t ^ k)
         = 2 / (1 + Real.sqrt (1 - 4 * t)) := by
@@ -422,6 +370,8 @@ private theorem rcat_hasSum_catalan (a : ℝ) (ha : |a| ≤ 1 / 4) :
       rw [hgen]
       field_simp
       linear_combination hmul
+  have hmem_iff (t : ℝ) : t ∈ Set.Icc (-1 / 4 : ℝ) (1 / 4) ↔ |t| ≤ 1 / 4 := by
+    rw [neg_div, Set.mem_Icc, abs_le]
   have hcont_tsum : ContinuousOn (fun t : ℝ => ∑' k, (catalan k : ℝ) * t ^ k)
       (Set.Icc (-1 / 4 : ℝ) (1 / 4)) := by
     have hf : ∀ k : ℕ, ContinuousOn (fun t : ℝ => (catalan k : ℝ) * t ^ k)
@@ -430,12 +380,7 @@ private theorem rcat_hasSum_catalan (a : ℝ) (ha : |a| ≤ 1 / 4) :
       exact (continuous_const.mul (continuous_id.pow k)).continuousOn
     apply continuousOn_tsum hf rcat_summable_catalan_quarter.1
     intro k t ht
-    have ht4 : |t| ≤ 1 / 4 := by
-      have hm := Set.mem_Icc.mp ht
-      rw [abs_le]
-      constructor <;> linarith [hm.1, hm.2]
-    exact rcat_norm_mul_pow_le (catalan k) (catalan k) t k
-      (abs_of_nonneg (Nat.cast_nonneg _)).le ht4
+    exact hbound t ((hmem_iff t).mp ht) k
   have hcont_C : ContinuousOn
       (fun t : ℝ => 2 / (1 + Real.sqrt (1 - 4 * t)))
       (Set.Icc (-1 / 4 : ℝ) (1 / 4)) := by
@@ -460,14 +405,7 @@ private theorem rcat_hasSum_catalan (a : ℝ) (ha : |a| ≤ 1 / 4) :
       rw [closure_Ioo (by norm_num : (-1 / 4 : ℝ) ≠ 1 / 4)]
     exact Set.EqOn.of_subset_closure (fun t ht => hagree t ht) hcont_tsum
       hcont_C hsub hclo
-  have haIcc : a ∈ Set.Icc (-1 / 4 : ℝ) (1 / 4) := by
-    have h := abs_le.mp ha
-    simp only [Set.mem_Icc]
-    constructor <;> linarith [h.1, h.2]
-  have hval : (∑' k : ℕ, (catalan k : ℝ) * a ^ k)
-      = 2 / (1 + Real.sqrt (1 - 4 * a)) := heq haIcc
-  rw [← hval]
-  exact hsum.hasSum
+  exact hsum.hasSum_iff.mpr (heq ((hmem_iff a).mpr ha))
 
 /-- For natural numbers `M` and `k`, the product `rcatProd M k` is nonnegative. -/
 private theorem rcatProd_nat_nonneg (M k : ℕ) : 0 ≤ rcatProd (M : ℝ) k := by
@@ -483,17 +421,17 @@ private theorem rcat_cpsCoeff_nat_nonneg (M k : ℕ) : 0 ≤ rcatCoeff (M : ℝ)
     apply div_nonneg _ (Nat.cast_nonneg _)
     exact mul_nonneg (Nat.cast_nonneg _) (rcatProd_nat_nonneg M k)
 
+/-- At exponent zero the coefficient series sums to one for every real argument `a`. -/
+private theorem rcat_hasSum_zero (a : ℝ) : HasSum (fun k => rcatCoeff 0 k * a ^ k) 1 := by
+  have h : ∀ k : ℕ, k ≠ 0 → rcatCoeff 0 k * a ^ k = 0 := by
+    intro k hk
+    simp [rcatCoeff, hk]
+  simpa only [rcatCoeff_zero_eq, pow_zero, mul_one] using hasSum_single 0 h
+
 private theorem rcat_summable_nat_quarter (M : ℕ) :
     Summable (fun k : ℕ => rcatCoeff (M : ℝ) k * (1 / 4 : ℝ) ^ k) := by
   induction M with
-  | zero =>
-    have h0 : ∀ b : ℕ, b ≠ 0 →
-        rcatCoeff ((0 : ℕ) : ℝ) b * (1 / 4 : ℝ) ^ b = 0 := by
-      intro b hb
-      have hzb : rcatCoeff ((0 : ℕ) : ℝ) b = 0 := by
-        rw [rcatCoeff_eq_of_ne_zero hb, Nat.cast_zero, zero_mul, zero_div]
-      rw [hzb, zero_mul]
-    exact (hasSum_single 0 h0).summable
+  | zero => simpa only [Nat.cast_zero] using (rcat_hasSum_zero (1 / 4)).summable
   | succ M ih =>
     have hcast : ((M + 1 : ℕ) : ℝ) = (M : ℝ) + 1 := by push_cast; ring
     have hdecomp : ∀ k : ℕ, rcatCoeff ((M + 1 : ℕ) : ℝ) k
@@ -563,15 +501,16 @@ private theorem rcat_prod_div_le_coeff (M : ℕ) (hM : 1 ≤ M) (k : ℕ) :
         mul_le_mul_of_nonneg_right hM1 hPnonneg
       _ = (M : ℝ) * rcatProd (M : ℝ) k / (Nat.factorial k : ℝ) := by ring
 
+/-- For `|n| ≤ M` with `M` natural and `|a| ≤ 1/4`, the series at `(M, 1/4)` bounds
+all term norms at `(n, a)`. -/
+private theorem rcat_norm_coeff_le {n a : ℝ} {M : ℕ} (hM : |n| ≤ M) (ha : |a| ≤ 1 / 4) (k : ℕ) :
+    ‖rcatCoeff n k * a ^ k‖ ≤ rcatCoeff M k * (1 / 4 : ℝ) ^ k :=
+  rcat_norm_mul_pow_le _ _ _ k (rcat_abs_coeff_le n M hM k) ha
+
 private theorem rcat_summable_norm_coeff (n a : ℝ) (ha : |a| ≤ 1 / 4) :
-    Summable (fun k => ‖rcatCoeff n k * a ^ k‖) := by
-  set M : ℕ := ⌈|n|⌉₊ with hM
-  have hMn : |n| ≤ (M : ℝ) := Nat.le_ceil _
-  apply Summable.of_nonneg_of_le (fun k => norm_nonneg _) _
-    (rcat_summable_nat_quarter M)
-  intro k
-  exact rcat_norm_mul_pow_le (rcatCoeff n k) (rcatCoeff (M : ℝ) k) a k
-    (rcat_abs_coeff_le n M hMn k) ha
+    Summable (fun k => ‖rcatCoeff n k * a ^ k‖) :=
+  Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (rcat_norm_coeff_le (Nat.le_ceil |n|) ha)
+    (rcat_summable_nat_quarter _)
 
 private theorem rcatF_mul (n m a : ℝ) (ha : |a| ≤ 1 / 4) :
     rcatF n a * rcatF m a = rcatF (n + m) a := by
@@ -582,16 +521,8 @@ private theorem rcatF_mul (n m a : ℝ) (ha : |a| ≤ 1 / 4) :
   intro k
   rw [rcatCoeff_conv]
 
-private theorem rcatF_zero (a : ℝ) : rcatF 0 a = 1 := by
-  have h0 : ∀ b : ℕ, b ≠ 0 → rcatCoeff (0 : ℝ) b * a ^ b = 0 := by
-    intro b hb
-    have hzb : rcatCoeff (0 : ℝ) b = 0 := by
-      rw [rcatCoeff_eq_of_ne_zero hb]
-      simp
-    rw [hzb, zero_mul]
-  simp only [rcatF]
-  rw [tsum_eq_single 0 h0]
-  simp [rcatCoeff_zero_eq]
+private theorem rcatF_zero (a : ℝ) : rcatF 0 a = 1 :=
+  (rcat_hasSum_zero a).tsum_eq
 
 private theorem rcatF_one (a : ℝ) (ha : |a| ≤ 1 / 4) :
     rcatF 1 a = 2 / (1 + Real.sqrt (1 - 4 * a)) := by
@@ -632,45 +563,18 @@ private theorem rcat_continuous_F (a : ℝ) (ha : |a| ≤ 1 / 4) :
   simp only [rcatF]
   rw [continuous_iff_continuousAt]
   intro n0
-  have hMgt : |n0| < (⌈|n0|⌉₊ : ℝ) + 1 :=
-    lt_of_le_of_lt (Nat.le_ceil _) (lt_add_one _)
-  have hnhds : Set.Icc (-((⌈|n0|⌉₊ : ℝ) + 1)) ((⌈|n0|⌉₊ : ℝ) + 1) ∈ nhds n0 := by
-    have habs2 := abs_lt.mp hMgt
-    exact Icc_mem_nhds habs2.1 habs2.2
-  have hmajor : Summable (fun k =>
-      rcatCoeff ((⌈|n0|⌉₊ + 1 : ℕ) : ℝ) k * (1 / 4 : ℝ) ^ k) :=
-    rcat_summable_nat_quarter _
+  obtain ⟨M, hM⟩ := exists_nat_gt |n0|
   have hcont : ContinuousOn (fun n : ℝ => ∑' k, rcatCoeff n k * a ^ k)
-      (Set.Icc (-((⌈|n0|⌉₊ : ℝ) + 1)) ((⌈|n0|⌉₊ : ℝ) + 1)) := by
-    have hf : ∀ k : ℕ, ContinuousOn (fun n : ℝ => rcatCoeff n k * a ^ k)
-        (Set.Icc (-((⌈|n0|⌉₊ : ℝ) + 1)) ((⌈|n0|⌉₊ : ℝ) + 1)) := by
-      intro k
-      by_cases hk : k = 0
-      · subst hk
-        have hfun : (fun n : ℝ => rcatCoeff n 0 * a ^ 0) = fun _ => 1 := by
-          funext n
-          rw [rcatCoeff_zero_eq, pow_zero, mul_one]
-        rw [hfun]
-        exact continuousOn_const
-      · have hfun : (fun n : ℝ => rcatCoeff n k * a ^ k)
-            = fun n => n * rcatProd n k / (Nat.factorial k : ℝ) * a ^ k := by
-          funext n
-          rw [rcatCoeff_eq_of_ne_zero hk]
-        rw [hfun]
-        exact (((continuous_id.mul (rcat_continuous_prod k)).div_const _).mul_const
-          _).continuousOn
-    apply continuousOn_tsum hf hmajor
-    intro k t ht
-    have htM : |t| ≤ ((⌈|n0|⌉₊ + 1 : ℕ) : ℝ) := by
-      have hm := Set.mem_Icc.mp ht
-      have hcast : ((⌈|n0|⌉₊ + 1 : ℕ) : ℝ) = (⌈|n0|⌉₊ : ℝ) + 1 := by
-        push_cast
-        ring
-      rw [hcast, abs_le]
-      constructor <;> linarith [hm.1, hm.2]
-    exact rcat_norm_mul_pow_le (rcatCoeff t k) (rcatCoeff ((⌈|n0|⌉₊ + 1 : ℕ) : ℝ) k) a k
-      (rcat_abs_coeff_le t _ htM k) ha
-  exact hcont.continuousAt hnhds
+      (Set.Icc (-(M : ℝ)) M) := by
+    refine continuousOn_tsum ?_ (rcat_summable_nat_quarter M)
+      (fun k t ht => rcat_norm_coeff_le (abs_le.mpr ht) ha k)
+    intro k
+    by_cases hk : k = 0
+    · simp only [hk, rcatCoeff_zero_eq]
+      exact continuousOn_const
+    · simp only [rcatCoeff_eq_of_ne_zero hk]
+      exact (((continuous_id.mul (rcat_continuous_prod k)).div_const _).mul_const _).continuousOn
+  exact hcont.continuousAt (Icc_mem_nhds (abs_lt.mp hM).1 (abs_lt.mp hM).2)
 
 private theorem rcat_eq_rpow_of_continuous_of_map_add (G : ℝ → ℝ)
     (hcont : Continuous G) (hpos : ∀ x, 0 < G x)
@@ -718,36 +622,21 @@ theorem ramanujan_part1_ch3_entry14_cor1_catalanpowerseries
     Summable term ∧
       Real.rpow (2 / (1 + Real.sqrt (1 - 4 * a))) n = 1 + n * a + n * ∑' k, term k := by
   intro term
-  have hterm_eq : ∀ k : ℕ, term k = (if k < 2 then (0 : ℝ) else
-      (∏ j ∈ Finset.Ico (k + 1) (2 * k), (n + (j : ℝ))) * a ^ k /
-        (Nat.factorial k : ℝ)) := fun k => rfl
-  set M : ℕ := ⌈|n|⌉₊ + 1 with hM
-  have hM1 : 1 ≤ M := by
-    rw [hM]
-    omega
-  have hMn : |n| ≤ (M : ℝ) := by
-    have h1 : |n| ≤ (⌈|n|⌉₊ : ℝ) := Nat.le_ceil _
-    have h2 : (⌈|n|⌉₊ : ℝ) ≤ (M : ℝ) := by
-      rw [hM]
-      exact Nat.cast_le.mpr (Nat.le_succ _)
-    exact h1.trans h2
-  have hmaj : Summable (fun k => rcatCoeff (M : ℝ) k * (1 / 4 : ℝ) ^ k) :=
-    rcat_summable_nat_quarter M
+  have hterm_low (k : ℕ) (hk : k < 2) : term k = 0 := ite_eq_left hk
+  have hterm_high (k : ℕ) (hk : 2 ≤ k) : term k = rcatProd n k * a ^ k / (Nat.factorial k : ℝ) :=
+    ite_eq_right (not_lt.mpr hk)
   have hterm_sum : Summable term := by
-    apply Summable.of_norm_bounded hmaj
+    obtain ⟨M, hMn⟩ := exists_nat_gt |n|
+    have hM1 : 1 ≤ M := Nat.cast_pos.mp ((abs_nonneg n).trans_lt hMn)
+    apply Summable.of_norm_bounded (rcat_summable_nat_quarter M)
     intro k
-    by_cases hk2 : k < 2
-    · have e : term k = 0 := by simp only [hterm_eq k, hk2, ite_true]
-      rw [e, norm_zero]
+    rcases lt_or_ge k 2 with hk | hk
+    · rw [hterm_low k hk, norm_zero]
       exact mul_nonneg (rcat_cpsCoeff_nat_nonneg M k) (by positivity)
-    · have e : term k
-          = (∏ j ∈ Finset.Ico (k + 1) (2 * k), (n + (j : ℝ))) * a ^ k /
-            (Nat.factorial k : ℝ) := by
-        simp only [hterm_eq k, hk2, ite_false]
-      rw [e]
+    · rw [hterm_high k hk]
       have hnum : ‖rcatProd n k * a ^ k‖ ≤ rcatProd (M : ℝ) k * (1 / 4 : ℝ) ^ k :=
         rcat_norm_mul_pow_le (rcatProd n k) (rcatProd (M : ℝ) k) a k
-          (rcat_abs_prod_le n M hMn k) ha
+          (rcat_abs_prod_le n M hMn.le k) ha
       calc ‖rcatProd n k * a ^ k / (Nat.factorial k : ℝ)‖
           = ‖rcatProd n k * a ^ k‖ / (Nat.factorial k : ℝ) := by
             rw [norm_div, Real.norm_natCast]
@@ -764,47 +653,22 @@ theorem ramanujan_part1_ch3_entry14_cor1_catalanpowerseries
   rw [eR]
   have hFsumm : Summable (fun k => rcatCoeff n k * a ^ k) :=
     (rcat_summable_norm_coeff n a ha).of_norm
-  have hrange2 : ∀ f : ℕ → ℝ, ∑ i ∈ Finset.range 2, f i = f 0 + f 1 := by
-    intro f
-    have h23 : Finset.range 2 = ({0, 1} : Finset ℕ) := by decide
-    rw [h23, Finset.sum_insert (by decide), Finset.sum_singleton]
-  have hFsplit2 : (∑' k, rcatCoeff n k * a ^ k)
-      = (rcatCoeff n 0 * a ^ 0 + rcatCoeff n 1 * a ^ 1)
-        + ∑' i, rcatCoeff n (i + 2) * a ^ (i + 2) := by
-    have h := hFsumm.sum_add_tsum_nat_add 2
-    rw [hrange2] at h
-    exact h.symm
-  have hTsplit2 : (∑' k, term k)
-      = (term 0 + term 1) + ∑' i, term (i + 2) := by
-    have h := hterm_sum.sum_add_tsum_nat_add 2
-    rw [hrange2] at h
-    exact h.symm
+  have hsplit {f : ℕ → ℝ} (hf : Summable f) :
+      ∑' k, f k = f 0 + f 1 + ∑' i, f (i + 2) := by
+    rw [← hf.sum_add_tsum_nat_add 2, Finset.sum_range_succ, Finset.sum_range_one]
   have hF0 : rcatCoeff n 0 * a ^ 0 = 1 := by simp [rcatCoeff_zero_eq]
   have hF1 : rcatCoeff n 1 * a ^ 1 = n * a := by
     rw [rcatCoeff_eq_of_ne_zero one_ne_zero, rcatProd_one]
     simp
-  have hT0 : term 0 = 0 := by simp [hterm_eq 0]
-  have hT1 : term 1 = 0 := by simp [hterm_eq 1]
-  have htail_term : ∀ k : ℕ, rcatCoeff n (k + 2) * a ^ (k + 2)
-      = n * term (k + 2) := by
-    intro k
-    have h23 : ¬ ((k + 2 : ℕ) < 2) := by omega
-    have e : term (k + 2)
-        = (∏ j ∈ Finset.Ico (k + 2 + 1) (2 * (k + 2)), (n + (j : ℝ))) * a ^ (k + 2) /
-          (Nat.factorial (k + 2) : ℝ) := by
-      simp only [hterm_eq (k + 2), h23, ite_false]
-    rw [e, rcatCoeff_eq_of_ne_zero (by omega : k + 2 ≠ 0)]
-    simp only [rcatProd]
-    ring
   have htail : (∑' i : ℕ, rcatCoeff n (i + 2) * a ^ (i + 2))
       = n * (∑' i : ℕ, term (i + 2)) := by
     rw [← tsum_mul_left]
     apply tsum_congr
     intro k
-    exact htail_term k
-  simp only [rcatF]
-  rw [hFsplit2, hTsplit2, hF0, hF1, hT0, hT1, htail]
-  ring
+    rw [hterm_high (k + 2) (by omega), rcatCoeff_eq_of_ne_zero (by omega : k + 2 ≠ 0)]
+    ring
+  rw [rcatF, hsplit hFsumm, hsplit hterm_sum, hF0, hF1, htail,
+    hterm_low 0 (by decide), hterm_low 1 (by decide), zero_add, zero_add]
 
 end Entry14Cor1Catalanpowerseries
 

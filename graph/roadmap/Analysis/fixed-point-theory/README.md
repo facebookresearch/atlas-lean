@@ -6,6 +6,7 @@ Fixed points of nonexpansive, Lipschitz and affine maps: the Browder–Göhde–
 - [Browder's demiclosedness principle](browder-s-demiclosedness-principle/README.md)
 - [Browder–Göhde–Kirk fixed-point theorem](browder-g-hde-kirk-fixed-point-theorem/README.md)
 - [Kakutani fixed-point theorem](kakutani-fixed-point-theorem/README.md)
+- [Fan–Glicksberg fixed-point theorem](fan-glicksberg-fixed-point-theorem.md)
 - [Fixed points of maps whose iterates have null Lipschitz constants](exists-fixed-point-of-iterate-lipschitz.md)
 - [Markov–Kakutani fixed-point theorem](markov-kakutani-common-fixed-point.md)
 - [Fixed points by finite-dimensional approximation](fixed-points-by-finite-dimensional-approximation/README.md)

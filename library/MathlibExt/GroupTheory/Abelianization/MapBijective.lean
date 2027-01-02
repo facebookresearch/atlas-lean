@@ -32,10 +32,6 @@ private theorem abelianization_of_injective (G : Type v) [Group G] [IsMulCommuta
   apply (MonoidHom.ker_eq_bot_iff (Group.Abelianization.of : G →* Group.Abelianization G)).mp
   rw [Group.Abelianization.ker_of, commutator_eq_bot]
 
-private theorem abelianization_of_surjective (G : Type v) [Group G] :
-    Function.Surjective (Group.Abelianization.of : G →* Group.Abelianization G) :=
-  QuotientGroup.mk_surjective
-
 /-- Bijectivity of abelianization reflects the exact original map between commutative groups. -/
 theorem bijective_of_abelianization_map
     {G : Type v} {H : Type w} [Group G] [Group H]
@@ -48,7 +44,7 @@ theorem bijective_of_abelianization_map
     exact congrArg (Group.Abelianization.of : H →* Group.Abelianization H) h
   · intro b
     obtain ⟨q, hq⟩ := hf.2 (Group.Abelianization.of b)
-    obtain ⟨a, ha⟩ := abelianization_of_surjective G q
+    obtain ⟨a, ha⟩ := QuotientGroup.mk_surjective q
     refine ⟨a, ?_⟩
     apply abelianization_of_injective H
     exact (Group.Abelianization.map_of f a).symm.trans

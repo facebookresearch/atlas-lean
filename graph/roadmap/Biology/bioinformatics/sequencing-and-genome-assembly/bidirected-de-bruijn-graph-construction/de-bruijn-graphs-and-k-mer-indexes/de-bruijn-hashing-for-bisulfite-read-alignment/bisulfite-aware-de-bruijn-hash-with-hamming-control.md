@@ -1,6 +1,6 @@
 # Bisulfite-aware de Bruijn hash with Hamming control
 
-**Definitions.** Let $\Sigma$ be a finite alphabet and $w \le m$. A function $h : \Sigma^m \to \{0,1\}^w$ is a de Bruijn hash function if for all $P,Q \in \Sigma^m$,
+**Definitions.** Let $\Sigma$ be a finite alphabet and $0 < w \le m$. A function $h : \Sigma^m \to \{0,1\}^w$ is a de Bruijn hash function if for all $P,Q \in \Sigma^m$,
 
 $$P[1..m-1] = Q[0..m-2] \ \Longrightarrow\ h(P)[1..w-1] = h(Q)[0..w-2],$$
 
@@ -22,13 +22,13 @@ $$d_H(P_1,P_2) \le k \ \Longrightarrow\ d_H\big(h^{\oplus}_{BS}(P_1),\,h^{\oplus
 
 Hence an approximate search for $P$ with up to $k$ mismatches only needs to visit fingerprints in the radius-$2k$ Hamming ball around $h^{\oplus}_{BS}(P)$, followed by verification.
 
-## Depends on
-
-- [Hamming distance is the weight of the difference](../../../../../../InformationTheory/error-correcting-codes/linear-codes/hamming-dist-eq-hamming-norm-sub.md)
-
 ## Expansion
 
 The lemma is immediate from the definition of $h(T)$: the window of $h(T)$ starting at $i$ is by construction the fingerprint of the $m$-mer of $T$ starting at $i$. For the bisulfite hash, invariance holds because the encoding identifies C with T and G with A. A single substitution changes at most one bit in the encoding of each block that contains the position; since the final block may overlap the previous one, a position lies in at most two blocks, so each mismatch flips at most two bits of the XOR and $k$ mismatches flip at most $2k$. Indexing $h(T)$ with a succinct full-text index gives memory comparable to FM-index aligners while searching a much smaller neighbourhood than backtracking over all mismatch patterns.
+
+Statement prerequisites:
+
+- [Hamming distance is the weight of the difference](../../../../../../InformationTheory/error-correcting-codes/linear-codes/hamming-dist-eq-hamming-norm-sub.md)
 
 ## Sources
 

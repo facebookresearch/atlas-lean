@@ -26,3 +26,4 @@ Separate the reduction to partitions determined by finitely many linear scores f
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/096.md)
 - S. Heilman, A. Jagannath and A. Naor, "Solution of the propeller conjecture in $\mathbb R^3$", *Discrete & Computational Geometry* 50 (2013), 263–305, <https://doi.org/10.1007/s00454-013-9530-0>: abstract; read in [arXiv:1112.2993v2](https://arxiv.org/abs/1112.2993v2).
 - OpenAI, "The Gaussian propeller bound in every dimension", September 24, 2026, Theorem 1.1, <https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Gaussian-Propeller-Bound-in-Every-Dimension-September-24-2026/main.pdf>. The source is a preprint; no published version is listed.
+- One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read, so we have not checked the statement against it.

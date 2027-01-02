@@ -139,7 +139,7 @@ private theorem compress {n K : ℕ} {E : List (ℕ × ℕ)} (hw : WellFormed (n
 
 /-! ### The check on raw frames -/
 
-private def listed (L v : List Bool) : Bool :=
+public def listed (L v : List Bool) : Bool :=
   anyF (fun p q => decide (decodeNat p = decodeNat q)) v L
 
 private def edgePass (w e : List Bool) : Bool :=
@@ -164,7 +164,7 @@ private def verify (p : List Bool × List Bool) : Bool :=
   (bitDecode (α := MinBisectionInstance) p.1).isSome &&
     ((bitDecode (α := Certificate) p.2).isSome && check p.1 p.2)
 
-private theorem listed_eq {L : List Bool} {A : List ℕ} (h : bitDecode L = some A)
+public theorem listed_eq {L : List Bool} {A : List ℕ} (h : bitDecode L = some A)
     (v : List Bool) : listed L v = decide (decodeNat v ∈ A) := by
   unfold listed
   rw [anyF_decode (Q := fun a => decide (decodeNat v = a)) h
@@ -233,7 +233,7 @@ private theorem check_iff {x w : List Bool} {i : MinBisectionInstance} {c : Cert
 
 /-! ### Polynomial running time and witness size -/
 
-private theorem polyListed {L v : List Bool → List Bool} (hL : IsPolyTime L)
+public theorem polyListed {L v : List Bool → List Bool} (hL : IsPolyTime L)
     (hv : IsPolyTime v) : IsPolyTime fun s => listed (L s) (v s) :=
   polyAnyF (P := fun p q => decide (decodeNat p = decodeNat q))
     (polyNatEq polyFirstFrame polyAfterFrame) hv hL

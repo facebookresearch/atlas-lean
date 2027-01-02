@@ -13,23 +13,17 @@ The count is of distinct points, not their multiplicities in the Weierstrass div
 ## Depends on
 
 - [Genus of a smooth proper curve](../../jacobians-and-compactified-jacobians/jacobians-of-curves/genus.md)
+- [The Weierstrass divisor of a curve in characteristic zero](weierstrass-divisor-of-a-curve.md),
+  for the Weierstrass points of a curve over $\overline{\mathbb{Q}}$
 - [Arakelov invariants of a curve](../../arakelov-invariants-of-curves/arakelov-invariants-of-a-curve.md),
-  for the Weierstrass points
+  for the same divisor on the associated compact Riemann surfaces
 
 ## Proof depends on
 
-- [The divisor of the Wronskian differential](../../arakelov-invariants-of-curves/arakelov-invariants-of-a-curve.md),
-  for its effectivity and degree $g^3-g$ on a compact connected Riemann surface of genus $g$
+- [The Weierstrass divisor of a curve in characteristic zero](weierstrass-divisor-of-a-curve.md),
+  for its effectivity and degree $g^3-g$ over $\overline{\mathbb{Q}}$
 - [Termwise comparison of finite sums](../../../../Algebra/big-operators/inequalities-for-finite-sums-and-products-in-ord/sum-le-sum.md),
   to compare the sum of ones over the support with the sum of the positive multiplicities there
-
-## Expansion
-
-The degree counts zeros with multiplicity on a Riemann surface. To apply it over
-$\overline{\mathbb{Q}}$, link the comparison under an embedding
-$\overline{\mathbb{Q}} \hookrightarrow \mathbb{C}$: identify the genus of the resulting
-surface with $g$ and show that the map on points embeds $W(Y)$ into the support of its
-Wronskian divisor.
 
 ## Sources
 

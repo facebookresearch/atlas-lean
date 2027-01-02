@@ -1,0 +1,199 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Mathlib.Topology.Bases
+public import Mathlib.Topology.Separation.AlexandrovDiscrete
+
+/-!
+# Recognizing least topological bases
+
+## References
+
+* J. P. May,
+  [*Finite Topological Spaces*](https://www.math.uchicago.edu/~may/MISC/FiniteSpaces.pdf),
+  Lemma 2.4, p. 4.
+-/
+
+public section
+
+open Set Topology
+
+namespace TopologicalSpace
+namespace LeastBasis
+
+variable {X : Type*} [TopologicalSpace X] {B : Set (Set X)} {U : Set X}
+
+/-- **Basic opens that cannot be removed.**
+The candidate indispensable sets are the open sets that are the smallest open
+neighborhood of at least one point. Their definition does not require that every point
+have a smallest open neighborhood.
+
+Source: J. P. May,
+[*Finite Topological Spaces*](https://www.math.uchicago.edu/~may/MISC/FiniteSpaces.pdf),
+Lemmas 1.13 and 2.4, pp. 3–4, for the finite-space minimal basis. The family here is
+defined in an arbitrary space. -/
+@[expose] def indispensable (X : Type*) [TopologicalSpace X] : Set (Set X) :=
+  {U | IsOpen U ∧ ∃ x : X, nhdsKer {x} = U}
+
+private lemma in_every_basis (h : U ∈ indispensable X) (b : IsTopologicalBasis B) : U ∈ B := by
+  obtain ⟨o, x, rfl⟩ := h
+  obtain ⟨V, hv, hx, sub⟩ := b.exists_subset_of_mem_open (subset_nhdsKer (mem_singleton x)) o
+  exact (sub.antisymm (nhdsKer_minimal (singleton_subset_iff.mpr hx) (b.isOpen hv))) ▸ hv
+
+/-- **Removing a member from a topological basis.**
+Deleting a set from a basis leaves a basis if and only if the deleted set is not the
+least open neighborhood of any point. The assertion includes the empty set and sets not
+in the given basis.
+
+Source: J. P. May,
+[*Finite Topological Spaces*](https://www.math.uchicago.edu/~may/MISC/FiniteSpaces.pdf),
+Lemma 2.4, p. 4, for irredundancy in finite spaces. The single-deletion test for an
+arbitrary basis is derived here. -/
+theorem erase_iff (b : IsTopologicalBasis B) (U : Set X) :
+    IsTopologicalBasis (B \ {U}) ↔ U ∉ indispensable X := by
+  refine ⟨fun h hu => (in_every_basis hu h).2 rfl, fun h => ?_⟩
+  apply isTopologicalBasis_of_isOpen_of_nhds (s := B \ {U}) (fun _ hv => b.isOpen hv.1)
+  intro x O hx o
+  obtain ⟨V, hv, xv, vo⟩ := b.exists_subset_of_mem_open hx o
+  by_cases eq : V = U
+  · subst V
+    have ne : nhdsKer {x} ≠ U := fun e => h ⟨b.isOpen hv, x, e⟩
+    have missing : ¬ U ⊆ nhdsKer {x} := fun le => ne
+      ((nhdsKer_minimal (singleton_subset_iff.mpr xv) (b.isOpen hv)).antisymm le)
+    obtain ⟨y, yu, hy⟩ := not_subset.mp missing
+    rw [mem_nhdsKer] at hy; push Not at hy
+    obtain ⟨W, ow, xw, yw⟩ := hy
+    obtain ⟨A, ha, xa, sub⟩ := b.exists_subset_of_mem_open
+      (show x ∈ U ∩ W from ⟨xv, xw rfl⟩) ((b.isOpen hv).inter ow)
+    exact ⟨A, ⟨ha, fun (e : A = U) => yw (sub (e ▸ yu)).2⟩, xa,
+      sub.trans (inter_subset_left.trans vo)⟩
+  · exact ⟨V, ⟨hv, eq⟩, xv, vo⟩
+
+/-- **A set belongs to every topological basis precisely when it is indispensable.**
+In any space, the intersection of all its bases consists exactly of the open least
+neighborhoods of points. This intersection need not itself be a basis.
+
+Source: J. P. May,
+[*Finite Topological Spaces*](https://www.math.uchicago.edu/~may/MISC/FiniteSpaces.pdf),
+Lemma 2.4, p. 4, for the finite minimal basis; the intersection statement for all spaces
+is derived here. -/
+theorem mem_all_iff (U : Set X) :
+    (∀ B : Set (Set X), IsTopologicalBasis B → U ∈ B) ↔ U ∈ indispensable X := by
+  refine ⟨fun h => ?_, fun hu _ b => in_every_basis hu b⟩
+  by_contra hu
+  exact (h _ ((erase_iff isTopologicalBasis_opens U).mpr hu)).2 rfl
+
+/-- **Minimal topological bases are least.**
+A basis with no proper subfamily that is still a basis is contained in every basis. Thus
+there is at most one inclusion-minimal basis, even when the underlying space is infinite.
+
+Source: J. P. May,
+[*Finite Topological Spaces*](https://www.math.uchicago.edu/~may/MISC/FiniteSpaces.pdf),
+Lemmas 1.13 and 2.4, pp. 3–4, for finite spaces; the minimal-versus-least equivalence
+without finiteness is derived here. -/
+theorem minimal_iff_isLeast : Minimal IsTopologicalBasis B ↔
+    IsLeast {D : Set (Set X) | IsTopologicalBasis D} B := by
+  refine ⟨fun h => ⟨h.1, fun D hd U hu => ?_⟩, fun h => ⟨h.1, fun _ hd _ => h.2 hd⟩⟩
+  apply in_every_basis (b := hd); by_contra miss
+  exact (h.2 ((erase_iff h.1 U).mpr miss) sdiff_subset hu).2 rfl
+
+/-- **Recognition of a least basis by unions of its members.**
+A family of subsets is the least basis for some topology if and only if it covers the
+space, pairwise intersections are unions of its members, and whenever a subfamily has
+union in the family that union belongs to the subfamily. The empty subfamily rules out
+an empty basis element. The topology, if it exists, is the one generated by the family.
+
+Source: J. P. May,
+[*Finite Topological Spaces*](https://www.math.uchicago.edu/~may/MISC/FiniteSpaces.pdf),
+Lemma 2.4, p. 4. The source treats a finite space and nonempty basis elements; the
+criterion here also applies to infinite spaces. -/
+theorem exists_topology_iff {A : Type*} (D : Set (Set A)) :
+    (∃ t : TopologicalSpace A, IsLeast {C | @IsTopologicalBasis A t C} D) ↔
+      ⋃₀ D = univ ∧
+      (∀ U ∈ D, ∀ V ∈ D, ∃ C ⊆ D, U ∩ V = ⋃₀ C) ∧
+      ∀ C ⊆ D, ⋃₀ C ∈ D → ⋃₀ C ∈ C := by
+  classical
+  constructor
+  · rintro ⟨t, h⟩
+    have b : IsTopologicalBasis D := h.1
+    refine ⟨b.sUnion_eq, fun U hu V hv => b.open_eq_sUnion ((b.isOpen hu).inter (b.isOpen hv)), ?_⟩
+    intro C sub hu
+    obtain ⟨_, x, eq⟩ := (mem_all_iff (⋃₀ C)).mp (fun B hB => h.2 hB hu)
+    obtain ⟨V, hv, hx⟩ := (show x ∈ ⋃₀ C from eq ▸ subset_nhdsKer (mem_singleton x))
+    have le : ⋃₀ C ⊆ V := eq ▸ nhdsKer_minimal (singleton_subset_iff.mpr hx) (b.isOpen (sub hv))
+    exact (le.antisymm (subset_sUnion_of_mem hv)).symm ▸ hv
+  · rintro ⟨cover, inter, irredundant⟩
+    let t := generateFrom D
+    have b : IsTopologicalBasis D := by
+      refine ⟨?_, cover, rfl⟩; intro U hu V hv x hx
+      obtain ⟨C, sub, eq⟩ := inter U hu V hv
+      obtain ⟨W, hw, xw⟩ := eq ▸ hx
+      exact ⟨W, sub hw, xw, eq ▸ subset_sUnion_of_mem hw⟩
+    refine ⟨t, minimal_iff_isLeast.mp ⟨b, ?_⟩⟩
+    intro B hB sub U hu
+    obtain ⟨C, inc, eq⟩ := hB.open_eq_sUnion (b.isOpen hu)
+    exact inc (eq ▸ irredundant C (inc.trans sub) (eq ▸ hu))
+
+/-- **Identification of the least topological basis when it exists.**
+A family is the least basis of a given space if and only if it is a basis and consists
+of precisely the open neighborhood kernels of individual points. This identifies the
+actual family of sets, not just its cardinality.
+
+Source: J. P. May,
+[*Finite Topological Spaces*](https://www.math.uchicago.edu/~may/MISC/FiniteSpaces.pdf),
+Lemmas 1.13 and 2.4, pp. 3–4, for finite spaces. The identification conditional on
+being a basis, without finiteness, is derived here. -/
+theorem isLeast_iff (B : Set (Set X)) :
+    IsLeast {D | IsTopologicalBasis D} B ↔ IsTopologicalBasis B ∧ B = indispensable X := by
+  refine ⟨fun h => ⟨h.1, Set.ext fun U => ?_⟩, ?_⟩
+  · exact ⟨fun hu => (mem_all_iff U).mp fun _ hd => h.2 hd hu, fun hu => in_every_basis hu h.1⟩
+  · rintro ⟨b, rfl⟩; exact ⟨b, fun _ hd _ hu => in_every_basis hu hd⟩
+
+/-- **Existence of a least basis in terms of open neighborhood kernels.**
+A space has a least basis if and only if for every open neighborhood of a point there
+is an open least neighborhood of some possibly different point between them. If this
+holds, the indispensable opens constitute that basis.
+
+Source: J. P. May,
+[*Finite Topological Spaces*](https://www.math.uchicago.edu/~may/MISC/FiniteSpaces.pdf),
+Lemma 2.4, p. 4, for finite spaces. The local criterion not requiring every point to
+have a least neighborhood is derived here. -/
+theorem exists_least_iff :
+    (∃ B : Set (Set X), IsLeast {D | IsTopologicalBasis D} B) ↔
+      ∀ x : X, ∀ U, x ∈ U → IsOpen U →
+        ∃ y : X, IsOpen (nhdsKer {y}) ∧ x ∈ nhdsKer {y} ∧ nhdsKer {y} ⊆ U := by
+  constructor
+  · rintro ⟨B, h⟩ x U hx o
+    obtain ⟨V, hv, xv, sub⟩ := h.1.exists_subset_of_mem_open hx o
+    obtain ⟨ov, y, rfl⟩ := (mem_all_iff V).mp (fun _ hd => h.2 hd hv)
+    exact ⟨y, ov, xv, sub⟩
+  · intro h
+    refine ⟨indispensable X, ?_, fun _ hd _ hv => in_every_basis hv hd⟩
+    apply isTopologicalBasis_of_isOpen_of_nhds (s := indispensable X) (fun _ hv => hv.1)
+    intro x U hx o; obtain ⟨y, oy, hy, sub⟩ := h x U hx o
+    exact ⟨_, ⟨oy, y, rfl⟩, hy, sub⟩
+
+/-- **A space with closed points has a least basis exactly when it is discrete.**
+In a space where points are closed, the only possible indispensable opens are open
+singletons. A least basis therefore exists exactly when every point is isolated.
+
+Source: J. P. May,
+[*Finite Topological Spaces*](https://www.math.uchicago.edu/~may/MISC/FiniteSpaces.pdf),
+Lemmas 1.7 and 2.4, pp. 2 and 4, for finite spaces. The least-basis test for arbitrary
+spaces with closed points is derived here. -/
+theorem exists_least_iff_discrete [T1Space X] :
+    (∃ B : Set (Set X), IsLeast {D | IsTopologicalBasis D} B) ↔ DiscreteTopology X := by
+  rw [exists_least_iff]; simp only [nhdsKer_eq_of_t1Space, mem_singleton_iff]
+  refine ⟨fun h => discreteTopology_iff_isOpen_singleton.mpr fun x => ?_, fun h x U hx _ => ?_⟩
+  · obtain ⟨_, ho, rfl, _⟩ := h x univ trivial isOpen_univ; exact ho
+  · exact ⟨x, isOpen_discrete _, rfl, singleton_subset_iff.mpr hx⟩
+
+end LeastBasis
+end TopologicalSpace

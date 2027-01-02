@@ -1,6 +1,6 @@
 # Coefficient expansions of an algebraic branch with several dominant singularities
 
-Let $f$ be holomorphic near $0$ and satisfy $P(z,f(z))=0$ there for a nonzero polynomial $P\in\mathbb C[z,y]$, so that $f$ is an [algebraic holomorphic germ](algebraic-holomorphic-germ.md). Write $f_n=[z^n]f(z)$ for its [Taylor coefficients](../../../../../Analysis/complex-analysis/entire-functions/wiman-valiron-theory/wiman-taylor-coefficient.md) at $0$, and suppose that the Taylor series has radius of convergence $\rho$ with $0<\rho<\infty$. Let $\xi_1,\ldots,\xi_r$ be the distinct [dominant singularities](../../rational-and-meromorphic-asymptotics/poles-and-periodicity/dominant-singularity.md) of $f$ on $|z|=\rho$, and suppose $r\ge2$. Let $m_j$ be the branching type of $f$ at $\xi_j$, the denominator of the exponents in its [convergent Puiseux expansion](convergent-local-puiseux-expansion.md) there: $m_j=1$ if $\xi_j$ is a pole and $m_j\ge2$ otherwise.
+Let $f$ be holomorphic near $0$ and satisfy $P(z,f(z))=0$ there for a nonzero polynomial $P\in\mathbb C[z,y]$, so that $f$ is an [algebraic holomorphic germ](algebraic-holomorphic-germ.md). Write $f_n=[z^n]f(z)$ for its [Taylor coefficients](../../../../../Analysis/complex-analysis/entire-functions/wiman-valiron-theory/wiman-taylor-coefficient.md) at $0$, and suppose that the Taylor series has radius of convergence $\rho$ with $0<\rho<\infty$. Let $\xi_1,\ldots,\xi_r$ be the distinct [dominant singularities](../../rational-and-meromorphic-asymptotics/poles-and-periodicity/dominant-singularity.md) of $f$ on $|z|=\rho$, and suppose $r\ge2$. Let $m_j$ be the branching type of $f$ at $\xi_j$, the denominator of the exponents in its [convergent Puiseux expansion](newton-puiseux-expansion-at-an-algebraic-singularity.md) there: $m_j=1$ if $\xi_j$ is a pole and $m_j\ge2$ otherwise.
 
 **Theorem.** There are $\varepsilon>0$ and sequences $u_1(n),\ldots,u_r(n)$, one for each dominant singularity, such that
 
@@ -25,7 +25,7 @@ The source's claims beyond the statement above. "In the case of multiple singula
 - [Algebraic holomorphic germs](algebraic-holomorphic-germ.md)
 - [Wiman Taylor coefficient](../../../../../Analysis/complex-analysis/entire-functions/wiman-valiron-theory/wiman-taylor-coefficient.md)
 - [Dominant singularities of a Taylor series](../../rational-and-meromorphic-asymptotics/poles-and-periodicity/dominant-singularity.md)
-- [Convergent Puiseux expansion of an algebraic branch](convergent-local-puiseux-expansion.md)
+- [Newton–Puiseux expansion at an algebraic singularity](newton-puiseux-expansion-at-an-algebraic-singularity.md)
 
 ## Proof depends on
 

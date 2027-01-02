@@ -10,7 +10,8 @@ A Mal'tsev operation yields a 2-edge operation, and a $k$-ary near-unanimity ope
 
 ## Depends on
 
-- [Polymorphisms of a finite structure and its polymorphism clone Pol(A)](../finite-domain-csp-dichotomy/polymorphism-clone-of-a-finite-structure.md)
+- [Polymorphism family Pol(A) of a finite relational structure](../finite-domain-csp-dichotomy/polymorphism-clone-of-a-finite-structure.md)
+- [Operation](../finite-domain-csp-dichotomy/operation.md)
 
 ## Sources
 

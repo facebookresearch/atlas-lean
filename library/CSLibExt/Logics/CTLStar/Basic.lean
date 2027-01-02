@@ -5,8 +5,6 @@ Authors: Adam Kiezun
 -/
 
 /-
-Ported from fairinternal/formal-math, CSLibExt/Logics/CTLStar/Basic.lean,
-commit cbe67c4f99b625a43c98959d53f88f7b137d7119 (PR 10058).
 The original attribution above is preserved. Adaptations use Atlas's
 canonical LTS run API and LTL omega-word semantics.
 -/

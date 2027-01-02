@@ -15,7 +15,7 @@ This library's maintainers checked the cited formal development independently on
 
 ## Expansion
 
-Separate coverage and optimum transport across graph encodings from the strict inequalities. Keep the vertex count explicit even on edgeless graphs; neither strict inequality allows a zero-vertex output in its respective case.
+The [independent-set density gap from the 2-to-2 Games Theorem](two-to-two-games-and-grassmann-tests/vertex-cover-sqrt2.md) records the thresholds behind the weaker vertex-cover benchmark, not a proof of the strict binary-3SAT reduction. For that reduction, separate preservation of coverage and the minimum cover size under graph encoding from the proof of the strict bounds on satisfiable, unsatisfiable, and malformed inputs. Keep the vertex count explicit even for edgeless graphs: neither strict inequality can hold when the output has zero vertices. The [sub-two approximation consequence](vertex-cover-factor-below-two-decides-sat.md) is treated separately.
 
 ## Sources
 
@@ -24,3 +24,4 @@ Separate coverage and optimum transport across graph encodings from the strict i
 - S. Khot and O. Regev, *Vertex cover might be hard to approximate to within $2-\varepsilon$*, Journal of Computer and System Sciences (2008): abstract; read in the authors' copy, <https://cs.nyu.edu/~khot/papers/vc_hard.pdf>.
 - S. Khot, D. Minzer and M. Safra, *Pseudorandom sets in Grassmann graph have near-perfect expansion*, Annals of Mathematics 198 (2023), 1–92: abstract, <https://annals.math.princeton.edu/2023/198-1/p01>; Section 1 read in ECCC TR18-006, revision 2, <https://eccc.weizmann.ac.il/report/2018/006/revision/2/download/>.
 - OpenAI, *The Factor-Two Hardness Threshold for Vertex Cover* (23 September 2026, released in the openai/math repository), [paper](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Factor-Two-Hardness-Threshold-for-Vertex-Cover-September-23-2026/paper.pdf). The source is a preprint; no published version is listed.
+- One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read, so we have not checked the statement against it.

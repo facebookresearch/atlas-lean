@@ -32,38 +32,47 @@ namespace WielandtAngles
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-private def gap (x y : E) := ‖x‖ * ‖y‖ - inner ℝ x y
+/-- For vectors $x,y$ in a real inner product space, define the gap between the product of
+their norms and their inner product by $g(x,y)=\|x\|\|y\|-\langle x,y\rangle$. -/
+@[expose] public def normMulNormSubInner (x y : E) := ‖x‖ * ‖y‖ - inner ℝ x y
 
--- Use the weights of the input vectors; their weighted norms are then equal. The corresponding
--- weighted output norms need not be equal, but the square of their difference is nonnegative.
-private lemma gap_upper (F : E →ₗ[ℝ] E) (M : ℝ) (hF : ∀ z, ‖F z‖ ≤ M * ‖z‖)
-    (x y : E) (hx : x ≠ 0) (hy : y ≠ 0) : gap (F x) (F y) ≤ M ^ 2 * gap x y := by
+/-- Let $E$ be a real inner product space and write $g(u,v)=\|u\|\|v\|-\langle u,v\rangle$
+for $u,v\in E$. Suppose a linear map $F:E\to E$ and a real number $M$ satisfy
+$\|Fz\|\le M\|z\|$ for every $z\in E$. Then for any nonzero $x,y\in E$,
+$g(Fx,Fy)\le M^2 g(x,y)$. -/
+public lemma normMulNormSubInner_map_le (F : E →ₗ[ℝ] E) (M : ℝ) (hF : ∀ z, ‖F z‖ ≤ M * ‖z‖)
+    (x y : E) (hx : x ≠ 0) (hy : y ≠ 0) :
+    normMulNormSubInner (F x) (F y) ≤ M ^ 2 * normMulNormSubInner x y := by
   have hx' := norm_pos_iff.mpr hx; have hy' := norm_pos_iff.mpr hy
   let z := ‖y‖ • x - ‖x‖ • y
-  have hz : ‖z‖ ^ 2 = 2 * ‖x‖ * ‖y‖ * gap x y := by
-    simp only [z, gap, norm_sub_sq_real, norm_smul, Real.norm_eq_abs,
+  have hz : ‖z‖ ^ 2 = 2 * ‖x‖ * ‖y‖ * normMulNormSubInner x y := by
+    simp only [z, normMulNormSubInner, norm_sub_sq_real, norm_smul, Real.norm_eq_abs,
       abs_of_nonneg (norm_nonneg _), real_inner_smul_left, real_inner_smul_right]; ring
-  have hlow : 2 * ‖x‖ * ‖y‖ * gap (F x) (F y) ≤ ‖F z‖ ^ 2 := by
-    simp only [z, gap, map_sub, map_smul, norm_sub_sq_real, norm_smul, Real.norm_eq_abs,
-      abs_of_nonneg (norm_nonneg _), real_inner_smul_left, real_inner_smul_right]
+  have hlow : 2 * ‖x‖ * ‖y‖ * normMulNormSubInner (F x) (F y) ≤ ‖F z‖ ^ 2 := by
+    simp only [z, normMulNormSubInner, map_sub, map_smul, norm_sub_sq_real, norm_smul,
+      Real.norm_eq_abs, abs_of_nonneg (norm_nonneg _), real_inner_smul_left, real_inner_smul_right]
     nlinarith only [sq_nonneg (‖y‖ * ‖F x‖ - ‖x‖ * ‖F y‖)]
   have h := hlow.trans (pow_le_pow_left₀ (norm_nonneg _) (hF z) 2)
   rw [mul_pow, hz] at h
   apply (mul_le_mul_iff_of_pos_left (show 0 < 2 * ‖x‖ * ‖y‖ by positivity)).mp
   linarith only [h]
 
-private lemma half_id (x y : E) (hx : x ≠ 0) (hy : y ≠ 0) (h : angle x y < π) :
-    0 < gap x (-y) ∧ tan (angle x y / 2) ^ 2 * gap x (-y) = gap x y := by
+/-- Let $x,y$ be nonzero vectors in a real inner product space $E$ and let $\theta$ be
+the angle between them. For $u,v\in E$, write $g(u,v)=\|u\|\|v\|-\langle u,v\rangle$.
+If $\theta<\pi$, then $g(x,-y)>0$ and $\tan^2(\theta/2)\,g(x,-y)=g(x,y)$. -/
+public lemma tan_sq_half_angle_mul_eq (x y : E) (hx : x ≠ 0) (hy : y ≠ 0) (h : angle x y < π) :
+    0 < normMulNormSubInner x (-y) ∧
+      tan (angle x y / 2) ^ 2 * normMulNormSubInner x (-y) = normMulNormSubInner x y := by
   let θ := angle x y / 2
   have hc : 0 < cos θ := cos_pos_of_mem_Ioo
     ⟨by dsimp [θ]; linarith [angle_nonneg x y, pi_pos], by dsimp [θ]; linarith⟩
   have hh := cos_angle_mul_norm_mul_norm x y
   have hd : cos (angle x y) = 2 * cos θ ^ 2 - 1 := by
     rw [← cos_two_mul, show 2 * θ = angle x y by dsimp [θ]; ring]
-  have hsum : gap x (-y) = ‖x‖ * ‖y‖ * (2 * cos θ ^ 2) := by
-    simp only [gap, norm_neg, inner_neg_right, sub_neg_eq_add]; rw [← hh, hd]; ring
-  have hdif : gap x y = ‖x‖ * ‖y‖ * (2 * sin θ ^ 2) := by
-    rw [gap, ← hh, hd, Real.sin_sq]; ring
+  have hsum : normMulNormSubInner x (-y) = ‖x‖ * ‖y‖ * (2 * cos θ ^ 2) := by
+    simp only [normMulNormSubInner, norm_neg, inner_neg_right, sub_neg_eq_add]; rw [← hh, hd]; ring
+  have hdif : normMulNormSubInner x y = ‖x‖ * ‖y‖ * (2 * sin θ ^ 2) := by
+    rw [normMulNormSubInner, ← hh, hd, Real.sin_sq]; ring
   rw [hsum, hdif]; refine ⟨by positivity, ?_⟩
   change tan θ ^ 2 * _ = _; rw [tan_eq_sin_div_cos]; field_simp [hc.ne']
 
@@ -72,22 +81,25 @@ private lemma upper (F G : E →ₗ[ℝ] E) {M N : ℝ} (hM : 0 ≤ M) (hN : 0 �
     (x y : E) (hx : x ≠ 0) (hy : y ≠ 0) (hfx : F x ≠ 0) (hfy : F y ≠ 0)
     (hφ : angle x y < π) (hψ : angle (F x) (F y) < π) :
     tan (angle (F x) (F y) / 2) ≤ (M * N) * tan (angle x y / 2) := by
-  obtain ⟨_, hp⟩ := half_id x y hx hy hφ
-  obtain ⟨hplus, hq⟩ := half_id (F x) (F y) hfx hfy hψ
-  have hm := gap_upper F M hf x y hx hy
-  have hn := gap_upper G N hg (F x) (-(F y)) hfx (neg_ne_zero.mpr hfy)
+  obtain ⟨_, hp⟩ := tan_sq_half_angle_mul_eq x y hx hy hφ
+  obtain ⟨hplus, hq⟩ := tan_sq_half_angle_mul_eq (F x) (F y) hfx hfy hψ
+  have hm := normMulNormSubInner_map_le F M hf x y hx hy
+  have hn := normMulNormSubInner_map_le G N hg (F x) (-(F y)) hfx (neg_ne_zero.mpr hfy)
   rw [map_neg, hinv, hinv] at hn
   have htan : 0 ≤ tan (angle x y / 2) := tan_nonneg_of_nonneg_of_le_pi_div_two
     (by linarith [angle_nonneg x y]) (by linarith)
   apply le_of_sq_le_sq _ (by positivity)
   apply (mul_le_mul_iff_of_pos_right hplus).mp
-  calc tan (angle (F x) (F y) / 2) ^ 2 * gap (F x) (-F y) = _ := hq
-       _ ≤ M ^ 2 * gap x y := hm
-       _ = (M ^ 2 * tan (angle x y / 2) ^ 2) * gap x (-y) := by rw [← hp]; ring
+  calc tan (angle (F x) (F y) / 2) ^ 2 * normMulNormSubInner (F x) (-F y) = _ := hq
+       _ ≤ M ^ 2 * normMulNormSubInner x y := hm
+       _ = (M ^ 2 * tan (angle x y / 2) ^ 2) * normMulNormSubInner x (-y) := by rw [← hp]; ring
        _ ≤ _ := mul_le_mul_of_nonneg_left hn (by positivity : 0 ≤ M ^ 2 * tan (angle x y / 2) ^ 2)
        _ = _ := by ring
 
-private lemma angle_lt_pi (x y : E) (h : ∀ c : ℝ, c • y ≠ x) : angle x y < π := by
+/-- Let $x,y$ be vectors in a real inner product space, with the angle to the zero vector
+taken to be $\pi/2$. If $cy\ne x$ for every $c\in\mathbb{R}$, then the angle between
+$x$ and $y$ is strictly less than $\pi$. -/
+public lemma angle_lt_pi (x y : E) (h : ∀ c : ℝ, c • y ≠ x) : angle x y < π := by
   refine (angle_le_pi x y).lt_of_ne ?_
   intro he; rw [angle_comm] at he
   obtain ⟨_, c, _, hc⟩ := angle_eq_pi_iff.mp he

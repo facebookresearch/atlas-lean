@@ -1,27 +1,23 @@
 # Relativization and transitive models of set theory
 
-Let $W$ be a class of the object theory, given by a formula $W(x)$ (possibly with parameters), or a
-set, and let $\varphi$ be a formula of the language of set theory, built from atomic formulas with
-$\lnot$, $\lor$ and $\exists$, that shares no variable with $W$. The *relativization* $\varphi^W$ is
-defined by recursion on $\varphi$: atomic formulas are unchanged,
-$(\lnot\varphi)^W = \lnot(\varphi^W)$, $(\varphi \lor \psi)^W = \varphi^W \lor \psi^W$, and
-$(\exists v\,\varphi)^W = \exists v\,(v \in W \land \varphi^W)$. Thus $\varphi^W$ bounds every
-quantifier of $\varphi$ by $W$ and says that $\varphi$ holds in $(W, \in)$; one writes
-$W \models \varphi$. For a set $\Phi$ of formulas, $W \models \Phi$ means $\varphi^W$ for each
-$\varphi \in \Phi$; when $\Phi$ is infinite, as for ZF, this is a schema of statements, one for each
-member of $\Phi$, not a single sentence.
+Let $W$ be a class given by a formula $W(x)$ of set theory (possibly with set parameters), or a set.
+For a set $W$, read $W(x)$ as $x \in W$. The language has equality and membership. Choose variable
+names so that the parameters of $W$ are not captured by a binder of the formula being relativized.
 
-$W$ is *transitive* when every member of a member of $W$ is a member of $W$. A *transitive model* of
-a theory $T$ is a nonempty transitive $W$ with $W \models T$.
+The *relativization* $\varphi^W$ leaves atomic formulas unchanged and commutes with negation and
+disjunction. It replaces $\exists v\,\psi$ by $\exists v\,(W(v) \land \psi^W)$, or equivalently
+bounds a universal quantifier by writing $\forall v\,(W(v) \to \psi^W)$ in place of
+$\forall v\,\psi$.
 
-## Depends on
+Write $W \models \varphi$ when $\varphi^W$ holds in the ambient membership structure, at the given
+assignment if $\varphi$ has free variables. When that assignment takes values in $W$, this is truth
+in $(W, \in)$. For a family $\Phi$ of formulas, $W \models \Phi$ means that each member holds at the
+given assignment. When $\Phi$ is infinite, as for the theory ZF, this is a schema in the
+metatheory, not a single sentence of set theory.
 
-- [Zermelo–Fraenkel set theory ZF as a first-order theory](../zermelo-fraenkel-axioms/zf-axioms.md)
-- [Transitive set](../transitive-sets-and-von-neumann-ordinals/transitive-set.md)
-
-## Proof depends on
-
-None for the definition.
+A set or class $W$ is *transitive* if every member of a member of $W$ is itself a member of $W$.
+A *transitive model* of a theory $T$ is a nonempty transitive $W$ with $W \models T$. The theory
+$T$ is a set of sentences, so no assignment of free variables is needed.
 
 ## Sources
 

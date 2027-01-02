@@ -18,7 +18,8 @@ public import MathlibExt.Analysis.CStarAlgebra.Multiplier.Outer
 
 `BusbyHom A B` is the existing complex nonunital star-algebra homomorphism
 type into the actual outer multiplier algebra of `B`. Its source needs only
-the algebraic operations required by that type and its stock zero map.
+the algebraic operations required by that type; the stock zero map exists
+whenever the source star operation is additive.
 
 `BusbyMap` retains the C-star source specialization used by concrete
 extensions. The weak-source alias alone does not classify extensions, choose
@@ -34,11 +35,11 @@ namespace CStarExtension
 universe uA uB
 
 /-- **Busby homomorphisms.** Let `A` be a nonunital, possibly nonassociative semiring with a
-distributive complex scalar action and an additive star operation, and let `B` be a nonunital
-complex C*-algebra. A Busby homomorphism is a complex nonunital star homomorphism `A → M(B)/B`,
-where `M(B)` is the multiplier algebra. -/
+distributive complex scalar action and a star operation, and let `B` be a nonunital complex
+C*-algebra. A Busby homomorphism is a complex nonunital star homomorphism `A → M(B)/B`, where
+`M(B)` is the multiplier algebra. The case of an additive star operation is a special case. -/
 abbrev BusbyHom (A : Type uA) (B : Type uB)
-    [NonUnitalNonAssocSemiring A] [DistribMulAction ℂ A] [StarAddMonoid A]
+    [NonUnitalNonAssocSemiring A] [DistribMulAction ℂ A] [Star A]
     [NonUnitalCStarAlgebra B] :=
   let _ : CStarAlgebra (OuterMultiplier B) := outerMultiplierCStarAlgebra B
   A →⋆ₙₐ[ℂ] OuterMultiplier B

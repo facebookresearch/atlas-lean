@@ -347,62 +347,52 @@ theorem top_empty (h : IsLoop M ℓ kc) (c u v : ℕ) (o acc pay g : List Bool) 
       ⟨some ℓ.f1, false, cfg [] c u v o acc pay g⟩ :=
   Run.single (by simp [h.top, TM2.stepAux, cfg])
 
+-- A transfer reaches the specified stacks if it writes the two expected values and
+-- the initial and target configurations agree everywhere else.
+private theorem transfer_run {a b : K E} {S T U : ∀ k, List (Γ E k)}
+    {i j : L} {w w' : Bool} {n : ℕ}
+    (r : Run M n ⟨some i, w, S⟩ ⟨some j, w', T⟩)
+    (hf : ∀ k, k ≠ a → k ≠ b → T k = S k) (ha : T a = U a) (hb : T b = U b)
+    (hkeep : ∀ k, k ≠ a → k ≠ b → S k = U k := by
+      rintro (k | k) <;> cases k <;> simp [cfg]) :
+    Run M n ⟨some i, w, S⟩ ⟨some j, w', U⟩ := by
+  suffices T = U by rwa [← this]
+  rw [funext_iff, ← and_forall_ne a, ← and_forall_ne b]
+  exact ⟨ha, fun _ => hb, fun k hkb hka => (hf k hka hkb).trans (hkeep k hka hkb)⟩
+
+-- Read the initial block of ones into an empty counter or endpoint stack.
+private theorem read_ones_run {rd pop : L} {dst : Own E} {S T : ∀ k, List (Γ E k)}
+    {n : ℕ} {w : Bool} (h : M rd = moveB (.own .inp) (.own dst) dOne (fun _ => true) rd pop)
+    (hne : K.own .inp ≠ K.own dst) (hr : EndsBitBlock dOne (T (.own .inp)))
+    (hi : S (.own .inp) = List.replicate n true ++ T (.own .inp))
+    (he : S (.own dst) = []) (hd : T (.own dst) = List.replicate n true)
+    (hkeep : ∀ k, k ≠ .own .inp → k ≠ .own dst → S k = T k := by
+      rintro (k | k) <;> cases k <;> simp [cfg]) :
+    ∃ w', Run M (n + 1) ⟨some rd, w, S⟩ ⟨some pop, w', T⟩ := by
+  obtain ⟨w', U, r, ha, hb, hf⟩ := moveB_run h hne _ _ _ w S hi (isBitBlock_ones n) hr
+  rw [List.length_replicate] at r
+  exact ⟨w', transfer_run r hf ha (by simp [hb, he, hd]) hkeep⟩
+
 /-- Reading the unary vertex count. -/
 theorem rdN_run (h : IsLoop M ℓ kc) (n : ℕ) (rest : List Bool) (hr : EndsBitBlock dOne rest)
     (w : Bool) :
     ∃ w', Run M (n + 1) ⟨some ℓ.rdN, w, cfg (List.replicate n true ++ rest) 0 0 0 [] [] [] []⟩
       ⟨some ℓ.popN, w', cfg rest n 0 0 [] [] [] []⟩ := by
-  obtain ⟨w', S, r, ha, hb, hf⟩ := moveB_run (M := M) h.rdN (by simp)
-    (List.replicate n true) (List.replicate n true) rest w
-    (cfg (List.replicate n true ++ rest) 0 0 0 [] [] [] []) rfl (isBitBlock_ones n) hr
-  have e : S = cfg rest n 0 0 [] [] [] [] := by
-    apply cfg_ext
-    all_goals first
-      | (intro k hk; rw [hf _ (by simp) (by simp)]; exact cfg_ss_ne _ _ _ _ _ _ _ _ k hk)
-      | (intro e; rw [hf _ (by simp) (by simp)]; rfl)
-      | (simpa [cfg] using ha)
-      | (simpa [cfg] using hb)
-      | (rw [hf _ (by simp) (by simp)]; rfl)
-  subst e
-  exact ⟨w', r.of_eq (by simp)⟩
+  exact read_ones_run h.rdN (by simp) hr rfl rfl rfl
 
 /-- Reading the first endpoint of an edge. -/
 theorem rdU_run (h : IsLoop M ℓ kc) (n : ℕ) (rest : List Bool) (hr : EndsBitBlock dOne rest)
     (c : ℕ) (acc g : List Bool) (w : Bool) :
     ∃ w', Run M (n + 1) ⟨some ℓ.rdU, w, cfg (List.replicate n true ++ rest) c 0 0 [] acc [] g⟩
       ⟨some ℓ.popU, w', cfg rest c n 0 [] acc [] g⟩ := by
-  obtain ⟨w', S, r, ha, hb, hf⟩ := moveB_run (M := M) h.rdU (by simp)
-    (List.replicate n true) (List.replicate n true) rest w
-    (cfg (List.replicate n true ++ rest) c 0 0 [] acc [] g) rfl (isBitBlock_ones n) hr
-  have e : S = cfg rest c n 0 [] acc [] g := by
-    apply cfg_ext
-    all_goals first
-      | (intro k hk; rw [hf _ (by simp) (by simp)]; exact cfg_ss_ne _ _ _ _ _ _ _ _ k hk)
-      | (intro e; rw [hf _ (by simp) (by simp)]; rfl)
-      | (simpa [cfg] using ha)
-      | (simpa [cfg] using hb)
-      | (rw [hf _ (by simp) (by simp)]; rfl)
-  subst e
-  exact ⟨w', r.of_eq (by simp)⟩
+  exact read_ones_run h.rdU (by simp) hr rfl rfl rfl
 
 /-- Reading the second endpoint of an edge. -/
 theorem rdV_run (h : IsLoop M ℓ kc) (n : ℕ) (rest : List Bool) (hr : EndsBitBlock dOne rest)
     (c u : ℕ) (acc g : List Bool) (w : Bool) :
     ∃ w', Run M (n + 1) ⟨some ℓ.rdV, w, cfg (List.replicate n true ++ rest) c u 0 [] acc [] g⟩
       ⟨some ℓ.popV, w', cfg rest c u n [] acc [] g⟩ := by
-  obtain ⟨w', S, r, ha, hb, hf⟩ := moveB_run (M := M) h.rdV (by simp)
-    (List.replicate n true) (List.replicate n true) rest w
-    (cfg (List.replicate n true ++ rest) c u 0 [] acc [] g) rfl (isBitBlock_ones n) hr
-  have e : S = cfg rest c u n [] acc [] g := by
-    apply cfg_ext
-    all_goals first
-      | (intro k hk; rw [hf _ (by simp) (by simp)]; exact cfg_ss_ne _ _ _ _ _ _ _ _ k hk)
-      | (intro e; rw [hf _ (by simp) (by simp)]; rfl)
-      | (simpa [cfg] using ha)
-      | (simpa [cfg] using hb)
-      | (rw [hf _ (by simp) (by simp)]; rfl)
-  subst e
-  exact ⟨w', r.of_eq (by simp)⟩
+  exact read_ones_run h.rdV (by simp) hr rfl rfl rfl
 
 /-- Discarding the endpoints: two moves of the endpoint stacks onto the garbage stack. -/
 theorem clean_run {clU clV next : L}
@@ -415,28 +405,14 @@ theorem clean_run {clU clV next : L}
   obtain ⟨w₁, S₁, r₁, h1a, h1b, h1f⟩ := moveB_run (M := M) hU (by simp)
     (List.replicate u true) (List.replicate u true) [] w (cfg x c u v [] acc [] g)
     (by simp [cfg]) (by simp [IsBitBlock]) rfl
-  have e₁ : S₁ = cfg x c 0 v [] acc [] (List.replicate u true ++ g) := by
-    apply cfg_ext
-    all_goals first
-      | (intro e; rw [h1f _ (by simp) (by simp)]; rfl)
-      | (intro k hk; rw [h1f _ (by simp) (by simp)]; exact cfg_ss_ne _ _ _ _ _ _ _ _ k hk)
-      | (simpa [cfg] using h1a)
-      | (simpa [cfg] using h1b)
-      | (rw [h1f _ (by simp) (by simp)]; rfl)
-  subst e₁
+  let g' := List.replicate u true ++ g
+  have r₁ := transfer_run (U := cfg x c 0 v [] acc [] g') r₁ h1f h1a
+    (by simpa [cfg, g'] using h1b)
   obtain ⟨w₂, S₂, r₂, h2a, h2b, h2f⟩ := moveB_run (M := M) hV (by simp)
-    (List.replicate v true) (List.replicate v true) [] w₁
-    (cfg x c 0 v [] acc [] (List.replicate u true ++ g))
+    (List.replicate v true) (List.replicate v true) [] w₁ (cfg x c 0 v [] acc [] g')
     (by simp [cfg]) (by simp [IsBitBlock]) rfl
-  have e₂ : S₂ = cfg x c 0 0 [] acc [] (List.replicate v true ++ (List.replicate u true ++ g)) := by
-    apply cfg_ext
-    all_goals first
-      | (intro e; rw [h2f _ (by simp) (by simp)]; rfl)
-      | (intro k hk; rw [h2f _ (by simp) (by simp)]; exact cfg_ss_ne _ _ _ _ _ _ _ _ k hk)
-      | (simpa [cfg] using h2a)
-      | (simpa [cfg] using h2b)
-      | (rw [h2f _ (by simp) (by simp)]; rfl)
-  subst e₂
+  have r₂ := transfer_run (U := cfg x c 0 0 [] acc [] (List.replicate v true ++ g')) r₂ h2f h2a
+    (by simpa [cfg] using h2b)
   exact ⟨w₂, (r₁.trans r₂).of_eq (by simp; omega)⟩
 
 /-- Reading one edge: from `ℓ.top` with the edge's two unary endpoints on the input to the gadget's
@@ -470,40 +446,21 @@ theorem close_run (h : IsLoop M ℓ kc) (c : ℕ) (acc g : List Bool) (w : Bool)
   obtain ⟨w₂, S₂, r₂, h2a, h2b, h2f⟩ := moveB_run (M := M) h.f2 (by simp) acc acc [] false
     (cfg [] c 0 0 (Computability.encodeNat kc ++ []) acc [] g) (by simp [cfg])
     (by simp [IsBitBlock]) rfl
-  have e₂ : S₂ = cfg [] c 0 0 (Computability.encodeNat kc) [] acc.reverse g := by
-    apply cfg_ext
-    all_goals first
-      | (intro k hk; rw [h2f _ (by simp) (by simp)]; exact cfg_ss_ne _ _ _ _ _ _ _ _ k hk)
-      | (intro e; rw [h2f _ (by simp) (by simp)]; rfl)
-      | (simpa [cfg] using h2a)
-      | (simpa [cfg] using h2b)
-      | (rw [h2f _ (by simp) (by simp)]; simp [cfg])
-  subst e₂
+  have r₂ := transfer_run (U := cfg [] c 0 0 (Computability.encodeNat kc) [] acc.reverse g)
+    r₂ h2f h2a (by simpa [cfg] using h2b)
   obtain ⟨S₃, r₃, h3a, h3b, h3f⟩ := emitFrame_run (M := M) h.f3 (by simp) id (fun _ => rfl)
     acc.reverse [] w₂ (cfg [] c 0 0 (Computability.encodeNat kc) [] acc.reverse g) rfl
     (by simp [cfg])
-  have e₃ : S₃ = cfg [] c 0 0 (Computability.encodeNat kc) (delimit acc.reverse).reverse [] g := by
-    apply cfg_ext
-    all_goals first
-      | (intro k hk; rw [h3f _ (by simp) (by simp)]; exact cfg_ss_ne _ _ _ _ _ _ _ _ k hk)
-      | (intro e; rw [h3f _ (by simp) (by simp)]; rfl)
-      | (simpa [cfg] using h3a)
-      | (simpa [cfg] using h3b)
-      | (rw [h3f _ (by simp) (by simp)]; simp [cfg])
-  subst e₃
+  have r₃ := transfer_run
+    (U := cfg [] c 0 0 (Computability.encodeNat kc) (delimit acc.reverse).reverse [] g)
+    r₃ h3f h3a (by simpa [cfg] using h3b)
   obtain ⟨w₄, S₄, r₄, h4a, h4b, h4f⟩ := moveB_run (M := M) h.f4 (by simp)
     (delimit acc.reverse).reverse (delimit acc.reverse).reverse [] false
     (cfg [] c 0 0 (Computability.encodeNat kc) (delimit acc.reverse).reverse [] g)
     (by simp [cfg]) (by simp [IsBitBlock]) rfl
-  have e₄ : S₄ = cfg [] c 0 0 (delimit acc.reverse ++ Computability.encodeNat kc) [] [] g := by
-    apply cfg_ext
-    all_goals first
-      | (intro k hk; rw [h4f _ (by simp) (by simpa using hk)]; exact cfg_ss_ne _ _ _ _ _ _ _ _ k hk)
-      | (intro e; rw [h4f _ (by simp) (by simp)]; rfl)
-      | (simpa [cfg] using h4a)
-      | (simpa [cfg] using h4b)
-      | (rw [h4f _ (by simp) (by simp)]; simp [cfg])
-  subst e₄
+  have r₄ := transfer_run
+    (U := cfg [] c 0 0 (delimit acc.reverse ++ Computability.encodeNat kc) [] [] g)
+    r₄ h4f h4a (by simpa [cfg] using h4b)
   refine ⟨w₄, ((((r₀.trans r₁).trans r₂).trans r₃).trans r₄).le le_rfl |>.mono ?_⟩
   simp only [List.length_reverse, length_delimit]
   omega

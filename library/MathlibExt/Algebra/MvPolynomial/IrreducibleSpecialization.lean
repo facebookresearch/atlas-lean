@@ -39,6 +39,7 @@ import Mathlib.Algebra.MvPolynomial.Degrees
 import Mathlib.Algebra.MvPolynomial.Monad
 import Mathlib.Algebra.MvPolynomial.Nilpotent
 import Mathlib.Algebra.MvPolynomial.NoZeroDivisors
+import Mathlib.Algebra.MvPolynomial.Variables
 import Mathlib.RingTheory.Ideal.Maximal
 import Mathlib.RingTheory.Jacobson.Ring
 import Mathlib.RingTheory.MvPolynomial.Localization
@@ -95,19 +96,21 @@ private noncomputable def sysIdeal (F : MvPolynomial σ R) (a b : BddExp σ d) :
 
 variable {d}
 
-private noncomputable def readG {E : Type w} [CommRing E] (ψ : MvPolynomial (Vars σ d) R →+* E) :
+private noncomputable def readG {E : Type w} [CommSemiring E]
+    (ψ : MvPolynomial (Vars σ d) R →+* E) :
     MvPolynomial σ E :=
   ∑ b : BddExp σ d, monomial b.1 (ψ (X (Sum.inl b)))
 
-private noncomputable def readH {E : Type w} [CommRing E] (ψ : MvPolynomial (Vars σ d) R →+* E) :
+private noncomputable def readH {E : Type w} [CommSemiring E]
+    (ψ : MvPolynomial (Vars σ d) R →+* E) :
     MvPolynomial σ E :=
   ∑ b : BddExp σ d, monomial b.1 (ψ (X (Sum.inr (Sum.inl b))))
 
-private lemma map_genG {E : Type w} [CommRing E] (ψ : MvPolynomial (Vars σ d) R →+* E) :
+private lemma map_genG {E : Type w} [CommSemiring E] (ψ : MvPolynomial (Vars σ d) R →+* E) :
     map ψ (genG (R := R) d) = readG ψ := by
   simp only [genG, readG, map_sum, map_monomial]
 
-private lemma map_genH {E : Type w} [CommRing E] (ψ : MvPolynomial (Vars σ d) R →+* E) :
+private lemma map_genH {E : Type w} [CommSemiring E] (ψ : MvPolynomial (Vars σ d) R →+* E) :
     map ψ (genH (R := R) d) = readH ψ := by
   simp only [genH, readH, map_sum, map_monomial]
 
@@ -116,7 +119,8 @@ private lemma map_genRel {E : Type w} [CommRing E] (ψ : MvPolynomial (Vars σ d
     map ψ (genRel d F) = readG ψ * readH ψ - map (ψ.comp C) F := by
   simp only [genRel, map_sub, map_mul, map_genG, map_genH, map_map]
 
-private lemma coeff_sum_monomial {E : Type w} [CommRing E] (c : BddExp σ d → E) (a : BddExp σ d) :
+private lemma coeff_sum_monomial {E : Type w} [CommSemiring E] (c : BddExp σ d → E)
+    (a : BddExp σ d) :
     (∑ b : BddExp σ d, monomial b.1 (c b) : MvPolynomial σ E).coeff a.1 = c a := by
   classical
   rw [coeff_sum]
@@ -129,11 +133,11 @@ private lemma coeff_sum_monomial {E : Type w} [CommRing E] (c : BddExp σ d → 
     exact hb (Subtype.ext h)
   · intro h; exact absurd (Finset.mem_univ a) h
 
-private lemma coeff_readG {E : Type w} [CommRing E] (ψ : MvPolynomial (Vars σ d) R →+* E)
+private lemma coeff_readG {E : Type w} [CommSemiring E] (ψ : MvPolynomial (Vars σ d) R →+* E)
     (a : BddExp σ d) : (readG ψ).coeff a.1 = ψ (X (Sum.inl a)) :=
   coeff_sum_monomial _ a
 
-private lemma coeff_readH {E : Type w} [CommRing E] (ψ : MvPolynomial (Vars σ d) R →+* E)
+private lemma coeff_readH {E : Type w} [CommSemiring E] (ψ : MvPolynomial (Vars σ d) R →+* E)
     (b : BddExp σ d) : (readH ψ).coeff b.1 = ψ (X (Sum.inr (Sum.inl b))) :=
   coeff_sum_monomial _ b
 
@@ -160,7 +164,7 @@ private lemma factor_of_forall_mem_sysIdeal {E : Type w} [CommRing E]
     rw [map_sub, map_one, map_mul, sub_eq_zero] at this
     exact this
 
-private lemma eq_sum_monomial_of_bdd {E : Type w} [CommRing E] (g : MvPolynomial σ E)
+private lemma eq_sum_monomial_of_bdd {E : Type w} [CommSemiring E] (g : MvPolynomial σ E)
     (hg : ∀ m ∈ g.support, ∀ s, m s ≤ d) :
     g = ∑ b : BddExp σ d, monomial b.1 (g.coeff b.1) := by
   classical
@@ -282,7 +286,7 @@ private theorem exists_C_mem_of_forall_exists_aeval_ne_zero
 
 section Main
 
-variable {R : Type u} [CommRing R]
+variable {R : Type u} [CommSemiring R]
 
 private lemma exists_coeff_ne_zero_of_not_isUnit {E : Type w} [Field E] {p : MvPolynomial σ E}
     (hp0 : p ≠ 0) (hp : ¬ IsUnit p) : ∃ m : σ →₀ ℕ, m ≠ 0 ∧ p.coeff m ≠ 0 := by
@@ -315,11 +319,13 @@ private lemma not_isUnit_of_coeff_ne_zero {E : Type w} [CommRing E] [IsReduced E
   rw [coeff_C, ite_eq_right (Ne.symm hm)] at h
   exact h rfl
 
-private lemma totalDegree_map_le {E : Type w} [CommRing E] (φ : R →+* E) (F : MvPolynomial σ R) :
+private lemma totalDegree_map_le {E : Type w} [CommSemiring E] (φ : R →+* E)
+    (F : MvPolynomial σ R) :
     (map φ F).totalDegree ≤ F.totalDegree :=
   Finset.sup_mono (support_map_subset φ F)
 
-private lemma bdd_of_dvd {E : Type w} [Field E] {φ : R →+* E} {F : MvPolynomial σ R}
+private lemma bdd_of_dvd {E : Type w} [CommSemiring E] [NoZeroDivisors E] {φ : R →+* E}
+    {F : MvPolynomial σ R}
     {g : MvPolynomial σ E} (hg : g ∣ map φ F) (hF : map φ F ≠ 0) :
     ∀ m ∈ g.support, ∀ s, m s ≤ F.totalDegree := by
   intro m hm s
@@ -420,6 +426,53 @@ private theorem bertiniNoether {R : Type u} [CommRing R] [IsDomain R] [Finite σ
 
 end Final
 
+section Rename
+
+open Function
+
+/-- Irreducibility descends along an injective renaming of variables. -/
+private lemma irreducible_of_irreducible_rename {K α β : Type*} [CommRing K] {f : α → β}
+    (hf : Injective f) {p : MvPolynomial α K} (h : Irreducible (rename f p)) :
+    Irreducible p := by
+  refine irreducible_iff.mpr ⟨fun hu => h.not_isUnit (hu.map (rename f)), fun g k hgk => ?_⟩
+  rcases h.isUnit_or_isUnit (by rw [hgk, map_mul]) with hu | hu
+  · left
+    simpa [killCompl_rename_app hf] using hu.map (killCompl hf)
+  · right
+    simpa [killCompl_rename_app hf] using hu.map (killCompl hf)
+
+/-- Irreducibility ascends along an injective renaming of variables over a domain. -/
+private lemma irreducible_rename {K α β : Type*} [CommRing K] [IsDomain K] {f : α → β}
+    (hf : Injective f) {p : MvPolynomial α K} (h : Irreducible p) :
+    Irreducible (rename f p) := by
+  classical
+  refine irreducible_iff.mpr ⟨fun hu => h.not_isUnit (by
+    simpa [killCompl_rename_app hf] using hu.map (killCompl hf)), fun g k hgk => ?_⟩
+  have hp0 : rename f p ≠ 0 := fun h0 =>
+    h.ne_zero (rename_injective f hf (by rw [h0, map_zero]))
+  have hg0 : g ≠ 0 := by rintro rfl; exact hp0 (by rw [hgk, zero_mul])
+  have hk0 : k ≠ 0 := by rintro rfl; exact hp0 (by rw [hgk, mul_zero])
+  have hrange : ((rename f p).vars : Set β) ⊆ Set.range f := by
+    intro x hx
+    obtain ⟨y, -, rfl⟩ := Finset.mem_image.mp (vars_rename f p hx)
+    exact ⟨y, rfl⟩
+  have hgv : g.vars ⊆ (rename f p).vars := by
+    rw [hgk, vars_def, vars_def, degrees_mul_eq hg0 hk0, Multiset.toFinset_add]
+    exact Finset.subset_union_left
+  have hkv : k.vars ⊆ (rename f p).vars := by
+    rw [hgk, vars_def, vars_def, degrees_mul_eq hg0 hk0, Multiset.toFinset_add]
+    exact Finset.subset_union_right
+  obtain ⟨g', rfl⟩ := exists_rename_eq_of_vars_subset_range g f hf
+    ((Finset.coe_subset.mpr hgv).trans hrange)
+  obtain ⟨k', rfl⟩ := exists_rename_eq_of_vars_subset_range k f hf
+    ((Finset.coe_subset.mpr hkv).trans hrange)
+  rw [← map_mul] at hgk
+  rcases h.isUnit_or_isUnit (rename_injective f hf hgk) with hu | hu
+  · exact Or.inl (hu.map (rename f))
+  · exact Or.inr (hu.map (rename f))
+
+end Rename
+
 
 end MvPolynomialIrreducibleSpecializationAux
 
@@ -434,12 +487,23 @@ specialization away from one nonzero element of the coefficient ring.
 If `F` over a domain `R` becomes irreducible over the algebraic closure of
 `FractionRing R`, then there is a nonzero `c : R` such that `F` stays
 irreducible over every field `E` under every ring map `R →+* E` that does
-not kill `c`. -/
+not kill `c`. The variable type `σ` need not be finite: `F` involves only
+finitely many variables. The finite-variable statement, the form adapted
+from the cited source, is the special case. -/
 public theorem exists_ne_zero_and_forall_irreducible_map_of_irreducible_map_algebraicClosure
-    {R : Type u} [CommRing R] [IsDomain R] {σ : Type v} [Finite σ] (F : MvPolynomial σ R)
+    {R : Type u} [CommRing R] [IsDomain R] {σ : Type v} (F : MvPolynomial σ R)
     (hF : Irreducible (MvPolynomial.map (algebraMap R (AlgebraicClosure (FractionRing R))) F)) :
     ∃ c : R, c ≠ 0 ∧ ∀ (E : Type w) [Field E] (φ : R →+* E), φ c ≠ 0 →
-      Irreducible (MvPolynomial.map φ F) :=
-  MvPolynomialIrreducibleSpecializationAux.bertiniNoether F hF
+      Irreducible (MvPolynomial.map φ F) := by
+  obtain ⟨n, f, hf, F', rfl⟩ := exists_fin_rename F
+  rw [map_rename] at hF
+  have key : ∃ c : R, c ≠ 0 ∧ ∀ (E : Type w) [Field E] (φ : R →+* E), φ c ≠ 0 →
+      Irreducible (MvPolynomial.map φ F') :=
+    MvPolynomialIrreducibleSpecializationAux.bertiniNoether F'
+      (MvPolynomialIrreducibleSpecializationAux.irreducible_of_irreducible_rename hf hF)
+  obtain ⟨c, hc0, hc⟩ := key
+  refine ⟨c, hc0, fun E _ φ hφ => ?_⟩
+  rw [map_rename]
+  exact MvPolynomialIrreducibleSpecializationAux.irreducible_rename hf (hc E φ hφ)
 
 end MvPolynomial

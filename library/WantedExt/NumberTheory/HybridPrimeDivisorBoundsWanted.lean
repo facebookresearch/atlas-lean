@@ -23,67 +23,13 @@ public import MathlibExt.NumberTheory.HybridPrimeDivisorBoundsHybridBoundPrimeDi
 public import MathlibExt.NumberTheory.HybridPrimeDivisorBoundsPrimeHybridBound
 public import MathlibExt.NumberTheory.HybridPrimeDivisorBoundsLtSixteenIffProdFirstPrimesLt
 public import MathlibExt.NumberTheory.HybridPrimeDivisorBoundsRamifiedBoundPrimeDivisors
+public import MathlibExt.NumberTheory.HybridPrimeDivisorBoundsMemLineProblemOfGeneralPrimeSieve
 
 namespace MetaMathlibExt
 
 @[expose] public section
 
 open Polynomial
-
-/-- The `p`-ramified bound (Theorem 2 for prime `n = p`). For a prime `p`, `x > 1` and
-`ω_p = ω(x^p - 1)`, let `r_{i,0}` and `r_{j,1}` enumerate the primes `≢ 1` and `≡ 1 (mod p)`
-(`Nat.nth`, `0`-indexed here), `p = r_{b,0}`, `R^0_k = ∏_{i < k} r_{i,0}` and
-`R^1_k = ∏_{j < ω_p - k} r_{j,1}`. The source's minima over `k ∈ [0, k') ∪ [k', ω_p)` (with
-`k' = b + 1`) are stated as the existence of `k < ω_p` meeting both bounds, the second after
-raising to the `p`-th power; `p^{-1} R^0_{k+1}` is written as the product over
-`{0, …, k} \ {b}`. If `p ∤ x^p - 1`: `k ≤ b` gives `1 + R^0_k ≤ x`, `1 + R^0_k R^1_k ≤ x^p`, and
-`k > b` gives `1 + p^{-1} R^0_{k+1} ≤ x`, `1 + p^{-1} R^0_{k+1} R^1_k ≤ x^p`. If `p ∣ x^p - 1`:
-`k ≤ b` gives `1 + p R^0_{k-1} ≤ x`, `1 + p^2 R^0_{k-1} R^1_k ≤ x^p`, and `k > b` gives
-`1 + R^0_k ≤ x`, `1 + p R^0_k R^1_k ≤ x^p`. The divisible case requires `p ≠ 2` and has `k > 0`:
-`R^0_{-1}` is undefined at `k = 0`, and for `p = 2`, `x = 3` (`x^2 - 1 = 8`, `ω_2 = 1`) the only
-admitted `k = 0` fails under any reading (with `R^0_{-1} := 1` the second bound reads
-`1 + 4 · 3 = 13 ≤ 9`). The source's factors are all primes, and since `Nat.nth` returns `0`
-past the end of a finite set, the statement requires every factor to be a genuine (positive)
-element of its prime class.
-
-Source: Gustav Kjærbye Bagger, *Hybrid Bounds for Prime Divisors*, INTEGERS 26 (2026),
-Article A95, Proposition 3 (`integers-2026-A95-prop-3`). -/
-public theorem_wanted prime_ramified_bound {p : ℕ} (hp : p.Prime) {x : ℕ} (hx : 1 < x) {b : ℕ}
-    (hb : Nat.nth (fun ρ => ρ.Prime ∧ ¬ Nat.ModEq p ρ 1) b = p) :
-    let ω := (x ^ p - 1).primeFactors.card
-    let r₀ : ℕ → ℕ := Nat.nth (fun ρ => ρ.Prime ∧ ¬ Nat.ModEq p ρ 1)
-    let R₀ : ℕ → ℕ := fun k => ∏ i ∈ Finset.range k, r₀ i
-    let S₀ : ℕ → ℕ := fun k => ∏ i ∈ (Finset.range (k + 1)).erase b, r₀ i
-    let R₁ : ℕ → ℕ := fun k =>
-      ∏ j ∈ Finset.range (ω - k), Nat.nth (fun ρ => ρ.Prime ∧ Nat.ModEq p ρ 1) j
-    (¬ p ∣ x ^ p - 1 → ∃ k < ω,
-      if k ≤ b then (∀ i < k, 0 < r₀ i) ∧ 1 + R₀ k ≤ x ∧ 1 + R₀ k * R₁ k ≤ x ^ p
-      else (∀ i ≤ k, i ≠ b → 0 < r₀ i) ∧ 1 + S₀ k ≤ x ∧ 1 + S₀ k * R₁ k ≤ x ^ p) ∧
-    (p ≠ 2 → p ∣ x ^ p - 1 → ∃ k, 0 < k ∧ k < ω ∧
-      if k ≤ b then (∀ i < k - 1, 0 < r₀ i) ∧ 1 + p * R₀ (k - 1) ≤ x ∧
-        1 + p ^ 2 * R₀ (k - 1) * R₁ k ≤ x ^ p
-      else (∀ i < k, 0 < r₀ i) ∧ 1 + R₀ k ≤ x ∧ 1 + p * R₀ k * R₁ k ≤ x ^ p)
-
-/-- **Cohen's prime sieve for the line problem.** Let $q$ and $n$ be natural numbers, let $\omega$
-be the number of distinct prime factors of $q^n - 1$, and let $S$ be a set of $s$ prime factors of
-$q^n - 1$ with $\delta = 1 - \sum_{\rho \in S} 1/\rho > 0$. Suppose that
-$q > (n - 1)^2 \, 2^{2(\omega - s)} \left(\frac{s - 1}{\delta} + 2\right)^2$. Then for all finite
-fields $K$ and $L$ with $L$ an extension of $K$, $|K| = q$ and $[L : K] = n$, and all nonzero
-$\gamma_1, \gamma_2 \in L$ with $K(\gamma_1/\gamma_2) = L$, there is $a \in K$ such that
-$a\gamma_2 + \gamma_1$ generates the multiplicative group $L^\times$.
-
-Source: Gustav Kjærbye Bagger, *Hybrid Bounds for Prime Divisors*, INTEGERS 26 (2026),
-Article A95, Proposition 5 (`integers-2026-A95-prop-5`), quoting S. D. Cohen,
-Proposition 4.3. -/
-public theorem_wanted mem_lineProblem_of_prime_sieve {q n : ℕ} (S : Finset ℕ)
-    (hS : S ⊆ (q ^ n - 1).primeFactors)
-    (hδ : 0 < 1 - ∑ ρ ∈ S, (1 : ℚ) / ρ)
-    (hbound : ((n : ℚ) - 1) ^ 2 * 2 ^ (2 * ((q ^ n - 1).primeFactors.card - S.card)) *
-        (((S.card : ℚ) - 1) / (1 - ∑ ρ ∈ S, (1 : ℚ) / ρ) + 2) ^ 2 < q)
-    (K L : Type) [Field K] [Fintype K] [Field L] [Fintype L] [Algebra K L]
-    (hK : Fintype.card K = q) (hL : Module.finrank K L = n) (γ₁ γ₂ : L) (h₁ : γ₁ ≠ 0)
-    (h₂ : γ₂ ≠ 0) (hgen : IntermediateField.adjoin K {γ₁ / γ₂} = ⊤) :
-    ∃ a : K, IsPrimitiveRoot (algebraMap K L a * γ₂ + γ₁) (Fintype.card L - 1)
 
 /-- **Cohen's modified prime sieve for the line problem.** Let $q$ and $n$ be natural numbers such
 that $q^n - 1$ has $\omega \ge 2$ distinct prime factors. Let $S$ be a set of $s$ prime factors of
@@ -113,47 +59,6 @@ public theorem_wanted mem_lineProblem_of_modified_prime_sieve {q n : ℕ}
               ((S.card : ℚ) - 1 + 2 * (1 - ∑ ρ ∈ S, (1 : ℚ) / ρ)) + 1 - 1 / (l : ℚ)) /
             (((∏ ρ ∈ (q ^ n - 1).primeFactors \ insert l S, ρ).totient : ℚ) *
               (1 - ∑ ρ ∈ S, (1 : ℚ) / ρ) - 1 / (l : ℚ)) - 1) ^ 2 < q)
-    (K L : Type) [Field K] [Fintype K] [Field L] [Fintype L] [Algebra K L]
-    (hK : Fintype.card K = q) (hL : Module.finrank K L = n) (γ₁ γ₂ : L) (h₁ : γ₁ ≠ 0)
-    (h₂ : γ₂ ≠ 0) (hgen : IntermediateField.adjoin K {γ₁ / γ₂} = ⊤) :
-    ∃ a : K, IsPrimitiveRoot (algebraMap K L a * γ₂ + γ₁) (Fintype.card L - 1)
-
-/-- **General prime sieve for the line problem.** Let $q$ and $n$ be natural numbers, let $\omega$
-be the number of distinct prime factors of $q^n - 1$, and let $S$ and $T$ be disjoint sets of prime
-factors of $q^n - 1$, with $s = |S|$ and $r = |T|$. Let $k$ be the product of the prime factors of
-$q^n - 1$ that lie in neither $S$ nor $T$, and put $\delta = 1 - \sum_{\rho \in S} 1/\rho$,
-$\varepsilon = \sum_{l \in T} 1/l$ and $\mu = \varphi(k)/k$, where $\varphi$ is Euler's totient
-function. Suppose that $\delta\mu > \varepsilon$ and
-$$
-q > (n - 1)^2 \left(\frac{2^{\omega - s - r} \mu (s - 1 + 2\delta) - \delta\mu + r -
-\varepsilon}{\delta\mu - \varepsilon}\right)^2.
-$$
-Then for all finite fields $K$ and $L$ with $L$ an extension of $K$, $|K| = q$ and $[L : K] = n$,
-and all nonzero $\gamma_1, \gamma_2 \in L$ with $K(\gamma_1/\gamma_2) = L$, there is $a \in K$
-such that $a\gamma_2 + \gamma_1$ generates the multiplicative group $L^\times$.
-
-Source: Gustav Kjærbye Bagger, *Hybrid Bounds for Prime Divisors*, INTEGERS 26 (2026),
-Article A95, Proposition 7 (`integers-2026-A95-prop-7`), quoting Bailey, Cohen, Sutherland and
-Trudgian, Lemma 1. -/
-public theorem_wanted mem_lineProblem_of_general_prime_sieve {q n : ℕ}
-    (S T : Finset ℕ) (hS : S ⊆ (q ^ n - 1).primeFactors) (hT : T ⊆ (q ^ n - 1).primeFactors)
-    (hST : Disjoint S T)
-    (hδε : ∑ l ∈ T, (1 : ℚ) / l < (1 - ∑ ρ ∈ S, (1 : ℚ) / ρ) *
-      (((∏ ρ ∈ (q ^ n - 1).primeFactors \ (S ∪ T), ρ).totient : ℚ) /
-        (∏ ρ ∈ (q ^ n - 1).primeFactors \ (S ∪ T), ρ : ℕ)))
-    (hbound : ((n : ℚ) - 1) ^ 2 *
-        ((2 ^ ((q ^ n - 1).primeFactors.card - S.card - T.card) *
-              (((∏ ρ ∈ (q ^ n - 1).primeFactors \ (S ∪ T), ρ).totient : ℚ) /
-                (∏ ρ ∈ (q ^ n - 1).primeFactors \ (S ∪ T), ρ : ℕ)) *
-              ((S.card : ℚ) - 1 + 2 * (1 - ∑ ρ ∈ S, (1 : ℚ) / ρ)) -
-            (1 - ∑ ρ ∈ S, (1 : ℚ) / ρ) *
-              (((∏ ρ ∈ (q ^ n - 1).primeFactors \ (S ∪ T), ρ).totient : ℚ) /
-                (∏ ρ ∈ (q ^ n - 1).primeFactors \ (S ∪ T), ρ : ℕ)) +
-            T.card - ∑ l ∈ T, (1 : ℚ) / l) /
-          ((1 - ∑ ρ ∈ S, (1 : ℚ) / ρ) *
-              (((∏ ρ ∈ (q ^ n - 1).primeFactors \ (S ∪ T), ρ).totient : ℚ) /
-                (∏ ρ ∈ (q ^ n - 1).primeFactors \ (S ∪ T), ρ : ℕ)) -
-            ∑ l ∈ T, (1 : ℚ) / l)) ^ 2 < q)
     (K L : Type) [Field K] [Fintype K] [Field L] [Fintype L] [Algebra K L]
     (hK : Fintype.card K = q) (hL : Module.finrank K L = n) (γ₁ γ₂ : L) (h₁ : γ₁ ≠ 0)
     (h₂ : γ₂ ≠ 0) (hgen : IntermediateField.adjoin K {γ₁ / γ₂} = ⊤) :
@@ -235,20 +140,6 @@ public theorem_wanted mem_primitiveSum_of_sixteen_pow_lt {q n : ℕ} (hcop : q.C
     (L : Type) [Field L] [Fintype L] (hL : Fintype.card L = q ^ n) :
     ∃ α : L, IsPrimitiveRoot α (Fintype.card L - 1) ∧
       IsPrimitiveRoot (α + α⁻¹) (Fintype.card L - 1)
-
-/-- **Finite fields with a primitive element sum.** For every natural number $q$, we have
-$q \notin \{2, 3, 4, 5, 7, 9, 13, 25, 121\}$ if and only if every finite field $L$ with $q$
-elements contains an element $\alpha$ such that both $\alpha$ and $\alpha + \alpha^{-1}$ generate
-the multiplicative group $L^\times$.
-
-Source: Gustav Kjærbye Bagger, *Hybrid Bounds for Prime Divisors*, INTEGERS 26 (2026),
-Article A95, Proposition 11 (`integers-2026-A95-prop-11`), quoting Cohen, Oliveira e Silva,
-Sutherland and Trudgian, Corollary 2. -/
-public theorem_wanted mem_primitiveSum_one_iff {q : ℕ} :
-    q ∉ ({2, 3, 4, 5, 7, 9, 13, 25, 121} : Finset ℕ) ↔
-      ∀ (L : Type) [Field L] [Fintype L], Fintype.card L = q →
-        ∃ α : L, IsPrimitiveRoot α (Fintype.card L - 1) ∧
-          IsPrimitiveRoot (α + α⁻¹) (Fintype.card L - 1)
 
 /-- **Primitive element sums away from exceptional pairs.** Let $q$ and $n > 1$ be coprime natural
 numbers, and let $\omega$ be the number of distinct prime factors of $q^n - 1$. Suppose that the

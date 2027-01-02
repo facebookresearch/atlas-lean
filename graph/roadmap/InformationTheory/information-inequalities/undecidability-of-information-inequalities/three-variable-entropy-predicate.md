@@ -6,14 +6,6 @@ $$
 H(Y_1,Y_2,Y_3)=H(Y_j,Y_k)=H(Y_j)+H(Y_k).
 $$
 
-## Depends on
-
-- [Shannon entropy](../../entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/shannon-entropy.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - C. T. Li, "The undecidability of conditional affine information inequalities and conditional independence implication with a binary constraint", IEEE Transactions on Information Theory 68 (2022), 7685–7701, doi:10.1109/TIT.2022.3190800; arXiv:2104.05634v4, Section IV-A, equation (1), p. 5.

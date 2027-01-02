@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Combinatorics/integer-partitions/young-diagrams-statistics/fixed-hooks-in-a-column-of-a-partition/coeff-box-stable.md"}], "id": "af_adff2854f1879189c84a0db6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.fixedFirstColumnHook_part_genFun.coeff_box_stable"}}]}

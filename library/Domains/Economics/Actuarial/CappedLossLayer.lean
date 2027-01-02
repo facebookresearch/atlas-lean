@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Economics.Finance.OptionPayoffs
+public import MathlibExt.Probability.Decision.ExpectedImprovement
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 /-!
@@ -75,9 +76,10 @@ theorem retainedLoss_nonneg {d L ρ s : ℝ} (hd : 0 ≤ d) (hL : 0 ≤ L) (hρ�
 variable {Ω : Type*} [MeasurableSpace Ω]
 
 /-- The stop-loss transform of `S` at retention `t`: the integral of its call payoff.
-For an integrable loss under a probability measure this is the expected excess over `t`. -/
-noncomputable def stopLossTransform (μ : Measure Ω) (S : Ω → ℝ) (t : ℝ) : ℝ :=
-  ∫ ω, europeanCallPayoff (S ω) t ∂μ
+For an integrable loss under a probability measure this is the expected excess over `t`.
+It is notation for the expected improvement of `S` over `t`. -/
+noncomputable abbrev stopLossTransform (μ : Measure Ω) (S : Ω → ℝ) (t : ℝ) : ℝ :=
+  MathlibExt.Probability.Decision.ExpectedImprovement.expectedImprovement μ S t
 
 variable {μ : Measure Ω} [IsFiniteMeasure μ] {S : Ω → ℝ}
 
@@ -102,7 +104,37 @@ When `μ` is a probability measure, this is the expected ceded payment. -/
 theorem integral_cededLoss (hS : Integrable S μ) (d : ℝ) {L : ℝ} (hL : 0 ≤ L) (ρ : ℝ) :
     ∫ ω, cededLoss d L ρ (S ω) ∂μ =
       ρ * (stopLossTransform μ S d - stopLossTransform μ S (d + L)) := by
-  simp only [cededLoss_eq_callSpread d hL, stopLossTransform, integral_const_mul,
+  simp only [cededLoss_eq_callSpread d hL, integral_const_mul,
     integral_sub (integrable_callPayoff hS d) (integrable_callPayoff hS (d + L))]
+  rfl
+
+/-- For a deductible `d ≥ 0`, limit `L > 0` and coinsurance share `ρ ∈ [0, 1]`, the loss
+ceded from any `s ≥ 0` is `ρ * min ((s - d)⁺) L`, the scaled difference of the calls at `d`
+and `d + L`. It lies between zero and `min s (ρ * L)`. The retained loss is nonnegative
+and adds to the ceded loss to give `s`. For a real loss `S` integrable under a probability
+measure, the expected ceded loss is `ρ * (π(d) - π(d + L))`, where `π(t) = E[(S - t)⁺]`.
+
+Source: R. Kaas, M. Goovaerts, J. Dhaene and M. Denuit, *Modern Actuarial Risk Theory*,
+2nd ed., Springer, 2008 (not read; unverified). The companion
+[cheatsheet](https://www1feb-uva.nl/ke/act/people/kaas/Recap123456.pdf)
+(© 2011 R. Kaas and J. Dhaene), sheet 1, “Stop-loss premiums” (not read; unverified),
+defines the stop-loss transform `π(t) = E[(S - t)⁺]` (not read; unverified).
+The capped spread and its expectation below are deductions. -/
+theorem deductible_limit_coinsurance_layer {d L ρ : ℝ} (hd : 0 ≤ d) (hL : 0 < L)
+    (hρ : ρ ∈ Set.Icc (0 : ℝ) 1) :
+    (∀ s : ℝ, 0 ≤ s →
+      cededLoss d L ρ s = ρ * (europeanCallPayoff s d - europeanCallPayoff s (d + L)) ∧
+      (0 ≤ cededLoss d L ρ s ∧ cededLoss d L ρ s ≤ min s (ρ * L)) ∧
+      0 ≤ retainedLoss d L ρ s ∧ retainedLoss d L ρ s + cededLoss d L ρ s = s) ∧
+    (∀ {Ω : Type*} [_mΩ : MeasurableSpace Ω] {μ : Measure Ω} [_hμ : IsProbabilityMeasure μ]
+        {S : Ω → ℝ}, Integrable S μ →
+      (∫ ω, cededLoss d L ρ (S ω) ∂μ) =
+        ρ * (stopLossTransform μ S d - stopLossTransform μ S (d + L))) := by
+  constructor
+  · intro s hs
+    exact ⟨cededLoss_eq_callSpread d hL.le ρ s, cededLoss_bounds hd hL.le hρ.1 hρ.2 hs,
+      retainedLoss_nonneg hd hL.le hρ.1 hρ.2 hs, sub_add_cancel _ _⟩
+  · intro Ω mΩ μ hμ S hS
+    exact integral_cededLoss hS d hL.le ρ
 
 end Domains.Economics.Actuarial

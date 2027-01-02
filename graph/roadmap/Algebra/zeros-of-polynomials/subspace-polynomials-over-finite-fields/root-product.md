@@ -9,23 +9,22 @@ This is the unique subspace polynomial relative to $F$ whose root set is $V$. Th
 ## Depends on
 
 - [A subspace polynomial relative to a finite field](subspace-polynomial.md)
-- [Splitting with simple roots characterizes subspace polynomials](simple-splitting.md)
+- [Subspace root polynomial](../../../InformationTheory/error-correcting-codes/polynomial-codes-and-finite-field-roots/subspace-root-polynomial/subspace-root-polynomial.md)
 - [Submodule](../../modules/submodule.md)
 - [Finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 - [Any two bases are indexed by sets of the same cardinality](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/mk-eq-mk-of-basis.md)
 
 ## Proof depends on
 
+- [Linearized form over a finite base field](../../../InformationTheory/error-correcting-codes/polynomial-codes-and-finite-field-roots/subspace-root-polynomial/subspace-root-polynomial-linearized.md), for monicity and the powers of $X$ in $P_V$.
+- [Exact roots of the subspace product](../../../InformationTheory/error-correcting-codes/polynomial-codes-and-finite-field-roots/subspace-root-polynomial/subspace-root-polynomial-eval-zero.md), for the root set of $P_V$.
 - [Splitting with simple roots characterizes subspace polynomials](simple-splitting.md)
-- [Submodule](../../modules/submodule.md)
-
-## Expansion
-
-One input still needs to be supplied: for a finite $\mathbb F_q$-subspace $V$, the product over $V$ has only powers $X^{q^j}$. The uniqueness step then uses the factorization of a monic polynomial with the prescribed simple roots.
 
 ## Related results
 
 - [Recovering a split polynomial from its multiset of roots](https://github.com/facebookresearch/atlas-lean/blob/51e605a71694a8fcfac6d3c2d671fd3b9f623680/graph/roadmap/Algebra/zeros-of-polynomials/polynomials-splitting-into-linear-factors/factorization-from-roots.md)
+- [Roots of a product of distinct linear factors](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Polynomial/Roots.lean#L326-L330 "Polynomial.roots_prod_X_sub_C")
+- [Factorization of a monic split polynomial](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Polynomial/Splits.lean#L307-L309 "Polynomial.Splits.eq_prod_roots_of_monic")
 
 ## Sources
 

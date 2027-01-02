@@ -58,12 +58,4 @@ public theorem_wanted intermediateExtension_full {U X : ComplexScheme}
     (j : U ⟶ X) [IsOpenImmersion j.left] :
     (❰intermediateExtension❱ j).functor.Full
 
-/-- The concrete minimal-extension conditions determine the functor up to
-natural isomorphism. -/
-public theorem_wanted intermediateExtension_unique {U X : ComplexScheme}
-    [IsComplexVariety U] [IsComplexVariety X]
-    [PerverseSheafTheory U] [PerverseSheafTheory X]
-    (j : U ⟶ X) [IsOpenImmersion j.left]
-    (J J' : IntermediateExtensionData j) : Nonempty (J.functor ≅ J'.functor)
-
 end WantedExt.AlgebraicGeometry.IntersectionComplexesWanted

@@ -24,14 +24,22 @@ propositional logic using only $\forall$ and $\to$.
 
 - [Curry–Howard correspondence for second-order propositional logic](curry-howard-correspondence-for-second-order-logic.md)
 - [Undecidability of second-order intuitionistic sequents with implication and universal quantification](undecidable-second-order-sequents.md)
+- [Term renaming preserves typing](../the-five-typing-rules-of-pure-system-f/rename.md) — weakening into the assumption context.
+- [Binary codes of natural numbers in a tape alphabet are primitive recursive](../../../../TheoryOfComputation/equivalence-of-models/single-tape-machines-decide-the-recursive-predic/primrec-map-encode-nat.md) — input bits.
+- [Reading a unary length prefix](../../../../TheoryOfComputation/np-completeness/cook-levin/binary-encoding-of-cnf-formulas/read-unary-length.md) — assumption count and variable names.
+- [Value of a little-endian bit list](../../../../TheoryOfComputation/equivalence-of-models/equivalence-of-turing-machines-and-recursive-fun/bits-val.md) — output number.
+- [Recursive functions are Turing-computable](../../../../TheoryOfComputation/equivalence-of-models/equivalence-of-turing-machines-and-recursive-fun/tm2-computable-of-computable.md) — multi-stack implementation.
 - [Mapping reductions are computed by multi-stack machines](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
 - [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Expansion
 
-Give the reduction from derivability with finitely many assumptions to provability
-without assumptions in the same fragment, then state the empty-environment result
-via Curry–Howard.
+For assumptions $A_1,\ldots,A_m$ and goal $B$ in the $\{\forall,\to\}$ fragment,
+give the equivalence between derivability of $B$ from the set of listed assumptions
+and theoremhood of the right-associated implication $A_1\to\cdots\to A_m\to B$
+(allow repetitions and take $B$ for $m=0$). Establish computability of the map
+from sequent codes to empty-list codes of these formulas, sending malformed inputs
+to $0$.
 
 ## Sources
 

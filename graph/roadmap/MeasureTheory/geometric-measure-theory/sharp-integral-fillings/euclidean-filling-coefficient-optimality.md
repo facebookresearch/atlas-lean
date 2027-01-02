@@ -19,3 +19,4 @@ Build the sphere cycle and unit-ball current in the same metric-current model, t
 ## Sources
 
 - OpenAI Math, [`coefficient_optimal`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/FillingCoefficient.lean#L120-L127) (statement and local definitions).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

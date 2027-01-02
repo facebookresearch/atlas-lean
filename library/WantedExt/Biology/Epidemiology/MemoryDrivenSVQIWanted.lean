@@ -12,9 +12,10 @@ public import Batteries.Util.ProofWanted
 public import Domains.Biology.Epidemiology.MemoryDrivenSVQI
 public import Domains.Biology.Epidemiology.MemoryDrivenSVQIExistsCharFunEqDetLinearization
 public import Domains.Biology.Epidemiology.MemoryDrivenSVQIReDerivRootSign
+public import Domains.Biology.Epidemiology.MemoryDrivenSVQIExistsIsLocallyAsymptoticallyStableEndemic
 
 /-!
-# Well-posedness, endemic stability for the memory-driven SVQI model
+# Well-posedness for the memory-driven SVQI model
 
 The SVQI model with memory-driven isolation and vaccination, its solutions, equilibria, the
 uniform kernel, the characteristic function and the function `K` are those of
@@ -24,10 +25,12 @@ disease-free state and the characterization of purely imaginary roots. The theor
 `exists_charFun_eq_det_linearization` is proved in
 `Domains.Biology.Epidemiology.MemoryDrivenSVQIExistsCharFunEqDetLinearization`. The crossing
 direction of purely imaginary roots (Proposition 8) is proved in
-`Domains.Biology.Epidemiology.MemoryDrivenSVQIReDerivRootSign`. The statements below record
-the existence and uniqueness part of Theorem 1, the stability of the endemic equilibrium for
-small behavioral sensitivities (Proposition 5) and for fast return from isolation with small
-`q₂` (Theorem 6).
+`Domains.Biology.Epidemiology.MemoryDrivenSVQIReDerivRootSign`. The fast-return stability result
+(Theorem 6) is proved in `Domains.Biology.Epidemiology.MemoryDrivenSVQIFastReturn` as
+`exists_isLocallyAsymptoticallyStable_endemic_of_large_δ`. The stability statement for small
+behavioral sensitivities (Proposition 5) is proved in
+`Domains.Biology.Epidemiology.MemoryDrivenSVQIExistsIsLocallyAsymptoticallyStableEndemic`.
+The remaining request concerns existence and uniqueness of solutions (Theorem 1).
 
 ## Conventions
 
@@ -60,30 +63,5 @@ theorem_wanted existsUnique_isSolution {P : Params} (hP : P.Admissible) {f : ℝ
     (hφ0 : ∀ s ∈ Icc (-τ) 0, ∀ i, 0 ≤ φ s i) :
     ∃ u, IsSolution P f τ u ∧ EqOn u φ (Icc (-τ) 0) ∧
       ∀ v, IsSolution P f τ v → EqOn v φ (Icc (-τ) 0) → EqOn v u (Ici (-τ))
-
-/-- **Stability of the endemic equilibrium for small behavioral sensitivities.** For admissible
-parameters with `R₀ > 1` and a memory kernel `f` with window `τ`, there is `η > 0` such that for
-all `q₁, q₂ ∈ (0, η)` the model with these sensitivities has exactly one endemic equilibrium,
-and it is locally asymptotically stable for the solutions of that model.
-
-Source: Bouziane et al., arXiv:2603.24107v1 (2026), Section 5, Proposition 5. -/
-theorem_wanted exists_isLocallyAsymptoticallyStable_endemic {P : Params} (hP : P.Admissible)
-    (hR : 1 < reproductionNumber P) {f : ℝ → ℝ} {τ : ℝ} (hf : IsMemoryKernel f τ) :
-    ∃ η > 0, ∀ q₁ q₂ : ℝ, 0 < q₁ → q₁ < η → 0 < q₂ → q₂ < η →
-      ∃ x, {y | IsEndemicEquilibrium { P with q₁ := q₁, q₂ := q₂ } y} = {x} ∧
-        IsLocallyAsymptoticallyStable (IsSolution { P with q₁ := q₁, q₂ := q₂ } f τ) x
-
-/-- **Stability of the endemic equilibrium for fast return from isolation.** For admissible
-parameters with `R₀ > 1` and a memory kernel `f` with window `τ`, there are `δ₀ > 0` and `η > 0`
-such that for all `δ > δ₀` and `q₂ ∈ (0, η)` the model with these rates has exactly one endemic
-equilibrium, and it is locally asymptotically stable for the solutions of that model.
-
-Source: Bouziane et al., arXiv:2603.24107v1 (2026), Section 5, Theorem 6. -/
-theorem_wanted exists_isLocallyAsymptoticallyStable_endemic_of_large_δ {P : Params}
-    (hP : P.Admissible) (hR : 1 < reproductionNumber P) {f : ℝ → ℝ} {τ : ℝ}
-    (hf : IsMemoryKernel f τ) :
-    ∃ δ₀ > 0, ∃ η > 0, ∀ δ q₂ : ℝ, δ₀ < δ → 0 < q₂ → q₂ < η →
-      ∃ x, {y | IsEndemicEquilibrium { P with δ := δ, q₂ := q₂ } y} = {x} ∧
-        IsLocallyAsymptoticallyStable (IsSolution { P with δ := δ, q₂ := q₂ } f τ) x
 
 end WantedExt.Biology.Epidemiology.MemoryDrivenSVQIWanted

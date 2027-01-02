@@ -205,108 +205,31 @@ the scan runs in constant stack space. -/
   | 0 => none
   | n + 1 => if p n then some n else lastBelow p n
 
-private lemma firstBelowAux_zero (p : Nat → Bool) (s : Nat) :
-    firstBelowAux p s 0 = none :=
-  rfl
-
-private lemma firstBelowAux_succ (p : Nat → Bool) (s fuel : Nat) :
-    firstBelowAux p s (fuel + 1) =
-      if p s then some s else firstBelowAux p (s + 1) fuel :=
-  rfl
-
-private lemma firstBelow_zero (p : Nat → Bool) : firstBelow p 0 = none :=
-  rfl
-
-private lemma lastBelow_zero (p : Nat → Bool) : lastBelow p 0 = none :=
-  rfl
-
-private lemma lastBelow_succ (p : Nat → Bool) (n : Nat) :
-    lastBelow p (n + 1) = if p n then some n else lastBelow p n :=
-  rfl
-
 /-- An index returned by `firstBelowAux` lies in the scanned interval. -/
 private lemma firstBelowAux_bounds {p : Nat → Bool} :
     ∀ {fuel s i : Nat}, firstBelowAux p s fuel = some i → s ≤ i ∧ i < s + fuel := by
-  intro fuel
-  induction fuel with
-  | zero =>
-      intro s i h
-      simp [firstBelowAux_zero] at h
-  | succ fuel ih =>
-      intro s i h
-      rw [firstBelowAux_succ] at h
-      cases hp : p s with
-      | true =>
-          simp [hp] at h
-          omega
-      | false =>
-          simp [hp] at h
-          have ⟨h1, h2⟩ := ih h
-          omega
+  intro fuel s i h
+  fun_induction firstBelowAux p s fuel <;> grind
 
 /-- An index returned by `firstBelowAux` satisfies the predicate. -/
 private lemma firstBelowAux_true {p : Nat → Bool} :
     ∀ {fuel s i : Nat}, firstBelowAux p s fuel = some i → p i = true := by
-  intro fuel
-  induction fuel with
-  | zero =>
-      intro s i h
-      simp [firstBelowAux_zero] at h
-  | succ fuel ih =>
-      intro s i h
-      rw [firstBelowAux_succ] at h
-      cases hp : p s with
-      | true =>
-          simp [hp] at h
-          rw [← h]
-          exact hp
-      | false =>
-          simp [hp] at h
-          exact ih h
+  intro fuel s i h
+  fun_induction firstBelowAux p s fuel <;> grind
 
 /-- If `firstBelowAux` finds nothing, the predicate fails on the interval. -/
 private lemma firstBelowAux_none {p : Nat → Bool} :
     ∀ {fuel s : Nat}, firstBelowAux p s fuel = none →
       ∀ j, s ≤ j → j < s + fuel → p j = false := by
-  intro fuel
-  induction fuel with
-  | zero =>
-      intro s _ j _ hj
-      omega
-  | succ fuel ih =>
-      intro s h j hsj hj
-      rw [firstBelowAux_succ] at h
-      cases hp : p s with
-      | true => simp [hp] at h
-      | false =>
-          simp [hp] at h
-          by_cases hjs : j = s
-          · rw [hjs]
-            exact hp
-          · exact ih h j (by omega) (by omega)
+  intro fuel s h
+  fun_induction firstBelowAux p s fuel <;> grind
 
 /-- An index returned by `firstBelowAux` is least on the scanned interval. -/
 private lemma firstBelowAux_le {p : Nat → Bool} :
     ∀ {fuel s i : Nat}, firstBelowAux p s fuel = some i →
       ∀ {j : Nat}, p j = true → s ≤ j → j < s + fuel → i ≤ j := by
-  intro fuel
-  induction fuel with
-  | zero =>
-      intro s i h
-      simp [firstBelowAux_zero] at h
-  | succ fuel ih =>
-      intro s i h j hj hsj hjlt
-      rw [firstBelowAux_succ] at h
-      cases hp : p s with
-      | true =>
-          simp [hp] at h
-          omega
-      | false =>
-          simp [hp] at h
-          by_cases hjs : j = s
-          · rw [hjs, hp] at hj
-            simp at hj
-          · exact ih h hj (by omega) (by omega)
+  intro fuel s i h
+  fun_induction firstBelowAux p s fuel <;> grind
 
 /-- An index returned by `firstBelow` lies below the bound. -/
 private lemma firstBelow_lt {p : Nat → Bool} :
@@ -344,85 +267,27 @@ private lemma firstBelow_some_of {p : Nat → Bool} {n j : Nat}
 /-- An index returned by `lastBelow` lies below the bound. -/
 private lemma lastBelow_lt {p : Nat → Bool} :
     ∀ {n i : Nat}, lastBelow p n = some i → i < n := by
-  intro n
-  induction n with
-  | zero =>
-      intro i h
-      simp [lastBelow_zero] at h
-  | succ n ih =>
-      intro i h
-      rw [lastBelow_succ] at h
-      cases hp : p n with
-      | true =>
-          simp [hp] at h
-          omega
-      | false =>
-          simp [hp] at h
-          have hi : i < n := ih h
-          omega
+  intro n i h
+  fun_induction lastBelow p n <;> grind
 
 /-- An index returned by `lastBelow` satisfies the predicate. -/
 private lemma lastBelow_true {p : Nat → Bool} :
     ∀ {n i : Nat}, lastBelow p n = some i → p i = true := by
-  intro n
-  induction n with
-  | zero =>
-      intro i h
-      simp [lastBelow_zero] at h
-  | succ n ih =>
-      intro i h
-      rw [lastBelow_succ] at h
-      cases hp : p n with
-      | true =>
-          simp [hp] at h
-          rw [← h]
-          exact hp
-      | false =>
-          simp [hp] at h
-          exact ih h
+  intro n i h
+  fun_induction lastBelow p n <;> grind
 
 /-- If `lastBelow` finds nothing, the predicate fails below the bound. -/
 private lemma lastBelow_none {p : Nat → Bool} :
     ∀ {n : Nat}, lastBelow p n = none → ∀ j < n, p j = false := by
-  intro n
-  induction n with
-  | zero =>
-      intro _ j hj
-      exact (Nat.not_lt_zero j hj).elim
-  | succ n ih =>
-      intro h j hj
-      rw [lastBelow_succ] at h
-      cases hp : p n with
-      | true => simp [hp] at h
-      | false =>
-          simp [hp] at h
-          by_cases hjn : j = n
-          · rw [hjn]
-            exact hp
-          · exact ih h j (by omega)
+  intro n h
+  fun_induction lastBelow p n <;> grind
 
 /-- An index returned by `lastBelow` is greatest among satisfying indices. -/
 private lemma lastBelow_ge {p : Nat → Bool} :
     ∀ {n i : Nat}, lastBelow p n = some i →
       ∀ {j : Nat}, p j = true → j < n → j ≤ i := by
-  intro n
-  induction n with
-  | zero =>
-      intro i h
-      simp [lastBelow_zero] at h
-  | succ n ih =>
-      intro i h j hj hjlt
-      rw [lastBelow_succ] at h
-      cases hp : p n with
-      | true =>
-          simp [hp] at h
-          omega
-      | false =>
-          simp [hp] at h
-          by_cases hjn : j = n
-          · rw [hjn, hp] at hj
-            simp at hj
-          · exact ih h hj (by omega)
+  intro n i h
+  fun_induction lastBelow p n <;> grind
 
 /-- If a satisfying index exists below the bound, `lastBelow` returns one. -/
 private lemma lastBelow_some_of {p : Nat → Bool} {n j : Nat}
@@ -806,29 +671,14 @@ public theorem min?_eq_none_iff {m : Nat} {t : VanEmdeBoas m}
     t.min? = none ↔ ∀ y : Fin (m * m), t.member y = false := by
   constructor
   · intro h y
-    cases hm : t.member y with
-    | false => rfl
-    | true =>
-        have hmem : t.clusters (high y) (low y) = true := hm
-        have hsum : t.summary (high y) = true :=
-          (hv (high y)).mpr ⟨low y, hmem⟩
-        obtain ⟨hi, hs⟩ := firstFin?_some_of hsum
-        have hsumhi : t.summary hi = true := firstFin?_true hs
-        obtain ⟨lo₀, hlo₀⟩ := (hv hi).mp hsumhi
-        obtain ⟨lo, hc⟩ := firstFin?_some_of hlo₀
-        rw [min?_eq_some_of hs hc] at h
-        simp at h
-  · intro h
-    cases hs : firstFin? t.summary with
-    | none => simp [min?, hs]
-    | some hi =>
-        have hsumhi : t.summary hi = true := firstFin?_true hs
-        obtain ⟨lo, hlo⟩ := (hv hi).mp hsumhi
-        have hmember : t.member (combine hi lo) = true := by
-          simp only [member, high_combine, low_combine]
-          exact hlo
-        rw [h (combine hi lo)] at hmember
-        simp at hmember
+    by_contra hm
+    have hmem : t.clusters (high y) (low y) = true := by simpa [member] using hm
+    obtain ⟨hi, hs⟩ := firstFin?_some_of ((hv (high y)).mpr ⟨low y, hmem⟩)
+    obtain ⟨lo₀, hlo₀⟩ := (hv hi).mp (firstFin?_true hs)
+    obtain ⟨lo, hc⟩ := firstFin?_some_of hlo₀
+    simp [min?_eq_some_of hs hc] at h
+  · exact fun h => Option.eq_none_iff_forall_ne_some.mpr fun x hx => by
+      simpa [h x] using min?_mem hx
 
 /-- **Characterization of the van Emde Boas minimum.** Let $t$ be a valid two-level van Emde Boas
 tree over the universe $\{0, \dots, m^2 - 1\}$, and let $x$ be in the universe. The minimum query
@@ -838,24 +688,11 @@ public theorem min?_eq_some_iff_of_valid {m : Nat} {t : VanEmdeBoas m}
     t.min? = some x ↔
       t.member x = true ∧
         ∀ y : Fin (m * m), t.member y = true → x.val ≤ y.val := by
-  constructor
-  · intro h
-    exact ⟨min?_mem h, fun y hy => min?_least hv h hy⟩
-  · rintro ⟨hx, hleast⟩
-    have hne : t.min? ≠ none := by
-      intro hnone
-      rw [min?_eq_none_iff hv] at hnone
-      rw [hnone x] at hx
-      simp at hx
-    obtain ⟨x', hx'⟩ : ∃ x' : Fin (m * m), t.min? = some x' := by
-      cases h' : t.min? with
-      | none => exact (hne h').elim
-      | some a => exact ⟨a, rfl⟩
-    have h1 : x'.val ≤ x.val := min?_least hv hx' hx
-    have h2 : x.val ≤ x'.val := hleast x' (min?_mem hx')
-    have heq : x = x' := Fin.ext (le_antisymm h2 h1)
-    rw [heq]
-    exact hx'
+  refine ⟨fun h => ⟨min?_mem h, fun y hy => min?_least hv h hy⟩, fun ⟨hx, hleast⟩ => ?_⟩
+  cases h : t.min? with
+  | none => simp [(min?_eq_none_iff hv).mp h x] at hx
+  | some y =>
+      exact congrArg some (Fin.ext (le_antisymm (min?_least hv h hx) (hleast y (min?_mem h))))
 
 /-- **The empty van Emde Boas tree has no minimum.** For every $m$, the minimum query of the empty
 two-level van Emde Boas tree over the universe $\{0, 1, \dots, m^2 - 1\}$ returns no element. -/
@@ -943,29 +780,14 @@ public theorem max?_eq_none_iff {m : Nat} {t : VanEmdeBoas m}
     t.max? = none ↔ ∀ y : Fin (m * m), t.member y = false := by
   constructor
   · intro h y
-    cases hm : t.member y with
-    | false => rfl
-    | true =>
-        have hmem : t.clusters (high y) (low y) = true := hm
-        have hsum : t.summary (high y) = true :=
-          (hv (high y)).mpr ⟨low y, hmem⟩
-        obtain ⟨hi, hs⟩ := lastFin?_some_of hsum
-        have hsumhi : t.summary hi = true := lastFin?_true hs
-        obtain ⟨lo₀, hlo₀⟩ := (hv hi).mp hsumhi
-        obtain ⟨lo, hc⟩ := lastFin?_some_of hlo₀
-        rw [max?_eq_some_of hs hc] at h
-        simp at h
-  · intro h
-    cases hs : lastFin? t.summary with
-    | none => simp [max?, hs]
-    | some hi =>
-        have hsumhi : t.summary hi = true := lastFin?_true hs
-        obtain ⟨lo, hlo⟩ := (hv hi).mp hsumhi
-        have hmember : t.member (combine hi lo) = true := by
-          simp only [member, high_combine, low_combine]
-          exact hlo
-        rw [h (combine hi lo)] at hmember
-        simp at hmember
+    by_contra hm
+    have hmem : t.clusters (high y) (low y) = true := by simpa [member] using hm
+    obtain ⟨hi, hs⟩ := lastFin?_some_of ((hv (high y)).mpr ⟨low y, hmem⟩)
+    obtain ⟨lo₀, hlo₀⟩ := (hv hi).mp (lastFin?_true hs)
+    obtain ⟨lo, hc⟩ := lastFin?_some_of hlo₀
+    simp [max?_eq_some_of hs hc] at h
+  · exact fun h => Option.eq_none_iff_forall_ne_some.mpr fun x hx => by
+      simpa [h x] using max?_mem hx
 
 /-- **Correctness of the van Emde Boas maximum query.** Let $m$ be a natural number, let $t$ be a
 valid van Emde Boas tree over the universe $\{0, 1, \dots, m^2 - 1\}$ and let $x$ be an element of
@@ -976,24 +798,12 @@ public theorem max?_eq_some_iff_of_valid {m : Nat} {t : VanEmdeBoas m}
     t.max? = some x ↔
       t.member x = true ∧
         ∀ y : Fin (m * m), t.member y = true → y.val ≤ x.val := by
-  constructor
-  · intro h
-    exact ⟨max?_mem h, fun y hy => max?_greatest hv h hy⟩
-  · rintro ⟨hx, hgreatest⟩
-    have hne : t.max? ≠ none := by
-      intro hnone
-      rw [max?_eq_none_iff hv] at hnone
-      rw [hnone x] at hx
-      simp at hx
-    obtain ⟨x', hx'⟩ : ∃ x' : Fin (m * m), t.max? = some x' := by
-      cases h' : t.max? with
-      | none => exact (hne h').elim
-      | some a => exact ⟨a, rfl⟩
-    have h1 : x.val ≤ x'.val := max?_greatest hv hx' hx
-    have h2 : x'.val ≤ x.val := hgreatest x' (max?_mem hx')
-    have heq : x = x' := Fin.ext (le_antisymm h1 h2)
-    rw [heq]
-    exact hx'
+  refine ⟨fun h => ⟨max?_mem h, fun y hy => max?_greatest hv h hy⟩, fun ⟨hx, hgreatest⟩ => ?_⟩
+  cases h : t.max? with
+  | none => simp [(max?_eq_none_iff hv).mp h x] at hx
+  | some y =>
+      exact congrArg some
+        (Fin.ext (le_antisymm (hgreatest y (max?_mem h)) (max?_greatest hv h hx)))
 
 /-- **Maximum query on the empty van Emde Boas tree.** For every natural number $m$, the
 maximum query on the empty van Emde Boas tree over the universe $\{0, 1, \dots, m^2 - 1\}$
@@ -1249,13 +1059,8 @@ public theorem successor_eq_none_iff {m : Nat} {t : VanEmdeBoas m}
         obtain ⟨lo, hc⟩ := firstFin?_some_of hlo₀
         rw [successor_eq_some_next h1 h2 hc] at h
         simp at h
-  · intro h
-    cases h' : t.successor x with
-    | none => rfl
-    | some y =>
-        have hgt : x.val < y.val := successor_gt h'
-        have hle : y.val ≤ x.val := h y (successor_mem h')
-        exact (Nat.lt_irrefl _ (lt_of_lt_of_le hgt hle)).elim
+  · exact fun h => Option.eq_none_iff_forall_ne_some.mpr fun y hy =>
+      (successor_gt hy).not_ge (h y (successor_mem hy))
 
 /-- **The van Emde Boas successor is the least larger member.** Let $T$ be a valid two-level van
 Emde Boas tree over the universe $\{0, \dots, m^2 - 1\}$ and let $x$ and $y$ be elements of the
@@ -1267,26 +1072,13 @@ public theorem successor_eq_some_iff_of_valid {m : Nat} {t : VanEmdeBoas m}
       t.member y = true ∧ x.val < y.val ∧
         ∀ z : Fin (m * m), t.member z = true → x.val < z.val →
           y.val ≤ z.val := by
-  constructor
-  · intro h
-    exact ⟨successor_mem h, successor_gt h,
-      fun z hz hxz => successor_least hv h hz hxz⟩
-  · rintro ⟨hym, hgt, hleast⟩
-    have hne : t.successor x ≠ none := by
-      intro hnone
-      rw [successor_eq_none_iff hv] at hnone
-      have hle : y.val ≤ x.val := hnone y hym
-      exact Nat.lt_irrefl _ (lt_of_lt_of_le hgt hle)
-    obtain ⟨y', hy'⟩ : ∃ y' : Fin (m * m), t.successor x = some y' := by
-      cases h' : t.successor x with
-      | none => exact (hne h').elim
-      | some a => exact ⟨a, rfl⟩
-    have h1 : y'.val ≤ y.val := successor_least hv hy' hym hgt
-    have h2 : y.val ≤ y'.val :=
-      hleast y' (successor_mem hy') (successor_gt hy')
-    have heq : y = y' := Fin.ext (le_antisymm h2 h1)
-    rw [heq]
-    exact hy'
+  refine ⟨fun h => ⟨successor_mem h, successor_gt h, fun z => successor_least hv h⟩,
+    fun ⟨hym, hgt, hleast⟩ => ?_⟩
+  cases h : t.successor x with
+  | none => exact absurd ((successor_eq_none_iff hv).mp h y hym) (not_le.mpr hgt)
+  | some z =>
+      exact congrArg some (Fin.ext (le_antisymm (successor_least hv h hym hgt)
+        (hleast z (successor_mem h) (successor_gt h))))
 
 /-- **The empty van Emde Boas tree has no successors.** For every $m$ and every element $x$ of the
 universe $\{0, \dots, m^2 - 1\}$, $x$ has no successor in the empty two-level van Emde Boas tree
@@ -1480,13 +1272,8 @@ public theorem predecessor_eq_none_iff {m : Nat} {t : VanEmdeBoas m}
         obtain ⟨lo, hc⟩ := lastFin?_some_of hlo₀
         rw [predecessor_eq_some_prev h1 h2 hc] at h
         simp at h
-  · intro h
-    cases h' : t.predecessor x with
-    | none => rfl
-    | some y =>
-        have hlt : y.val < x.val := predecessor_lt h'
-        have hle : x.val ≤ y.val := h y (predecessor_mem h')
-        exact (Nat.lt_irrefl _ (lt_of_lt_of_le hlt hle)).elim
+  · exact fun h => Option.eq_none_iff_forall_ne_some.mpr fun y hy =>
+      (predecessor_lt hy).not_ge (h y (predecessor_mem hy))
 
 /-- **Characterization of the van Emde Boas predecessor.** Let $t$ be a valid two-level van Emde
 Boas tree over the universe $\{0, \dots, m^2 - 1\}$, and let $x$ and $y$ be in the universe. The
@@ -1498,26 +1285,13 @@ public theorem predecessor_eq_some_iff_of_valid {m : Nat} {t : VanEmdeBoas m}
       t.member y = true ∧ y.val < x.val ∧
         ∀ z : Fin (m * m), t.member z = true → z.val < x.val →
           z.val ≤ y.val := by
-  constructor
-  · intro h
-    exact ⟨predecessor_mem h, predecessor_lt h,
-      fun z hz hxz => predecessor_greatest hv h hz hxz⟩
-  · rintro ⟨hym, hlt, hgreatest⟩
-    have hne : t.predecessor x ≠ none := by
-      intro hnone
-      rw [predecessor_eq_none_iff hv] at hnone
-      have hle : x.val ≤ y.val := hnone y hym
-      exact Nat.lt_irrefl _ (lt_of_lt_of_le hlt hle)
-    obtain ⟨y', hy'⟩ : ∃ y' : Fin (m * m), t.predecessor x = some y' := by
-      cases h' : t.predecessor x with
-      | none => exact (hne h').elim
-      | some a => exact ⟨a, rfl⟩
-    have h1 : y.val ≤ y'.val := predecessor_greatest hv hy' hym hlt
-    have h2 : y'.val ≤ y.val :=
-      hgreatest y' (predecessor_mem hy') (predecessor_lt hy')
-    have heq : y = y' := Fin.ext (le_antisymm h1 h2)
-    rw [heq]
-    exact hy'
+  refine ⟨fun h => ⟨predecessor_mem h, predecessor_lt h, fun z => predecessor_greatest hv h⟩,
+    fun ⟨hym, hlt, hgreatest⟩ => ?_⟩
+  cases h : t.predecessor x with
+  | none => exact absurd ((predecessor_eq_none_iff hv).mp h y hym) (not_le.mpr hlt)
+  | some z =>
+      exact congrArg some (Fin.ext (le_antisymm
+        (hgreatest z (predecessor_mem h) (predecessor_lt h)) (predecessor_greatest hv h hym hlt)))
 
 /-- **Predecessor queries in the empty van Emde Boas tree.** For every $x$ in the universe
 $\{0, \dots, m^2 - 1\}$, the predecessor query for $x$ in the empty two-level van Emde Boas tree

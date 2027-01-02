@@ -10,3 +10,4 @@ Once the generator is known, the basis vectors are prescribed rather than chosen
 
 - [A basis made of successive powers (`PowerBasis`)](a-basis-made-of-successive-powers.md)
 - [The power basis of an integral simple algebra (`Algebra.adjoin.powerBasis`)](the-power-basis-of-an-integral-simple-algebra.md) — This constructs the defining basis from a single integral element.
+- [Powers below the degree of the minimal polynomial are linearly independent](independence-of-powers-below-the-minimal-degree.md)

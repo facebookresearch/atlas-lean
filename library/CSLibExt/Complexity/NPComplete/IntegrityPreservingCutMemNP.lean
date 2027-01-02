@@ -46,15 +46,15 @@ open Cslib.Complexity.PolynomialEncoding.StreamScan (polyAppend polyDelimit poly
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 
-private abbrev Rows := List (ℕ × ℕ)
+public abbrev Rows := List (ℕ × ℕ)
 
 /-- Colour pairs for the edges, then the two lists of (vertex, depth) records. -/
 private abbrev Certificate := Rows × Rows × Rows
 
-private def keys (R : Rows) : List ℕ := R.map Prod.fst
+public def keys (R : Rows) : List ℕ := R.map Prod.fst
 
 /-- Check one side: ordered keys, inclusion of terminals and descent to some root. -/
-private def side (n : ℕ) (E : Rows) (U : List ℕ) (R : Rows) : Bool :=
+public def side (n : ℕ) (E : Rows) (U : List ℕ) (R : Rows) : Bool :=
   decide ((keys R ++ [n]).Pairwise (· < ·)) && U.all (fun v => decide (v ∈ keys R)) &&
     R.any fun r => R.all fun a => decide (a.1 = r.1) || R.any fun b =>
       decide (b.2 < a.2) && (decide ((a.1, b.1) ∈ E) || decide ((b.1, a.1) ∈ E))
@@ -65,7 +65,7 @@ private def check (i : IntegrityPreservingCutInstance) (c : Certificate) : Bool 
     c.2.1.all (fun a => !decide (a.1 ∈ keys c.2.2)) &&
     decide (c.2.1.length + c.2.2.length = i.1)
 
-private theorem side_iff {n : ℕ} {E R : Rows} {U : List ℕ} :
+public theorem side_iff {n : ℕ} {E R : Rows} {U : List ℕ} :
     side n E U R = true ↔
       ((keys R).Pairwise (· < ·) ∧ (∀ v ∈ keys R, v < n)) ∧ U ⊆ keys R ∧
       ∃ r ∈ R, ∀ a ∈ R, a.1 = r.1 ∨ ∃ b ∈ R, b.2 < a.2 ∧
@@ -75,7 +75,7 @@ private theorem side_iff {n : ℕ} {E R : Rows} {U : List ℕ} :
     true_and, List.mem_singleton, forall_eq, and_assoc, List.subset_def]
 
 /-- Strict descent yields a path in the induced graph, not just in the original graph. -/
-private theorem connected_of_side {n : ℕ} {E R : Rows} {U : List ℕ} {S : Finset (Fin n)}
+public theorem connected_of_side {n : ℕ} {E R : Rows} {U : List ℕ} {S : Finset (Fin n)}
     (h : side n E U R = true) (hs : ∀ v : Fin n, v ∈ S ↔ v.val ∈ keys R) :
     ((Cslib.Complexity.Karp.edgeGraph n E).induce (S : Set (Fin n))).Connected := by
   obtain ⟨⟨-, hb⟩, -, r, hr, step⟩ := side_iff.mp h
@@ -136,7 +136,7 @@ private theorem sound {i : IntegrityPreservingCutInstance} {c : Certificate}
 
 /-- Only the root can be absent from the edge list. In particular the length bound uses
 `E.length`, even though `n` is written in binary. -/
-private theorem rows_bound {n : ℕ} {E R : Rows} {U : List ℕ} (h : side n E U R = true) :
+public theorem rows_bound {n : ℕ} {E R : Rows} {U : List ℕ} (h : side n E U R = true) :
     R.length ≤ 2 * E.length + 1 := by
   obtain ⟨⟨hp, -⟩, -, r, -, hs⟩ := side_iff.mp h
   have sub : keys R ⊆ r.1 :: (keys E ++ E.map Prod.snd) := by
@@ -149,7 +149,7 @@ private theorem rows_bound {n : ℕ} {E R : Rows} {U : List ℕ} (h : side n E U
   simpa [keys, two_mul] using (List.subperm_of_subset (hp.imp ne_of_lt) sub).length_le
 
 /-- List a side in vertex order, using distances in the induced graph as depths. -/
-private theorem make_side {n : ℕ} {E : Rows} {U : List ℕ} {S : Finset (Fin n)}
+public theorem make_side {n : ℕ} {E : Rows} {U : List ℕ} {S : Finset (Fin n)}
     (hc : ((Cslib.Complexity.Karp.edgeGraph n E).induce (S : Set (Fin n))).Connected)
     (hu : ∀ u ∈ U, u < n) (hs : ∀ v : Fin n, v.val ∈ U → v ∈ S) :
     ∃ R : Rows, side n E U R = true ∧ R.length = S.card ∧
@@ -237,7 +237,7 @@ private theorem complete {x : List Bool} {n : ℕ} {E : Rows} {U V : List ℕ}
 
 /-! ### Verifying raw bit strings -/
 
-private abbrev Bits := List Bool
+public abbrev Bits := List Bool
 
 /-- Search a table of records for a vertex. -/
 private def hasVertex (R v : Bits) : Bool :=
@@ -260,7 +260,7 @@ private def descent (c a : Bits) : Bool :=
 
 /-- Compare each key with its successor, using the sentinel `(n, 0)` after the final row.
 The last two scans check terminal inclusion and search for a root. -/
-private def sideRaw (N E U R : Bits) : Bool :=
+public def sideRaw (N E U R : Bits) : Bool :=
   all2 (fun _ a b => decide (decodeNat (firstFrame a) < decodeNat (firstFrame b))) [] R
       (afterFrame R ++ delimit (delimit N)) &&
     allF hasVertex R U &&
@@ -327,7 +327,7 @@ private theorem arc_eq {E a b : Bits} {es : Rows} {x y : ℕ × ℕ}
   rw [Bool.eq_iff_iff]
   simp
 
-private theorem sideRaw_eq {N E U R : Bits} {n : ℕ} {es rs : Rows} {us : List ℕ}
+public theorem sideRaw_eq {N E U R : Bits} {n : ℕ} {es rs : Rows} {us : List ℕ}
     (hn : bitDecode N = some n) (he : bitDecode E = some es)
     (hu : bitDecode U = some us) (hr : bitDecode R = some rs) :
     sideRaw N E U R = side n es us rs := by
@@ -398,7 +398,7 @@ private theorem polyArc {E a b : Bits → Bits} (he : IsPolyTime E) (ha : IsPoly
   exact combine Bool.and (polyNatEq ((f.comp f).comp f) (g.comp f))
     (polyNatEq ((f.comp g).comp f) (g.comp g))
 
-private theorem polySide {N E U R : Bits → Bits} (hn : IsPolyTime N) (he : IsPolyTime E)
+public theorem polySide {N E U R : Bits → Bits} (hn : IsPolyTime N) (he : IsPolyTime E)
     (hu : IsPolyTime U) (hr : IsPolyTime R) :
     IsPolyTime fun s => sideRaw (N s) (E s) (U s) (R s) := by
   have f := polyFirstFrame

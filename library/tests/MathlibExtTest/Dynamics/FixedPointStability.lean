@@ -9,8 +9,13 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Dynamics.FixedPointStability
+import Mathlib.Analysis.Calculus.Deriv.Abs
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Dynamics.PeriodicPts.Lemmas
 
 /-! Tests for the stability notions of a fixed point of a map: halving is locally asymptotically
 stable at `0` by the derivative test, doubling is unstable at `0` on `ℝ` but stable relative to
@@ -91,5 +96,30 @@ example : IsLocallyAttractingOn Real.sqrt (Icc 0 1) 1 ∧
     exact hφ.2
   · rw [Real.lt_sqrt hφ.1.le]
     nlinarith [hφ.1, hφ.2]
+
+/-- For `x ↦ 1 - x²`, the orbit of `1` runs through `0` and back. The derivative at `1` is
+`-2`, but the derivative of the second iterate there is zero. -/
+example : IsAttractingPeriodicPt (fun x : ℝ => 1 - x ^ 2) 1 := by
+  let f : ℝ → ℝ := fun x => 1 - x ^ 2
+  have hf : Differentiable ℝ f := (differentiable_id.pow 2).const_sub 1
+  have hp : IsPeriodicPt f 2 1 := by norm_num [IsPeriodicPt, IsFixedPt, iterate_succ_apply, f]
+  have hmin : minimalPeriod f 1 = 2 := minimalPeriod_eq_prime hp (by norm_num [IsFixedPt, f])
+  refine ⟨hf, mk_mem_periodicPts (by decide : 0 < 2) hp, ?_⟩
+  change |deriv (f^[minimalPeriod f 1]) 1| < 1
+  rw [hmin]
+  change |deriv (f ∘ f) 1| < 1
+  rw [deriv_comp 1 (hf _) (hf _)]
+  norm_num [f, deriv_const_sub, deriv_pow_field]
+
+/-- A fixed point with multiplier `-1` is on the excluded boundary. -/
+example : ¬ IsAttractingPeriodicPt (fun x : ℝ => -x) 0 := by
+  intro h
+  have hmin : minimalPeriod (fun x : ℝ => -x) 0 = 1 :=
+    minimalPeriod_eq_one_iff_isFixedPt.mpr (neg_zero : -(0 : ℝ) = 0)
+  simpa [hmin, deriv_neg''] using h.2.2
+
+/-- The default value of `deriv` at a cusp does not make it attracting. -/
+example : ¬ IsAttractingPeriodicPt abs 0 :=
+  fun h => not_differentiableAt_abs_zero (h.1 0)
 
 end MathlibExtTest.Dynamics.FixedPointStability

@@ -7,11 +7,13 @@ Recurrent selective sweeps can change the form of the genealogy. Durrett and Sch
 - [The Λ-coalescent on the natural numbers](../../../coalescent-theory/multiple-merger-coalescents/speed-of-coming-down-from-infinity/lambda-coalescent-on-n-as-a-time-indexed-cadlag.md)
 - [Pitman's merger rate](../../../coalescent-theory/coalescents/merger-rate.md)
 
+## Proof depends on
+
+- [Convergence of weighted sweep integrals](weighted-sweep-integral-convergence.md)
+
 ## Expansion
 
-1. The Moran model with recurrent beneficial mutations, the scaling of the mutation rate and of the recombination probabilities, and the limiting measure $\Lambda = \delta_0 + x^2\eta(dx)$ (Theorem 2.2).
-2. The single-site example with fixed $s$, and the finite-population approximation by a coalescent with simultaneous multiple mergers.
-3. Criteria separating a time change of Kingman's coalescent (background selection) from a multiple-merger limit (recurrent sweeps), and the consequences for the site-frequency spectrum.
+The [single-site example](single-site-recurrent-sweep-measure.md) and the [uniform-location example](uniform-location-recurrent-sweep-density.md) compute the measures in Theorem 2.2 for two choices of mutation measure. [Convergence of weighted sweep integrals](weighted-sweep-integral-convergence.md) supplies the measure-convergence step in the proof of that theorem. The remaining steps are the coupling between the Moran genealogy and the approximating coalescent, the finite-population approximation by simultaneous multiple mergers, and the consequences for the site-frequency spectrum of a Kingman time change versus multiple mergers.
 
 ## Sources
 

@@ -43,7 +43,10 @@ public import Mathlib.CategoryTheory.Monoidal.Types.Basic
 For presheaves of commutative rings, restriction of scalars and pushforward of presheaves of
 modules are lax monoidal and the free presheaf of modules functor is monoidal. If `F : C ⥤ D`
 preserves finite products, the pullback along `φ : S ⟶ F.op ⋙ R` is a monoidal functor
-(`PresheafOfModules.PullbackMonoidal.pullback_monoidal`).
+(`PresheafOfModules.PullbackMonoidal.pullback_monoidal`). Only `C` is assumed to have finite
+products: the products and the terminal object of `D` that the proof uses are images under `F`,
+which exist because `F` preserves them. The case where `D` also has finite products is a special
+case.
 -/
 
 
@@ -288,7 +291,7 @@ namespace PullbackMonoidal
 open Opposite Functor.LaxMonoidal Functor.OplaxMonoidal
 
 variable {C D : Type u} [SmallCategory C] [SmallCategory D]
-  [HasFiniteProducts C] [HasFiniteProducts D]
+  [HasFiniteProducts C]
   (F : C ⥤ D) [PreservesFiniteProducts F]
   {R : Dᵒᵖ ⥤ CommRingCat.{u}} {S : Cᵒᵖ ⥤ CommRingCat.{u}} (φ : S ⟶ F.op ⋙ R)
 
@@ -317,21 +320,21 @@ noncomputable abbrev h₂ (U : C) :
 noncomputable def u₂ (U : C) : gS U ⟶ (pf F φ).obj (gR (F.obj U)) :=
   (h₂ F φ U).homEquiv (𝟙 _)
 
-omit [HasFiniteProducts C] [HasFiniteProducts D] [PreservesFiniteProducts F] in
+omit [HasFiniteProducts C] [PreservesFiniteProducts F] in
 lemma freeYonedaEquiv_apply' {M : PresheafOfModules.{u} S'} {X : C}
     (f : gS X ⟶ M) : freeYonedaEquiv f = f.app (op X) (ModuleCat.freeMk (𝟙 X)) := rfl
 
-omit [HasFiniteProducts C] [HasFiniteProducts D] [PreservesFiniteProducts F] in
+omit [HasFiniteProducts C] [PreservesFiniteProducts F] in
 lemma gS_map_freeMk {U W W' : C} (a : W ⟶ U) (b : W' ⟶ W) :
     (gS (S := S) U).map b.op (ModuleCat.freeMk a) = ModuleCat.freeMk (b ≫ a) := by
   erw [freeObj_map_freeMk]; simp
 
-omit [HasFiniteProducts C] [HasFiniteProducts D] [PreservesFiniteProducts F] in
+omit [HasFiniteProducts C] [PreservesFiniteProducts F] in
 lemma gR_map_freeMk {U W W' : D} (a : W ⟶ U) (b : W' ⟶ W) :
     (gR (R := R) U).map b.op (ModuleCat.freeMk a) = ModuleCat.freeMk (b ≫ a) := by
   erw [freeObj_map_freeMk]; simp
 
-omit [HasFiniteProducts C] [HasFiniteProducts D] [PreservesFiniteProducts F] in
+omit [HasFiniteProducts C] [PreservesFiniteProducts F] in
 lemma free_map_app_freeMk {E : Type u} [SmallCategory E] {T : Eᵒᵖ ⥤ CommRingCat.{u}}
     {P Q : Eᵒᵖ ⥤ Type u} (ψ : P ⟶ Q) (X : Eᵒᵖ) (x : P.obj X) :
     ((free (T ⋙ forget₂ CommRingCat RingCat)).map ψ).app X (ModuleCat.freeMk x) =
@@ -339,7 +342,7 @@ lemma free_map_app_freeMk {E : Type u} [SmallCategory E] {T : Eᵒᵖ ⥤ CommRi
   simp only [Functor.comp_obj, CommRingCat.forgetToRingCat_obj, free_map_app]
   exact ModuleCat.free_map_apply _ _
 
-omit [HasFiniteProducts C] [HasFiniteProducts D] [PreservesFiniteProducts F] in
+omit [HasFiniteProducts C] [PreservesFiniteProducts F] in
 lemma freeμIso_inv_app_freeMk {E : Type u} [SmallCategory E] {T : Eᵒᵖ ⥤ CommRingCat.{u}}
     (P Q : Eᵒᵖ ⥤ Type u) (X : Eᵒᵖ) (z : (P ⊗ Q).obj X) :
     (freeμIso (R := T) P Q).inv.app X (ModuleCat.freeMk z) =
@@ -348,7 +351,7 @@ lemma freeμIso_inv_app_freeMk {E : Type u} [SmallCategory E] {T : Eᵒᵖ ⥤ C
           PresheafOfModulesOfCommRing.obj ((free (T ⋙ forget₂ CommRingCat RingCat)).obj Q) X :)) :=
   ModuleCat.FreeMonoidal.μIso_inv_freeMk _ z
 
-omit [HasFiniteProducts C] [HasFiniteProducts D] [PreservesFiniteProducts F] in
+omit [HasFiniteProducts C] [PreservesFiniteProducts F] in
 public lemma tensorHom_app_tmul {E : Type u} [SmallCategory E] {T : Eᵒᵖ ⥤ CommRingCat.{u}}
     {M₁ M₂ M₃ M₄ : PresheafOfModulesOfCommRing.{u} T}
     (f : M₁ ⟶ M₂) (g : M₃ ⟶ M₄) (X : Eᵒᵖ) (m : M₁.obj X) (n : M₃.obj X) :
@@ -357,7 +360,7 @@ public lemma tensorHom_app_tmul {E : Type u} [SmallCategory E] {T : Eᵒᵖ ⥤ 
   erw [PresheafOfModulesOfCommRing.Monoidal.tensorHom_app]
   exact ModuleCat.MonoidalCategory.tensorHom_tmul _ _ _ _
 
-omit [HasFiniteProducts C] [HasFiniteProducts D] [PreservesFiniteProducts F] in
+omit [HasFiniteProducts C] [PreservesFiniteProducts F] in
 lemma u₂_app_freeMk (U : C) {W : C} (a : W ⟶ U) :
     (u₂ F φ U).app (op W) (ModuleCat.freeMk a) =
       (ModuleCat.freeMk (F.map a) : (gR (R := R) (F.obj U)).obj (op (F.obj W))) := by
@@ -387,13 +390,13 @@ noncomputable def e (U : C) : (pb F φ).obj (gS U) ≅ gR (F.obj U) where
     erw [← (adj F φ).homEquiv_unit, Equiv.apply_symm_apply]
     rfl)
 
-omit [HasFiniteProducts C] [HasFiniteProducts D] [PreservesFiniteProducts F] in
+omit [HasFiniteProducts C] [PreservesFiniteProducts F] in
 lemma unit_comp_map_e_hom (U : C) :
     (adj F φ).unit.app (gS U) ≫ (pf F φ).map (e F φ U).hom = u₂ F φ U := by
   change (adj F φ).unit.app (gS U) ≫ (pf F φ).map (((adj F φ).homEquiv _ _).symm (u₂ F φ U)) = _
   erw [← (adj F φ).homEquiv_unit, Equiv.apply_symm_apply]
 
-noncomputable def yonedaTensorIso {E : Type u} [SmallCategory E] [HasFiniteProducts E] (U V : E) :
+noncomputable def yonedaTensorIso {E : Type u} [SmallCategory E] (U V : E) [HasBinaryProduct U V] :
     yoneda.obj U ⊗ yoneda.obj V ≅ yoneda.obj (U ⨯ V) :=
   NatIso.ofComponents (fun W => Equiv.toIso
     { toFun := fun p => prod.lift p.1 p.2
@@ -407,11 +410,11 @@ noncomputable def yonedaTensorIso {E : Type u} [SmallCategory E] [HasFiniteProdu
     erw [Monoidal.tensorObj_map, tensor_apply]
     apply Limits.prod.hom_ext <;> simp)
 
-lemma yonedaTensorIso_inv_app_apply {E : Type u} [SmallCategory E] [HasFiniteProducts E] (U V : E)
+lemma yonedaTensorIso_inv_app_apply {E : Type u} [SmallCategory E] (U V : E) [HasBinaryProduct U V]
     {W : E} (c : W ⟶ U ⨯ V) :
     (yonedaTensorIso U V).inv.app (op W) c = (c ≫ prod.fst, c ≫ prod.snd) := rfl
 
-noncomputable def tensorUnitIso (E : Type u) [SmallCategory E] [HasFiniteProducts E] :
+noncomputable def tensorUnitIso (E : Type u) [SmallCategory E] [HasTerminal E] :
     𝟙_ (Eᵒᵖ ⥤ Type u) ≅ yoneda.obj (⊤_ E) :=
   NatIso.ofComponents (fun W => Equiv.toIso
     { toFun := fun _ => terminal.from _
@@ -432,10 +435,11 @@ noncomputable def r (U V : C) : gR (R := R) (F.obj (U ⨯ V)) ≅ gR (F.obj U) �
     (freeμIso (yoneda.obj (F.obj U)) (yoneda.obj (F.obj V))).symm
 
 noncomputable def r₀ : gR (R := R) (F.obj (⊤_ C)) ≅ 𝟙_ _ :=
+  haveI := hasTerminal_of_hasTerminal_of_preservesLimit F
   (free R').mapIso (yoneda.mapIso (PreservesTerminal.iso F)) ≪≫
     ((free R').mapIso (tensorUnitIso D)).symm ≪≫ freeεIso.symm
 
-omit [HasFiniteProducts C] [HasFiniteProducts D] [PreservesFiniteProducts F] in
+omit [HasFiniteProducts C] [PreservesFiniteProducts F] in
 public lemma pf_μ_app_tmul (M N : PresheafOfModulesOfCommRing.{u} R) (W : C)
     (m : M.obj (op (F.obj W))) (n : N.obj (op (F.obj W))) :
     DFunLike.coe (α := (PresheafOfModulesOfCommRing.obj ((pf F φ).obj M) (op W) ⊗
@@ -453,7 +457,7 @@ public lemma pf_μ_app_tmul (M N : PresheafOfModulesOfCommRing.{u} R) (W : C)
     Category.comp_id]
   exact ModuleCat.restrictScalars_μ_tmul _ _ _ m n
 
-omit [HasFiniteProducts D] [PreservesFiniteProducts F] in
+omit [PreservesFiniteProducts F] in
 lemma keyL (U V : C) :
     ((j (S := S) U V).inv ≫ ((u₂ F φ U ⊗ₘ u₂ F φ V) ≫
       μ (pf F φ) (gR (F.obj U)) (gR (F.obj V)))).app (op (U ⨯ V)) (ModuleCat.freeMk (𝟙 (U ⨯ V))) =
@@ -523,7 +527,7 @@ instance isIso_δ_gS (U V : C) : IsIso (δ (pb F φ) (gS U) (gS V)) := by
   rw [h]
   infer_instance
 
-omit [HasFiniteProducts C] [HasFiniteProducts D] [PreservesFiniteProducts F] in
+omit [HasFiniteProducts C] [PreservesFiniteProducts F] in
 lemma isIso_app_of_freeYoneda {ℬ : Type*} [Category ℬ]
     {H₁ H₂ : PresheafOfModules.{u} S' ⥤ ℬ}
     [PreservesColimitsOfSize.{u, u} H₁] [PreservesColimitsOfSize.{u, u} H₂] (τ : H₁ ⟶ H₂)
@@ -549,7 +553,7 @@ public instance isIso_δ (A B : PresheafOfModules.{u} S') : IsIso (δ (pb F φ) 
       naturality := fun A A' f => (δ_natural_left (pb F φ) f B).symm }
   exact isIso_app_of_freeYoneda (S := S) τ (fun U => h1 U B) A
 
-omit [HasFiniteProducts D] [PreservesFiniteProducts F] in
+omit [PreservesFiniteProducts F] in
 lemma keyL₀ : ((j₀ (S := S)).inv ≫ ε (pf F φ)).app (op (⊤_ C))
       (ModuleCat.freeMk (𝟙 (⊤_ C))) = (1 : R.obj (op (F.obj (⊤_ C)))) := by
   change (ε (pf F φ)).app (op (⊤_ C)) ((freeεIso (R := S)).inv.app (op (⊤_ C))
@@ -566,6 +570,7 @@ lemma keyL₀ : ((j₀ (S := S)).inv ≫ ε (pf F φ)).app (op (⊤_ C))
 
 lemma keyR₀ : (u₂ F φ (⊤_ C) ≫ (pf F φ).map (r₀ (R := R) F).hom).app (op (⊤_ C))
       (ModuleCat.freeMk (𝟙 (⊤_ C))) = (1 : R.obj (op (F.obj (⊤_ C)))) := by
+  have := hasTerminal_of_hasTerminal_of_preservesLimit F
   change ((pf F φ).map (r₀ (R := R) F).hom).app (op (⊤_ C))
     ((u₂ F φ (⊤_ C)).app (op (⊤_ C)) (ModuleCat.freeMk (𝟙 (⊤_ C)))) = _
   erw [u₂_app_freeMk]

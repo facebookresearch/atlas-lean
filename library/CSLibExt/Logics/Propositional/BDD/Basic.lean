@@ -273,62 +273,25 @@ $\mathrm{apply}(\mathrm{op}, t_1, t_2)$ obtained from $t_1$ and $t_2$ by Bryant'
 under $\mathrm{op}$ is $\mathrm{op}(a_1, a_2)$, where $a_i$ is the value of $t_i$ under $\sigma$. -/
 theorem eval_apply (op : Bool → Bool → Bool) (t₁ t₂ : BDD) (σ : Nat → Bool) :
     (apply op t₁ t₂).eval σ = op (t₁.eval σ) (t₂.eval σ) := by
-  induction t₁, t₂ using apply.induct with
-  | case1 a b => simp [apply]
-  | case2 b v lo hi ihlo ihhi =>
-    simp only [apply, eval_mk, ihlo, ihhi, eval_node]
-    cases σ v <;> simp
-  | case3 v lo hi b ihlo ihhi =>
-    simp only [apply, eval_mk, ihlo, ihhi, eval_node]
-    cases σ v <;> simp
-  | case4 lo hi v lo' hi' ihlo ihhi =>
-    simp only [apply, ↓reduceIte, eval_mk, ihlo, ihhi, eval_node]
-    cases σ v <;> simp
-  | case5 v lo hi w lo' hi' hne hlt ihlo ihhi =>
-    simp only [apply, hne, hlt, ↓reduceIte, eval_mk, ihlo, ihhi, eval_node]
-    cases σ v <;> simp
-  | case6 v lo hi w lo' hi' hne hlt ihlo ihhi =>
-    simp only [apply, hne, hlt, ↓reduceIte, eval_mk, ihlo, ihhi, eval_node]
-    cases σ w <;> simp
+  induction t₁, t₂ using apply.induct <;>
+    simp only [apply, ↓reduceIte, eval_mk, eval_leaf, eval_node, *] <;> split_ifs <;> rfl
 
 /-- **Apply preserves orderedness.** Let $\mathrm{op}$ be a binary Boolean operation and $n$ a
 natural number. If the diagrams $t_1$ and $t_2$ are both ordered from $n$, then the result of
 apply with $\mathrm{op}$ on $t_1$ and $t_2$ is ordered from $n$. -/
 theorem orderedFrom_apply (op : Bool → Bool → Bool) {n : Nat} {t₁ t₂ : BDD}
     (h₁ : OrderedFrom n t₁) (h₂ : OrderedFrom n t₂) : OrderedFrom n (apply op t₁ t₂) := by
-  induction t₁, t₂ using apply.induct generalizing n with
-  | case1 a b => simp only [apply]; trivial
-  | case2 b v lo hi ihlo ihhi =>
-    simp only [apply]
-    exact orderedFrom_mk h₂.1 (ihlo trivial h₂.2.1) (ihhi trivial h₂.2.2)
-  | case3 v lo hi b ihlo ihhi =>
-    simp only [apply]
-    exact orderedFrom_mk h₁.1 (ihlo h₁.2.1 trivial) (ihhi h₁.2.2 trivial)
-  | case4 lo hi v lo' hi' ihlo ihhi =>
-    simp only [apply, ↓reduceIte]
-    exact orderedFrom_mk h₁.1 (ihlo h₁.2.1 h₂.2.1) (ihhi h₁.2.2 h₂.2.2)
-  | case5 v lo hi w lo' hi' hne hlt ihlo ihhi =>
-    simp only [apply, hne, hlt, ↓reduceIte]
-    have h₂' : OrderedFrom (v + 1) (node w lo' hi') := ⟨hlt, h₂.2⟩
-    exact orderedFrom_mk h₁.1 (ihlo h₁.2.1 h₂') (ihhi h₁.2.2 h₂')
-  | case6 v lo hi w lo' hi' hne hlt ihlo ihhi =>
-    simp only [apply, hne, hlt, ↓reduceIte]
-    have h₁' : OrderedFrom (w + 1) (node v lo hi) := ⟨by omega, h₁.2⟩
-    exact orderedFrom_mk h₂.1 (ihlo h₁' h₂.2.1) (ihhi h₁' h₂.2.2)
+  induction t₁, t₂ using apply.induct generalizing n <;>
+    simp only [apply, ↓reduceIte, *]
+  · trivial
+  all_goals apply orderedFrom_mk <;> grind [OrderedFrom]
 
 /-- **Apply returns reduced diagrams.** For every binary Boolean operation $\mathrm{op}$ and all
 diagrams $t_1$ and $t_2$, the result of apply with $\mathrm{op}$ on $t_1$ and $t_2$ is reduced. -/
 theorem reduced_apply (op : Bool → Bool → Bool) (t₁ t₂ : BDD) : Reduced (apply op t₁ t₂) := by
-  induction t₁, t₂ using apply.induct with
-  | case1 a b => simp only [apply]; trivial
-  | case2 b v lo hi ihlo ihhi => simp only [apply]; exact reduced_mk ihlo ihhi
-  | case3 v lo hi b ihlo ihhi => simp only [apply]; exact reduced_mk ihlo ihhi
-  | case4 lo hi v lo' hi' ihlo ihhi =>
-    simp only [apply, ↓reduceIte]; exact reduced_mk ihlo ihhi
-  | case5 v lo hi w lo' hi' hne hlt ihlo ihhi =>
-    simp only [apply, hne, hlt, ↓reduceIte]; exact reduced_mk ihlo ihhi
-  | case6 v lo hi w lo' hi' hne hlt ihlo ihhi =>
-    simp only [apply, hne, hlt, ↓reduceIte]; exact reduced_mk ihlo ihhi
+  induction t₁, t₂ using apply.induct <;> simp only [apply, ↓reduceIte, *]
+  · trivial
+  all_goals exact reduced_mk ‹_› ‹_›
 
 theorem isROBDD_apply (op : Bool → Bool → Bool) {t₁ t₂ : BDD} (h₁ : IsROBDD t₁)
     (h₂ : IsROBDD t₂) : IsROBDD (apply op t₁ t₂) :=
@@ -352,16 +315,12 @@ theorem eval_ofProposition (A : Proposition Nat) (σ : Nat → Bool) :
     (ofProposition A).eval σ = A.evalBool σ := by
   induction A with
   | atom x => cases h : σ x <;> simp [ofProposition, h]
-  | and A B ihA ihB => simp only [ofProposition, eval_apply, ihA, ihB]; rfl
-  | or A B ihA ihB => simp only [ofProposition, eval_apply, ihA, ihB]; rfl
-  | imp A B ihA ihB => simp only [ofProposition, eval_apply, ihA, ihB]; rfl
+  | and | or | imp => simp only [ofProposition, eval_apply, *]; rfl
 
 theorem isROBDD_ofProposition (A : Proposition Nat) : IsROBDD (ofProposition A) := by
   induction A with
   | atom x => exact ⟨⟨Nat.zero_le x, trivial, trivial⟩, ⟨by simp, trivial, trivial⟩⟩
-  | and A B ihA ihB => exact isROBDD_apply _ ihA ihB
-  | or A B ihA ihB => exact isROBDD_apply _ ihA ihB
-  | imp A B ihA ihB => exact isROBDD_apply _ ihA ihB
+  | and _ _ ihA ihB | or _ _ ihA ihB | imp _ _ ihA ihB => exact isROBDD_apply _ ihA ihB
 
 /-- **Equal BDDs iff equal truth tables.** For propositions $A$ and $B$ over natural-number
 atoms, the binary decision diagrams of $A$ and $B$ are equal if and only if $A$ and $B$ have the

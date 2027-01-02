@@ -27,8 +27,14 @@ between the split-closed derived Fukaya category of $(X, \omega)$ (A-model) and 
 
 - [Twisted complexes and the split-closed derived category of an $A_\infty$-category](twisted-complexes-and-split-closed-derived-category.md)
 - [The Fukaya $A_\infty$-category of a symplectic manifold](fukaya-category-of-a-symplectic-manifold.md)
+- [Degree-zero morphisms for elliptic line-bundle mirrors](degree-zero-morphisms-for-elliptic-line-bundle-mirrors.md)
+- [The elliptic Fukaya product for slopes 0, 1, and 2](elliptic-fukaya-product-for-slopes-zero-one-and-two.md)
 
 ## Expansion
+
+The elliptic case begins with [degree-zero morphisms for elliptic line-bundle mirrors](degree-zero-morphisms-for-elliptic-line-bundle-mirrors.md). For slopes $0,1,2$, [the Fukaya product](elliptic-fukaya-product-for-slopes-zero-one-and-two.md) matches multiplication of theta sections. The full elliptic argument also requires compatibility with pullback along isogenies, the treatment of general vector bundles and torsion sheaves, and extension to shifts (Polishchuk–Zaslow, §5, pp. 458–459).
+
+The [quartic K3 case](../computable-homological-mirror-symmetry/seidel-hms-for-the-quartic-k3-surface.md) and the [Calabi–Yau hypersurface case](../computable-homological-mirror-symmetry/sheridan-hms-for-calabi-yau-hypersurfaces-via-pair-of-pants.md) have separate proof routes.
 
 An expansion toward the settled HMS theorems splits into:
 

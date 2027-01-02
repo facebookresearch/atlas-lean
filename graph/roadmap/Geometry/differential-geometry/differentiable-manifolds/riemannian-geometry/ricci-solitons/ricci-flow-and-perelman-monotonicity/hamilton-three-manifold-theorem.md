@@ -8,24 +8,30 @@ Consequently, $M$ is diffeomorphic to a quotient $S^3 / \Gamma$ by a finite subg
 
 ## Depends on
 
+
 - [Hamilton–DeTurck short-time existence and uniqueness of Ricci flow](hamilton-deturck-short-time-existence.md)
 - [Scalar curvature and volume evolution along Ricci flow](ricci-flow-curvature-evolution.md)
+- [Hamilton's Ricci flow equation](ricci-flow-equation.md)
 
 ## Proof depends on
+
 
 - [Hamilton–DeTurck short-time existence and uniqueness of Ricci flow](hamilton-deturck-short-time-existence.md)
 - [Scalar curvature and volume evolution along Ricci flow](ricci-flow-curvature-evolution.md)
 - [Bonnet–Myers theorem](../../sphere-theorem/comparison-geometry/bonnet-myers-theorem.md)
+- [Hamilton's tensor and invariant-cone maximum principles](../ricci-flow-curvature-and-kahler/hamilton-tensor-maximum-principle.md)
+- [The Ricci tensor determines curvature in dimension three](three-dimensional-curvature-identity.md)
+- [Preservation of a lower Ricci pinching bound in dimension three](preservation-of-lower-ricci-pinching.md)
+- [Improved trace-free Ricci pinching in dimension three](three-dimensional-trace-free-ricci-pinching.md)
+- [Scalar-curvature gradient estimate for positive-Ricci three-dimensional flow](positive-ricci-scalar-gradient-estimate.md)
 
 ## Expansion
 
-A complete expansion should decompose Hamilton's 1982 proof into:
-
-1. Hamilton's tensor maximum principle for symmetric $2$-tensors evolving by $\partial_t M = \Delta M + \Phi(M)$ under null-eigenvector conditions.
-2. Preservation of $\operatorname{Ric} \ge \varepsilon R g$ in dimension $3$ via the Uhlenbeck trick and the three-dimensional algebraic identity expressing $\operatorname{Rm}$ in terms of $\operatorname{Ric}$ and $g$.
-3. Pinching improvement: $|\operatorname{Ric} - \frac{1}{3} R g|^2 \le C R^{2 - \delta}$ for some $\delta > 0$.
-4. Gradient estimate for scalar curvature ($|\nabla R|$ controlled by $R$), yielding uniform curvature comparability $R_{\max}/R_{\min} \to 1$ as the singular time is approached.
-5. Shi-type derivative bounds and smooth exponential convergence of the normalized flow to a constant-curvature metric.
+1. Apply the tensor maximum principle to the symmetric tensor measuring the lower Ricci bound.
+2. The three-dimensional curvature identity and preservation of $\operatorname{Ric}\ge\varepsilon Rg$ give the algebraic and preservation results. Hamilton works directly with the covariant Ricci tensor. Isolate the three-dimensional Ricci evolution and the ratio evolution used in that proof (Theorem 8.4 and Lemma 9.3). For a moving-frame presentation, derive the pinching evolution using the [Uhlenbeck moving-frame trick](../ricci-flow-curvature-and-kahler/uhlenbeck-trick-and-curvature-evolution.md) and check its null-eigenvector condition in that frame.
+3. The trace-free Ricci estimate gives the power improvement $|\operatorname{Ric}-\tfrac13 Rg|^2\le C R^{2-\delta}$.
+4. Starting from the scalar-gradient estimate, use the finite lifetime and curvature blow-up of the maximal unnormalized flow, together with Myers’s conjugate-point comparison along geodesics, to prove $R_{\max}/R_{\min}\to 1$ at the singular time (Lemma 11.11 and Theorems 14.1 and 15.1).
+5. Establish all-time existence for the volume-normalized flow and uniform upper and positive lower scalar-curvature bounds (Section 16). Derive higher curvature-derivative bounds by Hamilton’s energy and interpolation estimates (Sections 12–14), then use the exponential decay of the normalized metric velocity and its spatial derivatives to obtain smooth exponential convergence to a metric of constant positive sectional curvature (Section 17).
 
 ## Sources
 

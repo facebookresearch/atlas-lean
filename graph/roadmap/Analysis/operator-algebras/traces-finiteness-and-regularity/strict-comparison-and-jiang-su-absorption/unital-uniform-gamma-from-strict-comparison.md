@@ -11,9 +11,15 @@ Castillejos, Evington, Tikuisis and White (2022) showed that "for C*-algebras as
 - [Strict comparison of tracial ranks in the matrix stabilization](strict-comparison-of-tracial-ranks.md).
 - [Uniform tracial quotient and all-order trace splitting](uniform-tracial-quotient-and-trace-splitting.md).
 
+## Proof depends on
+
+- [Finite-set criteria for uniform property Gamma](finite-set-criteria-for-uniform-gamma.md).
+- [Single-projection criterion for uniform property Gamma](single-projection-criterion-for-uniform-gamma.md).
+
 ## Expansion
 
-Build the finite trace-splitting data and prove compatibility with the quotient and all sequence traces.
+
+The [finite-set criteria](finite-set-criteria-for-uniform-gamma.md) identify the uniform trace estimates on orthogonal positive contractions that are equivalent to all-order splitting in the quotient. The [single-projection criterion](single-projection-criterion-for-uniform-gamma.md) gives a second route: one nontrivial scalar split on constant elements against every limit trace suffices, by reindexing and iteration. It remains to derive either form of splitting data from strict comparison under the stated hypotheses.
 
 ## Sources
 
@@ -21,3 +27,4 @@ Build the finite trace-splitting data and prove compatibility with the quotient 
 - J. Castillejos, S. Evington, A. Tikuisis and S. White, *Uniform property Gamma*, Int. Math. Res. Not. IMRN 2022, no. 13, 9864–9908, <https://doi.org/10.1093/imrn/rnaa282>: abstract and Section 1; read in [arXiv:1912.04207v3](https://arxiv.org/abs/1912.04207v3).
 - H. Thiel, *Ranks of operators and pureness of C\*-algebras*, [arXiv:2610.06761](https://arxiv.org/abs/2610.06761) (5 October 2026): abstract. The source is a preprint; no published version is listed.
 - OpenAI, *Tracial projection methods and uniform property Γ* (23 September 2026, released in the openai/math repository), [paper](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Tracial-projection-methods-and-uniform-property-Gamma-September-23-2026/paper.pdf). The source is a preprint; no published version is listed.
+- One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read, so we have not checked the statement against it.

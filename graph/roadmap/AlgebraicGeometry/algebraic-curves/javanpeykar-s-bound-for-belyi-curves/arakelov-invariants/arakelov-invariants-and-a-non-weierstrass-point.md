@@ -31,24 +31,32 @@ g^3.$$
 - [Bost's lower bound for the Faltings height](../../../abelian-varieties/stable-faltings-height/bost-lower-bound.md),
   applied to the Jacobian: $h_{\mathrm{Fal}}(X) \ge -\frac{g}{2} \log(2\pi^2) \ge -g \log(2\pi)$
   (Lemma 2.4.4)
-- [The Jacobian has dimension equal to the genus](../../jacobians-and-compactified-jacobians/jacobians-of-curves/smooth-of-relative-dimension-genus.md),
-  so that Bost's bound applies with dimension $g$
-
-The other inputs are listed under Expansion.
+- [The Jacobian has dimension equal to the genus](../../jacobians-and-compactified-jacobians/jacobians-of-curves/smooth-of-relative-dimension-genus.md)
+- [Bost's constant compared with $-g \log(2\pi)$](neg-mul-log-two-mul-pi-le-neg-half-mul-l.md)
+- [The arithmetic of de Jong's lower bound](le-of-half-mul-eq-add-of-le.md) in Proposition 5.6
+- [The averaging inequality for the theta function](average-le-of-le-of-average-le.md) in Lemma 2.4.2
+- [Javanpeykar's logarithmic inequality (Lemma 2.4.3)](../effective-constants-and-heights/half-add-min-le-sub-mul-log-max-one.md)
+- [The numerical bound by $10g^3$](../effective-constants-and-heights/numerical-bound-le-ten-mul-cube.md)
+  in Proposition 2.4.8
+- [The constants of the bounds by a non-Weierstrass point](../effective-constants-and-heights/constants-of-the-bounds.md),
+  for the bounds on $\delta_{\mathrm{Fal}}(X)$ and $\Delta(X)$ when $g \ge 2$ and $b$ is not a
+  Weierstrass point
 
 ## Expansion
 
-The bound for $h_{\mathrm{Fal}}$ is de Jong's Theorem 5.9 combined with
-$\mathrm{gr}_X(\mathcal{W}, b) - \log R(X) = \log \lVert \mathrm{Wr} \rVert_{\mathrm{Ar}}(b)$
-(eq. (4), p. 95); the upper bounds for $\delta_{\mathrm{Fal}}$ and $\Delta$ follow from it, from
-Noether's formula and from $e(X), \Delta(X) \ge 0$. The lower bound for $\delta_{\mathrm{Fal}}$
-uses, for $g \ge 2$, Proposition 2.4.8 with Lemmas 2.4.2–2.4.6 (pp. 100–103), and for $g = 1$ a
-result of Szpiro. A good expansion has pages for: de Jong 2005a, Theorem 5.9 and Proposition 5.6,
-and the invariants $S(X)$ and $R(X)$ with eqs. (2)–(4) (p. 95); Lemma 2.4.2, the bound for $\log
-\lVert \vartheta \rVert_{\max}(X)$ from Bost's bound on $\det \Im(\tau_\sigma)$ (Graftieaux 2001,
-Lemme 2.12, as cited on p. 100); Lemma 2.4.3; Proposition 2.4.8; and Szpiro's bound for $g = 1$
-(de Jong 2005b, Proposition 7.2, as cited on p. 103). The sources cited only through Javanpeykar
-were not read here.
+- The invariants $S(X)$ and $R(X)$ with eqs. (2)–(4) (p. 95), including
+  $\mathrm{gr}_X(\mathcal{W}, b) - \log R(X) = \log \lVert \mathrm{Wr} \rVert_{\mathrm{Ar}}(b)$
+  for $b$ outside the Weierstrass divisor (eq. (4)).
+- The estimate for $h_{\mathrm{Fal}}(X)$ at a non-Weierstrass point (de Jong 2005a, Theorem 5.9).
+- The lower bound for the self-intersection of the dualizing sheaf (de Jong 2005a, Proposition 5.6).
+- Bost's bound on $\det \Im(\tau_\sigma)$ (Graftieaux 2001, Lemme 2.12, as cited on p. 100).
+- The bound for $\log \lVert \vartheta \rVert_{\max}(X)$ (Lemma 2.4.2).
+- The estimate for $g \ge 2$ in Proposition 2.4.8, with Lemmas 2.4.5–2.4.6 (pp. 100–103).
+- Szpiro's bound for $\delta_{\mathrm{Fal}}$ for $g = 1$ (de Jong 2005b, Proposition 7.2, as cited
+  on p. 103).
+- Nonnegativity of the discriminant $\Delta(X)$.
+
+The sources cited only through Javanpeykar were not read here.
 
 ## Sources
 

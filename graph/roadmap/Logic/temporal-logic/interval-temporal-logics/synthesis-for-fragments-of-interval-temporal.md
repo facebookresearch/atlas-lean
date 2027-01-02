@@ -16,6 +16,8 @@ The input is a formula together with the set of letters and temporal requests co
 
 ## Proof depends on
 
+- [Finite synthesis for $\mathsf{A\bar{A}B\bar{B}}$ is undecidable](../synthesis-games-on-intervals/finite-synthesis-is-undecidable.md)
+- [Synthesis for $\mathsf{AB\bar{B}}$ over the natural numbers is undecidable](../synthesis-games-on-intervals/synthesis-over-the-natural-numbers-is-undecidable.md)
 - [Two-counter machines are universal](../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
 
 ## Expansion

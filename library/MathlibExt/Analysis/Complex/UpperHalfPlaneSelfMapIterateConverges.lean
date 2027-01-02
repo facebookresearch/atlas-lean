@@ -53,7 +53,7 @@ import MathlibExt.Analysis.Complex.DiskToUpperHalfPlaneCayley
 /-!
 # Convergence of upper half-plane iterates
 
-The Cayley map conjugates the self-map to a normalized disk map. The given value at the starting
+The Cayley map conjugates the self-map to a normalized disk map. The given bound at the starting
 point rules out equality in Schwarz's lemma. The divided difference has a maximum strictly below
 one on the closed disk containing the orbit, which gives geometric convergence.
 -/
@@ -116,27 +116,18 @@ private theorem fromDisk_seed : fromDisk (-(1 / 3 : ℂ)) = 2 * I := by
   apply (div_eq_iff (by norm_num : 1 + -(1 / 3 : ℂ) ≠ 0)).mpr
   ring
 
-private theorem fromDisk_first : fromDisk (-(7 / 23 : ℂ)) = (15 / (8 : ℂ)) * I := by
-  unfold fromDisk
-  apply (div_eq_iff (by norm_num : 1 + -(7 / 23 : ℂ) ≠ 0)).mpr
-  ring
-
 private theorem seed_mem_disk : -(1 / 3 : ℂ) ∈ disk := by
   rw [mem_ball_zero_iff, norm_neg, norm_div, norm_one, Complex.norm_ofNat]
   norm_num
 
-private theorem first_mem_disk : -(7 / 23 : ℂ) ∈ disk := by
-  rw [mem_ball_zero_iff, norm_neg, norm_div, Complex.norm_ofNat, Complex.norm_ofNat]
-  norm_num
-
 /-- One strict Schwarz inequality gives a uniform contraction on every smaller closed disk. -/
 private theorem disk_iterates_tendsto_of_strict {g : ℂ → ℂ}
-    (hg : DifferentiableOn ℂ g disk) (hm : MapsTo g disk disk) (hg0 : g 0 = 0)
+    (hg : DifferentiableOn ℂ g disk) (hm : MapsTo g disk (closedBall 0 1)) (hg0 : g 0 = 0)
     {w : ℂ} (hw : w ∈ disk) (hs : ‖g w‖ < ‖w‖) {a : ℂ} (ha : a ∈ disk) :
     Tendsto (fun n : ℕ => (g^[n]) a) atTop (𝓝 0) := by
   have hmap : MapsTo g disk (closedBall (g 0) 1) := by
     rw [hg0]
-    exact hm.mono_right ball_subset_closedBall
+    exact hm
   have hslope (z : ℂ) (hz : z ∈ disk) : ‖dslope g 0 z‖ < 1 := by
     have hle : ‖dslope g 0 z‖ ≤ 1 := by
       simpa only [div_one] using Complex.norm_dslope_le_div_of_mapsTo_ball hg hmap hz
@@ -193,8 +184,13 @@ private theorem disk_iterates_tendsto_of_strict {g : ℂ → ℂ}
 /-- **Iterates of a self-map of the upper half-plane fixing $i$.** Let
 $\mathbb{H}=\{z\in\mathbb{C} : \mathrm{Im}\,z>0\}$ be the upper half-plane, and let $f$ be a
 complex function that is holomorphic on $\mathbb{H}$, maps $\mathbb{H}$ into $\mathbb{H}$, and
-satisfies $f(i)=i$ and $f(2i)=\frac{15}{8}i$. Then the iterates $f^{\circ n}(2i)$ converge to $i$
-as $n\to\infty$, where $f^{\circ n}$ is the $n$-fold composite of $f$ with itself.
+satisfies $f(i)=i$ and
+$\left|\frac{f(2i)-i}{f(2i)+i}\right|<\frac{1}{3}$. Then the iterates $f^{\circ n}(2i)$ converge
+to $i$ as
+$n\to\infty$, where $f^{\circ n}$ is the $n$-fold composite of $f$ with itself.
+
+The cited problem is the special case $f(2i)=\frac{15}{8}i$, for which
+$\left|\frac{f(2i)-i}{f(2i)+i}\right|=\frac{7}{23}<\frac{1}{3}$.
 
 Source: MA-ProofBench (L. Pu et al., arXiv:2606.13782), Level II (Functions of a complex
 variable; Geometric function theory), `benchmark/level2/ma_proofbench_l2_34.lean` at
@@ -205,10 +201,9 @@ public theorem tendsto_iterate_two_mul_I_of_fixed_I
     (hf_maps : ∀ z : ℂ, 0 < z.im → 0 < (f z).im)
     (hf_holo : DifferentiableOn ℂ f {z : ℂ | 0 < z.im})
     (hfi : f Complex.I = Complex.I)
-    (hf2i : f (2 * Complex.I) = ((15 / (8 : ℂ)) * Complex.I)) :
+    (hf2i : ‖(f (2 * Complex.I) - Complex.I) / (f (2 * Complex.I) + Complex.I)‖ < 1 / 3) :
     Filter.Tendsto (fun n : ℕ => (f^[n]) (2 * Complex.I)) Filter.atTop (nhds Complex.I) := by
   let a : ℂ := -(1 / 3 : ℂ)
-  let b : ℂ := -(7 / 23 : ℂ)
   let g := toDisk ∘ f ∘ fromDisk
   have hF : MapsTo f upper upper := fun {z} hz => hf_maps z hz
   have hT : MapsTo toDisk upper disk := fun {_} hz => (toDisk_maps_inverse hz).1
@@ -218,14 +213,16 @@ public theorem tendsto_iterate_two_mul_I_of_fixed_I
       (hF.comp fromDisk_bij.mapsTo)
   have h0 : g 0 = 0 := by simp [g, fromDisk_zero, hfi, toDisk_I]
   have ha : a ∈ disk := seed_mem_disk
-  have hgb : g a = b := by
-    change toDisk (f (fromDisk (-(1 / 3 : ℂ)))) = -(7 / 23 : ℂ)
-    rw [fromDisk_seed, hf2i, ← fromDisk_first, toDisk_fromDisk first_mem_disk]
   have hstrict : ‖g a‖ < ‖a‖ := by
-    rw [hgb]
-    norm_num [a, b, norm_neg, norm_div, Complex.norm_ofNat]
+    change ‖toDisk (f (fromDisk (-(1 / 3 : ℂ))))‖ < ‖-(1 / 3 : ℂ)‖
+    rw [fromDisk_seed, toDisk, show Complex.I - f (2 * Complex.I) =
+      -(f (2 * Complex.I) - Complex.I) by ring, neg_div, norm_neg,
+      add_comm Complex.I, norm_neg, norm_div]
+    rw [norm_div] at hf2i
+    have h3 : ‖(1 / 3 : ℂ)‖ = 1 / 3 := by rw [norm_div, norm_one, Complex.norm_ofNat]
+    rw [h3]; exact hf2i
   have hlim : Tendsto (fun n : ℕ => (g^[n]) a) atTop (𝓝 0) :=
-    disk_iterates_tendsto_of_strict hd hm h0 ha hstrict ha
+    disk_iterates_tendsto_of_strict hd (hm.mono_right ball_subset_closedBall) h0 ha hstrict ha
   have hmem (n : ℕ) : (g^[n]) a ∈ disk := by
     induction n with
     | zero => exact ha

@@ -86,48 +86,17 @@ private theorem restrictions_iff (k : Family) (x y z : ℕ) :
     simp [fivePatterns, otherRestrictions, sameOrder000, sameOrder101, sameOrder102,
       sameOrder110, sameOrder120, sameOrder201, sameOrder210] <;> omega
 
-private theorem triplewise_sublist {l r : List ℕ} {P : ℕ → ℕ → ℕ → Prop}
-    (hs : l.Sublist r) (h : r.Triplewise P) : l.Triplewise P := by
-  induction hs with
-  | slnil => exact .nil
-  | cons _ _ ih => exact ih (List.triplewise_cons.mp h).2
-  | cons_cons _ _ ih =>
-    exact .cons ((List.triplewise_cons.mp h).1.sublist ‹_›) (ih (List.triplewise_cons.mp h).2)
-
 private theorem no_triple_iff_count (l : List ℕ) :
     l.Triplewise (fun x y z => x = y → y ≠ z) ↔ ∀ x, l.count x ≤ 2 := by
-  constructor
-  · intro h x
-    by_contra hx
-    have hs : (List.replicate 3 x).Sublist l := List.replicate_sublist_iff.mpr (by omega)
-    have ht := triplewise_sublist hs h
-    simp [List.replicate_succ] at ht
-  · intro h
-    have pair (a : ℕ) (r : List ℕ) (hr : r.count a ≤ 1) :
-        r.Pairwise (fun x y => a = x → x ≠ y) := by
-      induction r with
-      | nil => exact .nil
-      | cons x r ih =>
-        rw [List.pairwise_cons]
-        constructor
-        · intro y hy he
-          subst x
-          have hz : r.count a = 0 := by simpa using hr
-          have hn : a ∉ r := List.count_eq_zero.mp hz
-          exact fun hxy => hn (hxy ▸ hy)
-        · apply ih
-          simp only [List.count_cons] at hr
-          omega
-    induction l with
-    | nil => exact .nil
-    | cons a l ih =>
-      refine .cons (pair a l ?_) (ih ?_)
-      · have := h a
-        simpa using this
-      · intro x
-        have := h x
-        simp only [List.count_cons] at this
-        omega
+  have pair (a : ℕ) (r : List ℕ) :
+      r.Pairwise (fun x y => a = x → x ≠ y) ↔ r.count a ≤ 1 := by
+    rw [← List.nodup_replicate (a := a), ← List.filter_eq, List.Nodup, List.pairwise_filter]
+    grind
+  induction l with
+  | nil => simp
+  | cons a l ih =>
+    simp only [List.triplewise_cons, pair, ih]
+    exact ⟨by grind, fun h => ⟨by simpa using h a, fun x => List.count_le_count_cons.trans (h x)⟩⟩
 
 private theorem sorted_restrictions (k : Family) (l : List ℕ)
     (h : l.Pairwise (· ≤ ·)) : l.Triplewise (otherRestrictions k) := by
@@ -159,20 +128,9 @@ private theorem joined_restrictions {k : Family} {p q : List ℕ}
 private theorem split_maximum (l : List ℕ) (m : ℕ) (hm : m ∈ l)
     (hb : ∀ x ∈ l, x ≤ m) :
     ∃ p r, l = p ++ m :: r ∧ (∀ x ∈ p, x < m) ∧ ∀ x ∈ r, x ≤ m := by
-  induction l with
-  | nil => simp at hm
-  | cons x l ih =>
-    by_cases he : x = m
-    · subst x
-      exact ⟨[], l, rfl, by simp, fun y hy => hb y (by simp [hy])⟩
-    · obtain ⟨p, r, hpr, hp, hr⟩ := ih (by simpa [ne_comm.mp he] using hm)
-        (fun y hy => hb y (by simp [hy]))
-      refine ⟨x :: p, r, by simp [hpr], ?_, hr⟩
-      intro y hy
-      rcases List.mem_cons.mp hy with rfl | hy
-      · have := hb y (by simp)
-        omega
-      · exact hp y hy
+  obtain ⟨p, r, rfl, hp⟩ := List.eq_append_cons_of_mem hm
+  exact ⟨p, r, rfl, fun x hx => (hb x (by simp [hx])).lt_of_ne fun he => hp (he ▸ hx),
+    fun x hx => hb x (by simp [hx])⟩
 
 private theorem split_restrictions {k : Family} {p r : List ℕ} {m : ℕ}
     (h : (p ++ m :: r).Triplewise (otherRestrictions k)) (hp : ∀ x ∈ p, x < m) :
@@ -414,29 +372,9 @@ private def FiveWords (k : Family) (n : ℕ) : Type :=
 private theorem ofFn_avoids_iff {n : ℕ} (k : Family) (e : Fin n → ℕ) :
     ((∀ x, (List.ofFn e).count x ≤ 2) ∧ (List.ofFn e).Triplewise (otherRestrictions k)) ↔
       ∀ p ∈ fivePatterns k, ¬ InvSeqContainsPattern e p := by
-  rw [← no_triple_iff_count]
-  have hsplit : (List.ofFn e).Triplewise (fun x y z =>
-      (x = y → y ≠ z) ∧ otherRestrictions k x y z) ↔
-      (List.ofFn e).Triplewise (fun x y z => x = y → y ≠ z) ∧
-        (List.ofFn e).Triplewise (otherRestrictions k) := by
-    simp only [List.triplewise_iff_getElem, forall_and]
-  rw [← hsplit, List.triplewise_iff_getElem]
-  constructor
-  · intro h p hp hcontains
-    obtain ⟨i, j, a, hij, hja, hs⟩ := (invSeqContainsPattern_iff_exists_indices e p).mp hcontains
-    have hh := h i.val j.val a.val hij hja (by simp)
-    have hr : (e i = e j → e j ≠ e a) ∧ otherRestrictions k (e i) (e j) (e a) := by
-      simpa using hh
-    exact (restrictions_iff k _ _ _).mp hr p hp hs
-  · intro h i j a hij hja ha
-    have hain : a < n := by simpa using ha
-    have hjin : j < n := hja.trans hain
-    have hiin : i < n := hij.trans hjin
-    apply (restrictions_iff k _ _ _).mpr
-    intro p hp hs
-    apply h p hp
-    apply (invSeqContainsPattern_iff_exists_indices e p).mpr
-    exact ⟨⟨i, hiin⟩, ⟨j, hjin⟩, ⟨a, hain⟩, hij, hja, by simpa using hs⟩
+  rw [← triplewise_ofFn_iff_forall_not_invSeqContainsPattern (restrictions_iff k),
+    ← no_triple_iff_count]
+  simp only [List.triplewise_iff_getElem, forall_and]
 
 private def FiveSequences (k : Family) (n : ℕ) : Type :=
   {e : Fin n → ℕ // (∀ i, e i ≤ i.val) ∧ ∀ p ∈ fivePatterns k, ¬ InvSeqContainsPattern e p}
@@ -580,14 +518,9 @@ private theorem describe_maximum_count {k : Family} {d : BlockDescription}
 private theorem describe_injective {k : Family} {a b : BlockDescription}
     (ha : DescriptionOK k a) (hb : DescriptionOK k b)
     (he : describeWord k a = describeWord k b) : a = b := by
-  have hm : a.maximum = b.maximum := by
-    apply le_antisymm
-    · apply describe_maximum_le hb
-      rw [← he]
-      simp [describeWord]
-    · apply describe_maximum_le ha
-      rw [he]
-      simp [describeWord]
+  have hm : a.maximum = b.maximum := le_antisymm
+    (describe_maximum_le hb _ (by rw [← he]; simp [describeWord]))
+    (describe_maximum_le ha _ (by rw [he]; simp [describeWord]))
   have hp : a.initial = b.initial := by
     rw [← describe_initial ha, he, hm, describe_initial hb]
   have hd : a.duplicate = b.duplicate := by
@@ -602,16 +535,9 @@ private theorem describe_injective {k : Family} {a b : BlockDescription}
     exact (List.cons.inj (List.append_cancel_left hh)).2
   have ht : a.tail = b.tail := by
     cases k <;> cases hd : b.duplicate <;> simpa [arrangeTail, extraMaximum, hd] using hr
-  cases a with
-  | mk ap am atail ad =>
-    cases b with
-    | mk bp bm bt bd =>
-      dsimp at hp hm ht hd
-      subst bp
-      subst bm
-      subst bt
-      subst bd
-      rfl
+  cases a
+  cases b
+  simp_all
 
 private theorem encodeDescription_injective (k : Family) (n : ℕ) :
     Function.Injective (@encodeDescription k n) := by

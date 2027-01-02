@@ -9,7 +9,7 @@ Every distinct substring of length $k$ has an occurrence crossing some $p \in \G
 ## Depends on
 
 - [Substring complexity $\delta$](substring-complexity.md)
-- [String attractors](string-attractor.md)
+- [String attractors](../../../TheoryOfComputation/np-completeness/strings-and-puzzles/string-sequence-and-phylogeny-problems/string-problems/is-string-attractor.md)
 
 ## Sources
 

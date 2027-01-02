@@ -13,12 +13,18 @@ import MathlibExt.AlgebraicTopology.SimplicialSet.StdSimplexCompat
 public import Mathlib.AlgebraicTopology.SimplicialSet.CategoryWithFibrations
 
 /-!
-# Connecting edges above a simplicial fibration
+# Connecting edges above a map with a horn-lifting property
 
-Let `p : X ⟶ Y` be a simplicial fibration in universe `u`. Two edges of `X` that agree at
-their shared vertex and project to two faces of a specified `2`-simplex of `Y` extend to its
-remaining edge. The three cases fill edges `02`, `12`, and `01`; the equations use `δ 1` for
-the initial vertex and `δ 0` for the terminal vertex of an edge.
+Let `p : X ⟶ Y` be a morphism of simplicial sets in universe `u`. Two edges of `X` that agree
+at their shared vertex and project to two faces of a specified `2`-simplex of `Y` extend to its
+remaining edge. The three cases fill edges `02`, `12`, and `01`, and each assumes only the right
+lifting property of `p` against the one horn inclusion it fills: `(horn 2 1).ι` for edge `02`,
+`(horn 2 0).ι` for edge `12`, and `(horn 2 2).ι` for edge `01`. The equations use `δ 1` for the
+initial vertex and `δ 0` for the terminal vertex of an edge.
+
+The case where `p` is a simplicial (Kan) fibration, after which the declarations are named, is a
+special case: a fibration has the right lifting property against every horn inclusion, and that
+instance is found automatically.
 
 If edge `01` is constant over the base, the chosen connecting edge `02` projects to the image of
 edge `12`. If edges `01` and `02`, or edges `02` and `12`, have equal base images, the missing
@@ -81,12 +87,13 @@ private lemma sigmaZero_comp (f : Δ[0] ⟶ X) :
   apply yonedaEquiv.injective
   rw [stdSimplex.yonedaEquiv_σ_comp, σ_zero_eq_yonedaEquiv_const]
 
-/-- Let `p : X ⟶ Y` be a simplicial fibration in universe `u`. Suppose edges `x₀₁, x₁₂ : Δ[1] ⟶ X`
+/-- Let `p : X ⟶ Y` in `SSet.{u}` have the right lifting property against the inner horn inclusion
+`(horn 2 1).ι`; for example, `p` is a simplicial fibration. Suppose edges `x₀₁, x₁₂ : Δ[1] ⟶ X`
 satisfy `δ 0 ≫ x₀₁ = δ 1 ≫ x₁₂`, and `s : Δ[2] ⟶ Y` satisfies `δ 2 ≫ s = x₀₁ ≫ p` and `δ 0 ≫ s
 = x₁₂ ≫ p`, where `δ` denotes `stdSimplex.δ`. There is `x₀₂ : Δ[1] ⟶ X` with `δ 1 ≫ x₀₂ = δ 1
 ≫ x₀₁`, `δ 0 ≫ x₀₂ = δ 0 ≫ x₁₂`, and `x₀₂ ≫ p = δ 1 ≫ s`. -/
 lemma exists_path_composition_above_of_fibration
-    (p : X ⟶ Y) [Fibration p] (x₀₁ x₁₂ : Δ[1] ⟶ X)
+    (p : X ⟶ Y) [HasLiftingProperty (horn 2 1).ι p] (x₀₁ x₁₂ : Δ[1] ⟶ X)
     (h : stdSimplex.δ 0 ≫ x₀₁ = stdSimplex.δ 1 ≫ x₁₂)
     (s : Δ[2] ⟶ Y)
     (hs₀₁ : stdSimplex.δ 2 ≫ s = x₀₁ ≫ p)
@@ -111,14 +118,15 @@ lemma exists_path_composition_above_of_fibration
     symm
     apply stdSimplex.δ_comp_δ_self_assoc (n := 0) (i := 0)
 
-/-- For a simplicial fibration `p : X ⟶ Y` in universe `u`, suppose `x₀₁, x₁₂ : Δ[1] ⟶ X` satisfy
+/-- Let `p : X ⟶ Y` in `SSet.{u}` have the right lifting property against `(horn 2 1).ι`; for
+example, `p` is a simplicial fibration. Suppose `x₀₁, x₁₂ : Δ[1] ⟶ X` satisfy
 `δ 0 ≫ x₀₁ = δ 1 ≫ x₁₂`, and `x₀₁ ≫ p = const b` for `b : Y _⦋0⦌`. Then there is `x₀₂ : Δ[1] ⟶
 X` with `δ 1 ≫ x₀₂ = δ 1 ≫ x₀₁`, `δ 0 ≫ x₀₂ = δ 0 ≫ x₁₂`, and `x₀₂ ≫ p = x₁₂ ≫ p`. Here `δ`
 denotes `stdSimplex.δ`. No base triangle is given: the proof chooses the degenerate
 `2`-simplex `stdSimplex.σ 0 ≫ x₁₂ ≫ p` of `Y`, so the conclusion compares the base images of
 `x₀₂` and `x₁₂` rather than faces of a specified triangle. -/
 lemma exists_path_composition_above_of_fibration'
-    (p : X ⟶ Y) [Fibration p] (x₀₁ x₁₂ : Δ[1] ⟶ X) (b : Y _⦋0⦌)
+    (p : X ⟶ Y) [HasLiftingProperty (horn 2 1).ι p] (x₀₁ x₁₂ : Δ[1] ⟶ X) (b : Y _⦋0⦌)
     (h : stdSimplex.δ 0 ≫ x₀₁ = stdSimplex.δ 1 ≫ x₁₂)
     (hx : x₀₁ ≫ p = const b) :
     ∃ (x₀₂ : Δ[1] ⟶ X),
@@ -146,12 +154,13 @@ lemma exists_path_composition_above_of_fibration'
       dsimp [base]
       exact stdSimplex.δ_comp_σ_succ_assoc (n := 1) (i := 0) _
 
-/-- Let `p : X ⟶ Y` be a simplicial fibration in universe `u`. Suppose `x₀₁, x₀₂ : Δ[1] ⟶ X` have
+/-- Let `p : X ⟶ Y` in `SSet.{u}` have the right lifting property against the horn inclusion
+`(horn 2 0).ι`; for example, `p` is a simplicial fibration. Suppose `x₀₁, x₀₂ : Δ[1] ⟶ X` have
 the same initial vertex, `δ 1 ≫ x₀₁ = δ 1 ≫ x₀₂`, and lie above the faces `δ 2 ≫ s` and `δ 1 ≫
 s` of `s : Δ[2] ⟶ Y`. There is `x₁₂ : Δ[1] ⟶ X` with `δ 1 ≫ x₁₂ = δ 0 ≫ x₀₁`, `δ 0 ≫ x₁₂ = δ 0
 ≫ x₀₂`, and `x₁₂ ≫ p = δ 0 ≫ s`. Here `δ` denotes `stdSimplex.δ`. -/
 lemma exists_path_composition₀_above_of_fibration
-    (p : X ⟶ Y) [Fibration p] (x₀₁ x₀₂ : Δ[1] ⟶ X)
+    (p : X ⟶ Y) [HasLiftingProperty (horn 2 0).ι p] (x₀₁ x₀₂ : Δ[1] ⟶ X)
     (h : stdSimplex.δ 1 ≫ x₀₁ = stdSimplex.δ 1 ≫ x₀₂)
     (s : Δ[2] ⟶ Y)
     (hs₀₁ : stdSimplex.δ 2 ≫ s = x₀₁ ≫ p)
@@ -176,13 +185,14 @@ lemma exists_path_composition₀_above_of_fibration
     symm
     apply stdSimplex.δ_comp_δ_self_assoc (n := 0) (i := 0)
 
-/-- For a simplicial fibration `p : X ⟶ Y` in universe `u`, let `x₀₁, x₀₂ : Δ[1] ⟶ X` satisfy `δ 1
+/-- Let `p : X ⟶ Y` in `SSet.{u}` have the right lifting property against `(horn 2 0).ι`; for
+example, `p` is a simplicial fibration. Let `x₀₁, x₀₂ : Δ[1] ⟶ X` satisfy `δ 1
 ≫ x₀₁ = δ 1 ≫ x₀₂` and `x₀₁ ≫ p = x₀₂ ≫ p`. There are an edge `x₁₂ : Δ[1] ⟶ X` and `b : Y
 _⦋0⦌` such that `δ 1 ≫ x₁₂ = δ 0 ≫ x₀₁`, `δ 0 ≫ x₁₂ = δ 0 ≫ x₀₂`, and `x₁₂ ≫ p = const b`.
 Here `δ` denotes `stdSimplex.δ`. No base triangle is given: the proof chooses the degenerate
 `2`-simplex `stdSimplex.σ 1 ≫ x₀₁ ≫ p` of `Y`. -/
 lemma exists_path_composition₀_above_of_fibration'
-    (p : X ⟶ Y) [Fibration p] (x₀₁ x₀₂ : Δ[1] ⟶ X)
+    (p : X ⟶ Y) [HasLiftingProperty (horn 2 0).ι p] (x₀₁ x₀₂ : Δ[1] ⟶ X)
     (h : stdSimplex.δ 1 ≫ x₀₁ = stdSimplex.δ 1 ≫ x₀₂)
     (hx : x₀₁ ≫ p = x₀₂ ≫ p) :
     ∃ (x₁₂ : Δ[1] ⟶ X) (b : Y _⦋0⦌),
@@ -211,12 +221,13 @@ lemma exists_path_composition₀_above_of_fibration'
       rw [reassoc_of% hDegeneracy]
     _ = const vertex := sigmaZero_comp _
 
-/-- Let `p : X ⟶ Y` be a simplicial fibration in universe `u`. Suppose `x₀₂, x₁₂ : Δ[1] ⟶ X` have
+/-- Let `p : X ⟶ Y` in `SSet.{u}` have the right lifting property against the horn inclusion
+`(horn 2 2).ι`; for example, `p` is a simplicial fibration. Suppose `x₀₂, x₁₂ : Δ[1] ⟶ X` have
 the same terminal vertex, `δ 0 ≫ x₀₂ = δ 0 ≫ x₁₂`, and lie above the faces `δ 1 ≫ s` and `δ 0
 ≫ s` of `s : Δ[2] ⟶ Y`. There is `x₀₁ : Δ[1] ⟶ X` with `δ 1 ≫ x₀₁ = δ 1 ≫ x₀₂`, `δ 0 ≫ x₀₁ = δ
 1 ≫ x₁₂`, and `x₀₁ ≫ p = δ 2 ≫ s`. Here `δ` denotes `stdSimplex.δ`. -/
 lemma exists_path_composition₂_above_of_fibration
-    (p : X ⟶ Y) [Fibration p] (x₀₂ x₁₂ : Δ[1] ⟶ X)
+    (p : X ⟶ Y) [HasLiftingProperty (horn 2 2).ι p] (x₀₂ x₁₂ : Δ[1] ⟶ X)
     (h : stdSimplex.δ 0 ≫ x₀₂ = stdSimplex.δ 0 ≫ x₁₂)
     (s : Δ[2] ⟶ Y)
     (hs₀₂ : stdSimplex.δ 1 ≫ s = x₀₂ ≫ p)
@@ -240,13 +251,14 @@ lemma exists_path_composition₂_above_of_fibration
   · rw [← hFace₁₂']
     apply stdSimplex.δ_comp_δ_assoc (n := 0) (i := 0) (j := 1) (by simp)
 
-/-- For a simplicial fibration `p : X ⟶ Y` in universe `u`, let `x₀₂, x₁₂ : Δ[1] ⟶ X` satisfy `δ 0
+/-- Let `p : X ⟶ Y` in `SSet.{u}` have the right lifting property against `(horn 2 2).ι`; for
+example, `p` is a simplicial fibration. Let `x₀₂, x₁₂ : Δ[1] ⟶ X` satisfy `δ 0
 ≫ x₀₂ = δ 0 ≫ x₁₂` and `x₀₂ ≫ p = x₁₂ ≫ p`. There are an edge `x₀₁ : Δ[1] ⟶ X` and `b : Y
 _⦋0⦌` such that `δ 1 ≫ x₀₁ = δ 1 ≫ x₀₂`, `δ 0 ≫ x₀₁ = δ 1 ≫ x₁₂`, and `x₀₁ ≫ p = const b`.
 Here `δ` denotes `stdSimplex.δ`. No base triangle is given: the proof chooses the degenerate
 `2`-simplex `stdSimplex.σ 0 ≫ x₀₂ ≫ p` of `Y`. -/
 lemma exists_path_composition₂_above_of_fibration'
-    (p : X ⟶ Y) [Fibration p] (x₀₂ x₁₂ : Δ[1] ⟶ X)
+    (p : X ⟶ Y) [HasLiftingProperty (horn 2 2).ι p] (x₀₂ x₁₂ : Δ[1] ⟶ X)
     (h : stdSimplex.δ 0 ≫ x₀₂ = stdSimplex.δ 0 ≫ x₁₂)
     (hx : x₀₂ ≫ p = x₁₂ ≫ p) :
     ∃ (x₀₁ : Δ[1] ⟶ X) (b : Y _⦋0⦌),

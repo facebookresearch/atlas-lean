@@ -1,1 +1,1 @@
-{"module": "Mathlib/FieldTheory/IntermediateField/Basic", "title": "Intermediate fields and their lattice", "to": "FieldTheory/extensions-and-closure"}
+{"module": "Mathlib/FieldTheory/IntermediateField/Basic", "title": "Intermediate fields of an extension", "to": "FieldTheory/extensions-and-closure/intermediate-fields-and-adjunction"}

@@ -41,7 +41,7 @@ vertex has in-degree equal to out-degree and all weights are in `{-1, 1}`.
 
 The vertices are `0, ..., n - 1`, and the arcs are a list of entries `(tail, head, w)` without
 two arcs with the same tail and head and without loops (the convention of the directed graphs in
-this directory, e.g. `FeedbackArcSetWanted`). A weight is an integer given as a (positive part,
+this directory). A weight is an integer given as a (positive part,
 negative part) pair, as in `ZeroOneILPWanted`; numbers use the binary encoding. The permutation
 `P` is a list of arc indices that is a permutation of all of them. Condition (ii) refers to
 `a₁`, so the tour is nonempty: an instance with no arcs is a no-instance. Condition (iii) is

@@ -31,14 +31,6 @@ $$
 
 The longitudinal sloshing modes have $m=0$, so $k=n\pi/L$ with $n=1,2,\ldots$.
 
-## Depends on
-
-- [Linearised water-wave problem over a flat bed](linearised-water-wave-problem.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - H. Lamb, [*Hydrodynamics*](https://archive.org/details/hydrodynamics00lamb),

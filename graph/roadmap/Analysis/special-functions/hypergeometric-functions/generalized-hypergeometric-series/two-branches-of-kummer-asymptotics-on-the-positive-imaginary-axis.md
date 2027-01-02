@@ -21,12 +21,11 @@ Here $\Gamma$ is Euler's gamma function and $(u)_s$ denotes the rising factorial
 
 ## Proof depends on
 
-- [Kummer equation for the complex hypergeometric series](kummer-equation-for-the-complex-hypergeometric-series.md)
-- [The complex gamma function has no zeros away from its poles](../../gamma-function/gamma-function-no-zeros.md)
-
-## Expansion
-
-Supply the connection formula with the two solutions at infinity, and bounds for their separately truncated expansions on this ray. Track the branch of each power before specializing to $b=1$, and keep the exponential branch even though its leading term is of order $R^{-1}$.
+- [The Kummer function on the positive imaginary axis as a sum of two loop integrals](kummer-function-as-a-sum-of-two-loop-integrals.md), one integral for each branch
+- [Watson's lemma for loop integrals](../../../asymptotic-analysis/asymptotic-expansions-of-series-and-integrals/watson-lemma-for-loop-integrals.md), for the expansion of each integral with its remainder
+- [Binomial series for $(1-z)^{-a}$](../../../sequences-and-series/power-series/binomial-series-for-one-minus-z-to-minus-a.md), for the coefficients
+- [Recurrence of the gamma function](../../gamma-function/gamma-function-recurrence.md)
+- [The complex gamma function has no zeros away from its poles](../../gamma-function/gamma-function-no-zeros.md), for the two prefactors
 
 ## Sources
 

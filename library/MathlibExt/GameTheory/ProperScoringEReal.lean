@@ -10,6 +10,7 @@ module
 public import Mathlib.Data.EReal.BigOperators
 public import Mathlib.Analysis.SpecialFunctions.Log.ENNRealLog
 public import MathlibExt.GameTheory.ProperScoringCharacterization
+import MathlibExt.Analysis.Convex.StdSimplexHull
 
 /-!
 # Proper scoring rules with scores in `[-∞, ∞)`
@@ -163,41 +164,8 @@ private theorem ereal_exists_sum_eq_coe {ι : Type*} (s : Finset ι)
 /-- Multiplication by a positive real is strictly monotone on `EReal`. -/
 private theorem ereal_coe_mul_lt_mul_left_of_pos (a : ℝ) (ha : 0 < a) {u v : EReal}
     (h : u < v) : (a : EReal) * u < (a : EReal) * v := by
-  have haE : (0 : EReal) < (a : EReal) := EReal.coe_pos.mpr ha
-  cases hu : u with
-  | bot =>
-      subst hu
-      rw [EReal.mul_bot_of_pos haE]
-      cases hv : v with
-      | bot =>
-          subst hv
-          exact absurd h (lt_irrefl _)
-      | coe r =>
-          subst hv
-          rw [← EReal.coe_mul]
-          exact bot_lt_iff_ne_bot.mpr (EReal.coe_ne_bot _)
-      | top =>
-          subst hv
-          rw [EReal.mul_top_of_pos haE]
-          exact bot_lt_top
-  | coe s =>
-      subst hu
-      cases hv : v with
-      | bot =>
-          subst hv
-          exact absurd h not_lt_bot
-      | coe t =>
-          subst hv
-          rw [← EReal.coe_mul, ← EReal.coe_mul, EReal.coe_lt_coe_iff]
-          rw [EReal.coe_lt_coe_iff] at h
-          exact mul_lt_mul_of_pos_left h ha
-      | top =>
-          subst hv
-          rw [← EReal.coe_mul, EReal.mul_top_of_pos haE]
-          exact EReal.coe_lt_top _
-  | top =>
-      subst hu
-      exact absurd h not_top_lt
+  simpa only [div_eq_mul_inv, ← EReal.coe_inv, inv_inv, mul_comm] using
+    EReal.div_lt_div_right_of_pos (EReal.coe_pos.mpr (inv_pos.mpr ha)) (EReal.coe_ne_top _) h
 
 /-! ### Real-valued rules (X2) -/
 
@@ -336,23 +304,8 @@ private theorem erealDiagReal_spec (X : Type*) [Fintype X] (S : ERealScoringRule
 /-- The probability-simplex weight functions form a convex set. -/
 private theorem ereal_convex_simplexSet (X : Type*) [Finite X] :
     Convex ℝ {p : X → ℝ | IsSimplex p} := by
-  let _ : Fintype X := Fintype.ofFinite X
-  intro x hx y hy a b ha hb hab
-  have hxS : IsSimplex x := hx
-  have hyS : IsSimplex y := hy
-  obtain ⟨hx0, hx1⟩ := (isSimplex_iff x).mp hxS
-  obtain ⟨hy0, hy1⟩ := (isSimplex_iff y).mp hyS
-  change IsSimplex (a • x + b • y)
-  rw [isSimplex_iff]
-  constructor
-  · intro i
-    show (0 : ℝ) ≤ (a • x + b • y) i
-    rw [Pi.add_apply, Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul]
-    exact add_nonneg (mul_nonneg ha (hx0 i)) (mul_nonneg hb (hy0 i))
-  · show (∑ i, (a • x + b • y) i) = 1
-    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-    rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum, hx1, hy1,
-      mul_one, mul_one, hab]
+  simpa only [IsSimplex, Set.range, funext_iff] using
+    MathlibExt.Analysis.Convex.StdSimplexHull.convex_range_weights (𝕜 := ℝ) (ι := X)
 
 /-- Expected scores are affine in the belief weights when the weights and coefficients are
 nonnegative. -/
@@ -792,115 +745,6 @@ theorem isStrictlyProper_iff_isProper_and_strictConvexOn (X : Type*) [Fintype X]
     intro p q hp hq heq
     exact ereal_eq_of_expectedScore_eq_of_isProper_of_strictConvexOn X S hS hP hconvD p q hp hq heq
 
-/-! ### Private logarithmic-rule toolkit -/
-
-/-- Per-outcome Gibbs bound for the logarithmic rule. -/
-private theorem ereal_log_gibbs_term_le (X : Type*)
-    (p q : X → ℝ) (hp0 : ∀ i, 0 ≤ p i) (hq0 : ∀ i, 0 ≤ q i)
-    (hsupp : ∀ i, 0 < p i → q i ≠ 0) (i : X) :
-    p i * Real.log (q i) ≤ p i * Real.log (p i) + (q i - p i) := by
-  classical
-  by_cases hpi : p i = 0
-  · rw [hpi, zero_mul, zero_mul, zero_add, sub_zero]
-    exact hq0 i
-  · have hpos : 0 < p i := lt_of_le_of_ne (hp0 i) (Ne.symm hpi)
-    have hqi : 0 < q i := lt_of_le_of_ne (hq0 i) (Ne.symm (hsupp i hpos))
-    have hpi0 : p i ≠ 0 := hpi
-    have hlog : Real.log (q i / p i) ≤ q i / p i - 1 :=
-      Real.log_le_sub_one_of_pos (div_pos hqi hpos)
-    have hmul := mul_le_mul_of_nonneg_left hlog (le_of_lt hpos)
-    have hcancel : p i * (q i / p i) = q i := by
-      rw [div_eq_mul_inv, mul_comm (p i) (q i * (p i)⁻¹), mul_assoc,
-        inv_mul_cancel₀ hpi0, mul_one]
-    have hfield : p i * (q i / p i - 1) = q i - p i := by
-      rw [mul_sub, hcancel, mul_one]
-    rw [Real.log_div (ne_of_gt hqi) (ne_of_gt hpos), mul_sub, hfield] at hmul
-    linarith [hmul]
-
-/-- Gibbs' inequality for the logarithmic rule on the simplex, when `q` is nonzero wherever
-`p` is positive. -/
-private theorem ereal_log_gibbs_le (X : Type*) [Fintype X]
-    (p q : X → ℝ) (hp : IsSimplex p) (hq : IsSimplex q)
-    (hsupp : ∀ i, 0 < p i → q i ≠ 0) :
-    ∑ i, p i * Real.log (q i) ≤ ∑ i, p i * Real.log (p i) := by
-  classical
-  have hp0 : ∀ i, 0 ≤ p i := ((isSimplex_iff p).mp hp).1
-  have hq0 : ∀ i, 0 ≤ q i := ((isSimplex_iff q).mp hq).1
-  have hp1 : ∑ i, p i = 1 := ((isSimplex_iff p).mp hp).2
-  have hq1 : ∑ i, q i = 1 := ((isSimplex_iff q).mp hq).2
-  have hsum : ∑ i, p i * Real.log (q i)
-      ≤ ∑ i, (p i * Real.log (p i) + (q i - p i)) :=
-    Finset.sum_le_sum (fun i _ => ereal_log_gibbs_term_le X p q hp0 hq0 hsupp i)
-  rw [Finset.sum_add_distrib] at hsum
-  have hqp : ∑ i, (q i - p i) = 0 := by
-    rw [Finset.sum_sub_distrib, hq1, hp1, sub_self]
-  rw [hqp, add_zero] at hsum
-  exact hsum
-
-/-- Equality in Gibbs' inequality forces the reports to agree, when `q` is nonzero wherever
-`p` is positive. -/
-private theorem ereal_log_eq_of_gibbs_eq (X : Type*) [Fintype X]
-    (p q : X → ℝ) (hp : IsSimplex p) (hq : IsSimplex q)
-    (hsupp : ∀ i, 0 < p i → q i ≠ 0)
-    (hEq : ∑ i, p i * Real.log (q i) = ∑ i, p i * Real.log (p i)) :
-    q = p := by
-  classical
-  have hp0 : ∀ i, 0 ≤ p i := ((isSimplex_iff p).mp hp).1
-  have hq0 : ∀ i, 0 ≤ q i := ((isSimplex_iff q).mp hq).1
-  have hp1 : ∑ i, p i = 1 := ((isSimplex_iff p).mp hp).2
-  have hq1 : ∑ i, q i = 1 := ((isSimplex_iff q).mp hq).2
-  have hterm : ∀ i, p i * Real.log (q i)
-      ≤ p i * Real.log (p i) + (q i - p i) :=
-    fun i => ereal_log_gibbs_term_le X p q hp0 hq0 hsupp i
-  have hqp : ∑ i, (q i - p i) = 0 := by
-    rw [Finset.sum_sub_distrib, hq1, hp1, sub_self]
-  have hsumEq : ∑ i, p i * Real.log (q i)
-      = ∑ i, (p i * Real.log (p i) + (q i - p i)) := by
-    rw [Finset.sum_add_distrib, hqp, add_zero]
-    exact hEq
-  have heq_terms : ∀ i ∈ Finset.univ, p i * Real.log (q i)
-      = p i * Real.log (p i) + (q i - p i) :=
-    (Finset.sum_eq_sum_iff_of_le (fun i _ => hterm i)).mp hsumEq
-  have hagree : ∀ i, 0 < p i → q i = p i := by
-    intro i hpos
-    have hqi : 0 < q i := lt_of_le_of_ne (hq0 i) (Ne.symm (hsupp i hpos))
-    have hpi0 : p i ≠ 0 := ne_of_gt hpos
-    have hterm_i := heq_terms i (Finset.mem_univ i)
-    by_contra hne
-    have hdiv_ne : q i / p i ≠ 1 :=
-      fun hcon => hne ((div_eq_one_iff_eq hpi0).mp hcon)
-    have hstrict : Real.log (q i / p i) < q i / p i - 1 :=
-      Real.log_lt_sub_one_of_pos (div_pos hqi hpos) hdiv_ne
-    have hmul := mul_lt_mul_of_pos_left hstrict hpos
-    have hcancel : p i * (q i / p i) = q i := by
-      rw [div_eq_mul_inv, mul_comm (p i) (q i * (p i)⁻¹), mul_assoc,
-        inv_mul_cancel₀ hpi0, mul_one]
-    have hfield : p i * (q i / p i - 1) = q i - p i := by
-      rw [mul_sub, hcancel, mul_one]
-    rw [hfield] at hmul
-    have hcon : p i * Real.log (q i / p i) = q i - p i := by
-      rw [Real.log_div (ne_of_gt hqi) (ne_of_gt hpos), mul_sub]
-      linarith [hterm_i]
-    rw [hcon] at hmul
-    exact lt_irrefl _ hmul
-  have hdiff : ∀ i ∈ Finset.univ, 0 ≤ q i - p i := by
-    intro i _
-    by_cases hpos : 0 < p i
-    · have h0 : q i - p i = 0 := by rw [hagree i hpos, sub_self]
-      linarith [h0]
-    · have hpi0 : p i = 0 := le_antisymm (le_of_not_gt hpos) (hp0 i)
-      rw [hpi0, sub_zero]
-      exact hq0 i
-  have hall0 : ∀ i ∈ Finset.univ, q i - p i = 0 :=
-    (Finset.sum_eq_zero_iff_of_nonneg hdiff).mp hqp
-  funext i
-  by_cases hpos : 0 < p i
-  · exact hagree i hpos
-  · have hpi0 : p i = 0 := le_antisymm (le_of_not_gt hpos) (hp0 i)
-    have h0 := hall0 i (Finset.mem_univ i)
-    rw [hpi0, sub_zero] at h0
-    rw [h0, hpi0]
-
 /-! ### The logarithmic rule (X7) -/
 
 /-- X7: the logarithmic rule with scores in `EReal`,
@@ -990,7 +834,9 @@ theorem isStrictlyProper_logRule (X : Type*) [Fintype X] :
       have hEq2 := ereal_logRule_expectedScore_eq_coe X p p hp0 hp0
         (fun i hpos => ne_of_gt hpos)
       rw [hEq1, hEq2, EReal.coe_le_coe_iff]
-      exact ereal_log_gibbs_le X p q hp hq hsupp'
+      rcases eq_or_ne q p with rfl | hne
+      · exact le_rfl
+      · exact ((logScore_disjunction X p q hp hq hne).resolve_left hsupp).le
   · intro p q hp hq heq
     by_cases hsupp : ∃ i, 0 < p i ∧ q i = 0
     · exfalso
@@ -1006,7 +852,8 @@ theorem isStrictlyProper_logRule (X : Type*) [Fintype X] :
       have hEq2 := ereal_logRule_expectedScore_eq_coe X p p hp0 hp0
         (fun i hpos => ne_of_gt hpos)
       rw [hEq1, hEq2, EReal.coe_eq_coe_iff] at heq
-      exact ereal_log_eq_of_gibbs_eq X p q hp hq hsupp' heq
+      by_contra hne
+      exact ((logScore_disjunction X p q hp hq hne).resolve_left hsupp).ne heq
 
 end ERealScoringRule
 

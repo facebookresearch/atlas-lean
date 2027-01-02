@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Biology.SharedSpacerGapsWanted
+public import Domains.Biology.Phylogenetics.SharedSpacerGaps
 
 /-!
 # Maximum likelihood estimator of the CRISPR spacer loss rate from two arrays
@@ -20,8 +20,8 @@ at leaves whose common ancestor lies at time `T > 0` have a law that depends onl
 is explicit.
 
 The construction of the model, the shared positions `V` and `W` and the law of their gaps are those
-of `WantedExt.Biology.SharedSpacerGapsWanted`; the statements here are about the first `m` shared
-spacers.
+of `Domains.Biology.Phylogenetics.SharedSpacerGaps`; the statements here are about the first `m`
+shared spacers.
 
 Source: Franz Baumdicker, Ariana M. I. Huebner and Peter Pfaffelhuber, "The independent loss model
 with ordered insertions for the evolution of CRISPR spacers", Theoretical Population Biology 119

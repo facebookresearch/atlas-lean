@@ -72,9 +72,6 @@ private def movie (p : ∀ n, C(I × (I × X n), Z))
     (h : ∀ n s x, p n (s, 1, x) = p (n + 1) (s, 0, f n x)) : C(I × MappingTelescope f, Z) :=
   let q n := ((p n).comp prodSwap).curry
   ((desc f q (fun n x ↦ ContinuousMap.ext fun s ↦ h n s x)).uncurry).comp prodSwap
-private theorem movie_apply (p : ∀ n, C(I × (I × X n), Z)) (h) (s : I) (n : ℕ) (t : I) (x : X n) :
-    movie f p h (s, strip f n (t, x)) = p n (s, t, x) := rfl
-
 -- The inclusion and collapse of the tail are actual maps. The collapse sends every point
 -- of the first strip to the image of its X-coordinate at the start of the second strip.
 abbrev Tail := MappingTelescope (fun n ↦ f (n + 1))

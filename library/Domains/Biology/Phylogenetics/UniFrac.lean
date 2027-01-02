@@ -761,10 +761,6 @@ theorem patristicDistance_comm (l : V × V → ℝ) (x y : V) :
   unfold patristicDistance
   simp only [abs_sub_comm]
 
-theorem patristicDistance_nonneg {l : V × V → ℝ} (hl : ∀ e : V × V, T.Adj e.1 e.2 → 0 ≤ l e)
-    (x y : V) : 0 ≤ patristicDistance T l x y :=
-  Finset.sum_nonneg fun e he => mul_nonneg (hl e (Finset.mem_filter.1 he).2) (abs_nonneg _)
-
 theorem patristicDistance_triangle {l : V × V → ℝ}
     (hl : ∀ e : V × V, T.Adj e.1 e.2 → 0 ≤ l e) (x y z : V) :
     patristicDistance T l x z ≤ patristicDistance T l x y + patristicDistance T l y z := by

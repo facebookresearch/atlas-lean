@@ -153,44 +153,25 @@ instance : IsProbabilityMeasure fairCoin := by
   constructor
   simp [fairCoin, ← two_mul, ENNReal.mul_inv_cancel two_ne_zero ENNReal.ofNat_ne_top]
 
-/-- Positive: exact non-rejected-image inversion is the reflexive case, over a countable
-parameter space so the estimand-fiber union is measurable. -/
-example {Θ X T : Type*} [MeasurableSpace X] [Countable Θ]
+/-- Positive: exact non-rejected-image inversion is the reflexive case. -/
+example {Θ X T : Type*} [MeasurableSpace X]
     (P : Θ → Measure X) [∀ θ, IsProbabilityMeasure (P θ)]
     (τ : Θ → T)
     (R : Θ → Set X) (hR : ∀ θ, MeasurableSet (R θ))
-    {α : ℝ} (hα : α ∈ Set.Icc 0 1) (hlev : ∀ θ, (P θ).real (R θ) ≤ α) :
+    {α : ℝ} (hlev : ∀ θ, (P θ).real (R θ) ≤ α) :
     ∀ θ, 1 - α ≤ (P θ).real {x | τ θ ∈ {t | ∃ θ', τ θ' = t ∧ x ∉ R θ'}} := by
-  exact MathlibExt.Probability.Statistics.coverage_of_projected_pointTests P τ R hR hα hlev
-    (fun x => {t | ∃ θ', τ θ' = t ∧ x ∉ R θ'}) (fun _ => Set.Subset.rfl) (fun θ => by
-      have heq : {x | τ θ ∈ {t | ∃ θ', τ θ' = t ∧ x ∉ R θ'}}
-          = ⋃ (θ' : Θ), {x | τ θ' = τ θ ∧ x ∉ R θ'} := by
-        ext x
-        simp only [Set.mem_ofPred_eq, Set.mem_iUnion]
-      rw [heq]
-      exact MeasurableSet.iUnion fun θ' => by
-        by_cases h : τ θ' = τ θ
-        · have hset : {x | τ θ' = τ θ ∧ x ∉ R θ'} = (R θ')ᶜ := by
-            ext x
-            simp only [Set.mem_ofPred_eq, Set.mem_compl_iff, h, true_and]
-          rw [hset]
-          exact (hR θ').compl
-        · have hset : {x | τ θ' = τ θ ∧ x ∉ R θ'} = ∅ := by
-            ext x
-            simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_and]
-            exact fun hτ => absurd hτ h
-          rw [hset]
-          exact MeasurableSet.empty)
+  exact MathlibExt.Probability.Statistics.coverage_of_projected_pointTests P τ R hR hlev
+    (fun x => {t | ∃ θ', τ θ' = t ∧ x ∉ R θ'}) (fun _ => Set.Subset.rfl)
 
 /-- Boundary: enlarging to everything keeps coverage. -/
 example {Θ X T : Type*} [MeasurableSpace X]
     (P : Θ → Measure X) [∀ θ, IsProbabilityMeasure (P θ)]
     (τ : Θ → T)
     (R : Θ → Set X) (hR : ∀ θ, MeasurableSet (R θ))
-    {α : ℝ} (hα : α ∈ Set.Icc 0 1) (hlev : ∀ θ, (P θ).real (R θ) ≤ α) :
+    {α : ℝ} (hlev : ∀ θ, (P θ).real (R θ) ≤ α) :
     ∀ θ, 1 - α ≤ (P θ).real {x | τ θ ∈ (Set.univ : Set T)} := by
-  exact MathlibExt.Probability.Statistics.coverage_of_projected_pointTests P τ R hR hα hlev
-    (fun _ => Set.univ) (fun _ => Set.subset_univ _) (fun _ => MeasurableSet.univ)
+  exact MathlibExt.Probability.Statistics.coverage_of_projected_pointTests P τ R hR hlev
+    (fun _ => Set.univ) (fun _ => Set.subset_univ _)
 
 /-- Negative: dropping the image inclusion falsifies coverage. Here level holds and
 `α = 1 / 2`, but `false` is not rejected while `C false` is empty, so the projected event

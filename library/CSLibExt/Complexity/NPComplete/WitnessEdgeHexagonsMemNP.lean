@@ -10,16 +10,12 @@ module
 
 public import CSLibExt.Complexity.NPComplete.WitnessEdgeHexagonsDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Data.Fintype.Prod
-import MathlibExt.Computability.TuringMachine.Recursive.OfTM2
 
 /-!
 # WITNESS PUZZLES WITH EDGE HEXAGONS belongs to NP
@@ -39,19 +35,16 @@ last entry). The check `check i P` verifies that:
   step according to whether its grid edge carries a hexagon, and flags as many steps as there are
   `true` entries across `H` and `V` (`pathOk`).
 
-Because `P` is a simple path, its edges are pairwise distinct, so flagging as many hexagon edges
-along `P` as exist in `H` and `V` implies that every hexagon edge appears in `P`.
-
-* `check_sound`, `check_complete`: a passing certificate yields a well-formed feasible instance,
-  and a well-formed feasible instance passes the certificate extracted from a solution path, with
-  at most `21 (|x| + 1)²` bits on any encoding `x` of the instance (`length_certificateOf_le`).
-* `verify`: the check on bit strings, evaluated on the raw input with the polynomial-time frame
-  loops of `Cslib.Complexity.PolynomialEncoding.FrameLoop` and the finite-state scans of
-  `Cslib.Complexity.PolynomialEncoding.StreamScan` (`polyVerify`); `checkRaw_eq` relates it to
-  `check`. The frame-unframing and list-length helpers follow
-  `CSLibExt.Complexity.NPComplete.EdgeMatchingPuzzle`, and the frame-marking helper follows
-  `CSLibExt.Complexity.NPComplete.MinTwoSatMemNP`.
-* `witnessEdgeHexagons_mem_NP`: WITNESS PUZZLES WITH EDGE HEXAGONS belongs to NP.
+* `check_sound`: if `check i P` passes, `i` is well formed and feasible. The path described by
+  `P` is simple, so its edges are distinct. The count of flagged steps therefore shows that the
+  path covers every hexagon edge.
+* `check_complete`: for a well-formed instance `i`, a simple path `p` from a start circle to an
+  end cap covering every hexagon edge gives a certificate `certificateOf i p` that passes `check`.
+  If the canonical encoding of `i` has `N` bits, this witness takes at most `N (12 N + 9)` bits
+  (`length_certificateOf_le`).
+* `polyCheck` proves that `check` is polynomial-time on canonically encoded pairs of instances and
+  certificates. `mem_NP_of_polyRaw` handles decoding and canonicalization of both inputs in the
+  proof of `witnessEdgeHexagons_mem_NP`.
 
 Source: derived here.
 -/
@@ -60,14 +53,9 @@ Source: derived here.
 
 namespace MetaMathlibExt.Complexity.NPComplete.WitnessEdgeHexagons
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
+open MetaMathlibExt BitstringEncoding
 open Cslib.Complexity Cslib.Complexity.PolynomialEncoding
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.PolynomialEncoding.StreamScan
-  (scan polyScan polyAppend polyBlocks blocks_frame marks marks_frames unframeBits
-    unframeBits_encode)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 
 /-! ### The check on decoded instances -/
 
@@ -677,919 +665,73 @@ private theorem check_complete {i : WitnessEdgeHexagonsInstance} (hw : WellForme
       rw [← hJcard, ← hEcard, hEeq, card_hexEdgeSet hC hR hHlen hHrow hVlen hVrow]
   simp [check, hwfD, hwfS, hwfI, hbd, hpath]
 
-/-! ### The check on raw bit strings -/
-
-/-- Transition of binary increment on canonical little-endian bit strings (`true` = carry). -/
-private def incStep : Bool → Bool → Bool × List Bool
-  | true, true => (true, [false])
-  | true, false => (false, [true])
-  | false, b => (false, [b])
-
-/-- Incrementing a canonical little-endian binary natural number. -/
-private def incBits : List Bool → List Bool :=
-  scan incStep (fun c => if c then [true] else []) true
-
-/-- Incrementing the decoded value of any binary natural payload. -/
-private def succRaw (a : List Bool) : List Bool :=
-  incBits (FramedCNF.normalizeNat a)
-
-/-- Testing `decodeNat a + 1 = decodeNat b` on raw binary payloads. -/
-private def natSuccEqRaw (a b : List Bool) : Bool :=
-  decide (decodeNat (succRaw a) = decodeNat b)
-
-/-- Testing whether two framed lists have equally many frames. -/
-private def sameLenRaw (xs ys : List Bool) : Bool :=
-  all2 (fun _ _ _ => true) [] xs ys
-
-/-- Testing `P` on every frame of `xs` except the first and the last. -/
-private def interiorAllRaw (P : List Bool → Bool) (xs : List Bool) : Bool :=
-  all2 (fun _ elem tag => tag.isEmpty || P elem) [] (afterFrame xs)
-    (marks (delimit [true]) (afterFrame (afterFrame xs)) ++ delimit [])
-
-/-- Raw grid-dimension check. -/
-private def wfDimsRaw (x : List Bool) : Bool :=
-  let M := firstFrame x
-  frameLt (encodeNat 1) M && frameLt (encodeNat 1) (firstFrame M)
-
-/-- Raw table-shape and mark-bound check. -/
-private def wfShapeRaw (x : List Bool) : Bool :=
-  let M := firstFrame x
-  let H := firstFrame (afterFrame x)
-  let V := afterFrame (afterFrame x)
-  let r₀ := firstFrame M
-  allF (fun r₀ row => sameLenRaw row r₀ &&
-      allF (fun _ e => decide (decodeNat e < decodeNat (encodeNat 4))) [] row) r₀ M &&
-    sameLenRaw H M &&
-    allF (fun r₀t row => sameLenRaw row r₀t) (afterFrame r₀) H &&
-    sameLenRaw V (afterFrame M) &&
-    allF (fun r₀ row => sameLenRaw row r₀) r₀ V
-
-/-- Raw interior boundary check: no interior vertex has mark `≥ 2`. -/
-private def wfInteriorRaw (x : List Bool) : Bool :=
-  interiorAllRaw (fun row =>
-    interiorAllRaw (fun e => decide (decodeNat e < decodeNat (encodeNat 2))) row) (firstFrame x)
-
-/-- Raw bounds check on a single entry `e` against the mark matrix `M`. -/
-private def entryInBoundsRaw (M e : List Bool) : Bool :=
-  let r := firstFrame (afterFrame e)
-  let c := firstFrame (afterFrame (afterFrame e))
-  frameLt r M && frameLt c (firstFrame M)
-
-/-- Raw nonemptiness and coordinate bounds check on the certificate `w`. -/
-private def boundsRaw (x w : List Bool) : Bool :=
-  !w.isEmpty && allF entryInBoundsRaw (firstFrame x) w
-
-/-- Raw vertex-mark lookup at entry `e` in mark matrix `M`. -/
-private def markRaw (M e : List Bool) : List Bool :=
-  frameAt (firstFrame (afterFrame (afterFrame e)))
-    (frameAt (firstFrame (afterFrame e)) M)
-
-/-- Raw start-mark check (`1` or `3`). -/
-private def isStartMarkRaw (m : List Bool) : Bool :=
-  decide (decodeNat m = decodeNat (encodeNat 1)) ||
-    decide (decodeNat m = decodeNat (encodeNat 3))
-
-/-- Raw end-mark check (`2` or `3`). -/
-private def isEndMarkRaw (m : List Bool) : Bool :=
-  decide (decodeNat m = decodeNat (encodeNat 2)) ||
-    decide (decodeNat m = decodeNat (encodeNat 3))
-
-/-- Raw grid adjacency of two entries `e` and `e'`. -/
-private def gridAdjRaw (e e' : List Bool) : Bool :=
-  let r₁ := firstFrame (afterFrame e)
-  let c₁ := firstFrame (afterFrame (afterFrame e))
-  let r₂ := firstFrame (afterFrame e')
-  let c₂ := firstFrame (afterFrame (afterFrame e'))
-  (decide (decodeNat r₁ = decodeNat r₂) && (natSuccEqRaw c₁ c₂ || natSuccEqRaw c₂ c₁)) ||
-    (decide (decodeNat c₁ = decodeNat c₂) && (natSuccEqRaw r₁ r₂ || natSuccEqRaw r₂ r₁))
-
-/-- Raw Boolean lookup at `(r, c)` in a framed matrix `A` of Booleans. -/
-private def cellBoolRaw (A r c : List Bool) : Bool :=
-  (frameAt c (frameAt r A)).headD false
-
-/-- Raw hexagon check on the step from entry `e` to entry `e'`. -/
-private def stepHasHexRaw (H V e e' : List Bool) : Bool :=
-  let r₁ := firstFrame (afterFrame e)
-  let c₁ := firstFrame (afterFrame (afterFrame e))
-  let r₂ := firstFrame (afterFrame e')
-  let c₂ := firstFrame (afterFrame (afterFrame e'))
-  (decide (decodeNat r₁ = decodeNat r₂) && natSuccEqRaw c₁ c₂ && cellBoolRaw H r₁ c₁) ||
-    (decide (decodeNat r₁ = decodeNat r₂) && natSuccEqRaw c₂ c₁ && cellBoolRaw H r₂ c₂) ||
-    (decide (decodeNat c₁ = decodeNat c₂) && natSuccEqRaw r₁ r₂ && cellBoolRaw V r₁ c₁) ||
-    (decide (decodeNat c₁ = decodeNat c₂) && natSuccEqRaw r₂ r₁ && cellBoolRaw V r₂ c₂)
-
-/-- Raw step check (when `e'` is nonempty) or last-entry check (when `e'` is the empty sentinel). -/
-private def stepOrLastRaw (x e e' : List Bool) : Bool :=
-  let M := firstFrame x
-  let H := firstFrame (afterFrame x)
-  let V := afterFrame (afterFrame x)
-  let b := (afterFrame (afterFrame (afterFrame e))).headD false
-  if e'.isEmpty then
-    isEndMarkRaw (markRaw M e) && !b
-  else
-    natSuccEqRaw (firstFrame e) (firstFrame e') &&
-      gridAdjRaw e e' &&
-      (b == stepHasHexRaw H V e e')
-
-/-- Raw pairwise vertex-distinctness check on entries `e` and `e'`. -/
-private def distinctPairRaw (e e' : List Bool) : Bool :=
-  decide (decodeNat (firstFrame e) = decodeNat (firstFrame e')) ||
-    !(decide (decodeNat (firstFrame (afterFrame e)) = decodeNat (firstFrame (afterFrame e'))) &&
-      decide (decodeNat (firstFrame (afterFrame (afterFrame e))) =
-        decodeNat (firstFrame (afterFrame (afterFrame e')))))
-
-/-- One empty frame for each `true` bit in a framed list of Booleans. -/
-private def boolMarked : List Bool → List Bool :=
-  StreamScan.blocks [] (fun b => if b then [false] else []) fun _ => []
-
-/-- One empty frame for each entry whose last bit (its hexagon flag) is `true`. -/
-private def entryMarked : List Bool → List Bool :=
-  StreamScan.blocks [] (fun _ => []) fun o => if o == some true then [false] else []
-
-/-- Raw path, distinctness and hexagon-count check. -/
-private def pathRaw (x w : List Bool) : Bool :=
-  let M := firstFrame x
-  let H := firstFrame (afterFrame x)
-  let V := afterFrame (afterFrame x)
-  let e₀ := firstFrame w
-  (firstFrame e₀).isEmpty && isStartMarkRaw (markRaw M e₀) &&
-    all2 stepOrLastRaw x w (afterFrame w ++ [false]) &&
-    allF (fun w e => allF distinctPairRaw e w) w w &&
-    sameLenRaw (entryMarked w) (boolMarked (unframeBits H) ++ boolMarked (unframeBits V))
-
-/-- Raw check of an instance `x` and certificate `w`. -/
-private def checkRaw (x w : List Bool) : Bool :=
-  wfDimsRaw x && wfShapeRaw x && wfInteriorRaw x && boundsRaw x w && pathRaw x w
-
-/-- **The verifier.** Both strings decode and the raw check passes. -/
-private def verify (q : List Bool × List Bool) : Bool :=
-  (bitDecode (α := WitnessEdgeHexagonsInstance) q.1).isSome &&
-    (bitDecode (α := Certificate) q.2).isSome && checkRaw q.1 q.2
-
-/-! ### The raw check reads the decoded instance -/
-
-private theorem scan_incStep_false (l : List Bool) :
-    scan incStep (fun c => if c then [true] else []) false l = l := by
-  induction l with
-  | nil => rfl
-  | cons b l ih => simp [scan, incStep, ih]
-
-private theorem incBits_encodeNat : ∀ n : ℕ, incBits (encodeNat n) = encodeNat (n + 1) := by
-  intro n
-  induction n using Nat.strong_induction_on with
-  | _ n ih =>
-    by_cases hn : n = 0
-    · subst hn; rfl
-    · rw [TM2Recursive.encodeNat_eq_cons hn, TM2Recursive.encodeNat_eq_cons (by omega : n + 1 ≠ 0)]
-      by_cases hodd : n % 2 = 1
-      · have h1 : (n + 1) % 2 = 0 := by omega
-        have h2 : (n + 1) / 2 = n / 2 + 1 := by omega
-        simp only [incBits, hodd, decide_true, scan, incStep, List.singleton_append, h1,
-          show decide (0 = 1) = false from rfl, h2]
-        exact congrArg (false :: ·) (ih (n / 2) (by omega))
-      · have h1 : (n + 1) % 2 = 1 := by omega
-        have h2 : (n + 1) / 2 = n / 2 := by omega
-        have h0 : decide (n % 2 = 1) = false := by simp [hodd]
-        simp only [incBits, h0, scan, incStep, List.singleton_append, scan_incStep_false, h1,
-          decide_true, h2]
-
-private theorem decodeNat_succRaw (a : List Bool) : decodeNat (succRaw a) = decodeNat a + 1 := by
-  rw [succRaw, FramedCNF.normalizeNat_eq_encode_decode, incBits_encodeNat, decode_encodeNat]
-
-private theorem natSuccEqRaw_eq (a b : List Bool) :
-    natSuccEqRaw a b = decide (decodeNat a + 1 = decodeNat b) := by
-  rw [natSuccEqRaw, decodeNat_succRaw]
-
-/-- Exposing the frame payloads of a decoded list. -/
-private theorem list_parts {α : Type} [BitstringEncoding α] {x : List Bool} {as : List α}
-    (h : bitDecode (α := List α) x = some as) :
-    ∃ bs : List (List Bool), x = (bs.map delimit).flatten ∧
-      List.Forall₂ (fun b a => bitDecode (α := α) b = some a) bs as := by
-  change (undelimitBlocks x).bind (List.mapM bitDecode) = some as at h
-  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp h
-  exact ⟨bs, blocks_decode_sound hb, List.mapM_eq_some_iff_forall₂.mp hm⟩
-
-private theorem sameLenRaw_frames (bs cs : List (List Bool)) :
-    sameLenRaw (bs.map delimit).flatten (cs.map delimit).flatten =
-      decide (bs.length = cs.length) := by
-  simp [sameLenRaw, all2_frames]
-
-private theorem sameLenRaw_decode {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    {xs ys : List Bool} {as : List α} {bs : List β}
-    (hx : bitDecode (α := List α) xs = some as) (hy : bitDecode (α := List β) ys = some bs) :
-    sameLenRaw xs ys = decide (as.length = bs.length) := by
-  obtain ⟨xb, rfl, hfx⟩ := list_parts hx
-  obtain ⟨yb, rfl, hfy⟩ := list_parts hy
-  rw [sameLenRaw_frames, hfx.length_eq, hfy.length_eq]
-
-private theorem unframeBits_frames (ps : List (List Bool)) :
-    unframeBits (ps.map delimit).flatten = ps.flatten := by
-  induction ps with
-  | nil => simp [unframeBits]
-  | cons p ps ih =>
-    simp only [List.map_cons, List.flatten_cons]
-    unfold unframeBits at ih ⊢
-    rw [blocks_frame, ih]
-    simp
-
-private theorem zip_replicate_dropLast {α : Type} (P : α → Bool) :
-    ∀ (x : α) (xs : List α),
-      ((x :: xs).zip (List.replicate xs.length [true] ++ [[]])).all
-        (fun q => q.2.isEmpty || P q.1) = (x :: xs).dropLast.all P
-  | _, [] => rfl
-  | x, y :: xs => by
-    simp only [List.length_cons, List.replicate_succ, List.cons_append, List.zip_cons_cons,
-      List.all_cons, List.isEmpty_cons, Bool.false_or, List.dropLast_cons_of_ne_nil
-        (List.cons_ne_nil y xs)]
-    exact congrArg (P x && ·) (zip_replicate_dropLast P y xs)
-
-private theorem all_dropLast_forall₂ {α β : Type} {R : α → β → Prop} {P : α → Bool} {Q : β → Bool} :
-    ∀ {xs : List α} {ys : List β}, List.Forall₂ R xs ys →
-      (∀ a b, R a b → b ∈ ys.dropLast → P a = Q b) →
-      xs.dropLast.all P = ys.dropLast.all Q
-  | [], [], .nil, _ => rfl
-  | [_], [_], .cons _ .nil, _ => rfl
-  | _ :: _ :: _, _ :: _ :: _, .cons hab (.cons hcd h), hPQ => by
-    simp only [List.dropLast_cons_of_ne_nil (List.cons_ne_nil _ _), List.all_cons]
-    rw [hPQ _ _ hab (by simp), all_dropLast_forall₂ (.cons hcd h)
-      (fun a b hr hb => hPQ a b hr (by simp [hb]))]
-
-private theorem interiorAllRaw_decode {α : Type} [BitstringEncoding α]
-    {P : List Bool → Bool} {Q : α → Bool} {xs : List Bool} {as : List α}
-    (h : bitDecode (α := List α) xs = some as) (hlen : 2 ≤ as.length)
-    (hPQ : ∀ b a, bitDecode (α := α) b = some a → a ∈ as.tail.dropLast → P b = Q a) :
-    interiorAllRaw P xs = as.tail.dropLast.all Q := by
-  obtain ⟨bs, rfl, hf⟩ := list_parts h
-  cases hf with
-  | nil => simp at hlen
-  | @cons b₀ a₀ bs₁ as₁ _ hf₁ =>
-    cases hf₁ with
-    | nil => simp at hlen
-    | @cons b₁ a₁ bs₂ as₂ hb₁ hf₂ =>
-      have hmarks : marks (delimit [true]) (bs₂.map delimit).flatten ++ delimit [] =
-          ((List.replicate bs₂.length [true] ++ [[]]).map delimit).flatten := by
-        rw [marks_frames]
-        simp [List.map_replicate]
-      rw [interiorAllRaw]
-      simp only [List.map_cons, List.flatten_cons, afterFrame_delimit]
-      rw [hmarks, ← List.flatten_cons, ← List.map_cons, all2_frames]
-      simp only [List.length_cons, List.length_append, List.length_replicate, List.length_nil,
-        decide_true, Bool.true_and, zip_replicate_dropLast]
-      exact all_dropLast_forall₂ (R := fun b a => bitDecode (α := α) b = some a)
-        (.cons hb₁ hf₂) (fun b a hr hm => hPQ b a hr hm)
-
-private theorem wfDimsRaw_eq {x : List Bool} {i : WitnessEdgeHexagonsInstance}
-    (hx : bitDecode x = some i) : wfDimsRaw x = wfDims i := by
-  obtain ⟨M, H, V⟩ := i
-  obtain ⟨hM, -⟩ := decode_pair_fields hx
-  obtain ⟨bs, hMraw, hfb⟩ := list_parts hM
-  simp only [wfDimsRaw, wfDims, rows, cols, frameLt_decode hM, decode_encodeNat]
-  cases hfb with
-  | nil => simp [hMraw]
-  | @cons b₀ r₀ bs' rs' hb₀ _ =>
-    simp only [hMraw, List.map_cons, List.flatten_cons, firstFrame_delimit, List.headD_cons]
-    rw [frameLt_decode hb₀, decode_encodeNat]
-    rfl
-
-private theorem wfShapeRaw_eq {x : List Bool} {i : WitnessEdgeHexagonsInstance}
-    (hx : bitDecode x = some i) (hD : wfDims i = true) : wfShapeRaw x = wfShape i := by
-  obtain ⟨M, H, V⟩ := i
-  obtain ⟨hM, hx₁⟩ := decode_pair_fields hx
-  obtain ⟨hH, hV⟩ := decode_pair_fields hx₁
-  simp only [wfDims, rows, cols, Bool.and_eq_true] at hD
-  obtain ⟨bs, hMraw, hfb⟩ := list_parts hM
-  cases hfb with
-  | nil => simp at hD
-  | @cons b₀ r₀ bs' rs' hb₀ hfb' =>
-    have hr₀ : bitDecode (α := List ℕ) b₀ = some r₀ := hb₀
-    obtain ⟨es, hb₀raw, hfe⟩ := list_parts hr₀
-    cases hfe with
-    | nil => simp at hD
-    | @cons e₀ n₀ es' ns' _ hfe' =>
-      have hfirstM : firstFrame (firstFrame x) = b₀ := by simp [hMraw]
-      have hafterM : afterFrame (firstFrame x) = (bs'.map delimit).flatten := by simp [hMraw]
-      have hM' : bitDecode (α := List (List ℕ)) (afterFrame (firstFrame x)) = some rs' := by
-        rw [hafterM]
-        change (undelimitBlocks (bs'.map delimit).flatten).bind (List.mapM bitDecode) = some rs'
-        rw [undelimitBlocks_flatten_delimit]
-        exact List.mapM_eq_some_iff_forall₂.mpr hfb'
-      have hafterR0 : afterFrame b₀ = (es'.map delimit).flatten := by simp [hb₀raw]
-      have hR0' : bitDecode (α := List ℕ) (afterFrame b₀) = some ns' := by
-        rw [hafterR0]
-        change (undelimitBlocks (es'.map delimit).flatten).bind (List.mapM bitDecode) = some ns'
-        rw [undelimitBlocks_flatten_delimit]
-        exact List.mapM_eq_some_iff_forall₂.mpr hfe'
-      simp only [wfShapeRaw, wfShape, rows, cols, hfirstM, List.headD_cons]
-      have h1 : allF (fun r₀ row => sameLenRaw row r₀ &&
-            allF (fun _ e => decide (decodeNat e < decodeNat (encodeNat 4))) [] row)
-          b₀ (firstFrame x) =
-          ((n₀ :: ns') :: rs').all (fun row => decide (row.length = (n₀ :: ns').length) &&
-            row.all fun e => decide (e < 4)) := by
-        refine allF_decode hM fun b row hb => ?_
-        rw [sameLenRaw_decode hb hr₀, allF_decode hb (Q := fun e => decide (e < 4))]
-        intro eb e he
-        rw [(Option.some.inj he : decodeNat eb = e), decode_encodeNat]
-      have h2 : sameLenRaw (firstFrame (afterFrame x)) (firstFrame x) =
-          decide (H.length = ((n₀ :: ns') :: rs').length) := sameLenRaw_decode hH hM
-      have h3 : allF (fun r₀t row => sameLenRaw row r₀t) (afterFrame b₀)
-          (firstFrame (afterFrame x)) =
-          H.all fun row => decide (row.length = (n₀ :: ns').length - 1) := by
-        refine allF_decode hH fun b row hb => ?_
-        rw [sameLenRaw_decode hb hR0']
-        simp
-      have h4 : sameLenRaw (afterFrame (afterFrame x)) (afterFrame (firstFrame x)) =
-          decide (V.length = ((n₀ :: ns') :: rs').length - 1) := by
-        rw [sameLenRaw_decode hV hM']
-        simp
-      have h5 : allF (fun r₀ row => sameLenRaw row r₀) b₀ (afterFrame (afterFrame x)) =
-          V.all fun row => decide (row.length = (n₀ :: ns').length) :=
-        allF_decode hV fun b row hb => sameLenRaw_decode hb hr₀
-      rw [h1, h2, h3, h4, h5]
-      rfl
-
-private theorem wfInteriorRaw_eq {x : List Bool} {i : WitnessEdgeHexagonsInstance}
-    (hx : bitDecode x = some i) (hD : wfDims i = true) (hS : wfShape i = true) :
-    wfInteriorRaw x = wfInterior i := by
-  obtain ⟨M, H, V⟩ := i
-  obtain ⟨hM, -⟩ := decode_pair_fields hx
-  simp only [wfDims, wfShape, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at hD hS
-  simp only [rows, cols] at hD hS
-  rw [wfInteriorRaw, wfInterior]
-  dsimp only
-  refine interiorAllRaw_decode hM (by omega) fun b row hb hmem => ?_
-  have hrowin : row ∈ M := List.mem_of_mem_tail (List.mem_of_mem_dropLast hmem)
-  have hrowlen : row.length = (M.headD []).length := (hS.1.1.1.1 row hrowin).1
-  refine interiorAllRaw_decode hb (by omega) fun eb e he _ => ?_
-  rw [(Option.some.inj he : decodeNat eb = e), decode_encodeNat]
-
-private theorem decode_entry_fields {p : List Bool} {e : Entry} (h : bitDecode p = some e) :
-    decodeNat (firstFrame p) = e.1 ∧
-      decodeNat (firstFrame (afterFrame p)) = e.2.1 ∧
-      decodeNat (firstFrame (afterFrame (afterFrame p))) = e.2.2.1 ∧
-      afterFrame (afterFrame (afterFrame p)) = [e.2.2.2] := by
-  obtain ⟨idx, r, c, b⟩ := e
-  obtain ⟨h1, h2⟩ := decode_pair_fields h
-  obtain ⟨h3, h4⟩ := decode_pair_fields h2
-  obtain ⟨h5, h6⟩ := decode_pair_fields h4
-  exact ⟨Option.some.inj h1, Option.some.inj h3, Option.some.inj h5, bool_eq_of_decode h6⟩
-
-private theorem entry_ne_nil {p : List Bool} {e : Entry} (h : bitDecode p = some e) :
-    p.isEmpty = false := by
-  obtain ⟨idx, rest, rfl, -, -⟩ := decoded_pair_parts h
-  cases idx <;> rfl
-
-private theorem boundsRaw_eq {x w : List Bool} {i : WitnessEdgeHexagonsInstance} {P : Certificate}
-    (hx : bitDecode x = some i) (hw : bitDecode w = some P) (hD : wfDims i = true) :
-    boundsRaw x w = boundsOk i P := by
-  obtain ⟨M, H, V⟩ := i
-  obtain ⟨hM, -⟩ := decode_pair_fields hx
-  simp only [wfDims, rows, cols, Bool.and_eq_true] at hD
-  obtain ⟨bs, hMraw, hfb⟩ := list_parts hM
-  cases hfb with
-  | nil => simp at hD
-  | @cons b₀ r₀ bs' rs' hb₀ _ =>
-    obtain ⟨ps, rfl, hfp⟩ := list_parts hw
-    have hempty : ((ps.map delimit).flatten).isEmpty = P.isEmpty := by
-      cases hfp with
-      | nil => rfl
-      | @cons p e ps' P' _ _ =>
-        cases p <;> simp [delimit]
-    rw [boundsRaw, boundsOk, hempty]
-    congr 1
-    refine allF_decode hw fun p e hp => ?_
-    obtain ⟨-, hr, hc, -⟩ := decode_entry_fields hp
-    have hfirstM : firstFrame (firstFrame x) = b₀ := by simp [hMraw]
-    simp only [entryInBoundsRaw, hfirstM, frameLt_decode hM, frameLt_decode hb₀, hr, hc, rows, cols,
-      List.headD_cons]
-    rfl
-
-private theorem markRaw_eq {Mraw p : List Bool} {M : List (List ℕ)} {e : Entry}
-    (hM : bitDecode Mraw = some M) (hp : bitDecode p = some e)
-    (hrows : ∀ row ∈ M, row.length = (M.headD []).length)
-    (hr : e.2.1 < M.length) (hc : e.2.2.1 < (M.headD []).length) :
-    decodeNat (markRaw Mraw p) = (M.getD e.2.1 []).getD e.2.2.1 0 := by
-  obtain ⟨-, er, ec, -⟩ := decode_entry_fields hp
-  have hrow : bitDecode (α := List ℕ) (frameAt (firstFrame (afterFrame p)) Mraw) =
-      some (M[e.2.1]'hr) := by
-    have := frameAt_decode hM (er.symm ▸ hr)
-    simpa [er] using this
-  have hclt : e.2.2.1 < (M[e.2.1]'hr).length := by
-    rw [hrows _ (List.getElem_mem hr)]; exact hc
-  have hcell : bitDecode (α := ℕ)
-      (frameAt (firstFrame (afterFrame (afterFrame p)))
-        (frameAt (firstFrame (afterFrame p)) Mraw)) =
-      some ((M[e.2.1]'hr)[e.2.2.1]'hclt) := by
-    have := frameAt_decode hrow (ec.symm ▸ hclt)
-    simpa [ec] using this
-  rw [markRaw, Option.some.inj hcell, List.getD_eq_getElem _ _ hr, List.getD_eq_getElem _ _ hclt]
-
-private theorem cellBoolRaw_eq {Araw rb cb : List Bool} {A : List (List Bool)}
-    (hA : bitDecode Araw = some A) (hr : decodeNat rb < A.length)
-    (hc : decodeNat cb < (A[decodeNat rb]'hr).length) :
-    cellBoolRaw Araw rb cb = (A.getD (decodeNat rb) []).getD (decodeNat cb) false := by
-  have hrow := frameAt_decode hA hr
-  have hcell := frameAt_decode hrow hc
-  rw [cellBoolRaw, bool_eq_of_decode hcell, List.headD_cons,
-    List.getD_eq_getElem _ _ hr, List.getD_eq_getElem _ _ hc]
-
-private theorem stepHasHexRaw_eq {Hraw Vraw p p' : List Bool} {H V : List (List Bool)}
-    {R C : ℕ} {e e' : Entry}
-    (hH : bitDecode Hraw = some H) (hV : bitDecode Vraw = some V)
-    (hHlen : H.length = R) (hHrow : ∀ row ∈ H, row.length = C - 1)
-    (hVlen : V.length = R - 1) (hVrow : ∀ row ∈ V, row.length = C)
-    (hp : bitDecode p = some e) (hp' : bitDecode p' = some e')
-    (hr₁ : e.2.1 < R) (hc₁ : e.2.2.1 < C) (hr₂ : e'.2.1 < R) (hc₂ : e'.2.2.1 < C) :
-    stepHasHexRaw Hraw Vraw p p' = stepHasHex H V e.2.1 e.2.2.1 e'.2.1 e'.2.2.1 := by
-  obtain ⟨-, er₁, ec₁, -⟩ := decode_entry_fields hp
-  obtain ⟨-, er₂, ec₂, -⟩ := decode_entry_fields hp'
-  simp only [stepHasHexRaw, stepHasHex, natSuccEqRaw_eq, er₁, ec₁, er₂, ec₂]
-  congr 1
-  · congr 1
-    · congr 1
-      · by_cases h : e.2.1 = e'.2.1 ∧ e.2.2.1 + 1 = e'.2.2.1
-        · have h1 : decodeNat (firstFrame (afterFrame p)) < H.length := by omega
-          have h2 : decodeNat (firstFrame (afterFrame (afterFrame p))) <
-              (H[decodeNat (firstFrame (afterFrame p))]'h1).length := by
-            rw [hHrow _ (List.getElem_mem h1)]; omega
-          simp only [h.1, h.2, decide_true, Bool.true_and, cellBoolRaw_eq hH h1 h2, er₁, ec₁]
-        · have hf : (decide (e.2.1 = e'.2.1) && decide (e.2.2.1 + 1 = e'.2.2.1)) = false := by
-            rw [Bool.and_eq_false_iff, decide_eq_false_iff_not, decide_eq_false_iff_not]
-            tauto
-          simp [hf]
-      · by_cases h : e.2.1 = e'.2.1 ∧ e'.2.2.1 + 1 = e.2.2.1
-        · have h1 : decodeNat (firstFrame (afterFrame p')) < H.length := by omega
-          have h2 : decodeNat (firstFrame (afterFrame (afterFrame p'))) <
-              (H[decodeNat (firstFrame (afterFrame p'))]'h1).length := by
-            rw [hHrow _ (List.getElem_mem h1)]; omega
-          simp only [h.1, h.2, decide_true, Bool.true_and, cellBoolRaw_eq hH h1 h2, er₂, ec₂]
-        · have hf : (decide (e.2.1 = e'.2.1) && decide (e'.2.2.1 + 1 = e.2.2.1)) = false := by
-            rw [Bool.and_eq_false_iff, decide_eq_false_iff_not, decide_eq_false_iff_not]
-            tauto
-          simp [hf]
-    · by_cases h : e.2.2.1 = e'.2.2.1 ∧ e.2.1 + 1 = e'.2.1
-      · have h1 : decodeNat (firstFrame (afterFrame p)) < V.length := by omega
-        have h2 : decodeNat (firstFrame (afterFrame (afterFrame p))) <
-            (V[decodeNat (firstFrame (afterFrame p))]'h1).length := by
-          rw [hVrow _ (List.getElem_mem h1)]; omega
-        simp only [h.1, h.2, decide_true, Bool.true_and, cellBoolRaw_eq hV h1 h2, er₁, ec₁]
-      · have hf : (decide (e.2.2.1 = e'.2.2.1) && decide (e.2.1 + 1 = e'.2.1)) = false := by
-          rw [Bool.and_eq_false_iff, decide_eq_false_iff_not, decide_eq_false_iff_not]
-          tauto
-        simp [hf]
-  · by_cases h : e.2.2.1 = e'.2.2.1 ∧ e'.2.1 + 1 = e.2.1
-    · have h1 : decodeNat (firstFrame (afterFrame p')) < V.length := by omega
-      have h2 : decodeNat (firstFrame (afterFrame (afterFrame p'))) <
-          (V[decodeNat (firstFrame (afterFrame p'))]'h1).length := by
-        rw [hVrow _ (List.getElem_mem h1)]; omega
-      simp only [h.1, h.2, decide_true, Bool.true_and, cellBoolRaw_eq hV h1 h2, er₂, ec₂]
-    · have hf : (decide (e.2.2.1 = e'.2.2.1) && decide (e'.2.1 + 1 = e.2.1)) = false := by
-        rw [Bool.and_eq_false_iff, decide_eq_false_iff_not, decide_eq_false_iff_not]
-        tauto
-      simp [hf]
-
-private theorem all2_step_last {P : List Bool → List Bool → Bool}
-    {S : Entry → Entry → Bool} {L : Entry → Bool} :
-    ∀ {ps : List (List Bool)} {es : List Entry},
-      List.Forall₂ (fun p e => bitDecode (α := Entry) p = some e) ps es →
-      (∀ p p' e e', bitDecode p = some e → bitDecode p' = some e' → e ∈ es → e' ∈ es →
-        P p p' = S e e') →
-      (∀ p e, bitDecode p = some e → e ∈ es → P p [] = L e) →
-      es ≠ [] →
-      ((ps.zip (ps.tail ++ [[]])).all fun q => P q.1 q.2) =
-        ((es.zip es.tail).all (fun q => S q.1 q.2) && L (es.getLastD (0, 0, 0, false)))
-  | [], [], .nil, _, _, hne => (hne rfl).elim
-  | [p], [e], .cons hpe .nil, _, hL, _ => by
-    simp [hL p e hpe (by simp)]
-  | p₁ :: p₂ :: ps, e₁ :: e₂ :: es, .cons hp₁ (.cons hp₂ hf), hS, hL, _ => by
-    have ih := all2_step_last (.cons hp₂ hf)
-      (fun a b c d ha hb hc hd => hS a b c d ha hb (List.mem_cons_of_mem _ hc)
-        (List.mem_cons_of_mem _ hd))
-      (fun a c ha hc => hL a c ha (List.mem_cons_of_mem _ hc))
-      (List.cons_ne_nil e₂ es)
-    have hgl : (e₁ :: e₂ :: es).getLastD (0, 0, 0, false) =
-        (e₂ :: es).getLastD (0, 0, 0, false) := rfl
-    simp only [List.tail_cons, List.cons_append, List.zip_cons_cons, List.all_cons, hgl] at ih ⊢
-    rw [hS p₁ p₂ e₁ e₂ hp₁ hp₂ (by simp) (by simp), ih, Bool.and_assoc]
-
-private theorem entryMarked_eq {w : List Bool} {P : Certificate}
-    (hw : bitDecode (α := Certificate) w = some P) :
-    entryMarked w =
-      ((List.replicate ((P.map (·.2.2.2)).count true) ([] : List Bool)).map delimit).flatten := by
-  obtain ⟨ps, rfl, hf⟩ := list_parts hw
-  clear hw
-  induction hf with
-  | nil => simp [entryMarked]
-  | @cons p e ps P hpe _ ih =>
-    obtain ⟨idx, r, c, b⟩ := e
-    obtain ⟨p₁, r₁, rfl, -, hr₁⟩ := decoded_pair_parts hpe
-    obtain ⟨p₂, r₂, rfl, -, hr₂⟩ := decoded_pair_parts hr₁
-    obtain ⟨p₃, r₃, rfl, -, hr₃⟩ := decoded_pair_parts hr₂
-    rw [bool_eq_of_decode hr₃]
-    have hlast : (delimit p₁ ++ (delimit p₂ ++ (delimit p₃ ++ [b]))).getLast? = some b := by
-      simp
-    have hfm : (delimit p₁ ++ (delimit p₂ ++ (delimit p₃ ++ [b]))).flatMap
-        (fun _ => ([] : List Bool)) = [] := List.flatMap_eq_nil_iff.mpr fun _ _ => rfl
-    simp only [List.map_cons, List.flatten_cons, entryMarked, blocks_frame, List.nil_append,
-      hfm, hlast] at ih ⊢
-    rw [ih]
-    cases b <;> simp [List.replicate_succ, delimit]
-
-private theorem boolMarked_unframe_eq {a : List Bool} {A : List (List Bool)}
-    (hA : bitDecode (α := List (List Bool)) a = some A) :
-    boolMarked (unframeBits a) =
-      ((List.replicate (A.flatten.count true) ([] : List Bool)).map delimit).flatten := by
-  obtain ⟨rs, rfl, hrs⟩ := list_parts hA
-  rw [unframeBits_frames]
-  have hrow : ∀ {r : List Bool} {row : List Bool},
-      bitDecode (α := List Bool) r = some row →
-      r = (row.map fun b => delimit [b]).flatten := by
-    intro r row hr
-    obtain ⟨bs, rfl, hbs⟩ := list_parts hr
-    clear hr
-    induction hbs with
-    | nil => rfl
-    | cons hb _ ih => rw [bool_eq_of_decode hb]; simp [ih]
-  have hflat : rs.flatten = (A.flatten.map fun b => delimit [b]).flatten := by
-    clear hA
-    induction hrs with
-    | nil => rfl
-    | cons hr _ ih => simp [hrow hr, ih]
-  rw [hflat]
-  generalize A.flatten = bs
-  induction bs with
-  | nil => simp [boolMarked]
-  | cons b bs ih =>
-    simp only [List.map_cons, List.flatten_cons, boolMarked, blocks_frame, List.nil_append,
-      List.append_nil] at ih ⊢
-    rw [ih]
-    cases b <;> simp [List.replicate_succ, delimit]
-
-private theorem pathRaw_eq {x w : List Bool} {i : WitnessEdgeHexagonsInstance} {P : Certificate}
-    (hx : bitDecode x = some i) (hw : bitDecode w = some P)
-    (hD : wfDims i = true) (hS : wfShape i = true) (hB : boundsOk i P = true) :
-    pathRaw x w = pathOk i P := by
-  obtain ⟨M, H, V⟩ := i
-  obtain ⟨hM, hx₁⟩ := decode_pair_fields hx
-  obtain ⟨hH, hV⟩ := decode_pair_fields hx₁
-  simp only [wfDims, wfShape, boundsOk, Bool.and_eq_true, Bool.not_eq_true',
-    List.isEmpty_eq_false_iff, List.all_eq_true, decide_eq_true_eq] at hD hS hB
-  simp only [rows, cols] at hD hS hB
-  obtain ⟨⟨⟨⟨hMrow, hHlen⟩, hHrow⟩, hVlen⟩, hVrow⟩ := hS
-  have hMrows : ∀ row ∈ M, row.length = (M.headD []).length := fun row hr => (hMrow row hr).1
-  have hbounds : ∀ e ∈ P, e.2.1 < M.length ∧ e.2.2.1 < (M.headD []).length := hB.2
-  obtain ⟨ps, rfl, hfp⟩ := list_parts hw
-  cases hfp with
-  | nil => exact (hB.1 rfl).elim
-  | @cons p₀ e₀ ps' P' hp₀ hfp' =>
-    have hfp_all : List.Forall₂ (fun p e => bitDecode (α := Entry) p = some e)
-        (p₀ :: ps') (e₀ :: P') := .cons hp₀ hfp'
-    have hfirstW : firstFrame ((p₀ :: ps').map delimit).flatten = p₀ := by simp
-    have h0idx : (firstFrame p₀).isEmpty = decide (e₀.1 = 0) := by
-      obtain ⟨eidx, -, -, -⟩ := decode_entry_fields hp₀
-      rw [← eidx, Bool.eq_iff_iff]
-      simp [List.isEmpty_iff, decodeNat_eq_zero_iff]
-    have h0start : isStartMarkRaw (markRaw (firstFrame x) p₀) =
-        isStartMark (mark (M, H, V) e₀.2.1 e₀.2.2.1) := by
-      have hm := markRaw_eq hM hp₀ hMrows (hbounds e₀ (by simp)).1 (hbounds e₀ (by simp)).2
-      simp only [isStartMarkRaw, isStartMark, mark, hm, decode_encodeNat]
-      rfl
-    have hall2 : all2 stepOrLastRaw x ((p₀ :: ps').map delimit).flatten
-        (afterFrame ((p₀ :: ps').map delimit).flatten ++ [false]) =
-        (((e₀ :: P').zip (e₀ :: P').tail).all (fun q => stepOk H V q.1 q.2) &&
-          lastOk (M, H, V) ((e₀ :: P').getLastD (0, 0, 0, false))) := by
-      have htail : afterFrame ((p₀ :: ps').map delimit).flatten ++ [false] =
-          ((ps' ++ [[]]).map delimit).flatten := by simp [delimit]
-      rw [htail, all2_frames]
-      have hlen : (p₀ :: ps').length = (ps' ++ [[]]).length := by simp
-      simp only [hlen, decide_true, Bool.true_and]
-      refine all2_step_last hfp_all ?_ ?_ (List.cons_ne_nil e₀ P')
-      · intro p p' e e' hp hp' he he'
-        obtain ⟨ei₁, er₁, ec₁, eb₁⟩ := decode_entry_fields hp
-        obtain ⟨ei₂, er₂, ec₂, -⟩ := decode_entry_fields hp'
-        have hne : p'.isEmpty = false := entry_ne_nil hp'
-        have hsh := stepHasHexRaw_eq hH hV hHlen hHrow hVlen hVrow hp hp'
-          (hbounds e he).1 (hbounds e he).2 (hbounds e' he').1 (hbounds e' he').2
-        simp only [stepOrLastRaw, stepOk, gridAdjRaw, gridAdj, natSuccEqRaw_eq, hne,
-          Bool.false_eq_true, ↓reduceIte, ei₁, er₁, ec₁, eb₁, ei₂, er₂, ec₂, List.headD_cons, hsh]
-      · intro p e hp he
-        obtain ⟨-, -, -, eb⟩ := decode_entry_fields hp
-        have hm := markRaw_eq hM hp hMrows (hbounds e he).1 (hbounds e he).2
-        simp only [stepOrLastRaw, lastOk, isEndMarkRaw, isEndMark, List.isEmpty_nil, ↓reduceIte,
-          eb, List.headD_cons, mark, hm, decode_encodeNat]
-        rfl
-    have hdist : allF (fun w e => allF distinctPairRaw e w)
-        ((p₀ :: ps').map delimit).flatten ((p₀ :: ps').map delimit).flatten =
-        (e₀ :: P').all fun e => (e₀ :: P').all fun e' =>
-          decide (e.1 = e'.1) || !(decide (e.2.1 = e'.2.1) && decide (e.2.2.1 = e'.2.2.1)) := by
-      refine allF_decode hw fun p e hp => ?_
-      refine allF_decode hw fun p' e' hp' => ?_
-      obtain ⟨ei₁, er₁, ec₁, -⟩ := decode_entry_fields hp
-      obtain ⟨ei₂, er₂, ec₂, -⟩ := decode_entry_fields hp'
-      simp only [distinctPairRaw, ei₁, er₁, ec₁, ei₂, er₂, ec₂]
-    have hcnt : sameLenRaw (entryMarked ((p₀ :: ps').map delimit).flatten)
-        (boolMarked (unframeBits (firstFrame (afterFrame x))) ++
-          boolMarked (unframeBits (afterFrame (afterFrame x)))) =
-        decide (((e₀ :: P').map (·.2.2.2)).count true =
-          H.flatten.count true + V.flatten.count true) := by
-      rw [entryMarked_eq hw, boolMarked_unframe_eq hH, boolMarked_unframe_eq hV,
-        ← List.flatten_append, ← List.map_append, sameLenRaw_frames]
-      simp
-    simp only [pathRaw, pathOk, hfirstW, h0idx, h0start, hall2, hdist, hcnt, List.headD_cons]
-    rfl
-
-/-- On a decoded instance and certificate, the raw check agrees with `check`. -/
-private theorem checkRaw_eq {x w : List Bool} {i : WitnessEdgeHexagonsInstance} {P : Certificate}
-    (hx : bitDecode x = some i) (hw : bitDecode w = some P) : checkRaw x w = check i P := by
-  simp only [checkRaw, check]
-  rw [wfDimsRaw_eq hx]
-  cases hD : wfDims i with
-  | false => simp
-  | true =>
-    simp only [Bool.true_and, wfShapeRaw_eq hx hD]
-    cases hS : wfShape i with
-    | false => simp
-    | true =>
-      simp only [Bool.true_and, wfInteriorRaw_eq hx hD hS]
-      cases hI : wfInterior i with
-      | false => simp
-      | true =>
-        simp only [Bool.true_and, boundsRaw_eq hx hw hD]
-        cases hB : boundsOk i P with
-        | false => simp
-        | true =>
-          simp only [Bool.true_and, pathRaw_eq hx hw hD hS hB]
-
-/-! ### The verifier is polynomial-time -/
-
-private theorem polySuccRaw : IsPolyTime succRaw :=
-  FramedCNF.NormalizeMachine.isPolyTime_normalizeNat.comp (polyScan _ _ _)
-
-private theorem polyNatSuccEq {a b : List Bool → List Bool} (ha : IsPolyTime a)
-    (hb : IsPolyTime b) : IsPolyTime fun s => natSuccEqRaw (a s) (b s) :=
-  polyNatEq (ha.comp polySuccRaw) hb
-
-private theorem polySameLen {xs ys : List Bool → List Bool} (hxs : IsPolyTime xs)
-    (hys : IsPolyTime ys) : IsPolyTime fun s => sameLenRaw (xs s) (ys s) :=
-  polyAll2 (P := fun _ _ _ => true) (combine (fun _ _ => true) polyIsEmpty polyIsEmpty)
-    (polyConst []) hxs hys
-
-private theorem polyInteriorAll {P : List Bool → Bool} {xs : List Bool → List Bool}
-    (hP : IsPolyTime P) (hxs : IsPolyTime xs) :
-    IsPolyTime fun s => interiorAllRaw P (xs s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hQ : IsPolyTime fun s => (fun _ elem tag => tag.isEmpty || P elem)
-      (firstFrame s) (firstFrame (afterFrame s)) (afterFrame (afterFrame s)) :=
-    combine Bool.or ((hA.comp hA).comp polyIsEmpty) ((hA.comp hF).comp hP)
-  have hxs₁ := hxs.comp hA
-  have hmarks : IsPolyTime (marks (delimit [true])) :=
-    polyBlocks [] (fun _ => []) (fun _ => delimit [true])
-  have htags := polyAppend ((hxs₁.comp hA).comp hmarks) (polyConst (delimit []))
-  exact polyAll2 hQ (polyConst []) hxs₁ htags
-
-private theorem polyMarkRaw {M e : List Bool → List Bool} (hM : IsPolyTime M)
-    (he : IsPolyTime e) : IsPolyTime fun s => markRaw (M s) (e s) :=
-  polyFrameAt (((he.comp polyAfterFrame).comp polyAfterFrame).comp polyFirstFrame)
-    (polyFrameAt ((he.comp polyAfterFrame).comp polyFirstFrame) hM)
-
-private theorem polyIsStartMark {m : List Bool → List Bool} (hm : IsPolyTime m) :
-    IsPolyTime fun s => isStartMarkRaw (m s) :=
-  combine Bool.or (polyNatEq hm (polyConst (encodeNat 1)))
-    (polyNatEq hm (polyConst (encodeNat 3)))
-
-private theorem polyIsEndMark {m : List Bool → List Bool} (hm : IsPolyTime m) :
-    IsPolyTime fun s => isEndMarkRaw (m s) :=
-  combine Bool.or (polyNatEq hm (polyConst (encodeNat 2)))
-    (polyNatEq hm (polyConst (encodeNat 3)))
-
-private theorem polyCellBool {A r c : List Bool → List Bool} (hA : IsPolyTime A)
-    (hr : IsPolyTime r) (hc : IsPolyTime c) : IsPolyTime fun s => cellBoolRaw (A s) (r s) (c s) :=
-  polyHead (polyFrameAt hc (polyFrameAt hr hA))
-
-private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
-    (hW : IsPolyTime W) : IsPolyTime fun s => checkRaw (X s) (W s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hM := hX.comp hF
-  have hH := (hX.comp hA).comp hF
-  have hV := (hX.comp hA).comp hA
-  have hR0 := hM.comp hF
-  -- `wfDimsRaw`
-  have hwfD : IsPolyTime fun s => wfDimsRaw (X s) :=
-    combine Bool.and (polyFrameLt (polyConst (encodeNat 1)) hM)
-      (polyFrameLt (polyConst (encodeNat 1)) hR0)
-  -- `wfShapeRaw`
-  have hMRow : IsPolyTime fun s => (fun r₀ row => sameLenRaw row r₀ &&
-      allF (fun _ e => decide (decodeNat e < decodeNat (encodeNat 4))) [] row)
-      (firstFrame s) (afterFrame s) :=
-    combine Bool.and (polySameLen hA hF)
-      (polyAllF (polyNatLt hA (polyConst (encodeNat 4))) (polyConst []) hA)
-  have hLenF : IsPolyTime fun s => sameLenRaw (afterFrame s) (firstFrame s) :=
-    polySameLen hA hF
-  have hwfS : IsPolyTime fun s => wfShapeRaw (X s) :=
-    combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-      (polyAllF hMRow hR0 hM)
-      (polySameLen hH hM))
-      (polyAllF hLenF (hR0.comp hA) hH))
-      (polySameLen hV (hM.comp hA)))
-      (polyAllF hLenF hR0 hV)
-  -- `wfInteriorRaw`
-  have hId : IsPolyTime (fun s : List Bool => s) := by
-    have h := StreamScan.polyDelimit.comp polyFirstFrame
-    convert h using 2 with s
-    simpa [Function.comp_def] using (firstFrame_delimit s []).symm
-  have hIntRow : IsPolyTime fun row =>
-      interiorAllRaw (fun e => decide (decodeNat e < decodeNat (encodeNat 2))) row :=
-    polyInteriorAll (polyNatLt hId (polyConst (encodeNat 2))) hId
-  have hwfI : IsPolyTime fun s => wfInteriorRaw (X s) :=
-    polyInteriorAll hIntRow hM
-  -- `boundsRaw`
-  have hInB : IsPolyTime fun s => entryInBoundsRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.and (polyFrameLt ((hA.comp hA).comp hF) hF)
-      (polyFrameLt (((hA.comp hA).comp hA).comp hF) (hF.comp hF))
-  have hB : IsPolyTime fun s => boundsRaw (X s) (W s) :=
-    combine Bool.and (polyNotB (hW.comp polyIsEmpty)) (polyAllF hInB hM hW)
-  -- `pathRaw`
-  -- On `s = delimit x ++ delimit e ++ e'`:
-  have hXs := hF
-  have hEs := hA.comp hF
-  have hE's := hA.comp hA
-  have hMs := hXs.comp hF
-  have hHs := (hXs.comp hA).comp hF
-  have hVs := (hXs.comp hA).comp hA
-  have hr₁ := (hEs.comp hA).comp hF
-  have hc₁ := ((hEs.comp hA).comp hA).comp hF
-  have hr₂ := (hE's.comp hA).comp hF
-  have hc₂ := ((hE's.comp hA).comp hA).comp hF
-  have hb := polyHead (((hEs.comp hA).comp hA).comp hA)
-  have hGridAdj : IsPolyTime fun s => gridAdjRaw (firstFrame (afterFrame s))
-      (afterFrame (afterFrame s)) :=
-    combine Bool.or
-      (combine Bool.and (polyNatEq hr₁ hr₂)
-        (combine Bool.or (polyNatSuccEq hc₁ hc₂) (polyNatSuccEq hc₂ hc₁)))
-      (combine Bool.and (polyNatEq hc₁ hc₂)
-        (combine Bool.or (polyNatSuccEq hr₁ hr₂) (polyNatSuccEq hr₂ hr₁)))
-  have hStepHex : IsPolyTime fun s => stepHasHexRaw (firstFrame (afterFrame (firstFrame s)))
-      (afterFrame (afterFrame (firstFrame s))) (firstFrame (afterFrame s))
-      (afterFrame (afterFrame s)) :=
-    combine Bool.or (combine Bool.or (combine Bool.or
-      (combine Bool.and (combine Bool.and (polyNatEq hr₁ hr₂) (polyNatSuccEq hc₁ hc₂))
-        (polyCellBool hHs hr₁ hc₁))
-      (combine Bool.and (combine Bool.and (polyNatEq hr₁ hr₂) (polyNatSuccEq hc₂ hc₁))
-        (polyCellBool hHs hr₂ hc₂)))
-      (combine Bool.and (combine Bool.and (polyNatEq hc₁ hc₂) (polyNatSuccEq hr₁ hr₂))
-        (polyCellBool hVs hr₁ hc₁)))
-      (combine Bool.and (combine Bool.and (polyNatEq hc₁ hc₂) (polyNatSuccEq hr₂ hr₁))
-        (polyCellBool hVs hr₂ hc₂))
-  have hStepOrLast : IsPolyTime fun s => stepOrLastRaw (firstFrame s) (firstFrame (afterFrame s))
-      (afterFrame (afterFrame s)) :=
-    polyIteB (hE's.comp polyIsEmpty)
-      (combine Bool.and (polyIsEndMark (polyMarkRaw hMs hEs)) (polyNotB hb))
-      (combine Bool.and (combine Bool.and
-        (polyNatSuccEq (hEs.comp hF) (hE's.comp hF)) hGridAdj)
-        (combine (fun a b => a == b) hb hStepHex))
-  have hDistPair : IsPolyTime fun s => distinctPairRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.or (polyNatEq (hF.comp hF) (hA.comp hF))
-      (polyNotB (combine Bool.and
-        (polyNatEq ((hF.comp hA).comp hF) ((hA.comp hA).comp hF))
-        (polyNatEq (((hF.comp hA).comp hA).comp hF) (((hA.comp hA).comp hA).comp hF))))
-  have hDistRow : IsPolyTime fun s => allF distinctPairRaw (afterFrame s) (firstFrame s) :=
-    polyAllF hDistPair hA hF
-  have hBoolMarked : IsPolyTime boolMarked := polyBlocks _ _ _
-  have hEntryMarked : IsPolyTime entryMarked := polyBlocks _ _ _
-  have hUnframe : IsPolyTime unframeBits := polyBlocks _ _ _
-  have hE0 := hW.comp hF
-  have hP : IsPolyTime fun s => pathRaw (X s) (W s) :=
-    combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-      ((hE0.comp hF).comp polyIsEmpty)
-      (polyIsStartMark (polyMarkRaw hM hE0)))
-      (polyAll2 hStepOrLast hX hW (polyAppend (hW.comp hA) (polyConst [false]))))
-      (polyAllF hDistRow hW hW))
-      (polySameLen (hW.comp hEntryMarked)
-        (polyAppend ((hH.comp hUnframe).comp hBoolMarked) ((hV.comp hUnframe).comp hBoolMarked)))
-  exact combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and hwfD hwfS) hwfI) hB)
-    hP
-
-private theorem polyVerify : IsPolyTime verify := by
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  have hX := polyFirstFrame.comp hu
-  have hW := polyAfterFrame.comp hu
-  have hinst : PolyDecodable WitnessEdgeHexagonsInstance :=
-    polyDecodable_prod (polyDecodable_list (polyDecodable_list polyDecodable_nat))
-      (polyDecodable_prod (polyDecodable_list (polyDecodable_list polyDecodable_bool))
-        (polyDecodable_list (polyDecodable_list polyDecodable_bool)))
-  have hcert : PolyDecodable Certificate :=
-    polyDecodable_list (polyDecodable_prod polyDecodable_nat
-      (polyDecodable_prod polyDecodable_nat (polyDecodable_prod polyDecodable_nat
-        polyDecodable_bool)))
-  have h := combine Bool.and (combine Bool.and (hinst _ hX) (hcert _ hW)) (polyCheckRaw hX hW)
-  refine polyFromRaw h fun q => ?_
-  obtain ⟨x, w⟩ := q
-  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit, unframeBits_encode,
-    verify]
-
-/-! ### The certificate is short -/
-
-private theorem length_bitEncode_list_le {α : Type} [BitstringEncoding α] (l : List α) (M : ℕ)
-    (h : ∀ a ∈ l, (bitEncode a).length ≤ M) :
-    (bitEncode l).length ≤ l.length * (2 * M + 1) := by
-  induction l with
-  | nil => change (0 : ℕ) ≤ _; exact Nat.zero_le _
-  | cons a l ih =>
-    have ha := h a (by simp)
-    have hl := ih fun b hb => h b (by simp [hb])
-    change (delimit (bitEncode a) ++ bitEncode l).length ≤ _
-    simp only [List.length_append, length_delimit, List.length_cons, Nat.add_mul, Nat.one_mul]
-    omega
-
-/-- **The certificate is short.** On any encoding `x` of a well-formed instance, the certificate
-of a simple path has at most `21 (|x| + 1)²` bits. -/
-private theorem length_certificateOf_le {x : List Bool} {i : WitnessEdgeHexagonsInstance}
-    (hx : bitDecode x = some i) (hw : WellFormed i) {s t : Vertex i}
-    {p : (gridGraph i).Walk s t} (hp : p.IsPath) :
-    (bitEncode (certificateOf i p)).length ≤ 21 * (x.length + 1) ^ 2 := by
-  obtain ⟨M, H, V⟩ := i
-  obtain ⟨Mp, r, rfl, hMp, -⟩ := decoded_pair_parts hx
-  have hMsum : (M.map List.length).sum ≤ Mp.length :=
-    sum_le_of_decode List.length (fun _ _ h => decoded_list_length_le h) hMp
-  have hR : 2 ≤ rows (M, H, V) := hw.1
-  have hC : 2 ≤ cols (M, H, V) := hw.2.1
-  have hMrows : ∀ row ∈ M, row.length = (M.headD []).length := fun row hr => (hw.2.2.1 row hr).1
-  have hsum_eq : (M.map List.length).sum = M.length * (M.headD []).length := by
-    have : M.map List.length = List.replicate M.length (M.headD []).length :=
-      List.eq_replicate_iff.mpr ⟨by simp, fun n hn => by
-        obtain ⟨row, hrow, rfl⟩ := List.mem_map.mp hn
-        exact hMrows row hrow⟩
-    rw [this, List.sum_replicate, smul_eq_mul]
-  have hRC_le : rows (M, H, V) * cols (M, H, V) ≤ Mp.length := by
-    simpa [rows, cols, hsum_eq] using hMsum
-  have hcard_sup : p.support.length ≤ rows (M, H, V) * cols (M, H, V) := by
-    have hnd := hp.support_nodup
-    have hle : p.support.length ≤ Fintype.card (Vertex (M, H, V)) := by
-      rw [← List.toFinset_card_of_nodup hnd]
-      exact Finset.card_le_univ _
-    simpa [Vertex, Fintype.card_prod, Fintype.card_fin] using hle
-  set N := (delimit Mp ++ r).length with hN
-  have hMpN : Mp.length ≤ N := by
-    simp only [hN, List.length_append, length_delimit]; omega
-  have hsupN : p.support.length ≤ N := hcard_sup.trans (hRC_le.trans hMpN)
-  have hRN : rows (M, H, V) ≤ N := by nlinarith
-  have hCN : cols (M, H, V) ≤ N := by nlinarith
-  have hpow : N < 2 ^ N := Nat.lt_two_pow_self
-  have hent : ∀ e ∈ certificateOf (M, H, V) p, (bitEncode e).length ≤ 6 * N + 4 := by
+/-! ### Polynomial time and the length of the witness from a path -/
+
+attribute [local fun_prop] PolyRaw.zip
+
+private theorem polyCheck :
+    PolyRaw (fun z : WitnessEdgeHexagonsInstance × Certificate => check z.1 z.2) := by
+  simp only [check, wfDims, wfShape, wfInterior, boundsOk, pathOk, stepOk, gridAdj, stepHasHex,
+    lastOk, isStartMark, isEndMark, mark, rows, cols, List.dropLast_eq_take, ← List.drop_one,
+    List.getLastD_eq_getLast?, List.getLast?_eq_getElem?, ← List.getD_eq_getElem?_getD,
+    List.count_eq_length_filter, Bool.beq_eq_decide_eq, Bool.decide_eq_true]
+  fun_prop
+
+open PolyTimeKit in
+/-- For a simple path in the grid of a well-formed instance with canonical encoding of length
+`N`, `certificateOf` produces a list whose encoding has at most `N (12 N + 9)` bits. -/
+private theorem length_certificateOf_le {i : WitnessEdgeHexagonsInstance} (hw : WellFormed i)
+    {s t : Vertex i} {p : (gridGraph i).Walk s t} (hp : p.IsPath) :
+    (bitEncode (certificateOf i p)).length ≤
+      (bitEncode i).length * (12 * (bitEncode i).length + 9) := by
+  set N := (bitEncode i).length with hN
+  have hRC : rows i * cols i ≤ N := by
+    have hm : i.1.map List.length = i.1.map (fun _ => cols i) :=
+      List.map_congr_left fun row hrow => (hw.2.2.1 row hrow).1
+    have h := sum_le_of_decode List.length (fun _ _ h => decoded_list_length_le h)
+      (bitDecode_bitEncode i.1)
+    rw [hm, List.map_const', List.sum_replicate, smul_eq_mul] at h
+    exact h.trans (by rw [hN, length_bitEncode_prod]; omega)
+  have hR := (Nat.le_mul_of_pos_right _ (Nat.zero_lt_two.trans_le hw.2.1)).trans hRC
+  have hC := (Nat.le_mul_of_pos_left _ (Nat.zero_lt_two.trans_le hw.1)).trans hRC
+  have hsup : p.support.length ≤ N := by
+    refine le_trans ?_ hRC
+    simpa [Vertex] using hp.support_nodup.length_le_card
+  have hent : ∀ e ∈ certificateOf i p, (bitEncode e).length ≤ 6 * N + 4 := by
     intro e he
-    obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem he
-    have hj' : j < p.support.length := by simpa [certificateOf] using hj
-    have heq : (certificateOf (M, H, V) p)[j]'hj =
-        (j, (p.support[j]'hj').1.1, (p.support[j]'hj').2.1,
-          if hj'' : j + 1 < p.support.length then
-            stepHasHex H V (p.support[j]'hj').1 (p.support[j]'hj').2
-              (p.support[j + 1]'hj'').1 (p.support[j + 1]'hj'').2
-          else false) := by simp only [certificateOf, List.getElem_ofFn]
-    rw [heq]
-    set b : Bool := if hj'' : j + 1 < p.support.length then
-      stepHasHex H V (p.support[j]'hj').1 (p.support[j]'hj').2
-        (p.support[j + 1]'hj'').1 (p.support[j + 1]'hj'').2 else false
-    change (delimit (encodeNat j) ++ (delimit (encodeNat (p.support[j]'hj').1.1) ++
-      (delimit (encodeNat (p.support[j]'hj').2.1) ++ [b]))).length ≤ _
-    simp only [List.length_append, length_delimit, BinaryNatEncoding.length_encodeNat,
-      List.length_singleton]
-    have hs1 : j.size ≤ N := Nat.size_le.mpr (lt_of_lt_of_le (by omega) hpow.le)
-    have hs2 : ((p.support[j]'hj').1 : ℕ).size ≤ N :=
-      Nat.size_le.mpr (lt_of_lt_of_le (lt_of_lt_of_le (p.support[j]'hj').1.isLt hRN) hpow.le)
-    have hs3 : ((p.support[j]'hj').2 : ℕ).size ≤ N :=
-      Nat.size_le.mpr (lt_of_lt_of_le (lt_of_lt_of_le (p.support[j]'hj').2.isLt hCN) hpow.le)
+    obtain ⟨j, rfl⟩ := List.mem_ofFn.mp he
+    simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode, length_bitEncode_bool]
+    set v := p.support[j.val]
+    have hj := (size_le_self j.val).trans (j.isLt.le.trans hsup)
+    have hr := (size_le_self v.1.val).trans (v.1.isLt.le.trans hR)
+    have hc := (size_le_self v.2.val).trans (v.2.isLt.le.trans hC)
     omega
-  have hlen := length_bitEncode_list_le (certificateOf (M, H, V) p) (6 * N + 4) hent
-  have hPlen : (certificateOf (M, H, V) p).length ≤ N := by
-    simpa [certificateOf] using hsupN
-  have h1 : (certificateOf (M, H, V) p).length * (2 * (6 * N + 4) + 1) ≤
-      N * (12 * N + 9) := Nat.mul_le_mul hPlen (by omega)
-  nlinarith
+  exact (PolyTimeKit.length_bitEncode_list_le hent).trans
+    (Nat.mul_le_mul (by simpa [certificateOf] using hsup) (by omega))
 
 /-- **WITNESS PUZZLES WITH EDGE HEXAGONS belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/
 public theorem witnessEdgeHexagons_mem_NP :
     witnessEdgeHexagonsDec ∈ Cslib.Complexity.NP := by
-  classical
-  refine ⟨Polynomial.C 21 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := WitnessEdgeHexagonsInstance) x with
-  | none =>
-    simp [witnessEdgeHexagonsDec, hx, verify]
-  | some i =>
-    simp only [witnessEdgeHexagonsDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, s, t, hs, ht, p, hp, hcover⟩
-      refine ⟨bitEncode (certificateOf i p), ?_, ?_⟩
-      · simpa using length_certificateOf_le hx hw hp
-      · simp [verify, hx, checkRaw_eq hx (bitDecode_bitEncode _),
-          check_complete hw hs ht hp hcover]
-    · rintro ⟨w, -, hv⟩
-      simp only [verify, Bool.and_eq_true] at hv
-      obtain ⟨⟨-, hwd⟩, hc⟩ := hv
-      obtain ⟨P, hP⟩ := Option.isSome_iff_exists.1 hwd
-      rw [checkRaw_eq hx hP] at hc
-      exact check_sound hc
+  have hc := polyCanonical_list (polyCanonical_list polyCanonical_bool)
+  have hd := polyDecodable_list (polyDecodable_list polyDecodable_bool)
+  refine mem_NP_of_polyRaw
+    (polyCanonical_prod (polyCanonical_list (polyCanonical_list polyCanonical_nat))
+      (polyCanonical_prod hc hc))
+    (polyDecodable_prod (polyDecodable_list (polyDecodable_list polyDecodable_nat))
+      (polyDecodable_prod hd hd))
+    (polyCanonical_list (polyCanonical_prod polyCanonical_nat (polyCanonical_prod polyCanonical_nat
+      (polyCanonical_prod polyCanonical_nat polyCanonical_bool))))
+    (polyDecodable_list (polyDecodable_prod polyDecodable_nat (polyDecodable_prod polyDecodable_nat
+      (polyDecodable_prod polyDecodable_nat polyDecodable_bool))))
+    (P := fun i => WellFormed i ∧ WitnessEdgeHexagonsFeasible i) ?_ polyCheck
+    (fun _ _ h => check_sound h)
+    (Polynomial.X * (Polynomial.C 12 * Polynomial.X + Polynomial.C 9)) ?_
+  · intro x
+    cases hx : bitDecode (α := WitnessEdgeHexagonsInstance) x <;>
+      simp [witnessEdgeHexagonsDec, hx]
+  · rintro i ⟨hw, s, t, hs, ht, p, hp, hcover⟩
+    refine ⟨certificateOf i p, check_complete hw hs ht hp hcover, ?_⟩
+    simpa using length_certificateOf_le hw hp
 
 end MetaMathlibExt.Complexity.NPComplete.WitnessEdgeHexagons

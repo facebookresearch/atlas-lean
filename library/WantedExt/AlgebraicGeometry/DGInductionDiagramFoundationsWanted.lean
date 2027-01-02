@@ -16,6 +16,7 @@ public import MathlibExt.CategoryTheory.DGModuleBarDiagramModels
 public import MathlibExt.CategoryTheory.DGModuleUniversalConeModels
 public import MathlibExt.CategoryTheory.DGCoherentIndexModels
 public import MathlibExt.AlgebraicGeometry.DGModuleBiproductDesc
+public import MathlibExt.CategoryTheory.DGRestrictionComposition
 
 /-!
 # Wanted actual induction coherence and whole-diagram bar constructions
@@ -59,44 +60,12 @@ public noncomputable abbrev dg_restriction_identity (k : Type u) [Field k] (A : 
     RestrictionIdentityModel A T R :=
   MathlibExt.CategoryTheory.DGRestrictionIdentity.dg_restriction_identity k A T R
 
-/-- The actual induction identity is its fixed enriched-adjunction mate. -/
-def_wanted dg_induction_identity (k : Type u) [Field k] (A : DGCat k)
-    (T : EnvelopingMap (𝟙 A)) (R : RestrictionModel T.functor) (L : ExtensionModel T.functor R)
-    (I : RestrictionIdentityModel A T R) : InductionIdentityModel L I
-
-/-- Restriction composition keeps the same actual transported object and module action. -/
-def_wanted dg_restriction_composition (k : Type u) [Field k] (A B C : DGCat k)
-    (f : A ⟶ B) (g : B ⟶ C) (Tf : EnvelopingMap f) (Tg : EnvelopingMap g)
-    (Tfg : EnvelopingMap (f ≫ g)) (Rf : RestrictionModel Tf.functor)
-    (Rg : RestrictionModel Tg.functor) (Rfg : RestrictionModel Tfg.functor) :
-  RestrictionCompositionModel f g Tf Tg Tfg Rf Rg Rfg
-
-/-- Induction composition is the native adjunction transpose of the actual composite units. -/
-def_wanted dg_induction_composition (k : Type u) [Field k] (A B C : DGCat k)
-    (f : A ⟶ B) (g : B ⟶ C) (Tf : EnvelopingMap f) (Tg : EnvelopingMap g)
-    (Tfg : EnvelopingMap (f ≫ g)) (Rf : RestrictionModel Tf.functor)
-    (Rg : RestrictionModel Tg.functor) (Rfg : RestrictionModel Tfg.functor)
-    (Lf : ExtensionModel Tf.functor Rf) (Lg : ExtensionModel Tg.functor Rg)
-    (Lfg : ExtensionModel Tfg.functor Rfg)
-    (R : RestrictionCompositionModel f g Tf Tg Tfg Rf Rg Rfg) :
-  InductionCompositionModel Lf Lg Lfg R
-
-/-- The actual left dual map is representable Hom precomposition. -/
-def_wanted dg_module_dual_map (k : Type u) [Field k] (C : DGCat k)
-    (M N : DGDerivedModules k (enveloping C C)) (f : M.obj ⟶ N.obj)
-    (DM : ModuleLeftDualModel C M) (DN : ModuleLeftDualModel C N) : ModuleDualMapModel M N f DM DN
 
 /-- Left duality splits actual finite module biproducts through the same source inclusions. -/
 def_wanted dg_module_dual_biproduct (k : Type u) [Field k] (C : DGCat k)
     (M N : DGDerivedModules k (enveloping C C)) (P : CofibrantBiproductModel M N)
     (DM : ModuleLeftDualModel C M) (DN : ModuleLeftDualModel C N)
     (DP : ModuleLeftDualModel C (⟨P.module, P.cofibrant⟩)) : ModuleDualBiproductModel M N P DM DN DP
-
-/-- The full projective diagram bar fixes all coefficients, faces, augmentation and
-edge/higher cells. -/
-def_wanted dg_module_bar_diagram_replacement (k : Type u) [Field k]
-    (C : DGCat k) (J : Type u) [Category.{u} J] (D : J ⥤ RightModule k C)
-    (pointwise : ∀ j : J, IsCofibrantModule (D.obj j)) : BarProjectiveDiagramReplacement D
 
 /-- The pushed diagonal of a genuine DG coproduct splits by its fixed bar-inclusion unit mates. -/
 def_wanted dg_pushed_diagonal_split (k : Type u) [Field k] (A B X : DGCat k)
@@ -118,30 +87,10 @@ def_wanted dg_pushed_diagonal_split (k : Type u) [Field k] (A B X : DGCat k)
     (bb : BarRestrictionMapModel P.inr Tb Rb PB PD) :
   PushedDiagonalSplitModel P f Ta Tb Tf Tea Teb Ra Rb Rf Rea Reb Lf Lea Leb CA CB PA PB PD ba bb
 
-/-- Shifting the source adjunction unit fixes the entire induction comparison. -/
-def_wanted dg_diagram_shifted_induction_unit (k : Type u) [Field k] (A B : DGCat k)
-    (f : A ⟶ B) (T : EnvelopingMap f) (R : RestrictionModel T.functor)
-    (L : ExtensionModel T.functor R) (M : DGDerivedModules k (enveloping A A)) (n : ℤ)
-    (SM : CofibrantShiftModel M n) (SN : CofibrantShiftModel (L.functor.obj M) n) :
-  ShiftedInductionUnitModel L M n SM SN
-
-/-- Induction/shift commutation is the actual native enriched adjunction mate. -/
-def_wanted dg_diagram_induction_shift (k : Type u) [Field k] (A B : DGCat k)
-    (f : A ⟶ B) (T : EnvelopingMap f) (R : RestrictionModel T.functor)
-    (L : ExtensionModel T.functor R) (M : DGDerivedModules k (enveloping A A)) (n : ℤ)
-    (SM : CofibrantShiftModel M n) (SN : CofibrantShiftModel (L.functor.obj M) n)
-    (U : ShiftedInductionUnitModel L M n SM SN) : InductionShiftModel L M n SM SN U
-
 /-- Native lift to a module biproduct is fixed on both projections. -/
 def_wanted dg_diagram_biproduct_lift (k : Type u) [Field k] (C : DGCat k)
     (M N V : RightModule k C) (Q : ModuleBiproductModel M N) (a : V ⟶ M) (b : V ⟶ N) :
   ModuleBiproductLiftModel Q a b
-
-/-- The native cone descent has its full degree -1 homotopy block fixed. -/
-def_wanted dg_diagram_cone_desc (k : Type u) [Field k] (C : DGCat k)
-    (M N V : RightModule k C) (f : M ⟶ N) (Q : ModuleConeModel f) (b : N ⟶ V)
-    (h : DGHom k (-1) M V) (boundary : dgDifferential k (-1) h = moduleCycle (f ≫ b)) :
-  ModuleConeDescModel f Q b h boundary
 
 /-- For closed maps $f : M \to N$ and $g : M' \to N'$ of right DG modules over a DG category $C$
 over a field $k$, with cone models $Q$ of $f$ and $Q'$ of $g$, closed maps $a : M \to M'$ and
@@ -157,10 +106,5 @@ def_wanted dg_diagram_cone_map (k : Type u) [Field k] (C : DGCat k)
     (h : DGHom k (-1) M N')
     (boundary : dgDifferential k (-1) h = moduleCycle (f ≫ b) - moduleCycle (a ≫ g)) :
   ModuleConeMapModel f g Q Q' a b h boundary
-
-/-- Construct the actual free DG bar/cobar index, with every word and
- every chain differential fixed. -/
-def_wanted dg_coherent_poset_index (k : Type u) [Field k] (J : Type u) [PartialOrder J] :
-  CoherentIndexModel k J
 
 end WantedExt.AlgebraicGeometry.DGInductionDiagramFoundationsWanted

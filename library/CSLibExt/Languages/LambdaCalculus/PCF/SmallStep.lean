@@ -73,12 +73,8 @@ abbrev Steps {A : Ty} : Tm [] A → Tm [] A → Prop := Relation.ReflTransGen St
 $\mathrm{succ}^n\,\mathrm{zero}$ of type nat does not reduce: there is no closed term $t'$ such
 that $\mathrm{succ}^n\,\mathrm{zero}$ reduces to $t'$ in one call-by-name step. -/
 theorem numeral_not_step (n : Nat) {t' : Tm [] .nat} : ¬ Step (numeral n) t' := by
-  induction n generalizing t' with
-  | zero => intro h; cases h
-  | succ n ih =>
-      intro h
-      cases h with
-      | succ h' => exact ih h'
+  induction n generalizing t' <;> intro h <;> cases h
+  case succ.succ ih _ h' => exact ih h'
 
 /-- **PCF values are normal forms.** If $v$ is a closed PCF value of type $A$ (an abstraction or a
 numeral), then there is no closed term $t'$ such that $v$ reduces to $t'$ in one call-by-name
@@ -111,41 +107,13 @@ terms is deterministic: if a closed term $t$ of type $A$ reduces in one step to 
 reduces in one step to $t_2$, then $t_1 = t_2$. -/
 theorem Step.deterministic {A : Ty} {t t₁ t₂ : Tm [] A} (h₁ : Step t t₁) (h₂ : Step t t₂) :
     t₁ = t₂ := by
-  induction h₁ with
-  | appLeft h ih =>
-      cases h₂ with
-      | appLeft h' => rw [ih h']
-      | beta => exact absurd h (Value.not_step (.lam _))
-  | beta =>
-      cases h₂ with
-      | appLeft h' => exact absurd h' (Value.not_step (.lam _))
-      | beta => rfl
-  | succ h ih =>
-      cases h₂ with
-      | succ h' => rw [ih h']
-  | pred h ih =>
-      cases h₂ with
-      | pred h' => rw [ih h']
-      | predZero => exact absurd h (numeral_not_step 0)
-      | predSucc n => exact absurd h (numeral_not_step (n + 1))
-  | predZero =>
-      cases h₂ with
-      | pred h' => exact absurd h' (numeral_not_step 0)
-      | predZero => rfl
-  | predSucc n => exact (step_pred_numeral_succ h₂).symm
-  | ifz h ih =>
-      cases h₂ with
-      | ifz h' => rw [ih h']
-      | ifzZero => exact absurd h (numeral_not_step 0)
-      | ifzSucc n => exact absurd h (numeral_not_step (n + 1))
-  | ifzZero =>
-      cases h₂ with
-      | ifz h' => exact absurd h' (numeral_not_step 0)
-      | ifzZero => rfl
-  | ifzSucc n => exact (step_ifz_numeral_succ h₂).symm
-  | fix =>
-      cases h₂ with
-      | fix => rfl
+  induction h₁
+  case predSucc => exact (step_pred_numeral_succ h₂).symm
+  case ifzSucc => exact (step_ifz_numeral_succ h₂).symm
+  all_goals cases h₂ <;> first
+    | rfl
+    | congr 1; solve_by_elim
+    | exfalso; solve_by_elim [Value.not_step, Value.lam, numeral_not_step, numeral_not_step 0]
 
 namespace Steps
 

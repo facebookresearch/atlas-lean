@@ -9,16 +9,18 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.AlgebraicTopology.SimplicialSet.PushoutProduct
+import Mathlib.CategoryTheory.Limits.Types.Pushouts
 
 /-!
 # Product corners and their image unions
 
 The actual pushout-product of two monomorphisms is identified, over its
 unchanged product target, with the union of their image subcomplexes.
-This gives an image criterion in each degree for arbitrary monomorphisms,
-not just for subcomplex inclusions.
+The image criterion in each degree, `mem_range_pushoutProduct_iff`, holds
+for arbitrary morphisms, not only for monomorphisms; the case of two
+monomorphisms, and in particular of subcomplex inclusions, is a special case.
 
-The original Formal-Math development is by Tsutomu Okano.
+The original development is by Tsutomu Okano.
 -/
 
 @[expose] public section
@@ -74,35 +76,31 @@ lemma pushoutProductUnionIso_hom_left_comp_ι :
       (Arrow.mk i □ Arrow.mk j).hom := by
   simp
 
-/-- A pair lies in the degreewise image of the actual pushout-product precisely
-when at least one coordinate comes from its corresponding source. -/
+omit [Mono i] [Mono j] in
+/-- For arbitrary morphisms `i` and `j` (neither needs to be a monomorphism), a pair lies in the
+degreewise image of the actual pushout-product precisely when at least one coordinate comes
+from its corresponding source. -/
 lemma mem_range_pushoutProduct_iff (n : SimplexCategoryᵒᵖ) (b : B.obj n) (l : L.obj n) :
     (b, l) ∈ Set.range ((Arrow.mk i □ Arrow.mk j).hom.app n) ↔
       l ∈ Set.range (j.app n) ∨ b ∈ Set.range (i.app n) := by
-  let U := (Subcomplex.range i).unionProd (Subcomplex.range j)
-  let e : (Arrow.mk i □ Arrow.mk j).left ≅ (U : SSet.{u}) :=
-    Arrow.leftFunc.mapIso (pushoutProductUnionIso i j)
-  have left_comp : e.hom ≫ U.ι = (Arrow.mk i □ Arrow.mk j).hom :=
-    pushoutProductUnionIso_hom_left_comp_ι i j
-  have image_eq (x : (Arrow.mk i □ Arrow.mk j).left.obj n) :
-      (e.hom.app n x).val = (Arrow.mk i □ Arrow.mk j).hom.app n x := by
-    simpa only [SSet.comp_app, Subfunctor.ι_app, types_comp_apply, TypeCat.ofHom_apply] using!
-      congrArg (fun f : (Arrow.mk i □ Arrow.mk j).left ⟶ B ⊗ L => f.app n x) left_comp
-  have mem_union : (b, l) ∈ U.obj n ↔
-      l ∈ Set.range (j.app n) ∨ b ∈ Set.range (i.app n) := by
-    simpa only [Subfunctor.range_obj] using
-      Subcomplex.mem_unionProd_iff (Subcomplex.range i) (Subcomplex.range j) (b, l)
+  let sq := Functor.PushoutObjObj.ofHasPushout (curriedTensor SSet.{u}) i j
+  have hP := sq.isPushout.app n
+  have hl (y : (B ⊗ K : SSet.{u}).obj n) : sq.ι.app n (sq.inl.app n y) = (y.1, j.app n y.2) :=
+    congrArg (fun f : (B ⊗ K : SSet.{u}) ⟶ B ⊗ L => f.app n y) sq.inl_ι
+  have hr (z : (A ⊗ L : SSet.{u}).obj n) : sq.ι.app n (sq.inr.app n z) = (i.app n z.1, z.2) :=
+    congrArg (fun f : (A ⊗ L : SSet.{u}) ⟶ B ⊗ L => f.app n z) sq.inr_ι
+  change (b, l) ∈ Set.range (sq.ι.app n) ↔ _
   constructor
   · rintro ⟨x, hx⟩
-    have hy := (e.hom.app n x).property
-    rw [image_eq x, hx] at hy
-    exact mem_union.mp hy
-  · intro h
-    let z : (U : SSet.{u}).obj n := ⟨(b, l), mem_union.mpr h⟩
-    refine ⟨e.inv.app n z, ?_⟩
-    rw [← image_eq]
-    change (((e.inv ≫ e.hom).app n) z).val = (b, l)
-    rw [e.inv_hom_id]
-    rfl
+    obtain ⟨y, rfl⟩ | ⟨z, rfl⟩ := Types.eq_or_eq_of_isPushout hP x
+    · left
+      rw [hl] at hx
+      exact ⟨y.2, (Prod.ext_iff.mp hx).2⟩
+    · right
+      rw [hr] at hx
+      exact ⟨z.1, (Prod.ext_iff.mp hx).1⟩
+  · rintro (⟨k, rfl⟩ | ⟨a, rfl⟩)
+    · exact ⟨sq.inl.app n (b, k), hl (b, k)⟩
+    · exact ⟨sq.inr.app n (a, l), hr (a, l)⟩
 
 end SSet

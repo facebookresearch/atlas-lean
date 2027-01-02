@@ -12,6 +12,7 @@ Eigenvalues, eigenspaces and characteristic polynomials of matrices and endomorp
 - [Sylvester and Lyapunov matrix equations](sylvester-and-lyapunov-matrix-equations/README.md)
 - [Trace dispersion of real symmetric matrices](trace-dispersion-of-real-symmetric-matrices/README.md)
 - [Generalized eigenspaces and nilpotent endomorphisms](generalized-eigenspaces-and-nilpotent-endomorphisms/README.md)
+- [Independence of maximal generalized eigenspaces](independent-max-gen-eigenspace.md)
 - [Eigenvalues of the inverse matrix](eigenvalues-of-the-inverse/README.md)
 - [Spectral radius, eigenvalue location and spectral variation](spectral-radius-eigenvalue-location-and-spectral-variation/README.md)
 - [Eigenvalues and eigenspaces](eigenvalues-and-eigenspaces/README.md)

@@ -57,19 +57,22 @@ private theorem coeff_lucas_of_roots {K : Type*} [Field K] {a b α β : K}
       one_mul, mul_left_comm B⁻¹ A B, PowerSeries.inv_mul_cancel B hB, mul_one, add_comm]
   rw [h, map_add, coeff_geometric α, coeff_geometric β]
 
-/-- **Binomial square of the Lucas generating function.** Let $K$ be a field of characteristic
-$0$, let $a, b \in K$, and let $g(x) = \sum_{n \ge 0} G_n x^n$ be a power series over $K$ with
-$g(x)(1 - ax - bx^2) = 2 - ax$. Then
+/-- **Binomial square of the Lucas generating function.** Let $K$ be a field (of any
+characteristic), let $a, b \in K$, and let $g(x) = \sum_{n \ge 0} G_n x^n$ be a power series over
+$K$ with $g(x)(1 - ax - bx^2) = 2 - ax$. Then
 
 $$g \odot g = \frac{2}{1 - ax} + g(2x),$$
 
 where $\odot$ is the binomial product, and
 $\sum_{k=0}^{n} \binom{n}{k} G_k G_{n-k} = 2a^n + 2^n G_n$ for every $n \ge 0$.
 
+Gessel and Kar state this for a field of characteristic $0$; that case is a special case of
+the statement here.
+
 Source: Ira M. Gessel and Ishan Kar, *Binomial Convolutions for Rational Power Series*,
 Journal of Integer Sequences 27 (2024), Article 24.1.3, Theorem 11 (`jis-2024-24.1.3-thm-11`). -/
 public theorem binomialProduct_lucasV_generatingFunction {K : Type*} [Field K]
-    [CharZero K] (a b : K) (g : PowerSeries K)
+    (a b : K) (g : PowerSeries K)
     (hg : g * (1 - C a * X - C b * X ^ 2) = 2 - C a * X) :
     binomialProduct g g = 2 * (1 - C a * X)⁻¹ + PowerSeries.rescale 2 g ∧
       ∀ n : ℕ, ∑ k ∈ Finset.range (n + 1),

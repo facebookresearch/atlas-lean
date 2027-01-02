@@ -10,14 +10,6 @@ $$\lim_{t \uparrow T} C(t, s) = (s - K)^+ = \max(s - K, 0).$$
 
 In particular the limit is $0$ at the money, $s = K$.
 
-## Depends on
-
-- [Black–Scholes price of a European call](../black-scholes-formula/black-scholes-call.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - N. Privault, *Notes on Stochastic Finance*, version of 2 May 2026, <https://personal.ntu.edu.sg/nprivault/MA5182/black-scholes-pde.pdf>, Chapter 6, Exercise 6.4 a) ii), p. 265 (the terminal condition at $t = T$ of the call formula); the terminal condition of the call problem (6.11), p. 237. The hypothesis $r > 0$ is the source's (Section 5.4, (5.16), p. 213 of the chapter <https://personal.ntu.edu.sg/nprivault/MA5182/continuous-time-model.pdf>).

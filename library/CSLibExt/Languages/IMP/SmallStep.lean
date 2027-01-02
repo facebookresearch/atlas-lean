@@ -132,63 +132,24 @@ theorem while_iff {guard : BExp} {body : Cmd} {state : State} {next : Config} :
 /-- **Determinism of IMP small-step semantics.** For all IMP configurations $x$, $y$, $z$, if
 $x$ steps to $y$ and $x$ steps to $z$ in one small step, then $y = z$. -/
 theorem deterministic {x y z : Config} (h1 : Step x y) (h2 : Step x z) : y = z := by
-  induction h1 generalizing z with
-  | assign =>
-      rw [assign_iff] at h2
-      exact h2.symm
-  | seqSkip =>
-      rw [seq_iff] at h2
-      rcases h2 with ⟨_, hnext⟩ | ⟨_, _, hstep, _⟩
-      · exact hnext.symm
-      · exact absurd hstep skip_not_step
-  | seqStep hstep ih =>
-      rw [seq_iff] at h2
-      rcases h2 with ⟨hskip, _⟩ | ⟨first'', state'', hstep2, hnext⟩
-      · subst hskip
-        exact absurd hstep skip_not_step
-      · have hEq := ih hstep2
-        rw [hnext]
-        cases hEq
-        rfl
-  | iteTrue hg =>
-      rw [ite_iff] at h2
-      rcases h2 with ⟨_, hnext⟩ | ⟨hgfalse, _⟩
-      · exact hnext.symm
-      · simp [hg] at hgfalse
-  | iteFalse hg =>
-      rw [ite_iff] at h2
-      rcases h2 with ⟨hgtrue, _⟩ | ⟨_, hnext⟩
-      · simp [hg] at hgtrue
-      · exact hnext.symm
-  | whileStep =>
-      rw [while_iff] at h2
-      exact h2.symm
+  induction h1 generalizing z <;> cases h2 <;> grind [skip_not_step]
 
 theorem exists_step {command : Cmd} {state : State} (h : command ≠ .skip) :
     ∃ next, Step (command, state) next := by
-  revert h
   induction command with
-  | skip =>
-      intro h
-      exact absurd rfl h
-  | assign name value =>
-      intro _
-      exact ⟨_, .assign state name value⟩
-  | seq first second ihFirst _ihSecond =>
-      intro _
+  | skip => exact absurd rfl h
+  | assign name value => exact ⟨_, .assign state name value⟩
+  | seq first second ihFirst _ =>
       by_cases hf : first = .skip
       · subst hf
         exact ⟨_, .seqSkip second state⟩
       · obtain ⟨⟨first', state'⟩, hstep⟩ := ihFirst hf
         exact ⟨_, .seqStep hstep⟩
-  | ite guard thenBranch elseBranch _ihThen _ihElse =>
-      intro _
+  | ite guard _ _ _ _ =>
       cases hguard : guard.eval state with
       | true => exact ⟨_, .iteTrue hguard⟩
       | false => exact ⟨_, .iteFalse hguard⟩
-  | «while» guard body _ihBody =>
-      intro _
-      exact ⟨_, .whileStep guard body state⟩
+  | «while» guard body _ => exact ⟨_, .whileStep guard body state⟩
 
 theorem terminal_iff {command : Cmd} {state : State} :
     (∀ next, ¬ Step (command, state) next) ↔ command = .skip := by
@@ -210,14 +171,8 @@ theorem single {x y : Config} (h : Step x y) : Steps x y :=
 
 theorem seq_congr {first first' : Cmd} {second : Cmd} {initial final : State}
     (h : Steps (first, initial) (first', final)) :
-    Steps (.seq first second, initial) (.seq first' second, final) := by
-  have key : ∀ {x y : Config}, Steps x y →
-      Steps (.seq x.1 second, x.2) (.seq y.1 second, y.2) := by
-    intro x y hxy
-    induction hxy with
-    | refl => exact .refl
-    | tail _hsteps hstep ih => exact ih.tail (.seqStep hstep)
-  exact key h
+    Steps (.seq first second, initial) (.seq first' second, final) :=
+  h.lift (p := Step) (fun c : Config => (.seq c.1 second, c.2)) fun _ _ => Step.seqStep
 
 theorem seq_skip {second : Cmd} {state : State} :
     Steps (.seq .skip second, state) (second, state) :=

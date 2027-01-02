@@ -82,7 +82,7 @@ example : ∀ t ∈ Set.Icc (3 : ℝ) 7, 0 < 9 - 2 * (t - 3) := by
       (by norm_num [γ, Real.norm_eq_abs]) t ⟨ht, by linarith⟩
   intro t ht
   exact (sampled_safety_margin_latency (X := ℝ × Bool) (ts := 3) (ε := 1) (v := 2) (τ := 4)
-    (by norm_num) (by norm_num) (by norm_num)).1 (fun s ↦ (γ s, true)) Prod.fst 10 herr
+    (by norm_num) (by norm_num)).1 (fun s ↦ (γ s, true)) Prod.fst 10 herr
       (by norm_num) t ⟨ht.1, by linarith [ht.2]⟩
 
 -- A client of the sharpness half obtains equality at each forward time,
@@ -90,7 +90,7 @@ example : ∀ t ∈ Set.Icc (3 : ℝ) 7, 0 < 9 - 2 * (t - 3) := by
 example : ∃ margin : ℝ → ℝ, |margin 8 - 9| = 11 ∧ margin 7 = 0 := by
   obtain ⟨margin, herr, hend⟩ :=
     (sampled_safety_margin_latency (X := ℝ) (ts := 3) (ε := 1) (v := 2) (τ := 4)
-      (by norm_num) (by norm_num) (by norm_num)).2
+      (by norm_num) (by norm_num)).2
   have herr8 := herr 8 (by norm_num)
   norm_num at herr8 hend
   exact ⟨margin, herr8, hend⟩

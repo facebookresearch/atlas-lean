@@ -76,67 +76,14 @@ private theorem norm_exp_unitary_le_one {n : ℕ}
     rw [heq, norm_zero]
     exact zero_le_one
 
-/-- Telescoping estimate for powers with factors of norm at most one,
-assuming nontriviality (so the C-star norm provides `NormOneClass`). -/
-private theorem norm_pow_sub_pow_le_aux_of_nontrivial {n : ℕ}
-    [Nontrivial (Matrix (Fin n) (Fin n) ℂ)]
-    (U V : Matrix (Fin n) (Fin n) ℂ)
-    (hU : ‖U‖ ≤ 1) (hV : ‖V‖ ≤ 1) (r : ℕ) :
-    ‖U ^ r - V ^ r‖ ≤ (r : ℝ) * ‖U - V‖ := by
-  induction r with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ, pow_succ]
-    have hid : U ^ k * U - V ^ k * V =
-        U ^ k * (U - V) + (U ^ k - V ^ k) * V := by
-      simp only [mul_sub, sub_mul]
-      abel
-    rw [hid]
-    have hUk : ‖U ^ k‖ ≤ 1 := by
-      have h1 : ‖U ^ k‖ ≤ ‖U‖ ^ k := by apply norm_pow_le
-      have h0 : 0 ≤ ‖U‖ := by positivity
-      have h2 : ‖U‖ ^ k ≤ 1 := by apply pow_le_one₀ h0 hU
-      exact h1.trans h2
-    have e1 : ‖U ^ k * (U - V)‖ ≤ 1 * ‖U - V‖ := by
-      have h : ‖U ^ k * (U - V)‖ ≤ ‖U ^ k‖ * ‖U - V‖ := by
-        apply norm_mul_le
-      have h' : ‖U ^ k‖ * ‖U - V‖ ≤ 1 * ‖U - V‖ :=
-        mul_le_mul_of_nonneg_right hUk (by positivity)
-      exact h.trans h'
-    have e2 : ‖(U ^ k - V ^ k) * V‖ ≤ ((k : ℝ) * ‖U - V‖) * 1 := by
-      have h : ‖(U ^ k - V ^ k) * V‖ ≤ ‖U ^ k - V ^ k‖ * ‖V‖ := by
-        apply norm_mul_le
-      have h1 : ‖U ^ k - V ^ k‖ * ‖V‖ ≤ ((k : ℝ) * ‖U - V‖) * ‖V‖ :=
-        mul_le_mul_of_nonneg_right ih (by positivity)
-      have hVk_nonneg : 0 ≤ (k : ℝ) * ‖U - V‖ := by positivity
-      have h2 : ((k : ℝ) * ‖U - V‖) * ‖V‖ ≤ ((k : ℝ) * ‖U - V‖) * 1 :=
-        mul_le_mul_of_nonneg_left hV hVk_nonneg
-      have h' : ‖U ^ k - V ^ k‖ * ‖V‖ ≤ ((k : ℝ) * ‖U - V‖) * 1 :=
-        h1.trans h2
-      exact h.trans h'
-    have h_add : ‖U ^ k * (U - V) + (U ^ k - V ^ k) * V‖ ≤
-        ‖U ^ k * (U - V)‖ + ‖(U ^ k - V ^ k) * V‖ := by
-      apply norm_add_le
-    have h_sum : ‖U ^ k * (U - V)‖ + ‖(U ^ k - V ^ k) * V‖ ≤
-        1 * ‖U - V‖ + ((k : ℝ) * ‖U - V‖) * 1 :=
-      add_le_add e1 e2
-    have h_le : ‖U ^ k * (U - V) + (U ^ k - V ^ k) * V‖ ≤
-        1 * ‖U - V‖ + ((k : ℝ) * ‖U - V‖) * 1 :=
-      h_add.trans h_sum
-    have h_eq : (1 : ℝ) * ‖U - V‖ + ((k : ℝ) * ‖U - V‖) * 1 =
-        (((k + 1 : ℕ)) : ℝ) * ‖U - V‖ := by
-      push_cast
-      ring
-    rw [h_eq] at h_le
-    exact h_le
-
 /-- Telescoping estimate for powers with factors of norm at most one. -/
 private theorem norm_pow_sub_pow_le_aux {n : ℕ}
     (U V : Matrix (Fin n) (Fin n) ℂ)
     (hU : ‖U‖ ≤ 1) (hV : ‖V‖ ≤ 1) (r : ℕ) :
     ‖U ^ r - V ^ r‖ ≤ (r : ℝ) * ‖U - V‖ := by
   by_cases hnt : Nontrivial (Matrix (Fin n) (Fin n) ℂ)
-  · exact norm_pow_sub_pow_le_aux_of_nontrivial U V hU hV r
+  · simpa only [max_eq_right (max_le hU hV), one_pow, mul_one] using
+      TrotterProductFormula.norm_pow_sub_pow_le U V r
   · rw [not_nontrivial_iff_subsingleton] at hnt
     have hUV : U = V := hnt.elim U V
     have hUVr : U ^ r = V ^ r := by rw [hUV]
@@ -144,35 +91,13 @@ private theorem norm_pow_sub_pow_le_aux {n : ℕ}
     have hnn : 0 ≤ (r : ℝ) * ‖U - V‖ := by positivity
     exact hnn
 
-/-- Powers of an exponential are exponentials of scalar multiples. -/
-private theorem exp_pow_eq {n : ℕ} (X : Matrix (Fin n) (Fin n) ℂ)
-    (k : ℕ) :
-    (NormedSpace.exp X) ^ k =
-      NormedSpace.exp (((k : ℕ) : ℂ) • X) := by
-  letI := NormedAlgebra.restrictScalars ℚ ℂ (Matrix (Fin n) (Fin n) ℂ)
-  induction k with
-  | zero =>
-    simp [pow_zero, NormedSpace.exp_zero]
-  | succ k ih =>
-    rw [pow_succ, ih]
-    have hcast : (((k + 1 : ℕ) : ℂ)) = (((k : ℕ) : ℂ)) + 1 := by
-      push_cast
-      ring
-    rw [hcast, add_smul, one_smul]
-    have hcomm : Commute ((((k : ℕ) : ℂ)) • X) X := by
-      show ((((k : ℕ) : ℂ)) • X) * X = X * ((((k : ℕ) : ℂ)) • X)
-      simp only [smul_mul_assoc, mul_smul_comm]
-    have hexp := NormedSpace.exp_add_of_commute hcomm
-    first | exact hexp.symm | exact hexp
-
 /-- The `r`-th power of a small exact step is the full evolution. -/
 private theorem exp_pow_small_step {n : ℕ}
     (H : Matrix (Fin n) (Fin n) ℂ) (t : ℝ) (r : ℕ) (hr : 0 < r) :
     (NormedSpace.exp (-(Complex.I * (((t / (r : ℝ)) : ℂ))) • H)) ^ r =
       NormedSpace.exp (-(Complex.I * (t : ℂ)) • H) := by
   letI := NormedAlgebra.restrictScalars ℚ ℂ (Matrix (Fin n) (Fin n) ℂ)
-  have hpow := exp_pow_eq (-(Complex.I * (((t / (r : ℝ)) : ℂ))) • H) r
-  rw [hpow]
+  rw [← NormedSpace.exp_nsmul, ← Nat.cast_smul_eq_nsmul ℂ]
   congr 1
   rw [← mul_smul]
   congr 1

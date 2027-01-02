@@ -33,6 +33,7 @@ Let $\mathcal{E}_g$ be the [g-expectation](g-expectation.md) of a driver $g$ wit
 
 - [Existence and uniqueness for BSDEs with Lipschitz generators](../bsde-exists-unique.md): uniqueness, used for constants and part 6.
 - [Comparison theorem for one-dimensional BSDEs](../bsde-comparison.md): monotonicity in part 1, and the domination in part 5.
+- [Translation invariance of g-expectations](translation-invariance-of-g-expectations.md): the constant-shift criterion and its prerequisite for $\mathcal{F}_t$-measurable shifts (part 4).
 - The proof uses the prerequisites listed under Expansion.
 
 ## Expansion
@@ -41,7 +42,6 @@ A sound expansion replaces this node by one result page for each of parts 1–6,
 
 - The strict comparison theorem for BSDEs, for the strict monotonicity in part 1.
 - The flow property of BSDE solutions at stopping times and the local property $\mathbf{1}_A y^X = y^{\mathbf{1}_A X}$ on $[t, T]$ for $A \in \mathcal{F}_t$, using $g(\cdot, y, 0) = 0$ (parts 2 and 3; the source takes these from Peng (1997)).
-- The characterization of translation invariance by the independence of $g$ from $y$ (part 4; the source takes it from Briand, Coquet, Hu, Mémin and Peng (2000), Subsection 4.2).
 - For part 5, writing $\mathcal{E}_g[X + \eta] - \mathcal{E}_g[X]$ as the initial value of the backward equation for the difference of the two solutions, whose driver $g(s, z_1) - g(s, z_2)$ is at most $\mu |z_1 - z_2|$, and comparing it with $\mathcal{E}_\mu[\eta]$ (Remark 4.1 of the source).
 
 ## Sources

@@ -16,6 +16,15 @@ $$
 
 Here the $p$th power of the norm is the sum of the $p$th powers of the $L^p$ norms of the function and of its $n$ weak partial derivatives.
 
+The identity for the weak partial derivatives also gives $\nabla(Eu)=E(\nabla u)$ almost everywhere, so the version of the norm built from the Euclidean length of the weak gradient is preserved too:
+
+$$
+\int_{\mathbb R^n} (|Eu|^p+|\nabla(Eu)|^p)\,dx
+=\int_{\Omega} (|u|^p+|\nabla u|^p)\,dx.
+$$
+
+**Proof.** Take smooth functions $u_k$ compactly supported in $\Omega$ that converge to $u$ in $W^{1,p}(\Omega)$. For any smooth, compactly supported test function $\varphi$ on $\mathbb R^n$ and coordinate $j$, integration by parts gives $\int_\Omega u_k\,\partial_j\varphi\,dx=-\int_\Omega (\partial_j u_k)\varphi\,dx$. Hölder's inequality passes both integrals to the limit, also for $p=1$, where $\varphi$ and its derivatives are bounded. Since $Eu=0$ off $\Omega$, the resulting identity on $\mathbb R^n$ identifies the weak derivative $D_j(Eu)$ with $E(D_j u)$. The zero extensions of $u$ and its weak derivatives belong to $L^p$, and integrating gives both norm equalities.
+
 ## Depends on
 
 - [W^{k,p}_0(U) and the dual of W^{1,p}_0(U)](../../sobolev-spaces-and-variational-foundations/zero-boundary-sobolev-space-wkp0.md)

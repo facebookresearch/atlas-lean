@@ -11,16 +11,6 @@ Let $K$ be a field of characteristic $0$ and let $f, g \in K[[x]]$ be D-finite f
 
 In each case, expressing the first $R + 1$ derivatives (for the corresponding order bound $R$) in the finite-dimensional spanning set and solving a homogeneous linear system over $K(x)$ computes an explicit annihilating differential operator.
 
-## Depends on
-
-- [D-finite formal power series](d-finite-formal-power-series.md)
-
-## Proof depends on
-
-- [D-finite formal power series](d-finite-formal-power-series.md)
-- [Leibniz rule for iterated derivations](../../../RingTheory/algebras-and-differentials/kahler-differentials-and-derivations/iterated-derivations-and-the-leibniz-rule/iterated-leibniz-rule/iterate-mul.md)
-- [Differentiating a formal integral](../../../RingTheory/formal-power-series/formal-differential-equations-and-cole-hopf-series/formal-causal-differential-equations/pderiv-p-integral.md)
-
 ## Sources
 
 - R. P. Stanley, "Differentiably finite power series," *European J. Combin.* 1 (1980), 175–188 (Theorem 2.3), <https://doi.org/10.1016/S0195-6698(80)80051-5>.

@@ -19,53 +19,51 @@ namespace CSLibExtTest.Complexity.NPComplete.ClickomaniaMemNP
 open MetaMathlibExt.BitstringEncoding
 open MetaMathlibExt.Complexity.NPComplete.Clickomania
 
--- A certificate for clicking the bottom block of the column `[1, 1]`: indices `[0, 1]`, bound `2`,
--- and one move with its marks, parents, prefix counts and the empty board after it.
-private def oneMove : List ℕ × ℕ × List ((ℕ × ℕ) × List (List ℕ) × List (List (ℕ × ℕ)) ×
-    List (List ℕ) × List ℕ × List (List ℕ)) :=
-  ([0, 1], 2, [((0, 0), [[1, 2]], [[(0, 0), (0, 0)]], [[0, 0, 0]], [0, 0], [])])
-
--- The verifier accepts it on the board `[[1, 1]]`.
-example : verify (bitEncode ([[1, 1]] : Board), bitEncode oneMove) = true := by
+-- The move that clicks the bottom block of the column `[1, 1]` accepts the board `[[1, 1]]`.
+example : verify ([[1, 1]], [[(0, 0), (0, 1)]]) = true := by
   decide +kernel
 
 -- On `[[1, 2]]` the two blocks have different colors, so the claimed group is invalid.
-example : verify (bitEncode ([[1, 2]] : Board), bitEncode oneMove) = false := by
+example : verify ([[1, 2]], [[(0, 0), (0, 1)]]) = false := by
   decide +kernel
 
--- Marking the clicked block alone is rejected: its group also holds the block above it.
-example : verify (bitEncode ([[1, 1]] : Board), bitEncode (([0, 1], 2,
-    [((0, 0), [[1, 0]], [[(0, 0), (0, 0)]], [[0, 0, 1]], [0, 1], [[1]])]) :
-    List ℕ × ℕ × List ((ℕ × ℕ) × List (List ℕ) × List (List (ℕ × ℕ)) × List (List ℕ) ×
-      List ℕ × List (List ℕ)))) = false := by
+-- Listing the clicked block alone is rejected: its group also holds the block above it.
+example : verify ([[1, 1]], [[(0, 0)]]) = false := by
+  decide +kernel
+
+-- A group of one block cannot be clicked.
+example : verify ([[1]], [[(0, 0)]]) = false := by
+  decide +kernel
+
+-- Every block of a group after the first is adjacent to an earlier one.
+example : verify ([[1, 1, 1]], [[(0, 0), (0, 1), (0, 2)]]) = true := by
+  decide +kernel
+
+example : verify ([[1, 1, 1]], [[(0, 0), (0, 2), (0, 1)]]) = false := by
+  decide +kernel
+
+-- The board must be a full rectangle.
+example : verify ([[1, 1], [1]], [[(0, 0), (0, 1), (1, 0)]]) = false := by
   decide +kernel
 
 -- Two linked moves on `[[1, 1, 1], [1, 2, 2]]`, the second one clicking `o₂`. Clicking the bottom
 -- block of column `0` removes the four blocks of color `1`, so column `0` disappears and the two
 -- blocks of color `2` fall, leaving `[[2, 2]]`; clicking its bottom block empties the board.
-private def linkedMoves (o₂ : ℕ × ℕ) : List ℕ × ℕ × List ((ℕ × ℕ) × List (List ℕ) ×
-    List (List (ℕ × ℕ)) × List (List ℕ) × List ℕ × List (List ℕ)) :=
-  ([0, 1, 2], 3,
-    [((0, 0), [[1, 2, 3], [2, 0, 0]], [[(0, 0), (0, 0), (0, 1)], [(0, 0), (0, 0), (0, 0)]],
-        [[0, 0, 0, 0], [0, 0, 1, 2]], [0, 0, 1], [[2, 2]]),
-      (o₂, [[1, 2]], [[(0, 0), (0, 0)]], [[0, 0, 0]], [0, 0], [])])
+private def linkedMoves (o₂ : ℕ × ℕ) : List (List (ℕ × ℕ)) :=
+  [[(0, 0), (0, 1), (0, 2), (1, 0)], [o₂, (0, 1)]]
 
-example : verify (bitEncode ([[1, 1, 1], [1, 2, 2]] : Board), bitEncode (linkedMoves (0, 0))) =
-    true := by
+example : play [[1, 1, 1], [1, 2, 2]] [(0, 0), (0, 1), (0, 2), (1, 0)] = [[2, 2]] := by
+  decide +kernel
+
+example : verify ([[1, 1, 1], [1, 2, 2]], linkedMoves (0, 0)) = true := by
   decide +kernel
 
 -- The second click may not use column `1`, which the first move removed.
-example : verify (bitEncode ([[1, 1, 1], [1, 2, 2]] : Board), bitEncode (linkedMoves (1, 0))) =
-    false := by
+example : verify ([[1, 1, 1], [1, 2, 2]], linkedMoves (1, 0)) = false := by
   decide +kernel
 
--- Malformed certificates: an unterminated frame, and a decodable certificate with no move.
-example : verify (bitEncode ([[1, 1]] : Board), [true]) = false := by
-  decide +kernel
-
-example : verify (bitEncode ([[1, 1]] : Board), bitEncode (([0, 1], 2, []) :
-    List ℕ × ℕ × List ((ℕ × ℕ) × List (List ℕ) × List (List (ℕ × ℕ)) × List (List ℕ) ×
-      List ℕ × List (List ℕ)))) = false := by
+-- A certificate with no move is rejected.
+example : verify ([[1, 1]], []) = false := by
   decide +kernel
 
 -- The verifier accepts no witness for a string that encodes no board.

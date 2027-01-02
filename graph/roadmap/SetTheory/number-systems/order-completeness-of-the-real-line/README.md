@@ -10,7 +10,6 @@ An upper bound can lie far above a set. Its supremum marks the threshold: moving
 
 - [Existence of suprema in the real line](real-supremum-existence.md)
 - [An ordered field](ordered-field.md)
-- [The least-upper-bound property](least-upper-bound-property.md)
 - [Greatest lower bound of a subset](greatest-lower-bound.md)
 - [Existence of infima in an order-complete field](infima-from-suprema.md)
 - [Existence of infima in the real line](real-infimum-existence.md)

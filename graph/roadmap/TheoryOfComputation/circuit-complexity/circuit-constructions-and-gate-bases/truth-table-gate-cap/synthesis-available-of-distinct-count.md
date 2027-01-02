@@ -9,4 +9,4 @@ constant if supplied by the signature, costs one; reading a wire is free.
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The bound that charges only newly realized wire functions is proved here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. The bound that charges only newly realized wire functions is proved here.

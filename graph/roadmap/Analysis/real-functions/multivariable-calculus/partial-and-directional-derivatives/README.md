@@ -2,6 +2,7 @@
 
 Partial and directional derivatives on Rⁿ, higher partials and their order, mean values on rectangles, and counterexamples about continuity and differentiability at the origin.
 
+- [Symmetry of the second Fréchet derivative](symmetry-of-the-second-fr-chet-derivative/README.md)
 - [Laplacian as a sum of second derivatives](laplacian-as-a-sum-of-second-derivatives/README.md)
 - [Rademacher’s theorem](rademacher-s-theorem/README.md)
 - [Partial derivatives and symmetry of mixed partials](partial-derivatives-and-symmetry-of-mixed-partia/README.md)

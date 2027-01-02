@@ -12,9 +12,11 @@ Prime absorbance asks what happens when an intersection of prime ideals is conta
 
 ## Topology and finiteness
 
-- [Two topological tests for prime absorbance](open-sets-and-flat-topology.md)
+- [Smallest Zariski neighborhoods and arbitrary intersections](smallest-zariski-neighborhoods-and-arbitrary-intersections.md)
+- [Noetherianity of the inverse topology detects prime absorbance](noetherianity-of-the-inverse-topology-detects-prime-absorbance.md)
 - [Two descending chain conditions from prime absorbance](descending-chains.md)
-- [Prime absorbance implies finitely many maximal ideals](finitely-many-maximal-ideals.md)
+- [Quasicompactness of the maximal ideal subspace](quasicompactness-of-the-maximal-ideal-subspace.md)
+- [Finiteness of the maximal spectrum under prime absorbance](finiteness-of-the-maximal-spectrum-under-prime-absorbance.md)
 
 ## Related results
 

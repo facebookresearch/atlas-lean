@@ -7,6 +7,8 @@ Polynomials and polynomial functions over finite fields: permutation polynomials
 - [Primitive polynomials over finite fields](primitive-polynomials-over-finite-fields/README.md)
 - [Searching for irreducible polynomials over GF(2)](searching-for-irreducible-polynomials-over-gf-2/README.md)
 - [Polynomial evaluation commutes with the Frobenius power](aeval-pow-card-eq-pow-card.md)
+- [Moore determinant](moore-determinant.md)
+- [The polynomial of a finite subspace as a quotient of Moore determinants](subspace-polynomial-by-moore-determinants.md)
 - [Pencil No Common Zero](exists-eval-add-ne-zero-of-no-common-roo.md)
 - [Local Permutation Polynomial](exists-local-permutation-polynomial-tota.md)
 - [Permutation Polynomial Roots Of Unity](is-permutation-polynomial-x-pow-mul-comp.md)

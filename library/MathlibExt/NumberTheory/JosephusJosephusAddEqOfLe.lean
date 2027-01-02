@@ -55,7 +55,7 @@ public theorem josephus_add_eq_of_le (k n m : ℕ) (hk : 2 ≤ k)
   | zero => simp
   | succ m ih =>
     rw [Nat.mul_succ] at h
-    rw [Nat.add_succ, MetaMathlibExt.josephus_succ k _ hk (by omega), ih (by omega),
+    rw [Nat.add_succ, MetaMathlibExt.josephus_succ k _, ih (by omega),
       Nat.mul_succ, Nat.mod_eq_of_lt (by omega)]
     omega
 
@@ -80,7 +80,7 @@ public theorem josephus_add_eq_sub_of_minimal (k n m : ℕ)
       MetaMathlibExt.josephus k n + k * m - (n + m) := by
   cases m with
   | zero =>
-    have hrange := (MetaMathlibExt.josephus_range k n hk hn).2
+    have hrange := (MetaMathlibExt.josephus_range k n hn).2
     simp only [Nat.mul_zero, Nat.add_zero] at hmin
     omega
   | succ m =>

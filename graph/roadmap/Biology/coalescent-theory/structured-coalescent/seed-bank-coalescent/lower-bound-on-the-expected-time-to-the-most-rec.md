@@ -9,16 +9,21 @@ $$\liminf_{n \to \infty} \frac{\mathbb E\, T_{\mathrm{MRCA}}[n]}{\log \log n} > 
 ## Depends on
 
 - [Seed-bank coalescent: active/dormant lineages](seed-bank-coalescent-active-dormant-lineages.md)
+- [Hitting time of a continuous-time Markov chain](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/hitting-times-of-finite-continuous-time-markov-c/ctmc-hitting-time.md)
 
-## Expansion
+## Proof depends on
 
-A sound expansion follows the source proof. Couple the block counts with a process built from a
-coloured seed-bank coalescent, in which an individual is coloured when its block leaves the seed bank,
-so that the comparison process reaches one block no later than the seed-bank coalescent. The number
-$A_n$ of blocks that enter the seed bank in the comparison process satisfies $A_n / \log n \to 2c$ in probability. Each of them
-must leave the seed bank before the sample can have one ancestor, and they leave independently at rate
-$cK$, so $T_{\mathrm{MRCA}}[n]$ is stochastically at least the extinction time of a pure death process
-with per-individual rate $cK$ started from $A_n$, whose expectation grows like $\log A_n$.
+- [Coloured seed-bank coalescent coupling](coloured-seed-bank-coalescent-coupling.md)
+- [Coupling inequalities and monotonicity of the coloured seed-bank coalescent](coloured-seed-bank-coalescent-dominance.md)
+- [Law of the driving step sequence of a Markov chain](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-input-measure.md)
+- [Non-explosion](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ae-tendsto-ctmc-jump-time.md)
+- [Competing exponential clocks](../../../../Probability/distributions/continuous/exponential-laws-hypoexponential-sums-competing-clocks/exponential-distribution/competing-exponential-clocks.md)
+- [The memoryless property characterizes the exponential law](../../../../Probability/distributions/continuous/exponential-laws-hypoexponential-sums-competing-clocks/exponential-distribution/memoryless-property-characterizes-the-exponential-law.md)
+- [Expectation of a sum of indicators](../../../../Probability/laws-of-large-numbers/strong-law-of-large-numbers/indicator-sums/integral-partial-sum-indicators.md)
+- [Variance of a sum of pairwise independent indicators is at most its mean](../../../../Probability/laws-of-large-numbers/strong-law-of-large-numbers/indicator-sums/variance-partial-sum-indicators-le.md)
+- [Chebyshev's inequality](../../../../Probability/moments/variances-and-covariances/chebyshev-s-inequality/meas-ge-le-variance-div-sq.md)
+- [Expected maximum of independent exponential random variables](../../../../Probability/distributions/continuous/exponential-laws-hypoexponential-sums-competing-clocks/integral-i-sup-of-has-law-exp-measure.md)
+- [Explicit harmonic error bound at integers](../../../../NumberTheory/special-numbers/harmonic-numbers/harmonic-numbers-and-the-euler-mascheroni-consta/abs-harmonic-sub-log-sub-euler-mascheron.md)
 
 ## Sources
 

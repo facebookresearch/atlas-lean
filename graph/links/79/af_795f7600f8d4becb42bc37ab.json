@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/space-and-time-complexity/exists-single-accept-configuration.md"}], "id": "af_795f7600f8d4becb42bc37ab", "object": [{"location": {"declaration": "Cslib.Complexity.ConfigurationGraph.exists_single_acceptConfiguration"}}]}

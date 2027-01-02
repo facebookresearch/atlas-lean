@@ -1,3 +1,4 @@
 # Powerloop Traced
 
-Full trace of CPython's `powerloop`, including whether its finite bound stopped.
+Final state of CPython's `powerloop` run for at most 64 iterations; `stopped` tells whether
+the loop reached its `break` within that bound.

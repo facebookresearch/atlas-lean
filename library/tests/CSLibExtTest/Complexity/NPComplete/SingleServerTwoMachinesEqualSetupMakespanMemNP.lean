@@ -14,8 +14,10 @@ import Mathlib.Data.Fin.VecNotation
 
 /-! # TWO PARALLEL MACHINES WITH A SINGLE SERVER, equal setups, makespan, belongs to NP: instances
 
-A yes-instance and a decodable no-instance through the decision problem, the verifier and the
-check on the certificate of a schedule, and the check on four bad certificates. -/
+The decision problem accepts the bound `8` and rejects `6` for two jobs with setup time `3`
+and processing times `1` and `2`. The decoded check accepts the schedule below and rejects
+the examples with overlapping setups, overlapping jobs on one machine, duplicate or missing
+tags, or a late completion. -/
 
 @[expose] public section
 
@@ -51,15 +53,15 @@ example : singleServerTwoMachinesEqualSetupMakespanDec
   · exact Finset.disjoint_left.mp hd (Finset.mem_Ico.2 ⟨le_rfl, by omega⟩)
       (Finset.mem_Ico.2 ⟨h, by omega⟩)
 
--- The certificate of the schedule above passes the check, and so does its raw form.
+-- The schedule above passes both with explicit rows and tags and with those built by `certOf`.
 example : check (3, [1, 2], 8) ([(false, 0, 3, 4), (true, 3, 6, 8)], [[], [true]]) = true := by
   decide
 
-example : verify (bitEncode ((3 : ℕ), [1, 2], (8 : ℕ)),
-    bitEncode (([(false, 0, 3, 4), (true, 3, 6, 8)], [[], [true]]) :
-      List Row × List (List Bool))) = true := by
-  simp only [verify, bitDecode_bitEncode, Option.isSome_some, Bool.true_and,
-    checkRaw_eq (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
+example : check (3, [1, 2], 8) (certOf 3 ![1, 2] ![0, 1] ![0, 3]) = true := by
+  decide
+
+-- A missing tag would truncate the list of pairs checked.
+example : check (3, [1, 2], 8) ([(false, 0, 3, 4), (true, 3, 6, 8)], [[]]) = false := by
   decide
 
 -- Overlapping setups, `[0, 3)` and `[2, 5)`, fail.

@@ -27,19 +27,6 @@ namespace MathlibExt.NumberTheory.Ramanujan.Part1Ch2
 
 namespace Entry1
 
-private lemma icc_one_eq_range (n : ℕ) (h : ℕ → ℝ) :
-    ∑ k ∈ Finset.Icc 1 n, h k = ∑ k ∈ Finset.range n, h (k + 1) := by
-  have h1 : Finset.Icc 1 n = Finset.Ico 1 (n + 1) := by
-    ext x
-    simp only [Finset.mem_Icc, Finset.mem_Ico]
-    omega
-  rw [h1, Finset.sum_Ico_eq_sum_range]
-  simp only [Nat.add_sub_cancel]
-  apply Finset.sum_congr rfl
-  intro k _
-  congr 1
-  omega
-
 /-- For every real `a` and natural `m`,
 $$\sum_{k=1}^{m+1} \frac{1}{a+1+k} = \sum_{k=1}^{m} \frac{1}{a+k} - \frac{1}{a+1}
   + \frac{1}{a+m+1} + \frac{1}{a+m+2}.$$ -/

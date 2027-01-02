@@ -24,3 +24,5 @@ Means, variances and covariances, among them the variance of a sum and Chebyshev
 - [Expected longest path duration in a network of jobs](expected-duration/README.md)
 - [Moment generating function bounds for bounded nonnegative variables](bounded-mgf/README.md)
 - [Bregman Mean Minimizer](integral-bregman-mean-le.md)
+- [Covariance bilinear forms](covariance-bilinear-forms/README.md)
+- [Exponential tilting and the moment-generating function](exponential-tilting-and-the-moment-generating-fu/README.md)

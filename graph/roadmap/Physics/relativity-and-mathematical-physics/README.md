@@ -19,3 +19,7 @@ Spacetime geometry, relativistic fields and the mathematical structures used to 
 - [Relativistic fields and black-hole mechanics](relativistic-fields-and-black-hole-mechanics/README.md)
 - [Canonical gravity and discrete spacetime](canonical-gravity-and-discrete-spacetime/README.md)
 - [Penrose abstract index and tensor diagrams](penrose-abstract-index-and-tensor-diagrams/README.md)
+- [Black hole uniqueness, topology and mechanics](black-hole-uniqueness-and-mechanics/README.md)
+- [Black hole dynamics, stability and quantum horizons](black-hole-dynamics-and-quantum-horizons/README.md)
+- [Relativistic kinetic theory and self-gravitating fluid PDEs](relativistic-matter-and-fluid-pdes/README.md)
+- [Asymptotic structure, gravitational radiation and Weyl classification](asymptotic-structure-and-weyl-classification/README.md)

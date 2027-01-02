@@ -449,63 +449,6 @@ private theorem greedy_block_bound
 -- Shared maximal-ergodic infrastructure (maximal ergodic theorem, `DickSet`
 -- and its basic lemmas) lives in `BirkhoffWanted`; see Birkhoff.lean.
 
-/-- N3a: integral of `φ - c` over the shared `DickSet` is nonnegative. -/
-private theorem setIntegral_kingmanDick_sub_nonneg
-    {α : Type*} [MeasurableSpace α] {μ : Measure α} [IsFiniteMeasure μ]
-    {T : α → α} (hT : MeasurePreserving T μ μ)
-    {φ : α → ℝ} (hφ : Measurable φ) (hφi : Integrable φ μ) (c : ℝ) :
-    0 ≤ ∫ x in BirkhoffWanted.DickSet T φ c, (φ x - c) ∂μ := by
-  have hDmeas : MeasurableSet (BirkhoffWanted.DickSet T φ c) :=
-    BirkhoffWanted.dick_measurable hT hφ c
-  have hiter : ∀ (k : ℕ) (x : α),
-      (T^[k] x ∈ BirkhoffWanted.DickSet T φ c) ↔ (x ∈ BirkhoffWanted.DickSet T φ c) :=
-    fun k x => BirkhoffWanted.dick_iter k x
-  set hfun : α → ℝ := (BirkhoffWanted.DickSet T φ c).indicator (fun y => φ y - c) with hfundef
-  have hm_h : Measurable hfun := Measurable.indicator (hφ.sub measurable_const) hDmeas
-  have hi_h : Integrable hfun μ :=
-    Integrable.indicator (hφi.sub (integrable_const c)) hDmeas
-  have hfundef' : ∀ y : α,
-      hfun y = (BirkhoffWanted.DickSet T φ c).indicator (fun y => φ y - c) y :=
-    fun y => rfl
-  have hsum_in : ∀ x : α, x ∈ BirkhoffWanted.DickSet T φ c → ∀ n : ℕ,
-      birkhoffSum T hfun n x = birkhoffSum T φ n x - n * c :=
-    fun x hx n => BirkhoffWanted.dick_sum_in _ hiter hfun hfundef' x hx n
-  have hsum_out : ∀ x : α, x ∉ BirkhoffWanted.DickSet T φ c → ∀ n : ℕ,
-      birkhoffSum T hfun n x = 0 :=
-    fun x hx n => BirkhoffWanted.dick_sum_out _ hiter hfun hfundef' x hx n
-  have hE : {x | ∃ n, 0 < birkhoffSum T hfun n x} = BirkhoffWanted.DickSet T φ c := by
-    ext x
-    constructor
-    · intro hx
-      obtain ⟨n, hn⟩ := hx
-      by_contra hxD
-      rw [hsum_out x hxD n] at hn
-      exact lt_irrefl 0 hn
-    · intro hx
-      have hxD : x ∈ BirkhoffWanted.DickSet T φ c := hx
-      rw [BirkhoffWanted.dick_mem] at hx
-      obtain ⟨q, hcq, hfreq⟩ := hx
-      obtain ⟨n, hn1, hnq⟩ := hfreq 1
-      refine ⟨n, ?_⟩
-      rw [hsum_in x hxD n]
-      have hnpos : (0 : ℝ) < (n : ℝ) := by
-        have h0n : 0 < n := Nat.lt_of_lt_of_le Nat.zero_lt_one hn1
-        exact_mod_cast h0n
-      have hqc : (0 : ℝ) < (q : ℝ) - c := sub_pos.mpr hcq
-      have hmul : (0 : ℝ) < (n : ℝ) * ((q : ℝ) - c) := mul_pos hnpos hqc
-      have heq : (n : ℝ) * (q : ℝ) - (n : ℝ) * c = (n : ℝ) * ((q : ℝ) - c) := by ring
-      linarith
-  have hmax := BirkhoffWanted.maximal_ergodic hT hm_h hi_h
-  rw [hE] at hmax
-  have hcongr : ∫ x in BirkhoffWanted.DickSet T φ c, hfun x ∂μ
-      = ∫ x in BirkhoffWanted.DickSet T φ c, (φ x - c) ∂μ := by
-    apply setIntegral_congr_ae hDmeas
-    filter_upwards with x
-    intro hx
-    exact Set.indicator_of_mem hx _
-  rw [hcongr] at hmax
-  exact hmax
-
 /-- N3b: weak maximal inequality for nonnegative `φ`. -/
 private theorem measure_kingmanDick_le
     {α : Type*} [MeasurableSpace α] {μ : Measure α} [IsProbabilityMeasure μ]
@@ -513,7 +456,7 @@ private theorem measure_kingmanDick_le
     {φ : α → ℝ} (hφ : Measurable φ) (hφi : Integrable φ μ) (hφnn : ∀ x, 0 ≤ φ x)
     {c : ℝ} (hc : 0 < c) :
     μ (BirkhoffWanted.DickSet T φ c) ≤ ENNReal.ofReal ((∫ x, φ x ∂μ) / c) := by
-  have h3a := setIntegral_kingmanDick_sub_nonneg hT hφ hφi c
+  have h3a := BirkhoffWanted.setIntegral_dickSet_sub_nonneg hT hφ hφi c
   have hconst : (∫ x in BirkhoffWanted.DickSet T φ c, c ∂μ)
       = c * (μ (BirkhoffWanted.DickSet T φ c)).toReal := by
     rw [setIntegral_const, Measure.real_def, smul_eq_mul]

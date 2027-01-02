@@ -15,6 +15,7 @@
 - [Instantiation commutes with the universal quantifier](instantiate-all.md)
 - [Truth of an instance](realize-instantiate-formula.md)
 - [Truth of a universal formula](realize-all-formula.md)
+- [The value of a term depends only on its variables](value-of-a-term-depends-only-on-its-variables.md)
 - [Truth depends only on the free variables](realize-congr.md)
 - [Substituting for the outermost bound variable of a term](subst-bound-term.md)
 - [Substituting for the outermost bound variable of a formula](subst-bound-formula.md)

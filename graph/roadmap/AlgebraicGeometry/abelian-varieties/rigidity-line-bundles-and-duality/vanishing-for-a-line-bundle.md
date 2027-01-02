@@ -12,11 +12,7 @@ $$H^r(A,L) \ne 0 \quad\Longleftrightarrow\quad r = i(L).$$
 
 ## Expansion
 
-For existence, identify the stabilizer locus with the support of the kernel of the associated
-homomorphism $\varphi_L \colon A \to A^\vee$ to the dual abelian variety, without assuming that
-$L$ is ample. For uniqueness, isolate the exclusion of two distinct degrees with nonzero
-cohomology over an algebraically closed field. The passage to an arbitrary field also needs
-the behaviour of the dimension of the stabilizer under extension of scalars.
+Check the non-ample case against the sources. The finite kernel makes $\varphi_L$ an isogeny, so $\chi(L)^2=\deg\varphi_L>0$ gives at least one nonzero cohomology group. Extend to an algebraic closure, preserving the dimension of the stabilizer. The difference map bound excludes two distinct nonvanishing degrees there. Field extension preserves and reflects nonvanishing by flat base change and faithfulness.
 
 ## Depends on
 
@@ -39,6 +35,8 @@ the behaviour of the dimension of the stabilizer under extension of scalars.
   for existence of a nonvanishing degree
 - [Standard results of coherent cohomology on projective varieties](../../birational-geometry/standard-results-of-coherent-cohomology.md),
   for flat base change in item 2
+- [Translation stabilizer and the kernel after field extension](translation-stabilizer-and-the-kernel-after-field-extension.md)
+- [A cohomology bound along the difference map](cohomology-bound-along-the-difference-map.md)
 
 ## Sources
 

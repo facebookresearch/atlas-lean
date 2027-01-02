@@ -162,12 +162,19 @@ private theorem metricCenter_map (E F : Type*) [PseudoMetricSpace E] [PseudoMetr
   simpa using congrArg e h
 
 private theorem metricCenter_unique (E : Type*) [PseudoMetricSpace E] (p q c d : E)
-    (hc : IsMetricCenter E p q c) (hd : IsMetricCenter E p q d) : c = d := hd.2 c hc.1
+    (hc : ∀ n, c ∈ metricCenterSets E p q n)
+    (hd : ∀ y, (∀ n, y ∈ metricCenterSets E p q n) → y = d) : c = d := hd c hc
 
 private theorem metricCenter_of_reflection (E : Type*) [MetricSpace E]
     (p q c : E) (e : E ≃ᵢ E) (hep : e p = q) (heq : e q = p)
-    (hd : ∀ x, dist x (e x) = 2 * dist x c)
-    (hc : dist p c + dist c q = dist p q) : IsMetricCenter E p q c := by
+    (hd : ∀ x ∈ metricCenterSets E p q 0, 2 * dist x c ≤ dist x (e x)) :
+    IsMetricCenter E p q c := by
+  have hc : dist p c + dist c q = dist p q := by
+    have h1 := hd p (show dist p p + dist p q = dist p q by simp)
+    have h2 := hd q (show dist p q + dist q q = dist p q by simp)
+    rw [hep] at h1
+    rw [heq, dist_comm q p, dist_comm q c] at h2
+    linarith [dist_triangle p c q]
   have hinv : ∀ n x, e x ∈ metricCenterSets E p q n ↔ x ∈ metricCenterSets E p q n := by
     intro n x
     have h := centerSets_mem_map E E e p q x n
@@ -180,7 +187,7 @@ private theorem metricCenter_of_reflection (E : Type*) [MetricSpace E]
       refine ⟨ih, fun x hx => ?_⟩
       have h := Metric.dist_le_diam_of_mem (centerSets_bounded E p q n)
         hx ((hinv n x).mpr hx)
-      rw [hd x] at h
+      have h2 := hd x (centerSets_subset E p q n hx)
       rw [dist_comm c x]
       linarith
   refine ⟨hmem, fun y hy => ?_⟩
@@ -285,12 +292,8 @@ private theorem reflection_center (p c : UpperHalfPlane) :
   have hfix : reflection c c = c := by
     apply dist_eq_zero.mp
     simpa only [dist_self, mul_zero, dist_comm] using reflection_double c c
-  apply metricCenter_of_reflection UpperHalfPlane p (reflection c p) c (reflection c) rfl
-    (reflection_involutive c p) (reflection_double c)
-  have heq : dist c (reflection c p) = dist p c := by
-    simpa only [hfix, dist_comm] using (reflection c).dist_eq c p
-  rw [heq, reflection_double]
-  ring
+  exact metricCenter_of_reflection UpperHalfPlane p (reflection c p) c (reflection c) rfl
+    (reflection_involutive c p) (fun x _ => (reflection_double c x).ge)
 
 private theorem exists_reflection (p q : UpperHalfPlane) :
     ∃ c, reflection c p = q := by
@@ -323,14 +326,14 @@ private theorem hyperbolic_centers (p q : UpperHalfPlane) :
     ∃! c, IsMetricCenter UpperHalfPlane p q c := by
   rcases exists_reflection p q with ⟨c, hc⟩
   refine ⟨c, hc ▸ reflection_center p c, fun d hd => ?_⟩
-  exact metricCenter_unique UpperHalfPlane p q d c hd (hc ▸ reflection_center p c)
+  exact metricCenter_unique UpperHalfPlane p q d c hd.1 (hc ▸ reflection_center p c).2
 
 private theorem hyperbolic_endpoints (p q : UpperHalfPlane) :
     ∃! x, IsMetricCenter UpperHalfPlane p x q := by
   refine ⟨reflection q p, reflection_center p q, fun x hx => ?_⟩
   rcases exists_reflection p x with ⟨c, hc⟩
   have h : c = q := metricCenter_unique UpperHalfPlane p x c q
-    (hc ▸ reflection_center p c) hx
+    (hc ▸ reflection_center p c).1 hx.2
   simpa only [h] using hc.symm
 
 private theorem normed_center (F : Type*) [NormedAddCommGroup F] [NormedSpace ℝ F]
@@ -339,23 +342,24 @@ private theorem normed_center (F : Type*) [NormedAddCommGroup F] [NormedSpace �
     (AffineIsometryEquiv.pointReflection ℝ (midpoint ℝ p q)).toIsometryEquiv
   · exact AffineIsometryEquiv.pointReflection_midpoint_left p q
   · exact AffineIsometryEquiv.pointReflection_midpoint_right p q
-  · intro x
-    change dist x (AffineIsometryEquiv.pointReflection ℝ (midpoint ℝ p q) x) = _
-    simpa only [dist_comm] using
-      AffineIsometryEquiv.dist_pointReflection_self_real (midpoint ℝ p q) x
-  · rw [dist_left_midpoint, dist_midpoint_right, Real.norm_two]
-    ring
+  · intro x _
+    change _ ≤ dist x (AffineIsometryEquiv.pointReflection ℝ (midpoint ℝ p q) x)
+    exact le_of_eq (by simpa only [dist_comm] using
+      (AffineIsometryEquiv.dist_pointReflection_self_real (midpoint ℝ p q) x).symm)
 
-private theorem reflection_map (F : Type*) [NormedAddCommGroup F] [NormedSpace ℝ F]
+private theorem reflection_map (F : Type*) [SeminormedAddCommGroup F] [NormedSpace ℝ F]
     (e : UpperHalfPlane ≃ᵢ F) (c p : UpperHalfPlane) :
     e (reflection c p) = AffineIsometryEquiv.pointReflection ℝ (e c) (e p) := by
+  let _ : NormedAddCommGroup F := NormedAddCommGroup.ofSeparation fun x hx => by
+    have h : dist (e.symm x) (e.symm 0) = 0 := by rw [e.symm.dist_eq, dist_zero_right, hx]
+    simpa using congrArg e (dist_eq_zero.mp h)
   have h : midpoint ℝ (e p) (e (reflection c p)) = e c :=
     metricCenter_unique F (e p) (e (reflection c p)) _ _
-      (normed_center F _ _)
-      (metricCenter_map UpperHalfPlane F e p (reflection c p) c (reflection_center p c))
+      (normed_center F _ _).1
+      (metricCenter_map UpperHalfPlane F e p (reflection c p) c (reflection_center p c)).2
   rw [← h, AffineIsometryEquiv.pointReflection_midpoint_left]
 
-private theorem affine_reflections_reverse (F : Type*) [NormedAddCommGroup F]
+private theorem affine_reflections_reverse (F : Type*) [SeminormedAddCommGroup F]
     [NormedSpace ℝ F] (p q r z : F) :
     AffineIsometryEquiv.pointReflection ℝ p
       (AffineIsometryEquiv.pointReflection ℝ q (AffineIsometryEquiv.pointReflection ℝ r z)) =
@@ -377,7 +381,7 @@ private theorem hyperbolic_reflections_not_reverse :
   norm_num [p, q, r, Complex.div_re, Complex.div_im, Complex.normSq_apply,
     Complex.inv_re, Complex.inv_im] at h'
 
-private theorem hyperbolic_not_normed (F : Type*) [NormedAddCommGroup F] [NormedSpace ℝ F] :
+private theorem hyperbolic_not_normed (F : Type*) [SeminormedAddCommGroup F] [NormedSpace ℝ F] :
     IsEmpty (UpperHalfPlane ≃ᵢ F) := by
   refine ⟨fun e => ?_⟩
   rcases hyperbolic_reflections_not_reverse with ⟨p, q, r, z, h⟩

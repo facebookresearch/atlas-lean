@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import MathlibExt.AlgebraicGeometry.GeneralCoefficientHyperdescentModels
+public import MathlibExt.AlgebraicGeometry.EtaleAmplitudeCocartesian
 
 /-!
 # Hypercomplete arc descent of the actual enhanced coefficient categories
@@ -40,19 +40,12 @@ variable (Λ : Type) [Ring Λ]
     EtaleComplexesPullbackCoherence.EtaleBaseChangeUnitSource Y)
   (C : CoefficientPseudofunctorSource Λ S U) (D : DerivedCoefficientFamily Λ S U C)
 
-/-- The same native fixed-amplitude family has all actual cocartesian transports. -/
-theorem_wanted native_amplitude_cocartesian (n : ℕ) :
-  CocartesianFibration (amplitudeProjection Λ S U C D n)
-
-/-- The generic native initial-index comparison is constructed before assuming any arc-cover condition. -/
+/--
+The generic native initial-index comparison is constructed before assuming any arc-cover condition.
+-/
 def_wanted native_constructible_hypercover_comparison {X : QcqsScheme}
     (H : SimplicialObject (Over X)) :
     HypercoverComparisonSource H (constructibleProjection Λ S U C D)
-
-/-- Its fixed-amplitude counterpart uses the same actual initial evaluation. -/
-def_wanted native_amplitude_hypercover_comparison {X : QcqsScheme}
-    (H : SimplicialObject (Over X)) (n : ℕ) :
-    HypercoverComparisonSource H (amplitudeProjection Λ S U C D n)
 
 /-- Theorem5.13 is a full categorical equivalence on every actual arc hypercover. -/
 theorem_wanted constructible_arc_hyperdescent [Finite Λ] {X : QcqsScheme}

@@ -17,7 +17,7 @@ import MathlibExt.Analysis.Calculus.IteratedDeriv.Rolle
 example : ∃ y ∈ Set.Icc (2 : ℝ) 2, iteratedDeriv 0 (fun x : ℝ => x - 2) y = 0 := by
   exact exists_iteratedDeriv_eq_zero_of_zeros 0 _ (fun _ => 2)
     (fun i j hij => (lt_irrefl i (Subsingleton.elim (α := Fin 1) j i ▸ hij)).elim)
-    (fun _ => sub_self _) (contDiff_id.sub contDiff_const)
+    (fun _ => sub_self _) (fun _ hk => absurd hk (Nat.not_lt_zero _))
 
 -- The three zeros -1, 0 and 1 give a zero of the second derivative.
 example : ∃ y ∈ Set.Icc (-1 : ℝ) 1, iteratedDeriv 2 (fun x : ℝ => x ^ 3 - x) y = 0 := by
@@ -28,7 +28,8 @@ example : ∃ y ∈ Set.Icc (-1 : ℝ) 1, iteratedDeriv 2 (fun x : ℝ => x ^ 3 
   have hzero (i : Fin 3) : nodes i ^ 3 - nodes i = 0 := by
     fin_cases i <;> norm_num [nodes]
   have h := exists_iteratedDeriv_eq_zero_of_zeros 2 (fun x : ℝ => x ^ 3 - x) nodes
-    hmono hzero ((contDiff_id.pow 3).sub contDiff_id)
+    hmono hzero (fun k _ =>
+      (((contDiff_id.pow 3).sub contDiff_id).continuous_iteratedDeriv k le_top).continuousOn)
   norm_num [nodes] at h
   exact h
 

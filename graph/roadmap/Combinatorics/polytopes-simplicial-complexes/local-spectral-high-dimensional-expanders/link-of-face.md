@@ -8,10 +8,6 @@ $$
 
 weighted by the conditional distribution $\Pi^{\tau}_{d-i-1}(\sigma \setminus \tau) \propto \Pi_d(\sigma)$ over top faces $\sigma \supseteq \tau$. The **underlying graph** of $X_\tau$ is its $1$-skeleton $(X_\tau(0), X_\tau(1))$ with edge weights $\Pi^{\tau}_1$; its random-walk operator $M_\tau$ moves from a vertex $u$ to a neighbour $v$ with probability proportional to the weight of the edge $\{u, v\}$. The link of the empty face $\emptyset \in X(-1)$ is $X$ itself.
 
-## Depends on
-
-- [Pure weighted simplicial complexes and their face distributions](pure-weighted-complex-2.md)
-
 ## Sources
 
 - H. Garland, "p-adic curvature and the cohomology of discrete subgroups of p-adic groups", Annals of Mathematics 97 (1973) 375-423.

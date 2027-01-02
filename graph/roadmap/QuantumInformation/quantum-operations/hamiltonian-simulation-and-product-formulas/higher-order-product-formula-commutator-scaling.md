@@ -25,6 +25,9 @@ This is an umbrella general-order theorem. A complete expansion adds pages for:
 - Iterative application of the integral Hadamard expansion (`e^{tX} Y e^{-tX}`) with explicit multi-index remainder terms (Childs–Su–Tran–Wiebe–Zhu 2021, Theorem 5 and Appendix C) to obtain the explicit constant $C_p$ from $\sum |a_{(\upsilon,\gamma)}|$.
 - Specialization to $k$-local lattice Hamiltonians, power-law decaying interactions, and electronic-structure Hamiltonians showing how $\tilde{\alpha}_{\mathrm{comm}}^{(p)}$ scales with system size $n$.
 
+- Prove that for operators $A_1, \dots, A_s, B$ and $\tau \in \mathbb R$, $e^{\tau A_s}\cdots e^{\tau A_1} B e^{-\tau A_1}\cdots e^{-\tau A_s} = C_0 + C_1\tau + \cdots + C_{p-1}\tau^{p-1} + \mathcal C(\tau)$ with $C_0, \dots, C_{p-1}$ independent of $\tau$ and $\|\mathcal C(\tau)\| \le \alpha_{\mathrm{comm}}(A_s, \dots, A_1, B)\,\frac{|\tau|^p}{p!}\,e^{2|\tau|\sum_k\|A_k\|}$, and $\|\mathcal C(\tau)\| \le \alpha_{\mathrm{comm}}(A_s, \dots, A_1, B)\,\frac{|\tau|^p}{p!}$ when every $A_k$ is anti-Hermitian, where $\alpha_{\mathrm{comm}}(A_s, \dots, A_1, B) = \sum_{q_1 + \cdots + q_s = p} \binom{p}{q_1\,\cdots\,q_s}\|\mathrm{ad}_{A_s}^{q_s}\cdots\mathrm{ad}_{A_1}^{q_1}B\|$ (Childs, Su, Tran, Wiebe and Zhu, 2021, Section III D, Theorem 5, equations (31)–(33), pp. 011020-11–011020-12).
+- Prove that a continuous operator-valued function $F$ on $\mathbb R$ with $p$ continuous derivatives satisfies $F(\tau) = O(\tau^p)$ if and only if $F(0) = F'(0) = \cdots = F^{(p-1)}(0) = 0$ (Childs, Su, Tran, Wiebe and Zhu, 2021, Appendix D, Lemma D.1, pp. 011020-29–011020-30).
+
 ## Depends on
 
 - [Higher-order Suzuki fractal product formulas](suzuki-fractal-product-formulas.md)
@@ -38,3 +41,4 @@ This is an umbrella general-order theorem. A complete expansion adds pages for:
 ## Sources
 
 - A. M. Childs, Y. Su, M. C. Tran, N. Wiebe and S. Zhu, *Theory of Trotter error with commutator scaling*, Phys. Rev. X 11 (2021), 011020, Theorems 5 and 6. <https://doi.org/10.1103/PhysRevX.11.011020>
+- Phys. Rev. X 11 (2021), 011020, publisher version read (open access).

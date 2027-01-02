@@ -33,7 +33,7 @@ namespace MathlibExt.NumberTheory.DucciWanted
 
 section Helpers
 
-open Finset Function Fin.NatCast
+open Finset Function
 
 variable {R : Type*} [Ring R] {p : ℕ}
 
@@ -107,23 +107,6 @@ private theorem difference_pow_dvd (hp : p.Prime) (k l : ℕ) (x : R)
 
 variable {m n : ℕ} [NeZero n]
 
-private def ducciShift (m n : ℕ) [NeZero n] : Module.End (ZMod m) (Fin n → ZMod m) :=
-  LinearMap.funLeft (ZMod m) (ZMod m) (fun i => i + 1)
-
-private theorem ducciShift_pow_apply (r : ℕ) (x : Fin n → ZMod m) (i : Fin n) :
-    (ducciShift m n ^ r) x i = x (i + (r : Fin n)) := by
-  induction r generalizing i with
-  | zero => simp [one_apply_eq_self]
-  | succ r ih =>
-    rw [pow_succ', mul_apply_eq_comp]
-    change (ducciShift m n ^ r) x (i + 1) = x (i + ((r + 1 : ℕ) : Fin n))
-    rw [ih, Nat.cast_add, Nat.cast_one, add_assoc, add_comm (1 : Fin n)]
-
-private theorem ducciShift_pow_length :
-    ducciShift m n ^ n = 1 := by
-  ext x i
-  simp [ducciShift_pow_apply]
-
 -- The geometric sum kills the transient part after e steps. On fixed vectors of T
 -- it acts by multiplication by d, which is invertible modulo m.
 private theorem period_of_difference [NeZero m] {d e : ℕ} (hd : d.Coprime m)
@@ -174,41 +157,6 @@ private theorem period_of_difference [NeZero m] {d e : ℕ} (hd : d.Coprime m)
   obtain ⟨β, hβ, hper⟩ := mem_periodicPts.mp (hinj.mem_periodicPts x)
   rw [← hD, ← pow_apply_eq_iterate]
   exact ⟨β, hβ, hper.map (show Semiconj Subtype.val step D from fun _ => rfl)⟩
-
-private theorem map_iterate_ducciBasic {d : ℕ} (f : ZMod m →+* ZMod d) (r : ℕ) (i : Fin n) :
-    f ((ducciMap m n)^[r] (ducciBasic m n) i) = (ducciMap d n)^[r] (ducciBasic d n) i := by
-  have hf : Semiconj (fun x i => f (x i)) (ducciMap m n) (ducciMap d n) := by
-    intro x
-    ext j
-    simp only [ducciMap_apply, map_add]
-  have hb : (fun i => f (ducciBasic m n i)) = ducciBasic d n := by
-    ext j
-    simp only [ducciBasic_apply]
-    split <;> simp
-  exact congrFun ((hf.iterate_right r) (ducciBasic m n)) i |>.trans (by rw [hb])
-
-private theorem ducci_iterate_eq_mul_iff {p d : ℕ} (hcop : p.Coprime d) {a b : ℕ} :
-    (ducciMap (p * d) n)^[a] (ducciBasic (p * d) n) =
-        (ducciMap (p * d) n)^[b] (ducciBasic (p * d) n) ↔
-      (ducciMap p n)^[a] (ducciBasic p n) = (ducciMap p n)^[b] (ducciBasic p n) ∧
-      (ducciMap d n)^[a] (ducciBasic d n) = (ducciMap d n)^[b] (ducciBasic d n) := by
-  let E := ZMod.chineseRemainder hcop
-  let f := (RingHom.fst (ZMod p) (ZMod d)).comp E.toRingHom
-  let g := (RingHom.snd (ZMod p) (ZMod d)).comp E.toRingHom
-  constructor
-  · intro h
-    exact ⟨funext fun i => by rw [← map_iterate_ducciBasic f, ← map_iterate_ducciBasic f, h],
-      funext fun i => by rw [← map_iterate_ducciBasic g, ← map_iterate_ducciBasic g, h]⟩
-  · rintro ⟨h₁, h₂⟩
-    ext i
-    apply E.injective
-    apply Prod.ext
-    · change f ((ducciMap (p * d) n)^[a] (ducciBasic (p * d) n) i) = _
-      exact (map_iterate_ducciBasic f a i).trans ((congrFun h₁ i).trans
-        (map_iterate_ducciBasic f b i).symm)
-    · change g ((ducciMap (p * d) n)^[a] (ducciBasic (p * d) n) i) = _
-      exact (map_iterate_ducciBasic g a i).trans ((congrFun h₂ i).trans
-        (map_iterate_ducciBasic g b i).symm)
 
 end Helpers
 

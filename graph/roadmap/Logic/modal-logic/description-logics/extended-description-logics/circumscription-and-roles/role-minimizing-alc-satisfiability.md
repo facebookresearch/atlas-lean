@@ -11,7 +11,7 @@ Given an ALC concept and a role-minimizing ALC cKB, there is no algorithm decidi
 ## Proof depends on
 
 - [Quadrant tiling is undecidable](../../../../../TheoryOfComputation/undecidable-problems/wang-tiles/quadrant-tiling/quadrant-tiling-is-undecidable.md)
-- [Quadrant tiling reduces to non-instance checking in role-minimizing ALC](quadrant-tiling-in-role-minimizing-alc.md)
+- [Quadrant tiling reduces to non-instance checking in role-minimizing ALC](quadrant-tiling-reduces-to-role-minimizing-alc-non-instance.md)
 - [Non-instance checking reduces to concept satisfiability in a cKB](non-instance-reduces-to-concept-satisfiability.md)
 - [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 

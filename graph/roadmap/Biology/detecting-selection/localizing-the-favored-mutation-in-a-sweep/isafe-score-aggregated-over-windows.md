@@ -1,14 +1,47 @@
 # iSAFE score aggregated over windows
 
-Let a large region (megabases) be covered by a set $W$ of overlapping windows of a fixed number of SNPs (for example $300$ SNPs with $50\%$ overlap). In each window compute the SAFE score of its own mutations and let $S_1$ be the set of the top-scoring mutation of each window. For a mutation $e$ and a window $w$, let $\Psi_{e,w} = \max\{\mathrm{SAFE}_w(e), 0\}$, where $\mathrm{SAFE}_w(e)$ is the SAFE score of $e$ after inserting site $e$ into the haplotypes of window $w$. Define the window weights and the **iSAFE score**
+Represent $n$ sampled haplotypes by a binary matrix $R$ with one row per haplotype and one
+column per site of a region, in genomic order. An entry is $1$ for the derived allele and $0$
+for the ancestral allele. Cover a region spanning several megabases by a set $W$ of overlapping
+windows of a fixed size. Akbari et al. use $300$ segregating sites per window with $50\%$ overlap.
+In each window choose one site with the highest
+[SAFE score](safe-score-from-haplotype-allele-frequency-scores.md) in that window, allowing
+any choice in a tie. Let $S_1$ be the set of chosen sites, counting a site chosen in several
+windows just once.
 
-$$\alpha(w) = \frac{\sum_{e \in S_1} \Psi_{e,w}}{\sum_{w' \in W} \sum_{e \in S_1} \Psi_{e,w'}}, \qquad \mathrm{iSAFE}(e) = \sum_{w \in W} \Psi_{e,w}\, \alpha(w),$$
+For a site $e$ and window $w$, compute $\mathrm{SAFE}_w(e)$ from the columns of $R$ in
+$w\cup\{e\}$, in genomic order. This inserts $e$ only if it is not already in $w$.
+Put $\Psi_{e,w}=\max\{\mathrm{SAFE}_w(e),0\}$. The selected sites determine the window
+weights $\alpha(w)$, but **every** site $e$ in the region, including those outside $S_1$,
+gets an **iSAFE score**:
 
-for every mutation $e$ of the region, including those outside $S_1$. Mutations are ranked by iSAFE. When the favored allele is near fixation (derived frequency $D_T > 0.9$ in the target population) and its maximum difference in derived allele frequency $\mathrm{MDDAF} = D_T - \min D_{NT}$ over non-target populations exceeds a calibrated cutoff ($0.78$ for human demography), outgroup haplotypes are added to make up $10\%$ of the sample so that the frequency is no longer at the boundary.
+$$
+\alpha(w) = \frac{\sum_{u \in S_1} \Psi_{u,w}}{\sum_{w' \in W} \sum_{u \in S_1} \Psi_{u,w'}},
+\qquad \mathrm{iSAFE}(e) = \sum_{w \in W} \Psi_{e,w}\,\alpha(w).
+$$
 
-## Depends on
+The formula takes $W$ and $S_1$ as inputs. It also accepts arbitrary sets of sites as windows
+and any set $S_1$. On a general binary matrix, no columns are filtered out. If no rows or all
+rows carry the derived allele at $e$ (including an empty sample), the missing SAFE score
+contributes $\Psi_{e,w}=0$. Empty sums and division by zero give zero. In particular, if $W$
+or $S_1$ is empty or all selected contributions vanish, every iSAFE score is zero.
 
-- [SAFE score from haplotype allele frequency scores](safe-score-from-haplotype-allele-frequency-scores.md)
+## Remarks
+
+The source's claims beyond the statement above.
+
+Akbari et al. rank mutations by iSAFE. To address fixation or near fixation, they compare a
+mutation's target frequency $D_T$ with its derived allele frequencies $D_{NT}(k)$ in non-target
+populations $k$. When $D_T>0.9$ and $\mathrm{MDDAF}=D_T-\min_k D_{NT}(k)$ exceeds a calibrated
+cutoff ($0.78$ in their human demographic model), they add random outgroup samples to make up
+$10\%$ of the combined sample. This is a choice of input data, not part of the weighted sum
+(Online Methods, pp. 7–8, equations (5)–(6)).
+
+Akbari et al. describe the expected effect of a shared genealogy, not a guarantee about any
+one sample (Online Methods, pp. 5–7). The normalization discussed below presupposes a positive
+weight denominator. The authors use neutral simulations for the significance calculation
+(pp. 7 and 9) and report the comparison with the composite of multiple signals (CMS) on p. 8
+and in Fig. 3a.
 
 ## Expansion
 
@@ -16,4 +49,8 @@ Recombination gives different windows different genealogies. Inserted into a win
 
 ## Sources
 
-- A. Akbari, J. J. Vitti, A. Iranmehr, M. Bakhtiari, P. C. Sabeti, S. Mirarab and V. Bafna, "Identifying the favored mutation in a positive selective sweep", *Nature Methods* 15 (2018), Online Methods Eqs. (4)–(6), <https://doi.org/10.1038/nmeth.4606> (PMC6231406).
+- A. Akbari, J. J. Vitti, A. Iranmehr, M. Bakhtiari, P. C. Sabeti, S. Mirarab and V. Bafna,
+  *Identifying the Favored Mutation in a Positive Selective Sweep*, Nature Methods 15 (2018),
+  279–282, [author manuscript PMC6231406, version 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC6231406/),
+  Online Methods, pp. 5–9, especially equations (4)–(6), and Fig. 3a. The conventions for
+  missing scores and zero denominators are extensions of the paper's formulas.

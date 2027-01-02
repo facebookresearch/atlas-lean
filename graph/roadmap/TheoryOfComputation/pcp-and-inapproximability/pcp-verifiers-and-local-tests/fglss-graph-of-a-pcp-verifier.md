@@ -1,10 +1,18 @@
 # FGLSS graph of a nonadaptive PCP verifier
 
-Let $V$ be a nonadaptive PCP verifier that on input $x$ uses $r$ random bits and queries positions $Q_\rho \subseteq \mathbb{N}$ on random string $\rho \in \{0,1\}^r$. A *view* is a pair $(\rho, a)$ where $a$ assigns a bit to each queried position of $Q_\rho$ (consistently, if a position is queried twice). The *FGLSS graph* $G_{V,x}$ has as vertices the accepting views, those $(\rho, a)$ with $V(x, \rho, a) = 1$, and joins two distinct views $(\rho, a)$ and $(\rho', a')$ by an edge when they assign different values to some common position (in particular distinct views with $\rho = \rho'$ are adjacent).
+Fix a bit string $x$ and a number $r \ge 0$ of random bits. A nonadaptive
+[PCP verifier](../../complexity-classes/time-and-space-complexity-classes/pcp.md)
+$V$ specifies, for each random string $\rho \in \{0,1\}^r$, a finite list of
+positions in $\mathbb{N}$ to query. Write $Q_\rho$ for the set of positions in this list.
 
-## Depends on
+A *view* is a pair $(\rho,a)$ with $a : Q_\rho \to \{0,1\}$. The verifier decides
+whether to accept from $x$, $\rho$ and the answers in query order. Repeated queries
+receive the same bit, and an empty query list gives an empty answer list.
 
-- [Probabilistically checkable proofs](../../complexity-classes/time-and-space-complexity-classes/pcp.md)
+The *FGLSS graph* $G_{V,x}$ has the accepting views as vertices. Two distinct vertices
+$(\rho,a)$ and $(\rho',a')$ are adjacent exactly when $a(p) \ne a'(p)$ for some
+$p \in Q_\rho \cap Q_{\rho'}$. In particular, [distinct vertices with the same random
+string are adjacent](fglss-graph-adj-of-coins-eq.md).
 
 ## Sources
 

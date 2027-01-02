@@ -13,17 +13,20 @@ Here an analytic subvariety is locally a common zero set of holomorphic function
 - [Zero Set](../../../../../Analysis/complex-analysis/several-complex-variables/analytic-nullstellensatz/zero-set.md): local common zeros of holomorphic germs, after translating the point to the origin.
 - [Closed set](../../../../../Topology/topological-spaces/open-and-closed-sets/closed-set.md)
 - [Fréchet derivative at a point](../../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
+- [Real-analytic functions on open subsets of $\mathbb R^n$](../../../../../Analysis/potential-theory/regularity-of-harmonic-functions/real-analytic-function.md): the defining function uses $2n$ real coordinates.
+- [Analytic sets](../../../../../AlgebraicGeometry/hodge-theory/k3-surfaces-hyperkahler-manifolds-and-kahler-cones/analytic-cycle-pairings/is-analytic-set.md): the linked definition uses finitely many local equations in charts. Lebl’s Definition 6.5.1 allows an arbitrary family at each point of the ambient open set.
 
 ## Proof depends on
 
+- [Local polarization of a real-analytic defining function](polarization-of-a-real-analytic-defining-function.md): the product domain $U\times U^*$ is chosen at $p$, before the germ at $q$.
+- [Segre variety of a real-analytic hypersurface](segre-variety.md): the intersections use representatives in $U$, not just germs at the parameters.
+- [Uniqueness of holomorphic functions on the conjugate diagonal](uniqueness-on-the-conjugate-diagonal.md): for the passage from paired parameters to independent ones.
 - [Identity theorem for holomorphic maps](../identity-and-open-mapping-theorems-for-holomorph/holomorphic-identity-on-connected-comple.md): on a regular parametrized patch the complexified defining equation vanishes for independent holomorphic and conjugate parameters. The proof then intersects the Segre sets $\{z\in U:R(z,\bar a)=0\}$, first over that patch and then over the resulting intersection; conjugate symmetry yields a variety inside $M$.
 
 ## Expansion
 
-Attach polarization of the real-analytic defining function and the passage from a regular parametrized patch to all local branches of an arbitrary germ in the proof of Theorem 6.8.5, p. 201.
+Write $r(z,\zeta)$ for the polarization on $U\times U^*$. Any shrinking of the polydisc $U$ at $p$ needed for the Segre construction (Lebl, §6.8, p. 198) must precede the choice of $q$ and $(X,q)$. The remaining steps in Theorem 6.8.5 include passing from a regular parametrized patch to all local branches of an arbitrary germ without changing $U$.
 
-- Prove that every point $p\in M$ has a polydisc $U$ centered at $p$ on which a real-valued real-analytic defining function $r$ of $M$ is the restriction to $\{(z,\bar z):z\in U\}$ of a holomorphic function $r(z,\zeta)$ on $U\times U^*$, where $U^*=\{\bar z:z\in U\}$, and that this holomorphic extension is unique (Lebl, 2026, Section 3.1, Lemma 3.1.4, the discussion after it and Proposition 3.1.5, pp. 106–107).
-- Define, for such $U$ and $r$ and a point $q\in U$, the *Segre variety* $\Sigma_q(U,r)=\{z\in U:r(z,\bar q)=0\}$ (Lebl, 2026, Section 6.8, p. 198).
 - Prove that if $X\subseteq M\cap U$ is the image of a connected open set $V\subseteq\mathbb C^k$ under a holomorphic map, then $r(z,\bar\zeta)=0$ for all $z,\zeta\in X$ (stated without proof in Lebl, 2026, Section 6.8, proof of Theorem 6.8.5, p. 201).
 - Prove that for every set $A\subseteq U$ the intersection $\bigcap_{a\in A}\Sigma_a(U,r)$ is a complex analytic subvariety of $U$ (stated without proof in Lebl, 2026, Section 6.8, proof of Theorem 6.8.5, p. 201, and Section 6.5, Definition 6.5.1, p. 182).
 - Prove that if $X\subseteq U$ and $r(z,\bar\zeta)=0$ for all $z,\zeta\in X$, then $Y'=\bigcap_{a\in X}\Sigma_a(U,r)$ and $Y=\bigcap_{a\in Y'}\Sigma_a(U,r)$ satisfy $X\subseteq Y\subseteq Y'$ and $Y\subseteq M$ (Lebl, 2026, Section 6.8, proof of Theorem 6.8.5, p. 201).
@@ -32,3 +35,4 @@ Attach polarization of the real-analytic defining function and the passage from 
 ## Sources
 
 - Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §6.8, Theorem 6.8.5 and proof, p. 201; the complexified defining function and Segre representatives are described on pp. 198–199; germ containment is defined in Definition 6.1.3 and the discussion on p. 168.
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf#page=106), v4.5 (December 9, 2026), §3.1, Lemma 3.1.4, the product-polydisc construction and Proposition 3.1.5, pp. 106–107 (polarization and uniqueness); §6.5, Definition 6.5.1, p. 182 and the discussion of families of equations on p. 183; §6.8, definition of $\Sigma_q(U,r)$, p. 198, and its use in the proof of Theorem 6.8.5, p. 201.

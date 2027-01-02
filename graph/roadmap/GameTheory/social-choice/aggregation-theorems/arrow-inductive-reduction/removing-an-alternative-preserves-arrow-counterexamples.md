@@ -1,21 +1,20 @@
 # Removing an alternative preserves counterexamples to Arrow's theorem
 
-Let $n \ge 2$ and $m \ge 3$. Call a social welfare function for a finite set $N$ of voters and a finite set $O$ of alternatives a map from profiles of strict linear orders on $O$ (one per voter) to strict linear orders on $O$. If there is a social welfare function for $n$ voters and $m + 1$ alternatives that is unanimous (Pareto), independent of irrelevant alternatives and not dictatorial, then there is a social welfare function for the same $n$ voters and $m$ alternatives with the same three properties.
+Let $N$ be any set of voters, possibly empty or infinite. Let $O$ and $O'$ be finite sets of alternatives with $|O'| \ge 3$ and $|O| = |O'| + 1$.
+
+For either set of alternatives, a [social welfare function](../../arrow-s-impossibility-theorem/social-welfare-function.md) assigns a strict total order (the social ranking) to every profile of strict total orders, one per voter. Consider three conditions:
+
+- **[Pareto](../../arrow-s-impossibility-theorem/is-pareto.md):** For every profile and all alternatives $a,b$, if all voters rank $a$ above $b$, so does the social ranking.
+- **[Independence of irrelevant alternatives](../../arrow-s-impossibility-theorem/is-iia.md):** For any two profiles and all alternatives $a,b$, if each voter ranks $a$ above $b$ in the first profile exactly when they do in the second, the same holds for the two social rankings.
+- **Non-[dictatorship](../../arrow-s-impossibility-theorem/is-dictatorial.md):** No voter has the property that at every profile and for all alternatives $a,b$, whenever that voter ranks $a$ above $b$, so does the social ranking.
+
+If there is a social welfare function satisfying all three conditions for voters $N$ and alternatives $O$, then there is one satisfying all three for the same voters $N$ and alternatives $O'$.
 
 ## Remarks
 
-The source constructs the new function explicitly in the proof of Lemma 1; that construction is not stated here.
+The source's claims beyond the statement above.
 
-## Depends on
-
-- [Social welfare function](../../arrow-s-impossibility-theorem/social-welfare-function.md)
-- [Pareto condition](../../arrow-s-impossibility-theorem/is-pareto.md)
-- [Independence of irrelevant alternatives](../../arrow-s-impossibility-theorem/is-iia.md)
-- [Dictatorial social welfare function](../../arrow-s-impossibility-theorem/is-dictatorial.md)
-
-## Proof depends on
-
-None beyond the statement prerequisites; the proof of Lemma 1 constructs the new function and checks the three conditions directly.
+Lin and Tang consider a finite set of $n \ge 2$ voters (AAAI 2008, Lemma 1). The source constructs the new function explicitly in the proof of Lemma 1; that construction is not stated here.
 
 ## Sources
 

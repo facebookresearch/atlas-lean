@@ -30,11 +30,17 @@ open Matrix MeasureTheory
 
 variable {n : ℕ}
 
-/-- **Ellipsoids have positive volume.** For positive definite `A`, `vol E(a, A) ≠ 0`. -/
-theorem volume_ellipsoid_ne_zero {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.PosDef) (a : Fin n → ℝ) :
+/-- **Ellipsoids have positive volume.** For every matrix `A` and centre `a`, `vol E(a, A) ≠ 0`:
+`E(a, A)` contains the open set `{x : (x - a)ᵀ A⁻¹ (x - a) < 1}`, which contains `a`. The positive
+definite case, where `vol E(a, A) = √(det A) · vol E(0, I)`, is a special case. -/
+theorem volume_ellipsoid_ne_zero {A : Matrix (Fin n) (Fin n) ℝ} (a : Fin n → ℝ) :
     volume (ellipsoid a A) ≠ 0 := by
-  rw [volume_ellipsoid hA]
-  exact mul_ne_zero (by simpa using hA.det_pos) volume_unitEllipsoid_pos.ne'
+  have ho : IsOpen {x : Fin n → ℝ | (x - a) ⬝ᵥ (A⁻¹ *ᵥ (x - a)) < 1} :=
+    isOpen_lt (by fun_prop) continuous_const
+  have hpos := ho.measure_pos volume ⟨a, by simp⟩
+  have hsub : {x : Fin n → ℝ | (x - a) ⬝ᵥ (A⁻¹ *ᵥ (x - a)) < 1} ⊆ ellipsoid a A :=
+    fun x hx => (show (x - a) ⬝ᵥ (A⁻¹ *ᵥ (x - a)) < 1 from hx).le
+  exact (hpos.trans_le (measure_mono hsub)).ne'
 
 /-- **Ellipsoids have finite volume.** For positive definite `A`, `vol E(a, A) ≠ ∞`. -/
 theorem volume_ellipsoid_ne_top {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.PosDef) (a : Fin n → ℝ) :
@@ -67,10 +73,10 @@ theorem ellipsoidRun_invariant (hn : 2 ≤ n) {P : Set (Fin n → ℝ)} {a c : �
     obtain ⟨hAk, hPk, hvk⟩ := ih fun j hj => hout j (Nat.lt_succ_of_lt hj)
     obtain ⟨hc, hsep, ha, hA⟩ := hstep k (hout k (Nat.lt_succ_self k))
     refine ⟨?_, ?_, ?_⟩
-    · rw [hA]; exact nextMatrix_posDef hn hAk hc
+    · rw [hA]; exact nextMatrix_posDef hn hAk
     · intro x hx
       rw [ha, hA]
-      exact halfEllipsoid_subset_nextEllipsoid hn hAk (a k) hc ⟨hPk hx, hsep x hx⟩
+      exact halfEllipsoid_subset_nextEllipsoid hAk (a k) ⟨hPk hx, hsep x hx⟩
     · rw [ha, hA]
       refine (volume_nextEllipsoid_lt hn hAk (a k) hc).le.trans ?_
       calc ENNReal.ofReal (Real.exp (-1 / (2 * ((n : ℝ) + 1)))) * volume (ellipsoid (a k) (A k))
@@ -105,7 +111,7 @@ theorem ellipsoidRun_finds_point (hn : 2 ≤ n) {P : Set (Fin n → ℝ)} {a c :
       volume (ellipsoid (a 0) (A 0)) <
       ENNReal.ofReal (Real.exp (-(N : ℝ) / (2 * ((n : ℝ) + 1)))) *
       volume (ellipsoid (a 0) (A 0)) := by
-    apply ENNReal.mul_lt_mul_left (volume_ellipsoid_ne_zero hA0 _) (volume_ellipsoid_ne_top hA0 _)
+    apply ENNReal.mul_lt_mul_left (volume_ellipsoid_ne_zero _) (volume_ellipsoid_ne_top hA0 _)
     rw [ENNReal.ofReal_lt_ofReal_iff (Real.exp_pos _), Real.exp_lt_exp]
     have : (0 : ℝ) < 2 * ((n : ℝ) + 1) := by positivity
     rw [div_lt_div_iff_of_pos_right this]

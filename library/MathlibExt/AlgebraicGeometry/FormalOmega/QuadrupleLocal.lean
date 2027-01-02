@@ -51,54 +51,6 @@ variable [IsFractionRing 𝒪 K] {π : 𝒪}
 variable {M' M : FullLattice 𝒪 K} (d : DeligneDatum (K := K) π B)
 
 omit [IsFractionRing 𝒪 K] in
-private theorem isOpen_setOf_mem_loc₀ (hle : M'.1 ≤ M.1) (v : Fin 2 → K) :
-    IsOpen {x : PrimeSpectrum B | v ∈ (loc₀ d hle x).1.1} := by
-  by_cases hv' : v ∈ M'.1
-  · have : {x : PrimeSpectrum B | v ∈ (loc₀ d hle x).1.1} = Set.univ := by
-      ext x; simp only [Set.mem_ofPred_eq, Set.mem_univ, iff_true]
-      by_cases hx : x ∈ S0 d (M := M) hle
-      · rw [loc₀_fst_of_mem d hle hx]; exact hv'
-      · rw [loc₀_fst_of_not_mem d hle hx]; exact hle hv'
-    rw [this]; exact isOpen_univ
-  · by_cases hv : v ∈ M.1
-    · have : {x : PrimeSpectrum B | v ∈ (loc₀ d hle x).1.1} = (S0 d (M := M) hle)ᶜ := by
-        ext x; simp only [Set.mem_ofPred_eq, Set.mem_compl_iff]
-        by_cases hx : x ∈ S0 d (M := M) hle
-        · rw [loc₀_fst_of_mem d hle hx]; exact ⟨fun h => absurd h hv', fun h => absurd hx h⟩
-        · rw [loc₀_fst_of_not_mem d hle hx]; exact ⟨fun _ => hx, fun _ => hv⟩
-      rw [this]; exact (isClosed_S0 d hle).isOpen_compl
-    · have : {x : PrimeSpectrum B | v ∈ (loc₀ d hle x).1.1} = ∅ := by
-        ext x; simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
-        by_cases hx : x ∈ S0 d (M := M) hle
-        · rw [loc₀_fst_of_mem d hle hx]; exact hv'
-        · rw [loc₀_fst_of_not_mem d hle hx]; exact hv
-      rw [this]; exact isOpen_empty
-
-private theorem isOpen_setOf_mem_loc₁ (hπ : Irreducible π)
-    (hπM : ∀ v ∈ M.1, algebraMap 𝒪 K π • v ∈ M'.1)
-    (v : Fin 2 → K) : IsOpen {x : PrimeSpectrum B | v ∈ (loc₁ d hπ hπM x).1.1} := by
-  by_cases hv : v ∈ M.1
-  · have : {x : PrimeSpectrum B | v ∈ (loc₁ d hπ hπM x).1.1} = Set.univ := by
-      ext x; simp only [Set.mem_ofPred_eq, Set.mem_univ, iff_true]
-      by_cases hx : x ∈ S1 d hπ hπM
-      · rw [loc₁_fst_of_mem d hπ hπM hx]; exact hv
-      · rw [loc₁_fst_of_not_mem d hπ hπM hx]; exact le_Mpi hπ hπM hv
-    rw [this]; exact isOpen_univ
-  · by_cases hv' : v ∈ (Mpi (K := K) hπ M').1
-    · have : {x : PrimeSpectrum B | v ∈ (loc₁ d hπ hπM x).1.1} = (S1 d hπ hπM)ᶜ := by
-        ext x; simp only [Set.mem_ofPred_eq, Set.mem_compl_iff]
-        by_cases hx : x ∈ S1 d hπ hπM
-        · rw [loc₁_fst_of_mem d hπ hπM hx]; exact ⟨fun h => absurd h hv, fun h => absurd hx h⟩
-        · rw [loc₁_fst_of_not_mem d hπ hπM hx]; exact ⟨fun _ => hx, fun _ => hv'⟩
-      rw [this]; exact (isClosed_S1 d hπ hπM).isOpen_compl
-    · have : {x : PrimeSpectrum B | v ∈ (loc₁ d hπ hπM x).1.1} = ∅ := by
-        ext x; simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
-        by_cases hx : x ∈ S1 d hπ hπM
-        · rw [loc₁_fst_of_mem d hπ hπM hx]; exact hv
-        · rw [loc₁_fst_of_not_mem d hπ hπM hx]; exact hv'
-      rw [this]; exact isOpen_empty
-
-omit [IsFractionRing 𝒪 K] in
 private theorem Pi0_mkQ_tmul (hle : M'.1 ≤ M.1) (b : B) (v : Fin 2 → K) (hv : v ∈ M'.1) :
     Pi0 d hle ((d.line M').mkQ (b ⊗ₜ[𝒪] (⟨v, hv⟩ : ↥M'.1))) = (d.line M).mkQ
         (b ⊗ₜ[𝒪] (⟨v, hle hv⟩ : ↥M.1)) := by
@@ -201,10 +153,6 @@ private theorem exists_section_of_bijective {P Q : Type} [AddCommGroup P] [Modul
           dvd_mul_right g _, ?_⟩
     rw [map_smul, map_smul, hu, mul_smul, mul_smul]
 
-omit [Algebra 𝒪 K] [IsFractionRing 𝒪 K] in
-private theorem one_notMem (x : PrimeSpectrum B) : (1 : B) ∉ x.asIdeal := fun h =>
-  x.isPrime.ne_top ((Ideal.eq_top_iff_one _).mpr h)
-
 omit [IsFractionRing 𝒪 K] in
 private theorem u₀_continuous_loc (hle : M'.1 ≤ M.1) (x : PrimeSpectrum B) (v : Fin 2 → K)
     (hvx : v ∈ (loc₀ d hle x).1.1) :
@@ -218,7 +166,8 @@ private theorem u₀_continuous_loc (hle : M'.1 ≤ M.1) (x : PrimeSpectrum B) (
     · rw [loc₀_fst_of_mem d hle hx] at hvx; exact hle hvx
     · rw [loc₀_fst_of_not_mem d hle hx] at hvx; exact hvx
   by_cases hv' : v ∈ M'.1
-  · refine ⟨1, (d.line M').mkQ ((1 : B) ⊗ₜ[𝒪] (⟨v, hv'⟩ : ↥M'.1)), one_notMem x, fun y hy => ?_⟩
+  · refine ⟨1, (d.line M').mkQ ((1 : B) ⊗ₜ[𝒪] (⟨v, hv'⟩ : ↥M'.1)), x.isPrime.one_notMem,
+      fun y hy => ?_⟩
     have hvy : v ∈ (loc₀ d hle y).1.1 := by
       by_cases hy0 : y ∈ S0 d (M := M) hle
       · rw [loc₀_fst_of_mem d hle hy0]; exact hv'
@@ -262,7 +211,8 @@ private theorem u₁_continuous_loc (hπ : Irreducible π)
     · rw [loc₁_fst_of_not_mem d hπ hπM hx] at hvx; exact hvx
   have hvπ : algebraMap 𝒪 K π • v ∈ M'.1 := smul_mem_of_mem_Mpi hπ M' v hvP
   by_cases hvM : v ∈ M.1
-  · refine ⟨1, (d.line M).mkQ ((1 : B) ⊗ₜ[𝒪] (⟨v, hvM⟩ : ↥M.1)), one_notMem x, fun y hy => ?_⟩
+  · refine ⟨1, (d.line M).mkQ ((1 : B) ⊗ₜ[𝒪] (⟨v, hvM⟩ : ↥M.1)), x.isPrime.one_notMem,
+      fun y hy => ?_⟩
     have hvy : v ∈ (loc₁ d hπ hπM y).1.1 := by
       by_cases hy1 : y ∈ S1 d hπ hπM
       · rw [loc₁_fst_of_mem d hπ hπM hy1]; exact hvM
@@ -378,10 +328,8 @@ private theorem hasDetIndex₁_loc (hπ : Irreducible π) (hle : M'.1 ≤ M.1)
     (hx : LinearMap.range (Pi1 d hπ hπM) ≤ x.asIdeal • (⊤ : Submodule B (T0 d M'))) :
     HasDetIndex π (loc₁ d hπ hπM x).1.1 (-1) := by
   rw [loc₁_fst_of_mem d hπ hπM hx]
-  have hπle : latticeMap (scalarGL (unitOfNeZero (K := K) hπ.ne_zero)) M.1 ≤ M'.1 := by
-    intro v hv
-    obtain ⟨w, hw, rfl⟩ := mem_latticeMap_scalarGL.mp hv
-    rw [unitOfNeZero_coe]; exact hπM w hw
+  have hπle : latticeMap (scalarGL (unitOfNeZero (K := K) hπ.ne_zero)) M.1 ≤ M'.1 :=
+    act_piUnit_le hπ hπM
   have hne : latticeMap (scalarGL (unitOfNeZero (K := K) hπ.ne_zero)) M.1 ≠ M'.1 := by
     intro hEq
     have hs : Function.Surjective (smulInto π hπM) := by
@@ -421,8 +369,7 @@ private theorem hasDetIndex₁_loc (hπ : Irreducible π) (hle : M'.1 ≤ M.1)
     rw [Matrix.GeneralLinearGroup.val_det_apply, diagFstGL_coe, Matrix.det_diagonal,
         unitOfNeZero_coe]
     simp [Fin.prod_univ_two]
-  have hπK : algebraMap 𝒪 K π ≠ 0 := fun h0' => hπ.ne_zero
-      (IsFractionRing.injective 𝒪 K (by rw [h0', map_zero]))
+  have hπK := hπK_of_irreducible (K := K) hπ
   refine ⟨h, hMv, u₀ * w, ?_⟩
   rw [map_mul, Units.val_mul, hdg, hu₀, zpow_zero, mul_one] at hw
   rw [zpow_neg_one, Units.val_mul, map_mul, eq_mul_inv_iff_mul_eq₀ hπK, hw]
@@ -433,6 +380,19 @@ section Local2
 variable [IsFractionRing 𝒪 K] {π : 𝒪}
 variable {M' M : FullLattice 𝒪 K} (d : DeligneDatum (K := K) π B)
 
+private theorem mem_smul_top_of_mk_mem {Q : Type} [AddCommGroup Q] [Module B Q]
+    [Module.Invertible B Q]
+    (x : PrimeSpectrum B)
+    (q : Q) (hq : (LocalizedModule.mk q 1 : stalk B x Q) ∈ x.asIdeal •
+        (⊤ : Submodule B (stalk B x Q))) :
+    q ∈ x.asIdeal • (⊤ : Submodule B Q) := by
+  apply mem_smul_top_of_forall_form
+  intro φ
+  have h := Submodule.smul_top_le_comap_smul_top x.asIdeal
+    ((LocalizedModule.map x.asIdeal.primeCompl φ).restrictScalars B) hq
+  rw [Submodule.mem_comap, LinearMap.restrictScalars_apply, LocalizedModule.map_mk] at h
+  exact mem_of_mk_mem_smul_top x (φ q) h
+
 private theorem not_mem_smul_top_of_bijective {P Q : Type} [AddCommGroup P] [Module B P]
     [AddCommGroup Q]
     [Module B Q]
@@ -441,30 +401,14 @@ private theorem not_mem_smul_top_of_bijective {P Q : Type} [AddCommGroup P] [Mod
     (ht : t ∉ x.asIdeal • (⊤ : Submodule B P)) : f t ∉ x.asIdeal • (⊤ : Submodule B Q) := by
   intro hft
   apply ht
-  apply mem_smul_top_of_forall_form
-  intro φ
+  apply mem_smul_top_of_mk_mem x
   let e := LinearEquiv.ofBijective (LocalizedModule.map x.asIdeal.primeCompl f) hf
-  have h1 : (LocalizedModule.mk (f t) 1 : LocalizedModule x.asIdeal.primeCompl Q) ∈
-      x.asIdeal • (⊤ : Submodule B (LocalizedModule x.asIdeal.primeCompl Q)) := by
-    have := Submodule.mem_map_of_mem (f := LocalizedModule.mkLinearMap x.asIdeal.primeCompl Q) hft
-    rw [Submodule.map_smul'', Submodule.map_top, LocalizedModule.mkLinearMap_apply] at this
-    exact Submodule.smul_mono le_rfl le_top this
-  have h2 : (LocalizedModule.mk t 1 : LocalizedModule x.asIdeal.primeCompl P) ∈
-      x.asIdeal • (⊤ : Submodule B (LocalizedModule x.asIdeal.primeCompl P)) := by
-    have he : e.symm (LocalizedModule.mk (f t) 1) = LocalizedModule.mk t 1 := by
-      rw [LinearEquiv.symm_apply_eq, LinearEquiv.ofBijective_apply, LocalizedModule.map_mk]
-    have := Submodule.mem_map_of_mem (f := (e.symm.toLinearMap.restrictScalars B)) h1
-    rw [Submodule.map_smul'', Submodule.map_top] at this
-    have := Submodule.smul_mono (le_refl x.asIdeal) (le_top (a := LinearMap.range _)) this
-    rwa [LinearMap.restrictScalars_apply, LinearEquiv.coe_coe, he] at this
-  have h3 : (LocalizedModule.mk (φ t) 1 : LocalizedModule x.asIdeal.primeCompl B) ∈
-      x.asIdeal • (⊤ : Submodule B (LocalizedModule x.asIdeal.primeCompl B)) := by
-    have := Submodule.mem_map_of_mem (f := (LocalizedModule.map x.asIdeal.primeCompl
-        φ).restrictScalars B) h2
-    rw [Submodule.map_smul'', Submodule.map_top] at this
-    have := Submodule.smul_mono (le_refl x.asIdeal) (le_top (a := LinearMap.range _)) this
-    rwa [LinearMap.restrictScalars_apply, LocalizedModule.map_mk] at this
-  exact mem_of_mk_mem_smul_top x (φ t) h3
+  have h := Submodule.smul_top_le_comap_smul_top x.asIdeal
+    (LocalizedModule.mkLinearMap x.asIdeal.primeCompl Q) hft
+  rw [Submodule.mem_comap, LocalizedModule.mkLinearMap_apply, ← LocalizedModule.map_mk] at h
+  have h' := Submodule.smul_top_le_comap_smul_top x.asIdeal (e.symm.toLinearMap.restrictScalars B) h
+  change e.symm (e (LocalizedModule.mk t 1)) ∈ x.asIdeal • (⊤ : Submodule B (stalk B x P)) at h'
+  rwa [e.symm_apply_apply] at h'
 
 omit [IsFractionRing 𝒪 K] in
 private theorem not_mem_sup_iff_mkQ_not_mem (x : PrimeSpectrum B) (L : FullLattice 𝒪 K)
@@ -472,22 +416,8 @@ private theorem not_mem_sup_iff_mkQ_not_mem (x : PrimeSpectrum B) (L : FullLatti
     (y : latticeBaseChange 𝒪 K B L) :
     y ∉ N ⊔ (x.asIdeal • ⊤ : Submodule B (latticeBaseChange 𝒪 K B L)) ↔
       N.mkQ y ∉ (x.asIdeal • ⊤ : Submodule B (latticeBaseChange 𝒪 K B L ⧸ N)) := by
-  rw [not_iff_not]
-  constructor
-  · intro hy
-    have : N.mkQ y ∈ ((x.asIdeal • ⊤ : Submodule B (latticeBaseChange 𝒪 K B L)) ⊔ N).map N.mkQ :=
-      Submodule.mem_map_of_mem (by rwa [sup_comm] at hy)
-    rwa [Submodule.map_sup, Submodule.map_smul'', Submodule.map_top, Submodule.range_mkQ,
-        Submodule.mkQ_map_self,
-      sup_bot_eq] at this
-  · intro hy
-    have hmap : (x.asIdeal • ⊤ : Submodule B (latticeBaseChange 𝒪 K B L ⧸ N)) =
-        (x.asIdeal • (⊤ : Submodule B (latticeBaseChange 𝒪 K B L))).map N.mkQ := by
-      rw [Submodule.map_smul'', Submodule.map_top, Submodule.range_mkQ]
-    have : y ∈ ((x.asIdeal • (⊤ : Submodule B (latticeBaseChange 𝒪 K B L))).map N.mkQ).comap N.mkQ
-        := by
-      rw [← hmap]; exact hy
-    rwa [Submodule.comap_map_mkQ] at this
+  rw [← Submodule.comap_map_mkQ, Submodule.mem_comap, Submodule.map_smul'', Submodule.map_top,
+    Submodule.range_mkQ]
 
 omit [IsFractionRing 𝒪 K] in
 private theorem not_mem_sup_incl_of_not_mem_S0 (hle : M'.1 ≤ M.1) (x : PrimeSpectrum B)
@@ -522,13 +452,8 @@ private theorem not_exists_eq_smul_of_not_mem (hπ : Irreducible π) {L : Submod
 
 private theorem exists_eq_smul_Mpi (hπ : Irreducible π) (M' : FullLattice 𝒪 K) (v' : ↥M'.1) :
     ∃ w : ↥(Mpi (K := K) hπ M').1, (v' : Fin 2 → K) = algebraMap 𝒪 K π • (w : Fin 2 → K) := by
-  refine ⟨⟨((piUnit (K := K) hπ)⁻¹ : Kˣ) • (v' : Fin 2 → K), ?_⟩, ?_⟩
-  · exact mem_latticeMap_scalarGL.mpr ⟨v', v'.2, rfl⟩
-  · change (v' : Fin 2 → K) = algebraMap 𝒪 K π • ((((piUnit (K := K) hπ)⁻¹ : Kˣ) : K) •
-      (v' : Fin 2 → K))
-    rw [smul_smul, Units.val_inv_eq_inv_val, show algebraMap 𝒪 K π = ((piUnit (K := K) hπ : Kˣ) : K)
-        from rfl,
-      mul_inv_cancel₀ (piUnit (K := K) hπ).ne_zero, one_smul]
+  obtain ⟨w, hw⟩ := (smulEquiv (K := K) hπ M').surjective v'
+  exact ⟨w, congrArg Subtype.val hw.symm⟩
 
 private theorem smulEquiv_baseChange_coe (hπ : Irreducible π) (M' : FullLattice 𝒪 K) :
     (((smulEquiv (K := K) hπ M').baseChange 𝒪 B _ _ :
@@ -627,15 +552,7 @@ private theorem edgeNondegAt_loc (hπ : Irreducible π) (hle : M'.1 ≤ M.1)
           Subtype.ext rfl
         rwa [LinearMap.baseChange_tmul, hw] at h
       · exact hdx.2.2.2 _ (by rw [coe_smulInto_apply]; exact not_exists_eq_smul_of_not_mem hπ hvM)
-    · intro v' hv'
-      exfalso; apply hv'
-      refine ⟨⟨((piUnit (K := K) hπ)⁻¹ : Kˣ) • (v' : Fin 2 → K), ?_⟩, ?_⟩
-      · exact mem_latticeMap_scalarGL.mpr ⟨v', v'.2, rfl⟩
-      · change (v' : Fin 2 → K) = algebraMap 𝒪 K π • ((((piUnit (K := K) hπ)⁻¹ : Kˣ) : K) •
-          (v' : Fin 2 → K))
-        rw [smul_smul, Units.val_inv_eq_inv_val, show algebraMap 𝒪 K π =
-            ((piUnit (K := K) hπ : Kˣ) : K) from rfl,
-          mul_inv_cancel₀ (piUnit (K := K) hπ).ne_zero, one_smul]
+    · exact fun v' hv' => (hv' (exists_eq_smul_Mpi hπ M' v')).elim
   · rw [loc₀_eq_of_not_mem d hle h0, loc₁_eq_of_mem d hπ hπM h1]
     refine ⟨le_rfl, fun v => hle (hπM v v.2), fun v hv => (hv v.2).elim, ?_⟩
     intro v' hv'
@@ -668,44 +585,41 @@ private theorem range_map_le_smul_top {P Q : Type} [AddCommGroup P] [Module B P]
   induction t using LocalizedModule.induction_on with
   | h p s =>
     rw [LocalizedModule.map_mk]
-    have h1 : (LocalizedModule.mk (f p) 1 : stalk B x Q) ∈ x.asIdeal •
-        (⊤ : Submodule B (stalk B x Q)) := by
-      have := Submodule.mem_map_of_mem (f := LocalizedModule.mkLinearMap x.asIdeal.primeCompl Q)
-          (hf ⟨p, rfl⟩)
-      rw [Submodule.map_smul'', Submodule.map_top, LocalizedModule.mkLinearMap_apply] at this
-      exact Submodule.smul_mono le_rfl le_top this
+    have h1 := Submodule.smul_top_le_comap_smul_top x.asIdeal
+      (LocalizedModule.mkLinearMap x.asIdeal.primeCompl Q) (hf ⟨p, rfl⟩)
+    rw [Submodule.mem_comap, LocalizedModule.mkLinearMap_apply] at h1
     have h2 : (LocalizedModule.mk (f p) s : stalk B x Q) =
         (Localization.mk 1 s : locRing B x) • (LocalizedModule.mk (f p) 1 : stalk B x Q) := by
       rw [LocalizedModule.mk_smul_mk, one_smul, mul_one]
     rw [h2]
     exact loc_smul_mem_smul_top x _ _ h1
 
-private theorem mem_smul_top_of_mk_mem {Q : Type} [AddCommGroup Q] [Module B Q]
-    [Module.Invertible B Q]
-    (x : PrimeSpectrum B)
-    (q : Q) (hq : (LocalizedModule.mk q 1 : stalk B x Q) ∈ x.asIdeal •
-        (⊤ : Submodule B (stalk B x Q))) :
-    q ∈ x.asIdeal • (⊤ : Submodule B Q) := by
-  apply mem_smul_top_of_forall_form
-  intro φ
-  have := Submodule.mem_map_of_mem (f := (LocalizedModule.map x.asIdeal.primeCompl
-      φ).restrictScalars B) hq
-  rw [Submodule.map_smul'', Submodule.map_top] at this
-  have := Submodule.smul_mono (le_refl x.asIdeal) (le_top (a := LinearMap.range _)) this
-  rw [LinearMap.restrictScalars_apply, LocalizedModule.map_mk] at this
-  exact mem_of_mk_mem_smul_top x (φ q) this
-
 omit [IsFractionRing 𝒪 K] in
-private theorem one_tmul_mem_sup_of_stalkQuot_mem (x : PrimeSpectrum B) (L : FullLattice 𝒪 K)
-    (v : ↥L.1)
-    (h : stalkQuot x L (d.line L) ((1 : locRing B x) ⊗ₜ[𝒪] v) ∈ x.asIdeal •
-        (⊤ : Submodule B (stalk B x (T0 d L)))) :
+/-- Let $K$ be a field and $B$ a commutative ring, both algebras over a commutative ring
+$𝒪$. Fix a Deligne datum over $B$ for $π ∈ 𝒪$, a full $𝒪$-lattice $L$ in $K^2$, a prime $x$
+of $B$ and a $B$-module $Q$. Suppose a surjective $B_x$-linear map $u : B_x ⊗ L → Q_x$ has
+kernel the base change of the datum's line at $L$. If $v ∈ L$ and $u(1 ⊗ v) ∈ x Q_x$, then
+$1 ⊗ v$ lies in the line plus $x (B ⊗ L)$, with tensors taken over $𝒪$. -/
+private theorem one_tmul_mem_sup_of_loc_mem (x : PrimeSpectrum B) (L : FullLattice 𝒪 K)
+    {Q : Type} [instAdd : AddCommGroup Q] [instModule : Module B Q]
+    (u : latticeBaseChange 𝒪 K (locRing B x) L →ₗ[locRing B x] stalk B x Q)
+    (hu : Function.Surjective u) (hk : LinearMap.ker u = (d.map π (toLocRing B x)).line L)
+    (v : ↥L.1) (h : u ((1 : locRing B x) ⊗ₜ[𝒪] v) ∈ x.asIdeal • (⊤ : Submodule B (stalk B x Q))) :
     (1 : B) ⊗ₜ[𝒪] v ∈ d.line L ⊔ (x.asIdeal • ⊤ : Submodule B (latticeBaseChange 𝒪 K B L)) := by
+  have he : LinearMap.ker u = LinearMap.ker (stalkQuot x L (d.line L)) :=
+    hk.trans (ker_stalkQuot x L (d.line L)).symm
+  have hq : (1 : locRing B x) ⊗ₜ[𝒪] v ∈ (x.asIdeal • (⊤ : Submodule B (stalk B x (T0 d L)))).comap
+      ((stalkQuot x L (d.line L)).restrictScalars B) := by
+    rw [Submodule.comap_smul_top_of_surjective x.asIdeal
+        ((stalkQuot x L (d.line L)).restrictScalars B) (stalkQuot_surjective x L (d.line L)),
+      LinearMap.ker_restrictScalars, ← he,
+      ← LinearMap.ker_restrictScalars, ← Submodule.comap_smul_top_of_surjective x.asIdeal
+        (u.restrictScalars B) hu]
+    exact h
+  rw [Submodule.mem_comap, LinearMap.restrictScalars_apply, stalkQuot_one_tmul,
+    LocalizedModule.mkLinearMap_apply] at hq
   by_contra hc
-  rw [not_mem_sup_iff_mkQ_not_mem x] at hc
-  apply hc
-  rw [stalkQuot_one_tmul, LocalizedModule.mkLinearMap_apply] at h
-  exact mem_smul_top_of_mk_mem x _ h
+  exact (not_mem_sup_iff_mkQ_not_mem x L _ _).mp hc (mem_smul_top_of_mk_mem x _ hq)
 
 private theorem injective₀_loc (hπ : Irreducible π) (hle : M'.1 ≤ M.1)
     (hπM : ∀ v ∈ M.1, algebraMap 𝒪 K π • v ∈ M'.1)
@@ -716,46 +630,18 @@ private theorem injective₀_loc (hπ : Irreducible π) (hle : M'.1 ≤ M.1)
           ⊔
         x.asIdeal • (⊤ : Submodule B (stalk B x (T0 d M')))) :
     ∃ w ∈ (loc₁ d hπ hπM x).1.1, (v : Fin 2 → K) = algebraMap 𝒪 K π • w := by
-  classical
-  have hdx := hd x.asIdeal x.isPrime
-  by_cases h0 : x ∈ S0 d (M := M) hle <;> by_cases h1 : x ∈ S1 d hπ hπM
-  · revert v hv
-    rw [loc₀_eq_of_mem d hle h0, loc₁_eq_of_mem d hπ hπM h1]
-    intro v hv
-    have hv' := (sup_le (range_map_le_smul_top (Pi1 d hπ hπM) x h1) le_rfl) hv
-    have hmem := one_tmul_mem_sup_of_stalkQuot_mem d x M' v hv'
+  by_cases h1 : x ∈ S1 d hπ hπM
+  · have hmem := (sup_le (range_map_le_smul_top (Pi1 d hπ hπM) x h1) le_rfl) hv
     by_contra hne
-    exact hdx.2.2.2 v (fun ⟨w, hw⟩ => hne ⟨w, w.2, hw⟩) hmem
-  · revert v hv
+    apply (edgeNondegAt_loc d hπ hle hπM hB hd x).2.2.2 v
+      (fun ⟨w, hw⟩ => hne ⟨w, w.2, hw⟩)
+    exact one_tmul_mem_sup_of_loc_mem d x _ _ (loc₀_surjective d hle x) (ker_loc₀ d hle x) v hmem
+  · have h0 := (mem_S0_or_mem_S1 d hπ hle hπM hB x).resolve_right h1
+    revert v hv
     rw [loc₀_eq_of_mem d hle h0, loc₁_eq_of_not_mem d hπ hπM h1]
     intro v _
-    refine ⟨(((piUnit (K := K) hπ)⁻¹ : Kˣ) : K) • (v : Fin 2 → K),
-        mem_latticeMap_scalarGL.mpr ⟨v, v.2, rfl⟩, ?_⟩
-    rw [smul_smul, Units.val_inv_eq_inv_val, show algebraMap 𝒪 K π = ((piUnit (K := K) hπ : Kˣ) : K)
-        from rfl,
-      mul_inv_cancel₀ (piUnit (K := K) hπ).ne_zero, one_smul]
-  · revert v hv
-    rw [loc₀_eq_of_not_mem d hle h0, loc₁_eq_of_mem d hπ hπM h1]
-    intro v hv
-    have hv' := (sup_le (range_map_le_smul_top (Pi1 d hπ hπM) x h1) le_rfl) hv
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe] at hv'
-    have hv'' : stalkQuot x M (d.line M) ((1 : locRing B x) ⊗ₜ[𝒪] v) ∈
-        x.asIdeal • (⊤ : Submodule B (stalk B x (T1 d M))) := by
-      have := Submodule.mem_map_of_mem
-        (f := (LocalizedModule.map x.asIdeal.primeCompl (Pi0 d hle)).restrictScalars B) hv'
-      rw [Submodule.map_smul'', Submodule.map_top] at this
-      have := Submodule.smul_mono (le_refl x.asIdeal) (le_top (a := LinearMap.range _)) this
-      rwa [LinearMap.restrictScalars_apply, map_Pi0_Pi0inv] at this
-    have hmem := one_tmul_mem_sup_of_stalkQuot_mem d x M v hv''
-    have hvM' : (v : Fin 2 → K) ∈ M'.1 := by
-      by_contra h
-      exact hdx.2.2.1 v h hmem
-    by_contra hne
-    have h4 := hdx.2.2.2 ⟨v, hvM'⟩ (fun ⟨w, hw⟩ => hne ⟨w, w.2, hw⟩)
-    have h5 := not_mem_sup_incl_of_not_mem_S0 d hle x h0 _ h4
-    rw [inclBaseChange, LinearMap.baseChange_tmul] at h5
-    exact h5 hmem
-  · exact ((mem_S0_or_mem_S1 d hπ hle hπM hB x).elim h0 h1).elim
+    obtain ⟨w, hw⟩ := exists_eq_smul_Mpi hπ M' v
+    exact ⟨w, w.2, hw⟩
 
 private theorem injective₁_loc (hπ : Irreducible π) (hle : M'.1 ≤ M.1)
     (hπM : ∀ v ∈ M.1, algebraMap 𝒪 K π • v ∈ M'.1)
@@ -765,51 +651,16 @@ private theorem injective₁_loc (hπ : Irreducible π) (hle : M'.1 ≤ M.1)
       (LinearMap.range (LocalizedModule.map x.asIdeal.primeCompl (Pi0 d hle))).restrictScalars B ⊔
         x.asIdeal • (⊤ : Submodule B (stalk B x (T1 d M)))) :
     (v : Fin 2 → K) ∈ (loc₀ d hle x).1.1 := by
-  classical
-  have hdx := hd x.asIdeal x.isPrime
-  by_cases h0 : x ∈ S0 d (M := M) hle <;> by_cases h1 : x ∈ S1 d hπ hπM
-  · revert v hv
-    rw [loc₀_eq_of_mem d hle h0, loc₁_eq_of_mem d hπ hπM h1]
-    intro v hv
-    have hv' := (sup_le (range_map_le_smul_top (Pi0 d hle) x h0) le_rfl) hv
-    have hmem := one_tmul_mem_sup_of_stalkQuot_mem d x M v hv'
-    by_contra h
-    exact hdx.2.2.1 v h hmem
-  · revert v hv
-    rw [loc₀_eq_of_mem d hle h0, loc₁_eq_of_not_mem d hπ hπM h1]
-    intro v hv
-    have hv' := (sup_le (range_map_le_smul_top (Pi0 d hle) x h0) le_rfl) hv
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe] at hv'
-    have hv'' : stalkQuot x M' (d.line M') (sPi hπ M' x ((1 : locRing B x) ⊗ₜ[𝒪] v)) ∈
-        x.asIdeal • (⊤ : Submodule B (stalk B x (T0 d M'))) := by
-      have := Submodule.mem_map_of_mem
-        (f := (LocalizedModule.map x.asIdeal.primeCompl (Pi1 d hπ hπM)).restrictScalars B) hv'
-      rw [Submodule.map_smul'', Submodule.map_top] at this
-      have := Submodule.smul_mono (le_refl x.asIdeal) (le_top (a := LinearMap.range _)) this
-      rwa [LinearMap.restrictScalars_apply, map_Pi1_Pi1inv] at this
-    rw [sPi, LinearMap.baseChange_tmul] at hv''
-    have hmem := one_tmul_mem_sup_of_stalkQuot_mem d x M' _ hv''
-    have hvM : (v : Fin 2 → K) ∈ M.1 := by
-      by_contra hvM
-      refine hdx.2.2.2 (smulInto π (smul_mem_of_mem_Mpi (K := K) hπ M') v) ?_ hmem
-      rintro ⟨w, hw⟩
-      rw [coe_smulInto_apply] at hw
-      have hvw := smul_right_injective _ (hπK_of_irreducible (K := K) hπ) hw
-      exact hvM (hvw ▸ w.2)
-    by_contra hvM'
-    have h3 := hdx.2.2.1 ⟨v, hvM⟩ hvM'
-    have h5 := not_mem_sup_smul_of_not_mem_S1 d hπ hπM x h1 _ h3
-    rw [LinearMap.baseChange_tmul] at h5
-    have he : smulInto π hπM ⟨(v : Fin 2 → K), hvM⟩ = smulInto π
-        (smul_mem_of_mem_Mpi (K := K) hπ M') v :=
-      Subtype.ext rfl
-    rw [he] at h5
-    exact h5 hmem
-  · revert v hv
+  by_cases h0 : x ∈ S0 d (M := M) hle
+  · have hmem := (sup_le (range_map_le_smul_top (Pi0 d hle) x h0) le_rfl) hv
+    by_contra hne
+    apply (edgeNondegAt_loc d hπ hle hπM hB hd x).2.2.1 v hne
+    exact one_tmul_mem_sup_of_loc_mem d x _ _ (loc₁_surjective d hπ hπM x)
+      (ker_loc₁ d hπ hπM x) v hmem
+  · have h1 := (mem_S0_or_mem_S1 d hπ hle hπM hB x).resolve_left h0
+    revert v hv
     rw [loc₀_eq_of_not_mem d hle h0, loc₁_eq_of_mem d hπ hπM h1]
-    intro v _
-    exact v.2
-  · exact ((mem_S0_or_mem_S1 d hπ hle hπM hB x).elim h0 h1).elim
+    exact fun v _ => v.2
 
 end Local2
 
@@ -856,8 +707,16 @@ private theorem solution_of_ne
   case quad =>
     intro x
     exact ⟨edgeNondegAt_loc d hπ hle hπM hB hd x, ker_loc₀ d hle x, ker_loc₁ d hπ hπM x⟩
-  case open0 => exact fun v => isOpen_setOf_mem_loc₀ d hle v
-  case open1 => exact fun v => isOpen_setOf_mem_loc₁ d hπ hπM v
+  case open0 =>
+    intro v
+    refine PrimeSpectrum.isTopologicalBasis_basic_opens.isOpen_iff.mpr fun x hx => ?_
+    obtain ⟨f, _, hf, h⟩ := u₀_continuous_loc d hle x v hx
+    exact ⟨_, ⟨f, rfl⟩, hf, fun y hy => (h y hy).choose⟩
+  case open1 =>
+    intro v
+    refine PrimeSpectrum.isTopologicalBasis_basic_opens.isOpen_iff.mpr fun x hx => ?_
+    obtain ⟨f, _, hf, h⟩ := u₁_continuous_loc d hπ hπM x v hx
+    exact ⟨_, ⟨f, rfl⟩, hf, fun y hy => (h y hy).choose⟩
   case cont0 => exact fun x v hvx => u₀_continuous_loc d hle x v hvx
   case cont1 => exact fun x v hvx => u₁_continuous_loc d hπ hπM x v hvx
   case lc0 => exact fun x hx => locallyConstant_loc₀ d hle x hx

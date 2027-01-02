@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/not-yet-classified/xassociation/recode-coefficients.md"}], "id": "af_0a3e02ffdfd31923971f17a9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.XAssociation.recodeCoefficients"}}]}

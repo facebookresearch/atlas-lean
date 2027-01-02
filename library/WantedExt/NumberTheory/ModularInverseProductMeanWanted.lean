@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.NumberTheory.ModularInverseProductMeanModularProductSumTwoExplicitEstimate
 import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.NumberTheory.ArithmeticFunction.Moebius
@@ -19,6 +20,7 @@ public import MathlibExt.NumberTheory.ModularInverseProductMeanWeightedRootDista
 public import MathlibExt.NumberTheory.DivisorGCDSum
 public import MathlibExt.NumberTheory.ModularProductEstimate
 public import MathlibExt.NumberTheory.ModularInverseProductMeanModularProductSumOddEstimate
+public import MathlibExt.NumberTheory.ModularInverseProductMeanOddCharacterTwistedWeightedSumFourthMoment
 
 /-!
 # Remaining estimates for modular product sums
@@ -50,20 +52,6 @@ Inverse*, INTEGERS 24 (2024), Article A33, equation (2). -/
 public theorem modularProductSum_one_five_three : modularProductSum 1 5 3 = 3 := by
   decide
 
-/-- **Xu–Zhang constant.** For a natural number $q$, the Xu–Zhang constant $C_q$ is the product
-over the prime factors $p$ of $q$, with $p^\alpha$ the exact power of $p$ dividing $q$,
-$$C_q = \prod_{p^\alpha \parallel q} \left(1 + \frac{2p^3 + p^2 - 1}{(p^2 + 1)(p^2 + p + 1)} -
-\frac{1}{p^{3(\alpha - 1)} (p^2 + p + 1)}\right).$$
-For $q = 1$, and by convention for $q = 0$, there are no prime factors, so $C_0 = C_1 = 1$.
-
-Source: O. Bordellès and L. Tóth, *Mean Values of the Product of an Integer and Its Modular
-Inverse*, INTEGERS 24 (2024), Article A33, equation (4), quoting Z. Xu and W. Zhang, *Fourth
-power mean of character sums*, Acta Arith. 135 (2008), Lemma 9. -/
-public noncomputable def xuZhangConstant (q : ℕ) : ℝ :=
-  ∏ p ∈ q.primeFactors,
-    (1 + (2 * (p : ℝ) ^ 3 + (p : ℝ) ^ 2 - 1) / (((p : ℝ) ^ 2 + 1) * ((p : ℝ) ^ 2 + p + 1)) -
-      1 / ((p : ℝ) ^ (3 * (q.factorization p - 1)) * ((p : ℝ) ^ 2 + p + 1)))
-
 /-- **Xu–Zhang constant at a prime.** For every prime $p$, the Xu–Zhang constant of $p$ is
 $$C_p = 1 + \frac{2p^3 + p^2 - 1}{(p^2 + 1)(p^2 + p + 1)} - \frac{1}{p^2 + p + 1}.$$
 
@@ -74,80 +62,6 @@ public theorem xuZhangConstant_prime {p : ℕ} (hp : p.Prime) :
       1 + (2 * (p : ℝ) ^ 3 + (p : ℝ) ^ 2 - 1) / (((p : ℝ) ^ 2 + 1) * ((p : ℝ) ^ 2 + p + 1)) -
         1 / ((p : ℝ) ^ 2 + p + 1) := by
   simp [xuZhangConstant, hp.primeFactors, hp.factorization_self]
-
-/-- **Explicit estimate for the modular product sum $S_2(n, m)$.** Let $\varphi$ be Euler's
-totient function, $\tau(n)$ the number of divisors of $n$,
-$\sigma_{1/2}(n) = \sum_{d \mid n} \sqrt{d}$ and $S_2(n, m)$ the modular product sum. For all
-natural numbers $n \ge 2$ and $m$ with $\gcd(m, n) = 1$,
-
-$$\left| S_2(n, m) - \frac{n^2 \varphi(n)}{4} \right| \le
-n^2 \sigma_{1/2}(n) \bigl(\tau(n) \log(en)\bigr)^2 + \frac{n \varphi(n)}{4}.$$
-
-Source: O. Bordellès and L. Tóth, *Mean Values of the Product of an Integer and Its Modular
-Inverse*, INTEGERS 24 (2024), Article A33, Theorem 3. -/
-public theorem_wanted modularProductSum_two_explicit_estimate {n m : ℕ} (hn : 2 ≤ n)
-    (hmn : Nat.Coprime m n) :
-    |(modularProductSum 2 n m : ℝ) - (n : ℝ) ^ 2 * n.totient / 4| ≤
-      (n : ℝ) ^ 2 * (∑ d ∈ n.divisors, Real.sqrt d) *
-          ((n.divisors.card : ℝ) * Real.log (Real.exp 1 * n)) ^ 2 +
-        n * n.totient / 4
-
-/-- **Mean square of the error in the modular product sum $S_2(n, m)$.** Let $\varphi$ be Euler's
-totient function, $S_2(n, m)$ the modular product sum and $C_n$ the Xu–Zhang constant of $n$.
-For every real $\varepsilon > 0$ there is a real constant $C$ such that for every odd natural
-number $n \ge 3$,
-
-$$\left| \sum_{1 \le m \le n,\ \gcd(m, n) = 1}
-\left( S_2(n, m) - \frac{n^2 \varphi(n)}{4} \right)^2 -
-\frac{5 C_n}{144} \bigl(n \varphi(n)\bigr)^3 \right| \le C n^{5 + \varepsilon}.$$
-
-Source: O. Bordellès and L. Tóth, *Mean Values of the Product of an Integer and Its Modular
-Inverse*, INTEGERS 24 (2024), Article A33, Theorem 4. -/
-public theorem_wanted modularProductSum_two_mean_square {ε : ℝ} (hε : 0 < ε) :
-    ∃ C : ℝ, ∀ n : ℕ, 3 ≤ n → Odd n →
-      |(∑ m ∈ Icc 1 n with Nat.Coprime m n,
-            ((modularProductSum 2 n m : ℝ) - (n : ℝ) ^ 2 * n.totient / 4) ^ 2) -
-          5 * xuZhangConstant n / 144 * ((n : ℝ) * n.totient) ^ 3| ≤
-        C * (n : ℝ) ^ (5 + ε)
-
-open Classical in
-/-- **Xu–Zhang twisted fourth moment of weighted character sums.** Let $\varphi$ be Euler's totient
-function and $C_q$ the Xu–Zhang constant of $q$. For every natural number $\ell$ and every real
-$\varepsilon > 0$ there is a real constant $C$ such that for every odd natural number $q \ge 3$,
-
-$$\left| \sum_{\chi \bmod q,\ \chi(-1) = -1} \overline{\chi(2^\ell)}
-\left| \sum_{a=1}^{q} a \, \chi(a) \right|^4 -
-\frac{C_q (3\ell + 5) q^3 \varphi(q)^4}{72 \cdot 2^{\ell + 1}} \right| \le C q^{6 + \varepsilon},$$
-
-where $\chi$ runs over the complex Dirichlet characters modulo $q$ with $\chi(-1) = -1$.
-
-Source: O. Bordellès and L. Tóth, *Mean Values of the Product of an Integer and Its Modular
-Inverse*, INTEGERS 24 (2024), Article A33, Lemma 1 (`integers-2024-A33-lem-1`, journal PDF
-p. 4), quoting Z. Xu and W. Zhang, *Fourth power mean of character sums*, Acta Arith. 135
-(2008), Lemma 9. -/
-public theorem_wanted odd_character_twisted_weighted_sum_fourth_moment (ℓ : ℕ) {ε : ℝ}
-    (hε : 0 < ε) :
-    ∃ C : ℝ, ∀ q : ℕ, 3 ≤ q → Odd q →
-      ‖∑ χ : DirichletCharacter ℂ q with χ.Odd,
-          starRingEnd ℂ (χ (2 ^ ℓ)) * (‖∑ a ∈ Icc 1 q, (a : ℂ) * χ a‖ ^ 4 : ℝ) -
-        (xuZhangConstant q * (3 * ℓ + 5) * (q : ℝ) ^ 3 * (q.totient : ℝ) ^ 4 /
-          (72 * 2 ^ (ℓ + 1)) : ℝ)‖ ≤ C * (q : ℝ) ^ (6 + ε)
-
-/-- **Bound for a weighted Kloosterman-type sum.** Let $n \ge 1$ and $k \ge 1$ be integers and let
-$m$ be a natural number coprime to $n$. Write $e_n(x) = e^{2\pi i x / n}$, and for $a$ coprime to
-$n$ let $\bar a \in \{0, \dots, n - 1\}$ be the inverse of $a$ modulo $n$. Then
-$$\Bigl|\sum_{1 \le a \le n,\ \gcd(a, n) = 1} a\, e_n(k m \bar a)\Bigr| \le
-2 n^{3/2} \tau(n) \sqrt{\gcd(n, k)} \log(e n),$$
-where $\tau(n)$ is the number of positive divisors of $n$.
-
-Source: O. Bordellès and L. Tóth, *Mean Values of the Product of an Integer and Its Modular
-Inverse*, INTEGERS 24 (2024), Article A33, Lemma 2. -/
-public theorem_wanted weighted_kloosterman_sum_bound {n k m : ℕ} (hn : 1 ≤ n) (hk : 1 ≤ k)
-    (hmn : Nat.Coprime m n) :
-    ‖∑ a ∈ Icc 1 n with Nat.Coprime a n,
-        (a : ℂ) * exp (2 * Real.pi * I * (k * m * ((a : ZMod n)⁻¹).val : ℕ) / n)‖ ≤
-      2 * (n : ℝ) ^ ((3 : ℝ) / 2) * n.divisors.card * Real.sqrt (Nat.gcd n k) *
-        Real.log (Real.exp 1 * n)
 
 end
 

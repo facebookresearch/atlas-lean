@@ -16,15 +16,15 @@ public import MathlibExt.Probability.Statistics.Bayesian.FinitePosterior
 /-!
 # Posterior consistency in a finite model
 
-`postWeight π f X n ω θ` is the posterior probability of `θ` after the first `n` observations in
-the finite model with prior weights `π` and likelihoods `f θ x`. Observation laws are the finite
+`postWeight π f X n ω θ` is the posterior weight of `θ` after the first `n` observations in the
+finite model with prior weights `π` and likelihoods `f θ x`. Observation laws are the finite
 laws `weightLaw g = ∑ x, ENNReal.ofReal (g x) • δ_x` of `MathlibExt.Probability.WeightLaw`.
 
-`ae_tendsto_postWeight_one`: with finite parameter and observation spaces, positive prior mass at
-the truth `θ₀`, strictly positive normalized likelihoods, positive Kullback–Leibler separation of
-`f θ₀` from every other `f θ`, and pairwise independent observations with law `f θ₀`, the
-posterior probability of `θ₀` tends to `1` almost surely (strong law of large numbers applied to
-the log-likelihood ratios).
+`ae_tendsto_postWeight_one`: with finite parameter and observation spaces, nonnegative prior
+weights with positive mass at the truth `θ₀`, strictly positive normalized likelihoods, positive
+Kullback–Leibler separation of `f θ₀` from every other `f θ`, and pairwise independent
+observations with law `f θ₀`, the posterior probability of `θ₀` tends to `1` almost surely
+(strong law of large numbers applied to the log-likelihood ratios).
 
 No link to a kernel posterior, no Bernstein–von Mises statement, and no misspecified model is
 covered.
@@ -46,9 +46,9 @@ open MeasureTheory ProbabilityTheory Filter Topology
 -- these aliases keep their former names in this namespace.
 export MathlibExt.Probability (weightLaw isProbabilityMeasure_weightLaw)
 
-/-- Posterior probability of `θ` after the first `n` observations `X 0 ω, …, X (n - 1) ω` in the
+/-- Posterior weight of `θ` after the first `n` observations `X 0 ω, …, X (n - 1) ω` in the
 finite model with prior weights `π` and likelihoods `f θ x`:
-`π θ * ∏_{i<n} f θ (X i ω) / ∑_{θ'} π θ' * ∏_{i<n} f θ' (X i ω)`. -/
+`π θ * ∏_{i<n} f θ (X i ω) / ∑_{θ'} π θ' * ∏_{i<n} f θ' (X i ω)`, with `x / 0 = 0`. -/
 noncomputable def postWeight {Θ 𝓧 Ω : Type*} [Fintype Θ] (π : Θ → ℝ) (f : Θ → 𝓧 → ℝ)
     (X : ℕ → Ω → 𝓧) (n : ℕ) (ω : Ω) (θ : Θ) : ℝ :=
   (π θ * ∏ i ∈ Finset.range n, f θ (X i ω)) /

@@ -81,24 +81,6 @@ private lemma radius_smooth {a b : ℝ} (ha : 0 < a) :
   have hpos := ha.trans hx.1
   exact (ne_of_gt hpos) (by simp [hz])
 
-private lemma velocity_smooth {a b : ℝ} {Ω : ℝ → ℝ} (ha : 0 < a)
-    (hΩ : ContDiffOn ℝ ∞ Ω (Icc a b)) :
-    ContDiffOn ℝ ∞ (fun x : EuclideanSpace ℝ (Fin 3) =>
-      Ω (Real.sqrt (x 0 ^ 2 + x 1 ^ 2)) • WithLp.toLp 2 ![-x 1, x 0, 0])
-      {x | a < Real.sqrt (x 0 ^ 2 + x 1 ^ 2) ∧ Real.sqrt (x 0 ^ 2 + x 1 ^ 2) < b} := by
-  have hc := hΩ.comp (radius_smooth ha) (fun x hx => ⟨hx.1.le, hx.2.le⟩)
-  apply hc.smul
-  apply PiLp.contDiff_toLp.comp_contDiffOn
-  apply contDiffOn_pi.2
-  intro i
-  fin_cases i
-  · change ContDiffOn ℝ ∞ (fun x : EuclideanSpace ℝ (Fin 3) => -x 1) _
-    fun_prop
-  · change ContDiffOn ℝ ∞ (fun x : EuclideanSpace ℝ (Fin 3) => x 0) _
-    fun_prop
-  · change ContDiffOn ℝ ∞ (fun _ : EuclideanSpace ℝ (Fin 3) => (0 : ℝ)) _
-    exact contDiffOn_const
-
 private lemma pressure_smooth {a b A B ρ : ℝ} {p : ℝ → ℝ} (ha : 0 < a)
     (hp : ∀ r ∈ Ioo a b, HasDerivAt p (ρ * r * (-A / (2 * r ^ 2) + B) ^ 2) r) :
     ContDiffOn ℝ ∞ (fun x : EuclideanSpace ℝ (Fin 3) =>
@@ -232,8 +214,8 @@ private lemma velocity_laplacian {q : ℝ → ℝ}
     (x : EuclideanSpace ℝ (Fin 3)) (hq : ContDiffAt ℝ 2 q (x 0 ^ 2 + x 1 ^ 2)) :
     Laplacian.laplacian (fun y : EuclideanSpace ℝ (Fin 3) =>
       q (y 0 ^ 2 + y 1 ^ 2) • spin y) x =
-      (4 * (x 0 ^ 2 + x 1 ^ 2) * deriv (deriv q) (x 0 ^ 2 + x 1 ^ 2) +
-        8 * deriv q (x 0 ^ 2 + x 1 ^ 2)) • spin x := by
+      (4 * ((x 0 ^ 2 + x 1 ^ 2) * deriv (deriv q) (x 0 ^ 2 + x 1 ^ 2) +
+        2 * deriv q (x 0 ^ 2 + x 1 ^ 2))) • spin x := by
   rw [InnerProductSpace.laplacian_eq_iteratedFDeriv_orthonormalBasis _
     (EuclideanSpace.basisFun (Fin 3) ℝ)]
   ext i
@@ -252,17 +234,20 @@ private lemma square_profile_hasDerivAt {A B s : ℝ} (hs : s ≠ 0) :
     ring
   simpa only [Pi.div_apply, id_eq, heq] using! hd
 
-private lemma square_profile_deriv_two {A B s : ℝ} (hs : s ≠ 0) :
-    deriv (deriv (fun s : ℝ => -A / (2 * s) + B)) s = -A / s ^ 3 := by
-  have hn : ∀ᶠ t : ℝ in nhds s, t ≠ 0 := eventually_ne_nhds hs
-  have heq : deriv (fun s : ℝ => -A / (2 * s) + B) =ᶠ[nhds s]
-      (fun t => A / (2 * t ^ 2)) := by
-    filter_upwards [hn] with t ht
+/-- For real constants `A` and `B`, the profile `q(s) = -A / (2s) + B` satisfies
+`s q''(s) + 2 q'(s) = 0` at every nonzero real `s`. -/
+private lemma square_profile_ode {A B s : ℝ} (hs : s ≠ 0) :
+    let q := fun t : ℝ => -A / (2 * t) + B
+    s * deriv (deriv q) s + 2 * deriv q s = 0 := by
+  intro q
+  have heq : deriv q =ᶠ[nhds s] (fun t => A / (2 * t ^ 2)) := by
+    filter_upwards [eventually_ne_nhds hs] with t ht
     exact (square_profile_hasDerivAt ht).deriv
-  rw [heq.deriv_eq]
   have hd : HasDerivAt (fun t : ℝ => A / (2 * t ^ 2)) (-A / s ^ 3) s := by
     simpa only [neg_neg, add_zero] using profile_hasDerivAt (A := -A) (B := 0) hs
-  exact hd.deriv
+  rw [heq.deriv_eq, hd.deriv, heq.eq_of_nhds]
+  field_simp
+  ring
 
 private noncomputable def circle (r t : ℝ) : EuclideanSpace ℝ (Fin 3) :=
   Real.cos t • WithLp.toLp 2 ![r, 0, 0] + Real.sin t • WithLp.toLp 2 ![0, r, 0]
@@ -313,8 +298,8 @@ private lemma rotational_ode {a b η ρ : ℝ} {Ω : ℝ → ℝ}
     funext y
     rw [spin_apply]
     rfl
-  have hder (t : ℝ) : HasDerivAt (P ∘ circle r)
-      (η * (4 * r ^ 2 * deriv (deriv q) (r ^ 2) + 8 * deriv q (r ^ 2)) * r ^ 2) t := by
+  let residual := r ^ 2 * deriv (deriv q) (r ^ 2) + 2 * deriv q (r ^ 2)
+  have hder (t : ℝ) : HasDerivAt (P ∘ circle r) (η * (4 * residual) * r ^ 2) t := by
     let x := circle r t
     have hs : x 0 ^ 2 + x 1 ^ 2 = r ^ 2 := circle_square r t
     have hx : x ∈ {x : EuclideanSpace ℝ (Fin 3) |
@@ -337,9 +322,9 @@ private lemma rotational_ode {a b η ρ : ℝ} {Ω : ℝ → ℝ}
     have hinner := congrArg (fun z : EuclideanSpace ℝ (Fin 3) => inner ℝ z (spin x)) hm
     simp only [inner_add_left, inner_neg_left, real_inner_smul_left, hrad, hspin,
       inner_gradient_left, mul_zero] at hinner
-    have hval : fderiv ℝ P x (spin x) =
-        η * (4 * r ^ 2 * deriv (deriv q) (r ^ 2) + 8 * deriv q (r ^ 2)) * r ^ 2 := by
-      linarith
+    have hval : fderiv ℝ P x (spin x) = η * (4 * residual) * r ^ 2 := by
+      unfold residual
+      linarith only [hinner]
     have hd : HasDerivAt (P ∘ circle r) (fderiv ℝ P x (spin x)) t :=
       (hP.hasFDerivAt (hD.mem_nhds hx)).comp_hasDerivAt t (circle_hasDerivAt r t)
     simpa only [hval] using hd
@@ -347,11 +332,7 @@ private lemma rotational_ode {a b η ρ : ℝ} {Ω : ℝ → ℝ}
     simp [circle]
   obtain ⟨t, _, ht⟩ := exists_hasDerivAt_eq_zero (mul_pos (by norm_num) Real.pi_pos)
     (fun t _ => (hder t).continuousAt.continuousWithinAt) hboundary (fun t _ => hder t)
-  have hz : 4 * r ^ 2 * deriv (deriv q) (r ^ 2) + 8 * deriv q (r ^ 2) = 0 :=
-    (mul_eq_zero.mp ((mul_eq_zero.mp ht).resolve_right (pow_ne_zero 2 hr0))).resolve_left
-      (ne_of_gt hη)
-  change r ^ 2 * deriv (deriv q) (r ^ 2) + 2 * deriv q (r ^ 2) = 0
-  linarith
+  simpa [mul_eq_zero, hr0, hη.ne'] using ht
 
 private lemma profile_unique_from_ode {α β : ℝ} {q q₀ : ℝ → ℝ}
     (hα : 0 < α) (hαβ : α < β)
@@ -360,20 +341,18 @@ private lemma profile_unique_from_ode {α β : ℝ} {q q₀ : ℝ → ℝ}
     (hode : ∀ s ∈ Ioo α β, s * deriv (deriv q) s + 2 * deriv q s = 0)
     (hode₀ : ∀ s ∈ Ioo α β, s * deriv (deriv q₀) s + 2 * deriv q₀ s = 0) :
     EqOn q q₀ (Icc α β) := by
-  have hdiff (s : ℝ) (hs : s ∈ Ioo α β) :=
-    (hq.contDiffAt (Icc_mem_nhds hs.1 hs.2)).differentiableAt (by norm_num)
-  have hdiff₀ (s : ℝ) (hs : s ∈ Ioo α β) :=
-    (hq₀.contDiffAt (Icc_mem_nhds hs.1 hs.2)).differentiableAt (by norm_num)
+  have hdiff {f : ℝ → ℝ} (hf : ContDiffOn ℝ 2 f (Icc α β)) : DifferentiableOn ℝ f (Ioo α β) :=
+    (hf.differentiableOn (by norm_num)).mono Ioo_subset_Icc_self
   obtain ⟨c, hc, hczero⟩ := exists_hasDerivAt_eq_zero hαβ
-    (hq.continuousOn.sub hq₀.continuousOn)
-    (by simp [haeq, hbeq]) (fun s hs => (hdiff s hs).hasDerivAt.sub (hdiff₀ s hs).hasDerivAt)
+    (hq.continuousOn.sub hq₀.continuousOn) (by simp [haeq, hbeq]) (fun s hs =>
+      ((hdiff hq).hasDerivAt (isOpen_Ioo.mem_nhds hs)).sub
+        ((hdiff hq₀).hasDerivAt (isOpen_Ioo.mem_nhds hs)))
   let flux : ℝ → ℝ := fun s => s ^ 2 * (deriv q s - deriv q₀ s)
   have hflux (s : ℝ) (hs : s ∈ Ioo α β) : HasDerivAt flux 0 s := by
-    have hdq := ((hq.contDiffAt (Icc_mem_nhds hs.1 hs.2)).derivWithin
-      (m := 1) (by norm_num)).differentiableAt one_ne_zero
-    have hdq₀ := ((hq₀.contDiffAt (Icc_mem_nhds hs.1 hs.2)).derivWithin
-      (m := 1) (by norm_num)).differentiableAt one_ne_zero
-    have hd := (hasDerivAt_pow 2 s).mul (hdq.hasDerivAt.sub hdq₀.hasDerivAt)
+    have hdq {f : ℝ → ℝ} (hf : ContDiffOn ℝ 2 f (Icc α β)) :=
+      ((hf.contDiffAt (Icc_mem_nhds hs.1 hs.2)).derivWithin
+        (m := 1) (by norm_num)).differentiableAt one_ne_zero |>.hasDerivAt
+    have hd := (hasDerivAt_pow 2 s).mul ((hdq hq).sub (hdq hq₀))
     have hz : (2 * s) * (deriv q s - deriv q₀ s) +
         s ^ 2 * (deriv (deriv q) s - deriv (deriv q₀) s) = 0 := by
       have h := congrArg (fun z : ℝ => s * z) (hode s hs)
@@ -388,20 +367,12 @@ private lemma profile_unique_from_ode {α β : ℝ} {q q₀ : ℝ → ℝ}
     have hz : flux s = 0 := by simpa [flux, hczero] using heq
     exact sub_eq_zero.mp ((mul_eq_zero.mp hz).resolve_left
       (pow_ne_zero 2 (ne_of_gt (hα.trans hs.1))))
-  intro s hs
-  rcases eq_or_lt_of_le hs.1 with heq | hlt
-  · simpa only [← heq] using haeq
-  · have hcont : ContinuousOn (q - q₀) (Icc α s) :=
-      (hq.continuousOn.sub hq₀.continuousOn).mono
-        (fun t ht => ⟨ht.1, ht.2.trans hs.2⟩)
-    have hd (t : ℝ) (ht : t ∈ Ioo α s) : HasDerivAt (q - q₀) 0 t := by
-      have ht' : t ∈ Ioo α β := ⟨ht.1, ht.2.trans_le hs.2⟩
-      simpa only [heqderiv t ht', sub_self] using
-        (hdiff t ht').hasDerivAt.sub (hdiff₀ t ht').hasDerivAt
-    obtain ⟨t, _, ht⟩ := exists_hasDerivAt_eq_slope (q - q₀) (fun _ => 0) hlt hcont hd
-    have hz : (q s - q₀ s) / (s - α) = 0 := by simpa [haeq] using ht.symm
-    exact sub_eq_zero.mp ((div_eq_zero_iff).mp hz |>.resolve_right
-      (sub_ne_zero.mpr (ne_of_gt hlt)))
+  obtain ⟨k, hk⟩ := isOpen_Ioo.exists_eq_add_of_deriv_eq isPreconnected_Ioo
+    (hdiff hq) (hdiff hq₀) (fun s hs => heqderiv s hs)
+  have hclosed := hk.of_subset_closure hq.continuousOn (hq₀.continuousOn.add continuousOn_const)
+    Ioo_subset_Icc_self (by rw [closure_Ioo hαβ.ne])
+  have hk0 : k = 0 := by simpa [haeq] using hclosed (left_mem_Icc.mpr hαβ.le)
+  simpa [hk0] using hclosed
 
 /-- For `0 < a < b`, real cylinder angular velocities `ωa`, `ωb`, viscosity `η > 0`, and density
 `ρ > 0`, the angular velocity `omega r = -A / (2 * r ^ 2) + B`, with
@@ -456,75 +427,51 @@ public theorem circular_couette_flow {a b ωa ωb η ρ : ℝ}
     (ωa = ωb → EqOn omega (fun _ => ωa) (Icc a b) ∧
       ∀ (l : ℝ) (r : ℝ), r ∈ Icc a b → torque l r = 0)
     := by
-  dsimp only
-  let A : ℝ := 2 * a ^ 2 * b ^ 2 / (b ^ 2 - a ^ 2) * (ωb - ωa)
-  let B : ℝ := (b ^ 2 * ωb - a ^ 2 * ωa) / (b ^ 2 - a ^ 2)
-  let omega : ℝ → ℝ := fun r => -A / (2 * r ^ 2) + B
+  intro A B omega radius D velocity Steady torque
+  let q₀ : ℝ → ℝ := fun s => -A / (2 * s) + B
   have hb : 0 < b := ha.trans hab
   have ha0 : a ≠ 0 := ne_of_gt ha
   have hb0 : b ≠ 0 := ne_of_gt hb
   have hden : b ^ 2 - a ^ 2 ≠ 0 := by
     nlinarith
   have htorque (l r : ℝ) (hr : r ∈ Icc a b) :
-      2 * Real.pi * η * l * r ^ 3 * derivWithin omega (Icc a b) r =
-        4 * Real.pi * η * l * a ^ 2 * b ^ 2 / (b ^ 2 - a ^ 2) * (ωb - ωa) := by
+      torque l r = 4 * Real.pi * η * l * a ^ 2 * b ^ 2 / (b ^ 2 - a ^ 2) * (ωb - ωa) := by
     apply mul_left_cancel₀ (ne_of_gt hρ)
     have hr0 : r ≠ 0 := ne_of_gt (lt_of_lt_of_le ha hr.1)
+    unfold torque omega
     rw [(profile_hasDerivAt hr0).hasDerivWithinAt.derivWithin
       ((uniqueDiffOn_Icc hab) r hr)]
     dsimp [A]
     field_simp
     ring
-  refine ⟨profile_smooth ha, ?_, ?_, ?_, ?_, htorque, ?_⟩
-  · field_simp
-    ring
-  · field_simp
-    ring
+  have hq₀a : q₀ (a ^ 2) = ωa := by dsimp [q₀, A, B]; field_simp; ring
+  have hq₀b : q₀ (b ^ 2) = ωb := by dsimp [q₀, A, B]; field_simp; ring
+  have hω : ContDiffOn ℝ ∞ omega (Icc a b) := profile_smooth ha
+  refine ⟨hω, hq₀a, hq₀b, ?_, ?_, htorque, ?_⟩
   · intro p hp
-    refine ⟨velocity_smooth ha (profile_smooth ha), pressure_smooth ha hp, ?_⟩
-    refine ⟨(velocity_smooth ha (profile_smooth ha)).of_le (by norm_num),
-      (pressure_smooth ha hp).differentiableOn (by norm_num), ?_⟩
+    have hv : ContDiffOn ℝ ∞ (velocity omega) D := by
+      simp only [velocity, ← spin_apply]
+      exact (hω.comp (radius_smooth ha) (fun _ hx => Ioo_subset_Icc_self hx)).smul
+        spin.contDiff.contDiffOn
+    have hp' := pressure_smooth (A := A) (B := B) ha hp
+    refine ⟨hv, hp', hv.of_le (by norm_num), hp'.differentiableOn (by norm_num), ?_⟩
     intro x hx
-    let q : ℝ → ℝ := fun s => -A / (2 * s) + B
-    have hs : x 0 ^ 2 + x 1 ^ 2 ≠ 0 := by
-      intro hz
-      have hpos := ha.trans hx.1
-      exact (ne_of_gt hpos) (by simp [hz])
-    have heqv : (fun y : EuclideanSpace ℝ (Fin 3) =>
-        omega (Real.sqrt (y 0 ^ 2 + y 1 ^ 2)) • WithLp.toLp 2 ![-y 1, y 0, 0]) =
-        (fun y => q (y 0 ^ 2 + y 1 ^ 2) • spin y) := by
-      funext y
-      rw [spin_apply]
-      dsimp [omega, q]
+    have hs := (Real.sqrt_pos.mp (ha.trans hx.1)).ne'
+    have homega (y : EuclideanSpace ℝ (Fin 3)) : omega (radius y) = q₀ (y 0 ^ 2 + y 1 ^ 2) := by
+      dsimp [omega, radius, q₀]
       rw [Real.sq_sqrt (add_nonneg (sq_nonneg _) (sq_nonneg _))]
-    have heqvx := congrFun heqv x
-    have homega : omega (Real.sqrt (x 0 ^ 2 + x 1 ^ 2)) = q (x 0 ^ 2 + x 1 ^ 2) := by
-      dsimp [omega, q]
-      rw [Real.sq_sqrt (add_nonneg (sq_nonneg _) (sq_nonneg _))]
-    have hqs : ContDiffAt ℝ 2 q (x 0 ^ 2 + x 1 ^ 2) :=
+    have hqs : ContDiffAt ℝ 2 q₀ (x 0 ^ 2 + x 1 ^ 2) :=
       (contDiffAt_const.div (contDiffAt_const.mul contDiffAt_id)
         (mul_ne_zero (by norm_num) hs)).add contDiffAt_const
-    have hq' : HasDerivAt q (A / (2 * (x 0 ^ 2 + x 1 ^ 2) ^ 2)) (x 0 ^ 2 + x 1 ^ 2) :=
-      square_profile_hasDerivAt hs
-    have hlap : Laplacian.laplacian (fun y : EuclideanSpace ℝ (Fin 3) =>
-        q (y 0 ^ 2 + y 1 ^ 2) • spin y) x = 0 := by
-      rw [velocity_laplacian x hqs, hq'.deriv, square_profile_deriv_two hs]
-      have hc : 4 * (x 0 ^ 2 + x 1 ^ 2) * (-A / (x 0 ^ 2 + x 1 ^ 2) ^ 3) +
-          8 * (A / (2 * (x 0 ^ 2 + x 1 ^ 2) ^ 2)) = 0 := by
-        field_simp
-        ring
-      rw [hc, zero_smul]
-    have hg := radial_pressure_gradient (Ω := omega) x hs
-      (hp (Real.sqrt (x 0 ^ 2 + x 1 ^ 2)) hx)
-    constructor
-    · simp only [Function.comp_def]
-      rw [heqv, heqvx, velocity_convection x hq', hlap, hg, homega]
-      simp [smul_smul]
-    · rw [heqv]
-      exact velocity_divergence x hq'
+    have hq' := square_profile_hasDerivAt (A := A) (B := B) hs
+    simp only [velocity, homega, ← spin_apply]
+    refine ⟨?_, velocity_divergence x hq'⟩
+    have hg := radial_pressure_gradient (Ω := omega) x hs (hp (radius x) hx)
+    simp only [Function.comp_def, radius]
+    rw [velocity_convection x hq', velocity_laplacian x hqs, square_profile_ode hs, hg, homega]
+    simp [smul_smul, q₀]
   · intro Ω P hΩ hΩa hΩb hsteady
     let q : ℝ → ℝ := Ω ∘ Real.sqrt
-    let q₀ : ℝ → ℝ := fun s => -A / (2 * s) + B
     have hsq : 0 < a ^ 2 := pow_pos ha 2
     have hsab : a ^ 2 < b ^ 2 := by nlinarith
     have hsqrt : ContDiffOn ℝ 2 Real.sqrt (Icc (a ^ 2) (b ^ 2)) :=
@@ -538,8 +485,6 @@ public theorem circular_couette_flow {a b ωa ωb η ρ : ℝ}
         (fun (s : ℝ) (hs : s ∈ Icc (a ^ 2) (b ^ 2)) =>
           mul_ne_zero (by norm_num) (ne_of_gt (lt_of_lt_of_le hsq hs.1)))).add
           contDiffOn_const
-    have hq₀a : q₀ (a ^ 2) = ωa := by dsimp [q₀, A, B]; field_simp; ring
-    have hq₀b : q₀ (b ^ 2) = ωb := by dsimp [q₀, A, B]; field_simp; ring
     have hqa : q (a ^ 2) = q₀ (a ^ 2) := by
       simpa only [q, Function.comp_def, Real.sqrt_sq ha.le, hΩa] using hq₀a.symm
     have hqb : q (b ^ 2) = q₀ (b ^ 2) := by
@@ -553,13 +498,8 @@ public theorem circular_couette_flow {a b ωa ωb η ρ : ℝ}
       have ht := rotational_ode ha hη hΩ hsteady.2.1 (fun x hx => (hsteady.2.2 x hx).1)
         (Real.sqrt s) hr
       simpa only [Real.sq_sqrt hspos.le] using ht
-    have hode₀ (s : ℝ) (hs : s ∈ Ioo (a ^ 2) (b ^ 2)) :
-        s * deriv (deriv q₀) s + 2 * deriv q₀ s = 0 := by
-      have hs0 : s ≠ 0 := ne_of_gt (hsq.trans hs.1)
-      rw [square_profile_deriv_two hs0, (square_profile_hasDerivAt hs0).deriv]
-      field_simp
-      ring
-    have heq := profile_unique_from_ode hsq hsab hq hq₀ hqa hqb hode hode₀
+    have heq := profile_unique_from_ode hsq hsab hq hq₀ hqa hqb hode
+      (fun _ hs => square_profile_ode (hsq.trans hs.1).ne')
     intro r hr
     have hrpos := lt_of_lt_of_le ha hr.1
     have hrsq : r ^ 2 ∈ Icc (a ^ 2) (b ^ 2) := by
@@ -568,7 +508,7 @@ public theorem circular_couette_flow {a b ωa ωb η ρ : ℝ}
   · intro heq
     constructor
     · intro r hr
-      dsimp [A, B]
+      dsimp [omega, A, B]
       rw [heq]
       field_simp
       ring

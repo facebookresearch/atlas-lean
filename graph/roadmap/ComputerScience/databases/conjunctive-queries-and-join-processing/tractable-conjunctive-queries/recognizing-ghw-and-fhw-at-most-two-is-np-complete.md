@@ -4,7 +4,7 @@ For finite hypergraphs $H = (V(H), E(H))$ whose hyperedges are nonempty and cove
 following decision problems is
 [NP-complete](../../../../TheoryOfComputation/complexity-classes/mahaney-s-theorem/npcomplete.md):
 
-1. deciding whether the [generalized hypertreewidth](generalized-hypertree-decompositions-and-width.md) of $H$
+1. deciding whether the [generalized hypertreewidth](../generalized-hypertree-decompositions/generalized-hypertreewidth.md) of $H$
    satisfies $\mathrm{ghw}(H) \le 2$;
 2. deciding whether the [fractional hypertree width](fractional-hypertree-decompositions-and-width.md) of $H$ satisfies
    $\mathrm{fhw}(H) \le 2$.
@@ -14,7 +14,9 @@ corresponding widths of its hypergraph $H_q$.
 
 ## Depends on
 
-- [Generalized hypertree decompositions and generalized hypertreewidth](generalized-hypertree-decompositions-and-width.md)
+- [Generalized hypertreewidth](../generalized-hypertree-decompositions/generalized-hypertreewidth.md)
+- [Hypergraph](../generalized-hypertree-decompositions/hypergraph.md)
+- [Generalized Hypertreewidth](../generalized-hypertree-decompositions/generalized-hypertreewidth-2.md)
 - [Fractional hypertree decompositions and width](fractional-hypertree-decompositions-and-width.md)
 - [NP-complete decision problems](../../../../TheoryOfComputation/complexity-classes/mahaney-s-theorem/npcomplete.md)
 

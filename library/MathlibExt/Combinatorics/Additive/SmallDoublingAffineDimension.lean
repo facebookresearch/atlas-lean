@@ -139,6 +139,16 @@ private lemma map_weight {α β : Type*} [DecidableEq β] (p : Dist α) (f : α 
   simp [StdSimplex.weights_map, Finsupp.mapDomain,
     Finsupp.single_apply, eq_comm, Finsupp.sum]
 
+private lemma map_weight_avg {α β : Type*} (p : Dist α) (f : α → β) (y : β) :
+    (p.map f).weights y = avg p (fun x => if f x = y then 1 else 0) := by
+  simp only [map_weight, avg_def, mul_ite, mul_one, mul_zero]
+
+private lemma ext_avg {α : Type*} {p q : Dist α} (h : ∀ f : α → ℝ, avg p f = avg q f) : p = q := by
+  apply StdSimplex.ext
+  ext x
+  simpa only [StdSimplex.map_id] using
+    (map_weight_avg p id x).trans ((h _).trans (map_weight_avg q id x).symm)
+
 private lemma weight_le_map {α β : Type*} (p : Dist α) (f : α → β) (x : α) :
     p.weights x ≤ (p.map f).weights (f x) := by
   classical
@@ -183,45 +193,21 @@ private noncomputable def bind {α β : Type*} (p : Dist α) (q : α → Dist β
 
 private lemma bind_weights {α β : Type*} (p : Dist α) (q : α → Dist β) (y : β) :
     (bind p q).weights y = avg p (fun x => (q x).weights y) := by
-  simp [bind, iConvexComb, StdSimplex.weights_sConvexComb, Finsupp.sum_mapDomain_index,
-    Finsupp.sum_apply, avg, add_smul]
+  simp [bind, Finsupp.sum_apply, avg]
 
 private lemma avg_bind {α β : Type*} (p : Dist α) (q : α → Dist β) (f : β → ℝ) :
     avg (bind p q) f = avg p (fun x => avg (q x) f) := by
-  simp [avg, bind, iConvexComb, Finsupp.sum_mapDomain_index,
-    Finsupp.sum_sum_index, Finsupp.sum_smul_index, add_mul, add_smul,
+  simp [avg, bind, Finsupp.sum_sum_index, Finsupp.sum_smul_index, add_mul,
     mul_assoc, ← Finsupp.mul_sum]
-
-private lemma bind_map {α β γ : Type*} (p : Dist α) (q : α → Dist β) (f : β → γ) :
-    (bind p q).map f = bind p (fun x => (q x).map f) := by
-  exact map_iConvexComb p q
 
 open Convexity.StdSimplex (prod)
 
 /-- The canonical product `Convexity.StdSimplex.prod` agrees with the sequential bind. -/
-private lemma bind_mk_weights {α β : Type*} (p : Dist α) (q : Dist β) (x : α) (y : β) :
-    (bind p fun a => q.map (Prod.mk a)).weights (x, y) = p.weights x * q.weights y := by
-  classical
-  rw [bind_weights, avg_def]
-  have hm (a : α) : (q.map (Prod.mk a)).weights (x, y) =
-      if a = x then q.weights y else 0 := by
-    by_cases ha : a = x
-    · subst a
-      simp [StdSimplex.weights_map, Finsupp.mapDomain_apply_of_injective
-        (show Function.Injective (Prod.mk x : β → α × β) from fun _ _ h => (Prod.mk.inj h).2)]
-    · rw [map_weight]
-      simp [ha]
-  simp_rw [hm, mul_ite, mul_zero]
-  rw [Finset.sum_ite_eq']
-  by_cases hx : x ∈ p.weights.support
-  · simp [hx]
-  · simp [hx, Finsupp.notMem_support_iff.mp hx]
-
 private lemma prod_eq_bind {α β : Type*} (p : Dist α) (q : Dist β) :
     prod p q = bind p fun x => q.map (Prod.mk x) := by
-  apply StdSimplex.ext
-  ext ⟨x, y⟩
-  rw [StdSimplex.prod_apply, bind_mk_weights]
+  rw [StdSimplex.prod, StdSimplex.sigma, map_iConvexComb, bind]
+  simp only [Function.comp_def, StdSimplex.map_map]
+  rfl
 
 private lemma avg_prod {α β : Type*} (p : Dist α) (q : Dist β) (f : α × β → ℝ) :
     avg (prod p q) f = avg p (fun x => avg q (fun y => f (x, y))) := by
@@ -368,16 +354,9 @@ private lemma ent_map_inj {α β : Type*} (p : Dist α) (f : α → β) (hf : Fu
 private lemma map_support {α β : Type*} (p : Dist α) (f : α → β) {y : β} :
     (p.map f).weights y ≠ 0 ↔ ∃ x, p.weights x ≠ 0 ∧ f x = y := by
   classical
-  constructor
-  · intro hy
-    by_contra! hn
-    apply hy
-    rw [map_weight]
-    apply Finset.sum_eq_zero
-    intro x hx
-    simp [hn x (Finsupp.mem_support_iff.mp hx)]
-  · rintro ⟨x, hx, rfl⟩
-    exact map_weight_ne p f hx
+  rw [← Finsupp.mem_support_iff, StdSimplex.weights_map,
+    Finsupp.support_mapDomain_of_nonneg p.nonneg, Finset.mem_image]
+  simp only [Finsupp.mem_support_iff]
 
 private noncomputable def cond {α β : Type*} (p : Dist α) (f : α → β) (y : β) : Dist α := by
   classical
@@ -492,30 +471,13 @@ private lemma ent_map_chain {α β γ : Type*} (p : Dist α) (f : α → β) (g 
   have hm : r.map Prod.fst = p.map f := by simp [r, StdSimplex.map_map]
   have hc (y : β) (hy : (p.map f).weights y ≠ 0) :
       cond r Prod.fst y = (cond p f y).map (fun x => (y, g x)) := by
-    classical
-    apply StdSimplex.ext
-    ext z
-    rw [cond_weight r Prod.fst (hm ▸ hy), hm,
-      map_weight (cond p f y) (fun x => (y, g x)) z,
-      map_weight p (fun x => (f x, g x)) z]
-    by_cases hz : z.1 = y
-    · rcases z with ⟨b, c⟩
-      dsimp at hz
-      subst b
-      simp only
-      have hs : (cond p f y).weights.support = p.weights.support.filter (fun x => f x = y) := by
-        ext x; simp [cond_ne p f hy]
-      rw [hs, Finset.sum_filter, Finset.sum_div]
-      apply Finset.sum_congr rfl
-      intro x hx
-      rw [cond_weight p f hy]
-      by_cases hxy : f x = y <;> by_cases hxc : g x = c <;> simp [hxy, hxc]
-    · rw [ite_eq_right hz]
-      symm
-      apply Finset.sum_eq_zero
-      intro x hx
-      have : y ≠ z.1 := Ne.symm hz
-      exact ite_eq_right (fun he => this (congrArg Prod.fst he))
+    apply ext_avg
+    intro k
+    rw [avg_cond r Prod.fst (hm ▸ hy), hm, avg_map, avg_map, avg_cond p f hy]
+    congr 1
+    apply avg_congr
+    intro x _
+    by_cases hx : f x = y <;> simp [hx]
   have he (y : β) (hy : (p.map f).weights y ≠ 0) :
       ent (cond r Prod.fst y) = ent ((cond p f y).map g) := by
     rw [hc y hy]
@@ -577,49 +539,23 @@ private lemma ent_bind_ge {α β : Type*} (p : Dist α) (q : α → Dist β) :
   rw [hh, ← ent_eq] at he
   exact he
 
-private lemma prod_map_fst {α β : Type*} (p : Dist α) (q : Dist β) : (prod p q).map Prod.fst = p := by
-  apply StdSimplex.ext
-  ext x
-  rw [prod_eq_bind, bind_map, bind_weights]
-  simp only [StdSimplex.map_map, StdSimplex.map_const]
-  classical
-  simp [avg_def, StdSimplex.single, Finsupp.single_apply, eq_comm]
+private lemma prod_map_fst {α β : Type*} (p : Dist α) (q : Dist β) :
+    (prod p q).map Prod.fst = p := by
+  apply ext_avg
+  intro f
+  simp only [avg_map, avg_prod, avg_const]
 
-private lemma prod_map_snd {α β : Type*} (p : Dist α) (q : Dist β) : (prod p q).map Prod.snd = q := by
-  apply StdSimplex.ext
-  ext y
-  rw [prod_eq_bind, bind_map, bind_weights]
-  simp [StdSimplex.map_map, avg_const]
+private lemma prod_map_snd {α β : Type*} (p : Dist α) (q : Dist β) :
+    (prod p q).map Prod.snd = q := by
+  apply ext_avg
+  intro f
+  simp only [avg_map, avg_prod, avg_const]
 
-private lemma prod_map {α β γ : Type*} (p : Dist α) (q : Dist β) (f : α → γ) {δ : Type*} (g : β → δ) :
-    (prod p q).map (fun z => (f z.1, g z.2)) = prod (p.map f) (q.map g) := by
-  apply StdSimplex.ext
-  ext z
-  classical
-  rw [map_weight, StdSimplex.prod_apply]
-  have he : ∑ x ∈ (prod p q).weights.support,
-      (if (f x.1, g x.2) = z then (prod p q).weights x else 0) =
-      avg (prod p q) (fun x => if (f x.1, g x.2) = z then 1 else 0) := by
-    apply Finset.sum_congr rfl
-    intro x hx
-    dsimp
-    split_ifs <;> simp_all
-  rw [he, avg_prod]
-  rcases z with ⟨a, b⟩
-  have hh (x : α) : avg q (fun y => if (f x, g y) = (a, b) then (1 : ℝ) else 0) =
-      if f x = a then (q.map g).weights b else 0 := by
-    by_cases hx : f x = a
-    · simp only [hx, Prod.mk.injEq, true_and, ite_true]
-      rw [map_weight, avg_def]
-      apply Finset.sum_congr rfl
-      intro y hy
-      split_ifs <;> simp
-    · simp [hx, avg_const]
-  simp_rw [hh]
-  rw [avg_def, map_weight p f a, Finset.sum_mul]
-  apply Finset.sum_congr rfl
-  intro x hx
-  split_ifs <;> simp
+private lemma prod_map {α β γ : Type*} (p : Dist α) (q : Dist β) (f : α → γ) {δ : Type*}
+    (g : β → δ) : (prod p q).map (fun z => (f z.1, g z.2)) = prod (p.map f) (q.map g) := by
+  apply ext_avg
+  intro h
+  simp only [avg_map, avg_prod]
 
 private lemma prod_swap {α β : Type*} (p : Dist α) (q : Dist β) : (prod p q).map Prod.swap = prod q p := by
   classical
@@ -661,8 +597,9 @@ private lemma dist_symm {G : Type*} [AddCommGroup G] (p q : Dist G) : dist p q =
 
 private lemma ent_diff_ge_right {G : Type*} [AddCommGroup G] (p q : Dist G) : ent q ≤ ent (diff p q) := by
   have he : diff p q = bind p (fun x => q.map (fun y => x - y)) := by
-    rw [diff, prod_eq_bind, bind_map]
-    simp only [StdSimplex.map_map]
+    apply ext_avg
+    intro f
+    simp only [diff, avg_map, avg_prod, avg_bind]
   rw [he]
   have hh := ent_bind_ge p (fun x => q.map (fun y => x - y))
   have hc : ∀ x, ent (q.map (fun y => x - y)) = ent q :=
@@ -686,16 +623,10 @@ private lemma ent_sub_le_dist {G : Type*} [AddCommGroup G] (p q : Dist G) : ent 
 
 private lemma dist_single {G : Type*} [AddCommGroup G] (p : Dist G) (a : G) : dist p (.single a) = ent p / 2 := by
   have hp : prod p (StdSimplex.single a) = p.map (fun x => (x, a)) := by
-    apply StdSimplex.ext
-    ext z
-    classical
-    rw [StdSimplex.prod_apply, map_weight]
-    rcases z with ⟨x, y⟩
-    simp only [StdSimplex.single, Finsupp.single_apply]
-    by_cases hy : a = y
-    · subst y
-      simp [eq_comm, Finsupp.mem_support_iff]
-    · simp [hy]
+    apply ext_avg
+    intro f
+    rw [avg_prod, avg_map]
+    simp [avg]
   unfold dist diff
   rw [hp, StdSimplex.map_map, ent_single,
     ent_map_inj p (fun x => x - a) (sub_left_injective)]
@@ -870,13 +801,9 @@ private lemma dist_map_le {G H : Type*} [AddCommGroup G] [AddCommGroup H] (p q :
 
 private lemma prod_assoc {α β γ : Type*} (p : Dist α) (q : Dist β) (r : Dist γ) :
     (prod (prod p q) r).map (fun z => (z.1.1, (z.1.2, z.2))) = prod p (prod q r) := by
-  apply StdSimplex.ext
-  ext z
-  change (Finsupp.mapDomain (Equiv.prodAssoc α β γ) (prod (prod p q) r).weights)
-    ((Equiv.prodAssoc α β γ) ((z.1, z.2.1), z.2.2)) = _
-  rw [Finsupp.mapDomain_apply_of_injective (Equiv.prodAssoc α β γ).injective]
-  rcases z with ⟨x, ⟨y, z⟩⟩
-  simp only [StdSimplex.prod_apply, mul_assoc]
+  apply ext_avg
+  intro f
+  simp only [avg_map, avg_prod]
 
 private lemma prod_three_perm {α β γ : Type*} (p : Dist α) (q : Dist β) (r : Dist γ) :
     (prod (prod p q) r).map (fun z => (z.1.2, (z.1.1, z.2))) = prod q (prod p r) := by
@@ -984,6 +911,13 @@ private lemma mod_two_entropy {G H : Type*} [AddCommGroup G] [AddCommGroup H]
   rw [hm, dist_single] at h₁
   linarith only [h₁, h₂]
 
+private lemma uniform_map_weight {α β : Type*} (s : Finset α) (hs : s.Nonempty)
+    (f : α → β) (y : β) :
+    ((uniform s hs).map f).weights y = ((s.filter (fun x => f x = y)).card : ℝ) / s.card := by
+  simp only [StdSimplex.weights_map, uniform, Finsupp.mapDomain_finsetSum,
+    Finsupp.mapDomain_single, Finsupp.finsetSum_apply, Finsupp.single_apply, ← Finset.sum_filter]
+  simp [div_eq_mul_inv]
+
 private lemma fibre_uniform {α β : Type*} (s : Finset α) (hs : s.Nonempty) (f : α → β) {y : β}
     (hy : ((uniform s hs).map f).weights y ≠ 0) :
     ∃ ht : (s.filter (fun x => f x = y)).Nonempty,
@@ -993,37 +927,11 @@ private lemma fibre_uniform {α β : Type*} (s : Finset α) (hs : s.Nonempty) (f
   have ht : (s.filter (fun x => f x = y)).Nonempty :=
     ⟨x, Finset.mem_filter.mpr ⟨(uniform_ne s hs x).mp hx, hxy⟩⟩
   refine ⟨ht, ?_⟩
-  have hm : ((uniform s hs).map f).weights y =
-      ((s.filter (fun x => f x = y)).card : ℝ) / s.card := by
-    rw [map_weight]
-    have he : (uniform s hs).weights.support = s := by ext z; simp [uniform_ne]
-    rw [he]
-    simp only [uniform_weight]
-    calc
-      _ = ∑ z ∈ s.filter (fun x => f x = y), (s.card : ℝ)⁻¹ := by
-        rw [Finset.sum_filter]
-        apply Finset.sum_congr rfl
-        intro z hz
-        rw [ite_eq_left hz]
-      _ = _ := by simp [div_eq_mul_inv]
   apply StdSimplex.ext
   ext z
-  rw [cond_weight _ _ hy, hm, uniform_weight, uniform_weight]
+  rw [cond_weight _ _ hy, uniform_map_weight, uniform_weight, uniform_weight]
   by_cases hz : z ∈ s <;> by_cases hzy : f z = y <;>
     simp [hz, hzy, hs.card_ne_zero, div_eq_mul_inv]
-
-private lemma uniform_map_weight {α β : Type*} (s : Finset α) (hs : s.Nonempty) (f : α → β) (y : β) :
-    ((uniform s hs).map f).weights y = ((s.filter (fun x => f x = y)).card : ℝ) / s.card := by
-  rw [map_weight]
-  have he : (uniform s hs).weights.support = s := by ext z; simp [uniform_ne]
-  rw [he]
-  calc
-    _ = ∑ z ∈ s.filter (fun x => f x = y), (s.card : ℝ)⁻¹ := by
-      rw [Finset.sum_filter]
-      apply Finset.sum_congr rfl
-      intro z hz
-      rw [uniform_weight, ite_eq_left hz]
-    _ = _ := by simp [div_eq_mul_inv]
 
 private lemma fibre_selection {G H : Type*} [AddCommGroup G] [AddCommGroup H] (p q : Dist G) (f : G →+ H) :
     ∃ x y, (p.map f).weights x ≠ 0 ∧ (q.map f).weights y ≠ 0 ∧
@@ -1051,23 +959,6 @@ private lemma fibre_selection {G H : Type*} [AddCommGroup G] [AddCommGroup H] (p
   rw [StdSimplex.prod_apply] at hsel
   change e * _ ≤ M * _
   nlinarith only [hsel, hh]
-
-private lemma map_weight_avg {α β : Type*} (p : Dist α) (f : α → β) (y : β) :
-    (p.map f).weights y = avg p (fun x => if f x = y then 1 else 0) := by
-  rw [map_weight, avg_def]
-  apply Finset.sum_congr rfl
-  intro x hx
-  split_ifs <;> simp
-
-private lemma ext_avg {α : Type*} {p q : Dist α} (h : ∀ f : α → ℝ, avg p f = avg q f) : p = q := by
-  apply StdSimplex.ext
-  ext x
-  have he := h (fun y => if y = x then 1 else 0)
-  have hp : p.weights x = avg p (fun y => if y = x then 1 else 0) := by
-    simpa only [StdSimplex.map_id, id_eq] using map_weight_avg p id x
-  have hq : q.weights x = avg q (fun y => if y = x then 1 else 0) := by
-    simpa only [StdSimplex.map_id, id_eq] using map_weight_avg q id x
-  rw [hp, hq, he]
 
 private lemma diff_conditioning {α G : Type*} [AddCommGroup G] (p q : Dist G) (f : G → α) :
     diff p q = bind (p.map f) (fun y => diff (cond p f y) q) := by

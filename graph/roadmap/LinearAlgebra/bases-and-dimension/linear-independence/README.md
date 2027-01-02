@@ -9,3 +9,4 @@ Equality of coefficient families, rather than a subtraction of two sums, makes t
 ## Statements
 
 - [Unique finite coefficient expressions](unique-finite-coefficient-expressions.md) (`linearIndependent_iff_injective_finsuppLinearCombination`)
+- [Linear independence detected by a linear map](independence-from-a-linear-image.md): testing uniqueness of coefficients in the image

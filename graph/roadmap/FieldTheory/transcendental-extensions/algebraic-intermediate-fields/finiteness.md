@@ -15,12 +15,14 @@ Here $F/E$ is algebraic when every element of $F$ satisfies a nonzero polynomial
 
 ## Proof depends on
 
-- The relative algebraic closure $E_0$ of $E$ in $L$ (the subfield `algebraicClosure E L` of elements algebraic over $E$; [The elements algebraic over a subfield form a subfield](../../extensions-and-closure/algebraic-extensions-and-degree/algebraic-elements-form-a-subfield.md)) is finite over $E$ because the finite-generation fact for unirational subfields used in Theorem 2 gives finitely many generators over $K$, hence over $E$, all algebraic over $E$ ([Finitely many algebraic elements generate a finite extension](../../extensions-and-closure/algebraic-extensions-and-degree/finitely-generated-algebraic-extension-is-finite.md); v1, p. 3). So $E_0$ is a finitely generated algebraic subextension; its separating transcendence basis is empty, and the hypothesis on $L/E$ makes $E_0/E$ separable.
-- By the [Primitive element theorem for finite separable field extensions](../../extensions-and-closure/separable-and-purely-inseparable-extensions/primitive-element-theorem.md), $E_0/E$ has a single field generator; `Field.finite_intermediateField_of_exists_primitive_element` gives finiteness for this algebraic simple extension, whose intermediate fields are exactly those counted in Theorem 3 (v1, p. 3).
+- [Intermediate fields inside the relative algebraic closure](intermediate-fields-inside-the-relative-closure.md)
+- [Bounding the degree of the relative algebraic closure](bounding-the-degree-of-the-relative-closure.md)
+- [A transcendence basis with separable algebraic remainder](../separably-generated-extensions/a-transcendence-basis-with-separable-algebraic-r.md)
+- [Primitive element theorem for finite separable field extensions](../../extensions-and-closure/separable-and-purely-inseparable-extensions/primitive-element-theorem.md)
 
 ## Expansion
 
-Identify the intermediate fields to be counted with the intermediate fields of $E_0/E$, retaining their embeddings in the original rational function field.
+Check the separability convention in Theorem 3, p. 3. Apply the hypothesis to $L=E(x_1,\ldots,x_n)$ to choose a transcendence basis, then to the finite relative algebraic closure $E_0/E$, whose only transcendence basis is empty. For the resulting simple algebraic extension use `Field.finite_intermediateField_of_exists_primitive_element` and transport finiteness along the inclusion of $E_0$ into $L$.
 
 ## Related results
 

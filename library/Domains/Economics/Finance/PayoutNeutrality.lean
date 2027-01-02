@@ -32,14 +32,14 @@ payout neutrality from a valuation model of the firm.
 
 ## Main results
 
-* `MathlibExt.Economics.Finance.PayoutNeutrality.dividendTotal_identity`: for `0 < N` and a
-  feasible payout, `dividendTotal N P C = N * P`, and the ex-dividend price `P - C / N` is
+* `MathlibExt.Economics.Finance.PayoutNeutrality.dividendTotal_identity`: for `0 < N` and
+  `C ≤ N * P`, `dividendTotal N P C = N * P`, and the ex-dividend price `P - C / N` is
   nonnegative.
-* `MathlibExt.Economics.Finance.PayoutNeutrality.repurchaseTotal_identity`: for `0 < P` and a
-  feasible payout, `repurchaseTotal N P C = N * P`, and the remaining share count `N - C / P`
+* `MathlibExt.Economics.Finance.PayoutNeutrality.repurchaseTotal_identity`: for `0 < P` and
+  `C ≤ N * P`, `repurchaseTotal N P C = N * P`, and the remaining share count `N - C / P`
   is nonnegative.
 * `MathlibExt.Economics.Finance.PayoutNeutrality.dividendTotal_eq_repurchaseTotal`: for
-  `0 < N`, `0 < P`, and a feasible payout, the two totals agree.
+  `0 < N`, `0 < P`, and any real `C`, the two totals agree.
 
 ## References
 
@@ -68,9 +68,9 @@ noncomputable def repurchaseTotal (N P C : ℝ) : ℝ :=
   C + (N - C / P) * P
 
 /-- Dividend accounting identity: for `0 < N`, under the price convention of `dividendTotal`, the
-total is `N * P` (an algebraic identity), and for a feasible payout `0 ≤ C ≤ N * P` the
+total is `N * P` (an algebraic identity), and for `C ≤ N * P` (no `0 ≤ C` needed) the
 ex-dividend price `P - C / N` is nonnegative. -/
-theorem dividendTotal_identity {N P C : ℝ} (hN : 0 < N) (hC0 : 0 ≤ C) (hC : C ≤ N * P) :
+theorem dividendTotal_identity {N P C : ℝ} (hN : 0 < N) (hC : C ≤ N * P) :
     dividendTotal N P C = N * P ∧ 0 ≤ P - C / N := by
   have hN' : N ≠ 0 := ne_of_gt hN
   constructor
@@ -81,9 +81,9 @@ theorem dividendTotal_identity {N P C : ℝ} (hN : 0 < N) (hC0 : 0 ≤ C) (hC : 
     exact hC
 
 /-- Repurchase accounting identity: for `0 < P`, under the price convention of
-`repurchaseTotal`, the total is `N * P` (an algebraic identity), and for a feasible payout
-`0 ≤ C ≤ N * P` the remaining share count `N - C / P` is nonnegative. -/
-theorem repurchaseTotal_identity {N P C : ℝ} (hP : 0 < P) (hC0 : 0 ≤ C)
+`repurchaseTotal`, the total is `N * P` (an algebraic identity), and for `C ≤ N * P` (no `0 ≤ C`
+needed) the remaining share count `N - C / P` is nonnegative. -/
+theorem repurchaseTotal_identity {N P C : ℝ} (hP : 0 < P)
     (hC : C ≤ N * P) :
     repurchaseTotal N P C = N * P ∧ 0 ≤ N - C / P := by
   have hP' : P ≠ 0 := ne_of_gt hP
@@ -94,13 +94,13 @@ theorem repurchaseTotal_identity {N P C : ℝ} (hP : 0 < P) (hC0 : 0 ≤ C)
   · rw [sub_nonneg, div_le_iff₀ hP]
     exact hC
 
-/-- The two payout conventions give the same total: for `0 < N`, `0 < P` and a feasible payout
-`0 ≤ C ≤ N * P`, both `dividendTotal N P C` and `repurchaseTotal N P C` equal `N * P`. -/
-theorem dividendTotal_eq_repurchaseTotal {N P C : ℝ} (hN : 0 < N) (hP : 0 < P) (hC0 : 0 ≤ C)
-    (hC : C ≤ N * P) :
+/-- The two payout conventions give the same total: for `0 < N`, `0 < P` and any real `C`,
+both `dividendTotal N P C` and `repurchaseTotal N P C` equal `N * P`. -/
+theorem dividendTotal_eq_repurchaseTotal {N P C : ℝ} (hN : 0 < N) (hP : 0 < P) :
     dividendTotal N P C = repurchaseTotal N P C := by
-  have h1 := (dividendTotal_identity hN hC0 hC).1
-  have h2 := (repurchaseTotal_identity hP hC0 hC).1
-  rw [h1, h2]
+  have hN' : N ≠ 0 := ne_of_gt hN
+  have hP' : P ≠ 0 := ne_of_gt hP
+  unfold dividendTotal repurchaseTotal
+  field_simp
 
 end MathlibExt.Economics.Finance.PayoutNeutrality

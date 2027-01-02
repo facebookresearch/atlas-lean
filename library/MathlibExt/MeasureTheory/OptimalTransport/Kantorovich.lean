@@ -18,7 +18,6 @@ import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
 import Mathlib.MeasureTheory.Integral.RieszMarkovKakutani.Real
 import Mathlib.MeasureTheory.Measure.FiniteMeasureProd
 import Mathlib.MeasureTheory.Measure.Regular
-import Mathlib.MeasureTheory.Measure.RegularityCompacts
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import Mathlib.Topology.Algebra.MulAction
@@ -106,18 +105,9 @@ private lemma integrable_continuous_compact
 private lemma isCoupling_prod
     {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
     (μ : ProbabilityMeasure X) (ν : ProbabilityMeasure Y) :
-    IsCoupling μ ν (μ.prod ν) := by
-  refine ⟨?_, ?_⟩
-  · have h : ((μ.prod ν).map Prod.fst : ProbabilityMeasure X) = μ :=
-      ProbabilityMeasure.map_fst_prod μ ν
-    have h2 := congrArg (fun π : ProbabilityMeasure X => (π : Measure X)) h
-    rw [ProbabilityMeasure.toMeasure_map] at h2
-    exact h2.symm
-  · have h : ((μ.prod ν).map Prod.snd : ProbabilityMeasure Y) = ν :=
-      ProbabilityMeasure.map_snd_prod μ ν
-    have h2 := congrArg (fun π : ProbabilityMeasure Y => (π : Measure Y)) h
-    rw [ProbabilityMeasure.toMeasure_map] at h2
-    exact h2.symm
+    IsCoupling μ ν (μ.prod ν) :=
+  (isCoupling_iff_map μ ν _).mpr
+    ⟨ProbabilityMeasure.map_fst_prod μ ν, ProbabilityMeasure.map_snd_prod μ ν⟩
 
 /-- Weak duality: any dual-feasible value is below any primal (coupling) value. -/
 private lemma dual_le_primal_of_isCoupling
@@ -204,10 +194,6 @@ private noncomputable def mkBCF
     rw [abs_le]
     constructor <;> linarith
 
-private theorem mkBCF_apply
-    {W : Type*} [TopologicalSpace W] [CompactSpace W] [Nonempty W]
-    (f : W → ℝ) (hf : Continuous f) (x : W) : mkBCF f hf x = f x := rfl
-
 /-- A bounded continuous function on a nonempty compact space attains its maximum. -/
 private theorem exists_max_attain
     {W : Type*} [TopologicalSpace W] [CompactSpace W] [Nonempty W]
@@ -215,63 +201,6 @@ private theorem exists_max_attain
   obtain ⟨z₀, -, hz₀⟩ :=
     isCompact_univ.exists_isMaxOn Set.univ_nonempty f.continuous.continuousOn
   exact ⟨z₀, fun z => isMaxOn_iff.mp hz₀ z (Set.mem_univ _)⟩
-
-/-- ENNReal subtraction reverses strict inequality on compacta: helper for outer regularity. -/
-private theorem ennreal_sub_lt_of_lt {a b r : ℝ≥0∞}
-    (ha : a ≠ ∞) (hb : b ≠ ∞) (hr : r ≠ ∞) (hbr : b < r) (hra : r ≤ a) :
-    a - r < a - b := by
-  have hba : b ≤ a := hbr.le.trans hra
-  have h1 : (a - r).toReal < (a - b).toReal := by
-    rw [ENNReal.toReal_sub_of_le hra ha, ENNReal.toReal_sub_of_le hba ha]
-    have hbr' : b.toReal < r.toReal := (ENNReal.toReal_lt_toReal hb hr).mpr hbr
-    linarith
-  have h2 : a - r ≠ ∞ := ne_top_of_le_ne_top ha tsub_le_self
-  have h3 : a - b ≠ ∞ := ne_top_of_le_ne_top ha tsub_le_self
-  exact (ENNReal.toReal_lt_toReal h2 h3).mp h1
-
-/-- A finite Borel measure on a compact metric space is regular. -/
-private instance regular_of_finite_compact_metric
-    {W : Type*} [MetricSpace W] [CompactSpace W]
-    [MeasurableSpace W] [BorelSpace W]
-    {μ : Measure W} [IsFiniteMeasure μ] : μ.Regular := by
-  have hfin : IsFiniteMeasureOnCompacts μ := ⟨by
-    intro K hK
-    exact lt_of_le_of_lt (measure_mono (Set.subset_univ _)) (measure_lt_top μ _)⟩
-  have hinner_open : μ.InnerRegularWRT IsCompact IsOpen :=
-    innerRegularWRT_isCompact_isOpen μ
-  have hinner_meas : μ.InnerRegularWRT (fun s ↦ IsCompact s ∧ IsClosed s) MeasurableSet :=
-    innerRegular_isCompact_isClosed_measurableSet_of_finite μ
-  have houter : μ.OuterRegular := ⟨fun {A} hA r hr => by
-    by_cases hrU : r ≤ μ Set.univ
-    · have hAfin : μ A ≠ ∞ := measure_ne_top μ A
-      have hUfin : μ Set.univ ≠ ∞ := measure_ne_top μ Set.univ
-      have hrfin : r ≠ ∞ := ne_top_of_le_ne_top hUfin hrU
-      have hcompl : μ Aᶜ = μ Set.univ - μ A := measure_compl hA hAfin
-      have hr'lt : μ Set.univ - r < μ Aᶜ := by
-        rw [hcompl]
-        exact ennreal_sub_lt_of_lt hUfin hAfin hrfin hr hrU
-      obtain ⟨K, hKA, ⟨hKcomp, hKclosed⟩, hr'K⟩ :=
-        hinner_meas hA.compl (μ Set.univ - r) hr'lt
-      have hKfin : μ K ≠ ∞ := measure_ne_top μ K
-      have hKmeas : MeasurableSet K := hKclosed.measurableSet
-      have hKU : μ K ≤ μ Set.univ := measure_mono (Set.subset_univ _)
-      refine ⟨Kᶜ, fun x hx => ?_, hKclosed.isOpen_compl, ?_⟩
-      · simp only [Set.mem_compl_iff]
-        exact fun hKx => hKA hKx hx
-      · rw [measure_compl hKmeas hKfin]
-        have h1 : (μ Set.univ - μ K).toReal < r.toReal := by
-          rw [ENNReal.toReal_sub_of_le hKU hUfin]
-          have hr'K' : (μ Set.univ - r).toReal < (μ K).toReal := by
-            have hsub : μ Set.univ - r ≠ ∞ :=
-              ne_top_of_le_ne_top hUfin tsub_le_self
-            exact (ENNReal.toReal_lt_toReal hsub hKfin).mpr hr'K
-          rw [ENNReal.toReal_sub_of_le hrU hUfin] at hr'K'
-          linarith
-        have h2 : μ Set.univ - μ K ≠ ∞ := ne_top_of_le_ne_top hUfin tsub_le_self
-        exact (ENNReal.toReal_lt_toReal h2 hrfin).mp h1
-    · exact ⟨Set.univ, Set.subset_univ _, isOpen_univ, lt_of_not_ge hrU⟩⟩
-  exact Measure.Regular.mk (toIsFiniteMeasureOnCompacts := hfin)
-    (toOuterRegular := houter) hinner_open
 
 /-- Sum of a pair of bounded continuous functions as a function on the product. -/
 private noncomputable def phiPlusPsi
@@ -441,20 +370,7 @@ private theorem convex_negBCF
     {W : Type*} [TopologicalSpace W] :
     Convex ℝ {w : W →ᵇ ℝ | ∀ z, w z < 0} := by
   intro w₁ hw₁ w₂ hw₂ a b ha hb hab z
-  have e : (a • w₁ + b • w₂) z = a * w₁ z + b * w₂ z := by
-    rw [add_apply, smul_apply,
-      smul_apply, smul_eq_mul, smul_eq_mul]
-  rw [e]
-  have h1 : a * w₁ z ≤ 0 := mul_nonpos_of_nonneg_of_nonpos ha (le_of_lt (hw₁ z))
-  have h2 : b * w₂ z ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hb (le_of_lt (hw₂ z))
-  by_cases ha0 : a = 0
-  · have hb1 : b = 1 := by linarith
-    rw [ha0, hb1]
-    simp only [zero_mul, one_mul, zero_add]
-    exact hw₂ z
-  · have hapos : 0 < a := lt_of_le_of_ne ha (Ne.symm ha0)
-    have hlt : a * w₁ z < 0 := mul_neg_of_pos_of_neg hapos (hw₁ z)
-    linarith
+  exact convex_Iio (𝕜 := ℝ) (0 : ℝ) (hw₁ z) (hw₂ z) ha hb hab
 
 /-- The affine map whose sublevel set (at `0`) is the separating set. -/
 private noncomputable def sepMap
@@ -564,27 +480,71 @@ private theorem disjoint_graph_sepSet
       (dualValLM (μ : Measure X) (ν : Measure Y) d) - m ≤ Dstar) :
     Disjoint (sepSet (mkBCF c hc) (Dstar + ε))
       (↑(graphSub (μ : Measure X) (ν : Measure Y))) := by
-  have eprod : ∀ dd, (LinearMap.prod PhiLM (dualValLM (μ : Measure X) (ν : Measure Y))) dd
-      = (PhiLM dd, dualValLM (μ : Measure X) (ν : Measure Y) dd) := fun dd => rfl
   rw [Set.disjoint_left]
-  rintro p hpU hpmem
-  obtain ⟨d, rfl⟩ := hpmem
-  rw [eprod] at hpU
-  rw [sepSet_mem] at hpU
-  have hpU' : ∀ z, (PhiLM d) z - (mkBCF c hc) z
-      - ((dualValLM (μ : Measure X) (ν : Measure Y) d) - (Dstar + ε)) < 0 := hpU
-  obtain ⟨z₀, hz₀⟩ := exists_max_attain (PhiLM d - mkBCF c hc)
-  have hmax : ∀ z, (PhiLM d) z - c z ≤ (PhiLM d) z₀ - c z₀ := by
-    intro z
-    have h := hz₀ z
-    have e : ∀ w : X × Y, (PhiLM d - mkBCF c hc) w = (PhiLM d) w - c w :=
-      fun w => rfl
-    rwa [e z, e z₀] at h
-  have hkey := hD d ((PhiLM d) z₀ - c z₀) hmax
-  have hlt := hpU' z₀
-  have e0 : (mkBCF c hc) z₀ = c z₀ := rfl
-  rw [e0] at hlt
-  linarith
+  rintro _ hp ⟨d, rfl⟩
+  rw [sepSet_mem] at hp
+  have hkey := hD d (dualValLM (μ : Measure X) (ν : Measure Y) d - (Dstar + ε))
+    (fun z => (sub_neg.mp (hp z)).le)
+  rw [sub_sub_cancel] at hkey
+  exact (lt_add_of_pos_right Dstar hε).not_ge hkey
+
+/-- Let $W$ be a nonempty compact topological space, $c$ a bounded continuous real function
+on $W$, and $t$ real. Suppose $F$ is a continuous real linear functional on pairs $(w,r)$ of
+such functions and real numbers, with $F(w,r)<0$ whenever $w(z)-c(z)<r-t$ for all $z$.
+Then there is a positive linear functional $P$ on bounded continuous real functions on $W$
+with $P(c)\le t$ and $P(w)=r$ whenever $F(w,r)=0$. -/
+private theorem normalize_separator {W : Type*} [top : TopologicalSpace W]
+    [compact : CompactSpace W] [ne : Nonempty W] (c : W →ᵇ ℝ) (t : ℝ)
+    (F : ((W →ᵇ ℝ) × ℝ) →L[ℝ] ℝ) (hF : ∀ p ∈ sepSet c t, F p < 0) :
+    ∃ P : (W →ᵇ ℝ) →ₗ[ℝ] ℝ, (∀ w, (∀ z, 0 ≤ w z) → 0 ≤ P w) ∧
+      (∀ w r, F (w, r) = 0 → P w = r) ∧ P c ≤ t := by
+  -- A sufficiently high point on the vertical axis lies in the separating set.
+  have hα : 0 < -F (0, 1) := by
+    obtain ⟨z₀, hz₀⟩ := exists_max_attain (-c)
+    obtain ⟨r, hr⟩ := exists_gt (max 0 (t + (-c) z₀))
+    obtain ⟨hr₀, hr'⟩ := max_lt_iff.mp hr
+    have hmem : (0, r) ∈ sepSet c t := by
+      rw [sepSet_mem]
+      intro z
+      change (0 : ℝ) - c z - (r - t) < 0
+      have hz : -c z ≤ (-c) z₀ := hz₀ z
+      linarith
+    have h := hF _ hmem
+    rw [show ((0 : W →ᵇ ℝ), r) = r • ((0 : W →ᵇ ℝ), (1 : ℝ)) by simp,
+      F.map_smul, smul_eq_mul] at h
+    exact neg_pos.mpr (neg_of_mul_neg_right h hr₀.le)
+  let P := (-F (0, 1))⁻¹ • F.toLinearMap.comp (LinearMap.inl ℝ _ _)
+  have hsplit (w : W →ᵇ ℝ) (r : ℝ) : F (w, r) = -F (0, 1) * (P w - r) := by
+    change F (w, r) = -F (0, 1) * ((-F (0, 1))⁻¹ * F (w, 0) - r)
+    rw [mul_sub, mul_inv_cancel_left₀ hα.ne', neg_mul, sub_neg_eq_add, mul_comm _ r,
+      ← smul_eq_mul, ← F.map_smul, ← map_add]
+    simp
+  refine ⟨P, ?_, fun w r h => ?_, ?_⟩
+  · intro w hw
+    change 0 ≤ (-F (0, 1))⁻¹ * F (w, 0)
+    refine mul_nonneg (inv_pos.mpr hα).le (le_of_not_gt fun hneg => ?_)
+    -- Moving down along a nonnegative function stays in the set and cannot reach the kernel.
+    obtain ⟨p, hp⟩ := nonempty_sepSet c t
+    let s := F p / F (w, 0)
+    have hs : 0 ≤ s := div_nonneg_of_nonpos (hF p hp).le hneg.le
+    have hmem : p - s • (w, (0 : ℝ)) ∈ sepSet c t := by
+      rw [sepSet_mem] at hp ⊢
+      intro z
+      change p.1 z - s * w z - c z - (p.2 - s * 0 - t) < 0
+      linarith [hp z, mul_nonneg hs (hw z)]
+    have h := hF _ hmem
+    rw [map_sub, F.map_smul, smul_eq_mul, show s * F (w, 0) = F p from
+      div_mul_cancel₀ _ hneg.ne, sub_self] at h
+    exact lt_irrefl _ h
+  · rw [hsplit] at h
+    exact sub_eq_zero.mp ((mul_eq_zero.mp h).resolve_left hα.ne')
+  · apply le_of_forall_gt_imp_ge_of_dense
+    intro r hr
+    have h := hF (c, r) ((sepSet_mem _ _ _).mpr fun z => by
+      change c z - c z - (r - t) < 0
+      linarith)
+    rw [hsplit] at h
+    exact (sub_neg.mp (neg_of_mul_neg_right h hα.le)).le
 
 /-- Separation produces a positive linear functional dominating the dual objective. -/
 private theorem exists_posFunctional
@@ -623,258 +583,20 @@ private theorem exists_posFunctional
     have hFm : F (((γ - 1) / F m) • m) = γ - 1 := by
       rw [F.map_smul, smul_eq_mul, div_mul_cancel₀ _ hne]
     linarith
-  set Λ : ((X × Y) →ᵇ ℝ) →ₗ[ℝ] ℝ := F.toLinearMap.comp (LinearMap.inl ℝ _ _)
-  have hΛeq : ∀ v, Λ v = F (v, 0) := fun v => rfl
-  have hdecomp : ∀ p : ((X × Y) →ᵇ ℝ) × ℝ, F p = Λ p.1 + p.2 * F (0, 1) := by
-    intro p
-    have e : p = (p.1, 0) + p.2 • (0, 1) := by
-      rw [Prod.ext_iff]
-      constructor
-      · change p.1 = p.1 + p.2 • (0 : (X × Y) →ᵇ ℝ)
-        rw [smul_zero, add_zero]
-      · change p.2 = (0 : ℝ) + p.2 • (1 : ℝ)
-        rw [smul_eq_mul, mul_one, zero_add]
-    conv_lhs => rw [e]
-    rw [map_add, F.map_smul, smul_eq_mul, hΛeq]
-  have h0mem : (0 : ((X × Y) →ᵇ ℝ) × ℝ)
-      ∈ (graphSub (μ : Measure X) (ν : Measure Y)) := ⟨0, map_zero _⟩
-  have hγ0 : γ ≤ 0 := by
-    have hle := hMt _ h0mem
-    rw [map_zero] at hle
-    exact hle
-  have hFne : F ≠ 0 := by
-    intro hF0'
-    obtain ⟨p₀, hp₀⟩ := nonempty_sepSet (mkBCF c hc) (Dstar + ε)
-    have h1 := hUs p₀ hp₀
-    have h2 := hMt _ h0mem
-    rw [hF0'] at h1 h2
-    simp at h1 h2
-    linarith
-  have hmemCB : ∀ t : ℝ, Dstar + ε < t →
-      (mkBCF c hc, t) ∈ sepSet (mkBCF c hc) (Dstar + ε) := by
-    intro t ht
-    rw [sepSet_mem]
+  have hγ : γ ≤ 0 := by
+    simpa using hMt 0 (Submodule.zero_mem _)
+  obtain ⟨P, hpos, hker, hcost⟩ := normalize_separator (mkBCF c hc) (Dstar + ε) F
+    (fun p hp => (hUs p hp).trans_le hγ)
+  have hPhi (d : (X →ᵇ ℝ) × (Y →ᵇ ℝ)) :
+      P (PhiLM d) = dualValLM (μ : Measure X) (ν : Measure Y) d :=
+    hker _ _ (hF0 _ ⟨d, rfl⟩)
+  refine ⟨P, hpos, hPhi, hcost, ?_⟩
+  have h1 : (1 : (X × Y) →ᵇ ℝ) = PhiLM (1, 0) := by
+    apply BoundedContinuousFunction.ext
     intro z
-    linarith
-  have hα0 : F (0, 1) ≤ 0 := by
-    by_contra hpos
-    push Not at hpos
-    set T : ℝ := max (Dstar + ε + 1) ((γ - F (mkBCF c hc, 0) + 1) / F (0, 1)) with hT
-    have hT1 : Dstar + ε < T := by
-      rw [hT]
-      exact lt_max_iff.mpr (Or.inl (by linarith))
-    have hlt := hUs _ (hmemCB T hT1)
-    rw [hdecomp] at hlt
-    have hlt' : Λ (mkBCF c hc) + T * F (0, 1) < γ := hlt
-    have hT2 : ((γ - F (mkBCF c hc, 0) + 1) / F (0, 1)) ≤ T := by
-      rw [hT]
-      exact le_max_right _ _
-    have hmul : ((γ - F (mkBCF c hc, 0) + 1) / F (0, 1)) * F (0, 1)
-        = γ - F (mkBCF c hc, 0) + 1 := div_mul_cancel₀ _ (ne_of_gt hpos)
-    have hge : γ - F (mkBCF c hc, 0) + 1 ≤ T * F (0, 1) := by
-      rw [← hmul]
-      exact mul_le_mul_of_nonneg_right hT2 (le_of_lt hpos)
-    have hΛcb : Λ (mkBCF c hc) = F (mkBCF c hc, 0) := hΛeq _
-    linarith
-  have hpos : ∀ w : (X × Y) →ᵇ ℝ, (∀ z, 0 ≤ w z) → 0 ≤ F (w, 0) := by
-    intro w hw
-    by_contra hneg
-    push Not at hneg
-    have hmem : ∀ s : ℝ, 0 ≤ s →
-        (mkBCF c hc - s • w, Dstar + ε + 1)
-          ∈ sepSet (mkBCF c hc) (Dstar + ε) := by
-      intro s hs
-      rw [sepSet_mem]
-      intro z
-      have e1 : (mkBCF c hc - s • w) z = (mkBCF c hc) z - s * w z := by
-        rw [sub_apply, smul_apply,
-          smul_eq_mul]
-      rw [e1]
-      have hsw : 0 ≤ s * w z := mul_nonneg hs (hw z)
-      have hD' : (Dstar + ε + 1) - (Dstar + ε) = 1 := by ring
-      rw [hD']
-      linarith
-    set K : ℝ := |F (mkBCF c hc, 0) + (Dstar + ε + 1) * F (0, 1) - γ| + 1 with hK
-    have hKpos : 0 < K := by
-      rw [hK]
-      linarith [abs_nonneg (F (mkBCF c hc, 0) + (Dstar + ε + 1) * F (0, 1) - γ)]
-    set s : ℝ := K / (-F (w, 0)) with hs
-    have hne : -F (w, 0) ≠ 0 := neg_ne_zero.mpr (ne_of_lt hneg)
-    have hs0 : 0 ≤ s := by
-      rw [hs]
-      exact div_nonneg (le_of_lt hKpos) (le_of_lt (neg_pos.mpr hneg))
-    have hlt := hUs _ (hmem s hs0)
-    rw [hdecomp] at hlt
-    have hlt' : Λ (mkBCF c hc - s • w) + (Dstar + ε + 1) * F (0, 1) < γ := hlt
-    have hdec : Λ (mkBCF c hc - s • w)
-        = Λ (mkBCF c hc) - s * Λ w := by
-      simp only [map_sub, map_smulₛₗ, RingHom.id_apply, smul_eq_mul]
-    rw [hdec] at hlt'
-    have hsk : s * (-F (w, 0)) = K := by rw [hs]; exact div_mul_cancel₀ _ hne
-    have hsk2 : -(s * F (w, 0)) = K := by rw [← hsk]; ring
-    have hΛw : Λ w = F (w, 0) := hΛeq _
-    have hsk3 : Λ (mkBCF c hc) - s * Λ w = Λ (mkBCF c hc) + K := by
-      rw [hΛw, ← hsk2]; ring
-    rw [hsk3, hK] at hlt'
-    have habs := neg_le_abs (F (mkBCF c hc, 0) + (Dstar + ε + 1) * F (0, 1) - γ)
-    have hΛcb : Λ (mkBCF c hc) = F (mkBCF c hc, 0) := hΛeq _
-    linarith
-  have hgraph : ∀ d : (X →ᵇ ℝ) × (Y →ᵇ ℝ),
-      Λ (PhiLM d) + (dualValLM (μ : Measure X) (ν : Measure Y) d) * F (0, 1) = 0 := by
-    intro d
-    have hm : (PhiLM d, dualValLM (μ : Measure X) (ν : Measure Y) d)
-        ∈ (graphSub (μ : Measure X) (ν : Measure Y)) := ⟨d, rfl⟩
-    have h0 := hF0 _ hm
-    rw [hdecomp] at h0
-    have h0' : Λ (PhiLM d)
-        + (dualValLM (μ : Measure X) (ν : Measure Y) d) * F (0, 1) = 0 := h0
-    exact h0'
-  have hαne : F (0, 1) ≠ 0 := by
-    intro hα0
-    have hΛlt : ∀ v : (X × Y) →ᵇ ℝ, F (v, 0) < γ := by
-      intro v
-      obtain ⟨z₀, hz₀⟩ := exists_max_attain (v - mkBCF c hc)
-      have hmem : (v, Dstar + ε + (v - mkBCF c hc) z₀ + 1)
-          ∈ sepSet (mkBCF c hc) (Dstar + ε) := by
-        rw [sepSet_mem]
-        intro z
-        have hle : v z - (mkBCF c hc) z ≤ (v - mkBCF c hc) z₀ := by
-          have h := hz₀ z
-          have e : ∀ w : X × Y, (v - mkBCF c hc) w = v w - (mkBCF c hc) w :=
-            fun w => rfl
-          rwa [e z] at h
-        linarith
-      have h := hUs _ hmem
-      rw [hdecomp] at h
-      have h' : Λ v + (Dstar + ε + (v - mkBCF c hc) z₀ + 1) * F (0, 1) < γ := h
-      rw [hα0, mul_zero, add_zero] at h'
-      rw [hΛeq] at h'
-      exact h'
-    have hΛ0 : ∀ v : (X × Y) →ᵇ ℝ, F (v, 0) = 0 := by
-      intro v
-      by_contra hnev
-      have hlt := hΛlt (((γ + 1) / F (v, 0)) • v)
-      have hsc : F ((((γ + 1) / F (v, 0)) • v), 0) = γ + 1 := by
-        have e1 : F ((((γ + 1) / F (v, 0)) • v), 0)
-            = Λ ((((γ + 1) / F (v, 0)) • v)) := (hΛeq _).symm
-        rw [e1, map_smulₛₗ, RingHom.id_apply, smul_eq_mul, hΛeq]
-        exact div_mul_cancel₀ _ hnev
-      linarith
-    have hFall : F = 0 := by
-      apply ContinuousLinearMap.ext
-      intro p
-      rw [hdecomp]
-      have h1 : Λ p.1 = 0 := by rw [hΛeq]; exact hΛ0 p.1
-      rw [h1, hα0, mul_zero, add_zero]
-      rfl
-    exact hFne hFall
-  have hαneg : F (0, 1) < 0 := lt_of_le_of_ne hα0 hαne
-  have hsmul : ∀ v : (X × Y) →ᵇ ℝ,
-      (((-F (0, 1))⁻¹ • Λ) v) = (-F (0, 1))⁻¹ * Λ v := by
-    intro v
-    rw [LinearMap.smul_apply, smul_eq_mul]
-  have hPimPhi : ∀ d : (X →ᵇ ℝ) × (Y →ᵇ ℝ),
-      (((-F (0, 1))⁻¹ • Λ) (PhiLM d))
-        = dualValLM (μ : Measure X) (ν : Measure Y) d := by
-    intro d
-    rw [hsmul]
-    have hgr := hgraph d
-    have hF0' : Λ (PhiLM d)
-        = -((dualValLM (μ : Measure X) (ν : Measure Y) d) * F (0, 1)) := by
-      linarith
-    rw [hF0']
-    have hαne' : -F (0, 1) ≠ 0 := neg_ne_zero.mpr hαne
-    have hinv : (-F (0, 1))⁻¹ * (-F (0, 1)) = 1 := inv_mul_cancel₀ hαne'
-    linear_combination (dualValLM (μ : Measure X) (ν : Measure Y) d) * hinv
-  have hposPim : ∀ w : (X × Y) →ᵇ ℝ, (∀ z, 0 ≤ w z)
-      → 0 ≤ (((-F (0, 1))⁻¹ • Λ) w) := by
-    intro w hw
-    rw [hsmul]
-    have hΛw : 0 ≤ Λ w := by rw [hΛeq]; exact hpos w hw
-    have hpos2 : (0:ℝ) ≤ (-F (0, 1))⁻¹ :=
-      le_of_lt (inv_pos.mpr (neg_pos.mpr hαneg))
-    exact mul_nonneg hpos2 hΛw
-  have hlePim : (((-F (0, 1))⁻¹ • Λ) (mkBCF c hc)) ≤ Dstar + ε := by
-    have hpos2 : (0:ℝ) < (-F (0, 1))⁻¹ := inv_pos.mpr (neg_pos.mpr hαneg)
-    have hlt : ∀ t : ℝ, Dstar + ε < t
-        → Λ (mkBCF c hc) + t * F (0, 1) < γ := by
-      intro t ht
-      have h := hUs _ (hmemCB t ht)
-      rw [hdecomp] at h
-      have h' : Λ (mkBCF c hc) + t * F (0, 1) < γ := h
-      exact h'
-    have hPimlt : ∀ t : ℝ, Dstar + ε < t →
-        (((-F (0, 1))⁻¹ • Λ) (mkBCF c hc)) < t + (-F (0, 1))⁻¹ * γ := by
-      intro t ht
-      rw [hsmul]
-      have h := hlt t ht
-      have hmul := mul_lt_mul_of_pos_left h hpos2
-      have hαne' : -F (0, 1) ≠ 0 := neg_ne_zero.mpr hαne
-      have hinv : (-F (0, 1))⁻¹ * (-F (0, 1)) = 1 := inv_mul_cancel₀ hαne'
-      have h2 : (-F (0, 1))⁻¹ * (t * F (0, 1)) = -t := by
-        linear_combination (-t) * hinv
-      have heq : (-F (0, 1))⁻¹ * (Λ (mkBCF c hc) + t * F (0, 1))
-          = (-F (0, 1))⁻¹ * Λ (mkBCF c hc) - t := by
-        calc (-F (0, 1))⁻¹ * (Λ (mkBCF c hc) + t * F (0, 1))
-            = (-F (0, 1))⁻¹ * Λ (mkBCF c hc)
-              + (-F (0, 1))⁻¹ * (t * F (0, 1)) := by ring
-          _ = (-F (0, 1))⁻¹ * Λ (mkBCF c hc) + (-t) := by rw [h2]
-          _ = (-F (0, 1))⁻¹ * Λ (mkBCF c hc) - t := by ring
-      linarith
-    have hle1 : (((-F (0, 1))⁻¹ • Λ) (mkBCF c hc))
-        ≤ Dstar + ε + (-F (0, 1))⁻¹ * γ := by
-      apply le_of_forall_gt_imp_ge_of_dense
-      intro b hb
-      have ht : Dstar + ε
-          < Dstar + ε + (b - (Dstar + ε + (-F (0, 1))⁻¹ * γ)) / 2 := by
-        have hδ : (0:ℝ) < b - (Dstar + ε + (-F (0, 1))⁻¹ * γ) := by linarith
-        linarith
-      have h := hPimlt _ ht
-      linarith
-    have hcorr : (-F (0, 1))⁻¹ * γ ≤ 0 :=
-      mul_nonpos_of_nonneg_of_nonpos (le_of_lt hpos2) hγ0
-    linarith
-  have h1Pim : (((-F (0, 1))⁻¹ • Λ) 1) = 1 := by
-    have h1 : (1 : (X × Y) →ᵇ ℝ) = PhiLM (1, 0) := by
-      apply BoundedContinuousFunction.ext
-      intro z
-      rw [PhiLM_apply]
-      have e1 : ((1, 0) : (X →ᵇ ℝ) × (Y →ᵇ ℝ)).1 z.1 = 1 := rfl
-      have e2 : ((1, 0) : (X →ᵇ ℝ) × (Y →ᵇ ℝ)).2 z.2 = 0 := rfl
-      have e3 : (1 : (X × Y) →ᵇ ℝ) z = 1 := rfl
-      rw [e1, e2, e3]
-      ring
-    rw [h1]
-    rw [hPimPhi]
-    have hL1 : (dualValLM (μ : Measure X) (ν : Measure Y) (1, 0)) = 1 := by
-      have e : (dualValLM (μ : Measure X) (ν : Measure Y) (1, 0))
-          = (∫ x, ((1, 0) : (X →ᵇ ℝ) × (Y →ᵇ ℝ)).1 x ∂(μ : Measure X))
-            + ∫ y, ((1, 0) : (X →ᵇ ℝ) × (Y →ᵇ ℝ)).2 y ∂(ν : Measure Y) := rfl
-      rw [e]
-      have e1 : (fun x => ((1, 0) : (X →ᵇ ℝ) × (Y →ᵇ ℝ)).1 x)
-          = (fun _ => (1:ℝ)) := rfl
-      have e2 : (fun y => ((1, 0) : (X →ᵇ ℝ) × (Y →ᵇ ℝ)).2 y)
-          = (fun _ => (0:ℝ)) := rfl
-      rw [e1, e2]
-      have i1 : (∫ _, (1:ℝ) ∂(μ : Measure X)) = 1 := by simp
-      have i0 : (∫ _, (0:ℝ) ∂(ν : Measure Y)) = 0 := by simp
-      rw [i1, i0, add_zero]
-    exact hL1
-  exact ⟨(-F (0, 1))⁻¹ • Λ, hposPim, hPimPhi, hlePim, h1Pim⟩
-
-/-- The first marginal of a finite measure is finite. -/
-private instance isFiniteMeasure_map_fst
-    {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
-    {μ : Measure (X × Y)} [IsFiniteMeasure μ] :
-    IsFiniteMeasure (μ.map Prod.fst) :=
-  Measure.isFiniteMeasure_map μ Prod.fst
-
-/-- The second marginal of a finite measure is finite. -/
-private instance isFiniteMeasure_map_snd
-    {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
-    {μ : Measure (X × Y)} [IsFiniteMeasure μ] :
-    IsFiniteMeasure (μ.map Prod.snd) :=
-  Measure.isFiniteMeasure_map μ Prod.snd
+    simp [PhiLM_apply]
+  rw [h1, hPhi]
+  simp [dualValLM]
 
 /-- Pullback of a compactly supported function along `Prod.fst`. -/
 private noncomputable def fstCC
@@ -925,42 +647,12 @@ private theorem coupling_of_posFunctional
     (hone : Pim 1 = 1) :
     ∃ π : ProbabilityMeasure (X × Y), IsCoupling μ ν π ∧
       (∫ p, c p ∂(π : Measure (X × Y))) ≤ Dstar + ε := by
-  have eadd : ∀ g h : C_c(X × Y, ℝ), (g + h).toBoundedContinuousFunction
-      = g.toBoundedContinuousFunction + h.toBoundedContinuousFunction := by
-    intro g h
-    apply BoundedContinuousFunction.ext
-    intro z
-    rfl
-  have esmul : ∀ (a : ℝ) (g : C_c(X × Y, ℝ)), (a • g).toBoundedContinuousFunction
-      = a • g.toBoundedContinuousFunction := by
-    intro a g
-    apply BoundedContinuousFunction.ext
-    intro z
-    rfl
-  let ΛR : C_c(X × Y, ℝ) →ₚ[ℝ] ℝ :=
-    { toFun := fun g => Pim (g.toBoundedContinuousFunction)
-      map_add' := fun g h => by
-        change Pim ((g + h).toBoundedContinuousFunction)
-          = Pim (g.toBoundedContinuousFunction) + Pim (h.toBoundedContinuousFunction)
-        rw [eadd, map_add]
-      map_smul' := fun a g => by
-        change Pim ((a • g).toBoundedContinuousFunction)
-          = a • Pim (g.toBoundedContinuousFunction)
-        rw [esmul, map_smulₛₗ, RingHom.id_apply]
-      monotone' := fun g h hgh => by
-        change Pim (g.toBoundedContinuousFunction) ≤ Pim (h.toBoundedContinuousFunction)
-        have hle : ∀ z, (g.toBoundedContinuousFunction) z
-            ≤ (h.toBoundedContinuousFunction) z :=
-          fun z => CompactlySupportedContinuousMap.le_def.mp hgh z
-        have hnonneg : 0
-            ≤ Pim (h.toBoundedContinuousFunction - g.toBoundedContinuousFunction) :=
-          hpos _ (fun z => by
-            rw [sub_apply]
-            linarith [hle z])
-        have hadd : Pim (h.toBoundedContinuousFunction - g.toBoundedContinuousFunction)
-            = Pim (h.toBoundedContinuousFunction) - Pim (g.toBoundedContinuousFunction) := by
-          rw [map_sub]
-        linarith }
+  let inclusion : C_c(X × Y, ℝ) →ₗ[ℝ] ((X × Y) →ᵇ ℝ) :=
+    { toFun := fun g => g.toBoundedContinuousFunction
+      map_add' := fun _ _ => rfl
+      map_smul' := fun _ _ => rfl }
+  let ΛR := PositiveLinearMap.mk₀ (Pim.comp inclusion) fun g hg =>
+    hpos _ (CompactlySupportedContinuousMap.le_def.mp hg)
   have hΛR : ∀ g : C_c(X × Y, ℝ), ΛR g = Pim (g.toBoundedContinuousFunction) :=
     fun g => rfl
   set πM : Measure (X × Y) := RealRMK.rieszMeasure ΛR with hπM

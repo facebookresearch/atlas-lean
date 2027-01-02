@@ -36,9 +36,9 @@ uniqueness. For the first case, the conjugate sum rules out a digit two position
   62 (2024), no. 2, 112–124, Theorem 5.2 II and Proposition 5.1(b).
 * F. Michel Dekking, *How to Add Two Natural Numbers in Base Phi*, The Fibonacci Quarterly
   59 (2021), no. 1, 19–22, Recursive Structure Theorem, Part II.
-* Reuses `bergman_value_lt`, `value_pow_le_of_mem`, `bergman_eq_of_value_eq` and `pow_add_prev`
-  from `MathlibExt.NumberTheory.Digits.BasePhiRepresentations`, and the Lucas power bounds and
-  `pair_value` from `MathlibExt.NumberTheory.Digits.BasePhiLucasPowers`.
+* Reuses `bergman_value_lt`, `value_pow_le_of_mem`, `bergman_eq_of_value_eq`, `value_insert` and
+  `pow_add_prev` from `MathlibExt.NumberTheory.Digits.BasePhiRepresentations`, and the Lucas power
+  bounds from `MathlibExt.NumberTheory.Digits.BasePhiLucasPowers`.
   The least-position theorem `bergman_lowest_position_lucasInterval` is from
   `MathlibExt.NumberTheory.Digits.BasePhiRepresentationsBergmanLowestPositionLucasInterval`.
   The conjugate estimate is `BasePhiConjugate.conj_factor_gt` from
@@ -50,12 +50,12 @@ open scoped goldenRatio
 namespace MetaMathlibExt
 
 open BasePhiRepresentations (pow_add_prev)
-open BasePhiLucasPowers (pair_value)
 
 namespace bergman_lucas_odd_add
 
 open BasePhiConjugate
-open BasePhiRepresentations (bergman_value_lt value_pow_le_of_mem bergman_eq_of_value_eq)
+open BasePhiRepresentations (bergman_value_lt value_pow_le_of_mem bergman_eq_of_value_eq
+  value_insert)
 open BasePhiLucasPowers (lucas_even_gt lucas_odd_lt lucas_odd_add_one_gt lucas_even_sub_one_lt)
 
 private theorem greatest_eq_of_value_bounds {S : Finset ℤ} (hS : IsBergmanExpansion S)
@@ -155,47 +155,65 @@ private theorem even_endpoints {m k : ℕ} (hm : 1 ≤ m) {S : Finset ℤ} (hS :
       push_cast at h ⊢
       exact h
 
-private theorem odd_lucas_value (m : ℕ) :
-    φ ^ (2 * (m : ℤ) + 1) - φ ^ (-(2 * (m : ℤ) + 1)) = (lucasNumber (2 * m + 1) : ℝ) := by
-  have he : ((2 * m + 1 : ℕ) : ℤ) = 2 * (m : ℤ) + 1 := by push_cast; ring
-  have ho : Odd (2 * (m : ℤ) + 1) := ⟨m, rfl⟩
+private theorem odd_lucas_value {m : ℕ} {i j : ℤ} (hi : i = 2 * m + 1) (hj : j = -i) :
+    φ ^ i - φ ^ j = (lucasNumber (2 * m + 1) : ℝ) := by
   have hψ : ψ = -φ⁻¹ := by rw [Real.inv_goldenRatio, neg_neg]
-  rw [← cb_lucas_binet, ← zpow_natCast φ, ← zpow_natCast ψ, he, hψ, ho.neg_zpow, inv_zpow,
-    ← zpow_neg, sub_eq_add_neg]
+  rw [← cb_lucas_binet, ← zpow_natCast φ, ← zpow_natCast ψ, show ((2 * m + 1 : ℕ) : ℤ) = i by omega,
+    hψ, Odd.neg_zpow ⟨m, hi⟩, inv_zpow, ← zpow_neg, hj, sub_eq_add_neg]
 
-private theorem interior_bounds {S : Finset ℤ} (hS : IsBergmanExpansion S) {a t : ℤ}
-    (ha : IsLeast (S : Set ℤ) a) (ht : IsGreatest (S : Set ℤ) t) {i : ℤ}
-    (hi : i ∈ (S.erase a).erase t) : a + 2 ≤ i ∧ i + 2 ≤ t := by
-  simp only [Finset.mem_erase] at hi
-  obtain ⟨hit, hia, hiS⟩ := hi
-  have hlo := ha.2 (Finset.mem_coe.mpr hiS)
-  have hhi := ht.2 (Finset.mem_coe.mpr hiS)
-  have hspacing := isBergmanExpansion_iff.mp hS
-  have hleft : i ≠ a + 1 := fun e => hspacing a (Finset.mem_coe.mp ha.1) (e ▸ hiS)
-  have hright : i + 1 ≠ t := fun e => hspacing i hiS (e.symm ▸ Finset.mem_coe.mp ht.1)
-  omega
+-- Adding a position at least two below every position of a Bergman expansion.
+private theorem insert_low {S : Finset ℤ} {i : ℤ} (hS : IsBergmanExpansion S)
+    (hi : ∀ j ∈ S, i + 2 ≤ j) :
+    IsBergmanExpansion (insert i S) ∧ basePhiValue (insert i S) = φ ^ i + basePhiValue S := by
+  refine ⟨isBergmanExpansion_iff.mpr fun x hx hy => ?_, value_insert fun h => by grind⟩
+  have := isBergmanExpansion_iff.mp hS x
+  grind
 
-private theorem eq_splice {S E T : Finset ℤ} {a t : ℤ} (ha : a ∈ S) (ht : t ∈ S) (hat : a ≠ t)
-    (hS : IsBergmanExpansion S) (hE : IsBergmanExpansion E) (hT : IsBergmanExpansion T)
-    (hsep : ∀ x ∈ E, ∀ y ∈ (S.erase a).erase t, x + 2 ≤ y ∨ y + 2 ≤ x)
+-- Three positions with gaps at least two: a Bergman expansion and its value.
+private theorem spaced_triple {x y z : ℤ} (hxy : x + 2 ≤ y) (hyz : y + 2 ≤ z) :
+    IsBergmanExpansion {x, y, z} ∧ basePhiValue {x, y, z} = φ ^ x + (φ ^ y + φ ^ z) := by
+  obtain ⟨h₁, v₁⟩ := insert_low (S := {z}) (i := y) (by simp [isBergmanExpansion_iff]) (by simpa)
+  obtain ⟨h₂, v₂⟩ := insert_low (i := x) h₁ (by simp; omega)
+  exact ⟨h₂, by rw [v₂, v₁, basePhiValue_eq_sum {z}, Finset.sum_singleton]⟩
+
+-- `T` is `S` with its two end positions replaced by those of `E`, once spacing and values agree.
+private theorem eq_splice {S E T : Finset ℤ} {a t : ℤ} (ha : IsLeast (S : Set ℤ) a)
+    (ht : IsGreatest (S : Set ℤ) t) (hat : a ≠ t) (hS : IsBergmanExpansion S)
+    (hE : IsBergmanExpansion E) (hT : IsBergmanExpansion T)
+    (hsep : ∀ x ∈ E, x ≤ a ∨ t ≤ x ∨ x = a + 1 ∧ a + 2 ∉ S)
     (hv : basePhiValue E + basePhiValue S = basePhiValue T + (φ ^ a + φ ^ t)) :
     T = E ∪ (S.erase a).erase t := by
   let I := (S.erase a).erase t
+  have haS := Finset.mem_coe.mp ha.1
+  have htS := Finset.mem_coe.mp ht.1
   have hsub : I ⊆ S := fun _ hi => Finset.mem_of_mem_erase (Finset.mem_of_mem_erase hi)
+  have hsep' : ∀ x ∈ E, ∀ y ∈ I, x + 2 ≤ y ∨ y + 2 ≤ x := by
+    intro x hx y hy
+    have hyS := hsub hy
+    simp only [I, Finset.mem_erase] at hy
+    have hlo := ha.2 (Finset.mem_coe.mpr hyS)
+    have hhi := ht.2 (Finset.mem_coe.mpr hyS)
+    have hleft : y ≠ a + 1 := fun e => hS a haS (e ▸ hyS)
+    have hright : y + 1 ≠ t := fun e => hS y hyS (e.symm ▸ htS)
+    rcases hsep x hx with h | h | ⟨h, hgap⟩
+    · omega
+    · omega
+    · have : y ≠ a + 2 := fun e => hgap (e ▸ hyS)
+      omega
   have hd : Disjoint E I := Finset.disjoint_left.mpr fun i hi hj => by
-    rcases hsep i hi i hj with h | h <;> omega
+    rcases hsep' i hi i hj with h | h <;> omega
   have hb : IsBergmanExpansion (E ∪ I) := by
     apply isBergmanExpansion_iff.mpr
     intro i hi hj
     rcases Finset.mem_union.mp hi with hi | hi <;> rcases Finset.mem_union.mp hj with hj | hj
     · exact isBergmanExpansion_iff.mp hE i hi hj
-    · rcases hsep i hi (i + 1) hj with h | h <;> omega
-    · rcases hsep (i + 1) hj i hi with h | h <;> omega
+    · rcases hsep' i hi (i + 1) hj with h | h <;> omega
+    · rcases hsep' (i + 1) hj i hi with h | h <;> omega
     · exact isBergmanExpansion_iff.mp hS i (hsub hi) (hsub hj)
   have hsplit : basePhiValue I + φ ^ t + φ ^ a = basePhiValue S := by
     simp only [I, basePhiValue_eq_sum]
-    rw [Finset.sum_erase_add _ _ (Finset.mem_erase.mpr ⟨hat.symm, ht⟩),
-      Finset.sum_erase_add _ _ ha]
+    rw [Finset.sum_erase_add _ _ (Finset.mem_erase.mpr ⟨hat.symm, htS⟩),
+      Finset.sum_erase_add _ _ haS]
   apply bergman_eq_of_value_eq hT hb
   rw [basePhiValue_eq_sum (E ∪ I), Finset.sum_union hd, ← basePhiValue_eq_sum E,
     ← basePhiValue_eq_sum I]
@@ -259,99 +277,49 @@ public theorem bergman_lucas_odd_add (n : ℕ) (hn : 2 ≤ n) :
   refine ⟨?_, ?_, ?_⟩
   · intro k hk hk' S T a t hS hSN ha ht hT hTN
     obtain ⟨ha', ht', hgap⟩ := odd_endpoints hS hSN hk hk' ha ht
-    have hat : a + 4 ≤ t := by omega
     refine ⟨a - 2, ?_⟩
     simp only [show a - 2 + 3 = a + 1 by omega, show a - 2 + (t - a) + 4 = t + 2 by omega,
       show a - 2 - a + 2 = 0 by omega, add_zero, Finset.image_id']
-    refine eq_splice (Finset.mem_coe.mp ha.1) (Finset.mem_coe.mp ht.1) (by omega) hS ?_ hT ?_ ?_
-    · apply isBergmanExpansion_iff.mpr
-      intro i hi hj
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hi hj
-      omega
-    · intro x hx y hy
-      have hy' := interior_bounds hS ha ht hy
-      have hyS := Finset.mem_of_mem_erase (Finset.mem_of_mem_erase hy)
-      have hne : y ≠ a + 2 := fun e => hgap (e ▸ hyS)
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-      omega
-    · rw [hSN, hTN]
-      push_cast
-      rw [basePhiValue_eq_sum,
-        Finset.sum_insert (by simp only [Finset.mem_insert, Finset.mem_singleton]; omega),
-        Finset.sum_pair (by omega)]
-      have hlo := pow_add_prev (a - 1)
-      have hlo' := pow_add_prev a
-      have hhi := pow_add_prev (t + 1)
-      rw [show a - 1 - 1 = a - 2 by omega, sub_add_cancel] at hlo
-      rw [add_sub_cancel_right, show t + 1 + 1 = t + 2 by omega] at hhi
-      have hval := pair_value (m + 1)
-      rw [show 2 * (m + 1) = 2 * m + 2 by omega] at hval
-      push_cast at hval
-      rw [show 2 * ((m : ℤ) + 1) = t + 1 by omega,
-        show -(t + 1) = a by omega] at hval
-      have hrec : lucasNumber (2 * m + 3) =
-          lucasNumber (2 * m + 2) + lucasNumber (2 * m + 1) := cb_lucas_add_two (2 * m + 1)
-      rw [hrec, Nat.cast_add]
-      linarith
+    obtain ⟨hE, hEv⟩ := spaced_triple (x := a - 2) (y := a + 1) (z := t + 2) (by omega) (by omega)
+    refine eq_splice ha ht (by omega) hS hE hT (by simp [hgap]) ?_
+    have hlo := pow_add_prev (a - 1)
+    rw [show a - 1 - 1 = a - 2 by omega, sub_add_cancel] at hlo
+    have h₁ := odd_lucas_value (j := a + 1) ht' (by omega)
+    have h₃ : _ = (lucasNumber (2 * m + 3) : ℝ) :=
+      odd_lucas_value (m := m + 1) (i := t + 2) (j := a - 1) (by omega) (by omega)
+    rw [hEv, hSN, hTN, Nat.cast_add, Nat.cast_add]
+    linarith
   · intro k hk hk' S T a t hS hSN ha ht hT hTN
     obtain ⟨ha', ht', _⟩ := odd_endpoints hS hSN hk hk' ha ht
-    have hat : a + 4 ≤ t := by omega
     refine ⟨a - 2, ?_⟩
     simp only [show a - 2 + (t - a) + 2 = t by omega, show a - 2 + (t - a) + 4 = t + 2 by omega,
       show a - 2 - a + 2 = 0 by omega, add_zero, Finset.image_id']
-    refine eq_splice (Finset.mem_coe.mp ha.1) (Finset.mem_coe.mp ht.1) (by omega) hS ?_ hT ?_ ?_
-    · apply isBergmanExpansion_iff.mpr
-      intro i hi hj
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hi hj
-      omega
-    · intro x hx y hy
-      have hy' := interior_bounds hS ha ht hy
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-      omega
-    · rw [hSN, hTN]
-      push_cast
-      rw [basePhiValue_eq_sum,
-        Finset.sum_insert (by simp only [Finset.mem_insert, Finset.mem_singleton]; omega),
-        Finset.sum_pair (by omega)]
-      have hlo := pow_add_prev (a - 1)
-      rw [show a - 1 - 1 = a - 2 by omega, sub_add_cancel] at hlo
-      have hval := odd_lucas_value (m + 1)
-      rw [show 2 * (m + 1) + 1 = 2 * m + 3 by omega] at hval
-      push_cast at hval
-      rw [show 2 * ((m : ℤ) + 1) + 1 = t + 2 by omega, show -(t + 2) = a - 1 by omega] at hval
-      linarith
+    obtain ⟨hE, hEv⟩ := spaced_triple (x := a - 2) (y := t) (z := t + 2) (by omega) (by omega)
+    refine eq_splice ha ht (by omega) hS hE hT (by simp) ?_
+    have hlo := pow_add_prev (a - 1)
+    rw [show a - 1 - 1 = a - 2 by omega, sub_add_cancel] at hlo
+    have h₃ : _ = (lucasNumber (2 * m + 3) : ℝ) :=
+      odd_lucas_value (m := m + 1) (i := t + 2) (j := a - 1) (by omega) (by omega)
+    rw [hEv, hSN, hTN, Nat.cast_add, Nat.cast_add, Nat.cast_add]
+    linarith
   · intro k hk S T a t hS hSN ha ht hT hTN
     obtain ⟨ha', ht'⟩ := even_endpoints hm hS hSN hk ha ht
-    have hat : a + 4 ≤ t := by omega
     refine ⟨a - 4, ?_⟩
     simp only [show a - 4 + 3 = a - 1 by omega, show a - 4 + (t - a) + 4 = t by omega,
       show a - 4 + (t - a) + 7 = t + 3 by omega, show a - 4 - a + 4 = 0 by omega,
       add_zero, Finset.image_id']
-    refine eq_splice (Finset.mem_coe.mp ha.1) (Finset.mem_coe.mp ht.1) (by omega) hS ?_ hT ?_ ?_
-    · apply isBergmanExpansion_iff.mpr
-      intro i hi hj
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hi hj
-      omega
-    · intro x hx y hy
-      have hy' := interior_bounds hS ha ht hy
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-      omega
-    · rw [hSN, hTN]
-      push_cast
-      rw [basePhiValue_eq_sum,
-        Finset.sum_insert (by simp only [Finset.mem_insert, Finset.mem_singleton]; omega),
-        Finset.sum_insert (by simp only [Finset.mem_insert, Finset.mem_singleton]; omega),
-        Finset.sum_pair (by omega)]
-      have hlo := pow_add_prev (a - 1)
-      have hlo' := pow_add_prev (a - 2)
-      have hlo'' := pow_add_prev (a - 3)
-      rw [show a - 1 - 1 = a - 2 by omega, sub_add_cancel] at hlo
-      rw [show a - 2 - 1 = a - 3 by omega, show a - 2 + 1 = a - 1 by omega] at hlo'
-      rw [show a - 3 - 1 = a - 4 by omega, show a - 3 + 1 = a - 2 by omega] at hlo''
-      have hval := odd_lucas_value (m + 1)
-      rw [show 2 * (m + 1) + 1 = 2 * m + 3 by omega] at hval
-      push_cast at hval
-      rw [show 2 * ((m : ℤ) + 1) + 1 = t + 3 by omega, show -(t + 3) = a - 3 by omega] at hval
-      linarith
+    obtain ⟨hE, hEv⟩ := spaced_triple (x := a - 1) (y := t) (z := t + 3) (by omega) (by omega)
+    obtain ⟨hE', hEv'⟩ := insert_low (i := a - 4) hE (by simp; omega)
+    refine eq_splice ha ht (by omega) hS hE' hT (by simp) ?_
+    have hlo := pow_add_prev (a - 1)
+    have hlo' := pow_add_prev (a - 2)
+    have hlo'' := pow_add_prev (a - 3)
+    rw [show a - 1 - 1 = a - 2 by omega, sub_add_cancel] at hlo
+    rw [show a - 2 - 1 = a - 3 by omega, show a - 2 + 1 = a - 1 by omega] at hlo'
+    rw [show a - 3 - 1 = a - 4 by omega, show a - 3 + 1 = a - 2 by omega] at hlo''
+    have h₃ : _ = (lucasNumber (2 * m + 3) : ℝ) :=
+      odd_lucas_value (m := m + 1) (i := t + 3) (j := a - 3) (by omega) (by omega)
+    rw [hEv', hEv, hSN, hTN, Nat.cast_add, Nat.cast_add, Nat.cast_add]
+    linarith
 
 end MetaMathlibExt

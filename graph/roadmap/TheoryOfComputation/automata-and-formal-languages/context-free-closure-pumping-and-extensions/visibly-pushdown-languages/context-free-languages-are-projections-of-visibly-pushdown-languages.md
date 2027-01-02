@@ -1,9 +1,8 @@
 # Every context-free language is a projection of a visibly pushdown language
 
-For every [context-free language](../../context-free-grammars-and-parsing/context-free-grammars/context-free-languages.md) $L$ over $\Sigma$ there is a [visibly pushdown language](visibly-pushdown-automata.md) $L'$ over the pushdown alphabet
-$\langle \Sigma \times \{c\}, \Sigma \times \{r\}, \Sigma \times \{\ell\} \rangle$ with $L = h(L')$, where $h$ maps each symbol $(a, s)$ to $a$. Given a pushdown automaton for $L$ without $\varepsilon$-moves in which
-every step pushes one symbol, pops one symbol or leaves the stack unchanged (one exists for every context-free language, accepting the empty word by an initial final state if needed), relabel each $a$-transition that pushes by $(a, c)$, each one that pops by $(a, r)$ and the others by
-$(a, \ell)$; the resulting VPA accepts the words of $L$ annotated with the stack operations used to accept them.
+For every [context-free language](../../context-free-grammars-and-parsing/context-free-grammars/context-free-languages.md) $L$ over a finite alphabet $\Sigma$ there is a [visibly pushdown language](visibly-pushdown-automata.md) $L'$ over the pushdown alphabet
+$\langle \Sigma \times \{c\}, \Sigma \times \{r\}, \Sigma \times \{\ell\} \rangle$ with $L = h(L')$.
+Here $c$, $r$ and $\ell$ are distinct tags for calls, returns and local actions, and $h$ is the word homomorphism given by $h(a,s)=a$.
 
 ## Depends on
 
@@ -13,12 +12,7 @@ $(a, \ell)$; the resulting VPA accepts the words of $L$ annotated with the stack
 ## Proof depends on
 
 - [Context-free languages are accepted by pushdown automata](../../context-free-grammars-and-parsing/pushdown-automata-and-context-free-grammars/exists-pda-accepts.md)
-
-## Expansion
-
-This page becomes ready once:
-
-- The normal form of pushdown automata without $\varepsilon$-moves, accepting by final state, in which every step pushes one symbol, pops one symbol or leaves the stack unchanged (proof prerequisite; not yet stated)
+- [Real-time stack acceptance with inspection only on pops](real-time-stack-acceptance-with-inspection-only-on-pops.md)
 
 ## Sources
 

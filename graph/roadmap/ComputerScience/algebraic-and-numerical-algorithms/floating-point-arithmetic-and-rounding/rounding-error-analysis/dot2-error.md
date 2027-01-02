@@ -18,13 +18,16 @@ $$
 where $\Delta=0$ if no operation underflows. The bound allowing underflow uses
 $\Delta=5n\eta$, with $\eta$ the underflow unit.
 
+Start with $(p,s)=\mathrm{TwoProduct}(x_1,y_1)$. For each $i=2,\ldots,n$, compute
+$(h,e)=\mathrm{TwoProduct}(x_i,y_i)$, then $(p,q)=\mathrm{TwoSum}(p,h)$, and set
+$s=\mathrm{fl}(s+\mathrm{fl}(q+e))$. Return $r=\mathrm{fl}(p+s)$, also when $n=1$.
+TwoProduct here uses Dekker's algorithm with Veltkamp splitting.
+
+Use round-to-nearest with gradual underflow at each rounded operation. Here $\eta$ is the least positive subnormal number.
+
 ## Expansion
 
-The statement needs the precise Dot2 recurrence: which product transformation is used, how
-product and sum residuals are combined, and where each rounding occurs, including for $n=1$.
-It also needs the normalization of $\eta$ and the underflow convention. The proof needs a bound
-on the part of a product that the two returned numbers fail to capture when underflow is
-possible. Exact reconstruction under an exponent restriction does not address that case.
+The proof must bound any loss in the product residual when underflow is allowed.
 
 ## Depends on
 
@@ -37,9 +40,10 @@ possible. Exact reconstruction under an exponent restriction does not address th
 
 ## Proof depends on
 
+- [Floating-point summation error bound in any order](floating-point-summation-error-bound-in-any-order.md)
 - [Error-free transformation of a sum (TwoSum)](../floating-point-rounding/error-free-transformation-of-a-sum.md)
 - [Product residual via fused multiply-add under an exponent condition](../floating-point-rounding/error-free-transformation-of-a-product-via-fused-multiply-ad.md)
-- [Forward error of recursive summation with gradual underflow](recursive-summation-error.md)
+- [Forward error of recursive summation with gradual underflow](recursive-summation-with-gradual-underflow.md)
 
 ## Related topics
 
@@ -50,3 +54,4 @@ possible. Exact reconstruction under an exponent restriction does not address th
 - T. Ogita, S. M. Rump and S. Oishi, [*Accurate Sum and Dot Product*](https://ogilab.w.waseda.jp/ogita/math/doc/2005_OgRuOi.pdf),
   SIAM J. Sci. Comput. 26(6):1955–1988, 2005, DOI 10.1137/030601818, Sec. 1.2 and Sec. 2;
   Algorithm 5.3 and Proposition 5.5 (Dot2) (not read; unverified).
+  Algorithm 5.3 (Dot2), p. 18, and Proposition 5.5, eq. (5.6), p. 20, with Algorithm 3.3 (TwoProduct) and Theorem 3.4, eqs. (3.3)–(3.4), pp. 7–8.

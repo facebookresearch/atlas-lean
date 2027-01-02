@@ -74,15 +74,15 @@ private theorem bender_exists_intermediate_radius (β : NNReal) (α : ENNReal)
     exact ⟨r, hβr, by exact_mod_cast hrα⟩
 
 -- Helper: eventual absolute bound on consecutive coefficient ratios.
-private theorem bender_ratio_eventually_bounded (b : ℕ → ℝ) (β s : ℝ) (hβ : 0 ≤ β) (hβs : β < s)
+private theorem bender_ratio_eventually_bounded (b : ℕ → ℝ) (β s : ℝ) (hβs : |β| < s)
     (hratio : Tendsto (fun n => b (n - 1) / b n) atTop (nhds β)) :
     ∀ᶠ n in atTop, |b (n - 1) / b n| ≤ s := by
-  have hdist : ∀ᶠ n in atTop, dist (b (n - 1) / b n) β < s - β :=
+  have hdist : ∀ᶠ n in atTop, dist (b (n - 1) / b n) β < s - |β| :=
     hratio.eventually (Metric.ball_mem_nhds β (by linarith))
   filter_upwards [hdist] with n hn
   rw [Real.dist_eq] at hn
-  obtain ⟨hlo, hhi⟩ := abs_lt.mp hn
-  refine abs_le.mpr ⟨?_, ?_⟩ <;> linarith
+  have := abs_sub_abs_le_abs_sub (b (n - 1) / b n) β
+  linarith
 
 -- Helper: absolute summability of `a` at any radius below `α`.
 private theorem bender_summable_norm_a (a : ℕ → ℝ) (α : ENNReal) (s : NNReal)
@@ -97,15 +97,18 @@ private theorem bender_summable_norm_a (a : ℕ → ℝ) (α : ENNReal) (s : NNR
   exact hsum
 
 -- Helper: telescoping product bound while the index stays above `N1`.
-private theorem bender_telescope_bound (b : ℕ → ℝ) (r : ℝ) (N1 : ℕ) (hr : 0 ≤ r)
+private theorem bender_telescope_bound (b : ℕ → ℝ) (r : ℝ) (N1 : ℕ)
     (hbd : ∀ m, N1 ≤ m → |b (m - 1) / b m| ≤ r)
     (hbn : ∀ m, N1 ≤ m → b m ≠ 0)
-    (n k : ℕ) (hn : N1 ≤ n) (hkn : k ≤ n - N1) :
+    (n k : ℕ) (hkn : k ≤ n - N1) :
     |b (n - k) / b n| ≤ r ^ k := by
+  have hr : 0 ≤ r := (abs_nonneg _).trans (hbd N1 le_rfl)
   induction k generalizing n with
   | zero =>
     simp only [Nat.sub_zero, pow_zero]
-    rw [div_self (hbn n hn)]
+    by_cases h : b n = 0
+    · simp [h]
+    rw [div_self h]
     simp
   | succ k ih =>
     have hk_le : k ≤ n - N1 := by omega
@@ -120,29 +123,33 @@ private theorem bender_telescope_bound (b : ℕ → ℝ) (r : ℝ) (N1 : ℕ) (h
     calc |(b ((n - k) - 1) / b (n - k)) * (b (n - k) / b n)|
         ≤ |b ((n - k) - 1) / b (n - k)| * |b (n - k) / b n| := (abs_mul _ _).le
       _ ≤ r * r ^ k := by
-          apply mul_le_mul (hbd (n - k) hm_ge) (ih n hn hk_le)
+          apply mul_le_mul (hbd (n - k) hm_ge) (ih n hk_le)
           · exact abs_nonneg _
           · exact hr
       _ = r ^ (k + 1) := by rw [pow_succ']
 
 -- Helper: geometric lower bound on `|b n|` from the eventual ratio bound.
-private theorem bender_abs_lower_bound (b : ℕ → ℝ) (r : ℝ) (N1 : ℕ) (hr : 0 < r)
+private theorem bender_abs_lower_bound (b : ℕ → ℝ) (r : ℝ) (N1 : ℕ)
     (hbd : ∀ m, N1 ≤ m → |b (m - 1) / b m| ≤ r)
     (hbn : ∀ m, N1 ≤ m → b m ≠ 0)
     (n : ℕ) (hn : N1 ≤ n) :
     |b N1| ≤ |b n| * r ^ (n - N1) := by
   -- Telescope all the way down from `n` to `N1`.
-  have h := bender_telescope_bound b r N1 hr.le hbd hbn n (n - N1) hn le_rfl
+  have h := bender_telescope_bound b r N1 hbd hbn n (n - N1) le_rfl
   rw [Nat.sub_sub_self hn, abs_div, div_le_iff₀ (abs_pos.mpr (hbn n hn))] at h
   rwa [mul_comm (r ^ (n - N1)) |b n|] at h
 
 -- Helper: uniform bound `|b (n-k) / b n| ≤ C * r ^ k` for all `k ≤ n`, `n ≥ N1`.
-private theorem bender_uniform_bound (b : ℕ → ℝ) (r : ℝ) (N1 : ℕ) (hr : 0 < r)
+private theorem bender_uniform_bound (b : ℕ → ℝ) (r : ℝ) (N1 : ℕ)
     (hbd : ∀ m, N1 ≤ m → |b (m - 1) / b m| ≤ r)
-    (hbn : ∀ m, N1 ≤ m → b m ≠ 0)
-    (hbN1 : b N1 ≠ 0) :
+    (hbn : ∀ m, N1 ≤ m → b m ≠ 0) :
     ∃ C : ℝ, 0 ≤ C ∧ 1 ≤ C ∧
       ∀ n, N1 ≤ n → ∀ k, k ≤ n → |b (n - k) / b n| ≤ C * r ^ k := by
+  have hbN1 : b N1 ≠ 0 := hbn N1 le_rfl
+  have hr : 0 < r := by
+    have h := hbd (N1 + 1) (Nat.le_succ N1)
+    rw [Nat.add_sub_cancel] at h
+    exact (abs_pos.mpr (div_ne_zero hbN1 (hbn (N1 + 1) (Nat.le_succ N1)))).trans_le h
   have hrnn : 0 ≤ r := le_of_lt hr
   have hbN1pos : (0:ℝ) < |b N1| := abs_pos.mpr hbN1
   have hrN1pos : (0:ℝ) < r ^ N1 := pow_pos hr N1
@@ -174,7 +181,7 @@ private theorem bender_uniform_bound (b : ℕ → ℝ) (r : ℝ) (N1 : ℕ) (hr 
   · -- Early-index regime: numerator is one of finitely many values.
     have hj_lt : n - k < N1 := hcase
     have hnum : |b (n - k)| ≤ M := hMbound (n - k) hj_lt
-    have hlow := bender_abs_lower_bound b r N1 hr hbd hbn n hn
+    have hlow := bender_abs_lower_bound b r N1 hbd hbn n hn
     -- `1 / |b n| ≤ r ^ (n - N1) / |b N1|`.
     have hinv : (1:ℝ) / |b n| ≤ r ^ (n - N1) / |b N1| := by
       rw [le_div_iff₀ hbN1pos]
@@ -222,7 +229,7 @@ private theorem bender_uniform_bound (b : ℕ → ℝ) (r : ℝ) (N1 : ℕ) (hr 
   · -- Telescoping regime: all ratios in the product are bounded by `r`.
     push Not at hcase
     have hkn : k ≤ n - N1 := by omega
-    have htel := bender_telescope_bound b r N1 hrnn hbd hbn n k hn hkn
+    have htel := bender_telescope_bound b r N1 hbd hbn n k hkn
     calc |b (n - k) / b n| ≤ r ^ k := htel
       _ = 1 * r ^ k := (one_mul _).symm
       _ ≤ (A1 + A2 + 1) * r ^ k := by
@@ -231,24 +238,32 @@ private theorem bender_uniform_bound (b : ℕ → ℝ) (r : ℝ) (N1 : ℕ) (hr 
 
 /-- **Bender's lemma without a radius condition on the second series.** Let $(a_n)$ and $(b_n)$
 be real sequences, let $A(z) = \sum_n a_n z^n$ have radius of convergence $\alpha \in [0, \infty]$,
-and let $\beta \ge 0$ be a real number with $\beta < \alpha$. Suppose that $b_n \neq 0$ for all
-sufficiently large $n$, that $b_{n-1} / b_n \to \beta$ as $n \to \infty$, and that
-$A(\beta) \neq 0$. Then the coefficients $c_n = \sum_{k=0}^{n} a_k b_{n-k}$ of the product of the
-formal power series $\sum_n a_n z^n$ and $\sum_n b_n z^n$ satisfy $c_n \sim A(\beta) \, b_n$ as
-$n \to \infty$.
+and let $\beta \ge 0$ be a real number with $\beta < \alpha$. Suppose that
+$b_{n-1} / b_n \to \beta$ as $n \to \infty$, that $A(\beta) \neq 0$, and, when $\beta = 0$,
+that $b_n \neq 0$ for all sufficiently large $n$. Then the coefficients
+$c_n = \sum_{k=0}^{n} a_k b_{n-k}$ of the product of the formal power series $\sum_n a_n z^n$ and
+$\sum_n b_n z^n$ satisfy $c_n \sim A(\beta) \, b_n$ as $n \to \infty$.
 
 Unlike Bender's original lemma, nothing is assumed about the radius of convergence of
-$\sum_n b_n z^n$. -/
+$\sum_n b_n z^n$. Nonvanishing of $b_n$ is assumed only at $\beta = 0$: for $\beta > 0$ the ratio
+limit already forces $b_n \neq 0$ for all sufficiently large $n$, since with the convention
+$x / 0 = 0$ a zero $b_n$ gives the ratio $0$. -/
 theorem bender_product_coefficient_asymptotic_general
     (a b : ℕ → ℝ) (α : ENNReal) (β : NNReal)
     (hA : (FormalMultilinearSeries.ofScalars ℝ a).radius = α)
     (hαβ : ENNReal.ofNNReal β < α)
-    (hbnz : ∀ᶠ n in atTop, b n ≠ 0)
+    (hbnz : β = 0 → ∀ᶠ n in atTop, b n ≠ 0)
     (hratio : Tendsto (fun n => b (n - 1) / b n) atTop (nhds (β : ℝ)))
     (hAβ : FormalMultilinearSeries.ofScalarsSum (E := ℝ) a (β : ℝ) ≠ 0) :
     Asymptotics.IsEquivalent atTop
       (fun n => PowerSeries.coeff n (PowerSeries.mk a * PowerSeries.mk b))
       (fun n => FormalMultilinearSeries.ofScalarsSum (E := ℝ) a (β : ℝ) * b n) := by
+  replace hbnz : ∀ᶠ n in atTop, b n ≠ 0 := by
+    rcases eq_or_ne β 0 with h | h
+    · exact hbnz h
+    · have hβ0 : (β : ℝ) ≠ 0 := by exact_mod_cast h
+      filter_upwards [hratio.eventually_ne hβ0] with n hn hb
+      exact hn (by simp [hb])
   -- Reduce to showing the quotient tends to 1.
   apply Asymptotics.isEquivalent_of_tendsto_one
   -- Rewrite the numerator as an explicit convolution sum.
@@ -268,17 +283,16 @@ theorem bender_product_coefficient_asymptotic_general
   have hβr_real : (β : ℝ) < (r : ℝ) := by exact_mod_cast hβr
   have hbound : ∀ᶠ n in atTop, |b (n - 1) / b n| ≤ (r : ℝ) :=
     bender_ratio_eventually_bounded b (β : ℝ) (r : ℝ)
-      (by positivity : (0:ℝ) ≤ (β:ℝ)) hβr_real hratio
+      (by rw [abs_of_nonneg (by positivity : (0:ℝ) ≤ (β:ℝ))]; exact hβr_real) hratio
   -- Remaining goal: the normalized convolution sum tends to 1 via dominated convergence.
   -- Get a uniform threshold `N1` for the ratio bound and nonvanishing.
   obtain ⟨N1, hN1⟩ := Filter.eventually_atTop.mp (hbound.and hbnz)
   have hbd : ∀ m, N1 ≤ m → |b (m - 1) / b m| ≤ (r : ℝ) := fun m hm => (hN1 m hm).1
   have hbn : ∀ m, N1 ≤ m → b m ≠ 0 := fun m hm => (hN1 m hm).2
-  have hbN1 : b N1 ≠ 0 := hbn N1 le_rfl
   have hrpos : (0:ℝ) < (r : ℝ) := by
     calc (0:ℝ) ≤ (β : ℝ) := by positivity
       _ < (r : ℝ) := hβr_real
-  obtain ⟨C, hCnn, hC1, hC⟩ := bender_uniform_bound b (r : ℝ) N1 hrpos hbd hbn hbN1
+  obtain ⟨C, hCnn, hC1, hC⟩ := bender_uniform_bound b (r : ℝ) N1 hbd hbn
   -- Identify `S` with its `tsum`.
   have hS_tsum : FormalMultilinearSeries.ofScalarsSum (E := ℝ) a (β : ℝ)
       = ∑' k, a k * (β : ℝ) ^ k := by
@@ -363,14 +377,17 @@ theorem bender_product_coefficient_asymptotic_general
   rw [hFn]
   field_simp
 
-set_option linter.unusedVariables false in
 /-- **Bender's lemma on coefficients of a product of power series.** Let $(a_n)$ and $(b_n)$ be
-real sequences such that $A(z) = \sum_n a_n z^n$ has radius of convergence $\alpha \in [0, \infty]$
-and $\sum_n b_n z^n$ has radius of convergence $\beta$, where $\beta \ge 0$ is a real number with
-$\beta < \alpha$. Suppose that $b_n \neq 0$ for all sufficiently large $n$, that
-$b_{n-1} / b_n \to \beta$ as $n \to \infty$, and that $A(\beta) \neq 0$. Then the coefficients
-$c_n = \sum_{k=0}^{n} a_k b_{n-k}$ of the product of the formal power series $\sum_n a_n z^n$ and
-$\sum_n b_n z^n$ satisfy $c_n \sim A(\beta) \, b_n$ as $n \to \infty$.
+real sequences such that $A(z) = \sum_n a_n z^n$ has radius of convergence $\alpha \in [0, \infty]$,
+and let $\beta \ge 0$ be a real number with $\beta < \alpha$. Suppose that $b_n \neq 0$ for all
+sufficiently large $n$, that $b_{n-1} / b_n \to \beta$ as $n \to \infty$, and that
+$A(\beta) \neq 0$. Then the coefficients $c_n = \sum_{k=0}^{n} a_k b_{n-k}$ of the product of the
+formal power series $\sum_n a_n z^n$ and $\sum_n b_n z^n$ satisfy $c_n \sim A(\beta) \, b_n$ as
+$n \to \infty$.
+
+Bender's lemma as stated in the source also assumes that $\sum_n b_n z^n$ has radius of
+convergence $\beta$. That statement is the special case of this one in which that radius condition
+holds; the condition is not needed.
 
 The hypothesis that $b_n$ is eventually nonzero makes the ratios $b_{n-1} / b_n$ meaningful; with
 the convention $x / 0 = 0$ the statement fails at $\beta = 0$ without it: for $A(z) = 1 + z$ and
@@ -386,14 +403,12 @@ Span SHA-256 (LF joining, no terminal LF):
 `665087b645846d87aadb08ae26e311b6d717dd5340e113e601cacab26f1c0d85`.
 Concept: `jis_grounded_6fda7dab32c4f4ae24158c9e`
 (dependency `jis_dep_2479eb9e033e69c0a770ff11`).
-It follows from `bender_product_coefficient_asymptotic_general`; the hypothesis `hB` is unused and
-keeps the source's shape.
+It follows from `bender_product_coefficient_asymptotic_general`.
 Proves `Wanted` entry `bender_product_coefficient_asymptotic`.
 -/
 theorem bender_product_coefficient_asymptotic
     (a b : ℕ → ℝ) (α : ENNReal) (β : NNReal)
     (hA : (FormalMultilinearSeries.ofScalars ℝ a).radius = α)
-    (hB : (FormalMultilinearSeries.ofScalars ℝ b).radius = ENNReal.ofNNReal β)
     (hαβ : ENNReal.ofNNReal β < α)
     (hbnz : ∀ᶠ n in atTop, b n ≠ 0)
     (hratio : Tendsto (fun n => b (n - 1) / b n) atTop (nhds (β : ℝ)))
@@ -401,7 +416,7 @@ theorem bender_product_coefficient_asymptotic
     Asymptotics.IsEquivalent atTop
       (fun n => PowerSeries.coeff n (PowerSeries.mk a * PowerSeries.mk b))
       (fun n => FormalMultilinearSeries.ofScalarsSum (E := ℝ) a (β : ℝ) * b n) :=
-  bender_product_coefficient_asymptotic_general a b α β hA hαβ hbnz hratio hAβ
+  bender_product_coefficient_asymptotic_general a b α β hA hαβ (fun _ => hbnz) hratio hAβ
 
 end
 

@@ -4,16 +4,6 @@ Let $G$ be a finitely generated group. For a finite generating set $S$ of $G$, t
 
 Since the identity map is bi-Lipschitz between the word metrics of any two finite generating sets, "some" may be replaced by "every" in both definitions.
 
-## Depends on
-
-- [Quasi-isometric spaces](../../../metric-geometry/coarse-geometry/quasi-isometries/quasi-isometric.md)
-- [Change of finite generating set is bi-Lipschitz](../comparing-generating-sets/exists-word-length-bilipschitz.md)
-- [Finitely generated group](../../../../GroupTheory/presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/finitely-generated-group.md)
-
-## Proof depends on
-
-None.
-
 ## Background
 
 - [Cayley digraph](../../../../GraphTheory/algebraic-graph-theory/part-01/directed-cayley-graph.md): the Cayley digraph whose path metric is the word metric.

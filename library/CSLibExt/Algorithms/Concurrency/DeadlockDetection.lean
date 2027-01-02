@@ -288,10 +288,6 @@ theorem finished_reduces (work : R → ℕ) (pending : List P) :
     S.Reduces work (S.finished work pending) :=
   reduceAux_reduces _ work pending
 
-theorem finished_append_detect_perm (work : R → ℕ) (pending : List P) :
-    (S.finished work pending ++ S.detect work pending).Perm pending :=
-  reduceAux_perm _ work pending
-
 /-- **Correctness of deadlock detection.** Let $w$ be the free resource vector and let the list of
 pending processes contain no duplicates. A process $p$ is reported by the detection algorithm if
 and only if $p$ is pending and no duplicate-free reduction sequence $\sigma$ from $w$ made of
@@ -299,7 +295,7 @@ pending processes contains $p$. -/
 theorem mem_detect_iff {work : R → ℕ} {pending : List P} (hnd : pending.Nodup) {p : P} :
     p ∈ S.detect work pending ↔
       p ∈ pending ∧ ¬ ∃ σ, S.Reduces work σ ∧ σ.Nodup ∧ σ ⊆ pending ∧ p ∈ σ := by
-  have hperm := finished_append_detect_perm (S := S) work pending
+  have hperm := reduceAux_perm (S := S) pending.length work pending
   constructor
   · intro hp
     refine ⟨hperm.subset (List.mem_append_right _ hp), ?_⟩
@@ -320,7 +316,8 @@ algorithm, started with $w$ free, reports no process if and only if some reorder
 processes is a reduction sequence from $w$. -/
 theorem detect_eq_nil_iff {work : R → ℕ} {pending : List P} (hnd : pending.Nodup) :
     S.detect work pending = [] ↔ ∃ σ, σ.Perm pending ∧ S.Reduces work σ := by
-  have hperm := finished_append_detect_perm (S := S) work pending
+  have hperm : (S.finished work pending ++ S.detect work pending).Perm pending :=
+    reduceAux_perm pending.length work pending
   constructor
   · intro h
     rw [h, List.append_nil] at hperm

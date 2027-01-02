@@ -22,3 +22,4 @@ Establish the tensor embedding and compatibility with completion. Build $E$ from
 
 - OpenAI, [HilbertCrouzeix comparator, exists_finite_compression](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/HilbertCrouzeix.lean#L121-L130).
 - OpenAI, [scope and accompanying papers](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/325.md).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

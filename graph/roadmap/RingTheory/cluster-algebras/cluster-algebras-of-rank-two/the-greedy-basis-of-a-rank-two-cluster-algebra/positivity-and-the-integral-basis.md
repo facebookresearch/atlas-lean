@@ -8,7 +8,8 @@ Each greedy element is positive and indecomposable in this additive sense. Toget
 
 ## Depends on
 
-- [Existence and uniqueness for the greedy coefficient recurrence](pointed-coefficients-determine-a-greedy-element.md)
+- [Greedy coefficient rule in rank two](greedy-coefficient-rule.md)
+- [Existence and uniqueness for the greedy coefficient recurrence](pointed-coefficients-determine-a-greedy-element.md), for the greedy elements $x[a_1,a_2]$ named in the statement.
 - [Initial cluster of the ambient field](../../seed-mutation-and-the-laurent-phenomenon/initial-cluster.md)
 - [Cluster variables of a seed pattern](../../seed-mutation-and-the-laurent-phenomenon/cluster-variables.md)
 - [Laurent polynomials in the initial cluster](../../seed-mutation-and-the-laurent-phenomenon/laurent-subalgebra.md)
@@ -22,10 +23,15 @@ Each greedy element is positive and indecomposable in this additive sense. Toget
 - [Seed mutation in rank two is the rank-two recurrence](../mutate-seq-rank-two-matrix.md), for passage between adjacent clusters.
 
 Lee–Li–Zelevinsky use the coefficient lower bound in Proposition 1.5 once positivity is known, and the cluster symmetries of Proposition 1.8 for the independence of the initial cluster and inclusion of cluster monomials. For the basis assertion, §6 compares the greedy family with the standard monomials in (6.1): Lemma 6.1 gives a finite triangular change with unit diagonal on the relevant finite families.
+- [Three-cluster positivity bounds pointed coefficients](three-cluster-positivity-bounds-pointed-coefficients.md)
+- [Rank-two cluster reflections act on greedy elements](rank-two-cluster-reflections-act-on-greedy-elements.md)
+- [Compatible pairs give the Laurent expansion of a greedy element](compatible-pair-laurent-expansion-of-a-greedy-element.md)
+- [Greedy elements have triangular expansions in standard monomials](greedy-elements-have-triangular-standard-monomial-expansions.md)
 
 ## Expansion
 
-Formalize parts (b)–(e) of Theorem 1.7 (arXiv:1208.2391v3, p. 4). Use (1.3) for positivity in every cluster and Definition 1.1 for additive indecomposability. Initial-cluster independence is a statement about the basis set, not fixed labels for its elements.
+
+For Theorem 1.7(b)–(e), the supporting results are the compatible-pair Laurent formula, the reflection action, the three-cluster coefficient bound, and the triangular comparison with standard monomials. Use the formula and reflections to obtain positivity in every cluster, and combine the bound with the greedy recurrence to prove additive indecomposability. Use the reflections and Remark 1.4(a) to prove equality of the basis sets across initial clusters, without identifying their labels, and to include every cluster monomial. For the integral basis assertion, combine the equality outside the strictly positive quadrant in (6.3) with the finite unitriangular change of basis in §6, (6.6), pp. 21–23.
 
 ## Related results
 

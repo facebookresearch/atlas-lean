@@ -350,21 +350,19 @@ private lemma daughterIndex_ne_zero (b : Bool) (a : ℕ) : daughterIndex b a ≠
 private lemma measurable_daughterNoise (b : Bool) : Measurable (daughterNoise b) :=
   Measurable.of_eval fun i => measurable_pi_apply (daughterCoordinate b i)
 
+private lemma daughterCoordinate_injective_fixed (b : Bool) :
+    Function.Injective (daughterCoordinate b) :=
+  daughterCoordinate_injective.comp (Prod.mk_right_injective b)
+
 private lemma map_daughterPair :
     noiseLaw.map (fun u => (daughterNoise false u, daughterNoise true u)) =
       noiseLaw.prod noiseLaw := by
-  apply map_reindex_pair
-  · exact fun i j h => congrArg Prod.snd (daughterCoordinate_injective (a₁ := (false, i))
-      (a₂ := (false, j))
-      (show daughterCoordinate false i = daughterCoordinate false j from h))
-  · exact fun i j h => congrArg Prod.snd (daughterCoordinate_injective (a₁ := (true, i))
-      (a₂ := (true, j))
-      (show daughterCoordinate true i = daughterCoordinate true j from h))
-  · rw [Set.disjoint_left]
-    rintro x ⟨i, rfl⟩ ⟨j, hj⟩
-    have he := daughterCoordinate_injective (a₁ := (true, j)) (a₂ := (false, i))
-      (show daughterCoordinate true j = daughterCoordinate false i from hj)
-    exact Bool.noConfusion (congrArg Prod.fst he)
+  refine map_reindex_pair (daughterCoordinate_injective_fixed false)
+    (daughterCoordinate_injective_fixed true) ?_
+  rw [Set.disjoint_left]
+  rintro x ⟨i, rfl⟩ ⟨j, hj⟩
+  have he := daughterCoordinate_injective (a₁ := (true, j)) (a₂ := (false, i)) hj
+  exact Bool.noConfusion (congrArg Prod.fst he)
 
 private lemma map_root_daughterPair :
     noiseLaw.map (fun u => ((fun j : Fin 3 => u (0, j)),
@@ -632,8 +630,7 @@ private lemma genealogy_root_ae {r q h : ℝ} (hr : 0 < r) (hh : 0 ≤ h) :
       else none := by
   have hgood (b : Bool) : ∀ᵐ u ∂noiseLaw, ∃ d, daughterNoise b u ∉ unresolved r h d := by
     have hm : MeasurePreserving (daughterNoise b) noiseLaw noiseLaw :=
-      ⟨measurable_daughterNoise b, map_reindex (f := daughterCoordinate b) fun i j hij =>
-        congrArg Prod.snd (daughterCoordinate_injective (a₁ := (b, i)) (a₂ := (b, j)) hij)⟩
+      ⟨measurable_daughterNoise b, map_reindex (daughterCoordinate_injective_fixed b)⟩
     exact hm.quasiMeasurePreserving.ae (ae_resolved hr hh)
   filter_upwards [hgood false, hgood true] with u hleft hright
   obtain ⟨dl, hdl⟩ := hleft
@@ -781,59 +778,40 @@ private lemma measurable_joinedProb (r q : ℝ) {A : Set GenealogyCode} (hA : Me
   (measurable_measure_prodMk_left (ν := noiseLaw.prod noiseLaw)
     (hA.preimage (measurable_joinedCode r q))).ennreal_toReal
 
+private lemma root_mark_split {m : unitInterval × unitInterval → unitInterval}
+    (hm : MeasurePreserving m (volume.prod volume) volume) {t : ℝ} (ht : 0 ≤ t) (ht' : t ≤ 1)
+    (f : BirthDeathNoise × BirthDeathNoise → GenealogyCode) (A : Set GenealogyCode) :
+    (((volume : Measure unitInterval).prod volume).prod (noiseLaw.prod noiseLaw)).real
+        {v | (if m v.1 ∈ sampleMark t then f v.2 else encode none) ∈ A} =
+      t * (noiseLaw.prod noiseLaw).real (f ⁻¹' A) + (1 - t) * atomWeight none A := by
+  let M := m ⁻¹' sampleMark t
+  let S := {_v : BirthDeathNoise × BirthDeathNoise | encode none ∈ A}
+  have hM : MeasurableSet M := (measurableSet_sampleMark t).preimage hm.measurable
+  have he : {v | (if m v.1 ∈ sampleMark t then f v.2 else encode none) ∈ A} =
+      M ×ˢ (f ⁻¹' A) ∪ Mᶜ ×ˢ S := by
+    ext v
+    by_cases hv : m v.1 ∈ sampleMark t <;> simp [M, S, hv]
+  have hd : Disjoint (M ×ˢ (f ⁻¹' A)) (Mᶜ ×ˢ S) :=
+    Set.disjoint_left.mpr fun _ ha hb => hb.1 ha.1
+  have hprob : (volume.prod volume).real M = t := by
+    rw [hm.measureReal_preimage (measurableSet_sampleMark t).nullMeasurableSet,
+      measureReal_def, measure_sampleMark ht ht', ENNReal.toReal_ofReal ht]
+  rw [he, measureReal_union hd (hM.compl.prod (MeasurableSet.const _)),
+    measureReal_prod_prod, measureReal_prod_prod, probReal_compl_eq_one_sub hM, hprob,
+    measureReal_atom]
+
 private lemma root_section {r q h x : ℝ} (hq : 0 ≤ q) (hq' : q ≤ 1)
     (A : Set GenealogyCode) :
     (((volume : Measure unitInterval).prod volume).prod (noiseLaw.prod noiseLaw)).real
         (Prod.mk x ⁻¹' (rootOutput r q h ⁻¹' A)) =
       if h < x then q * atomWeight (some []) A + (1 - q) * atomWeight none A
       else (joinedProb r q (h - x) A + atomWeight none A) / 2 := by
-  classical
-  let U := (volume : Measure unitInterval)
-  have hu : U.real univ = 1 := by simp [U, measureReal_def]
-  have hB : U.real birthMark = 1 / 2 := by
-    rw [measureReal_def, measure_birthMark]
-    norm_num
-  have hBc : U.real birthMarkᶜ = 1 / 2 := by
-    rw [measureReal_compl measurableSet_birthMark, hu, hB]
-    norm_num
-  have hS : U.real (sampleMark q) = q := by
-    rw [measureReal_def, measure_sampleMark hq hq', ENNReal.toReal_ofReal hq]
-  have hSc : U.real (sampleMark q)ᶜ = 1 - q := by
-    rw [measureReal_compl (measurableSet_sampleMark q), hu, hS]
-  by_cases hx : h < x
-  · let S (g : Option (List ℝ)) : Set (BirthDeathNoise × BirthDeathNoise) :=
-      { _v | encode g ∈ A }
-    have hm : MeasurableSet (S none) := MeasurableSet.const _
-    have he : Prod.mk x ⁻¹' (rootOutput r q h ⁻¹' A) =
-        ((univ : Set unitInterval) ×ˢ sampleMark q) ×ˢ S (some []) ∪
-          ((univ : Set unitInterval) ×ˢ (sampleMark q)ᶜ) ×ˢ S none := by
-      ext v
-      by_cases hv : v.1.2 ∈ sampleMark q <;> simp [rootOutput, hx, hv, S]
-    have hd : Disjoint (((univ : Set unitInterval) ×ˢ sampleMark q) ×ˢ S (some []))
-        (((univ : Set unitInterval) ×ˢ (sampleMark q)ᶜ) ×ˢ S none) := by
-      rw [Set.disjoint_left]
-      exact fun _ ha hb => hb.1.2 ha.1.2
-    rw [he, ite_eq_left hx, measureReal_union hd
-      ((MeasurableSet.univ.prod (measurableSet_sampleMark q).compl).prod hm)]
-    dsimp only [U] at hu hS hSc
-    simp only [measureReal_prod_prod, hu, one_mul, S, hS, hSc, measureReal_atom]
-  · let S : Set (BirthDeathNoise × BirthDeathNoise) := { _v | encode none ∈ A }
-    have hm : MeasurableSet S := MeasurableSet.const _
-    let J := joinedEvent r q (h - x) A
-    have he : Prod.mk x ⁻¹' (rootOutput r q h ⁻¹' A) =
-        (birthMark ×ˢ (univ : Set unitInterval)) ×ˢ J ∪
-          (birthMarkᶜ ×ˢ (univ : Set unitInterval)) ×ˢ S := by
-      ext v
-      by_cases hv : v.1.1 ∈ birthMark <;> simp [rootOutput, hx, hv, J, joinedEvent, S]
-    have hd : Disjoint ((birthMark ×ˢ (univ : Set unitInterval)) ×ˢ J)
-        ((birthMarkᶜ ×ˢ (univ : Set unitInterval)) ×ˢ S) := by
-      rw [Set.disjoint_left]
-      exact fun _ ha hb => hb.1.1 ha.1.1
-    rw [he, ite_eq_right hx, measureReal_union hd
-      ((measurableSet_birthMark.compl.prod MeasurableSet.univ).prod hm)]
-    dsimp only [U] at hu hB hBc
-    simp only [measureReal_prod_prod, hu, mul_one, hB, hBc, S, measureReal_atom, J]
-    unfold joinedProb
+  by_cases hx : h < x <;> simp only [preimage, mem_ofPred_eq, rootOutput, hx, ↓reduceIte]
+  · rw [root_mark_split measurePreserving_snd hq hq' (fun _ => encode (some [])) A,
+      preimage, measureReal_atom]
+  · refine (root_mark_split measurePreserving_fst (t := 1 / 2) (by norm_num) (by norm_num)
+      (joinedCode r q (h - x)) A).trans ?_
+    unfold joinedProb joinedEvent
     ring
 
 private noncomputable def genealogyProb (r q h : ℝ) (A : Set GenealogyCode) : ℝ :=
@@ -1156,19 +1134,10 @@ private lemma nodeDepthLaw_apply {p t : ℝ} {s : Set ℝ} (hs : MeasurableSet s
 private lemma nodeDepthLaw_Iio {p t : ℝ} (hp : 0 < p) (ht : 0 < t) (x : ℝ) :
     nodeDepthLaw p t (Iio x) =
       ENNReal.ofReal (depthMass p (min t (max 0 x)) * ((1 + p * t) / (p * t))) := by
-  rw [nodeDepthLaw_apply measurableSet_Iio]
-  by_cases hx : 0 ≤ x
-  · have he : Iio x ∩ Ioo 0 t = Ioo 0 (min t x) := by
-      ext y
-      simp only [mem_inter_iff, mem_Iio, mem_Ioo, lt_min_iff]
-      tauto
-    rw [he, max_eq_right hx, depthDensity_integral hp ht (le_min ht.le hx)]
-  · have he : Iio x ∩ Ioo 0 t = ∅ := by
-      ext y
-      simp only [mem_inter_iff, mem_Iio, mem_Ioo, mem_empty_iff_false, iff_false]
-      rintro ⟨hy, h0, _⟩
-      exact hx (h0.le.trans hy.le)
-    rw [he, max_eq_left (le_of_not_ge hx), min_eq_right ht.le]
+  rw [nodeDepthLaw_apply measurableSet_Iio, inter_comm, Ioo_inter_Iio]
+  rcases le_total 0 x with hx | hx
+  · rw [max_eq_right hx, depthDensity_integral hp ht (le_min ht.le hx)]
+  · rw [Ioo_eq_empty_of_le ((min_le_right t x).trans hx), max_eq_left hx, min_eq_right ht.le]
     simp [depthMass]
 
 private lemma probability_nodeDepthLaw {p t : ℝ} (hp : 0 < p) (ht : 0 < t) :
@@ -1207,11 +1176,9 @@ private lemma depthMass_le_one {p x : ℝ} (hp : 0 ≤ p) (hx : 0 ≤ x) :
 
 private lemma emptyMass_bounds {r q s : ℝ} (hr : 0 ≤ r) (hq : 0 ≤ q) (hQ : q ≤ 1)
     (hs : 0 ≤ s) : emptyMass r q s ∈ Icc (0 : ℝ) 1 := by
-  have hp : 0 ≤ r * q * s := by positivity
-  have hden : 0 < 1 + r * q * s := by positivity
+  have hden : 1 ≤ 1 + r * q * s := le_add_of_nonneg_right (by positivity)
   unfold emptyMass
-  refine ⟨sub_nonneg.mpr ((div_le_iff₀ hden).mpr ?_), sub_le_self _ (by positivity)⟩
-  linarith
+  exact ⟨sub_nonneg.mpr ((div_le_self hq hden).trans hQ), sub_le_self _ (by positivity)⟩
 
 private lemma boxMass_bounds {r q s : ℝ} (hr : 0 ≤ r) (hq : 0 ≤ q) (hQ : q ≤ 1)
     (hs : 0 ≤ s) (cuts : List ℝ) : boxMass r q s cuts ∈ Icc (0 : ℝ) 1 := by
@@ -1221,18 +1188,11 @@ private lemma boxMass_bounds {r q s : ℝ} (hr : 0 ≤ r) (hq : 0 ≤ q) (hQ : q
     | nil => simp [cutProduct]
     | cons x xs ih =>
       have hz : 0 ≤ min s (max 0 x) := le_min hs (le_max_left _ _)
-      have h0 := depthMass_nonneg hk hz
-      have h1 := depthMass_le_one hk hz
-      exact ⟨mul_nonneg h0 ih.1, (mul_le_mul_of_nonneg_right h1 ih.1).trans (by simpa using ih.2)⟩
-  have hq0 : 0 ≤ oneMass r q s := by unfold oneMass; positivity
-  have hq1 : oneMass r q s ≤ 1 := by
-    have hden : 0 < 1 + r * q * s := by positivity
-    have hz : 0 ≤ r * q * s := by positivity
-    unfold oneMass
-    rw [div_le_iff₀ (pow_pos hden _), one_mul]
-    nlinarith
-  exact ⟨mul_nonneg hq0 (hprod cuts).1, (mul_le_mul_of_nonneg_right hq1 (hprod cuts).1).trans
-    (by simpa using (hprod cuts).2)⟩
+      exact unitInterval.mul_mem ⟨depthMass_nonneg hk hz, depthMass_le_one hk hz⟩ ih
+  refine unitInterval.mul_mem (x := oneMass r q s) ?_ (hprod cuts)
+  unfold oneMass
+  have hden : 1 ≤ 1 + r * q * s := le_add_of_nonneg_right (by positivity)
+  exact ⟨by positivity, (div_le_self hq (one_le_pow₀ hden)).trans hQ⟩
 
 private lemma hasDerivWithinAt_cutMass {k s x : ℝ} (hk : 0 ≤ k) (hs : 0 < s) :
     HasDerivWithinAt (fun y => cutMass k y x)
@@ -1336,30 +1296,18 @@ private lemma boxBirthMass_bounds {r q s : ℝ} (hr : 0 ≤ r) (hq : 0 ≤ q) (h
     boxBirthMass r q s cuts ∈ Icc (0 : ℝ) (2 + cuts.length) := by
   have hb := boxMass_bounds hr hq hQ hs
   have he := emptyMass_bounds hr hq hQ hs
-  have h0 : ∀ i : Fin cuts.length, 0 ≤
+  have hsplit (i : Fin cuts.length) :
       (if s < cuts[i] then boxMass r q s (cuts.take i) *
-        boxMass r q s (cuts.drop (i.val + 1)) else 0) := by
-    intro i
+        boxMass r q s (cuts.drop (i.val + 1)) else 0) ∈ Icc (0 : ℝ) 1 := by
     split_ifs
-    · exact mul_nonneg (hb _).1 (hb _).1
-    · exact le_rfl
-  have h1 : ∀ i : Fin cuts.length,
-      (if s < cuts[i] then boxMass r q s (cuts.take i) *
-        boxMass r q s (cuts.drop (i.val + 1)) else 0) ≤ 1 := by
-    intro i
-    split_ifs
-    · exact (mul_le_mul_of_nonneg_right (hb _).2 (hb _).1).trans (by simpa using (hb _).2)
-    · exact zero_le_one
-  unfold boxBirthMass
-  refine ⟨add_nonneg (mul_nonneg (mul_nonneg (by norm_num) he.1) (hb cuts).1)
-    (Finset.sum_nonneg fun i _ => h0 i), ?_⟩
-  have hsum := Finset.sum_le_sum (s := Finset.univ) fun i _ => h1 i
-  rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one] at hsum
-  have hm := (mul_le_mul_of_nonneg_right he.2 (hb cuts).1).trans
-    (show 1 * boxMass r q s cuts ≤ 1 from by simpa using (hb cuts).2)
-  have h2 : 2 * (emptyMass r q s * boxMass r q s cuts) ≤ 2 := by linarith
-  rw [mul_assoc]
-  exact add_le_add h2 hsum
+    · exact unitInterval.mul_mem (hb _) (hb _)
+    · exact left_mem_Icc.mpr zero_le_one
+  have hm := unitInterval.mul_mem he (hb cuts)
+  rw [boxBirthMass, mul_assoc]
+  refine ⟨add_nonneg (mul_nonneg (by norm_num) hm.1)
+    (Finset.sum_nonneg fun i _ => (hsplit i).1),
+    add_le_add (mul_le_of_le_one_right (by norm_num) hm.2) ?_⟩
+  simpa using Finset.sum_le_sum (s := Finset.univ) fun i _ => (hsplit i).2
 
 private lemma intervalIntegrable_bounded {f : ℝ → ℝ} {h C : ℝ} (hh : 0 ≤ h)
     (hf : Measurable f) (hbound : ∀ x ∈ Icc 0 h, |f x| ≤ C) :
@@ -1388,18 +1336,8 @@ private lemma renewal_of_derivative {r h C : ℝ} (hh : 0 ≤ h) {F G : ℝ → 
       simpa using ((hasDerivAt_id x).const_mul (2 * r)).exp
     convert hw.hasDerivWithinAt.mul (hd x hx) using 1
     ring
-  have hi : IntervalIntegrable (fun x => W x * (r * G x)) volume 0 h := by
-    have hC : ContinuousOn (fun x => W x * (|r| * C)) (Icc 0 h) := by fun_prop
-    refine (hC.intervalIntegrable_of_Icc hh).mono_fun' ?_ ?_
-    · exact (hW.measurable.mul (measurable_const.mul hg)).aestronglyMeasurable
-    · rw [uIoc_of_le hh]
-      exact (ae_restrict_iff' measurableSet_Ioc).mpr
-        (Filter.Eventually.of_forall fun x hx => by
-          change ‖W x * (r * G x)‖ ≤ W x * (|r| * C)
-          have hw : 0 < W x := Real.exp_pos _
-          rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_of_pos hw]
-          gcongr
-          exact hb x (Ioc_subset_Icc_self hx))
+  have hi : IntervalIntegrable (fun x => W x * (r * G x)) volume 0 h :=
+    ((intervalIntegrable_bounded hh hg hb).const_mul r).continuousOn_mul hW.continuousOn
   have hFTC := intervalIntegral.integral_eq_sub_of_hasDeriv_right_of_le hh
     (hW.continuousOn.mul hc) hD hi
   have hfun : (fun x => renewalWeight r x * G (h - x)) =
@@ -1533,10 +1471,6 @@ private lemma renewal_unique {r H c : ℝ} (hr : 0 < r) (hH : 0 ≤ H) {f g A B 
     (neg_nonpos.mpr (mul_nonneg (by positivity) hH)))
   have hδ1 : δ < 1 := sub_lt_self _ (Real.exp_pos _)
   have hw (x : ℝ) : 0 ≤ renewalWeight r x := by unfold renewalWeight; positivity
-  have hw1 (x : ℝ) (hx : 0 ≤ x) : renewalWeight r x ≤ r := by
-    unfold renewalWeight
-    exact mul_le_of_le_one_right hr.le
-      (Real.exp_le_one_iff.mpr (neg_nonpos.mpr (mul_nonneg (by positivity) hx)))
   have hW : Continuous (renewalWeight r) := by unfold renewalWeight; fun_prop
   have hpow (k : ℕ) : ∀ h ∈ Icc 0 H, |f h - g h| ≤ δ ^ k := by
     induction k with
@@ -1552,15 +1486,9 @@ private lemma renewal_unique {r H c : ℝ} (hr : 0 < r) (hH : 0 ≤ H) {f g A B 
         ⟨sub_nonneg.mpr hx.2, (sub_le_self _ hx.1).trans hh.2⟩
       have hwInt (F : ℝ → ℝ) (hF : Measurable F)
           (hb : ∀ s ∈ Icc 0 H, |F s| ≤ C) :
-          IntervalIntegrable (fun x => renewalWeight r x * F (h - x)) volume 0 h := by
-        apply intervalIntegrable_bounded hh.1
-          (hW.measurable.mul (hF.comp (measurable_const.sub measurable_id))) (C := r * C)
-        intro x hx
-        change |renewalWeight r x * F (h - x)| ≤ r * C
-        rw [abs_mul, abs_of_nonneg (hw x)]
-        exact (mul_le_mul_of_nonneg_left (hb _ (hsub x hx)) (hw x)).trans
-          (mul_le_mul_of_nonneg_right (hw1 x hx.1)
-            ((abs_nonneg _).trans (hb _ (hsub x hx))))
+          IntervalIntegrable (fun x => renewalWeight r x * F (h - x)) volume 0 h :=
+        (intervalIntegrable_bounded hh.1 (hF.comp (measurable_const.sub measurable_id))
+          (fun x hx => hb _ (hsub x hx))).continuousOn_mul hW.continuousOn
       have hia := hwInt A hA (fun x hx => (hC x hx).1)
       have hib := hwInt B hB (fun x hx => (hC x hx).2)
       have hi : IntervalIntegrable (fun x => (2 * renewalWeight r x) * δ ^ k) volume 0 h :=

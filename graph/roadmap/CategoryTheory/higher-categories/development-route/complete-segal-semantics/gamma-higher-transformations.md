@@ -27,8 +27,10 @@ The maximal groupoidal core of a complete transformation object is its all-zero 
 - [Strong symmetric monoidal functors of complete Segal models](gamma-strong-functors.md)
 - [Symmetric monoidal targets for strong, lax and oplax transformations](gamma-transformation-targets.md)
 - [Higher functor objects, evaluation and maximal cores](functor-objects-cores.md)
-- [Recursive hom objects and parallel cells](recursive-hom-objects.md)
-- [Maximal cores and their derived universal mapping property](maximal-core-universal-map.md)
+- [The hom object as an endpoint fibre](hom-objects-and-parallel-cells/endpoint-hom-fibre.md)
+- [Parallel cells with a fixed boundary](hom-objects-and-parallel-cells/parallel-cell-boundaries.md)
+- [Identities and composition in a Segal direction](hom-objects-and-parallel-cells/segal-cell-composition.md)
+- [The maximal core represents derived maps out of constant diagrams](mapping-spaces-from-constant-diagrams.md)
 
 ## References
 

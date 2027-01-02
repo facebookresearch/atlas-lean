@@ -99,6 +99,44 @@ lemma PeriodicPlaneEmbedding.walkArc_coord_strict_bounds_of_support
 
 namespace PeriodicPlanarDualPair
 
+-- Both pair connection events supply an open dual walk. Only the positions of its endpoints
+-- and the heights of its vertices matter, not the box in which the walk was found.
+lemma no_open_dual_walk_of_finiteStripJoinedBoundaryArmEvent
+    (D : PeriodicPlanarDualPair P Pdual) {omega : ConfigSpace (Sym2 V)}
+    {Bp Bd r c d : Real} {np : Nat} {Lp Rp : Finset V}
+    (hBp0 : 0 ≤ Bp) (hBd0 : 0 ≤ Bd)
+    (hBp : ∀ {x y : V} (hxy : P.graph.Adj x y) (t) (i : Fin 2),
+      |D.primalEmbedding.coordinates
+        (D.primalEmbedding.edgeArc hxy t - D.primalEmbedding.vertex x) i| ≤ Bp)
+    (hBd : ∀ {x y : W} (hxy : Pdual.graph.Adj x y) (t) (i : Fin 2),
+      |D.dualEmbedding.coordinates
+        (D.dualEmbedding.edgeArc hxy t - D.dualEmbedding.vertex x) i| ≤ Bd)
+    (hcd : c < d)
+    (hLpDeep : (Lp : Set V) ⊆ D.primalEmbedding.rightHalfPlaneVertices (r + Bp))
+    (hprimal : omega ∈ D.primalEmbedding.finiteStripJoinedBoundaryArmEvent r c d np Lp Rp)
+    {yl yr : W} (dual : Pdual.graph.Walk yl yr)
+    (hdualOpen : ∀ {x y : W}, s(x, y) ∈ dual.edges →
+      dualConfigEquiv D.edgeDual omega s(x, y) = true)
+    (hdualLeft : D.primalEmbedding.coordinates (D.dualEmbedding.vertex yl) 0 < r - Bp - 1)
+    (hdualRight : r + np + Bp + 1 < D.primalEmbedding.coordinates (D.dualEmbedding.vertex yr) 0)
+    (hdualSupport : ∀ v ∈ dual.support,
+      (2 * c + d) / 3 + Bd < D.dualEmbedding.vertexCoord v 1 ∧
+        D.dualEmbedding.vertexCoord v 1 < (c + 2 * d) / 3 - Bd) : False := by
+  obtain ⟨hab, hCD, xl, xu, xj, lower, upper,
+    hlowerNil, hupperNil, hlowerOpen, hupperOpen,
+    hlowerBottom, hupperTop, hlowerX, hupperX⟩ :=
+    D.primalEmbedding.finiteStripJoinedBoundaryArmEvent_barrierGeometry
+      hBp hBp0 hcd hLpDeep hprimal
+  refine D.no_open_dual_transverse_walk_of_joined_primal_arms
+    omega hab hCD lower upper dual hlowerNil hupperNil ?_
+    hlowerOpen hupperOpen hdualOpen hdualLeft hdualRight
+    hlowerBottom hupperTop hlowerX hupperX ?_
+  · apply SimpleGraph.Walk.not_nil_of_ne
+    rintro rfl
+    exact (lt_irrefl _) (hdualLeft.trans (hab.trans hdualRight))
+  · rw [D.coordinates_eq]
+    exact D.dualEmbedding.walkArc_coord_strict_bounds_of_support hBd0 hBd 1 dual hdualSupport
+
 /-- Planar blocking: a primal configuration in the finite-strip joined boundary-arm event and a dual
 configuration joining the dual sources `Ld` (left of the strip) to `Rd` (right of the strip) within
 a buffered dual ball inside the band cannot occur together. -/
@@ -133,43 +171,11 @@ lemma finiteStripPrimal_dualPairConnection_disjoint
         r s (s + gap) np Lp Rp)
     (hdual : dualConfigEquiv D.edgeDual omega ∈
       Pdual.finiteInfinitePairConnectionEvent Ld Rd N) : False := by
-  have hsgap : s < s + (gap : Real) := by linarith
-  have hpgeom :=
-    D.primalEmbedding.finiteStripJoinedBoundaryArmEvent_barrierGeometry
-      hBp hBp0 hsgap hLpDeep hprimal
-  dsimp only at hpgeom
-  obtain ⟨hab, hCD, xl, xu, xj, lower, upper,
-    hlowerNil, hupperNil, hlowerOpen, hupperOpen,
-    hlowerBottom, hupperTop, hlowerX, hupperX⟩ := hpgeom
-  obtain ⟨yl, hyl, yr, hyr, dual, hdualSupport, hdualOpen⟩ :=
+  obtain ⟨yl, hyl, yr, hyr, dual, hsupport, hopen⟩ :=
     Pdual.finiteInfinitePairConnectionEvent_graphWalk hdual
-  have hdualLeft := hLd yl hyl
-  have hdualRight := hRd yr hyr
-  have hylr : yl ≠ yr := by
-    intro heq
-    subst yr
-    linarith
-  have hdualNil : ¬ dual.Nil := SimpleGraph.Walk.not_nil_of_ne hylr
-  have hdualY' : ∀ t : unitInterval,
-      (2 * s + (s + (gap : Real))) / 3 <
-          D.dualEmbedding.coordinates (D.dualEmbedding.walkArc dual t) 1 ∧
-        D.dualEmbedding.coordinates (D.dualEmbedding.walkArc dual t) 1 <
-          (s + 2 * (s + (gap : Real))) / 3 := by
-    apply D.dualEmbedding.walkArc_coord_strict_bounds_of_support
-      hBd0 hBd (1 : Fin 2) dual
-    intro v hv
-    exact hbox v (hdualSupport v hv)
-  have hdualY : ∀ t : unitInterval,
-      (2 * s + (s + (gap : Real))) / 3 <
-          D.primalEmbedding.coordinates (D.dualEmbedding.walkArc dual t) 1 ∧
-        D.primalEmbedding.coordinates (D.dualEmbedding.walkArc dual t) 1 <
-          (s + 2 * (s + (gap : Real))) / 3 := by
-    intro t
-    simpa only [D.coordinates_eq] using hdualY' t
-  exact D.no_open_dual_transverse_walk_of_joined_primal_arms
-    omega hab hCD lower upper dual hlowerNil hupperNil hdualNil
-    hlowerOpen hupperOpen hdualOpen hdualLeft hdualRight
-    hlowerBottom hupperTop hlowerX hupperX hdualY
+  exact D.no_open_dual_walk_of_finiteStripJoinedBoundaryArmEvent
+    hBp0 hBd0 hBp hBd (lt_add_of_pos_right s hgap) hLpDeep hprimal dual hopen
+    (hLd yl hyl) (hRd yr hyr) (fun v hv => hbox v (hsupport v hv))
 
 end PeriodicPlanarDualPair
 

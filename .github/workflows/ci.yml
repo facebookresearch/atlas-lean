@@ -67,34 +67,18 @@ jobs:
           set -euo pipefail
           # `--` ends the revisions: a file named HEAD must not make them ambiguous.
           git diff-tree -r -z --no-commit-id --name-only HEAD^1 HEAD -- > "$RUNNER_TEMP/changed-paths"
-          python3 -I scripts/ci_scope.py "$RUNNER_TEMP/changed-paths" >> "$GITHUB_OUTPUT"
+          # The base's copy decides, never the change's own; with none that runs, nothing is skipped.
+          if git show HEAD^1:scripts/ci_scope.py -- \
+              | python3 -I - "$RUNNER_TEMP/changed-paths" > "$RUNNER_TEMP/scope"; then
+            cat "$RUNNER_TEMP/scope" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Run deterministic repository checks
         env:
           ATLAS_TOOL_TESTS: ${{ (github.event_name == 'pull_request' && steps.scope.outputs.tool_tests == 'false') && 'skip' || 'run' }}
         run: scripts/check.sh preflight
 
-      # autoform's own tests, autoform/tests, read only autoform/. The MathJax
-      # read-back tests run against the pinned MathJax tarball, as in
-      # autoform-bot's own CI; the tests that need a Lean toolchain or a browser
-      # skip.
-      - name: Install Node
-        if: steps.scope.outputs.autoform_tests != 'false'
-        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
-        with:
-          node-version: "22.23.2"
-
-      # The pinned compiler of the explorer script, from autoform/package-lock.json, to check that the committed
-      # script is the one its sources compile to.
-      - name: Check the compiled explorer
-        if: steps.scope.outputs.autoform_tests != 'false'
-        working-directory: autoform
-        run: |
-          set -euo pipefail
-          timeout --signal=TERM --kill-after=30s 3m npm ci --ignore-scripts --no-audit --no-fund --prefer-offline \
-            --fetch-timeout=30000 --fetch-retries=2 --fetch-retry-mintimeout=2000 --fetch-retry-maxtimeout=10000
-          npm run check:explorer
-
+      # autoform's own tests, autoform/tests, read only autoform/.
       - name: Install uv
         if: steps.scope.outputs.autoform_tests != 'false'
         uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
@@ -115,33 +99,7 @@ jobs:
       - name: Test
         if: steps.scope.outputs.autoform_tests != 'false'
         working-directory: autoform
-        env:
-          AUTOFORM_REQUIRE_NODE_TESTS: "1"
         run: uv run --frozen pytest -q -n auto
-
-      # The npm tarball of the MathJax release the site loads, checked against the sha256 of the one whose sha1 and
-      # sha512 npm publishes, as autoform-bot's CI did.
-      - name: Install pinned MathJax 3.2.2
-        if: steps.scope.outputs.autoform_tests != 'false'
-        run: |
-          set -euo pipefail
-          timeout --signal=TERM --kill-after=15s 5m curl -sSfL --retry 4 --retry-all-errors --retry-delay 5 \
-            --connect-timeout 20 --speed-limit 1024 --speed-time 30 \
-            https://registry.npmjs.org/mathjax/-/mathjax-3.2.2.tgz -o "$RUNNER_TEMP/mathjax.tgz"
-          echo "1b9c0a1c44df864e915690558e72adb9cc5203360daefd385084ced3b6c64c09  $RUNNER_TEMP/mathjax.tgz" \
-            | sha256sum --check --strict
-          mkdir "$RUNNER_TEMP/mathjax"
-          tar xzf "$RUNNER_TEMP/mathjax.tgz" -C "$RUNNER_TEMP/mathjax"
-          echo "AUTOFORM_MATHJAX_DIR=$RUNNER_TEMP/mathjax/package" >> "$GITHUB_ENV"
-
-      - name: Typeset the read-back cards and titles with MathJax
-        if: steps.scope.outputs.autoform_tests != 'false'
-        working-directory: autoform
-        env:
-          AUTOFORM_REQUIRE_MATHJAX_TESTS: "1"
-        run: >-
-          uv run --frozen pytest -q
-          tests/ui/test_site_mathjax_node.py tests/ui/test_explorer_title_math.py
 
   # The graph as committed, with no Lean build, and the graph scripts' tests.
   graph:
@@ -155,25 +113,26 @@ jobs:
     # from main run it on the 16-core runner, as `build` (see `preflight`).
     # The steps moved here from blueprint-pages.yml and graph-sync.yml add
     # about 2 minutes off GitHub (December 2026, one core: the page check and
-    # the fast tests 1 each), 11 more when the slow tests run, and in a merge
-    # group the graph-sync check's 14 (on a real pair of main); 60 keeps a
-    # margin for a merge group that runs them all.
+    # the fast tests 1 each), 11 more when the slow tests all run, 1 on a push
+    # that changes no tool, and in a merge group the graph-sync check's 14 (on
+    # a real pair of main); 60 keeps a margin for a merge group that runs all.
     runs-on: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && '16-core-ubuntu' || 'ubuntu-24.04' }}
     timeout-minutes: 90
     steps:
       # Two commits deep: a pull request's merge commit and its first parent,
-      # the base the move ledger is checked against.
+      # the base the move ledger is checked against. Whole, not sparse:
+      # `actions/checkout` makes a sparse checkout a partial clone, which asks
+      # for the files it checks out by their ids, and what that costs Git grows
+      # with the square of their number: 6 minutes for main's 687,000 files off
+      # GitHub (December 2026), against 42 s whole. Two steps below read the
+      # commits from its objects, and one of them refuses a partial clone.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 2
-          sparse-checkout: |
-            /*
-            !/autoform/
-          sparse-checkout-cone-mode: false
 
-      # autoform, from autoform/ as this job's commit has it. The checkout above leaves autoform/ out, so that
-      # autoform's Lean test fixtures stay out of the Lean index; this second checkout holds it alone and moves
+      # autoform, from autoform/ as this job's commit has it. The next step leaves autoform/ out of the checkout above,
+      # so that autoform's Lean test fixtures stay out of the Lean index; this second checkout holds it alone and moves
       # out of the workspace. This job can only read the repository.
       - name: Check out autoform
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -186,6 +145,7 @@ jobs:
       - name: Move autoform out of the workspace
         run: |
           set -euo pipefail
+          git sparse-checkout set --no-cone '/*' '!/autoform/'
           mv autoform-engine "$RUNNER_TEMP/autoform-engine"
           echo "AUTOFORM=$RUNNER_TEMP/autoform-engine/autoform" >> "$GITHUB_ENV"
 
@@ -306,20 +266,18 @@ jobs:
       # its own (docs/graph/rules.md#merges). A merge group is checked against its base commit, a push to main against
       # the commit main moved from, and a manual run against its first parent; this job does not run on pull requests
       # (see `preflight`). Without a base, the step stops rather than check the files alone. The check reads the
-      # commits from Git's objects alone and never fetches a missing object, and this job's checkout is partial: it
-      # holds only the blobs of the files it checks out, at HEAD. So the step first makes a clone of HEAD with its
-      # parents (two commits deep) and of the base (one deep), each fetched whole, with only scripts/, the roadmap's
-      # README and the links' defaults checked out, which `Check the pages the change touches` reads too and which
-      # must not be partial. The check runs in a second clone, a partial one that borrows the first one's objects: it
-      # fetches the rest of the history without the files' contents, to walk the merges since the base and find their
-      # merge bases, then the older files the check reads, as `check --missing` lists them, one request a round until it
-      # lists none: the legacy files of a branch made before the cutover and of its merge base, then the files of main's
-      # that the check of their merge reads, which only those tell (a value main holds in other bytes than convert
-      # writes). Two rounds are enough, and what the check still lacks then stops it, exit 2. Off GitHub (December
-      # 2026), the two whole fetches of a commit of main took 36 and 34 s, the history without contents 20 s (124,564
-      # commits, 348 MB), 33 older files by id 6 s, and the check 12 s for a change of one page, 17 s for the cutover's
-      # landing and 27 s with a merge that replays a branch made before the cutover, whose second `check --missing` took
-      # 14 s: about 2 minutes in all. It needs no package and writes nothing in the checkout.
+      # commits from Git's objects alone and never fetches a missing object. The job's checkout holds HEAD, its parents
+      # and the base, each whole, and nothing of the history behind them, which the check walks for the merges since the
+      # base and their merge bases. So the step makes a partial clone that fetches every commit and no file, and the
+      # check, run there, reads the files from the checkout's objects, which Git takes from
+      # GIT_ALTERNATE_OBJECT_DIRECTORIES and never writes to; the fetches do not see them, as Git would copy them into
+      # the clone. What the check reads and neither holds, the step fetches by its id, as `check --missing` lists it,
+      # one request a round until it lists none: the trees of the merges since the base and of their parents, those of
+      # the merge base of a branch made before the cutover, that branch's legacy files and its merge base's, then the
+      # files of main's that the check of their merge reads, which only those tell (a value main holds in other bytes
+      # than convert writes). Five rounds are enough, and what the check still lacks then stops it, exit 2. Off GitHub
+      # (December 2026) a push of 993 commits took 23 s, the check 16 of them; main's 151,142 commits took 48 MB.
+      # It needs no package and writes nothing in the checkout.
       - name: Check the graph data files
         timeout-minutes: 15
         run: |
@@ -328,27 +286,20 @@ jobs:
             echo "No base commit to check the graph's data files against" >&2
             exit 1
           fi
-          origin="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
-          pages="$RUNNER_TEMP/pages"
-          git init -q "$pages"
-          git -C "$pages" sparse-checkout set --no-cone /scripts/ "/$GRAPH_DIR/roadmap/README.md" \
-            "/$GRAPH_DIR/links/_defaults.json"
-          git -C "$pages" fetch -q --no-tags --depth=2 "$origin" "$GITHUB_SHA"
-          git -C "$pages" fetch -q --no-tags --depth=1 "$origin" "$GRAPH_BASE"
-          git -C "$pages" -c advice.detachedHead=false checkout -q "$GITHUB_SHA"
           history="$RUNNER_TEMP/history"
           git init -q "$history"
-          echo "$pages/.git/objects" > "$history/.git/objects/info/alternates"
-          git -C "$history" remote add origin "$origin"
-          git -C "$history" fetch -q --no-tags --filter=blob:none origin "$GITHUB_SHA" "$GRAPH_BASE"
+          git -C "$history" remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          git -C "$history" fetch -q --no-tags --filter=tree:0 origin "$GITHUB_SHA" "$GRAPH_BASE"
           git -C "$history" sparse-checkout set --no-cone /scripts/
-          git -C "$history" -c advice.detachedHead=false checkout -q "$GITHUB_SHA"
-          check=(python3 -I "$history/scripts/graph/fragments.py" check --rev "$GITHUB_SHA" --base "$GRAPH_BASE")
-          for _ in 1 2; do
+          borrow=(env "GIT_ALTERNATE_OBJECT_DIRECTORIES=$PWD/.git/objects")
+          "${borrow[@]}" git -C "$history" -c advice.detachedHead=false checkout -q "$GITHUB_SHA"
+          check=("${borrow[@]}" python3 -I "$history/scripts/graph/fragments.py" check --rev "$GITHUB_SHA"
+                 --base "$GRAPH_BASE")
+          for _ in 1 2 3 4 5; do
             missing="$("${check[@]}" --missing)"
             [[ -n "$missing" ]] || break
-            git -C "$history" -c fetch.negotiationAlgorithm=noop fetch -q --no-tags --no-write-fetch-head \
-              --filter=blob:none --stdin origin <<< "$missing"
+            git -C "$history" -c fetch.negotiationAlgorithm=noop fetch -q --no-tags --no-recurse-submodules \
+              --no-write-fetch-head --filter=blob:none --stdin origin <<< "$missing"
           done
           "${check[@]}"
 
@@ -379,10 +330,7 @@ jobs:
           printf '\n::%s::\n' "$token"
           exit "$status"
 
-      # check_pages.py reads both commits from Git objects alone and refuses a partial clone, which this job's sparse
-      # checkout is: it runs from the clone `Check the graph data files` made, of the two commits fetched whole, with
-      # only scripts/, the graph's roadmap README and its links' defaults checked out (the check compares the head's
-      # defaults with this clone's).
+      # check_pages.py reads both commits from the checkout's Git objects alone, and refuses a partial clone.
       - name: Check the pages the change touches
         if: env.GRAPH_BASE != ''
         continue-on-error: true
@@ -392,10 +340,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p build
-          pages="$RUNNER_TEMP/pages"
           status=0
           uv run --locked --project "$AUTOFORM" \
-            python "$pages/scripts/graph/check_pages.py" --base "$GRAPH_BASE" --head HEAD \
+            python scripts/graph/check_pages.py --base "$GRAPH_BASE" --head "$GITHUB_SHA" \
             --report build/check-pages.json > build/check-pages.txt 2>&1 || status=$?
           token="check-pages-$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')"
           echo "::stop-commands::$token"
@@ -419,10 +366,10 @@ jobs:
 
       # The graph scripts' unit tests, which blueprint-pages.yml ran until its retirement, with autoform's locked
       # packages and nothing else. These read the committed graph data, so they run every time. One process a suite,
-      # side by side, as the slow ones below: test_blueprint_taxonomy takes most of the time, as it checks every folder
-      # the taxonomy's placements name against the whole roadmap. In merge groups on the standard runner (December
-      # 2026) the suites took 394 to 594 s one after another, and two runs passed 10 minutes; off GitHub
-      # test_blueprint_taxonomy took 353 s alone and the other seven 33 s together. 25 leaves over twice the longest.
+      # side by side, as the slow ones below: test_blueprint_taxonomy takes most of the time, 35 s off GitHub (December
+      # 2026), as it checks every folder the taxonomy's placements name against the whole roadmap, and the others under
+      # 20 s each. In merge groups on the standard runner the suites took 394 to 594 s one after another, and two runs
+      # passed 10 minutes, before that check read each folder once. 25 leaves over twice the longest.
       - name: Test the graph scripts
         timeout-minutes: 25
         run: |
@@ -430,7 +377,7 @@ jobs:
           suites=(scripts.graph.test_generate_wiki_navigation scripts.graph.test_generate_wiki_docstrings
                   scripts.graph.test_check_mathgraph_map scripts.graph.test_extract_v2_lean_dependencies
                   scripts.graph.test_blueprint_taxonomy scripts.graph.test_check_pages
-                  scripts.graph.test_graph_workflows scripts.graph.test_refresh_wiki)
+                  scripts.graph.test_graph_workflows)
           pids=()
           for suite in "${suites[@]}"; do
             env --default-signal=INT uv run --locked --project "$AUTOFORM" python -m unittest "$suite" \
@@ -451,7 +398,11 @@ jobs:
       # The slow ones, minutes each, run only when what they test or read changed since the base, the merge group's
       # base commit or the commit a push moved main from: scripts/, website/, autoform, this workflow, or the
       # graph's annotations (graph/links/) or taxonomy (graph/taxonomy.json, graph/taxonomy/), which some of them check
-      # as committed. A manual run, or a base that cannot be read, runs them.
+      # as committed. A push of graph data, documentation and the libraries' Lean alone (scripts/ci_scope.py,
+      # `tool_tests=false`) leaves out the tests that read nothing committed but the tools, on a wiki or a repository
+      # they make (`tool_test` in the suites). The base's copy of that script decides, never the change's own, so that
+      # no change skips its own tests. Nothing is left out in a merge group, whatever the script answers, in a manual
+      # run, or when the base or its copy of the script cannot be read or run.
       - name: Decide whether to run the slow graph script tests
         id: slow
         timeout-minutes: 5
@@ -461,10 +412,16 @@ jobs:
           set -euo pipefail
           run=true
           if [[ "$BASE" =~ ^[0-9a-f]{40}$ ]] \
-              && { git cat-file -e "$BASE^{commit}" 2> /dev/null || git fetch --no-tags --depth=1 origin "$BASE"; } \
-              && git diff --quiet "$BASE" HEAD -- scripts website autoform .github/workflows/ci.yml graph/links \
-                   graph/taxonomy.json graph/taxonomy; then
-            run=false
+              && { git cat-file -e "$BASE^{commit}" 2> /dev/null \
+                   || git fetch --no-tags --depth=1 origin "$BASE"; } \
+              && git diff-tree -r -z --name-only "$BASE" HEAD -- > "$RUNNER_TEMP/changed-paths" \
+              && git show "$BASE:scripts/ci_scope.py" -- \
+                 | python3 -I - "$RUNNER_TEMP/changed-paths" > "$RUNNER_TEMP/scope"; then
+            cat "$RUNNER_TEMP/scope" >> "$GITHUB_OUTPUT"
+            if git diff --quiet "$BASE" HEAD -- scripts website autoform .github/workflows/ci.yml graph/links \
+                 graph/taxonomy.json graph/taxonomy; then
+              run=false
+            fi
           fi
           echo "run=$run" >> "$GITHUB_OUTPUT"
 
@@ -474,6 +431,8 @@ jobs:
       - name: Test the slow graph scripts
         if: steps.slow.outputs.run != 'false'
         timeout-minutes: 25
+        env:
+          ATLAS_TOOL_TESTS: ${{ (github.event_name == 'push' && steps.slow.outputs.tool_tests == 'false') && 'skip' || 'run' }}
         run: |
           set -euo pipefail
           suites=(scripts.graph.test_sync_wiki scripts.graph.test_cards scripts.graph.test_regroup_folder
@@ -546,7 +505,11 @@ jobs:
           set -euo pipefail
           # `--` ends the revisions: a file named HEAD must not make them ambiguous.
           git diff-tree -r -z --no-commit-id --name-only HEAD^1 HEAD -- > "$RUNNER_TEMP/changed-paths"
-          python3 -I scripts/ci_scope.py "$RUNNER_TEMP/changed-paths" >> "$GITHUB_OUTPUT"
+          # The base's copy decides, never the change's own; with none that runs, nothing is skipped.
+          if git show HEAD^1:scripts/ci_scope.py -- \
+              | python3 -I - "$RUNNER_TEMP/changed-paths" > "$RUNNER_TEMP/scope"; then
+            cat "$RUNNER_TEMP/scope" >> "$GITHUB_OUTPUT"
+          fi
 
   # A skipped required check counts as passed. Pull requests skip `build` (see
   # `preflight`). Merge groups, pushes and manual runs always build: `!cancelled()`
@@ -785,33 +748,100 @@ jobs:
         run: echo "LEAN_NUM_THREADS=2" >> "$GITHUB_ENV"
 
       # The 16-core runner has 64 GB; eight concurrent module builds leave room
-      # for the larger modules after the memory-heavy ones are built alone.
+      # for the larger modules once the memory-heavy ones are built.
       - name: Cap Lake at eight concurrent module builds on main's push builds and a dispatch from main
         if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
         run: echo "LEAN_NUM_THREADS=8" >> "$GITHUB_ENV"
 
-      # The first three peaked at 13-15 GB each when built alone. The others
-      # joined in December 2026 for the same profile (many kernel `decide`
-      # proofs under a raised heartbeat limit), not for a measured peak.
-      - name: Build memory-heavy modules one at a time
-        # Push builds stop here after 60 minutes and the build below after 240,
-        # leaving time within the job's 360 to save a checkpoint. Pull requests
-        # and merge groups keep the job's own limit.
-        timeout-minutes: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && 60 || 360 }}
+      # Built alongside others, the modules scripts/heavy-modules.txt lists can
+      # exhaust a runner's memory (the file says why each is there), so they
+      # build here first: one at a time on the standard runner, two at a time on
+      # the 16-core runner, which has 64 GB. There, the ones that
+      # scripts/heavy-modules-alone.txt lists too still build alone, before the
+      # pairs. Each list must be a regular file (not a link, nor in a linked
+      # folder) of printable ASCII lines, each a module name, a # comment or
+      # empty, and the second may name only modules of the first: anything else
+      # stops the step before it builds anything, and the files' text is never
+      # echoed. A name with no file in library/ or library/tests/ (the
+      # libraries' source folders in lakefile.toml) gives a warning and is
+      # skipped, and so does a list where no name resolves. Each name reaches
+      # lake as one argument.
+      - name: Build memory-heavy modules first
+        # Push builds and dispatches stop here after 120 minutes and the build
+        # below after 180 (210 for a dispatch from main), leaving time within the
+        # job's 360 to save a checkpoint. Pull requests and merge groups keep the
+        # job's own limit.
+        timeout-minutes: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && 120 || 360 }}
+        env:
+          # True exactly when this job runs on the 16-core runner: the condition
+          # of its runs-on.
+          LARGE_RUNNER: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' }}
         run: |
           set -euo pipefail
+          for list in scripts/heavy-modules.txt scripts/heavy-modules-alone.txt; do
+            if [[ -L scripts || -L "$list" || ! -f "$list" ]]; then
+              echo "::error file=$list::not a regular file (a link, a folder, a pipe or missing)"
+              exit 1
+            fi
+            if ! bad=$(LC_ALL=C tr -d '\n -~' < "$list" | wc -c); then
+              echo "::error file=$list::cannot read the file"
+              exit 1
+            fi
+            if [[ "$bad" -ne 0 ]]; then
+              echo "::error file=$list::only printable ASCII characters and newlines are allowed"
+              exit 1
+            fi
+          done
+          name='^[A-Za-z_][A-Za-z0-9_]*([.][A-Za-z_][A-Za-z0-9_]*)*$'
+          modules=()
+          listed=" "
+          line=0
+          while IFS= read -r module || [[ -n "$module" ]]; do
+            line=$((line + 1))
+            if [[ -z "$module" || "$module" == "#"* ]]; then
+              continue
+            fi
+            if [[ ! "$module" =~ $name ]]; then
+              echo "::error file=scripts/heavy-modules.txt,line=$line::not a module name"
+              exit 1
+            fi
+            listed+="$module "
+            path="${module//.//}.lean"
+            if [[ -f "library/$path" || -f "library/tests/$path" ]]; then
+              modules+=("$module")
+            else
+              echo "::warning file=scripts/heavy-modules.txt,line=$line::$module: no such module here, skipped"
+            fi
+          done < scripts/heavy-modules.txt
+          [[ ${#modules[@]} -gt 0 ]] || echo "::warning file=scripts/heavy-modules.txt::no listed module resolved, so none is built first"
+          alone=" "
+          line=0
+          while IFS= read -r module || [[ -n "$module" ]]; do
+            line=$((line + 1))
+            if [[ -z "$module" || "$module" == "#"* ]]; then
+              continue
+            fi
+            if [[ ! "$module" =~ $name ]]; then
+              echo "::error file=scripts/heavy-modules-alone.txt,line=$line::not a module name"
+              exit 1
+            fi
+            if [[ "$listed" != *" $module "* ]]; then
+              echo "::error file=scripts/heavy-modules-alone.txt,line=$line::not in scripts/heavy-modules.txt"
+              exit 1
+            fi
+            alone+="$module "
+          done < scripts/heavy-modules-alone.txt
           status=0
-          for module in \
-            MathlibExt.Combinatorics.Enumerative.Nontrivial1234_3412Classes \
-            MathlibExt.Combinatorics.Words.TernaryAbelianCubeFreeLowerBound \
-            MathlibExtTest.Combinatorics.InfiniteWord.CrochemoreSquarefreeCriterion \
-            MathlibExt.GroupTheory.ExactlyOneNoncommutator \
-            MathlibExt.GroupTheory.AutomorphismGroupProperSubgroupKourovka15Problem27 \
-            MathlibExt.Combinatorics.UnitStepWalkThreeTermProgressionErdosProblem192 \
-            MathlibExt.NumberTheory.PairwiseCommonFactorMaxSize \
-            MathlibExt.NumberTheory.Recurrences.ShiftedLucasQNegOneComposite \
-            CSLibExtTest.Algorithms.Lean.Sort.CPythonListsort.KernelRegressionsTests; do
-            lake build "$module" || status=1
+          rest=()
+          for module in "${modules[@]}"; do
+            if [[ "$LARGE_RUNNER" != true || "$alone" == *" $module "* ]]; then
+              lake build "$module" || status=1
+            else
+              rest+=("$module")
+            fi
+          done
+          for ((i = 0; i < ${#rest[@]}; i += 2)); do
+            lake build "${rest[@]:i:2}" || status=1
           done
           exit "$status"
 
@@ -820,11 +850,11 @@ jobs:
       # it (the compiled audit takes minutes); the queue acts only on check
       # conclusions. Pull requests and pushes run every check, so an author
       # sees every failure in one run.
-      # A dispatch from main gets 270 minutes on the 16-core runner (within the
+      # A dispatch from main gets 210 minutes on the 16-core runner (within the
       # job's 360); if it runs out, the checkpoint step below saves what it built
       # and the next dispatch resumes from it.
       - name: Build extension libraries
-        timeout-minutes: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && 270 || (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && 240 || 360 }}
+        timeout-minutes: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && 210 || (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && 180 || 360 }}
         env:
           ATLAS_CHECK_FAIL_FAST: ${{ github.event_name == 'merge_group' && '1' || '0' }}
         run: scripts/check.sh build

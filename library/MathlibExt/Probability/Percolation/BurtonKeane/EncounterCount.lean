@@ -723,7 +723,7 @@ theorem removeSite_walk_to_ambient (ω : ConfigSpace (Sym2 (Site d))) (x : Site 
 theorem latticeForest_reaches_boundary (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     {x a z : Site d} (hxbox : x ∈ box d n)
     (hadjxa : (openSubgraph d ω).Adj x a)
-    (w : (openSubgraph d (removeSite x ω)).Walk a z) (hwx : x ∉ w.support)
+    (w : (openSubgraph d (removeSite x ω)).Walk a z)
     (hwbox : ∀ v ∈ w.support, v ∈ box d (n + 1)) :
     (latticeForest ω n).Reachable x z := by
   obtain ⟨w', hw'supp⟩ := removeSite_walk_to_ambient ω x w
@@ -759,13 +759,13 @@ theorem extract_arm {T : SimpleGraph (Site d)} {x z : Site d}
 theorem exists_first_edge_of_branch (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     {x a z : Site d} (hxbox : x ∈ box d n)
     (hadjxa : (openSubgraph d ω).Adj x a)
-    (w : (openSubgraph d (removeSite x ω)).Walk a z) (hwx : x ∉ w.support)
+    (w : (openSubgraph d (removeSite x ω)).Walk a z)
     (hwbox : ∀ v ∈ w.support, v ∈ box d (n + 1)) (hzx : z ≠ x) :
     ∃ c : Site d, (latticeForest ω n).Adj x c ∧
       (∃ wt : (latticeForest ω n).Walk c z, x ∉ wt.support) ∧
       Connected d (removeSite x ω) c z := by
   have hreach : (latticeForest ω n).Reachable x z :=
-    latticeForest_reaches_boundary ω n hxbox hadjxa w hwx hwbox
+    latticeForest_reaches_boundary ω n hxbox hadjxa w hwbox
   have hxz : x ≠ z := fun h => hzx h.symm
   obtain ⟨c, rest, hadjxc, hrestx⟩ := extract_arm hreach hxz
   refine ⟨c, hadjxc, ⟨rest, hrestx⟩, ?_⟩
@@ -837,7 +837,7 @@ theorem exists_three_forest_arms (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ) (h
   have hper : ∀ i, ∃ c : Site d, (latticeForest ω n).Adj x c ∧
       (∃ wt : (latticeForest ω n).Walk c (z i), x ∉ wt.support) ∧
       Connected d (removeSite x ω) c (z i) := fun i =>
-    exists_first_edge_of_branch ω n hxbox (hadj i) (w i) (hwx i) (hwbox1 i) (hzx i)
+    exists_first_edge_of_branch ω n hxbox (hadj i) (w i) (hwbox1 i) (hzx i)
   choose c hadjxc htail hconn using hper
   have hzc0 : ∀ i, Connected d (removeSite x ω) (c0 i) (z i) := fun i => ⟨w i⟩
   have hcc0 : ∀ i, Connected d (removeSite x ω) (c i) (c0 i) := fun i =>

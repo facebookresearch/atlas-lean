@@ -59,14 +59,7 @@ example : ∃ r : ℝ, ∃ v : ℝ, ‖v‖ = 1 ∧
     exists_next_eigenvector_of_invariant (S := (⊤ : Submodule ℝ ℝ))
       (T := (3 : ℝ) • (1 : ℝ →L[ℝ] ℝ)) (by simp [IsSelfAdjoint])
       (isCompactOperator_of_locallyCompactSpace_dom _)
-      (fun x _ => Submodule.mem_top)
-      (by
-        intro h0
-        have h1 := congrArg (fun S : ℝ →L[ℝ] ℝ => S 1) h0
-        simp only [ContinuousLinearMap.comp_apply, zero_apply,
-          Submodule.starProjection_top, one_apply_eq_self,
-          smul_apply] at h1
-        norm_num at h1)
+      (fun x _ => Submodule.mem_top) top_ne_bot
   have hTapply : ((3 : ℝ) • (1 : ℝ →L[ℝ] ℝ)) v = (3 : ℝ) • v := by simp
   have hv0 : v ≠ 0 := by
     intro hv0
@@ -151,7 +144,7 @@ example : ∃ r : ℝ, ∃ v : EuclideanSpace ℝ (Fin 2), ‖v‖ = 1 ∧
       (μ := ![2]) (T := diagTwoOne) diagTwoOne_selfAdjoint
       (isCompactOperator_of_locallyCompactSpace_dom _)
       (Fin.forall_fin_one.mpr (by simpa using diagTwoOne_e0))
-      ⟨EuclideanSpace.single 1 1, hzS, diagTwoOne_e1_ne_zero⟩
+      ⟨EuclideanSpace.single 1 1, hzS, fun h => diagTwoOne_e1_ne_zero (by rw [h, map_zero])⟩
   -- The eigenvector `v` is orthogonal to `e₀`, so its `0`-component is `0`.
   have hv0 : v 0 = 0 := by
     have h := hort 0

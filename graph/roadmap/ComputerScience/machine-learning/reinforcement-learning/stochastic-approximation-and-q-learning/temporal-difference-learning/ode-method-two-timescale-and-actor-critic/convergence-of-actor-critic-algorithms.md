@@ -30,15 +30,22 @@ Since the actor subtracts the step, the update is gradient descent on the averag
 
 ## Expansion
 
-The policy-gradient theorem gives $\nabla \bar\alpha(\theta) = \sum_{x, u} \eta_\theta(x, u) Q_\theta(x, u) \psi_\theta(x, u)$, so only the projection of the differential action-value function onto the span of $\psi_\theta$ matters, which a critic whose features span $\psi_\theta$ estimates without bias for $\lambda = 1$. On the fast timescale the critic tracks the TD fixed point for the current $\theta$, with a bias of order $1 - \lambda$; the conditions on $\Gamma$ enter in three places: boundedness of $r\Gamma(r)$ bounds the actor step, which the critic's tracking argument needs; the Lipschitz bound on $r \mapsto r\Gamma(r)$ makes the error from replacing $r_k$ by the critic limit $\bar r(\theta_k)$ vanish; and the positive lower bound of $\Gamma$ on bounded sets, applied at the critic limits $\bar r(\theta)$, which are bounded because the critic's linear system is uniformly well conditioned, keeps the expected actor step a positive multiple of the gradient in the descent inequality for $\bar\alpha$; and the uniform reachability of $x^*$ gives uniform mixing over $\theta$. On the slow timescale the actor is a perturbed stochastic gradient method on $\bar\alpha$. Pages needed: the average-cost policy-gradient theorem with compatible features, the TD($\lambda$) fixed point for a fixed policy and its bias, the two-timescale tracking argument with Markov noise, and the convergence of perturbed stochastic gradient descent.
+The policy-gradient theorem gives $\nabla \bar\alpha(\theta) = \sum_{x, u} \eta_\theta(x, u) Q_\theta(x, u) \psi_\theta(x, u)$, so only the projection of the differential action-value function onto the span of $\psi_\theta$ matters, which a critic whose features span $\psi_\theta$ estimates without bias for $\lambda = 1$. On the fast timescale the critic tracks the TD fixed point for the current $\theta$, with a bias of order $1 - \lambda$; the conditions on $\Gamma$ enter in three places: boundedness of $r\Gamma(r)$ bounds the actor step, which the critic's tracking argument needs; the Lipschitz bound on $r \mapsto r\Gamma(r)$ makes the error from replacing $r_k$ by the critic limit $\bar r(\theta_k)$ vanish; and the positive lower bound of $\Gamma$ on bounded sets, applied at the critic limits $\bar r(\theta)$, which are bounded because the critic's linear system is uniformly well conditioned, keeps the expected actor step a positive multiple of the gradient in the descent inequality for $\bar\alpha$; and the uniform reachability of $x^*$ gives uniform mixing over $\theta$. On the slow timescale the actor is a perturbed stochastic gradient method on $\bar\alpha$. The gradient formula with compatible features and the mean critic update for a fixed policy have pages, listed under the proof dependencies. Pages still needed: the two-timescale tracking argument with Markov noise, uniformly in $\theta$, and the convergence of perturbed stochastic gradient descent. For the TD(1) critic, first check in the source which assumption on the features makes the mean update stable, since the [page on this critic](mean-critic-update-for-td1-with-resets.md) has an example in which linear independence of the centred features is not enough.
 
 ## Depends on
 
-- [Policy gradient theorem](../../../policy-gradient-theorem.md)
+- [Markov decision process](../../../../../heuristic-search-and-planning/value-iteration/mdp.md)
+- [Unique stationary distribution of a stochastic matrix with a state reachable from all](../../../../../../Probability/markov-chains/mixing-times-and-card-shuffling/convergence-theorem-for-finite-markov-chains/exists-unique-stationary-of-reachable.md)
 
 ## Proof depends on
 
-- [Policy gradient theorem](../../../policy-gradient-theorem.md)
+- [Gradient of the average cost of a finite Markov decision problem](average-cost-policy-gradient.md)
+- [Mean critic update and bias of TD($\lambda$) for average costs](mean-critic-update-for-average-cost-td-lambda.md)
+- [Mean critic update of TD(1) with resets for average costs](mean-critic-update-for-td1-with-resets.md)
+
+## Related topics
+
+- [Policy gradient theorem](../../../policy-gradient-theorem.md), for discounted problems
 
 ## Sources
 

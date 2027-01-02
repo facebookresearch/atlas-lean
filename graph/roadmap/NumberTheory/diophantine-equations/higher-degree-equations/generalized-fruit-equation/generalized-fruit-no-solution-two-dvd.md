@@ -2,8 +2,7 @@
 
 Let $K$ be a number field
 with ring of integers $\mathcal{O}_K$ such that some prime ideal of $\mathcal{O}_K$ lying over $2$
-has ramification index $1$ and inertia degree $1$ over $\mathbb{Z}$. Let $a, b \in \mathcal{O}_K$
-be nonzero, let $r \ge 2$ and $d \ge 3$ be odd natural numbers, and let $c = 2^d b - 3^r$. Then
+has ramification index $1$ and inertia degree $1$ over $\mathbb{Z}$. Let $a, b \in \mathcal{O}_K$, let $r$ be an odd natural number, let $d \ge 3$ be a natural number, and let $c = 2^d b - 3^r$. Then
 the equation $a x^d - y^2 - z^2 + x y z - c = 0$ has no solution $(x, y, z) \in \mathcal{O}_K^3$
 with $2 \mid x$ in $\mathcal{O}_K$.
 
@@ -15,3 +14,5 @@ odd, so oddness is read as applying to both $r$ and $d$.
 ## Sources
 
 - Satyabrat Sahoo and Shanta Laishram, *Generalized Fruit Diophantine Equation over Number Fields*, INTEGERS 26 (2026), Article A21, Theorem 1.
+
+Under the reading above (source assuming $a, b \ne 0$, $r \ge 2$ odd, and $d \ge 3$ odd), dropping $a, b \ne 0$, $r \ge 2$, and oddness of $d$ (while keeping $r$ odd and $d \ge 3$) is derived here.

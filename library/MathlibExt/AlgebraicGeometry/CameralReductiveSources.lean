@@ -90,7 +90,7 @@ structure Source where
   root_rank : ∀ i : Fin R.count,
     Module.finrank k (weightSpace G V L J D T torus (R.exponent i)) = 1
   all_roots : ∀ χ : Fin r → ℤ, χ ≠ 0 →
-    weightSpace G V L J D T torus χ ≠ ⊥ ↔ ∃ i : Fin R.count, R.exponent i = χ
+    (weightSpace G V L J D T torus χ ≠ ⊥ ↔ ∃ i : Fin R.count, R.exponent i = χ)
 
 def Normalizes (embedding : torusScheme k r ⟶ G)
     {U : Over (Spec (.of k))} (g : U ⟶ G) : Prop :=

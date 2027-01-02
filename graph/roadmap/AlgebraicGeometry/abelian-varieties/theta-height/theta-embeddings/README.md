@@ -15,3 +15,7 @@ its Theta Nullwerte.
 - [Theta embedding of level r](theta-embedding.md)
 - [The theta embedding is determined up to a finite group](ambiguity-of-the-theta-embedding.md)
 - [Theta Nullwerte of the theta embedding](theta-nullwerte.md)
+- [The theta-coordinate ambiguity group](theta-coordinate-ambiguity-group.md)
+- [The theta embedding commutes with extension of scalars](theta-embedding-base-change.md)
+- [The character of the good-choice comparison scalars](character-of-good-choice-comparison-scalars.md)
+- [Theta constants of level r determine the period matrix up to the symplectic group](theta-constants-determine-the-period-matrix.md)

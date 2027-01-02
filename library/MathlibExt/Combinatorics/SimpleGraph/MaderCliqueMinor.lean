@@ -74,7 +74,9 @@ private theorem lift_neighborhood_minor {G : FinGraph.{0}} (a : G.V) {r : ℕ}
 
 -- Contract ab by keeping a and removing b. The only edges lost are ab and the duplicates
 -- at their common neighbours; the lower bound suffices for the density argument.
-private theorem exists_contraction (G : FinGraph.{0}) {a b : G.V} (hab : G.G.Adj a b) :
+/-- Contracting an edge in a finite graph gives a nonempty minor on one fewer vertex,
+losing at most one edge plus the number of common neighbours of the endpoints. -/
+theorem exists_minor_contractEdge_card_bound (G : FinGraph.{0}) {a b : G.V} (hab : G.G.Adj a b) :
     ∃ J : FinGraph.{0}, IsMinor J G ∧ Nat.card J.V + 1 = Nat.card G.V ∧
       0 < Nat.card J.V ∧ Nat.card G.G.edgeSet ≤ Nat.card J.G.edgeSet +
         Nat.card (G.G.commonNeighbors a b) + 1 := by
@@ -206,7 +208,8 @@ private theorem dense_step (k : ℕ) (ih : ∀ L : FinGraph.{0}, 0 < Nat.card L.
     IsMinor (cliqueFinGraph (k + 3)) G := by
   by_cases h : ∃ a b, G.G.Adj a b ∧ Nat.card (G.G.commonNeighbors a b) < 2 ^ k
   · obtain ⟨a, b, hab, hsmall⟩ := h
-    obtain ⟨J, hJG, hcard, hpos, hcount⟩ := exists_contraction G hab
+    obtain ⟨J, hJG, hcard, hpos, hcount⟩ :=
+      exists_minor_contractEdge_card_bound G hab
     have hden : 2 ^ k * Nat.card J.V ≤ Nat.card J.G.edgeSet := by
       rw [← hcard, Nat.mul_add, Nat.mul_one] at hd
       omega

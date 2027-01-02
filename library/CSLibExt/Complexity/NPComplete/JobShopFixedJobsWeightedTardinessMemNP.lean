@@ -10,14 +10,9 @@ module
 
 public import CSLibExt.Complexity.NPComplete.JobShopFixedJobsWeightedTardinessDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.JobShopFixedJobsWeightedLateJobsMemNP
-import CSLibExt.Complexity.NPComplete.KAnonymityMemNP
-import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 
 /-!
 # JOB SHOP WITH `k` JOBS, TOTAL WEIGHTED TARDINESS belongs to NP
@@ -28,202 +23,148 @@ The decision problem `jobShopFixedJobsWeightedTardinessDec k` belongs to NP for 
 
 namespace MetaMathlibExt.Complexity.NPComplete.JobShopFixedJobsWeightedTardiness
 
-open JobShopScheduling (Task taskLength taskProcessor)
-open MultipurposeFlowShopPrecedenceMakespan (Prec PrecedenceWellFormed)
-open JobShopFixedJobsWeightedLateJobs
-  (JobShopFixedJobsWeightedLateJobsFeasible jobShopFixedJobsWeightedLateJobsDec
-    jobShopFixedJobsWeightedLateJobs_mem_NP)
-open BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding FrameLoop
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw polySize polyLengthLe)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
+open BitstringEncoding Cslib.Complexity.PolynomialEncoding FrameLoop
 
-/-! ### Raw parts of an encoded instance and of a list of triples -/
+private abbrev Input := JobShopFixedJobsWeightedTardinessInstance
+private abbrev Op (i : Input) := (j : Job i) × Fin (i.1.2.1.get j).length
+private abbrev Triples := List (ℕ × ℕ × ℕ)
+-- Each row gives the job's completion time followed by its operation start times.
+private abbrev Times := List (ℕ × List ℕ)
 
--- An instance `((m, jobs, K), (triples, pairs))` is encoded as nested frames.
-private def machinesOf (x : List Bool) : List Bool := firstFrame (firstFrame x)
-private def jobsOf (x : List Bool) : List Bool := firstFrame (afterFrame (firstFrame x))
-private def budgetOf (x : List Bool) : List Bool := afterFrame (afterFrame (firstFrame x))
-private def triplesOf (x : List Bool) : List Bool := firstFrame (afterFrame x)
-private def pairsOf (x : List Bool) : List Bool := afterFrame (afterFrame x)
-
--- The release date, due date and weight in the `j`-th frame of a list of triples.
-private def relAt (t : List Bool) (j : ℕ) : List Bool := firstFrame (frameAt (encodeNat j) t)
-private def dueAt (t : List Bool) (j : ℕ) : List Bool :=
-  firstFrame (afterFrame (frameAt (encodeNat j) t))
-private def wtAt (t : List Bool) (j : ℕ) : List Bool :=
-  afterFrame (afterFrame (frameAt (encodeNat j) t))
-
-/-- The instance `x` with the triples `t` in place of its own and the budget `0` (encoded by the
-empty bit string). -/
-private def lateInstance (x t : List Bool) : List Bool :=
-  delimit (delimit (machinesOf x) ++ (delimit (jobsOf x) ++ [])) ++ (delimit t ++ pairsOf x)
-
-/-! ### Fixed-size loops over the jobs -/
-
--- `allBelow P n` holds when `P j` holds for every `j < n`; `sumBelow f n` is `∑_{j < n} f j`.
-private def allBelow (P : ℕ → Bool) (n : ℕ) : Bool := (List.range n).all P
-
-private def sumBelow (f : ℕ → ℕ) (n : ℕ) : ℕ := ((List.range n).map f).sum
-
--- The new triples keep the release dates and weights, and do not lower the due dates.
-private def tripleOk (x t : List Bool) (j : ℕ) : Bool :=
-  decide (decodeNat (relAt t j) = decodeNat (relAt (triplesOf x) j)) &&
-    decide (decodeNat (wtAt t j) = decodeNat (wtAt (triplesOf x) j)) &&
-    decide (decodeNat (dueAt (triplesOf x) j) ≤ decodeNat (dueAt t j))
-
--- `∑_j w_j D_j ≤ K + ∑_j w_j d_j`.
-private def costOk (k : ℕ) (x t : List Bool) : Bool :=
-  decide (sumBelow (fun j => decodeNat (wtAt t j) * decodeNat (dueAt t j)) k ≤
-    decodeNat (budgetOf x) +
-      sumBelow (fun j => decodeNat (wtAt (triplesOf x) j) * decodeNat (dueAt (triplesOf x) j)) k)
-
-/-- The check of an instance `x` against the proposed triples `t`. -/
-private def triplesCheck (k : ℕ) (x t : List Bool) : Bool :=
-  (bitDecode (α := JobShopFixedJobsWeightedTardinessInstance) x).isSome &&
-    (bitDecode (α := List (ℕ × ℕ × ℕ)) t).isSome &&
-    frameCountEq (encodeNat k) (triplesOf x) && frameCountEq (encodeNat k) t &&
-    allBelow (tripleOk x t) k && costOk k x t
-
--- A certificate lists one triple `(r_j, D_j, w_j)` per job, with the release dates and weights of
--- the instance and new due dates `D_j ≥ d_j` such that `∑_j w_j D_j ≤ K + ∑_j w_j d_j`, followed by
--- a certificate that the instance with these due dates and late-weight budget `0` belongs to the
--- weighted-late-jobs problem `jobShopFixedJobsWeightedLateJobsDec k`, which is in NP.
-/-- The verifier: `w` is a frame of triples followed by a certificate, of length at most `p` of
-the length of the late instance, accepted by `R` for the late instance. -/
-private def verify (k : ℕ) (p : Polynomial ℕ) (R : List Bool × List Bool → Bool)
-    (z : List Bool × List Bool) : Bool :=
-  triplesCheck k z.1 (firstFrame z.2) &&
-    decide ((afterFrame z.2).length ≤ p.eval (lateInstance z.1 (firstFrame z.2)).length) &&
-    R (lateInstance z.1 (firstFrame z.2), afterFrame z.2)
-
-/-! ### Polynomial time -/
-
-private theorem polyAllBelow {P : ℕ → List Bool → Bool} (h : ∀ j, IsPolyTime (P j)) :
-    ∀ n, IsPolyTime fun s => allBelow (fun j => P j s) n
-  | 0 => by simpa [allBelow, Function.comp_def] using (polyConst []).comp polyIsEmpty
-  | n + 1 => by
-    simpa [allBelow, List.range_succ] using combine Bool.and (polyAllBelow h n) (h n)
-
-private theorem polySumBelow {f : ℕ → List Bool → List Bool} (h : ∀ j, IsPolyTime (f j)) :
-    ∀ n, IsPolyTime fun s => encodeNat (sumBelow (fun j => decodeNat (f j s)) n)
-  | 0 => by simpa [sumBelow] using polyConst (encodeNat 0)
-  | n + 1 => by
-    have := polyEncodeAdd (polySumBelow h n) (h n)
-    simpa [sumBelow, List.range_succ, decode_encodeNat] using this
-
-private theorem polyLe {a b : List Bool → List Bool} (ha : IsPolyTime a) (hb : IsPolyTime b) :
-    IsPolyTime fun s => decide (decodeNat (a s) ≤ decodeNat (b s)) := by
-  convert polyNotB (polyNatLt hb ha) using 2 with s
-  by_cases h : decodeNat (a s) ≤ decodeNat (b s)
-  · simp [h, Nat.not_lt.mpr h]
-  · simp [h, Nat.lt_of_not_le h]
-
-private theorem polyAt {t : List Bool → List Bool} (ht : IsPolyTime t) (j : ℕ) :
-    IsPolyTime (fun s => relAt (t s) j) ∧ IsPolyTime (fun s => dueAt (t s) j) ∧
-      IsPolyTime (fun s => wtAt (t s) j) := by
-  have hf := polyFrameAt (polyConst (encodeNat j)) ht
-  exact ⟨hf.comp polyFirstFrame, (hf.comp polyAfterFrame).comp polyFirstFrame,
-    (hf.comp polyAfterFrame).comp polyAfterFrame⟩
-
-private theorem polyTriplesCheck (k : ℕ) {x t : List Bool → List Bool} (hx : IsPolyTime x)
-    (ht : IsPolyTime t) : IsPolyTime fun s => triplesCheck k (x s) (t s) := by
-  have hT := (hx.comp polyAfterFrame).comp polyFirstFrame
-  have hB := ((hx.comp polyFirstFrame).comp polyAfterFrame).comp polyAfterFrame
-  have hk := polyConst (encodeNat k)
-  have hok : ∀ j, IsPolyTime fun s => tripleOk (x s) (t s) j := fun j => by
-    obtain ⟨r, d, w⟩ := polyAt ht j
-    obtain ⟨r', d', w'⟩ := polyAt hT j
-    exact combine Bool.and (combine Bool.and (polyNatEq r r') (polyNatEq w w')) (polyLe d' d)
-  have hcost : IsPolyTime fun s => costOk k (x s) (t s) := by
-    have hl := polySumBelow (f := fun j s => encodeNat (decodeNat (wtAt (t s) j) *
-      decodeNat (dueAt (t s) j))) (fun j => polyEncodeMul (polyAt ht j).2.2 (polyAt ht j).2.1) k
-    have hr := polySumBelow (f := fun j s => encodeNat (decodeNat (wtAt (triplesOf (x s)) j) *
-      decodeNat (dueAt (triplesOf (x s)) j)))
-      (fun j => polyEncodeMul (polyAt hT j).2.2 (polyAt hT j).2.1) k
-    convert polyLe hl (polyEncodeAdd hB hr) using 2 with s
-    simp only [costOk, budgetOf, decode_encodeNat]
-    exact decide_eq_decide.mpr Iff.rfl
-  have nat3 := polyDecodable_prod polyDecodable_nat
-    (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
-  have pairs := polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
-  have hi : PolyDecodable JobShopFixedJobsWeightedTardinessInstance :=
-    polyDecodable_prod (polyDecodable_prod polyDecodable_nat
-      (polyDecodable_prod (polyDecodable_list pairs) polyDecodable_nat))
-      (polyDecodable_prod (polyDecodable_list nat3) pairs)
-  exact combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-    (combine Bool.and (hi _ hx) (polyDecodable_list nat3 _ ht)) (polyFrameCountEq hk hT))
-    (polyFrameCountEq hk ht)) (polyAllBelow hok k)) hcost
-
-private theorem polyLateInstance {x t : List Bool → List Bool} (hx : IsPolyTime x)
-    (ht : IsPolyTime t) :
-    IsPolyTime fun s => lateInstance (x s) (t s) :=
-  polyPack (polyPack ((hx.comp polyFirstFrame).comp polyFirstFrame)
-    (polyPack (((hx.comp polyFirstFrame).comp polyAfterFrame).comp polyFirstFrame)
-      (polyConst []))) (polyPack ht ((hx.comp polyAfterFrame).comp polyAfterFrame))
-
-private theorem polyVerify (k : ℕ) (p : Polynomial ℕ) {R : List Bool × List Bool → Bool}
-    (hR : IsPolyTime R) : IsPolyTime (verify k p R) := by
-  have hu : IsPolyTime StreamScan.unframeBits := StreamScan.polyBlocks _ _ _
-  have hx := polyFirstFrame.comp hu
-  have hw := polyAfterFrame.comp hu
-  have ht := hw.comp polyFirstFrame
-  have hc := hw.comp polyAfterFrame
-  have hy := polyLateInstance hx ht
-  have hlen := (StreamScan.polyPair (hy.comp (polySize p)) hc).comp polyLengthLe
-  refine polyFromRaw (combine Bool.and (combine Bool.and (polyTriplesCheck k hx ht) hlen)
-    ((StreamScan.polyPair hy hc).comp hR)) ?_
-  rintro ⟨x, w⟩
-  have hp : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [hp, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    StreamScan.unframeBits_encode, verify, List.length_replicate]
-
-/-! ### Decoding the parts -/
-
-private theorem parts {x : List Bool} {i : JobShopFixedJobsWeightedTardinessInstance}
-    (hx : bitDecode x = some i) :
-    bitDecode (machinesOf x) = some i.1.1 ∧ bitDecode (jobsOf x) = some i.1.2.1 ∧
-      bitDecode (budgetOf x) = some i.1.2.2 ∧ bitDecode (triplesOf x) = some i.2.1 ∧
-      bitDecode (pairsOf x) = some i.2.2 := by
-  obtain ⟨⟨m, jobs, K⟩, ts, prs⟩ := i
-  obtain ⟨hs, hr⟩ := decode_pair_fields hx
-  obtain ⟨hm, hjk⟩ := decode_pair_fields hs
-  obtain ⟨hj, hk⟩ := decode_pair_fields hjk
-  obtain ⟨ht, hp⟩ := decode_pair_fields hr
-  exact ⟨hm, hj, hk, ht, hp⟩
-
-private theorem atIndex {t : List Bool} {ts : List (ℕ × ℕ × ℕ)} (ht : bitDecode t = some ts) {j : ℕ}
-    (hj : j < ts.length) :
-    decodeNat (relAt t j) = ts[j].1 ∧ decodeNat (dueAt t j) = ts[j].2.1 ∧
-      decodeNat (wtAt t j) = ts[j].2.2 := by
-  have hf := frameAt_decode ht (j := encodeNat j) (by rwa [decode_encodeNat])
-  simp only [decode_encodeNat] at hf
-  obtain ⟨h1, h2⟩ := decode_pair_fields hf
-  obtain ⟨h3, h4⟩ := decode_pair_fields h2
-  exact ⟨Option.some.inj h1, Option.some.inj h3, Option.some.inj h4⟩
+private def row (i : Input) (j : ℕ) := i.1.2.1.getD j []
+private def start (s : Times) (j l : ℕ) := (s.getD j (0, [])).2.getD l 0
+private def doneAt (s : Times) (j : ℕ) := (s.getD j (0, [])).1
 
 /-- The instance `i` with the triples `ts` and the budget `0`. -/
 private def late (i : JobShopFixedJobsWeightedTardinessInstance) (ts : List (ℕ × ℕ × ℕ)) :
     JobShopFixedJobsWeightedTardinessInstance :=
   ((i.1.1, i.1.2.1, 0), (ts, i.2.2))
 
-private theorem decode_late {x t : List Bool} {i : JobShopFixedJobsWeightedTardinessInstance}
-    {ts : List (ℕ × ℕ × ℕ)}
-    (hx : bitDecode x = some i) (ht : bitDecode t = some ts) :
-    bitDecode (lateInstance x t) = some (late i ts) := by
-  obtain ⟨hm, hj, -, -, hp⟩ := parts hx
-  simp only [lateInstance, KAnonymity.bitDecode_pair, hm, hj, hp, ht, Option.bind_some,
-    Option.map_some]
+/-- Check that the original and proposed lists each have `k` triples, that release dates and
+weights agree, and that the proposed due dates extend the originals by nonnegative amounts
+whose weighted sum fits the instance budget. -/
+private def triplesCheck (k : ℕ) (i : Input) (ts : Triples) : Bool :=
+  decide (i.2.1.length = k) && decide (ts.length = k) &&
+    ((List.range k).all fun j =>
+      let a := i.2.1.getD j (0, 0, 0)
+      let b := ts.getD j (0, 0, 0)
+      decide (b.1 = a.1 ∧ b.2.2 = a.2.2 ∧ a.2.1 ≤ b.2.1)) &&
+    decide (((List.range k).map fun j =>
+      let a := i.2.1.getD j (0, 0, 0)
+      a.2.2 * ((ts.getD j (0, 0, 0)).2.1 - a.2.1)).sum ≤ i.1.2.2)
+
+private def shape (k : ℕ) (i : Input) : Bool :=
+  let js := i.1.2.1
+  let ids := List.range js.length
+  decide (js.length = k) && decide (0 < i.1.1) &&
+    (js.all fun r => !r.isEmpty) &&
+    (js.all fun r => r.all fun t => decide (1 ≤ t.2 ∧ t.2 ≤ i.1.1)) &&
+    (js.all fun r => (List.range r.length).all fun l =>
+      decide (l + 1 < r.length → (r.getD l (0, 0)).2 ≠ (r.getD (l + 1) (0, 0)).2)) &&
+    decide (i.2.1.length = js.length) &&
+    (i.2.2.all fun p => decide (p.1 < js.length ∧ p.2 < js.length)) &&
+    (ids.all fun a => !decide ((a, a) ∈ i.2.2)) &&
+    (ids.all fun a => ids.all fun b => ids.all fun c =>
+      decide ((a, b) ∈ i.2.2 → (b, c) ∈ i.2.2 → (a, c) ∈ i.2.2))
+
+private def allOps (i : Input) (p : ℕ → ℕ → Bool) : Bool :=
+  (List.range i.1.2.1.length).all fun j => (List.range (row i j).length).all (p j)
+
+private def onTime (i : Input) (s : Times) : Bool :=
+  (allOps i fun a l => allOps i fun b r =>
+    !decide (((row i a).getD l (0, 0)).2 = ((row i b).getD r (0, 0)).2) ||
+      (!decide (start s a l = start s b r) || decide (a = b ∧ l = r)) &&
+      (!decide (start s b r < start s a l) ||
+        decide (start s b r + ((row i b).getD r (0, 0)).1 ≤ start s a l))) &&
+  (allOps i fun j l => (List.range (row i j).length).all fun r =>
+    !decide (r = l + 1) || decide (start s j l + ((row i j).getD l (0, 0)).1 ≤ start s j r)) &&
+  (allOps i fun j l => !decide (l = 0) || decide ((i.2.1.getD j (0, 0, 0)).1 ≤ start s j l)) &&
+  (allOps i fun j l => !decide (l + 1 = (row i j).length) ||
+    decide (doneAt s j = start s j l + ((row i j).getD l (0, 0)).1)) &&
+  ((List.range i.1.2.1.length).all fun a => allOps i fun b l =>
+    !decide ((a, b) ∈ i.2.2) || decide (doneAt s a ≤ start s b l)) &&
+  ((List.range i.1.2.1.length).all fun j => decide (doneAt s j ≤ (i.2.1.getD j (0, 0, 0)).2.1))
+
+/-- For a decoded instance, proposed triples and times, check well-formedness for `k` jobs,
+the budget for extending due dates, and feasibility of the schedule with every extended deadline
+met. Missing time entries default to zero. -/
+private def check (k : ℕ) (z : Input × Triples × Times) : Bool :=
+  shape k z.1 && triplesCheck k z.1 z.2.1 && onTime (late z.1 z.2.1) z.2.2
+
+attribute [local fun_prop] PolyRaw.le PolyRaw.listSum
+
+private theorem polyCheck (k : ℕ) : PolyRaw (check k) := by
+  have imp (p q : Prop) [Decidable p] [Decidable q] :
+      decide (p → q) = (!decide p || decide q) := by simp [imp_iff_not_or]
+  unfold check
+  simp only [shape, triplesCheck, onTime, allOps, row, start, doneAt, late]
+  simp only [ne_eq, imp, Bool.decide_and, decide_not]
+  fun_prop
+
+private theorem all_range (n : ℕ) (p : ℕ → Bool) :
+    (List.range n).all p = true ↔ ∀ j : Fin n, p j = true := by
+  simp [Fin.forall_iff]
+
+private theorem shape_iff (k : ℕ) (i : Input) : shape k i = true ↔ WellFormed k i := by
+  have chain (r : List (ℕ × ℕ)) :
+      ((List.range r.length).all fun l =>
+        decide (l + 1 < r.length → (r.getD l (0, 0)).2 ≠ (r.getD (l + 1) (0, 0)).2)) = true ↔
+        r.IsChain (fun t t' => t.2 ≠ t'.2) := by
+    simp only [List.all_eq_true, List.mem_range, decide_eq_true_eq, List.isChain_iff_getElem]
+    constructor
+    · intro h j hj
+      simpa only [List.getD_eq_getElem _ _ hj, List.getD_eq_getElem _ _ (Nat.lt_of_succ_lt hj)]
+        using h j (Nat.lt_of_succ_lt hj) hj
+    · intro h j hj hnext
+      simpa only [List.getD_eq_getElem _ _ hnext, List.getD_eq_getElem _ _ hj] using h j hnext
+  simp only [shape, Bool.and_eq_true, all_range]
+  simp only [List.all_eq_true, chain, decide_eq_true_eq, Bool.not_eq_true',
+    List.isEmpty_eq_false_iff, decide_eq_false_iff_not, and_assoc]
+  constructor
+  · rintro ⟨a, b, c, d, e, f, g, h, t⟩
+    exact ⟨a, b, c, d, e, f, g, { irrefl := h, trans := t }⟩
+  · rintro ⟨a, b, c, d, e, f, g, ord⟩
+    exact ⟨a, b, c, d, e, f, g, ord.irrefl, ord.trans⟩
+
+private theorem allOps_iff (i : Input) (p : ℕ → ℕ → Bool) :
+    allOps i p = true ↔ ∀ t : Op i, p t.1 t.2 = true := by
+  simp only [allOps, all_range, row, List.getD_eq_get, Sigma.forall]
+
+private theorem onTime_iff (i : Input) (s : Times) : onTime i s = true ↔
+    IsSchedule i (fun t => start s t.1 t.2) (fun j => doneAt s j) ∧
+    ∀ j : Job i, doneAt s j ≤ dueDate i j := by
+  simp only [onTime, Bool.and_eq_true, allOps_iff, all_range, row, List.getD_eq_get,
+    Bool.or_eq_true, Bool.not_eq_true', decide_eq_false_iff_not, decide_eq_true_eq,
+    ← imp_iff_not_or]
+  have eq (t u : Op i) : t.1.val = u.1.val ∧ t.2.val = u.2.val ↔ t = u := by
+    constructor
+    · rintro ⟨h, g⟩
+      refine Sigma.ext (Fin.ext h) ?_
+      exact (Fin.heq_ext_iff (congrArg (fun j => (i.1.2.1.get j).length) (Fin.ext h))).2 g
+    · rintro rfl; exact ⟨rfl, rfl⟩
+  constructor
+  · rintro ⟨⟨⟨⟨⟨hm, ho⟩, hr⟩, hc⟩, hp⟩, hd⟩
+    exact ⟨⟨fun t u h e => (eq t u).mp ((hm t u h).1 e), fun t u h => (hm t u h).2,
+      fun j l => ho ⟨j, l⟩, fun j l => hr ⟨j, l⟩, fun j l => hc ⟨j, l⟩,
+      fun a b h l => hp a ⟨b, l⟩ h⟩, hd⟩
+  · rintro ⟨⟨hm, hs, ho, hr, hc, hp⟩, hd⟩
+    exact ⟨⟨⟨⟨⟨fun t u h => ⟨fun e => (eq t u).mpr (hm t u h e), hs t u h⟩,
+      fun t => ho t.1 t.2⟩, fun t => hr t.1 t.2⟩, fun t => hc t.1 t.2⟩,
+      fun a t h => hp a t.1 h t.2⟩, hd⟩
+
+private theorem triples_iff {k : ℕ} {i : Input} (hw : WellFormed k i) (ts : Triples) :
+    triplesCheck k i ts = true ↔ ts.length = i.1.2.1.length ∧
+      (∀ j : Job i, releaseDate (late i ts) j = releaseDate i j ∧
+        weight (late i ts) j = weight i j ∧ dueDate i j ≤ dueDate (late i ts) j) ∧
+      ∑ j : Job i, weight i j * (dueDate (late i ts) j - dueDate i j) ≤ i.1.2.2 := by
+  rw [← hw.1]
+  simp only [triplesCheck, Bool.and_eq_true, all_range, decide_eq_true_eq, hw.2.2.2.2.2.1,
+    true_and, and_assoc, ← List.sum_toFinset _ List.nodup_range, List.toFinset_range,
+    ← Fin.sum_univ_eq_sum_range]
   rfl
 
-private theorem late_wellFormed {k : ℕ} {i : JobShopFixedJobsWeightedTardinessInstance}
-    {ts : List (ℕ × ℕ × ℕ)}
-    (h : ts.length = i.2.1.length) : WellFormed k (late i ts) ↔ WellFormed k i := by
-  simp only [WellFormed, late, h]
-
-private theorem late_isSchedule {i : JobShopFixedJobsWeightedTardinessInstance}
-    {ts : List (ℕ × ℕ × ℕ)}
-    (h : ∀ j : Job i, releaseDate (late i ts) j = releaseDate i j) (σ : Task i.1 → ℕ)
+private theorem late_isSchedule {i : Input} {ts : Triples}
+    (h : ∀ j : Job i, releaseDate (late i ts) j = releaseDate i j) (σ : Op i → ℕ)
     (C : Job i → ℕ) : IsSchedule (late i ts) σ C ↔ IsSchedule i σ C := by
   constructor
   · rintro ⟨h1, h2, h3, h4, h5, h6⟩
@@ -231,338 +172,198 @@ private theorem late_isSchedule {i : JobShopFixedJobsWeightedTardinessInstance}
   · rintro ⟨h1, h2, h3, h4, h5, h6⟩
     exact ⟨h1, h2, h3, fun j l hl => (h j).symm ▸ h4 j l hl, h5, h6⟩
 
-/-! ### Loops, sums and lengths -/
+private theorem sound (k : ℕ) (i : Input) (c : Triples × Times) (h : check k (i, c) = true) :
+    WellFormed k i ∧ JobShopFixedJobsWeightedTardinessFeasible i := by
+  simp only [check, Bool.and_eq_true, shape_iff, onTime_iff] at h
+  obtain ⟨⟨hw, ht⟩, hs, hd⟩ := h
+  obtain ⟨-, he, hc⟩ := (triples_iff hw _).mp ht
+  refine ⟨hw, _, _, (late_isSchedule (fun j => (he j).1) _ _).mp hs, ?_⟩
+  exact le_trans (Finset.sum_le_sum fun j _ =>
+    Nat.mul_le_mul_left _ (Nat.sub_le_sub_right (hd j) _)) hc
 
-private theorem allBelow_iff (P : ℕ → Bool) (n : ℕ) :
-    allBelow P n = true ↔ ∀ j < n, P j = true := by
-  simp [allBelow]
+-- Tabulate a schedule and extend each deadline just enough to include its completion time.
+private def witness (i : Input) (σ : Op i → ℕ) (C : Job i → ℕ) : Triples × Times :=
+  (List.ofFn fun j : Job i => (releaseDate i j, max (C j) (dueDate i j), weight i j),
+   List.ofFn fun j : Job i => (C j, List.ofFn fun l => σ ⟨j, l⟩))
 
-private theorem sumBelow_eq (f : ℕ → ℕ) (n : ℕ) :
-    sumBelow f n = ∑ j ∈ Finset.range n, f j := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    rw [Finset.sum_range_succ, ← ih]
-    simp [sumBelow, List.range_succ]
+private theorem accepts {k : ℕ} {i : Input} {σ : Op i → ℕ} {C : Job i → ℕ}
+    (hw : WellFormed k i) (hs : IsSchedule i σ C)
+    (hc : ∑ j, weight i j * (C j - dueDate i j) ≤ i.1.2.2) :
+    check k (i, witness i σ C) = true := by
+  have entry {α : Type} {n : ℕ} (f : Fin n → α) (j : Fin n) (d : α) :
+      (List.ofFn f).getD j d = f j := by
+    rw [List.getD_eq_getElem _ _ (by simp), List.getElem_ofFn]
+  let ts := (witness i σ C).1
+  have hr (j : Job i) : releaseDate (late i ts) j = releaseDate i j := by
+    simp only [releaseDate, late, ts, witness, entry]
+  have hd (j : Job i) : dueDate (late i ts) j = max (C j) (dueDate i j) := by
+    simp only [dueDate, late, ts, witness, entry]
+  simp only [check, Bool.and_eq_true, shape_iff, triples_iff hw, onTime_iff]
+  refine ⟨⟨hw, List.length_ofFn, fun j => ⟨hr j, ?_, (hd j).symm ▸ le_max_right _ _⟩, ?_⟩,
+    ?_, ?_⟩
+  · simp only [weight, late, witness, entry]
+  · refine le_trans (Finset.sum_le_sum fun j _ => Nat.mul_le_mul_left _ ?_) hc
+    rw [hd j, ← Nat.sub_add_eq_max, Nat.add_sub_cancel]
+  · apply (late_isSchedule hr _ _).mpr
+    simp only [start, doneAt, witness, late, entry]
+    exact hs
+  · intro j
+    change Job i at j
+    rw [hd j]
+    simp only [doneAt, witness, entry, le_max_iff, le_refl, true_or]
 
-private theorem lateInstance_length (x t : List Bool) :
-    (lateInstance x t).length ≤ x.length + 2 * t.length + 6 := by
-  have h1 := length_frames x
-  have h2 := length_frames (firstFrame x)
-  have h3 := length_frames (afterFrame (firstFrame x))
-  have h4 := length_frames (afterFrame x)
-  simp only [lateInstance, machinesOf, jobsOf, pairsOf, List.length_append, length_delimit,
-    List.length_nil]
-  omega
-
-/-! ### Soundness -/
-
--- A schedule of the late-jobs instance completes every job of positive weight by its new due date,
--- so its total weighted tardiness is at most `∑_j w_j (D_j - d_j) ≤ K`.
-private theorem sound {k : ℕ} {x t : List Bool} (hc : triplesCheck k x t = true)
-    (hl : jobShopFixedJobsWeightedLateJobsDec k (lateInstance x t) = true) :
-    jobShopFixedJobsWeightedTardinessDec k x = true := by
-  classical
-  simp only [triplesCheck, Bool.and_eq_true] at hc
-  obtain ⟨⟨⟨⟨⟨hdx, hdt⟩, hcx⟩, hct⟩, hok⟩, hcost⟩ := hc
-  obtain ⟨i, hx⟩ := Option.isSome_iff_exists.mp hdx
-  obtain ⟨ts, ht⟩ := Option.isSome_iff_exists.mp hdt
-  obtain ⟨-, -, hK, hT, -⟩ := parts hx
-  rw [frameCountEq_decode hT, decide_eq_true_eq, decode_encodeNat] at hcx
-  rw [frameCountEq_decode ht, decide_eq_true_eq, decode_encodeNat] at hct
-  rw [allBelow_iff] at hok
-  simp only [jobShopFixedJobsWeightedLateJobsDec, decode_late hx ht, decide_eq_true_eq] at hl
-  obtain ⟨hw', σ, C, hs, hlate⟩ := hl
-  have hw : WellFormed k i := (late_wellFormed (by omega)).mp hw'
-  have hn : i.1.2.1.length = k := hw.1
-  -- The triples, read as functions on all indices.
-  let w : ℕ → ℕ := fun j => (i.2.1.getD j (0, 0, 0)).2.2
-  let d : ℕ → ℕ := fun j => (i.2.1.getD j (0, 0, 0)).2.1
-  let D : ℕ → ℕ := fun j => (ts.getD j (0, 0, 0)).2.1
-  let c : ℕ → ℕ := fun j => if hj : j < i.1.2.1.length then C ⟨j, hj⟩ else 0
-  have hval : ∀ j < k, (ts.getD j (0, 0, 0)).1 = (i.2.1.getD j (0, 0, 0)).1 ∧
-      (ts.getD j (0, 0, 0)).2.2 = w j ∧ d j ≤ D j := by
-    intro j hj
-    have h := hok j hj
-    simp only [tripleOk, Bool.and_eq_true, decide_eq_true_eq] at h
-    obtain ⟨r1, d1, w1⟩ := atIndex ht (j := j) (by omega)
-    obtain ⟨r2, d2, w2⟩ := atIndex hT (j := j) (by omega)
-    simp only [w, d, D, List.getD_eq_getElem _ _ (by omega : j < ts.length),
-      List.getD_eq_getElem _ _ (by omega : j < i.2.1.length)]
-    omega
-  have hrel : ∀ j : Job i, releaseDate (late i ts) j = releaseDate i j := fun j =>
-    (hval j (by omega)).1
-  simp only [jobShopFixedJobsWeightedTardinessDec, hx, decide_eq_true_eq]
-  refine ⟨hw, σ, C, (late_isSchedule hrel σ C).mp hs, ?_⟩
-  -- Late jobs of the instance with the new due dates have weight `0`.
-  have hzero : ∀ j : Job i, D j < C j → w j = 0 := by
-    intro j hj
-    have hlate' : ∑ j ∈ Finset.univ.filter (fun j => dueDate (late i ts) j < C j),
-        weight (late i ts) j ≤ 0 := hlate
-    have hle : weight (late i ts) j = 0 :=
-      (Finset.sum_eq_zero_iff.mp (Nat.le_zero.mp hlate')) j
-        (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hj⟩)
-    rw [← (hval j (by omega)).2.1]
-    exact hle
-  -- The cost check, in terms of the triples.
-  have hcheck : ∑ j ∈ Finset.range k, w j * D j ≤ i.1.2.2 + ∑ j ∈ Finset.range k, w j * d j := by
-    simp only [costOk, decide_eq_true_eq, sumBelow_eq] at hcost
-    have e1 : ∑ j ∈ Finset.range k, decodeNat (wtAt t j) * decodeNat (dueAt t j) =
-        ∑ j ∈ Finset.range k, w j * D j := by
-      refine Finset.sum_congr rfl fun j hj => ?_
-      have hj := Finset.mem_range.mp hj
-      have hjts : j < ts.length := by omega
-      obtain ⟨-, d1, w1⟩ := atIndex ht hjts
-      have hw1 := (hval j hj).2.1
-      rw [List.getD_eq_getElem _ _ hjts] at hw1
-      rw [d1, w1, hw1]
-      simp only [D, List.getD_eq_getElem _ _ hjts]
-    have e2 : ∑ j ∈ Finset.range k, decodeNat (wtAt (triplesOf x) j) *
-        decodeNat (dueAt (triplesOf x) j) = ∑ j ∈ Finset.range k, w j * d j := by
-      refine Finset.sum_congr rfl fun j hj => ?_
-      have hjx : j < i.2.1.length := by have := Finset.mem_range.mp hj; omega
-      obtain ⟨-, d2, w2⟩ := atIndex hT hjx
-      rw [d2, w2]
-      simp only [w, d, List.getD_eq_getElem _ _ hjx]
-    rw [e1, e2, (Option.some.inj hK : decodeNat (budgetOf x) = i.1.2.2)] at hcost
-    exact hcost
-  have hterm : ∀ j ∈ Finset.range k, w j * (c j - d j) + w j * d j ≤ w j * D j := by
-    intro j hj
-    have hj := Finset.mem_range.mp hj
-    by_cases hw0 : w j = 0
-    · simp [hw0]
-    · have hjn : j < i.1.2.1.length := by omega
-      have hcj : c j = C ⟨j, hjn⟩ := dite_eq_left hjn
-      have hC : c j ≤ D j := by
-        rw [hcj]
-        by_contra hlt
-        exact hw0 (hzero ⟨j, hjn⟩ (Nat.lt_of_not_le hlt))
-      rw [← Nat.mul_add]
-      exact Nat.mul_le_mul_left _ (by have := (hval j hj).2.2; omega)
-  have hsum := Finset.sum_le_sum hterm
-  rw [Finset.sum_add_distrib] at hsum
-  have htotal : ∑ j : Job i, weight i j * (C j - dueDate i j) =
-      ∑ j ∈ Finset.range k, w j * (c j - d j) := by
-    rw [← hn, ← Fin.sum_univ_eq_sum_range (fun j => w j * (c j - d j))]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    have hcj : c j = C j := by
-      change (if hj : (j : ℕ) < i.1.2.1.length then C ⟨j, hj⟩ else 0) = C j
-      rw [dite_eq_left j.isLt]
-      rfl
-    rw [hcj]
+-- Cap a start time at one block per earlier operation, plus one block for releases.
+-- Distinct start times have caps at least one block apart, even for zero-length operations.
+private theorem compress {k : ℕ} {i : Input} {σ : Op i → ℕ} {C : Job i → ℕ}
+    (hw : WellFormed k i) (hs : IsSchedule i σ C) {B : ℕ} (hb : 0 < B)
+    (hr : ∀ j, releaseDate i j ≤ B) (hp : ∀ t : Op i, ((i.1.2.1.get t.1).get t.2).1 ≤ B) :
+    ∃ (τ : Op i → ℕ) (D : Job i → ℕ), IsSchedule i τ D ∧ (∀ j, D j ≤ C j) ∧
+      (∀ t, τ t ≤ (Fintype.card (Op i) + 2) * B) ∧
+      (∀ j, D j ≤ (Fintype.card (Op i) + 2) * B) := by
+  let rank (x : ℕ) := (Finset.univ.filter fun t => σ t < x).card
+  let cap (x : ℕ) := (rank x + 1) * B
+  let τ (t : Op i) := min (σ t) (cap (σ t))
+  have step (t u : Op i) (d : ℕ) (hd : d ≤ B) (h : σ t + d ≤ σ u) : τ t + d ≤ τ u := by
+    rcases (Nat.le_of_add_right_le h).eq_or_lt with e | lt
+    · have hd0 : d = 0 := by omega
+      simp only [τ, hd0, Nat.add_zero, e, le_refl]
+    have hlt : rank (σ t) < rank (σ u) := by
+      refine Finset.card_lt_card ⟨fun v hv => ?_, fun hsub => ?_⟩
+      · exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, (Finset.mem_filter.mp hv).2.trans lt⟩
+      · exact lt_irrefl (σ t) (Finset.mem_filter.mp (hsub (Finset.mem_filter.mpr
+          ⟨Finset.mem_univ t, lt⟩))).2
+    refine le_min ((Nat.add_le_add_right (min_le_left _ _) d).trans h) ?_
+    refine (Nat.add_le_add (min_le_right _ _) hd).trans ?_
+    unfold cap
+    rw [← Nat.succ_mul]
+    exact Nat.mul_le_mul_right _ (Nat.succ_le_succ hlt)
+  have lt (t u : Op i) (h : σ t < σ u) : τ t < τ u := step t u 1 hb h
+  have pos (j : Job i) := List.length_pos_iff.mpr (hw.2.2.1 _ (List.get_mem _ j))
+  let last (j : Job i) : Op i :=
+    ⟨j, ⟨(i.1.2.1.get j).length - 1, Nat.sub_lt (pos j) Nat.zero_lt_one⟩⟩
+  let p (t : Op i) := ((i.1.2.1.get t.1).get t.2).1
+  let D (j : Job i) := τ (last j) + p (last j)
+  obtain ⟨hm, hn, ho, hrel, hc, hprec⟩ := hs
+  have endEq (j : Job i) : C j = σ (last j) + p (last j) :=
+    hc j (last j).2 (Nat.sub_add_cancel (pos j))
+  have bound (t : Op i) : τ t ≤ (Fintype.card (Op i) + 1) * B :=
+    (min_le_right _ _).trans (Nat.mul_le_mul_right _ (Nat.succ_le_succ (Finset.card_le_univ _)))
+  refine ⟨τ, D, ⟨?_, ?_, ?_, ?_, ?_, ?_⟩, ?_, ?_, ?_⟩
+  · intro t u hm' he
+    apply hm t u hm'
+    exact le_antisymm (le_of_not_gt fun h => (lt u t h).ne he.symm)
+      (le_of_not_gt fun h => (lt t u h).ne he)
+  · intro t u hm' h
+    have hlt : σ u < σ t := lt_of_not_ge fun h' => (not_le_of_gt h) (step t u 0 (Nat.zero_le _) h')
+    exact step u t _ (hp u) (hn t u hm' hlt)
+  · exact fun j l r e => step ⟨j, l⟩ ⟨j, r⟩ _ (hp _) (ho j l r e)
+  · intro j l e
+    exact le_min (hrel j l e) ((hr j).trans (Nat.le_mul_of_pos_left _ (Nat.succ_pos _)))
+  · intro j l e
+    have eq : last j = ⟨j, l⟩ := by
+      have el : (last j).2 = l := Fin.ext (Nat.sub_eq_of_eq_add e.symm)
+      exact Sigma.ext rfl (heq_of_eq el)
+    unfold D
+    rw [eq]
     rfl
-  rw [htotal]
-  omega
+  · intro a b h l
+    exact step (last a) ⟨b, l⟩ _ (hp _) ((endEq a) ▸ hprec a b h l)
+  · intro j
+    rw [endEq]
+    exact Nat.add_le_add_right (min_le_left _ _) _
+  · exact fun t => (bound t).trans (Nat.mul_le_mul_right _ (Nat.le_succ _))
+  · intro j
+    rw [Nat.succ_mul]
+    exact Nat.add_le_add (bound _) (hp _)
 
-/-! ### Completeness -/
+open PolyRaw
 
-private theorem triple_size {q : List Bool} {e : ℕ × ℕ × ℕ} (h : bitDecode q = some e) :
-    e.1.size ≤ q.length ∧ e.2.1.size ≤ q.length ∧ e.2.2.size ≤ q.length := by
-  obtain ⟨p, q', rfl, hp, hq'⟩ := decoded_pair_parts (a := e.1) (b := e.2) h
-  obtain ⟨p', q'', rfl, hp', hq''⟩ := decoded_pair_parts (a := e.2.1) (b := e.2.2) hq'
-  have s1 := MinimumEquivalentDigraph.size_decodeNat_le p
-  have s2 := MinimumEquivalentDigraph.size_decodeNat_le p'
-  have s3 := MinimumEquivalentDigraph.size_decodeNat_le q''
-  rw [(Option.some.inj hp : decodeNat p = e.1)] at s1
-  rw [(Option.some.inj hp' : decodeNat p' = e.2.1)] at s2
-  rw [(Option.some.inj hq'' : decodeNat q'' = e.2.2)] at s3
-  simp only [List.length_append, length_delimit]
-  omega
+private theorem witness_length {i : Input} {σ : Op i → ℕ} {C : Job i → ℕ} {n m : ℕ}
+    (hj : i.1.2.1.length ≤ n) (hl : ∀ j : Job i, (i.1.2.1.get j).length ≤ n)
+    (ht : ∀ j, (releaseDate i j).size ≤ m ∧ (dueDate i j).size ≤ m ∧ (weight i j).size ≤ m)
+    (hs : ∀ t, (σ t).size ≤ m) (hc : ∀ j, (C j).size ≤ m) :
+    (bitEncode (witness i σ C)).length ≤
+      2 * (n * (2 * (5 * m + 2) + 1)) + 1 + n * (2 * (2 * m + 1 + n * (2 * m + 1)) + 1) := by
+  rw [length_encode_prod]
+  refine Nat.add_le_add (Nat.add_le_add_right (Nat.mul_le_mul_left _ ?_) _) ?_
+  · refine (length_encode_list_le _ (5 * m + 2) ?_).trans (Nat.mul_le_mul_right _ ?_)
+    · intro t h
+      obtain ⟨j, rfl⟩ := List.mem_ofFn.mp h
+      obtain ⟨hr, hd, hw⟩ := ht j
+      have hmax : (max (C j) (dueDate i j)).size ≤ m :=
+        Nat.size_le.mpr (max_lt (Nat.size_le.mp (hc j)) (Nat.size_le.mp hd))
+      simp only [length_encode_prod, BinaryNatEncoding.length_bitEncode]
+      omega
+    · simpa only [witness, List.length_ofFn] using hj
+  · refine (length_encode_list_le _ (2 * m + 1 + n * (2 * m + 1)) ?_).trans
+      (Nat.mul_le_mul_right _ ?_)
+    · intro t h
+      obtain ⟨j, rfl⟩ := List.mem_ofFn.mp h
+      rw [length_encode_prod]
+      refine Nat.add_le_add (Nat.add_le_add_right (Nat.mul_le_mul_left _ ?_) _) ?_
+      · exact (BinaryNatEncoding.length_bitEncode _).trans_le (hc j)
+      · refine (length_encode_list_le _ m ?_).trans (Nat.mul_le_mul_right _ ?_)
+        · intro a ha
+          obtain ⟨l, rfl⟩ := List.mem_ofFn.mp ha
+          exact (BinaryNatEncoding.length_bitEncode _).trans_le (hs ⟨j, l⟩)
+        · simpa only [List.length_ofFn] using hl j
+    · simpa only [witness, List.length_ofFn] using hj
 
-private theorem triples_size {x : List Bool} {i : JobShopFixedJobsWeightedTardinessInstance}
-    (hx : bitDecode x = some i) :
-    ∀ e ∈ i.2.1, e.1.size ≤ x.length ∧ e.2.1.size ≤ x.length ∧ e.2.2.size ≤ x.length := by
-  obtain ⟨-, -, -, hT, -⟩ := parts hx
-  have hlen : (triplesOf x).length ≤ x.length := by
-    have h1 := length_frames x
-    have h2 := length_frames (afterFrame x)
-    simp only [triplesOf]
-    omega
-  have h1 := FrameLoop.sum_le_of_decode (fun e : ℕ × ℕ × ℕ => e.1.size)
-    (fun _ _ h => (triple_size h).1) hT
-  have h2 := FrameLoop.sum_le_of_decode (fun e : ℕ × ℕ × ℕ => e.2.1.size)
-    (fun _ _ h => (triple_size h).2.1) hT
-  have h3 := FrameLoop.sum_le_of_decode (fun e : ℕ × ℕ × ℕ => e.2.2.size)
-    (fun _ _ h => (triple_size h).2.2) hT
-  intro e he
-  exact ⟨(List.le_sum_of_mem (List.mem_map_of_mem he)).trans (h1.trans hlen),
-    (List.le_sum_of_mem (List.mem_map_of_mem he)).trans (h2.trans hlen),
-    (List.le_sum_of_mem (List.mem_map_of_mem he)).trans (h3.trans hlen)⟩
+-- For n input bits there are at most n jobs of at most n operations each. With block size
+-- 2^n the constructed schedule finishes by (n² + 2) * 2^n, so m bits suffice per time.
+open Polynomial in
+private noncomputable def limit : Polynomial ℕ :=
+  let m := X * X + C 2 + (X + 1)
+  C 2 * (X * (C 2 * (C 5 * m + C 2) + 1)) + 1 +
+    X * (C 2 * (C 2 * m + 1 + X * (C 2 * m + 1)) + 1)
 
-private theorem length_triples (l : List (ℕ × ℕ × ℕ)) :
-    (bitEncode l).length =
-      (l.map fun e => 4 * e.1.size + 4 * e.2.1.size + 2 * e.2.2.size + 5).sum := by
-  change (((l.map bitEncode).map delimit).flatten).length = _
-  simp only [List.length_flatten, List.map_map]
-  congr 1
-  refine List.map_congr_left fun e _ => ?_
-  change (delimit (delimit (encodeNat e.1) ++
-    (delimit (encodeNat e.2.1) ++ encodeNat e.2.2))).length = _
-  simp only [length_delimit, List.length_append, BinaryNatEncoding.length_encodeNat]
-  omega
-
--- A schedule of total weighted tardiness at most `K` completes every job of positive weight `w_j`
--- at most `K` after its due date; taking `D_j` the larger of `C_j` and `d_j` for these jobs and
--- `D_j = d_j` for the others gives a certificate of polynomial size.
-private theorem complete {k : ℕ} {x : List Bool}
-    (h : jobShopFixedJobsWeightedTardinessDec k x = true) :
-    ∃ t, triplesCheck k x t = true ∧
-      jobShopFixedJobsWeightedLateJobsDec k (lateInstance x t) = true ∧
-      t.length ≤ x.length * (10 * x.length + 13) := by
-  cases hx : bitDecode (α := JobShopFixedJobsWeightedTardinessInstance) x with
-  | none => simp [jobShopFixedJobsWeightedTardinessDec, hx] at h
-  | some i =>
-  simp only [jobShopFixedJobsWeightedTardinessDec, hx, decide_eq_true_eq] at h
-  obtain ⟨hw, σ, C, hs, hcost⟩ := h
-  obtain ⟨-, -, hK, hT, -⟩ := parts hx
-  have hn : i.1.2.1.length = k := hw.1
-  have hm : i.2.1.length = i.1.2.1.length := hw.2.2.2.2.2.1
-  let w : ℕ → ℕ := fun j => (i.2.1.getD j (0, 0, 0)).2.2
-  let d : ℕ → ℕ := fun j => (i.2.1.getD j (0, 0, 0)).2.1
-  let r : ℕ → ℕ := fun j => (i.2.1.getD j (0, 0, 0)).1
-  let c : ℕ → ℕ := fun j => if hj : j < i.1.2.1.length then C ⟨j, hj⟩ else 0
-  let D : ℕ → ℕ := fun j => if w j = 0 then d j else max (c j) (d j)
-  let ts : List (ℕ × ℕ × ℕ) := (List.range k).map fun j => (r j, D j, w j)
-  have hts : ts.length = k := by simp [ts]
-  have hget : ∀ j (hj : j < ts.length), ts[j] = (r j, D j, w j) := by
-    intro j hj
-    simp [ts]
-  have ht : bitDecode (bitEncode ts) = some ts := bitDecode_bitEncode ts
-  have htotal : ∑ j : Job i, weight i j * (C j - dueDate i j) =
-      ∑ j ∈ Finset.range k, w j * (c j - d j) := by
-    rw [← hn, ← Fin.sum_univ_eq_sum_range (fun j => w j * (c j - d j))]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    have hcj : c j = C j := by
-      change (if hj : (j : ℕ) < i.1.2.1.length then C ⟨j, hj⟩ else 0) = C j
-      rw [dite_eq_left j.isLt]
-    rw [hcj]
-    rfl
-  have hobj : ∑ j ∈ Finset.range k, w j * (c j - d j) ≤ i.1.2.2 := htotal ▸ hcost
-  have hWD : ∀ j, w j * D j = w j * d j + w j * (c j - d j) := by
-    intro j
-    by_cases hw0 : w j = 0
-    · simp [hw0]
-    · simp only [D, hw0, ↓reduceIte]
-      rw [← Nat.mul_add]
-      congr 1
-      omega
-  -- The check of the triples.
-  have hc5 : allBelow (tripleOk x (bitEncode ts)) k = true := by
-    refine (allBelow_iff _ _).mpr fun j hj => ?_
-    have hjt : j < ts.length := by omega
-    have hjx : j < i.2.1.length := by omega
-    obtain ⟨r1, d1, w1⟩ := atIndex ht hjt
-    obtain ⟨r2, d2, w2⟩ := atIndex hT hjx
-    simp only [tripleOk, Bool.and_eq_true, decide_eq_true_eq]
-    rw [r1, d1, w1, r2, d2, w2, hget j hjt]
-    simp only [r, w, D, d, List.getD_eq_getElem _ _ hjx, true_and]
-    split_ifs <;> omega
-  have hc6 : costOk k x (bitEncode ts) = true := by
-    simp only [costOk, decide_eq_true_eq, sumBelow_eq]
-    have e1 : ∑ j ∈ Finset.range k, decodeNat (wtAt (bitEncode ts) j) *
-        decodeNat (dueAt (bitEncode ts) j) = ∑ j ∈ Finset.range k, w j * D j := by
-      refine Finset.sum_congr rfl fun j hj => ?_
-      have hjt : j < ts.length := by have := Finset.mem_range.mp hj; omega
-      obtain ⟨-, d1, w1⟩ := atIndex ht hjt
-      rw [d1, w1, hget j hjt]
-    have e2 : ∑ j ∈ Finset.range k, decodeNat (wtAt (triplesOf x) j) *
-        decodeNat (dueAt (triplesOf x) j) = ∑ j ∈ Finset.range k, w j * d j := by
-      refine Finset.sum_congr rfl fun j hj => ?_
-      have hjx : j < i.2.1.length := by have := Finset.mem_range.mp hj; omega
-      obtain ⟨-, d2, w2⟩ := atIndex hT hjx
-      rw [d2, w2]
-      simp only [w, d, List.getD_eq_getElem _ _ hjx]
-    rw [e1, e2, (Option.some.inj hK : decodeNat (budgetOf x) = i.1.2.2),
-      Finset.sum_congr rfl fun j _ => hWD j, Finset.sum_add_distrib]
-    omega
-  have hcheck : triplesCheck k x (bitEncode ts) = true := by
-    have hc3 : frameCountEq (encodeNat k) (triplesOf x) = true := by
-      rw [frameCountEq_decode hT, decode_encodeNat]
-      simp only [decide_eq_true_eq]
-      omega
-    have hc4 : frameCountEq (encodeNat k) (bitEncode ts) = true := by
-      rw [frameCountEq_decode ht, decode_encodeNat]
-      simpa using hts
-    simp only [triplesCheck, hx, ht, Option.isSome_some, hc3, hc4, hc5, hc6, Bool.and_self]
-  refine ⟨bitEncode ts, hcheck, ?_, ?_⟩
-  · -- The instance with the new due dates is a yes-instance of the late-jobs problem.
-    have hrel : ∀ j : Job i, releaseDate (late i ts) j = releaseDate i j := by
-      intro j
-      change (ts.getD j (0, 0, 0)).1 = (i.2.1.getD j (0, 0, 0)).1
-      rw [List.getD_eq_getElem _ _ (by omega), hget]
-    simp only [jobShopFixedJobsWeightedLateJobsDec, decode_late hx ht, decide_eq_true_eq]
-    refine ⟨(late_wellFormed (by omega)).mpr hw, σ, C, (late_isSchedule hrel σ C).mpr hs, ?_⟩
-    change _ ≤ 0
-    refine (Finset.sum_eq_zero fun j hj => ?_).le
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hj
-    have hjt : (j : ℕ) < ts.length := by
-      have := j.isLt
-      simp only [late] at this
-      omega
-    change (ts.getD j (0, 0, 0)).2.1 < C j at hj
-    change (ts.getD j (0, 0, 0)).2.2 = 0
-    rw [List.getD_eq_getElem _ _ hjt, hget] at hj ⊢
-    by_contra hw0
-    have hcj : c j = C j := by
-      change (if hj : (j : ℕ) < i.1.2.1.length then C ⟨j, hj⟩ else 0) = C j
-      rw [dite_eq_left (show (j : ℕ) < i.1.2.1.length from j.isLt)]
-      rfl
-    simp only [D, hw0, ↓reduceIte] at hj
-    omega
-  · -- Size of the triples.
-    rw [length_triples]
-    have hk : k ≤ x.length := by
-      have h1 := decoded_list_length_le hT
-      have h2 := length_frames x
-      have h3 := length_frames (afterFrame x)
-      simp only [triplesOf] at h1
-      omega
-    have hKs : i.1.2.2.size ≤ x.length + 1 := by
-      have h1 := MinimumEquivalentDigraph.size_decodeNat_le (budgetOf x)
-      rw [(Option.some.inj hK : decodeNat (budgetOf x) = i.1.2.2)] at h1
-      have h2 := length_frames x
-      have h3 := length_afterFrame_le (firstFrame x)
-      have h4 := length_afterFrame_le (afterFrame (firstFrame x))
-      simp only [budgetOf] at h1
-      omega
-    have hsizes := triples_size hx
-    have helem : ∀ e ∈ ts, 4 * e.1.size + 4 * e.2.1.size + 2 * e.2.2.size + 5 ≤
-        10 * x.length + 13 := by
-      intro e he
-      obtain ⟨j, hj, rfl⟩ := List.mem_map.mp he
-      have hj := List.mem_range.mp hj
-      have hjx : j < i.2.1.length := by omega
-      obtain ⟨s1, s2, s3⟩ := hsizes _ (List.getElem_mem hjx)
-      have hDle : D j ≤ d j + i.1.2.2 := by
-        by_cases hw0 : w j = 0
-        · simp only [D, hw0, ↓reduceIte]
-          omega
-        · simp only [D, hw0, ↓reduceIte]
-          have hone := Finset.single_le_sum (f := fun j => w j * (c j - d j))
-            (fun _ _ => Nat.zero_le _) (Finset.mem_range.mpr hj)
-          have hpos : c j - d j ≤ w j * (c j - d j) := Nat.le_mul_of_pos_left _ (by omega)
-          omega
-      have hdK : (d j + i.1.2.2).size ≤ x.length + 2 := by
-        rw [Nat.size_le]
-        have hd : d j < 2 ^ x.length := by
-          rw [← Nat.size_le]
-          have hdj : d j = i.2.1[j].2.1 := by simp only [d, List.getD_eq_getElem _ _ hjx]
-          rw [hdj]
-          exact s2
-        have hK' : i.1.2.2 < 2 ^ (x.length + 1) := Nat.size_le.mp hKs
-        have e1 : 2 ^ (x.length + 1) = 2 * 2 ^ x.length := by rw [pow_succ]; ring
-        have e2 : 2 ^ (x.length + 2) = 4 * 2 ^ x.length := by rw [pow_add]; ring
-        omega
-      have hDs : (D j).size ≤ x.length + 2 := (Nat.size_le_size hDle).trans hdK
-      simp only [r, w, List.getD_eq_getElem _ _ hjx] at hDs ⊢
-      omega
-    calc (ts.map fun e => 4 * e.1.size + 4 * e.2.1.size + 2 * e.2.2.size + 5).sum
-        ≤ ts.length * (10 * x.length + 13) := by
-          have := List.sum_le_length_nsmul _ _ (fun a ha => by
-            obtain ⟨e, he, rfl⟩ := List.mem_map.mp ha
-            exact helem e he)
-          simpa using this
-      _ ≤ x.length * (10 * x.length + 13) := Nat.mul_le_mul_right _ (hts ▸ hk)
+private theorem complete (k : ℕ) (i : Input)
+    (h : WellFormed k i ∧ JobShopFixedJobsWeightedTardinessFeasible i) :
+    ∃ c, check k (i, c) = true ∧ (bitEncode c).length ≤ limit.eval (bitEncode i).length := by
+  obtain ⟨hw, σ, C, hs, hc⟩ := h
+  let n := (bitEncode i).length
+  have jobs : (bitEncode i.1.2.1).length ≤ n := (length_encode_fst_le _).trans
+    ((length_encode_snd_le _).trans (length_encode_fst_le i))
+  have hj := (length_le_encode_list _).trans jobs
+  have rows (j : Job i) := (length_encode_mem_le (List.get_mem _ j)).trans jobs
+  have hl (j : Job i) := (length_le_encode_list _).trans (rows j)
+  have ht (j : Job i) :
+      (releaseDate i j).size ≤ n ∧ (dueDate i j).size ≤ n ∧ (weight i j).size ≤ n := by
+    have hj' : j.val < i.2.1.length := hw.2.2.2.2.2.1.symm ▸ j.isLt
+    have he := (length_encode_mem_le (List.getElem_mem hj')).trans
+      ((length_encode_fst_le _).trans (length_encode_snd_le i))
+    simp only [releaseDate, dueDate, weight, List.getD_eq_getElem _ _ hj',
+      ← BinaryNatEncoding.length_bitEncode]
+    have he' := (length_encode_snd_le _).trans he
+    exact ⟨(length_encode_fst_le _).trans he, (length_encode_fst_le _).trans he',
+      (length_encode_snd_le _).trans he'⟩
+  have hp (t : Op i) : ((i.1.2.1.get t.1).get t.2).1 ≤ 2 ^ n := by
+    apply Nat.le_of_lt
+    rw [← Nat.size_le, ← BinaryNatEncoding.length_bitEncode]
+    exact (length_encode_fst_le _).trans ((length_encode_mem_le (List.get_mem _ t.2)).trans
+      (rows t.1))
+  obtain ⟨τ, D, hs', hd, htau, hD⟩ := compress hw hs (Nat.two_pow_pos n)
+    (fun j => (Nat.size_le.mp (ht j).1).le) hp
+  refine ⟨witness i τ D, accepts hw hs' ?_, ?_⟩
+  · exact le_trans (Finset.sum_le_sum fun j _ =>
+      Nat.mul_le_mul_left _ (Nat.sub_le_sub_right (hd j) _)) hc
+  have card : Fintype.card (Op i) ≤ n * n := by
+    simp only [Op, Fintype.card_sigma, Fintype.card_fin]
+    have hsum := Finset.sum_le_card_nsmul Finset.univ _ n (fun j _ => hl j)
+    simp only [Finset.card_univ, Job, Fintype.card_fin, smul_eq_mul] at hsum
+    exact hsum.trans (Nat.mul_le_mul_right n hj)
+  have cap := (size_mul_le (Fintype.card (Op i) + 2) (2 ^ n)).trans
+    (Nat.add_le_add (Nat.size_le.mpr Nat.lt_two_pow_self) Nat.size_pow.le)
+  have hb {a : ℕ} (ha : a ≤ (Fintype.card (Op i) + 2) * 2 ^ n) :
+      a.size ≤ n * n + 2 + (n + 1) :=
+    (Nat.size_le_size ha).trans (cap.trans (Nat.add_le_add_right (Nat.add_le_add_right card 2) _))
+  simp only [limit, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_X,
+    Polynomial.eval_C, Polynomial.eval_one]
+  refine witness_length hj hl ?_ (fun t => hb (htau t)) (fun j => hb (hD j))
+  intro j
+  obtain ⟨hr, hd', hw'⟩ := ht j
+  have hnm : n ≤ n * n + 2 + (n + 1) := (Nat.le_succ _).trans (Nat.le_add_left _ _)
+  exact ⟨hr.trans hnm, hd'.trans hnm, hw'.trans hnm⟩
 
 /-! ### Membership -/
 
@@ -572,26 +373,23 @@ every fixed `k ≥ 3`.** A yes-instance has a polynomially bounded certificate c
 polynomial time. -/
 public theorem jobShopFixedJobsWeightedTardiness_mem_NP (k : ℕ) (_hk : 3 ≤ k) :
     jobShopFixedJobsWeightedTardinessDec k ∈ Cslib.Complexity.NP := by
-  obtain ⟨p, R, hR, hL⟩ := jobShopFixedJobsWeightedLateJobs_mem_NP k _hk
-  refine ⟨C 2 * (X * (C 10 * X + C 13)) + 1 + p.comp (X + C 2 * (X * (C 10 * X + C 13)) + C 6),
-    verify k p R, polyVerify k p hR, fun x => ⟨fun h => ?_, fun ⟨w, _, hv⟩ => ?_⟩⟩
-  · obtain ⟨t, hc, hl, hlen⟩ := complete h
-    obtain ⟨w, hw, hRw⟩ := (hL (lateInstance x t)).mp hl
-    refine ⟨delimit t ++ w, ?_, ?_⟩
-    · have hb : (delimit t ++ w).length ≤ 2 * (x.length * (10 * x.length + 13)) + 1 +
-          p.eval (x.length + 2 * (x.length * (10 * x.length + 13)) + 6) := by
-        have hy := lateInstance_length x t
-        have := hw.trans (MetaMathlibExt.TM2Composition.eval_mono p
-          (show (lateInstance x t).length ≤ x.length + 2 * (x.length * (10 * x.length + 13)) + 6 by
-            omega))
-        simp only [List.length_append, length_delimit]
-        omega
-      refine hb.trans_eq ?_
-      simp only [eval_add, eval_mul, eval_C, eval_X, eval_one, eval_comp]
-    · simp only [verify, firstFrame_delimit, afterFrame_delimit, hc, hRw, decide_eq_true hw,
-        Bool.and_self]
-  · simp only [verify, Bool.and_eq_true, decide_eq_true_eq] at hv
-    obtain ⟨⟨hc, hlen⟩, hr⟩ := hv
-    exact sound hc ((hL _).mpr ⟨_, hlen, hr⟩)
+  have pc := polyCanonical_prod polyCanonical_nat polyCanonical_nat
+  have pd := polyDecodable_prod polyDecodable_nat polyDecodable_nat
+  have tc := polyCanonical_list (polyCanonical_prod polyCanonical_nat pc)
+  have td := polyDecodable_list (polyDecodable_prod polyDecodable_nat pd)
+  refine mem_NP_of_polyRaw
+    (polyCanonical_prod (polyCanonical_prod polyCanonical_nat
+      (polyCanonical_prod (polyCanonical_list (polyCanonical_list pc)) polyCanonical_nat))
+      (polyCanonical_prod tc (polyCanonical_list pc)))
+    (polyDecodable_prod (polyDecodable_prod polyDecodable_nat
+      (polyDecodable_prod (polyDecodable_list (polyDecodable_list pd)) polyDecodable_nat))
+      (polyDecodable_prod td (polyDecodable_list pd)))
+    (polyCanonical_prod tc (polyCanonical_list
+      (polyCanonical_prod polyCanonical_nat (polyCanonical_list polyCanonical_nat))))
+    (polyDecodable_prod td (polyDecodable_list
+      (polyDecodable_prod polyDecodable_nat (polyDecodable_list polyDecodable_nat))))
+    ?_ (polyCheck k) (sound k) limit (complete k)
+  intro x
+  cases h : bitDecode (α := Input) x <;> simp [jobShopFixedJobsWeightedTardinessDec, h]
 
 end MetaMathlibExt.Complexity.NPComplete.JobShopFixedJobsWeightedTardiness

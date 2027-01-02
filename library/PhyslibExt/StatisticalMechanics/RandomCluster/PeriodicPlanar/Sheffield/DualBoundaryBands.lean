@@ -26,7 +26,8 @@ each margin, translates of a finite set `S` joined to that side of a box of the 
 probability `> p`. This file pairs a primal family (measure `mu` on `P`) with a dual family
 (measure `muDual` on `Pdual`):
 - `PairedAlignedMarginSchedule` interleaves horizontal and vertical margins tending to infinity
-  so that every band radius fits inside the next margin, for both lattices at once;
+  so that the bands of each direction fit inside the next margin of the other, for both lattices at
+  once;
 - `exists_pairedMixedGridDimensions` chooses common horizontal and vertical extents for the
   primal and dual grids;
 - `PairedMixedBoundaryScores` records primal and dual grids whose four sides have scores `> p`
@@ -94,9 +95,12 @@ variable {V W : Type*} [DecidableEq V] [DecidableEq W]
 /-! ## A. Interleaved margin schedules and common grid extents -/
 
 /-- An interleaved schedule of horizontal and vertical margins, both tending to infinity, such that
-for the primal and the dual band family the left/right band radii at horizontal margin `horizontal
-n` fit below `vertical n`, and the bottom/top band radii at `vertical n` fit below `horizontal (n +
-1)`, together with external requirements `verticalRequirement`, `horizontalRequirement`. -/
+for the primal and the dual band family `vertical n` is at least the margin that the left/right
+bands at horizontal margin `horizontal n` need to fit between the bottom and top bases
+(`fullVerticalRequirement`, which adds differences of base coordinates to the band radii), and
+`horizontal (n + 1)` is at least the margin that the bottom/top bands at `vertical n` need to fit
+between the left and right bases (`fullHorizontalRequirement`), together with external requirements
+`verticalRequirement`, `horizontalRequirement`. -/
 structure PairedAlignedMarginSchedule
     (E : PeriodicPlaneEmbedding P) (Edual : PeriodicPlaneEmbedding Pdual)
     {mu : Measure (ConfigSpace (Sym2 V))}
@@ -278,69 +282,23 @@ lemma exists_pairedMixedGridDimensions
         (family.baseTop 1 - verticalMargin) : Int) = extentY ∧
       (familyDual.baseBottom 1 + verticalMargin + heightDual -
         (familyDual.baseTop 1 - verticalMargin) : Int) = extentY := by
-  let left : Site 2 := family.baseLeft + horizontalShift horizontalMargin
-  let right : Site 2 := family.baseRight +
-    horizontalShift (-(horizontalMargin : Int))
-  let bottom : Site 2 := family.baseBottom + verticalShift verticalMargin
-  let top : Site 2 := family.baseTop +
-    verticalShift (-(verticalMargin : Int))
-  let leftDual : Site 2 :=
-    familyDual.baseLeft + horizontalShift horizontalMargin
-  let rightDual : Site 2 := familyDual.baseRight +
-    horizontalShift (-(horizontalMargin : Int))
-  let bottomDual : Site 2 :=
-    familyDual.baseBottom + verticalShift verticalMargin
-  let topDual : Site 2 := familyDual.baseTop +
-    verticalShift (-(verticalMargin : Int))
-  obtain ⟨extentX, extentY, hminX, hminY,
-      hx, hxDual, hy, hyDual⟩ :=
-    exists_commonPreferenceExtents_ge left right bottom top
-      leftDual rightDual bottomDual topDual minimumX minimumY
-  let width := boundaryGridWidth extentX left right
-  let height := boundaryGridHeight extentY bottom top
-  let widthDual := boundaryGridWidth extentX leftDual rightDual
-  let heightDual := boundaryGridHeight extentY bottomDual topDual
-  have hwidth : 0 < width := boundaryGridWidth_pos _ _ _ hx
-  have hheight : 0 < height := boundaryGridHeight_pos _ _ _ hy
-  have hwidthDual : 0 < widthDual :=
-    boundaryGridWidth_pos _ _ _ hxDual
-  have hheightDual : 0 < heightDual :=
-    boundaryGridHeight_pos _ _ _ hyDual
-  refine ⟨extentX, extentY, width, height, widthDual, heightDual,
-    hminX, hminY, hwidth, hheight, hwidthDual, hheightDual,
-    ?_, ?_, ?_, ?_⟩
-  · have hnonneg : 0 ≤ right 0 + (extentX : Int) - left 0 := hx.le
-    have hwidthCast : (width : Int) = right 0 + extentX - left 0 := by
-      dsimp only [width, boundaryGridWidth]
-      rw [Int.toNat_of_nonneg hnonneg]
-    rw [hwidthCast]
-    simp [left, right]
-    omega
-  · have hnonneg :
-      0 ≤ rightDual 0 + (extentX : Int) - leftDual 0 := hxDual.le
-    have hwidthCast :
-        (widthDual : Int) = rightDual 0 + extentX - leftDual 0 := by
-      dsimp only [widthDual, boundaryGridWidth]
-      rw [Int.toNat_of_nonneg hnonneg]
-    rw [hwidthCast]
-    simp [leftDual, rightDual]
-    omega
-  · have hnonneg : 0 ≤ top 1 + (extentY : Int) - bottom 1 := hy.le
-    have hheightCast : (height : Int) = top 1 + extentY - bottom 1 := by
-      dsimp only [height, boundaryGridHeight]
-      rw [Int.toNat_of_nonneg hnonneg]
-    rw [hheightCast]
-    simp [bottom, top]
-    omega
-  · have hnonneg :
-      0 ≤ topDual 1 + (extentY : Int) - bottomDual 1 := hyDual.le
-    have hheightCast :
-        (heightDual : Int) = topDual 1 + extentY - bottomDual 1 := by
-      dsimp only [heightDual, boundaryGridHeight]
-      rw [Int.toNat_of_nonneg hnonneg]
-    rw [hheightCast]
-    simp [bottomDual, topDual]
-    omega
+  obtain ⟨extentX, extentY, hminX, hminY, hx, hxDual, hy, hyDual⟩ :=
+    exists_commonPreferenceExtents_ge
+      (family.baseLeft + horizontalShift horizontalMargin)
+      (family.baseRight + horizontalShift (-horizontalMargin))
+      (family.baseBottom + verticalShift verticalMargin)
+      (family.baseTop + verticalShift (-verticalMargin))
+      (familyDual.baseLeft + horizontalShift horizontalMargin)
+      (familyDual.baseRight + horizontalShift (-horizontalMargin))
+      (familyDual.baseBottom + verticalShift verticalMargin)
+      (familyDual.baseTop + verticalShift (-verticalMargin)) minimumX minimumY
+  refine ⟨extentX, extentY, boundaryGridWidth extentX _ _, boundaryGridHeight extentY _ _,
+    boundaryGridWidth extentX _ _, boundaryGridHeight extentY _ _, hminX, hminY,
+    boundaryGridWidth_pos _ _ _ hx, boundaryGridHeight_pos _ _ _ hy,
+    boundaryGridWidth_pos _ _ _ hxDual, boundaryGridHeight_pos _ _ _ hyDual, ?_⟩
+  simp only [boundaryGridWidth, boundaryGridHeight, Pi.add_apply, horizontalShift_zero_apply,
+    verticalShift_one_apply] at hx hxDual hy hyDual ⊢
+  omega
 
 /-! ## B. Mixed boundary scores in common rectangles -/
 
@@ -412,6 +370,59 @@ structure PairedMixedBoundaryScores
         (Fin.last widthDual, j)) '' (Sdual : Set W))
       (Edual.rectRightBoundaryVertices 0 narrowRight 0 tallTop))
 
+/-- One-lattice form of the mixed boundary scores. Let `mu` be a translation invariant probability
+measure, and take a band family with horizontal margin `h` and vertical margin `v` such that
+`radiusLeft h + baseLeft 1` and `radiusRight h + baseRight 1` are at most `baseBottom 1 + v`. Place
+a `width × height` grid with lower-left corner `(baseLeft 0 + h, baseBottom 1 + v)` and upper-right
+corner `(baseRight 0 - h + extentX, baseTop 1 - v + extentY)`, where `extentX` is at least the left
+and right radii at `h` and `extentY` is at least the bottom and top radii at `v`. Then there are
+`a ≤ 0`, `b ≥ extentX` and `d ≥ extentY` such that, whenever `a' ≤ a`, `b ≤ b'` and `d ≤ d'`, each
+of the following events has probability greater than `p`: for a vertex of the bottom (top) row, that
+the translate of `S` there has a vertex in an infinite open cluster joined inside
+`[a', b'] × [0, extentY]` to its bottom (top) side; for a vertex of the left (right) column, that
+the translate of `S` there has a vertex in an infinite open cluster joined inside
+`[0, extentX] × [0, d']` to its left (right) side. -/
+private lemma PeriodicPlaneEmbedding.NormalBoundaryBandFamily.exists_mixedBoundaryScores_of_extent
+    {E : PeriodicPlaneEmbedding P} {mu : Measure (ConfigSpace (Sym2 V))} [IsProbabilityMeasure mu]
+    (hTI : P.IsTranslationInvariant mu) {S : Finset V} {p : Real}
+    (family : E.NormalBoundaryBandFamily mu S p) {h v width height extentX extentY : Nat}
+    (hfitLeft : (family.radiusLeft h : Int) + family.baseLeft 1 ≤ family.baseBottom 1 + v)
+    (hfitRight : (family.radiusRight h : Int) + family.baseRight 1 ≤ family.baseBottom 1 + v)
+    (hextentX : (family.baseLeft 0 + h + width - (family.baseRight 0 - h) : Int) = extentX)
+    (hextentY : (family.baseBottom 1 + v + height - (family.baseTop 1 - v) : Int) = extentY)
+    (hX : max (family.radiusLeft h) (family.radiusRight h) ≤ extentX)
+    (hY : max (family.radiusBottom v) (family.radiusTop v) ≤ extentY) :
+    let base : Site 2 := fun i ↦ if i = 0 then
+      family.baseLeft 0 + h else family.baseBottom 1 + v
+    ∃ a b d : Real, a ≤ 0 ∧ extentX ≤ b ∧ extentY ≤ d ∧
+      ∀ a' b' d' : Real, a' ≤ a → b ≤ b' → d ≤ d' →
+        (∀ i : Fin (width + 1), p < mu.real (E.rectSideConnectionEvent a' b' 0 extentY
+          (P.shift (base + preferenceGridSite (i, (0 : Fin (height + 1)))) '' (S : Set V))
+          (E.rectBottomBoundaryVertices a' b' 0 extentY))) ∧
+        (∀ i : Fin (width + 1), p < mu.real (E.rectSideConnectionEvent a' b' 0 extentY
+          (P.shift (base + preferenceGridSite (i, Fin.last height)) '' (S : Set V))
+          (E.rectTopBoundaryVertices a' b' 0 extentY))) ∧
+        (∀ j : Fin (height + 1), p < mu.real (E.rectSideConnectionEvent 0 extentX 0 d'
+          (P.shift (base + preferenceGridSite ((0 : Fin (width + 1)), j)) '' (S : Set V))
+          (E.rectLeftBoundaryVertices 0 extentX 0 d'))) ∧
+        (∀ j : Fin (height + 1), p < mu.real (E.rectSideConnectionEvent 0 extentX 0 d'
+          (P.shift (base + preferenceGridSite (Fin.last width, j)) '' (S : Set V))
+          (E.rectRightBoundaryVertices 0 extentX 0 d'))) := by
+  have hscores := family.mixedBoundaryScores E mu hTI h v width height hfitLeft hfitRight
+  simp only [ite_eq_right (by decide : (1 : Fin 2) ≠ 0), ite_true, hextentX, hextentY,
+    Nat.cast_le] at hscores
+  rw [max_le_iff] at hX hY
+  obtain ⟨⟨ha, hb, -, hd⟩, hbottom, htop, hleft, hright⟩ := hscores hX.1 hX.2 hY.1 hY.2
+  exact ⟨_, _, _, ha, hb, hd, fun a' b' d' ha' hb' hd' ↦
+    ⟨fun i ↦ (hbottom i).trans_le (measureReal_mono
+        (E.rectBottomConnectionEvent_mono_otherBounds _ ha' hb' le_rfl)),
+      fun i ↦ (htop i).trans_le (measureReal_mono
+        (E.rectTopConnectionEvent_mono_otherBounds _ ha' hb' le_rfl)),
+      fun j ↦ (hleft j).trans_le (measureReal_mono
+        (E.rectLeftConnectionEvent_mono_otherBounds _ le_rfl le_rfl hd')),
+      fun j ↦ (hright j).trans_le (measureReal_mono
+        (E.rectRightConnectionEvent_mono_otherBounds _ le_rfl le_rfl hd'))⟩⟩
+
 /-- Under translation invariance of both measures, an interleaved margin schedule yields, at each
 stage `k`, mixed primal and dual boundary scores in common rectangles. -/
 lemma exists_pairedMixedBoundaryScores
@@ -443,89 +454,18 @@ lemma exists_pairedMixedBoundaryScores
       hb, hbDual, hd, hdDual⟩ :=
     exists_pairedMixedGridDimensions E Edual family familyDual
       h v minimumX minimumY
-  let base : Site 2 := fun i ↦ if i = 0 then
-    family.baseLeft 0 + h else family.baseBottom 1 + v
-  let baseDual : Site 2 := fun i ↦ if i = 0 then
-    familyDual.baseLeft 0 + h else familyDual.baseBottom 1 + v
-  let bottomLower : Int := base 0 - family.baseBottom 0 -
-    family.radiusBottom v
-  let topLower : Int := base 0 - family.baseTop 0 - family.radiusTop v
-  let aP : Int := min 0 (min bottomLower topLower)
-  let bottomUpper : Int := base 0 + width - family.baseBottom 0 +
-    family.radiusBottom v
-  let topUpper : Int := base 0 + width - family.baseTop 0 +
-    family.radiusTop v
-  let bP : Int := max extentX (max bottomUpper topUpper)
-  let leftUpper : Int := base 1 + height - family.baseLeft 1 +
-    family.radiusLeft h
-  let rightUpper : Int := base 1 + height - family.baseRight 1 +
-    family.radiusRight h
-  let dP : Int := max extentY (max leftUpper rightUpper)
-  let bottomLowerDual : Int := baseDual 0 - familyDual.baseBottom 0 -
-    familyDual.radiusBottom v
-  let topLowerDual : Int := baseDual 0 - familyDual.baseTop 0 -
-    familyDual.radiusTop v
-  let aD : Int := min 0 (min bottomLowerDual topLowerDual)
-  let bottomUpperDual : Int := baseDual 0 + widthDual -
-    familyDual.baseBottom 0 + familyDual.radiusBottom v
-  let topUpperDual : Int := baseDual 0 + widthDual -
-    familyDual.baseTop 0 + familyDual.radiusTop v
-  let bD : Int := max extentX (max bottomUpperDual topUpperDual)
-  let leftUpperDual : Int := baseDual 1 + heightDual -
-    familyDual.baseLeft 1 + familyDual.radiusLeft h
-  let rightUpperDual : Int := baseDual 1 + heightDual -
-    familyDual.baseRight 1 + familyDual.radiusRight h
-  let dD : Int := max extentY (max leftUpperDual rightUpperDual)
-  let a := min aP aD
-  let b := max bP bD
-  let d := max dP dD
-  have hleftP : (family.radiusLeft h : Int) ≤ extentX := by
-    exact_mod_cast (Nat.le_max_left _ _ |>.trans
-      (Nat.le_max_left _ _) |>.trans hminX)
-  have hrightP : (family.radiusRight h : Int) ≤ extentX := by
-    exact_mod_cast (Nat.le_max_right _ _ |>.trans
-      (Nat.le_max_left _ _) |>.trans hminX)
-  have hbottomP : (family.radiusBottom v : Int) ≤ extentY := by
-    exact_mod_cast (Nat.le_max_left _ _ |>.trans
-      (Nat.le_max_left _ _) |>.trans hminY)
-  have htopP : (family.radiusTop v : Int) ≤ extentY := by
-    exact_mod_cast (Nat.le_max_right _ _ |>.trans
-      (Nat.le_max_left _ _) |>.trans hminY)
-  have hleftD : (familyDual.radiusLeft h : Int) ≤ extentX := by
-    exact_mod_cast (Nat.le_max_left _ _ |>.trans
-      (Nat.le_max_right _ _) |>.trans hminX)
-  have hrightD : (familyDual.radiusRight h : Int) ≤ extentX := by
-    exact_mod_cast (Nat.le_max_right _ _ |>.trans
-      (Nat.le_max_right _ _) |>.trans hminX)
-  have hbottomD : (familyDual.radiusBottom v : Int) ≤ extentY := by
-    exact_mod_cast (Nat.le_max_left _ _ |>.trans
-      (Nat.le_max_right _ _) |>.trans hminY)
-  have htopD : (familyDual.radiusTop v : Int) ≤ extentY := by
-    exact_mod_cast (Nat.le_max_right _ _ |>.trans
-      (Nat.le_max_right _ _) |>.trans hminY)
-  have hmixedP := family.mixedBoundaryScores E mu hTI h v width height
-    (schedule.primal_left_bottom k) (schedule.primal_right_bottom k)
-    (by simpa [base, hb] using hleftP)
-    (by simpa [base, hb] using hrightP)
-    (by simpa [base, hd] using hbottomP)
-    (by simpa [base, hd] using htopP)
-  have hmixedD := familyDual.mixedBoundaryScores Edual muDual hTIDual
-    h v widthDual heightDual (schedule.dual_left_bottom k)
-    (schedule.dual_right_bottom k)
-    (by simpa [baseDual, hbDual] using hleftD)
-    (by simpa [baseDual, hbDual] using hrightD)
-    (by simpa [baseDual, hdDual] using hbottomD)
-    (by simpa [baseDual, hdDual] using htopD)
-  dsimp only at hmixedP hmixedD
-  simp only [ite_eq_right (by decide : (1 : Fin 2) ≠ 0), ite_true]
-      at hmixedP hmixedD
-  rw [hb, hd] at hmixedP
-  rw [hbDual, hdDual] at hmixedD
-  change (((aP : Real) ≤ 0 ∧ (extentX : Real) ≤ bP ∧
-      (0 : Real) ≤ 0 ∧ (extentY : Real) ≤ dP) ∧ _) at hmixedP
-  change (((aD : Real) ≤ 0 ∧ (extentX : Real) ≤ bD ∧
-      (0 : Real) ≤ 0 ∧ (extentY : Real) ≤ dD) ∧ _) at hmixedD
-  refine ⟨{
+  obtain ⟨aP, bP, dP, haP, hbP, hdP, hP⟩ := family.exists_mixedBoundaryScores_of_extent hTI
+    (schedule.primal_left_bottom k) (schedule.primal_right_bottom k) hb hd
+    ((le_max_left _ _).trans hminX) ((le_max_left _ _).trans hminY)
+  obtain ⟨aD, bD, dD, -, -, -, hD⟩ := familyDual.exists_mixedBoundaryScores_of_extent hTIDual
+    (schedule.dual_left_bottom k) (schedule.dual_right_bottom k) hbDual hdDual
+    ((le_max_right _ _).trans hminX) ((le_max_right _ _).trans hminY)
+  obtain ⟨hbottom, htop, hleft, hright⟩ := hP (min aP aD) (max bP bD) (max dP dD)
+    (min_le_left _ _) (le_max_left _ _) (le_max_left _ _)
+  obtain ⟨hbottomDual, htopDual, hleftDual, hrightDual⟩ :=
+    hD (min aP aD) (max bP bD) (max dP dD)
+      (min_le_right _ _) (le_max_right _ _) (le_max_right _ _)
+  exact ⟨{
     width := width
     height := height
     widthDual := widthDual
@@ -534,69 +474,24 @@ lemma exists_pairedMixedBoundaryScores
     height_pos := hheight
     widthDual_pos := hwidthDual
     heightDual_pos := hheightDual
-    base := base
-    baseDual := baseDual
+    base := _
+    baseDual := _
     narrowRight := extentX
     shortTop := extentY
-    wideLeft := a
-    wideRight := b
-    tallTop := d
-    wideLeft_le := by
-      have hmin : (a : Real) ≤ (aP : Real) := by
-        exact_mod_cast min_le_left aP aD
-      exact hmin.trans hmixedP.1.1
-    narrowRight_le := by
-      have hmax : (bP : Real) ≤ (b : Real) := by
-        exact_mod_cast le_max_left bP bD
-      exact hmixedP.1.2.1.trans hmax
-    shortTop_le := by
-      have hmax : (dP : Real) ≤ (d : Real) := by
-        exact_mod_cast le_max_left dP dD
-      exact hmixedP.1.2.2.2.trans hmax
-    primal_bottom := ?_
-    primal_top := ?_
-    primal_left := ?_
-    primal_right := ?_
-    dual_bottom := ?_
-    dual_top := ?_
-    dual_left := ?_
-    dual_right := ?_ }⟩
-  · intro i
-    exact (hmixedP.2.1 i).trans_le (measureReal_mono
-      (E.rectBottomConnectionEvent_mono_otherBounds _
-        (by exact_mod_cast min_le_left aP aD)
-        (by exact_mod_cast le_max_left bP bD) le_rfl))
-  · intro i
-    exact (hmixedP.2.2.1 i).trans_le (measureReal_mono
-      (E.rectTopConnectionEvent_mono_otherBounds _
-        (by exact_mod_cast min_le_left aP aD)
-        (by exact_mod_cast le_max_left bP bD) le_rfl))
-  · intro j
-    exact (hmixedP.2.2.2.1 j).trans_le (measureReal_mono
-      (E.rectLeftConnectionEvent_mono_otherBounds _ le_rfl le_rfl
-        (by exact_mod_cast le_max_left dP dD)))
-  · intro j
-    exact (hmixedP.2.2.2.2 j).trans_le (measureReal_mono
-      (E.rectRightConnectionEvent_mono_otherBounds _ le_rfl le_rfl
-        (by exact_mod_cast le_max_left dP dD)))
-  · intro i
-    exact (hmixedD.2.1 i).trans_le (measureReal_mono
-      (Edual.rectBottomConnectionEvent_mono_otherBounds _
-        (by exact_mod_cast min_le_right aP aD)
-        (by exact_mod_cast le_max_right bP bD) le_rfl))
-  · intro i
-    exact (hmixedD.2.2.1 i).trans_le (measureReal_mono
-      (Edual.rectTopConnectionEvent_mono_otherBounds _
-        (by exact_mod_cast min_le_right aP aD)
-        (by exact_mod_cast le_max_right bP bD) le_rfl))
-  · intro j
-    exact (hmixedD.2.2.2.1 j).trans_le (measureReal_mono
-      (Edual.rectLeftConnectionEvent_mono_otherBounds _ le_rfl le_rfl
-        (by exact_mod_cast le_max_right dP dD)))
-  · intro j
-    exact (hmixedD.2.2.2.2 j).trans_le (measureReal_mono
-      (Edual.rectRightConnectionEvent_mono_otherBounds _ le_rfl le_rfl
-        (by exact_mod_cast le_max_right dP dD)))
+    wideLeft := min aP aD
+    wideRight := max bP bD
+    tallTop := max dP dD
+    wideLeft_le := (min_le_left _ _).trans haP
+    narrowRight_le := hbP.trans (le_max_left _ _)
+    shortTop_le := hdP.trans (le_max_left _ _)
+    primal_bottom := hbottom
+    primal_top := htop
+    primal_left := hleft
+    primal_right := hright
+    dual_bottom := hbottomDual
+    dual_top := htopDual
+    dual_left := hleftDual
+    dual_right := hrightDual }⟩
 
 /-! ## C. Cofinal matched families -/
 

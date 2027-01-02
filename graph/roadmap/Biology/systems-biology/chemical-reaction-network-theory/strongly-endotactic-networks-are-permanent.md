@@ -8,19 +8,36 @@ Gopalkrishnan, Miller and Shiu (2014) prove that every strongly endotactic react
 - [Weakly reversible reaction network](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/is-weakly-reversible.md)
 - [Number of linkage classes of a reaction network](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/num-linkage-classes.md)
 - [Stoichiometric subspace](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/stoichiometric-subspace.md)
+- [Mass-action vector field](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md)
+- [Stoichiometric compatibility class](persistence-of-mass-action-systems/stoichiometric-compatibility-class.md)
+- [Is Positive Trajectory](persistence-of-mass-action-systems/low-dimensional-persistence/is-positive-trajectory.md)
+- [Is Endotactic](persistence-of-mass-action-systems/strongly-endotactic-permanence/is-endotactic.md)
 - [Is Strongly Endotactic](persistence-of-mass-action-systems/strongly-endotactic-permanence/is-strongly-endotactic.md)
+- [Is Permanent](persistence-of-mass-action-systems/strongly-endotactic-permanence/is-permanent.md)
+- [Projection reduction of the global attractor conjecture](persistence-of-mass-action-systems/persistence-and-the-global-attractor-conjecture/projection-reduction-of-the-global-attractor-conjecture.md)
 
 ## Proof depends on
 
 - [Strongly endotactic networks are permanent](persistence-of-mass-action-systems/persistence-and-the-global-attractor-conjecture/global-attractor-conjecture/permanence-of-strongly-endotactic-networks.md)
+- [Real power with a natural exponent](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow-nat-cast.md)
+- [Values in the stoichiometric subspace](../reaction-network-structure/mass-action-systems/mass-action/mass-action-field-mem.md)
+- [Analyticity of the mass-action field](../reaction-network-structure/mass-action-systems/mass-action/mass-action-field-cont-diff.md)
+- [Solutions of locally Lipschitz ODEs that leave every compact set](../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md)
+- [Gronwall inequality in integral form](../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/gronwall-inequality/gronwall-inequality-integral-form.md)
+- [Complex-balanced states are equilibria](../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/mass-action-field-eq-zero-of-is-complex.md)
+- [Horn–Jackson: one equilibrium per compatibility class](../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/exists-unique-equilibrium-of-is-complex.md)
+- [Pseudo-Helmholtz function](../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/pseudo-helmholtz.md)
 - [Pseudo-Helmholtz function along positive mass-action solutions](../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/has-deriv-at-pseudo-helmholtz.md)
+- [The pseudo-Helmholtz function does not increase along solutions](../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/antitone-on-pseudo-helmholtz.md)
+- [Equality in the Horn–Jackson inequality](../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/helmholtz-rate-eq-zero-iff.md)
+- [LaSalle's invariance principle](../../../Dynamics/smooth-dynamics/lasalle-s-invariance-principle/lasalle.md)
+- [In a weakly reversible network, linkage classes are strongly connected](../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/refl-trans-gen-iff-reachable.md)
+- [Global attractor conjecture for single linkage class networks](persistence-of-mass-action-systems/persistence-and-the-global-attractor-conjecture/global-attractor-conjecture/global-attractor-conjecture-for-single-linkage-class-networks.md)
 
 ## Expansion
 
-1. Definitions: endotactic and strongly endotactic networks, and the global attractor property for complex-balanced systems.
-2. The implication from permanence to global attraction for complex-balanced systems using the [pseudo-Helmholtz Lyapunov function](../reaction-network-structure/complex-balancing-and-the-deficiency-zero-theore/has-deriv-at-pseudo-helmholtz.md), giving Theorem 1.2.
-3. Corollary 3.20 and the single linkage class consequence; Anderson's 2011 proof for single linkage classes as an alternative route.
-4. The relation with the [extended permanence conjecture](../reaction-network-structure/extended-permanence-conjecture.md).
+1. Strong endotacticity of weakly reversible networks with a single linkage class (Corollary 3.20).
+2. The relation with the [extended permanence conjecture](../reaction-network-structure/extended-permanence-conjecture.md).
 
 ## Sources
 

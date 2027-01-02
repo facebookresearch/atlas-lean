@@ -19,18 +19,25 @@ $$
 
 ## Depends on
 
+
 - [Newtonian potential ODE and unique decaying autocorrelation of SCS DMFT](scs-autocorrelation-newton-potential-equation.md)
+- [Sompolinsky–Crisanti–Sommers random recurrent rate network](sompolinsky-crisanti-sommers-random-rate-network.md)
+- [Dynamical mean-field effective Gaussian process of random rate networks](scs-dynamical-mean-field-gaussian-process.md)
 
 ## Proof depends on
 
+
 - [Newtonian potential ODE and unique decaying autocorrelation of SCS DMFT](scs-autocorrelation-newton-potential-equation.md)
+- [Schrödinger reduction of the cross-replica fluctuation equation](scs-cross-replica-lag-reduction.md)
+- [The derivative of the decaying autocorrelation is an odd zero mode](scs-autocorrelation-odd-zero-mode.md)
+- [Ground energy of the near-onset Pöschl–Teller operator](near-onset-poschl-teller-ground-energy.md)
 
 ## Expansion
 
-1. Derive the two-replica DMFT equation for the squared separation $d(t_1, t_2) = N^{-1}\sum_i (x_i^{(1)}(t_1) - x_i^{(2)}(t_2))^2$ between two trajectories driven by the same realization of $J$.
-2. Linearize for infinitesimal separation to obtain the PDE $(\partial_T + 2\partial_\tau + \dots)$ separating into the Schrödinger eigenvalue problem $\mathcal{H}\psi_n = E_n\psi_n$ in the lag variable $\tau$.
-3. Differentiate $\ddot{\Delta} = \Delta - g^2 C(\Delta; \Delta_0)$ using Price's identity $\partial_\Delta C = C_{\phi'}$ to prove $\mathcal{H}\dot{\Delta} = 0$, deduce $E_0 < 0$ via Sturm–Liouville nodal counting, and evaluate the near-threshold $g \downarrow 1$ Pöschl–Teller asymptotics.
-4. Relate the path-integral DMFT closure to rigorous finite-horizon large-deviations proofs for noisy asymmetric Langevin spin-glass dynamics (Ben Arous–Guionnet 1995) and separate the open problem of exchanging $N \to \infty$ and $t \to \infty$ in the deterministic $\tanh$ network.
+1. Derive the two-replica Gaussian mean-field closure for trajectories sharing the same coupling matrix $J$, including the nonlinear cross-covariance equation and the induced equation for the squared separation $d(t_1,t_2)=N^{-1}\sum_{i=1}^N(x_i^{(1)}(t_1)-x_i^{(2)}(t_2))^2$, where $x_i^{(\alpha)}$ is the state of unit $i$ in copy $\alpha\in\{1,2\}$.
+2. Derive the homogeneous linear cross-replica equation from admissible infinitesimal perturbations of the nonlinear closure and connect it to the variation of the squared separation. Use the lag-mode reduction to show why the ground-state mode contributes to equal-time growth and yields $\lambda_{\max}=-1+\sqrt{1-E_0}$.
+3. Apply real-line Sturm–Liouville oscillation to the odd zero mode to obtain $E_0<0$. Derive the near-onset reduction from the decaying autocorrelation and justify transferring the reduced Pöschl–Teller ground energy to the full lag operator to obtain the quadratic Lyapunov asymptotic.
+4. Relate the path-integral closure to the finite-horizon large-deviations results of Ben Arous and Guionnet for noisy Langevin spin-glass dynamics, checking which hypotheses apply to asymmetric couplings. Distinguish those results from the open problem of interchanging $N\to\infty$ and $t\to\infty$ in the deterministic $\tanh$ network.
 
 ## Sources
 

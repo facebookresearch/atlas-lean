@@ -20,12 +20,20 @@ $$
 
 ## Expansion
 
-Break the proof into: (1) verification of the claims on spheres $X = \Sigma^n \mathbb{S}$; (2) stability of the full subcategory of strongly dualizable spectra under shifts, cofiber sequences (using the five lemma on represented homotopy groups), finite wedges, and retracts; (3) verification of biduality $X \xrightarrow{\sim} D(DX)$ and the homology–cohomology duality isomorphism $E_k(DX) \cong E^{-k}(X)$ by thick-subcategory induction from sphere cells; and (4) the classical Alexander duality realization $D(\Sigma^\infty K) \simeq \Sigma^{1-N} \Sigma^\infty(S^N \setminus K)$ (reduced suspension spectra) for a nonempty proper finite subcomplex $K \subset S^N$.
+- The identification $F(\Sigma^n\mathbb S,Y)\simeq\Sigma^{-n}Y$ for all $n\in\mathbb Z$ and spectra $Y$, compatible with assembly.
+- The fiber sequence $F(C,Y)\to F(B,Y)\to F(A,Y)$ for any cofiber sequence $A\to B\to C$ and spectrum $Y$.
+- Closure of the spectra with invertible assembly for every $Y$ under shifts, finite wedges, retracts and two-out-of-three in cofiber sequences.
+- Closure of finite spectra under fibers of maps between finite spectra.
+- The grading comparison $\pi_k F(X,E)\cong[\Sigma^k X,E]\cong[X,\Sigma^{-k}E]=E^{-k}(X)$ for spectra $X,E$ and $k\in\mathbb Z$.
+- The Alexander duality realization $D(\Sigma^\infty K)\simeq\Sigma^{1-N}\Sigma^\infty(S^N\setminus K)$ for a nonempty proper finite subcomplex $K\subset S^N$, with reduced suspension spectra on both sides.
 
 ## Depends on
 
 - [Finite spectra](../finite-spectra.md)
 - [The smash product of spectra](../smash-product-of-spectra.md)
+- [The category of spectra](../spectra.md): the notation $[W,Y]$ for morphisms in $h\mathrm{Sp}$.
+- [Homotopy groups of a spectrum](../stable-homotopy-groups.md): the grading $\pi_k$.
+- [Exact pairings of objects](../../../../CategoryTheory/monoidal-categories/additive-rigid-and-fusion-categories/exact-pairings-of-objects/statement.md): the triangle identities for evaluation $DX\wedge X\to\mathbb S$ and coevaluation $\mathbb S\to X\wedge DX$.
 - [Generalized homology represented by a spectrum](../generalized-homology.md)
 - [The reduced cohomology theory of a spectrum](../spectrum-cohomology.md)
 
@@ -34,6 +42,9 @@ Break the proof into: (1) verification of the claims on spheres $X = \Sigma^n \m
 - [Finite spectra](../finite-spectra.md)
 - [The smash product of spectra](../smash-product-of-spectra.md)
 - [Triangulated structure on the stable homotopy category](triangulated-structure-stable-homotopy-category.md)
+- [Stability of the infinity-category of spectra](stable-infinity-category-sp.md): the fiber and cofiber sequences and inverse shifts.
+- [The five lemma in an abelian category](../../../../CategoryTheory/homological-algebra/complexes-and-homology/exact-sequences-and-diagram-lemmas/the-five-lemma-in-an-abelian-category/statement.md): the isomorphism criterion for maps of exact sequences of represented groups.
+- [The assembly criterion for dualizability](assembly-criterion-for-dualizability.md): the exact pairing and biduality isomorphism in $h\mathrm{Sp}$, with $Y\wedge DX$ identified with $DX\wedge Y$ by symmetry.
 
 ## Sources
 

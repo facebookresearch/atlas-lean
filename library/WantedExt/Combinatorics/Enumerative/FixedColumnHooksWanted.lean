@@ -13,17 +13,19 @@ public import Mathlib.Combinatorics.Enumerative.Partition.Basic
 public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.RingTheory.PowerSeries.Inverse
 public import MathlibExt.Combinatorics.Enumerative.FixedFirstColumnHook
+public import MathlibExt.Combinatorics.Enumerative.FixedColumnHooksColumnHookSizeGenFun
 public import MathlibExt.Combinatorics.Enumerative.FixedColumnHooksCardZeroFixedColumnHookEqTwoColorCount
 public import MathlibExt.Combinatorics.Enumerative.FixedColumnHooksFixedColumnHookHookDistinctGenFun
 public import MathlibExt.Combinatorics.Enumerative.FixedColumnHooksFixedColumnHookHookOddGenFun
 public import MathlibExt.Combinatorics.Enumerative.FixedColumnHooksFixedColumnHookPartOddGenFun
+public import MathlibExt.Combinatorics.Enumerative.FixedColumnHooksFixedColumnHookPartDistinctGenFun
 public import MathlibExt.Combinatorics.Enumerative.FixedColumnHooksFixedColumnHookHookOddDistinctGenFunEven
 
 /-!
 # Generating functions for hooks in arbitrary columns
 
-The remaining statements count hooks of prescribed length and fixed hooks of prescribed part size
-or hook length. The examples use the partition $(4,4,3,1)$.
+The remaining statements count hooks of prescribed length and fixed hooks of prescribed part size.
+The examples use the partition $(4,4,3,1)$.
 -/
 
 namespace MetaMathlibExt
@@ -84,41 +86,6 @@ theorem partition4431_isFixedColumnHook :
       ¬ IsFixedColumnHook partition4431 3 4 (-3) := by
   decide
 
-/-- **Generating function for column-$m$ hooks of size $k$.** Let $n$, $m \ge 1$ and $k \ge 1$
-be natural numbers. For a partition $\lambda$, write $\lambda_r$ for its $r$-th largest part
-($0$ if it has fewer than $r$ parts), $\lambda'_m$ for the number of its parts that are at least
-$m$, and $h_{r,m}(\lambda) = \lambda_r + \lambda'_m - r - m + 1$ for the hook length of the square
-$(r, m)$. Let $H$ be the number of pairs $(\lambda, r)$ of a partition $\lambda$ of $n$ and a row
-$1 \le r \le n$ with $m \le \lambda_r$ and $h_{r,m}(\lambda) = k$. In $\mathbb{Q}[[q]]$ write
-$(a;q)_j = \prod_{i=0}^{j-1} (1 - a q^i)$ for $j \in \mathbb{N}$ and
-$(a;q)_\infty = \prod_{i \ge 0} (1 - a q^i)$, so that $(q;q)_j = \prod_{i=1}^{j} (1 - q^i)$ and
-$(q^m;q)_j = \prod_{i=0}^{j-1} (1 - q^{m+i})$, and let $P = \prod_{i=0}^{n} (1 - q^{k+i})^{-1}$.
-Then $H$ is the coefficient of $q^n$ in
-$$
-P \sum_{l=1}^{k} \frac{q^{km - (l-1)(m-1)} (q^m;q)_{l-1}}{(q;q)_{l-1} (q;q)_{k-l}},
-$$
-and $H$ is also the coefficient of $q^n$ in
-$$
-q^{m+k-1} P \sum_{l=1}^{k} \frac{q^{(m-1)(k-l)} (q^m;q)_{l-1}}{(q;q)_{l-1} (q;q)_{k-l}}.
-$$
-
-$P$ is $1/(q^k;q)_\infty$ truncated after $n + 1$ factors, which changes no coefficient below
-$q^{n+1}$; the exponent $km - (l-1)(m-1)$ is at least $k + m - 1$.
-
-Source: Philip Cuthbertson, *Fixed Hooks in Arbitrary Columns of Partitions*, INTEGERS 25
-(2025), Article A28, Theorem 4 (`integers-2025-A28-thm-4`). -/
-public theorem_wanted columnHook_size_genFun (n m k : ℕ) (hm : 1 ≤ m) (hk : 1 ≤ k) :
-    let P : ℚ⟦X⟧ := (∏ i ∈ Finset.range (n + 1), (1 - X ^ (k + i)))⁻¹
-    let mPoch : ℕ → ℚ⟦X⟧ := fun j => ∏ i ∈ Finset.range j, (1 - X ^ (m + i))
-    ((∑ p : n.Partition, ((Finset.Icc 1 n).filter (fun s =>
-        m ≤ partitionRowLen p s ∧ partitionHookLength p s m = k)).card : ℕ) : ℚ) =
-      coeff n (P * ∑ l ∈ Finset.Icc 1 k, X ^ (k * m - (l - 1) * (m - 1)) * mPoch (l - 1) *
-        (qPochFin X (l - 1) * qPochFin X (k - l))⁻¹) ∧
-    ((∑ p : n.Partition, ((Finset.Icc 1 n).filter (fun s =>
-        m ≤ partitionRowLen p s ∧ partitionHookLength p s m = k)).card : ℕ) : ℚ) =
-      coeff n (X ^ (m + k - 1) * P * ∑ l ∈ Finset.Icc 1 k, X ^ ((m - 1) * (k - l)) *
-        mPoch (l - 1) * (qPochFin X (l - 1) * qPochFin X (k - l))⁻¹)
-
 /-- **Generating function for fixed column hooks from a part of size $k$.** Let $n$, $m \ge 1$
 and $k \ge m$ be natural numbers and let $h$ be an integer with $h + m \le k$.
 For a partition $\lambda$, write $\lambda_r$ for its $r$-th largest part ($0$ if it has fewer
@@ -155,67 +122,6 @@ public theorem_wanted fixedColumnHook_part_genFun (n m k : ℕ) (h : ℤ) (hm : 
         X ^ ((s : ℤ) * (k + m) + k * (k - h - m + 1)).toNat *
           (qPochFin (X : ℚ⟦X⟧) ((s : ℤ) + k - h - m).toNat * qPochFin X (m - 1))⁻¹ *
           gaussBinom X (s + k - m) (k - m))
-
-/-- **Fixed column hooks from a part of size $k$ in distinct partitions.** Let $n$, $m \ge 1$
-and $k \ge m$ be natural numbers and let $h$ be an integer with $h + m \le k$.
-For a partition $\lambda$, write $\lambda_r$ for its $r$-th largest part ($0$ if it has fewer
-than $r$ parts), $\lambda'_m$ for the number of its parts that are at least $m$, and
-$h_{r,m}(\lambda) = \lambda_r + \lambda'_m - r - m + 1$ for the hook length of the square $(r, m)$.
-The partition $\lambda$ has an $h$-fixed hook in column $m$ at row $r$ when $r \ge 1$,
-$m \le \lambda_r$ and $h_{r,m}(\lambda) = r + h$.
-The number of partitions $\lambda$ of $n$ into distinct parts that have an $h$-fixed hook in
-column $m$ at some row $r \le n$ with $\lambda_r = k$ equals the coefficient of $q^n$ in
-$$
-\sum_{s=0}^{k-m} q^{s(k+m) + k(k-h-m+1) + \binom{s+k-m+1-h}{2} + \binom{s}{2}}
-\frac{(-q;q)_{m-1}}{(q;q)_{s+k-h-m}} \binom{k-m}{s}_q,
-$$
-where $(q;q)_j = \prod_{i=1}^{j} (1 - q^i)$, $(-q;q)_j = \prod_{i=1}^{j} (1 + q^i)$ and
-$\binom{a}{b}_q$ is the Gaussian binomial coefficient.
-
-The denominator $(q;q)_{s+k-h-m}$ follows the journal version. The arXiv version
-(arXiv:2406.08609) prints $(q;q)_{k-h-1}$, which is false: for $m = 1$, $k = 2$, $h = 0$ the
-number of such partitions of $12$ is $3$, but the coefficient of $q^{12}$ is $2$.
-
-Source: Philip Cuthbertson, *Fixed Hooks in Arbitrary Columns of Partitions*, INTEGERS 25
-(2025), Article A28, Theorem 9 (`integers-2025-A28-thm-9`). -/
-public theorem_wanted fixedColumnHook_part_distinct_genFun (n m k : ℕ) (h : ℤ) (hm : 1 ≤ m)
-    (hmk : m ≤ k) (hh : h + m ≤ k) :
-    (((Nat.Partition.distincts n).filter (fun p =>
-        ((Finset.Icc 1 n).filter (fun s =>
-          IsFixedColumnHook p m s h ∧ partitionRowLen p s = k)).Nonempty)).card : ℚ) =
-      coeff n (∑ s ∈ Finset.range (k - m + 1),
-        X ^ ((s : ℤ) * (k + m) + k * (k - h - m + 1) +
-            (((s : ℤ) + k - m + 1 - h).toNat.choose 2 : ℕ) + (s.choose 2 : ℕ)).toNat *
-          (∏ i ∈ Finset.range (m - 1), (1 + (X : ℚ⟦X⟧) ^ (i + 1))) *
-          (qPochFin (X : ℚ⟦X⟧) ((s : ℤ) + k - h - m).toNat)⁻¹ * gaussBinom X (k - m) s)
-
-/-- **Generating function for fixed column hooks of size $k$.** Let $n$, $m \ge 1$ and $k \ge 1$
-be natural numbers and let $h < k$ be an integer.
-For a partition $\lambda$, write $\lambda_r$ for its $r$-th largest part ($0$ if it has fewer
-than $r$ parts), $\lambda'_m$ for the number of its parts that are at least $m$, and
-$h_{r,m}(\lambda) = \lambda_r + \lambda'_m - r - m + 1$ for the hook length of the square $(r, m)$.
-The partition $\lambda$ has an $h$-fixed hook in column $m$ at row $r$ when $r \ge 1$,
-$m \le \lambda_r$ and $h_{r,m}(\lambda) = r + h$.
-The number of partitions $\lambda$ of $n$ that have an $h$-fixed hook in column $m$ at some row
-$r \le n$ with $h_{r,m}(\lambda) = k$ equals the coefficient of $q^n$ in
-$$
-\sum_{l=1}^{k} \frac{q^{(m-1)(2k-h-l) + k + l(k-h-1)}}{(q;q)_{k-h-1} (q;q)_{m-1}}
-\binom{k-1}{l-1}_q,
-$$
-where $(q;q)_j = \prod_{i=1}^{j} (1 - q^i)$ and $\binom{a}{b}_q$ is the Gaussian binomial
-coefficient.
-
-Source: Philip Cuthbertson, *Fixed Hooks in Arbitrary Columns of Partitions*, INTEGERS 25
-(2025), Article A28, Theorem 11 (`integers-2025-A28-thm-11`). -/
-public theorem_wanted fixedColumnHook_hook_genFun (n m k : ℕ) (h : ℤ) (hm : 1 ≤ m)
-    (hk : 1 ≤ k) (hh : h < k) :
-    (((Finset.univ : Finset n.Partition).filter (fun p =>
-        ((Finset.Icc 1 n).filter (fun s =>
-          IsFixedColumnHook p m s h ∧ partitionHookLength p s m = k)).Nonempty)).card : ℚ) =
-      coeff n (∑ l ∈ Finset.Icc 1 k,
-        X ^ (((m : ℤ) - 1) * (2 * k - h - l) + k + l * (k - h - 1)).toNat *
-          (qPochFin (X : ℚ⟦X⟧) ((k : ℤ) - h - 1).toNat * qPochFin X (m - 1))⁻¹ *
-          gaussBinom X (k - 1) (l - 1))
 
 end
 

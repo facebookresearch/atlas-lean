@@ -15,11 +15,20 @@ The source leaves open whether the unconstrained Post correspondence problem for
 
 ## Proof depends on
 
+
 - [The generalized Post correspondence problem is undecidable in every group containing a non-abelian free subgroup](gpcp-undecidable-groups-with-free-subgroups.md)
+- [Two noninjective homomorphisms from a free group have a nontrivial common kernel](free-group-common-kernel-nontrivial.md)
+- [Marker homomorphisms for a generalized Post correspondence instance](extreme-letter-encoding-maps.md)
+- [The marker construction preserves and reflects injectivity](extreme-letter-encoding-injectivity.md)
+- [Agreement on a word with end markers encodes the equation with constants](extreme-letter-encoding-equation.md)
 
 ## Expansion
 
-The source first shows that the generalized Post correspondence problem for free groups, with constants $u_1, u_2, v_1, v_2$ and the requirement $x \ne 1$, is undecidable when neither map is injective (Lemma 2, building on Myasnikov, Nikolaev and Ushakov). It then encodes the constants into letters at the two ends of $x$, reducing this problem to the extreme-letter restriction, which asks for $x = ayb$ with fixed extreme letters $a, b$ and $y$ in a free factor $F(\Omega)$; such sets of words are rational, so the constrained problem is undecidable.
+The proof requires an undecidability reduction from the word problem of a fixed finitely presented group to generalized Post correspondence on fixed finite alphabets, with neither homomorphism injective and with a nonidentity witness required. Lemma 2 invokes Myasnikov, Nikolaev and Ushakov for the reduction's equivalence. As displayed in Lemma 2, the letters $(d,1)$ for the presentation generators $d$ already allow $g(y)=w^{-1}$ and $h(y)=1$ for every nonidentity input word $w$, so those assignments do not establish the equivalence.
+
+The marker maps encode the constants in the end letters $B,E$ and preserve the injectivity status of each map. Agreement on $ByE$ is equivalent to the equation with constants for that middle word $y$. Since the markers are fresh, $ByE$ is nonidentity even for $y=1$. If the middle word is the identity and both original maps are noninjective, the common-kernel lemma supplies a nonidentity middle word with the same two images.
+
+The fixed-constraint conclusion also requires verifying that $BF(\Sigma)E$ is the image of a regular language over the enlarged alphabet and using that same set for every input to the constrained problem.
 
 ## Sources
 

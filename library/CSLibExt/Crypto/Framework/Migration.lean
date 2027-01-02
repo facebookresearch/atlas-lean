@@ -75,15 +75,6 @@ namespace Cslib.Crypto.Framework.Migration
 
 open Cslib.Crypto.Framework FreeM OracleComp
 
-/-- `Cslib.Probability.PMF.uniformOfFintype_prod` in the orientation the proofs below rewrite
-with: uniform sampling on a product as two nested uniform samples. -/
-private theorem uniformOfFintype_prod_eq_bind (α β : Type*) [Fintype α] [Nonempty α]
-    [Fintype β] [Nonempty β] :
-    Cslib.Probability.PMF.uniformOfFintype (α × β) =
-      (Cslib.Probability.PMF.uniformOfFintype α).bind fun a =>
-        (Cslib.Probability.PMF.uniformOfFintype β).bind fun b => PMF.pure (a, b) :=
-  (Cslib.Probability.PMF.uniformOfFintype_prod α β).symm
-
 /-! ### The PRF-MAC -/
 
 section MAC
@@ -114,9 +105,8 @@ theorem prf_macGame_eq [DecidableEq T] (F : K → M → T) (A : R → OracleComp
     Cslib.Crypto.PRF.macGame F A = macGame (prfMac F) (toMACForger A) := by
   simp only [Cslib.Crypto.PRF.macGame, macGame, prfMac, EncryptThenMac.detMac_gen,
     EncryptThenMac.detMac_tag, EncryptThenMac.detMac_verify, toMACForger, evalLog_pure_comp,
-    uniformOfFintype_prod_eq_bind, PMF.map_bind, PMF.pure_map]
+    ← Cslib.Probability.PMF.uniformOfFintype_prod, PMF.map_bind, PMF.map_comp, PMF.pure_map]
   congr 1; funext k; congr 1; funext r
-  congr 1
   rw [← Bool.decide_and]
   refine decide_eq_decide.mpr ?_
   simp [Cslib.Crypto.PRF.MacWins, List.map_map, Function.comp_def, eq_comm]
@@ -326,8 +316,8 @@ theorem prf_cpaGame_eq {q : ℕ} (F : K → X → Y) (A : Cslib.Crypto.PRF.CPAAd
     exact PMF.bind_comm _ _ _
   rw [Cslib.Crypto.PRF.cpaGame, ← Cslib.Probability.PMF.uniformOfFintype_map_equiv
     (cpaReorder q), PMF.map_comp]
-  simp only [cpaGame, bitGame, cpaExp, fairCoin, toCPAAdversary, uniformOfFintype_prod_eq_bind,
-    PMF.map_bind, PMF.bind_bind, PMF.pure_bind, PMF.pure_map, rhs]
+  simp only [cpaGame, bitGame, cpaExp, fairCoin, toCPAAdversary,
+    ← Cslib.Probability.PMF.uniformOfFintype_prod, PMF.map_bind, PMF.map_comp, rhs]
   congr 1; funext b; congr 1; funext k; congr 1; funext r; congr 1; funext rs
   exact inner b k r rs
 
@@ -412,11 +402,10 @@ file's one-time forgery experiment is the Framework `Sig-forge` experiment of `l
 one-query forger with uniform coins. -/
 theorem lamport_forgeGame_eq (A : Forger X Y R ℓ) :
     forgeGame f A = sigGame (lamport f) A.toSigForger := by
-  simp only [forgeGame, sigGame, lamport, Forger.toSigForger, uniformOfFintype_prod_eq_bind,
-    PMF.map_bind, PMF.pure_map, PMF.bind_map, Function.comp_def, PMF.pure_bind, evalLog_liftBind,
-    evalLog_pure]
+  simp only [forgeGame, sigGame, lamport, Forger.toSigForger,
+    ← Cslib.Probability.PMF.uniformOfFintype_prod, PMF.map_bind, PMF.map_comp, PMF.pure_map,
+    PMF.bind_map, Function.comp_def, PMF.pure_bind, evalLog_liftBind, evalLog_pure]
   congr 1; funext sk; congr 1; funext r
-  congr 1
   rw [← Bool.decide_and]
   refine decide_eq_decide.mpr ?_
   simp [Forger.Wins, and_comm]

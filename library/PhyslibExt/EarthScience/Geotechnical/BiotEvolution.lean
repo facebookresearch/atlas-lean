@@ -126,36 +126,6 @@ theorem biotStorage_posDef {n m : Type*} [Fintype n] [Fintype m]
   have h := hC.add_posSemidef hQ
   rwa [add_comm] at h
 
-/-- The pressure rate of a Biot solution solves the reduced
-storage equation, and the displacement rate is recovered from
-the equilibrium rate equation, transported from the canonical
-algebraic Biot rate identity supplied as `hrate`. -/
-private theorem biot_pressure_rate_eq_of {n m : Type*} [Fintype n] [Fintype m]
-    [DecidableEq n]
-    (hrate : ∀ (K Kinv : Matrix n n ℝ),
-      K * Kinv = 1 → Kinv * K = 1 →
-      ∀ (Q : Matrix n m ℝ) (C H : Matrix m m ℝ)
-        (du : n → ℝ) (dp : m → ℝ) (df : n → ℝ) (s : m → ℝ)
-        (p : m → ℝ),
-        K *ᵥ du + Q *ᵥ dp = df →
-        Qᵀ *ᵥ du - C *ᵥ dp = s - H *ᵥ p →
-        du = Kinv *ᵥ (df - Q *ᵥ dp)
-          ∧ (Qᵀ * Kinv * Q + C) *ᵥ dp
-            = Qᵀ *ᵥ (Kinv *ᵥ df) - s + H *ᵥ p)
-    {K Kinv : Matrix n n ℝ} (hK : K * Kinv = 1) (hK' : Kinv * K = 1)
-    {Q : Matrix n m ℝ} {C H : Matrix m m ℝ}
-    {df : n → ℝ} {s : m → ℝ} {u : ℝ → n → ℝ} {p : ℝ → m → ℝ}
-    (hsat : SatisfiesBiotRateSystemAux K Q C H df s u p) (t : ℝ) :
-    biotStorage Kinv Q C *ᵥ deriv p t
-        = Qᵀ *ᵥ (Kinv *ᵥ df) - s + H *ᵥ p t
-      ∧ deriv u t = Kinv *ᵥ (df - Q *ᵥ deriv p t) := by
-  obtain ⟨-, -, heq⟩ := hsat
-  obtain ⟨heq1, heq2⟩ := heq t
-  obtain ⟨hdu, hdp⟩ := hrate K Kinv hK hK' Q C H _ _ df s (p t) heq1 heq2
-  constructor
-  · simpa [biotStorage] using hdp
-  · exact hdu
-
 /-- Existence and uniqueness for the nonsingular finite Biot
 rate system with constant forcing, transported from the
 algebraic Biot rate identity (`hrate`) and a finite linear-ODE
@@ -266,25 +236,17 @@ private theorem biot_existsUnique_of {n m : Type*} [Fintype n] [Fintype m]
   · intro u' p' hsat' hu'0 hp'0
     obtain ⟨hu'_diff, hp'_diff, heq'⟩ := hsat'
     have hrates := fun t =>
-      biot_pressure_rate_eq_of hrate hK hK' ⟨hu'_diff, hp'_diff, heq'⟩ t
+      hrate K Kinv hK hK' Q C H _ _ df s (p' t) (heq' t).1 (heq' t).2
     have hp'_ode : ∀ t, deriv p' t
         = (Sinv * H) *ᵥ p' t + Sinv *ᵥ (Qᵀ *ᵥ (Kinv *ᵥ df) - s) :=
       fun t => by
-        have hback : Sinv *ᵥ (biotStorage Kinv Q C *ᵥ deriv p' t)
-            = deriv p' t := by
-          rw [Matrix.mulVec_mulVec, hS', Matrix.one_mulVec]
-        have h2 : Sinv *ᵥ (H *ᵥ p' t) = (Sinv * H) *ᵥ p' t :=
-          Matrix.mulVec_mulVec _ _ _
-        have hsplit : Sinv *ᵥ (Qᵀ *ᵥ (Kinv *ᵥ df) - s + H *ᵥ p' t)
-            = Sinv *ᵥ (Qᵀ *ᵥ (Kinv *ᵥ df) - s)
-              + (Sinv * H) *ᵥ p' t := by
-          rw [Matrix.mulVec_add, h2]
-        have h := congrArg (Sinv *ᵥ ·) (hrates t).1
-        rw [hback, hsplit] at h
-        rw [h, add_comm]
+        have h := congrArg (Sinv *ᵥ ·) (hrates t).2
+        unfold biotStorage at hS'
+        rwa [Matrix.mulVec_mulVec, hS', Matrix.one_mulVec, Matrix.mulVec_add,
+          Matrix.mulVec_mulVec _ Sinv H, add_comm] at h
     have hpp : p' = p := hp_unique p' hp'0 hp'_diff hp'_ode
     have hu'_deriv : ∀ t, deriv u' t = Kinv *ᵥ (df - Q *ᵥ deriv p' t) :=
-      fun t => (hrates t).2
+      fun t => (hrates t).1
     have hderiv_eq : ∀ t, deriv u' t
         = deriv (fun t => u0 + Kinv *ᵥ (t • df - Q *ᵥ (p t - p0))) t :=
       fun t => by
@@ -350,21 +312,6 @@ private theorem linearODE_existsUnique {m : Type*} [Fintype m]
     exact huniq p' hp'0 (fun t => by
       have h := (hp'diff t).hasDerivAt
       rwa [hp'deriv t] at h)
-
-/-- The pressure rate of a Biot solution solves the reduced
-storage equation, and the displacement rate is recovered from
-the equilibrium rate equation. -/
-private theorem biot_pressure_rate_eq_aux {n m : Type*} [Fintype n] [Fintype m]
-    [DecidableEq n] [DecidableEq m]
-    {K Kinv : Matrix n n ℝ} (hK : K * Kinv = 1)
-    (hK' : Kinv * K = 1)
-    {Q : Matrix n m ℝ} {C H : Matrix m m ℝ}
-    {df : n → ℝ} {s : m → ℝ} {u : ℝ → n → ℝ} {p : ℝ → m → ℝ}
-    (hsat : SatisfiesBiotRateSystemAux K Q C H df s u p) (t : ℝ) :
-    biotStorage Kinv Q C *ᵥ deriv p t
-        = Qᵀ *ᵥ (Kinv *ᵥ df) - s + H *ᵥ p t
-      ∧ deriv u t = Kinv *ᵥ (df - Q *ᵥ deriv p t) :=
-  biot_pressure_rate_eq_of BiotSchur.biot_rate_equation hK hK' hsat t
 
 /-- Existence and uniqueness for the nonsingular finite Biot
 rate system with constant forcing and positive-definite
@@ -445,15 +392,16 @@ theorem biot_pressure_rate_eq {n m : Type*} [Fintype n]
     biotStorage Kinv Q C *ᵥ deriv p t
         = Qᵀ *ᵥ (Kinv *ᵥ df) + s - H *ᵥ p t
       ∧ deriv u t = Kinv *ᵥ (df - Q *ᵥ deriv p t) := by
-  have haux := satisfiesBiotRateSystem_iff_aux.mp hsat
-  obtain ⟨h1, h2⟩ := biot_pressure_rate_eq_aux hK hK' haux t
-  rw [biotStorage_neg, deriv.fun_neg, Matrix.mulVec_neg] at h1
-  rw [deriv.fun_neg] at h2
-  simp only [Matrix.transpose_neg, Matrix.neg_mulVec,
-    Matrix.mulVec_neg, neg_neg] at h1 h2
-  refine ⟨?_, h2⟩
+  obtain ⟨heq, hbal⟩ := (satisfiesBiotRateSystem_iff_aux.mp hsat).2.2 t
+  obtain ⟨hdu, hdp⟩ := BiotSchur.biot_rate_equation K Kinv hK hK' (-Q) C (-H)
+    _ _ df s (-p t) heq hbal
+  change biotStorage Kinv (-Q) C *ᵥ _ = _ at hdp
+  rw [biotStorage_neg] at hdp
+  simp only [deriv.fun_neg, Matrix.transpose_neg, Matrix.neg_mulVec,
+    Matrix.mulVec_neg, neg_neg] at hdp hdu
+  refine ⟨?_, hdu⟩
   apply neg_inj.mp
-  rw [h1, Matrix.mulVec_mulVec]
+  rw [hdp, Matrix.mulVec_mulVec]
   abel
 
 /-- Existence and uniqueness for the nonsingular finite Biot

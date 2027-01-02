@@ -191,35 +191,18 @@ theorem leaves_split {T : PrefixTree} {i : ℕ} (h : i < T.size) :
 /- A tree arises from at most one tree by splitting its `i`-th leaf. -/
 theorem split_inj {S S' : PrefixTree} {i : ℕ} (h : S.split i = S'.split i) (hi : i < S.size)
     (hi' : i < S'.size) : S = S' := by
-  induction S generalizing S' i with
-  | leaf =>
-    obtain rfl : i = 0 := by simpa using hi
+  have hs : S.size = S'.size := by
     have := congrArg size h
-    rw [size_split hi, size_split hi'] at this
-    exact (size_eq_one.1 (by simp at this; omega)).symm
+    rwa [size_split hi, size_split hi', Nat.succ.injEq] at this
+  induction S generalizing S' i with
+  | leaf => exact (size_eq_one.mp hs.symm).symm
   | node a b iha ihb =>
     cases S' with
-    | leaf =>
-      obtain rfl : i = 0 := by simpa using hi'
-      have := congrArg size h
-      rw [size_split hi, size_split hi'] at this
-      exact size_eq_one.1 (by simp at this ⊢; omega)
+    | leaf => exact size_eq_one.mp hs
     | node c d =>
-      simp only [size_node] at hi hi'
-      by_cases ha : i < a.size <;> by_cases hc : i < c.size
-      · rw [split_node_of_lt ha, split_node_of_lt hc, node.injEq] at h
-        rw [iha h.1 ha hc, h.2]
-      · rw [split_node_of_lt ha, split_node_of_le (by omega), node.injEq] at h
-        have := size_split ha
-        rw [h.1] at this
-        omega
-      · rw [split_node_of_le (by omega), split_node_of_lt hc, node.injEq] at h
-        have := size_split hc
-        rw [← h.1] at this
-        omega
-      · rw [split_node_of_le (by omega), split_node_of_le (by omega), node.injEq] at h
-        obtain ⟨rfl, h2⟩ := h
-        rw [ihb h2 (by omega) (by omega)]
+      simp only [split, size_node] at h hi hi' hs
+      -- In the mixed cases the left subtree that was already larger grew by one.
+      split_ifs at h <;> grind [size_split]
 
 /- If splitting leaf `i` of `S` and leaf `j + 1 > i` of `S'` give the same tree, then the two
 carets are disjoint, `i < j`, and both `S` and `S'` arise from a common tree `R` by splitting
@@ -362,20 +345,11 @@ def Refines : PrefixTree → PrefixTree → Prop
     (node a b).Refines (node c d) ↔ a.Refines c ∧ b.Refines d := Iff.rfl
 
 @[refl] theorem Refines.refl (T : PrefixTree) : T.Refines T := by
-  induction T with
-  | leaf => trivial
-  | node a b iha ihb => exact ⟨iha, ihb⟩
+  induction T <;> simp_all
 
 theorem Refines.trans {T U V : PrefixTree} (h₁ : V.Refines U) (h₂ : U.Refines T) : V.Refines T := by
-  induction T generalizing U V with
-  | leaf => exact refines_leaf V
-  | node c d ihc ihd =>
-    cases U with
-    | leaf => exact h₂.elim
-    | node a b =>
-      cases V with
-      | leaf => exact h₁.elim
-      | node e f => exact ⟨ihc h₁.1 h₂.1, ihd h₁.2 h₂.2⟩
+  induction T generalizing U V <;> cases U <;> cases V <;> simp_all
+  grind
 
 /- The least common refinement of two trees: the union of the two trees, viewed as sets of
 vertices. -/
@@ -394,21 +368,11 @@ def join : PrefixTree → PrefixTree → PrefixTree
 
 /- The join of two trees refines the first one. -/
 theorem join_refines_left (T U : PrefixTree) : (join T U).Refines T := by
-  induction T generalizing U with
-  | leaf => simp
-  | node a b iha ihb =>
-    cases U with
-    | leaf => exact Refines.refl _
-    | node c d => exact ⟨iha c, ihb d⟩
+  induction T generalizing U <;> cases U <;> simp_all [Refines.refl]
 
 /- The join of two trees refines the second one. -/
 theorem join_refines_right (T U : PrefixTree) : (join T U).Refines U := by
-  induction T generalizing U with
-  | leaf => exact Refines.refl _
-  | node a b iha ihb =>
-    cases U with
-    | leaf => simp
-    | node c d => exact ⟨iha c, ihb d⟩
+  induction T generalizing U <;> cases U <;> simp_all [Refines.refl]
 
 /- A tree that refines both `T` and `U` refines `join T U`, so `join T U` is the least common
 refinement of `T` and `U`. -/
@@ -419,11 +383,7 @@ theorem refines_join : ∀ {T U W : PrefixTree}, W.Refines T → W.Refines U →
   | .node _ _, .node _ _, .node _ _, h, h' => ⟨refines_join h.1 h'.1, refines_join h.2 h'.2⟩
 
 theorem leaves_ne_nil (T : PrefixTree) : T.leaves ≠ [] := by
-  intro h
-  have := congrArg List.length h
-  rw [length_leaves] at this
-  have := T.size_pos
-  simp_all
+  exact List.ne_nil_of_length_pos (by simpa using T.size_pos)
 
 /- The complete tree of depth `d` refines every tree whose leaves have depth at most `d`. -/
 theorem refines_full (T : PrefixTree) (d : ℕ) (h : ∀ w ∈ T.leaves, w.length ≤ d) :

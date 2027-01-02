@@ -90,8 +90,17 @@ variable {α : Type u}
 def substringWindow (x : List α) (l : ℕ) (i : Fin (x.length + 1 - l)) : Fin l → α :=
   fun k => x[(i : ℕ) + k]'(by have := i.2; have := k.2; omega)
 
--- The encoding `ψ_l(y) ∈ ℝ^{ld}` of a word `y` of length `l`: the concatenation of
--- `ψ(y_1), …, ψ(y_l)`, whose coordinate `d k + p` is coordinate `p` of `ψ(y_{k+1})`.
+/-- **Concatenated encoding of a word.** For an encoding $\psi : \alpha \to \mathbb{R}^d$ of the
+letters of an alphabet $\alpha$ and a word $y = y_1 \cdots y_l$ of length $l$ over $\alpha$, the
+encoding $\psi_l(y) \in \mathbb{R}^{ld}$ is the concatenation of $\psi(y_1), \dots, \psi(y_l)$,
+whose coordinate $dk + p$ is coordinate $p$ of $\psi(y_{k+1})$.
+
+Source: as defined on the repository page `generic-string-kernel.md` in the folder
+`generic-string-kernel-for-peptides/` of
+`graph/roadmap/Biology/bioinformatics/sequence-design-and-binding-prediction/`, which credits
+S. Giguère, M. Marchand, F. Laviolette, A. Drouin and J. Corbeil, *Learning a peptide-protein
+binding affinity predictor with kernel ridge regression*, BMC Bioinformatics 14 (2013), 82
+(Eqs. (2)–(4)), and gives no full reference for it (not read; unverified). -/
 def concatEncoding {d : ℕ} (ψ : α → EuclideanSpace ℝ (Fin d)) (l : ℕ) (y : Fin l → α) :
     EuclideanSpace ℝ (Fin (l * d)) :=
   WithLp.toLp 2 fun r => ψ (y (finProdFinEquiv.symm r).1) (finProdFinEquiv.symm r).2

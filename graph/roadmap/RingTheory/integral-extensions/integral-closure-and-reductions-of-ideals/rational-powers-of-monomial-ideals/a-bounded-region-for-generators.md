@@ -15,6 +15,8 @@ This is a generating set, not a claim that all its elements are minimal. The den
 ## Depends on
 
 - [Rational powers from the lattice points of a Newton polyhedron](lattice-points-and-integral-closure.md), for the rational power and its lattice-point membership test.
+- [Integral dependence over an ideal](../integral-over-an-ideal.md), for the integral closure of $I^p$.
+- [The unique irredundant monomial generating set](../../../ideals-and-constructions/gr-bner-bases/monomial-ideals/minimal-generators.md), for the sets $G(I)$ and $G(J_r)$.
 - [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md), for generation of an ideal by a set of monomials.
 - [Exponent vectors as integer vectors](../../../syzygies-and-resolutions/multigraded-betti-numbers-and-poincar-series/multigraded-polynomial-modules/nat-degree-to-int.md), for the nonnegative integer lattice.
 - [The convex hull of a Minkowski sum is the sum of the convex hulls](../../../../Analysis/convex-analysis-and-variations/convex-sets-hulls-and-combinations/convex-hulls-of-finite-sets/convex-hull-of-minkowski-sum.md), for the setwise sum of convex sets.
@@ -22,13 +24,10 @@ This is a generating set, not a claim that all its elements are minimal. The den
 ## Proof depends on
 
 - [Rational powers from the lattice points of a Newton polyhedron](lattice-points-and-integral-closure.md), to test membership by the $q$th power.
+- [The Newton polyhedron is the Newton polytope plus the nonnegative orthant](newton-polyhedron-from-the-minimal-generators.md), for the reverse containment.
+- [An aggregate defect bound for the integral-closure generator](an-aggregate-defect-bound-for-the-integral-closure-generator.md), for the bound on the sum of the coordinate differences for $L=I^p$.
+- [Each minimal generator of a rational power is close to one of an integral closure](generators-of-a-rational-power-and-of-the-integral-closure.md)
 - [The convex hull of a finite set is compact](../../../../Analysis/convex-analysis-and-variations/convex-sets-hulls-and-combinations/convex-hulls-of-finite-sets/convex-hull-of-finite-set-is-compact.md), for boundedness of the convex hull of finitely many generator exponents in Euclidean space.
-- Dongre et al., Lemma 2.5(3) and Remark 3.3 (v2, pp. 3–5): the exponents of the minimal generators of an integral closure lie above the Newton polytope of the original ideal within a translate of $(d-1)S_d$.
-- Dongre et al., Lemma 3.4 (v2, p. 5): for $x^a\in G(J_r)$ there is a minimal generator $x^b$ of $\overline{I^p}$ with $qa-b\in d(q-1)S_d$. The proof of Theorem 3.5 combines the two bounds. For the reverse containment in the power, it uses (2.1): adding the nonnegative orthant to $\operatorname{np}(I)$ gives $\operatorname{NP}(I)$.
-
-## Expansion
-
-Formalize Theorem 3.5 and the Minkowski sum in (3.2), arXiv:2101.10462v2, p. 6. Prove containment of the minimal generators and membership for every lattice point of the bounded region; do not identify those two sets.
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/graph-algorithm-bounds/articulation-points-and-bridges/dfs-procedure-and-left-first-search.md"}], "id": "af_61d978c6c587ed404b7a032a", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.UndirectedDepthFirstSearch.exists_isSearchResult_and_eq_dfs"}}]}

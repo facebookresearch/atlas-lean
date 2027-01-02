@@ -17,14 +17,6 @@ Equivalently $P(1-\theta)/\theta = 1/b$ for $P > 0$. At $P = 0$ the only balance
 
 Undergraduate level. This is the kinetic derivation of the Langmuir isotherm taught in physical and surface chemistry.
 
-## Depends on
-
-- [Langmuir isotherm](langmuir-isotherm.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The balance $k_a P(1-\theta) = k_d\theta$ is linear in $\theta$: $\theta(k_aP + k_d) = k_aP$, and

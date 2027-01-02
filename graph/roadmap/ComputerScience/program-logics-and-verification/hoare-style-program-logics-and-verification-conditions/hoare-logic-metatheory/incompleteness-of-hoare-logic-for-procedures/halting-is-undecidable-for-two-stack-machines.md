@@ -7,20 +7,15 @@ most recently pushed symbol still on that stack.
 
 ## Depends on
 
+- [Two-stack machines](two-stack-machines.md)
 - [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
 - [The halting problem for single-tape machines is undecidable](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
+- [The restricted machine evaluates like the original](../../../../../TheoryOfComputation/turing-machines/single-tape/restricting-a-single-tape-machine-to-a-supportin/eval-restrict.md)
+- [Single-tape simulation by two-stack machines](single-tape-simulation-by-two-stack-machines.md)
 - [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
-
-## Expansion
-
-Specify the two-stack instruction set, including how input is supplied, how the bottom of a stack
-is distinguished and what counts as halting. State the simulation of a single-tape machine with
-these conventions. Geitz's construction keeps the scanned symbol on top of one stack and the
-symbol immediately to its left on top of the other. The halting reduction and the coroutine
-simulation must use the same two-stack model.
 
 ## Sources
 

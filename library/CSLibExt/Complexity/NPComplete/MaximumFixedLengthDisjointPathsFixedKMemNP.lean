@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.MaximumFixedLengthDisjointPathsFixedKDefs
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
 import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
@@ -18,7 +19,6 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import CSLibExt.Computability.Complexity.SatVerifierSpec
 
 /-!
@@ -40,8 +40,8 @@ open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
 
 private abbrev Edges := List (ℕ × ℕ)
-private abbrev Rows := List (List ℕ)
-private abbrev Bits := List Bool
+public abbrev Rows := List (List ℕ)
+public abbrev Bits := List Bool
 
 private def Linked (E : Edges) (a b : ℕ) : Prop := (a, b) ∈ E ∨ (b, a) ∈ E
 
@@ -229,7 +229,7 @@ private theorem graph_check {N D : Bits} {n : ℕ} {E : Edges} (hn : bitDecode N
 
 /-! ### One multiplicity check across all rows -/
 
-private theorem join_codes {p q : Bits} {r l : List ℕ} (hp : bitDecode p = some r)
+public theorem join_codes {p q : Bits} {r l : List ℕ} (hp : bitDecode p = some r)
     (hq : bitDecode q = some l) : bitDecode (p ++ q) = some (r ++ l) := by
   rw [decode_list_nat] at hp hq ⊢
   obtain ⟨ps, hps, rfl⟩ := Option.map_eq_some_iff.mp hp
@@ -237,7 +237,7 @@ private theorem join_codes {p q : Bits} {r l : List ℕ} (hp : bitDecode p = som
   rw [blocks_decode_sound hps, blocks_decode_sound hqs, ← List.flatten_append,
     ← List.map_append, undelimitBlocks_flatten_delimit, Option.map_some, List.map_append]
 
-private theorem flatten_decode {w : Bits} {C : Rows} (h : bitDecode w = some C) :
+public theorem flatten_decode {w : Bits} {C : Rows} (h : bitDecode w = some C) :
     bitDecode (unframeBits w) = some C.flatten := by
   change (undelimitBlocks w).bind (List.mapM bitDecode) = some C at h
   obtain ⟨ps, hps, hm⟩ := Option.bind_eq_some_iff.mp h

@@ -65,8 +65,8 @@ structure FPModule (X : Stack S) where
   finitePresentation : ∀ a : (AffinePoint X)ᵒᵖ,
     Module.FinitePresentation ((rings X).obj a) (presheaf.obj a)
 
-/-- The rank is witnessed on every principal affine neighborhood by an
-actual finite basis of the localized module. -/
+/-- Every point of every affine scheme over `X` has a principal affine neighborhood on which the
+localized module has an actual basis of `r` elements. -/
 def HasConstantRank {X : Stack S} (M : FPModule X) (r : ℕ) : Prop :=
   ∀ (a : (AffinePoint X)ᵒᵖ) (q : PrimeSpectrum ((rings X).obj a)),
     ∃ f : (rings X).obj a, f ∉ q.asIdeal ∧

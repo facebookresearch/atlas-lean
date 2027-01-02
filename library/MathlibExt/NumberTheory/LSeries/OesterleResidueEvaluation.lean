@@ -303,7 +303,6 @@ exposé 631, Astérisque 121–122 (1985), 309–323, §3, condition (C4) (p. 31
 `Δ`, (3.2.1), `c₁`, `c₂`, `c₃` and
 (3.2.2) (p. 315). -/
 theorem oesterleIntegral_partialEuler_eq_of_fundamental {d : ℤ}
-    (_hD : ImaginaryQuadraticDiscriminant.IsFundamentalImaginaryQuadraticDiscriminant (-d))
     (hd : 4 < d)
     (hM : 0 < M)
     (hC2 : ∀ p : ℕ, p.Prime → ‖α p‖ ≤ √p ∧ ‖β p‖ ≤ √p ∧ ‖α' p‖ ≤ √p ∧ ‖β' p‖ ≤ √p)
@@ -312,7 +311,7 @@ theorem oesterleIntegral_partialEuler_eq_of_fundamental {d : ℤ}
     (hdec : RapidDecayInStrips (fun s => (M : ℂ) ^ s * Gamma s ^ 2 * Ψ' s) (Ici 1))
     (hΨ₁ : DifferentiableOn ℂ Ψ₁ V) (hΨfac : ∀ s ∈ V, Ψ' s = (s - 1) * Ψ₁ s) (hΨ₁1 : Ψ₁ 1 ≠ 0)
     {σ : ℝ} (hσ : 3 / 2 < σ) {η η' : ℝ} (hη : 0 < η) (hη4 : η ≤ 1 / 4) (hη' : 0 < η')
-    (hR : Icc (1 - η) σ ×ℂ Icc (-η') η' ⊆ V) (U : ℝ) (_hU : 1 ≤ U) :
+    (hR : Icc (1 - η) σ ×ℂ Icc (-η') η' ⊆ V) (U : ℝ) :
     partialEuler α β α' β' U 1 ≠ 0 ∧
       oesterleIntegral (d : ℝ) M ψ (partialEuler α β α' β' U) σ =
         (M * Ψ₁ 1) * partialEuler α β α' β' U 1 *

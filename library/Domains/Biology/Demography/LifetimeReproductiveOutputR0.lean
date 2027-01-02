@@ -61,9 +61,10 @@ all offspring are born in the single stage `newborn`, with nonnegative fecunditi
 `F = e_newborn fᵀ`, and the mean reward of a transition out of living state `j` is `f j`. Then
 `ρ₁ = Nᵀ f`, `ρ₁(newborn) = f · N e_newborn`, and `ρ₁(newborn) = R₀ = ρ(F N)` with
 `N = (1 − U)⁻¹`, the basic reproduction number `R0 F (1 − U)` of the next-generation matrix.
-Here the process has at least one living and at least one dead state (`0 < τ`, `0 < α`), the
-column-stochastic transition matrix `P = [U 0; M 1]` has `ρ(U) < 1`, and every reward law out of
-a living state has finite moments of every positive order.
+Here `τ` and `α` are arbitrary natural numbers (Caswell and van Daalen–Caswell assume `τ, α ≥ 1`;
+the degenerate cases `τ = 0` or `α = 0` are derived here), the column-stochastic transition matrix
+`P = [U 0; M 1]` has `ρ(U) < 1`, and every reward law out of a living state has finite moments of
+every positive order.
 
 Sources: H. Caswell, "Beyond R0: demographic models for variability of lifetime reproductive
 output", PLoS ONE 6(6) (2011), e20809, Analysis and Proposition 1, Eqs. (10)–(13),
@@ -72,7 +73,7 @@ https://doi.org/10.1371/journal.pone.0020809; S. F. van Daalen and H. Caswell,
 Theoretical Ecology 10 (2017), 355–374, Theorem 1, Eqs. (2)–(4), (10)–(24),
 https://doi.org/10.1007/s12080-017-0335-2. -/
 theorem lifetime_reproductive_output_R0
-    (τ α : ℕ) (hτ : 0 < τ) (hα : 0 < α)
+    (τ α : ℕ)
     (U : Matrix (Fin τ) (Fin τ) ℝ) (M : Matrix (Fin α) (Fin τ) ℝ)
     (hP : Matrix.fromBlocks U 0 M 1 ∈ Matrix.colStochastic ℝ (Fin τ ⊕ Fin α))
     (hU : spectralRadius ℂ (U.map Complex.ofReal) < 1)
@@ -97,7 +98,7 @@ theorem lifetime_reproductive_output_R0
     simpa [Fintype.sum_sum_type] using (Matrix.mem_colStochastic_iff_sum.1 hP).2 (Sum.inl j)
   have hR1' : ∀ s j, rewardMoments q 1 s (Sum.inl j) = f j := fun s j => by
     simpa using congrFun (congrFun hR1 s) (Sum.inl j)
-  have hmom := lifetime_reproductive_output_moments τ α hτ hα U M hP hU q μ hprocess
+  have hmom := lifetime_reproductive_output_moments τ α U M hP hU q μ hprocess
   dsimp only at hmom
   obtain ⟨-, -, -, hρ1, -⟩ := hmom
   -- the mean output is `Nᵀ f`: each transition out of `j` pays `f j` on average

@@ -1364,9 +1364,9 @@ private theorem nonneg_of_hasDerivAt_linear {u a b : ℝ → ℝ} {T : ℝ}
   exact (mul_nonneg_iff_of_pos_right (exp_pos _)).1 (h0.trans hle)
 
 /-- Auxiliary field for the existence proof: the SEIR field with vital dynamics in which every
-inflow term is evaluated at a second argument `y`, meant to be the positive part `x⁺` of the
-state `x` (`posLift`). Keeping `y` separate makes the map polynomial; at `y = x` it is the
-SEIR field with vital dynamics. -/
+inflow term, and the factor `I` of the infection outflow `β S I / N` from `S`, is evaluated at a
+second argument `y`, meant to be the positive part `x⁺` of the state `x` (`posLift`). Keeping `y`
+separate makes the map polynomial; at `y = x` it is the SEIR field with vital dynamics. -/
 private noncomputable def posField (β σ γ μ N : ℝ) (p : (Fin 4 → ℝ) × (Fin 4 → ℝ)) :
     Fin 4 → ℝ :=
   ![μ * N - β * p.1 0 * p.2 2 / N - μ * p.1 0, β * p.2 0 * p.2 2 / N - (μ + σ) * p.1 1,

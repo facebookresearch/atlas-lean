@@ -10,16 +10,13 @@ For a fixed tail exponent $\gamma$ let $s(\gamma)=\#\{c\in C:\gamma\in D(A_c)\}$
 
 - [Field](../../../../Algebra/rings-and-fields/field.md)
 - [Finite set](../../../../SetTheory/finite-sets/finite-set.md)
+- [Finite exponent staircases and their outside corners](staircases-and-corners.md)
 - [Column heights of a finite staircase](columns.md)
 - [Adding staircases by summing column heights](adding-columns.md)
 
 ## Proof depends on
 
 - [Adding staircases by summing column heights](adding-columns.md)
-
-## Expansion
-
-Implement the induction on dimension and the sum of the fiber staircases in Lederer, §4, p. 8.
 
 ## Sources
 

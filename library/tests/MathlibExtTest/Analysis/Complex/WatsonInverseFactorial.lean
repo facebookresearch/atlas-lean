@@ -37,8 +37,8 @@ example {α δ p M₀ M : ℝ} (hα : 0 < α) (hδ : 0 < δ) (hθ : α + 3 * δ 
   let a (k : ℕ) : ℂ := if k = 1 then 1 else 0
   let R (k : ℕ) (z : ℂ) := if k = 0 then z⁻¹ else 0
   apply watson_inverse_factorial_series (fun z => z⁻¹) a R 2 2 1 1 0 α δ p M₀
-    (by norm_num) (by norm_num) one_pos one_pos le_rfl hα hδ hθ hp _ _ _ _ _
-    (by simpa using hroot) M hM hle w hw
+    hα.le hδ.le (by linarith) (hp.trans_le (le_abs_self p)) _ _ _ _ _
+    (by simpa using hroot.1) M hM hle w hw
   · intro z hz
     have h : z ≠ 0 := by rintro rfl; exact lt_irrefl (0:ℝ) hz
     exact analyticAt_id.inv h

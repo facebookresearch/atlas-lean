@@ -23,12 +23,12 @@ namespace MathlibExt.CategoryTheory
 
 open _root_.CategoryTheory
 
-variable (R : Type*) [Ring R]
+variable (R : Type*) [Semiring R]
   {C D : Type*} [Category C] [Category D]
   [Preadditive C] [Preadditive D] [Linear R C] [Linear R D]
   {F : C ⥤ D} {G : D ⥤ C}
 
-/-- A left adjoint of an `R`-linear functor is `R`-linear. -/
+/-- For a semiring `R`, a left adjoint of an `R`-linear functor is `R`-linear. -/
 theorem linear_leftAdjoint (adj : F ⊣ G) [Functor.Linear R G] :
     Functor.Linear R F where
   map_smul f r := by

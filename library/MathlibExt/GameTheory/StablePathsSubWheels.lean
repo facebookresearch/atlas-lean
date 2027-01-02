@@ -77,11 +77,6 @@ private theorem copy_mem_permitted {a b : V} (h : a = b) {p : G.Walk a d}
   subst h
   exact hp
 
-private theorem rank_copy {a b : V} (h : a = b) (p : Route(I, a))
-    (hp : p.val.copy h rfl ∈ I.permitted b) : I.rank ⟨p.val.copy h rfl, hp⟩ = I.rank p := by
-  subst h
-  rfl
-
 private theorem spoke_copy {k : ℕ} [NeZero k] (W : DisputeWheel I k) {x y : Fin k}
     (h : x = y) : (W.spoke x).val.copy (congrArg W.pivot h) rfl = (W.spoke y).val := by
   subst h

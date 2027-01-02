@@ -13,11 +13,10 @@ import Mathlib.Analysis.Calculus.FDeriv.Basic
 import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Data.Matrix.Mul
 import Mathlib.Analysis.Calculus.Deriv.Add
-import Mathlib.Analysis.Calculus.Deriv.Comp
-import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.FDeriv.Add
-import Mathlib.Analysis.Calculus.FDeriv.Linear
 import Mathlib.Analysis.Calculus.FDeriv.Mul
+import Mathlib.Analysis.Calculus.FDeriv.Prod
+import Mathlib.Analysis.Calculus.LineDeriv.Basic
 import Mathlib.Tactic.Ring
 
 /-!
@@ -64,69 +63,12 @@ namespace PhyslibExt.Electronics.TerminalChargeJacobian
 open MetaMathlibExt
 open scoped Filter Topology
 
-/-- Derivative of an affine line `t ↦ v + t • w` at `0` is `w`. -/
-private lemma hasDerivAt_affine_line (n : ℕ) (v w : Fin n → ℝ) :
-    HasDerivAt (fun t : ℝ => v + t • w) w 0 := by
-  have h1 : HasDerivAt (fun x : ℝ => x) 1 0 := hasDerivAt_id' 0
-  have hs : HasDerivAt (fun t : ℝ => t • w) w 0 := by
-    simpa using HasDerivAt.smul_const h1 w
-  exact HasDerivAt.const_add v hs
-
-/-- Chain rule for `g` along an affine line through `v` in direction `w`. -/
-private lemma hasDerivAt_comp_affine (n : ℕ) (g : (Fin n → ℝ) → ℝ) (v w : Fin n → ℝ)
-    (hg : DifferentiableAt ℝ g v) :
-    HasDerivAt (g ∘ (fun t : ℝ => v + t • w)) ((fderiv ℝ g v) w) 0 := by
-  have hγ := hasDerivAt_affine_line n v w
-  have h0 : (fun t : ℝ => v + t • w) 0 = v := by simp only [zero_smul, add_zero]
-  have hgc : HasFDerivAt g (fderiv ℝ g v) v := hg.hasFDerivAt
-  have hgc0 : HasFDerivAt g (fderiv ℝ g v) ((fun t : ℝ => v + t • w) 0) := by
-    rw [h0]; exact hgc
-  exact hgc0.comp_hasDerivAt 0 hγ
-
-/-- The derivative of `g` along an affine line is the Fréchet derivative applied. -/
-private lemma deriv_comp_affine_eq_fderiv (n : ℕ) (g : (Fin n → ℝ) → ℝ) (v w : Fin n → ℝ)
-    (hg : DifferentiableAt ℝ g v) :
-    deriv (fun t : ℝ => g (v + t • w)) 0 = fderiv ℝ g v w :=
-  (hasDerivAt_comp_affine n g v w hg).deriv
-
-/-- The standard basis sums to the all-ones vector. -/
-private lemma sum_pi_single_eq_one (n : ℕ) :
-    (∑ j : Fin n, Pi.single j (1 : ℝ)) = fun _ => (1 : ℝ) := by
-  funext k
-  simp only [Finset.sum_apply]
-  have h0 : ∀ x, x ≠ k → Pi.single (M := fun _ => ℝ) x (1 : ℝ) k = 0 :=
-    fun x hx => Pi.single_eq_of_ne' hx 1
-  exact (Fintype.sum_eq_single k h0).trans (Pi.single_eq_same k 1)
-
-/-- An affine line through a point of an open set stays in the set near `0`. -/
-private lemma eventually_affine_mem (n : ℕ) (U : Set (Fin n → ℝ)) (v w : Fin n → ℝ)
-    (hU : IsOpen U) (hv : v ∈ U) : ∀ᶠ t in 𝓝 (0 : ℝ), v + t • w ∈ U := by
-  have hγ := hasDerivAt_affine_line n v w
-  have hcont : ContinuousAt (fun t : ℝ => v + t • w) 0 := hγ.differentiableAt.continuousAt
-  have h0 : (fun t : ℝ => v + t • w) 0 = v := by simp only [zero_smul, add_zero]
-  have hmem : U ∈ 𝓝 ((fun t : ℝ => v + t • w) 0) := by rw [h0]; exact hU.mem_nhds hv
-  have hp : ∀ᶠ y in 𝓝 ((fun t : ℝ => v + t • w) 0), y ∈ U := by
-    filter_upwards [hmem] with y hy; exact hy
-  exact Filter.Tendsto.eventually hcont hp
-
-/-- A coordinate projection has Fréchet derivative `ContinuousLinearMap.proj`. -/
-private lemma hasFDerivAt_proj_apply (n : ℕ) (a : Fin n) (x : Fin n → ℝ) :
-    HasFDerivAt (fun v : Fin n → ℝ => v a)
-      (ContinuousLinearMap.proj a : (Fin n → ℝ) →L[ℝ] ℝ) x := by
-  have h : HasFDerivAt
-      (((ContinuousLinearMap.proj a : (Fin n → ℝ) →L[ℝ] ℝ)) : (Fin n → ℝ) → ℝ)
-      (ContinuousLinearMap.proj a : (Fin n → ℝ) →L[ℝ] ℝ) x :=
-    (ContinuousLinearMap.proj a : (Fin n → ℝ) →L[ℝ] ℝ).hasFDerivAt
-  apply h.congr_of_eventuallyEq
-  filter_upwards with t
-  rfl
-
 /-- A pairwise-capacitor component is Fréchet differentiable everywhere. -/
 private lemma hasFDerivAt_pairwise_component (n : ℕ) (Cap : Matrix (Fin n) (Fin n) ℝ)
     (i : Fin n) (x : Fin n → ℝ) :
     DifferentiableAt ℝ (fun v : Fin n → ℝ => ∑ k, Cap i k * (v i - v k)) x := by
   have hsub (k) :=
-    HasFDerivAt.sub (hasFDerivAt_proj_apply n i x) (hasFDerivAt_proj_apply n k x)
+    HasFDerivAt.sub (hasFDerivAt_apply (𝕜 := ℝ) i x) (hasFDerivAt_apply (𝕜 := ℝ) k x)
   have hmul (k) := HasFDerivAt.mul (hasFDerivAt_const (Cap i k) x) (hsub k)
   exact (HasFDerivAt.fun_sum (fun k (_ : k ∈ Finset.univ) => hmul k)).differentiableAt
 
@@ -138,7 +80,7 @@ lemma jacobian_col_sum_eq_fderiv_total_charge (n : ℕ) (q : (Fin n → ℝ) →
       fderiv ℝ (fun w => ∑ i, q w i) v (Pi.single j (1 : ℝ)) := by
   have hcomp : ∀ i, HasDerivAt ((fun w => q w i) ∘ (fun t : ℝ => v + t • Pi.single j (1 : ℝ)))
       ((fderiv ℝ (fun w => q w i) v) (Pi.single j (1 : ℝ))) 0 :=
-    fun i => hasDerivAt_comp_affine n (fun w => q w i) v (Pi.single j (1 : ℝ)) (hq i)
+    fun i => (hq i).hasFDerivAt.hasLineDerivAt (Pi.single j (1 : ℝ))
   have hsum : HasDerivAt
       (fun t : ℝ => ∑ i, ((fun w => q w i) ∘ (fun t : ℝ => v + t • Pi.single j (1 : ℝ))) t)
       (∑ i, (fderiv ℝ (fun w => q w i) v) (Pi.single j (1 : ℝ))) 0 :=
@@ -149,7 +91,7 @@ lemma jacobian_col_sum_eq_fderiv_total_charge (n : ℕ) (q : (Fin n → ℝ) →
   have hSconv :
       deriv (fun t : ℝ => (fun w => ∑ i, q w i) (v + t • Pi.single j (1 : ℝ))) 0 =
         fderiv ℝ (fun w => ∑ i, q w i) v (Pi.single j (1 : ℝ)) :=
-    deriv_comp_affine_eq_fderiv n (fun w => ∑ i, q w i) v (Pi.single j (1 : ℝ)) hS
+    hS.lineDeriv_eq_fderiv
   have hbridge :
       (fun t : ℝ => ∑ i, ((fun w => q w i) ∘ (fun t : ℝ => v + t • Pi.single j (1 : ℝ))) t) =
         (fun t : ℝ => (fun w => ∑ i, q w i) (v + t • Pi.single j (1 : ℝ))) := rfl
@@ -172,12 +114,12 @@ lemma jacobian_row_sum_eq_deriv_common_mode (n : ℕ) (q : (Fin n → ℝ) → (
       deriv (fun c : ℝ => q (v + c • (fun _ => (1 : ℝ))) i) 0 := by
   have hconv : ∀ j, jacobianMatrix q v i j =
       (fderiv ℝ (fun w => q w i) v) (Pi.single j (1 : ℝ)) :=
-    fun j => deriv_comp_affine_eq_fderiv n (fun w => q w i) v (Pi.single j (1 : ℝ)) (hq i)
+    fun _ => (hq i).lineDeriv_eq_fderiv
   have hsum1 : (∑ j : Fin n, Pi.single j (1 : ℝ)) = (fun _ => (1 : ℝ)) :=
-    sum_pi_single_eq_one n
+    LinearMap.sum_single_apply (fun _ : Fin n => ℝ) (fun _ => (1 : ℝ))
   have hconv1 : deriv (fun c : ℝ => q (v + c • (fun _ => (1 : ℝ))) i) 0 =
       (fderiv ℝ (fun w => q w i) v) (fun _ => (1 : ℝ)) :=
-    deriv_comp_affine_eq_fderiv n (fun w => q w i) v (fun _ => (1 : ℝ)) (hq i)
+    (hq i).lineDeriv_eq_fderiv
   calc ∑ j, jacobianMatrix q v i j
       = ∑ j, (fderiv ℝ (fun w => q w i) v) (Pi.single j (1 : ℝ)) :=
         Finset.sum_congr rfl (fun j _ => hconv j)
@@ -215,8 +157,9 @@ lemma jacobian_row_sum_eq_zero_of_common_mode_invariance (n : ℕ) (U : Set (Fin
   have hAt : ∀ i, DifferentiableAt ℝ (fun w => q w i) v :=
     fun i => (hq i v hv).differentiableAt (hU.mem_nhds hv)
   obtain ⟨δ, hδ, hinv⟩ := hgauge v hv
-  have hUev : ∀ᶠ c in 𝓝 (0 : ℝ), v + c • (fun _ => (1 : ℝ)) ∈ U :=
-    eventually_affine_mem n U v (fun _ => (1 : ℝ)) hU hv
+  have hUev : ∀ᶠ c in 𝓝 (0 : ℝ), v + c • (fun _ => (1 : ℝ)) ∈ U := by
+    have hcont : ContinuousAt (fun c : ℝ => v + c • (fun _ => (1 : ℝ))) 0 := by fun_prop
+    exact hcont.eventually (hU.eventually_mem (by simpa using hv))
   have hball : ∀ᶠ c in 𝓝 (0 : ℝ), |c| < δ := by
     rw [Metric.eventually_nhds_iff_ball]
     exact ⟨δ, hδ, fun y hy => by rw [Metric.mem_ball, Real.dist_eq, sub_zero] at hy; exact hy⟩

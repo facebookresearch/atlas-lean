@@ -516,7 +516,7 @@ public theorem tripleTwo_mod_twentyFour (t n N : ℕ)
     have hk₃ : 3 * (k / 3) + 1 = k := by omega
     rw [tripleRegularPartitionCount, ← hk₃]
     simpa using kTupleRegularPartition_primePower_congruent 3 1 2 1 1 1 (k / 3)
-      Nat.prime_three (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
+      Nat.prime_three (by decide) (by decide) (by decide)
   exact (Nat.modEq_and_modEq_iff_modEq_mul (by decide : Nat.Coprime 8 3)).mp ⟨h₈, h₃⟩
 
 end

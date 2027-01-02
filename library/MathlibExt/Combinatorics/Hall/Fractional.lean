@@ -60,50 +60,22 @@ theorem finiteRelationHall_of_fractionalWeights
         (Finset.univ.filter fun target =>
           ∃ source ∈ sources, related source target).card := by
   intro sources
-  let targets : Finset Target :=
-    Finset.univ.filter fun target =>
-      ∃ source ∈ sources, related source target
-  have hleft : (sources.card : Real) <=
-      ∑ source ∈ sources, ∑ target, weight source target := by
+  have hcard : (#sources : ℝ) ≤ #{target | ∃ source ∈ sources, related source target} :=
     calc
-      (sources.card : Real) = ∑ _source ∈ sources, (1 : Real) := by simp
-      _ <= ∑ source ∈ sources, ∑ target, weight source target :=
-        Finset.sum_le_sum fun source _ => hsource source
-  have hrestrict :
-      (∑ source ∈ sources, ∑ target, weight source target) =
-        ∑ target ∈ targets, ∑ source ∈ sources,
-          weight source target := by
-    rw [Finset.sum_comm]
-    symm
-    apply Finset.sum_subset (Finset.subset_univ targets)
-    intro target _ htargetNot
-    have hnone : Not (∃ source ∈ sources,
-        related source target) := by
-      simpa [targets] using htargetNot
-    apply Finset.sum_eq_zero
-    intro source hsourceMem
-    exact hsupport source target fun hrelated =>
-      hnone ⟨source, hsourceMem, hrelated⟩
-  have hright :
-      (∑ target ∈ targets, ∑ source ∈ sources,
-          weight source target) <= (targets.card : Real) := by
-    calc
-      (∑ target ∈ targets, ∑ source ∈ sources,
-          weight source target) <=
-          ∑ _target ∈ targets, (1 : Real) := by
-        apply Finset.sum_le_sum
-        intro target _
-        calc
-          (∑ source ∈ sources, weight source target) <=
-              ∑ source, weight source target := by
-            exact Finset.sum_le_sum_of_subset_of_nonneg
-              (Finset.subset_univ sources)
-              (fun source _ _ => hnonneg source target)
-          _ <= 1 := htarget target
-      _ = (targets.card : Real) := by simp
-  have hcardReal : (sources.card : Real) <= targets.card :=
-    hleft.trans (hrestrict.trans_le hright)
-  exact_mod_cast hcardReal
+      (#sources : ℝ) = ∑ _source ∈ sources, 1 := by simp
+      _ ≤ ∑ source ∈ sources, ∑ target, weight source target :=
+        sum_le_sum fun source _ => hsource source
+      _ = ∑ target, ∑ source ∈ sources, weight source target := sum_comm
+      _ = ∑ target with ∃ source ∈ sources, related source target,
+          ∑ source ∈ sources, weight source target :=
+        (sum_filter_of_ne fun target _ hne => by
+          contrapose! hne
+          exact sum_eq_zero fun source hmem => hsupport source target (hne source hmem)).symm
+      _ ≤ #{target | ∃ source ∈ sources, related source target} • 1 :=
+        sum_le_card_nsmul _ _ _ fun target _ =>
+          (sum_le_univ_sum_of_nonneg fun source => hnonneg source target).trans (htarget target)
+      _ = _ := by simp
+  exact_mod_cast hcard
 
 /-- Strict counting from a slack target: if each source in `sources` sends total weight exactly `1`
 into `targets`, each target receives total weight at most `1`, and some target receives less than
@@ -119,38 +91,11 @@ theorem finiteSubset_card_lt_of_fractionalWeights_of_target_slack
     (slackTarget : Target) (hslackMem : slackTarget ∈ targets)
     (hslack : (∑ source ∈ sources, weight source slackTarget) < 1) :
     sources.card < targets.card := by
-  classical
-  let load := fun target => ∑ source ∈ sources, weight source target
-  have hsourceSum : (sources.card : Real) =
-      ∑ source ∈ sources, ∑ target ∈ targets, weight source target := by
+  have hcard : (#sources : ℝ) < #targets :=
     calc
-      (sources.card : Real) = ∑ _source ∈ sources, (1 : Real) := by simp
-      _ = ∑ source ∈ sources,
-          ∑ target ∈ targets, weight source target := by
-        apply Finset.sum_congr rfl
-        intro source hsourceMem
-        exact (hsource source hsourceMem).symm
-  have hother : (∑ target ∈ targets.erase slackTarget, load target) ≤
-      ((targets.erase slackTarget).card : Real) := by
-    calc
-      (∑ target ∈ targets.erase slackTarget, load target) ≤
-          ∑ _target ∈ targets.erase slackTarget, (1 : Real) := by
-        apply Finset.sum_le_sum
-        intro target htargetMem
-        exact htarget target (Finset.mem_of_mem_erase htargetMem)
-      _ = ((targets.erase slackTarget).card : Real) := by simp
-  have hloadLt : (∑ target ∈ targets, load target) <
-      (targets.card : Real) := by
-    have hsplit := Finset.sum_erase_add
-      targets (fun target => load target) hslackMem
-    have hcardNat : (targets.erase slackTarget).card + 1 = targets.card :=
-      Finset.card_erase_add_one hslackMem
-    have hcardReal : ((targets.erase slackTarget).card : Real) + 1 =
-        (targets.card : Real) := by
-      exact_mod_cast hcardNat
-    rw [← hsplit]
-    exact (add_lt_add_of_le_of_lt hother hslack).trans_eq hcardReal
-  have hcardReal : (sources.card : Real) < targets.card := by
-    rw [hsourceSum, Finset.sum_comm]
-    exact hloadLt
-  exact_mod_cast hcardReal
+      (#sources : ℝ) = ∑ source ∈ sources, ∑ target ∈ targets, weight source target := by
+        simp [sum_congr rfl hsource]
+      _ = ∑ target ∈ targets, ∑ source ∈ sources, weight source target := sum_comm
+      _ < ∑ _target ∈ targets, 1 := sum_lt_sum htarget ⟨slackTarget, hslackMem, hslack⟩
+      _ = #targets := by simp
+  exact_mod_cast hcard

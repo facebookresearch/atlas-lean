@@ -1,6 +1,6 @@
 # Dynamic rational inattention
 
-An agent who pays for information in every period at a cost proportional to the mutual information between her signals and the history of states behaves as a dynamic logit chooser whose payoffs include an endogenous term $\log q_t(a_t \mid a^{t-1}, y^{t-1})$: a predisposition toward actions she takes often at that point of the decision tree. The optimal predispositions equal her average behavior there.
+An agent who pays for information in every period at a cost proportional to the mutual information between her signals and the history of states behaves as a dynamic logit chooser whose payoffs include an endogenous term $\log q_t(a_t \mid a^{t-1}, y^{t-1})$: a predisposition toward actions she takes often at that point of the decision tree. At points that are reached with positive probability and have positive discount weight, the optimal predispositions equal her average behavior there.
 
 ## Idea
 

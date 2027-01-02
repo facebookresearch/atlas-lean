@@ -55,120 +55,6 @@ noncomputable def lyapunovRange {α : Type*} [MeasurableSpace α] {E : Type*}
     Set E :=
   { y | ∃ (s : Set α), MeasurableSet s ∧ y = ∫ x in s, f x ∂μ }
 
-private theorem isAtomless_exists_pieces_aux {α : Type*} [MeasurableSpace α]
-    {μ : Measure α} [IsFiniteMeasure μ] (hA : IsAtomless μ)
-    {V : Set α} (hV : MeasurableSet V) {n : ℕ} (hn : 0 < n) :
-    ∀ m, m ≤ n →
-      ∃ A : Fin m → Set α, (∀ i, MeasurableSet (A i)) ∧
-        (∀ i, A i ⊆ V) ∧ Pairwise (fun i j => Disjoint (A i) (A j)) ∧
-        (∀ i, μ (A i) = μ V / (n : ENNReal)) := by
-  intro m
-  induction m with
-  | zero =>
-    intro _
-    refine ⟨Fin.elim0, ?_, ?_, ?_, ?_⟩
-    · intro i
-      exact Fin.elim0 i
-    · intro i
-      exact Fin.elim0 i
-    · intro i
-      exact Fin.elim0 i
-    · intro i
-      exact Fin.elim0 i
-  | succ m ih =>
-    intro hm
-    have hm' : m ≤ n := Nat.le_of_succ_le hm
-    obtain ⟨A, hmeas, hsub, hpair, hmeas_eq⟩ := ih hm'
-    have hUmeas : MeasurableSet (⋃ i, A i) := MeasurableSet.iUnion hmeas
-    have hUsub : (⋃ i, A i) ⊆ V := Set.iUnion_subset hsub
-    have hUsum : μ (⋃ i, A i)
-        = (m : ENNReal) * (μ V / (n : ENNReal)) := by
-      have hd : PairwiseDisjoint
-          ((Finset.univ : Finset (Fin m)) : Set (Fin m)) A := by
-        intro i _ j _ hij
-        exact hpair hij
-      have hbi := measure_biUnion_finset (μ := μ) hd (fun b _ => hmeas b)
-      have hunion : (⋃ b ∈ (Finset.univ : Finset (Fin m)), A b)
-          = ⋃ b, A b := by
-        simp
-      rw [hunion] at hbi
-      rw [hbi]
-      simp only [hmeas_eq]
-      rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin,
-        nsmul_eq_mul]
-    have hRmeas : MeasurableSet (V \ ⋃ i, A i) := hV.diff hUmeas
-    have hinter : μ (V ∩ (⋃ i, A i)) + μ (V \ ⋃ i, A i) = μ V :=
-      measure_inter_add_sdiff V hUmeas
-    have hcap : V ∩ (⋃ i, A i) = ⋃ i, A i :=
-      Set.inter_eq_self_of_subset_right hUsub
-    rw [hcap] at hinter
-    have hfinU : μ (⋃ i, A i) ≠ ⊤ := (measure_lt_top μ _).ne
-    have hn0 : (n : ENNReal) ≠ 0 := by exact_mod_cast ne_of_gt hn
-    have hntop : (n : ENNReal) ≠ ⊤ := ENNReal.natCast_ne_top n
-    have hcancel : (n : ENNReal) * (μ V / (n : ENNReal)) = μ V := by
-      rw [mul_comm]
-      exact ENNReal.div_mul_cancel hn0 hntop
-    have hmul_le : ((m + 1 : ℕ) : ENNReal) * (μ V / (n : ENNReal))
-        ≤ μ V := by
-      have hcast : ((m + 1 : ℕ) : ENNReal) ≤ (n : ENNReal) := by
-        exact_mod_cast hm
-      calc ((m + 1 : ℕ) : ENNReal) * (μ V / (n : ENNReal))
-          ≤ (n : ENNReal) * (μ V / (n : ENNReal)) :=
-            mul_le_mul_of_nonneg_right hcast zero_le
-        _ = μ V := hcancel
-    have hadd : μ (⋃ i, A i) + μ V / (n : ENNReal) ≤ μ V := by
-      rw [hUsum]
-      have hexpand : ((m + 1 : ℕ) : ENNReal) * (μ V / (n : ENNReal))
-          = (m : ENNReal) * (μ V / (n : ENNReal))
-            + μ V / (n : ENNReal) := by
-        rw [Nat.cast_add, Nat.cast_one, add_mul, one_mul]
-      rw [← hexpand]
-      exact hmul_le
-    have hq_le : μ V / (n : ENNReal) ≤ μ (V \ ⋃ i, A i) := by
-      have hadd2 : μ (⋃ i, A i) + μ V / (n : ENNReal)
-          ≤ μ (⋃ i, A i) + μ (V \ ⋃ i, A i) := by
-        rw [hinter]
-        exact hadd
-      exact (ENNReal.add_le_add_iff_left hfinU).mp hadd2
-    obtain ⟨B, hBsub, hBmeas, hBeq⟩ :=
-      isAtomless_exists_subset_measure_eq hA hRmeas hq_le
-    have hBsubV : B ⊆ V := hBsub.trans Set.sdiff_subset
-    have hdisjR : Disjoint (V \ ⋃ i, A i) (⋃ i, A i) :=
-      Set.disjoint_left.mpr (fun x hx => hx.2)
-    have hBdisj : ∀ k : Fin m, Disjoint B (A k) := by
-      intro k
-      exact hdisjR.mono hBsub (Set.subset_iUnion (fun k => A k) k)
-    refine ⟨Fin.cons B A, ?_, ?_, ?_, ?_⟩
-    · intro i
-      obtain rfl | ⟨k, rfl⟩ := Fin.eq_zero_or_eq_succ i
-      · rw [Fin.cons_zero]
-        exact hBmeas
-      · rw [Fin.cons_succ]
-        exact hmeas k
-    · intro i
-      obtain rfl | ⟨k, rfl⟩ := Fin.eq_zero_or_eq_succ i
-      · rw [Fin.cons_zero]
-        exact hBsubV
-      · rw [Fin.cons_succ]
-        exact hsub k
-    · intro i j hij
-      obtain rfl | ⟨i', rfl⟩ := Fin.eq_zero_or_eq_succ i
-      · obtain rfl | ⟨j', rfl⟩ := Fin.eq_zero_or_eq_succ j
-        · exact absurd rfl hij
-        · rw [Fin.cons_zero, Fin.cons_succ]
-          exact hBdisj j'
-      · obtain rfl | ⟨j', rfl⟩ := Fin.eq_zero_or_eq_succ j
-        · rw [Fin.cons_succ, Fin.cons_zero]
-          exact (hBdisj i').symm
-        · rw [Fin.cons_succ, Fin.cons_succ]
-          exact hpair (fun h => hij (congrArg Fin.succ h))
-    · intro i
-      obtain rfl | ⟨k, rfl⟩ := Fin.eq_zero_or_eq_succ i
-      · rw [Fin.cons_zero]
-        exact hBeq
-      · rw [Fin.cons_succ]
-        exact hmeas_eq k
-
 /-- N4 (equipartition): a measurable set splits into `n` disjoint pieces of equal
 real measure. -/
 private theorem isAtomless_exists_equipartition {α : Type*} [MeasurableSpace α]
@@ -177,8 +63,11 @@ private theorem isAtomless_exists_equipartition {α : Type*} [MeasurableSpace α
     ∃ A : Fin n → Set α, (∀ i, MeasurableSet (A i)) ∧
       (∀ i, A i ⊆ V) ∧ Pairwise (fun i j => Disjoint (A i) (A j)) ∧
       (∀ i, μ.real (A i) = μ.real V / (n : ℝ)) := by
-  obtain ⟨A, hmeas, hsub, hpair, hmeas_eq⟩ :=
-    isAtomless_exists_pieces_aux hA hV hn n le_rfl
+  have hn0 : (n : ENNReal) ≠ 0 := by exact_mod_cast ne_of_gt hn
+  have hle : (n : ENNReal) * (μ V / (n : ENNReal)) ≤ μ V := by
+    rw [mul_comm, ENNReal.div_mul_cancel hn0 (ENNReal.natCast_ne_top n)]
+  obtain ⟨A, hsub, hmeas, hmeas_eq, hpair⟩ :=
+    isAtomless_exists_disjoint_subsets hA n hV hle
   refine ⟨A, hmeas, hsub, hpair, ?_⟩
   intro i
   simp only [measureReal_def, hmeas_eq i, ENNReal.toReal_div,
@@ -339,108 +228,43 @@ private theorem bangBang_step_aux {α : Type*} [MeasurableSpace α]
     rcases hc with rfl | rfl
     · exact absurd hx''.1 (lt_irrefl 0)
     · exact absurd hx''.2 (lt_irrefl 1)
-  have hAisub : A i ⊆ bangBangUndecided g := (hAsub i).trans hVU
-  have hdiff : μ.real (bangBangUndecided g \ A i)
-      = μ.real (bangBangUndecided g) - μ.real (A i) :=
-    measureReal_sdiff hAisub (hAmeas i)
-  have hmono2 : μ.real (bangBangUndecided g')
-      ≤ μ.real (bangBangUndecided g \ A i) :=
-    measureReal_mono hsub2
-  have hAeqi : μ.real (A i) = μ.real V / ((d : ℝ) + 1) := by
-    have h := hAeq i
-    have hDn : ((d + 1 : ℕ) : ℝ) = (d : ℝ) + 1 := by push_cast; ring
-    rw [hDn] at h
-    exact h
-  have hnn : (0 : ℝ) ≤ (d : ℝ) := Nat.cast_nonneg _
-  have hDpos : (0 : ℝ) < (d : ℝ) + 1 := by linarith
-  have hD2pos : (0 : ℝ) < 2 * ((d : ℝ) + 1) := by linarith
-  have hWdiv : μ.real (bangBangUndecided g) / (2 * ((d : ℝ) + 1))
-      ≤ μ.real V / ((d : ℝ) + 1) := by
-    rw [div_le_div_iff₀ hD2pos hDpos]
-    have h2 : μ.real (bangBangUndecided g) ≤ 2 * μ.real V := by
-      linarith [hVbig]
-    have hmul := mul_le_mul_of_nonneg_right h2 (le_of_lt hDpos)
-    have heq : (2 * μ.real V) * ((d : ℝ) + 1)
-        = μ.real V * (2 * ((d : ℝ) + 1)) := by ring
-    rwa [heq] at hmul
-  have hexpand : (1 - 1 / (2 * ((d : ℝ) + 1)))
-        * μ.real (bangBangUndecided g)
-      = μ.real (bangBangUndecided g)
-        - μ.real (bangBangUndecided g) / (2 * ((d : ℝ) + 1)) := by
-    rw [sub_mul, one_mul]
-    congr 1
-    rw [div_mul_eq_mul_div, one_mul]
   have hshrink : μ.real (bangBangUndecided g')
       ≤ (1 - 1 / (2 * ((d : ℝ) + 1)))
         * μ.real (bangBangUndecided g) := by
-    calc μ.real (bangBangUndecided g')
-        ≤ μ.real (bangBangUndecided g \ A i) := hmono2
-      _ = μ.real (bangBangUndecided g) - μ.real (A i) := hdiff
-      _ = μ.real (bangBangUndecided g) - μ.real V / ((d : ℝ) + 1) := by
-          rw [hAeqi]
-      _ ≤ μ.real (bangBangUndecided g)
-            - μ.real (bangBangUndecided g) / (2 * ((d : ℝ) + 1)) := by
-          linarith [hWdiv]
-      _ = (1 - 1 / (2 * ((d : ℝ) + 1)))
-            * μ.real (bangBangUndecided g) := hexpand.symm
-  have hscal_meas : ∀ j, Measurable
-      (fun x => b j * (A j).indicator ψ x) := by
-    intro j
-    exact (hψmeas.indicator (hAmeas j)).const_mul (b j)
-  have hscal_bound : ∀ j, ∀ x, |b j * (A j).indicator ψ x| ≤ 1 := by
-    intro j x
-    by_cases hx : x ∈ A j
-    · rw [Set.indicator_of_mem hx _]
-      have h1 : |b j| ≤ 1 := hb01 j
-      have h2 : |ψ x| ≤ 1 := hψbound x
-      rw [abs_mul]
-      exact (mul_le_of_le_one_left (abs_nonneg _) h1).trans h2
-    · rw [Set.indicator_of_notMem hx _, mul_zero, abs_zero]
-      exact zero_le_one
-  have hpiece_int : ∀ j, Integrable
-      (fun x => (b j * (A j).indicator ψ x) • f x) μ := by
-    intro j
-    have h1 : AEStronglyMeasurable
-        (fun x => b j * (A j).indicator ψ x) μ :=
-      (hscal_meas j).aestronglyMeasurable
-    have h2 : ∀ᵐ x ∂μ, ‖b j * (A j).indicator ψ x‖ ≤ 1 :=
-      Eventually.of_forall (fun x => by
-        rw [Real.norm_eq_abs]
-        exact hscal_bound j x)
-    exact hf.bdd_smul 1 h1 h2
-  have hg_int : Integrable (fun x => g x • f x) μ := by
-    have h1 : AEStronglyMeasurable g μ := hgmeas.aestronglyMeasurable
-    have h2 : ∀ᵐ x ∂μ, ‖g x‖ ≤ 1 := Eventually.of_forall (fun x => by
+    refine (measureReal_mono hsub2).trans ?_
+    rw [measureReal_sdiff ((hAsub i).trans hVU) (hAmeas i), hAeq i, Nat.cast_add,
+      Nat.cast_one, sub_mul, one_mul, div_mul_eq_mul_div, one_mul, ← div_div]
+    exact sub_le_sub le_rfl (div_le_div_of_nonneg_right hVbig
+      (add_nonneg (Nat.cast_nonneg d) zero_le_one))
+  have hψ_int : Integrable (fun x => ψ x • f x) μ :=
+    hf.bdd_smul 1 hψmeas.aestronglyMeasurable (Eventually.of_forall fun x => by
       rw [Real.norm_eq_abs]
-      have hx := hg01 x
-      exact abs_le.mpr ⟨by have h0 := hx.1; linarith, hx.2⟩)
-    exact hf.bdd_smul 1 h1 h2
-  have hfun : (fun x => g' x • f x)
-      = fun x => g x • f x
-        + ∑ j, ((b j * (A j).indicator ψ x) • f x) := by
+      exact hψbound x)
+  have hg_int : Integrable (fun x => g x • f x) μ :=
+    hf.bdd_smul 1 hgmeas.aestronglyMeasurable (Eventually.of_forall fun x => by
+      rw [Real.norm_of_nonneg (hg01 x).1]
+      exact (hg01 x).2)
+  have hpiece_int : ∀ j, Integrable
+      (fun x => b j • (A j).indicator (fun y => ψ y • f y) x) μ :=
+    fun j => (hψ_int.indicator (hAmeas j)).smul (b j)
+  have hfun : (fun x => g' x • f x) = fun x => g x • f x +
+      ∑ j, b j • (A j).indicator (fun y => ψ y • f y) x := by
     funext x
-    rw [hg'apply x, add_smul, Finset.sum_smul]
-  have hpiece_fun : ∀ j, (fun x => ((b j * (A j).indicator ψ x)) • f x)
-      = fun x => b j • ((A j).indicator (fun x => ψ x • f x) x) := by
-    intro j
-    funext x
-    by_cases hx : x ∈ A j
-    · rw [Set.indicator_of_mem hx _, Set.indicator_of_mem hx _, mul_smul]
-    · rw [Set.indicator_of_notMem hx _, Set.indicator_of_notMem hx _,
-        mul_zero, zero_smul, smul_zero]
-  have hpiece_int_eq : ∀ j, (∫ x, ((b j * (A j).indicator ψ x)) • f x ∂μ)
-      = b j • (∫ x in A j, ψ x • f x ∂μ) := by
-    intro j
-    rw [hpiece_fun j, integral_smul, integral_indicator (hAmeas j)]
-  have hsum_int : Integrable
-      (fun x => ∑ j, ((b j * (A j).indicator ψ x) • f x)) μ :=
-    integrable_finsetSum Finset.univ (fun j _ => hpiece_int j)
-  have hint : (∫ x, g' x • f x ∂μ) = ∫ x, g x • f x ∂μ := by
-    rw [hfun, integral_add hg_int hsum_int,
-      integral_finsetSum _ (fun j _ => hpiece_int j)]
-    simp only [hpiece_int_eq]
-    rw [hbsum, add_zero]
-  exact ⟨g', hg'meas, hg'01, hfreeze, hUU, hint, hshrink⟩
+    simp only [hg'apply, add_smul, Finset.sum_smul, mul_smul, ← Set.indicator_smul_apply_left]
+  refine ⟨g', hg'meas, hg'01, hfreeze, hUU, ?_, hshrink⟩
+  rw [hfun, integral_add hg_int (integrable_finsetSum _ (fun j _ => hpiece_int j)),
+    integral_finsetSum _ (fun j _ => hpiece_int j)]
+  simp only [integral_smul, integral_indicator (hAmeas _), hbsum, add_zero]
+
+/-- For real numbers `u`, `ψ` and `b`, if `|ψ| ≤ min u (1 - u)` and `-1 ≤ b ≤ 1`, then
+`u + b * ψ` lies in the unit interval. -/
+private lemma bangBang_perturb_mem_Icc {u ψ b : ℝ} (hψ : |ψ| ≤ min u (1 - u))
+    (hb : b ∈ Set.Icc (-1 : ℝ) 1) : u + b * ψ ∈ Set.Icc (0 : ℝ) 1 := by
+  have h : |b * ψ| ≤ min u (1 - u) := by
+    rw [abs_mul]
+    exact (mul_le_of_le_one_left (abs_nonneg _) (abs_le.mpr hb)).trans hψ
+  obtain ⟨hlo, hhi⟩ := le_min_iff.mp h
+  exact ⟨by linarith [(abs_le.mp hlo).1], by linarith [(abs_le.mp hhi).2]⟩
 
 /-- N6 (bang-bang step): one perturbation shrinking the undecided set while
 preserving the integral. -/
@@ -457,101 +281,33 @@ private theorem bangBang_step {α : Type*} [MeasurableSpace α]
       μ.real (bangBangUndecided g')
         ≤ (1 - 1 / (2 * ((d : ℝ) + 1)))
           * μ.real (bangBangUndecided g) := by
-  by_cases hU0 : μ.real (bangBangUndecided g) = 0
-  · refine ⟨g, hgmeas, hg01, fun x _ => rfl, le_rfl, rfl, ?_⟩
-    rw [hU0, mul_zero]
-  · have hUmeas := bangBangUndecided_measurable hgmeas
-    set V1 : Set α := bangBangUndecided g ∩ { x | g x ≤ 1 / 2 } with hV1def
-    set V2 : Set α := bangBangUndecided g ∩ { x | 1 / 2 < g x } with hV2def
-    have hV1meas : MeasurableSet V1 := by
-      rw [hV1def]
-      exact hUmeas.inter (measurableSet_le hgmeas measurable_const)
-    have hV2meas : MeasurableSet V2 := by
-      rw [hV2def]
-      exact hUmeas.inter (measurableSet_lt measurable_const hgmeas)
-    have hV1sub : V1 ⊆ bangBangUndecided g := by
-      rw [hV1def]
-      exact Set.inter_subset_left
-    have hV2sub : V2 ⊆ bangBangUndecided g := by
-      rw [hV2def]
-      exact Set.inter_subset_left
-    have hcover : bangBangUndecided g ⊆ V1 ∪ V2 := by
-      intro x hx
-      by_cases hle : g x ≤ 1 / 2
-      · left
-        rw [hV1def]
-        exact ⟨hx, hle⟩
-      · right
-        rw [hV2def]
-        exact ⟨hx, lt_of_not_ge hle⟩
-    have hunle : μ.real (bangBangUndecided g) ≤ μ.real V1 + μ.real V2 := by
-      calc μ.real (bangBangUndecided g) ≤ μ.real (V1 ∪ V2) :=
-            measureReal_mono hcover
-        _ ≤ μ.real V1 + μ.real V2 := measureReal_union_le _ _
-    have hsplit : μ.real (bangBangUndecided g) / 2 ≤ μ.real V1 ∨
-        μ.real (bangBangUndecided g) / 2 ≤ μ.real V2 := by
-      by_contra hcon
-      push Not at hcon
-      obtain ⟨h1, h2⟩ := hcon
-      linarith [hunle]
-    rcases hsplit with hbig | hbig
-    · refine bangBang_step_aux hA f hf d hd g hgmeas hg01 V1 hV1meas hV1sub
-        hbig g hgmeas ?_ 0 (Or.inl rfl) ?_ ?_
-      · intro x
-        have hx := hg01 x
-        exact abs_le.mpr ⟨by have h0 := hx.1; linarith, hx.2⟩
-      · intro x hxV b hb
-        rw [hV1def] at hxV
-        have hxU : x ∈ bangBangUndecided g := hxV.1
-        have hxhalf : g x ≤ 1 / 2 := hxV.2
-        have hx' : 0 < g x ∧ g x < 1 := hxU
-        have hb' : (-1 : ℝ) ≤ b ∧ b ≤ 1 := hb
-        have heq : g x + b * g x = g x * (1 + b) := by ring
-        rw [heq]
-        refine ⟨?_, ?_⟩
-        · apply mul_nonneg (le_of_lt hx'.1)
-          linarith [hb'.1]
-        · have h1b : (0 : ℝ) ≤ 1 + b := by linarith [hb'.1]
-          have h2b : 1 + b ≤ 2 := by linarith [hb'.2]
-          calc g x * (1 + b) ≤ (1 / 2) * (1 + b) :=
-                mul_le_mul_of_nonneg_right hxhalf h1b
-            _ ≤ (1 / 2) * 2 :=
-                mul_le_mul_of_nonneg_left h2b (by norm_num)
-            _ = 1 := by norm_num
-      · intro x _
-        exact sub_self (g x)
-    · refine bangBang_step_aux hA f hf d hd g hgmeas hg01 V2 hV2meas hV2sub
-        hbig (fun x => g x - 1) (hgmeas.sub measurable_const) ?_ 1
-        (Or.inr rfl) ?_ ?_
-      · intro x
-        have hx := hg01 x
-        exact abs_le.mpr
-          ⟨by have h0 := hx.1; linarith, by have h1 := hx.2; linarith⟩
-      · intro x hxV b hb
-        rw [hV2def] at hxV
-        have hxU : x ∈ bangBangUndecided g := hxV.1
-        have hxhalf : 1 / 2 < g x := hxV.2
-        have hx' : 0 < g x ∧ g x < 1 := hxU
-        have hb' : (-1 : ℝ) ≤ b ∧ b ≤ 1 := hb
-        have hnn : (0 : ℝ) ≤ 1 - g x := by linarith [hx'.2]
-        have h1 : b * (g x - 1) ≤ 1 - g x := by
-          have heq : b * (g x - 1) = (-b) * (1 - g x) := by ring
-          have hnb : -b ≤ 1 := by linarith [hb'.1]
-          calc b * (g x - 1) = (-b) * (1 - g x) := heq
-            _ ≤ 1 * (1 - g x) := mul_le_mul_of_nonneg_right hnb hnn
-            _ = 1 - g x := one_mul _
-        have h2 : -(1 - g x) ≤ b * (g x - 1) := by
-          have heq : b * (g x - 1) = (-b) * (1 - g x) := by ring
-          have hnb : (-1 : ℝ) ≤ -b := by linarith [hb'.2]
-          have hle : (-1) * (1 - g x) ≤ (-b) * (1 - g x) :=
-            mul_le_mul_of_nonneg_right hnb hnn
-          rw [heq]
-          linarith [hle]
-        refine ⟨?_, ?_⟩
-        · linarith [h2, hxhalf]
-        · linarith [h1]
-      · intro x _
-        ring
+  let L := { x | g x ≤ 1 / 2 }
+  have hL : MeasurableSet L := measurableSet_le hgmeas measurable_const
+  have hU := bangBangUndecided_measurable hgmeas
+  by_cases hbig : μ.real (bangBangUndecided g) / 2 ≤ μ.real (bangBangUndecided g ∩ L)
+  · refine bangBang_step_aux hA f hf d hd g hgmeas hg01 _ (hU.inter hL) inter_subset_left
+      hbig g hgmeas ?_ 0 (Or.inl rfl) ?_ (fun x _ => sub_self _)
+    · intro x
+      rw [abs_of_nonneg (hg01 x).1]
+      exact (hg01 x).2
+    · intro x hx b hb
+      have hxL : g x ≤ 1 / 2 := hx.2
+      apply bangBang_perturb_mem_Icc _ hb
+      rw [abs_of_nonneg (hg01 x).1]
+      exact le_min le_rfl (by linarith)
+  · have hlarge : μ.real (bangBangUndecided g) / 2 ≤ μ.real (bangBangUndecided g \ L) := by
+      linarith [measureReal_inter_add_sdiff (μ := μ) (s := bangBangUndecided g) hL]
+    refine bangBang_step_aux hA f hf d hd g hgmeas hg01 _ (hU.diff hL) sdiff_subset
+      hlarge (fun x => g x - 1) (hgmeas.sub measurable_const) ?_ 1 (Or.inr rfl) ?_
+      (fun x _ => sub_sub_cancel _ _)
+    · intro x
+      rw [abs_of_nonpos (sub_nonpos.mpr (hg01 x).2), neg_sub]
+      exact sub_le_self _ (hg01 x).1
+    · intro x hx b hb
+      have hxL : 1 / 2 < g x := lt_of_not_ge hx.2
+      apply bangBang_perturb_mem_Icc _ hb
+      rw [abs_of_nonpos (sub_nonpos.mpr (hg01 x).2), neg_sub]
+      exact le_min (by linarith) le_rfl
 
 /-- N7 (bang-bang principle): every relaxed control is realized by a set. -/
 private theorem exists_set_integral_eq_integral_smul {α : Type*}
@@ -661,13 +417,8 @@ private theorem exists_set_integral_eq_integral_smul {α : Type*}
     have hle : μ.real (⋂ n, bangBangUndecided (seq n).1) ≤ 0 :=
       le_of_tendsto_of_tendsto' tendsto_const_nhds hpow hNle
     exact le_antisymm hle measureReal_nonneg
-  have hN0' : μ (⋂ n, bangBangUndecided (seq n).1) = 0 := by
-    rw [measureReal_def] at hN0
-    have hfin : μ (⋂ n, bangBangUndecided (seq n).1) ≠ ⊤ :=
-      (measure_lt_top μ _).ne
-    rcases (ENNReal.toReal_eq_zero_iff _).mp hN0 with h | h
-    · exact h
-    · exact absurd h hfin
+  have hN0' : μ (⋂ n, bangBangUndecided (seq n).1) = 0 :=
+    (measureReal_eq_zero_iff (measure_ne_top μ _)).mp hN0
   have hae : ∀ᵐ x ∂μ, x ∉ ⋂ n, bangBangUndecided (seq n).1 :=
     compl_mem_ae_iff.mpr hN0'
   have hfrwd : ∀ m k, k ≤ m → ∀ x,
@@ -756,30 +507,15 @@ private theorem exists_set_integral_eq_integral_smul {α : Type*}
         have e2 : s.indicator f x = 0 := Set.indicator_of_notMem hxns _
         rw [h0, e2, zero_smul]
       · exact absurd h1' h1
-  have hFint : ∀ n, Integrable (fun x => (seq n).1 x • f x) μ := by
-    intro n
-    have h1 : AEStronglyMeasurable (seq n).1 μ :=
-      (seq n).2.1.aestronglyMeasurable
-    have h2 : ∀ᵐ x ∂μ, ‖(seq n).1 x‖ ≤ 1 :=
-      Eventually.of_forall (fun x => by
-        rw [Real.norm_eq_abs]
-        have hx := (seq n).2.2 x
-        exact abs_le.mpr ⟨by have h0 := hx.1; linarith, hx.2⟩)
-    exact hf.bdd_smul 1 h1 h2
   have hFmeas : ∀ n, AEStronglyMeasurable
       (fun x => (seq n).1 x • f x) μ :=
-    fun n => (hFint n).aestronglyMeasurable
+    fun n => (seq n).2.1.aestronglyMeasurable.smul hf.aestronglyMeasurable
   have hbound : ∀ n, ∀ᵐ x ∂μ, ‖(seq n).1 x • f x‖ ≤ ‖f x‖ := by
     intro n
-    apply Eventually.of_forall
-    intro x
-    rw [norm_smul, Real.norm_eq_abs]
-    have h1 : |(seq n).1 x| ≤ 1 := by
-      have hx := (seq n).2.2 x
-      exact abs_le.mpr ⟨by have h0 := hx.1; linarith, hx.2⟩
-    calc |(seq n).1 x| * ‖f x‖ ≤ 1 * ‖f x‖ :=
-          mul_le_mul_of_nonneg_right h1 (norm_nonneg _)
-      _ = ‖f x‖ := one_mul _
+    refine Eventually.of_forall fun x => ?_
+    have hx := (seq n).2.2 x
+    rw [norm_smul, Real.norm_of_nonneg hx.1]
+    exact mul_le_of_le_one_left (norm_nonneg _) hx.2
   have hlim_ae : ∀ᵐ x ∂μ, Tendsto (fun m => (seq m).1 x • f x) atTop
       (𝓝 (s.indicator f x)) := by
     filter_upwards [hae] with x hxN
@@ -953,82 +689,24 @@ private theorem lyapunovRange_convex {α : Type*} [MeasurableSpace α]
   have hgmeas : Measurable g := by
     rw [hgdef]
     exact (measurable_const.mul h1meas).add (measurable_const.mul h2meas)
-  have h1le : ∀ x, s1.indicator (1 : α → ℝ) x ≤ 1 := by
-    intro x
-    by_cases hx : x ∈ s1
-    · rw [Set.indicator_of_mem hx, Pi.one_apply]
-    · rw [Set.indicator_of_notMem hx]
-      exact zero_le_one
-  have h2le : ∀ x, s2.indicator (1 : α → ℝ) x ≤ 1 := by
-    intro x
-    by_cases hx : x ∈ s2
-    · rw [Set.indicator_of_mem hx, Pi.one_apply]
-    · rw [Set.indicator_of_notMem hx]
-      exact zero_le_one
-  have h1nn : ∀ x, 0 ≤ s1.indicator (1 : α → ℝ) x := by
-    intro x
-    by_cases hx : x ∈ s1
-    · rw [Set.indicator_of_mem hx]
-      exact zero_le_one
-    · rw [Set.indicator_of_notMem hx]
-  have h2nn : ∀ x, 0 ≤ s2.indicator (1 : α → ℝ) x := by
-    intro x
-    by_cases hx : x ∈ s2
-    · rw [Set.indicator_of_mem hx]
-      exact zero_le_one
-    · rw [Set.indicator_of_notMem hx]
   have hg01 : ∀ x, g x ∈ Set.Icc (0 : ℝ) 1 := by
     intro x
-    simp only [hgdef]
-    constructor
-    · have h1 : 0 ≤ a * (s1.indicator (1 : α → ℝ) x) :=
-        mul_nonneg ha (h1nn x)
-      have h2 : 0 ≤ b * (s2.indicator (1 : α → ℝ) x) :=
-        mul_nonneg hb (h2nn x)
-      linarith
-    · have h1 : a * (s1.indicator (1 : α → ℝ) x) ≤ a * 1 :=
-        mul_le_mul_of_nonneg_left (h1le x) ha
-      have h2 : b * (s2.indicator (1 : α → ℝ) x) ≤ b * 1 :=
-        mul_le_mul_of_nonneg_left (h2le x) hb
-      linarith [hab]
+    have hmem (s : Set α) : s.indicator (1 : α → ℝ) x ∈ Set.Icc (0 : ℝ) 1 :=
+      ⟨Set.indicator_apply_nonneg (fun _ => zero_le_one),
+        Set.indicator_apply_le' (fun _ => le_rfl) (fun _ => zero_le_one)⟩
+    exact convex_Icc (𝕜 := ℝ) _ _ (hmem s1) (hmem s2) ha hb hab
   obtain ⟨s, hs, hseq⟩ :=
     exists_set_integral_eq_integral_smul hA f hf g hgmeas hg01
-  refine ⟨s, hs, ?_⟩
-  rw [hseq]
-  have hF1 : (fun x => s1.indicator (1 : α → ℝ) x • f x) = s1.indicator f := by
-    funext x
-    by_cases hx : x ∈ s1
-    · rw [Set.indicator_of_mem hx, Set.indicator_of_mem hx, Pi.one_apply, one_smul]
-    · rw [Set.indicator_of_notMem hx, Set.indicator_of_notMem hx, zero_smul]
-  have hF2 : (fun x => s2.indicator (1 : α → ℝ) x • f x) = s2.indicator f := by
-    funext x
-    by_cases hx : x ∈ s2
-    · rw [Set.indicator_of_mem hx, Set.indicator_of_mem hx, Pi.one_apply, one_smul]
-    · rw [Set.indicator_of_notMem hx, Set.indicator_of_notMem hx, zero_smul]
-  have hint1 : Integrable (fun x => s1.indicator (1 : α → ℝ) x • f x) μ := by
-    rw [hF1]
-    exact hf.indicator hs1
-  have hint2 : Integrable (fun x => s2.indicator (1 : α → ℝ) x • f x) μ := by
-    rw [hF2]
-    exact hf.indicator hs2
   have hfun : (fun x => g x • f x) = fun x =>
-      a • (s1.indicator (1 : α → ℝ) x • f x) +
-      b • (s2.indicator (1 : α → ℝ) x • f x) := by
+      a • s1.indicator f x + b • s2.indicator f x := by
     funext x
-    simp only [hgdef]
-    rw [add_smul, mul_smul, mul_smul]
-  have hint1' : Integrable (fun x => a • (s1.indicator (1 : α → ℝ) x • f x)) μ :=
-    hint1.smul a
-  have hint2' : Integrable (fun x => b • (s2.indicator (1 : α → ℝ) x • f x)) μ :=
-    hint2.smul b
-  rw [hfun, integral_add hint1' hint2', integral_smul a _, integral_smul b _]
-  have he1 : (∫ x, s1.indicator (1 : α → ℝ) x • f x ∂μ) = ∫ x in s1, f x ∂μ := by
-    rw [hF1]
-    exact integral_indicator hs1
-  have he2 : (∫ x, s2.indicator (1 : α → ℝ) x • f x ∂μ) = ∫ x in s2, f x ∂μ := by
-    rw [hF2]
-    exact integral_indicator hs2
-  rw [he1, he2]
+    simp only [hgdef, add_smul, mul_smul, ← Set.indicator_smul_apply_left, Pi.one_apply,
+      one_smul]
+  refine ⟨s, hs, ?_⟩
+  rw [hseq, hfun, integral_add, integral_smul, integral_smul, integral_indicator hs1,
+    integral_indicator hs2]
+  · exact (hf.indicator hs1).smul a
+  · exact (hf.indicator hs2).smul b
 
 /-- N12: integrals over sets where an integrable weight is small are small. -/
 private theorem lyapunov_tendsto_setIntegral_zero_of_weight {α : Type*}

@@ -27,27 +27,31 @@ private def puzzle : JigsawPuzzleInstance := ([a, b], 1, 2)
 private def cert : List (ℕ × ℕ × ℕ × ℕ) := [(0, 1, 0, 0), (1, 0, 0, 1)]
 
 -- Rotating the first piece brings its tab against the second piece's pocket.
-#guard verify (bitEncode puzzle, bitEncode cert)
+#guard verify (puzzle, cert)
+
+-- Swapping the pieces works with three turns of the first piece, but four is out of range.
+#guard verify (puzzle, [(1, 2, 0, 0), (0, 3, 0, 1)])
+#guard !verify (puzzle, [(1, 2, 0, 0), (0, 4, 0, 1)])
 
 -- A tab on the boundary is rejected even when there are no adjacent pieces.
-#guard !verify (bitEncode (([a], 1, 1) : JigsawPuzzleInstance),
-  bitEncode ([(0, 0, 0, 0)] : List (ℕ × ℕ × ℕ × ℕ)))
+#guard !verify (([a], 1, 1), [(0, 0, 0, 0)])
 
 -- Rotating the first piece twice brings its tab to the bottom of the upper row.
 private def verticalPuzzle : JigsawPuzzleInstance := ([a, ((2, 5), f, f, f)], 2, 1)
-#guard verify (bitEncode verticalPuzzle,
-  bitEncode ([(0, 2, 0, 0), (1, 0, 1, 0)] : List (ℕ × ℕ × ℕ × ℕ)))
+#guard verify (verticalPuzzle, [(0, 2, 0, 0), (1, 0, 1, 0)])
 
 -- Both pieces claim the same position.
-#guard !verify (bitEncode puzzle,
-  bitEncode ([(0, 1, 0, 0), (1, 0, 0, 0)] : List (ℕ × ℕ × ℕ × ℕ)))
+#guard !verify (puzzle, [(0, 1, 0, 0), (1, 0, 0, 0)])
+
+-- Even matching flat edges do not permit using the same piece twice.
+#guard !verify (([(f, f, f, f), (f, f, f, f)], 1, 2), [(0, 0, 0, 0), (0, 0, 0, 1)])
 
 -- The opposing tab and pocket have different shapes.
 private def wrongShape : JigsawPuzzleInstance := ([a, (f, f, f, (2, 6))], 1, 2)
-#guard !verify (bitEncode wrongShape, bitEncode cert)
+#guard !verify (wrongShape, cert)
 
 -- A truncated certificate does not decode.
-#guard !verify (bitEncode puzzle, [true])
+#guard (bitDecode (α := Certificate) [true]).isNone
 
 #print axioms jigsawPuzzle_mem_NP
 

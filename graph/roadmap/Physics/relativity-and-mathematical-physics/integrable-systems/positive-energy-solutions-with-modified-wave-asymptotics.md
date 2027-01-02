@@ -23,12 +23,11 @@ $$
 
 ## Proof depends on
 
+
 - [Wronskian of the positive-energy comparison waves](wronskian-of-the-positive-energy-comparison-waves.md)
 - [Error of the comparison waves in the Schrödinger equation](error-of-the-comparison-waves.md)
-
-## Expansion
-
-Attach Teschl’s variation of coefficients in the comparison-wave basis and the integrable-coefficient Gronwall step giving solutions of the tail system with coefficient vectors tending respectively to $(1,0)$ and $(0,1)$ (§9.7, proof of Lemma 9.37, pp. 252–253).
+- [Variation of coefficients in the comparison-wave basis](comparison-wave-coefficient-system.md)
+- [Prescribed limits for the comparison-wave coefficients](normalized-wave-tail-coefficients.md)
 
 ## Sources
 

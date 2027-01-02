@@ -35,6 +35,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
 import Mathlib.Topology.Algebra.InfiniteSum.Group
 import Mathlib.Topology.Algebra.InfiniteSum.Order
 import Mathlib.Topology.Algebra.InfiniteSum.Ring
+import MathlibExt.Probability.ProbabilityMassFunction.RadonNikodym
 
 /-!
 # Privacy-loss random variable and KL bound
@@ -421,60 +422,16 @@ private theorem ae_mem_support_toMeasure {Ω : Type*} [MeasurableSpace Ω]
   rw [P.toMeasure_apply_eq_toOuterMeasure, PMF.toOuterMeasure_apply_eq_zero_iff]
   exact disjoint_compl_right
 
-/-- Two-sided pointwise bounds give absolute continuity of the PMF measures:
-a `Q`-null set is disjoint from the common support, hence `P`-null. -/
-private theorem toMeasure_ac_of_dp_two_sided {Ω : Type*} [MeasurableSpace Ω]
-    [MeasurableSingletonClass Ω] (P Q : PMF Ω) (ε : ℝ)
-    (hPQ : ∀ w, P w ≤ ENNReal.ofReal (Real.exp ε) * Q w)
-    (hQP : ∀ w, Q w ≤ ENNReal.ofReal (Real.exp ε) * P w) :
-    P.toMeasure ≪ Q.toMeasure := by
-  intro s hs
-  rw [Q.toMeasure_apply_eq_toOuterMeasure, PMF.toOuterMeasure_apply_eq_zero_iff] at hs
-  rw [P.toMeasure_apply_eq_toOuterMeasure, PMF.toOuterMeasure_apply_eq_zero_iff]
-  rwa [← support_eq_of_dp_two_sided P Q ε hPQ hQP] at hs
-
-/-- Under two-sided bounds, `P.toMeasure` has density `P w / Q w` against
-`Q.toMeasure`. -/
-private theorem toMeasure_eq_withDensity_div {Ω : Type*} [Countable Ω] [MeasurableSpace Ω]
-    [MeasurableSingletonClass Ω] (P Q : PMF Ω) (ε : ℝ)
-    (hPQ : ∀ w, P w ≤ ENNReal.ofReal (Real.exp ε) * Q w)
-    (hQP : ∀ w, Q w ≤ ENNReal.ofReal (Real.exp ε) * P w) :
-    P.toMeasure = Q.toMeasure.withDensity fun w => P w / Q w := by
-  apply MeasureTheory.Measure.ext_of_singleton
-  intro a
-  rw [MeasureTheory.withDensity_apply _ (MeasurableSet.singleton a),
-    MeasureTheory.lintegral_singleton,
-    P.toMeasure_apply_singleton _ (MeasurableSet.singleton a),
-    Q.toMeasure_apply_singleton _ (MeasurableSet.singleton a)]
-  by_cases hQa : Q a = 0
-  · have hPa : P a = 0 := (eq_zero_iff_of_dp_two_sided P Q ε a hPQ hQP).mpr hQa
-    simp [hPa, hQa]
-  · exact (ENNReal.div_mul_cancel hQa (Q.apply_ne_top a)).symm
-
-/-- The Radon-Nikodym derivative of the PMF measures is the mass ratio, a.e. -/
-private theorem rnDeriv_toMeasure_ae_eq_div {Ω : Type*} [Countable Ω] [MeasurableSpace Ω]
-    [MeasurableSingletonClass Ω] (P Q : PMF Ω) (ε : ℝ)
-    (hPQ : ∀ w, P w ≤ ENNReal.ofReal (Real.exp ε) * Q w)
-    (hQP : ∀ w, Q w ≤ ENNReal.ofReal (Real.exp ε) * P w) :
-    P.toMeasure.rnDeriv Q.toMeasure =ᵐ[P.toMeasure] fun w => P w / Q w := by
-  have hac := toMeasure_ac_of_dp_two_sided P Q ε hPQ hQP
-  have hρ := toMeasure_eq_withDensity_div P Q ε hPQ hQP
-  have hQ : P.toMeasure.rnDeriv Q.toMeasure =ᵐ[Q.toMeasure] fun w => P w / Q w := by
-    rw [hρ]
-    exact MeasureTheory.Measure.rnDeriv_withDensity _
-      (measurable_of_countable fun w => P w / Q w)
-  exact MeasureTheory.ae_iff.mpr (hac (MeasureTheory.ae_iff.mp hQ))
-
 /-- The log-likelihood ratio agrees a.e. with `privacyLoss` under two-sided bounds. -/
 private theorem llr_toMeasure_ae_eq_privacyLoss {Ω : Type*} [Countable Ω] [MeasurableSpace Ω]
     [MeasurableSingletonClass Ω] (P Q : PMF Ω) (ε : ℝ)
     (hPQ : ∀ w, P w ≤ ENNReal.ofReal (Real.exp ε) * Q w)
     (hQP : ∀ w, Q w ≤ ENNReal.ofReal (Real.exp ε) * P w) :
     MeasureTheory.llr P.toMeasure Q.toMeasure =ᵐ[P.toMeasure] privacyLoss P Q := by
-  have hrn := rnDeriv_toMeasure_ae_eq_div P Q ε hPQ hQP
-  have hmem := ae_mem_support_toMeasure P
-  filter_upwards [hrn, hmem] with w hrw hsup
-  simp only [MeasureTheory.llr, hrw, ENNReal.toReal_div, privacyLoss]
+  refine MeasureTheory.ae_iff_of_countable.mpr fun w hP => ?_
+  rw [P.toMeasure_apply_singleton w (MeasurableSet.singleton w)] at hP
+  have hQ : Q w ≠ 0 := mt (eq_zero_iff_of_dp_two_sided P Q ε w hPQ hQP).mpr hP
+  simp only [MeasureTheory.llr, PMF.rnDeriv_toMeasure_apply P Q hQ, ENNReal.toReal_div, privacyLoss]
 
 /-- The log-likelihood ratio is integrable: it is a.e. bounded by `ε`. -/
 private theorem integrable_llr_toMeasure {Ω : Type*} [Countable Ω] [MeasurableSpace Ω]
@@ -516,7 +473,8 @@ theorem klDiv_toMeasure_eq_ofReal_privacyLossExpectation {Ω : Type*} [Countable
     (hQP : ∀ w, Q w ≤ ENNReal.ofReal (Real.exp ε) * P w) :
     InformationTheory.klDiv P.toMeasure Q.toMeasure
       = ENNReal.ofReal (privacyLossExpectation P Q) := by
-  have hac := toMeasure_ac_of_dp_two_sided P Q ε hPQ hQP
+  have hac := PMF.toMeasure_absolutelyContinuous_iff.mpr
+    (support_eq_of_dp_two_sided P Q ε hPQ hQP).subset
   have hint := integrable_llr_toMeasure P Q ε hε hPQ hQP
   have hval := integral_llr_toMeasure_eq_privacyLossExpectation P Q ε hε hPQ hQP
   rw [InformationTheory.klDiv_of_ac_of_integrable hac hint, hval,

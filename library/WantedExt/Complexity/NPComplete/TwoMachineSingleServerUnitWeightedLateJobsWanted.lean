@@ -22,6 +22,7 @@ single-machine problem).
 -/
 module
 
+public import CSLibExt.Complexity.NPComplete.TwoMachineSingleServerUnitWeightedLateJobsSatDecPolyManyOneRedTwoMachineSingleServerUnitWeightedLateJobs
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
@@ -71,15 +72,5 @@ This module states the polynomial-time many-one reduction from SAT (`Cslib.CookL
 Membership in `Cslib.Complexity.NP` is proved in
 `CSLibExt.Complexity.NPComplete.TwoMachineSingleServerUnitWeightedLateJobsMemNP`.
 -/
-
-/-- **SAT reduces to TWO PARALLEL MACHINES WITH A SINGLE SERVER, unit processing times, weighted
-number of late jobs (`P2;S1|p_i=1|Σw_iU_i`).** The reduction is polynomial-time and preserves the
-decision on every bit string.
-
-For the underlying NP-hardness result: Hall, Potts and Sriskandarajah (2000), as recorded in the
-Brucker-Knust classification. -/
-public theorem_wanted satDec_polyManyOneRed_twoMachineSingleServerUnitWeightedLateJobs :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec twoMachineSingleServerUnitWeightedLateJobsDec
 
 end MetaMathlibExt.Complexity.NPComplete.TwoMachineSingleServerUnitWeightedLateJobs

@@ -1,4 +1,4 @@
-# Phase speed of gravity waves and the shallow-water limit
+# Phase speed of gravity waves
 
 Fix the depth $H>0$ and gravitational acceleration $g>0$. For the right-moving
 travelling waves of the linearised gravity-wave problem, let $\omega(k)$ be the

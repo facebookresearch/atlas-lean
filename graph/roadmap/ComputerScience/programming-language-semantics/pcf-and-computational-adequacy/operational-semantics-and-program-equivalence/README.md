@@ -7,3 +7,7 @@ Operational semantics as labelled transition systems with final states, program 
 - [Generic contextual equivalence](generic-contextual-equivalence/README.md)
 - [PCF instance of contextual equivalence](pcf-instance-of-contextual-equivalence/README.md)
 - [STLC instance of contextual equivalence](stlc-instance-of-contextual-equivalence/README.md)
+- [Syntax of finitary PCF with effect handlers](finitary-pcf-handler-syntax.md)
+- [Small-step reduction for finitary PCF with deep handlers](finitary-pcf-handler-reduction.md)
+- [Simple typing for finitary PCF with effect handlers](finitary-pcf-handler-simple-typing.md)
+- [The effect-handler encoding returns true exactly on machine halting](pcf-handler-minsky-simulation.md)

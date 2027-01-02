@@ -156,10 +156,49 @@ private theorem classWeight_join (σ : Type*) [Fintype σ] {s t : Multiset ℕ}
     Multiset.map_add, Multiset.prod_add, ← div_mul_div_comm, Algebra.smul_def, map_mul]
   ac_rfl
 
-private theorem classSum_mul (σ : Type*) [Fintype σ] {p : ℕ} (hp : 0 < p) {s t : Multiset ℕ}
+/-- A $0$-splitting only deletes zero parts. -/
+private theorem partsEquiv_zero_filter {s t : Multiset ℕ} (h : PartsEquiv 0 s t) :
+    s.filter (· ≠ 0) = t.filter (· ≠ 0) := by
+  induction h with
+  | rel s t h =>
+    obtain ⟨u, -, hu, rfl⟩ := h
+    rw [Nat.zero_mul] at hu ⊢
+    have he := congrArg (Multiset.filter (· ≠ 0)) (Multiset.cons_erase hu)
+    rw [Multiset.filter_cons_of_neg _ (fun h => h rfl)] at he
+    rw [Multiset.replicate_zero, add_zero, he]
+  | refl => rfl
+  | symm _ _ _ ih => exact ih.symm
+  | trans _ _ _ _ _ ih₁ ih₂ => exact ih₁.trans ih₂
+
+/-- For $p = 0$ the class of a zero-free multiset is a singleton. -/
+private theorem pEquivClass_zero_eq {s : Multiset ℕ} (hs : ∀ a ∈ s, a ≠ 0) :
+    pEquivClass 0 s = {⟨s, fun h => Nat.pos_of_ne_zero (hs _ h), rfl⟩} := by
+  ext μ
+  rw [mem_pEquivClass_iff, Finset.mem_singleton]
+  constructor
+  · intro h
+    apply Nat.Partition.ext
+    have := partsEquiv_zero_filter h
+    rwa [Multiset.filter_eq_self.mpr (fun a ha => (μ.parts_pos ha).ne'),
+      Multiset.filter_eq_self.mpr hs] at this
+  · rintro rfl
+    exact Relation.EqvGen.refl _
+
+private theorem classSum_mul (σ : Type*) [Fintype σ] {p : ℕ} {s t : Multiset ℕ}
     (hs : ∀ a ∈ s, ¬ p ∣ a) (ht : ∀ a ∈ t, ¬ p ∣ a) (hst : ∀ a ∈ s, a ∉ t) :
     pEquivClassSum σ p (s + t) = pEquivClassSum σ p s * pEquivClassSum σ p t := by
   classical
+  rcases Nat.eq_zero_or_pos p with rfl | hp
+  · have hs0 : ∀ a ∈ s, a ≠ 0 := fun a ha h0 => hs a ha (by rw [h0])
+    have ht0 : ∀ a ∈ t, a ≠ 0 := fun a ha h0 => ht a ha (by rw [h0])
+    have hst0 : ∀ a ∈ s + t, a ≠ 0 := fun a ha =>
+      (Multiset.mem_add.mp ha).elim (hs0 a) (ht0 a)
+    change ∑ a ∈ pEquivClass 0 (s + t), classWeight σ a =
+      (∑ a ∈ pEquivClass 0 s, classWeight σ a) * (∑ b ∈ pEquivClass 0 t, classWeight σ b)
+    rw [pEquivClass_zero_eq hst0, pEquivClass_zero_eq hs0, pEquivClass_zero_eq ht0,
+      Finset.sum_singleton, Finset.sum_singleton, Finset.sum_singleton]
+    exact classWeight_join σ (⟨s, fun h => Nat.pos_of_ne_zero (hs0 _ h), rfl⟩,
+      ⟨t, fun h => Nat.pos_of_ne_zero (ht0 _ h), rfl⟩) hst
   let q := hasRoot p s
   have hq : ∀ u, q (p * u) ↔ q u := hasRoot_mul_iff hp hs
   have hleft : s.filter q = s := Multiset.filter_eq_self.mpr fun _ ha => hasRoot_self ha
@@ -225,7 +264,7 @@ private theorem classSum_mul (σ : Type*) [Fintype σ] {p : ℕ} (hp : 0 < p) {s
     have hmem' : u ∈ (a.1.parts + a.2.parts).filter (fun v => ¬ q v) := by rwa [hright]
     exact (Multiset.of_mem_filter hmem') (Multiset.of_mem_filter hmem)
 
-private theorem classSum_prod_counts (σ : Type*) [Fintype σ] {p : ℕ} (hp : 0 < p)
+private theorem classSum_prod_counts (σ : Type*) [Fintype σ] {p : ℕ}
     (s : Multiset ℕ) (hs : ∀ a ∈ s, ¬ p ∣ a) :
     pEquivClassSum σ p s =
       ∏ u ∈ s.toFinset, pEquivClassSum σ p (Multiset.replicate (s.count u) u) := by
@@ -258,7 +297,7 @@ private theorem classSum_prod_counts (σ : Type*) [Fintype σ] {p : ℕ} (hp : 0
       pEquivClassSum σ p s =
           pEquivClassSum σ p (Multiset.replicate (s.count a) a) * pEquivClassSum σ p r := by
         conv_lhs => rw [← hsplit]
-        exact classSum_mul σ hp (fun u hu => (Multiset.eq_of_mem_replicate hu).symm ▸ hs a hsa) hsr
+        exact classSum_mul σ (fun u hu => (Multiset.eq_of_mem_replicate hu).symm ▸ hs a hsa) hsr
           (fun u hu hv => Multiset.of_mem_filter hv (Multiset.eq_of_mem_replicate hu).symm)
       _ = _ := by
         rw [ih r hsr hr, Finset.prod_insert ha]
@@ -266,24 +305,28 @@ private theorem classSum_prod_counts (σ : Type*) [Fintype σ] {p : ℕ} (hp : 0
         refine Finset.prod_congr rfl fun u hu => ?_
         rw [show r.count u = s.count u from Multiset.count_filter_of_pos (fun he => ha (he ▸ hu))]
 
-/-- **Multiplicativity of $g_\lambda$ over disjoint parts.** Let $p$ be a prime, $\sigma$ a finite
-set of variables, and for a multiset $\lambda$ of parts let $g_\lambda$ be its $p$-equivalence class
-sum in $\mathbb{Q}[x_i : i \in \sigma]$. Let $\lambda$ and $\mu$ be multisets of natural numbers,
-none of whose elements is divisible by $p$ (so no part is $0$), with no part in common. Then
-$g_{\lambda + \mu} = g_\lambda \, g_\mu$, where $\lambda + \mu$ is the union of $\lambda$ and $\mu$
-counted with multiplicity. Moreover $g_\lambda = \prod_u g_{(u)^{r_u(\lambda)}}$, the product over
-the distinct parts $u$ of $\lambda$, where $r_u(\lambda)$ is the number of times $u$ occurs in
-$\lambda$ and $(u)^r$ is the multiset of $r$ copies of $u$.
+/-- **Multiplicativity of $g_\lambda$ over disjoint parts.** Let $p$ be a natural number, $\sigma$ a
+finite set of variables, and for a multiset $\lambda$ of parts let $g_\lambda$ be its
+$p$-equivalence class sum in $\mathbb{Q}[x_i : i \in \sigma]$. Let $\lambda$ and $\mu$ be multisets
+of natural numbers, none of whose elements is divisible by $p$ (so no part is $0$), with no part in
+common. Then $g_{\lambda + \mu} = g_\lambda \, g_\mu$, where $\lambda + \mu$ is the union of
+$\lambda$ and $\mu$ counted with multiplicity. Moreover
+$g_\lambda = \prod_u g_{(u)^{r_u(\lambda)}}$, the product over the distinct parts $u$ of $\lambda$,
+where $r_u(\lambda)$ is the number of times $u$ occurs in $\lambda$ and $(u)^r$ is the multiset of
+$r$ copies of $u$.
+
+Lemma 34 is stated for a prime $p$; that is the special case of a prime $p$ here. Primality is not
+needed: for $p = 0$ the classes of $\lambda$, $\mu$ and $\lambda + \mu$ are singletons, and for
+$p = 1$ the hypotheses force $\lambda = \mu = \emptyset$.
 
 Source: S. Anni, A. Ghitza and A. Medvedovsky, *Elementary Symmetric Functions and Deep Power-Sum
 Congruences*, INTEGERS 24 (2024), Article A46, Lemma 34 (`integers-2024-A46-lem-34`). -/
 public theorem pEquivClassSum_add_of_disjoint (σ : Type*) [Fintype σ] {p : ℕ}
-    [Fact p.Prime] {s t : Multiset ℕ} (hs : ∀ a ∈ s, ¬ p ∣ a) (ht : ∀ a ∈ t, ¬ p ∣ a)
+    {s t : Multiset ℕ} (hs : ∀ a ∈ s, ¬ p ∣ a) (ht : ∀ a ∈ t, ¬ p ∣ a)
     (hst : ∀ a ∈ s, a ∉ t) :
     pEquivClassSum σ p (s + t) = pEquivClassSum σ p s * pEquivClassSum σ p t ∧
       pEquivClassSum σ p s =
         ∏ u ∈ s.toFinset, pEquivClassSum σ p (Multiset.replicate (s.count u) u) :=
-  ⟨classSum_mul σ (Fact.out : p.Prime).pos hs ht hst,
-    classSum_prod_counts σ (Fact.out : p.Prime).pos s hs⟩
+  ⟨classSum_mul σ hs ht hst, classSum_prod_counts σ s hs⟩
 
 end MetaMathlibExt

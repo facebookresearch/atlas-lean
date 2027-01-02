@@ -25,8 +25,15 @@ $$
 
 ## Expansion
 
-- Formulate the residue-polynomial prerequisite for a holomorphically varying pole, not just a fixed univariate pole (Lemma 9.18, p. 271 of the linked authors’ PDF).
-- Supply the saddle estimate with a remainder uniform over the compact family of charts for an amplitude polynomial in the last index (Theorem 9.5, p. 264; integral (9.16), p. 272, both in the linked authors’ PDF).
+- Prove that there are an open complex neighborhood $U\subseteq\mathbb C^{d-1}$ of $w^\circ=(w_1,\ldots,w_{d-1})$ and a holomorphic function $g:U\to\mathbb C$ with $g(w^\circ)=w_d$ and $Q(z^\circ,g(z^\circ))=0$ for every $z^\circ\in U$; then restrict this chart to $N=U\cap T(w^\circ)$ (Pemantle, Wilson and Melczer, 2024, Section 9.1, p. 269).
+- Prove that for every $z^\circ\in N$ the function $(t-g(z^\circ))^pP(z^\circ,t)/Q(z^\circ,t)$ extends holomorphically to $t=g(z^\circ)$, so that $t\mapsto P(z^\circ,t)/Q(z^\circ,t)$ has at most a pole of order $p$ there (used without proof in Pemantle, Wilson and Melczer, 2024, Section 9.1, proof of Lemma 9.18, p. 271).
+- Prove that the residue $\Psi(z^\circ)=\operatorname{Res}_{t=g(z^\circ)}\big(P(z^\circ,t)\,Q(z^\circ,t)^{-1}\,t^{-r_d-1}\big)$ equals $-g(z^\circ)^{-r_d}\Psi_p(z^\circ)$, where $\Psi_p(z^\circ)=\sum_{k=0}^{p-1}\frac{(r_d+1)_{(p-k-1)}}{k!\,(p-k-1)!}R_k(z^\circ)$, $(a)_{(b)}=a(a+1)\cdots(a+b-1)$ is the rising factorial with $(a)_{(0)}=1$ and $R_k(z^\circ)=(-g(z^\circ))^{-p+k}\lim_{z_d\to g(z^\circ)}\partial_d^k\big((z_d-g(z^\circ))^pP(z)/Q(z)\big)$ (Pemantle, Wilson and Melczer, 2024, Section 9.1, Lemma 9.18, Eq. (9.15), p. 271).
+- Prove that $\Psi_p(z^\circ)$ is a polynomial of degree at most $p-1$ in $r_d$ whose coefficient of $r_d^{p-1}$ is $(-1)^p\,g(z^\circ)^{-p}\,p\,P(z^\circ,g(z^\circ))/\partial_d^pQ(z^\circ,g(z^\circ))$ (Pemantle, Wilson and Melczer, 2024, Section 9.1, Lemma 9.18, p. 271).
+- Prove that the substitution $z_j=w_je^{i\theta_j}$ for $1\le j\le m$ turns the residue integral $\chi=-(2\pi i)^{-m}\int_N\Psi(z^\circ)(z^\circ)^{-r^\circ}\,\frac{dz^\circ}{z_1\cdots z_m}$ into $\chi=(2\pi)^{-m}w^{-r}\int_{N'}A(\theta)e^{-r_d\phi(\theta)}\,d\theta$ over a neighborhood $N'$ of $0$ in $\mathbb R^m$, with amplitude $A(\theta)=\Psi_p(w^\circ e^{i\theta})$ and phase $\phi(\theta)=\log\big(g(w^\circ e^{i\theta})/w_d\big)+i(r^\circ\cdot\theta)/r_d$, where $w^\circ e^{i\theta}=(w_1e^{i\theta_1},\ldots,w_me^{i\theta_m})$ and $r^\circ=(r_1,\ldots,r_m)$ (Pemantle, Wilson and Melczer, 2024, Section 9.1, proof of Theorem 9.5, Eq. (9.16), p. 272).
+- Prove that $\phi(0)=0$ and $\nabla\phi(0)=0$ (Pemantle, Wilson and Melczer, 2024, Section 8.4, Lemma 8.21, pp. 254–255).
+- Prove that $\operatorname{Re}\phi$ is nonnegative on $N'$ and vanishes only at $0$ (stated without proof in Pemantle, Wilson and Melczer, 2024, Section 9.1, proof of Theorem 9.5, p. 272).
+- Prove that for a fixed analytic amplitude $A$ the integral $\int_{N'}A(\theta)e^{-\lambda\phi(\theta)}\,d\theta$ has the [asymptotic expansion](stationary-saddle-gaussian-expansion.md) $\sum_{\ell\ge0}c_\ell\lambda^{-m/2-\ell}$ as $\lambda\to\infty$, with $c_0=A(0)(2\pi)^{m/2}/\Delta(H)$ (Pemantle, Wilson and Melczer, 2024, Section 5.1, Theorem 5.2, p. 131).
+- Prove that for each coefficient amplitude $A_j(\theta,u)$ in $\Psi_p(w^\circ e^{i\theta})=\sum_{j=0}^{p-1}r_d^j A_j(\theta,u)$ the previous expansion with $\lambda=r_d$ has a remainder uniform over $u\in R$. Multiply each expansion, including its remainder, by $r_d^j$ before summing (used without proof in Pemantle, Wilson and Melczer, 2024, Section 9.1, proof of Theorem 9.5, p. 272).
 
 ## Depends on
 
@@ -40,7 +47,7 @@ $$
 
 - [Stationarity of the implicit logarithmic phase](stationarity-of-the-implicit-log-phase.md)
 - [Residue localisation at a strictly minimal pole](strictly-minimal-torus-surgery.md)
-- [Gaussian expansion at a complex stationary saddle](complex-stationary-saddle-expansion.md)
+- [Gaussian expansion at a complex stationary saddle](stationary-saddle-gaussian-expansion.md)
 - [Residue polynomial for a pole under coefficient extraction](../../rational-and-meromorphic-asymptotics/poles-and-periodicity/pole-residue-polynomial.md)
 
 ## Sources

@@ -12,7 +12,7 @@ where $L_d$ is the irreducible $\mathfrak{sl}_2(\mathbb C)$-module of highest we
 - [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 - [The principal sl₂-subalgebra from simple root vectors](principal-triple.md)
 - [Exponents of a simple Lie algebra by root height](lie-exponents.md)
-- [Sum of the exponents and the number of positive roots](sum-of-exponents.md)
+- [Root-height counts as the tails of the Lie exponent multiset](root-height-counts-as-the-tails-of-the-lie-exponent-multiset.md)
 - [Restrict Obj](../../restriction-of-lie-module-representations/restrict-obj.md)
 
 ## Proof depends on
@@ -20,6 +20,7 @@ where $L_d$ is the irreducible $\mathfrak{sl}_2(\mathbb C)$-module of highest we
 - [Complete reducibility of finite-dimensional complex $\mathfrak{sl}_2$-modules](../finite-dimensional-modules/complete-reducibility.md)
 - [Classification of finite-dimensional irreducible $\mathfrak{sl}_2$-modules](../finite-dimensional-modules/classification-of-irreducibles.md)
 - [Root heights in the principal sl₂ grading](principal-grading.md)
+- [Truncated sums of exponents from positive-root layers](truncated-sums-of-exponents-from-positive-root-layers.md)
 
 ## Expansion
 

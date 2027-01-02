@@ -17,7 +17,7 @@ import Mathlib.RingTheory.Ideal.Span
 open MetaMathlibExt
 
 -- The empty partition satisfies the multiplicity condition at every depth.
-example {p : ℕ} [Fact p.Prime] {A : Type*} [CommRing A] {I : Ideal A}
+example {p : ℕ} {A : Type*} [CommRing A] {I : Ideal A}
     (hI : IsDividedPowerIdeal I) (f g : ℕ → A) (hfg : ∀ n, 1 ≤ n → f n - g n ∈ I)
     (l : Nat.Partition 0) (v : ℕ) :
     ∃ c ∈ I, (l.parts.map f).prod - (l.parts.map g).prod = (p : A) ^ v * c :=

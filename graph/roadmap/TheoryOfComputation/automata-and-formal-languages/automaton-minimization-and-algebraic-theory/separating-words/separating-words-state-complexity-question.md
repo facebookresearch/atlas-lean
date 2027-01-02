@@ -20,10 +20,11 @@ None.
 
 ## Expansion
 
-This node is a question, not a result, so it is not broken into lemmas. A good expansion adds separate pages, each with its own
-settling source and proof prerequisites, for the known upper and lower bounds on $S(n)$, the reduction from larger alphabets to the
-binary alphabet, and the separate unequal-length case. This page stays a question until a settling source determines the order of
-growth of $S(n)$.
+The [logarithmic lower bound](logarithmic-lower-bound.md) and [Chase's upper bound](chase-upper-bound.md)
+leave a gap. The [reduction to the binary alphabet](alphabet-size.md) concerns equal-length words;
+[words of unequal lengths](unequal-lengths.md) form a separate case. Add any improved bounds on
+separate pages with their sources and proof prerequisites. This page stays a question until a
+settling source determines the order of growth of $S(n)$.
 
 ## What would settle it
 

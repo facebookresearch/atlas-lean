@@ -4,17 +4,14 @@ There is no algorithm deciding, given a finite tile set and horizontal and verti
 
 ## Depends on
 
-- [The quadrant tiling problem](quadrant-tiling-problem.md)
-- [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [The quadrant tiling problem](quadrant-tiling-problem.md): the instance and solution, with no prescribed origin tile or recurrence condition.
+- [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md): the meaning of a decision algorithm.
 
 ## Proof depends on
 
-- [The tiling problem is undecidable](../the-tiling-problem-is-undecidable.md)
-- [Compactness criterion for Wang tilings](../exists-valid-iff-squares.md)
-
-## Expansion
-
-Link the transfer from plane Wang tilability to quadrant tilability: the matching relations encode the horizontal and vertical colour equalities, and compactness is used to pass from arbitrarily large finite squares to the plane. This is the unseeded problem, not the origin-constrained or recurrent tiling problem.
+- [The tiling problem is undecidable](../the-tiling-problem-is-undecidable.md): undecidability of plane Wang tiling.
+- [Plane Wang tiling and unseeded quadrant tiling are many-one equivalent](plane-and-quadrant-tilings.md): the reduction from the plane to the quadrant.
+- [Decidability transfers along mapping reductions](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md): closure of decidability under computable preimages.
 
 ## Sources
 

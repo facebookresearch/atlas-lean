@@ -5,4 +5,6 @@
 - [Comultiplication of the antipode](comultiplication-of-the-antipode/README.md)
 - [The fourth antipode power in co-Frobenius Hopf algebras](fourth-power-for-co-frobenius-hopf-algebras/README.md)
 - [The antipode fixes the finite-part idempotent](antipode-finite-part-idempotent.md)
-- [Trace series of the antipode](trace-series-of-the-antipode.md)
+- [Dimension series of a connected graded Hopf algebra](dimension-series.md)
+- [Adams trace series at indices one and minus one](adams-trace-series.md)
+- [Dimension-series formula for the trace of the antipode](antipode-trace-formula.md)

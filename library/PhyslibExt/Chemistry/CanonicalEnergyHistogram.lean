@@ -68,12 +68,14 @@ Sources: David Tong, *Statistical Physics*,
 (https://www.damtp.cam.ac.uk/user/tong/statphys/statmechhtml/S1.html#SS3.SSS2), and
 [A Comment on the Microcanonical vs Canonical Ensembles, following equation (1.31)]
 (https://www.damtp.cam.ac.uk/user/tong/statphys/statmechhtml/S1.html#SS3.SSSx3).
-Regrouping uses the finite-sum fiber identities `Finset.sum_fiberwise` and
+No separate `0 < K` or `0 < β` hypothesis is needed: `[Nonempty X]` and `b : X → Fin K` already
+force `0 < K`, and `Real.exp (-β * e j) > 0` for all real `β`. Regrouping uses the finite-sum
+fiber identities `Finset.sum_fiberwise` and
 `Finset.sum_fiberwise'`. -/
 public theorem canonical_probabilities_from_energy_histogram
     {X : Type*} [Fintype X] [Nonempty X]
-    (K : ℕ) (hK : 0 < K) (b : X → Fin K) (e : Fin K → ℝ) (E : X → ℝ)
-    (hE : ∀ x, E x = e (b x)) (β : ℝ) (hβ : 0 < β) :
+    (K : ℕ) (b : X → Fin K) (e : Fin K → ℝ) (E : X → ℝ)
+    (hE : ∀ x, E x = e (b x)) (β : ℝ) :
     letI : DecidableEq ℝ := Classical.decEq ℝ
     let g : Fin K → ℕ := fun j => (Finset.univ.filter fun x => b x = j).card
     let Z := Chemistry.FiniteEnsembles.partitionFunction E β
@@ -94,8 +96,6 @@ public theorem canonical_probabilities_from_energy_histogram
       (∑ x ∈ Finset.univ.filter (fun x => b x = j), p x) = 0)
     := by
   classical
-  have _ := hK
-  have _ := hβ
   dsimp only
   have hfiber (j : Fin K) :
       (∑ x ∈ Finset.univ.filter (fun x => b x = j),

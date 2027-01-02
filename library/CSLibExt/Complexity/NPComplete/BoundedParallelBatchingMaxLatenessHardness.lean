@@ -1313,10 +1313,6 @@ private theorem jSt_up_tmp (inp tmp ws z w out fin l : List Bool) :
     update (jSt inp tmp ws z w out fin) .tmp l = jSt inp l ws z w out fin := by
   funext k; cases k <;> rfl
 
-private theorem jSt_up_ws (inp tmp ws z w out fin l : List Bool) :
-    update (jSt inp tmp ws z w out fin) .ws l = jSt inp tmp l z w out fin := by
-  funext k; cases k <;> rfl
-
 private theorem jSt_up_z (inp tmp ws z w out fin l : List Bool) :
     update (jSt inp tmp ws z w out fin) .z l = jSt inp tmp ws l w out fin := by
   funext k; cases k <;> rfl

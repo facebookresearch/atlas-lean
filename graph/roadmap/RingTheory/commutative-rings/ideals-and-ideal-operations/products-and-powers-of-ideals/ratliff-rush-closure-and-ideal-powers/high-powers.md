@@ -1,6 +1,6 @@
 # Sufficiently high ordinary powers are Ratliff–Rush closed
 
-Suppose $I$ contains a non-zero-divisor of a commutative Noetherian ring $R$ with identity. There is an integer $n_0\geq1$ such that
+Let $I$ be an ideal of a commutative Noetherian ring $R$ with identity. Suppose $I$ contains a non-zero-divisor. There is an integer $n_0\geq1$ such that
 
 $$\widetilde{I^n}=I^n\qquad\text{for every }n\geq n_0.$$
 
@@ -21,16 +21,12 @@ The closure on the left is taken **after** the ordinary power $I^n$ has been for
 
 ## Proof depends on
 
-- [Uniform cancellation of ideal powers in high degrees](uniform-cancellation-of-ideal-powers.md), for all $k\ge1$ once $n$ exceeds a single threshold.
-- [Ordinary powers by submodule multiplication](ordinary-powers-by-submodule-multiplication.md), for the exponents in the colons of $I^n$.
-
-## Expansion
-
-Identify the colons defining the closure of $I^n$ with the shifted colons at denominator exponents $k=nj$ for $j\ge1$. Use uniform cancellation, not stabilization for a single fixed chain.
-
-## Related results
-
+- [Colons of consecutive ideal powers](successive-power-colons.md)
 - [Colon of two ideals](../../operations-on-ideals/colon-ideal.md)
+- [Ordinary powers by submodule multiplication](ordinary-powers-by-submodule-multiplication.md)
+- [Adding exponents in a monoid](../../../../../GroupTheory/semigroups-and-monoids/monoid-structure-and-transport/monoids/adding-exponents-in-a-monoid.md)
+- [A common cancellation threshold for every denominator power](a-common-cancellation-threshold-for-every-denominator-power.md)
+- [Membership in an indexed union of sets](../../../../../Logic/propositional-logic/tableau-syntax-and-trees/mem-limit-labels.md)
 
 ## Sources
 

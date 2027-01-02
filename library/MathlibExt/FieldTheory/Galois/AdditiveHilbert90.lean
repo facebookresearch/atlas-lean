@@ -41,37 +41,6 @@ variable {K L : Type*} [Field K] [Field L] [Algebra K L] [FiniteDimensional K L]
 
 namespace Algebra
 
-omit [FiniteDimensional K L] [IsGalois K L] in
-/-- A natural-number power of `σ` fixes every point fixed by `σ`. -/
-private theorem pow_fix (σ : L ≃ₐ[K] L) (x : L) (hx : σ x = x) (n : ℕ) :
-    (σ ^ n) x = x := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [pow_succ, AlgEquiv.mul_apply, hx, ih]
-
-omit [FiniteDimensional K L] [IsGalois K L] in
-/-- An inverse natural-number power of `σ` fixes every point fixed by `σ`. -/
-private theorem inv_pow_fix (σ : L ≃ₐ[K] L) (x : L) (hx : σ x = x) (n : ℕ) :
-    ((σ ^ n)⁻¹) x = x := by
-  have hinv : σ⁻¹ x = x := by
-    have h1 : (σ⁻¹ * σ) x = x := by rw [inv_mul_cancel, AlgEquiv.one_apply]
-    rw [AlgEquiv.mul_apply] at h1
-    rw [hx] at h1
-    exact h1
-  induction n with
-  | zero => simp
-  | succ n ih => rw [pow_succ, mul_inv_rev, AlgEquiv.mul_apply, ih, hinv]
-
-omit [FiniteDimensional K L] [IsGalois K L] in
-/-- An integral power of `σ` fixes every point fixed by `σ`. -/
-private theorem zpow_fix (σ : L ≃ₐ[K] L) (x : L) (hx : σ x = x) (n : ℤ) :
-    (σ ^ n) x = x := by
-  obtain ⟨m, rfl | rfl⟩ := Int.eq_nat_or_neg n
-  · rw [zpow_natCast]
-    exact pow_fix σ x hx m
-  · rw [zpow_neg, zpow_natCast]
-    exact inv_pow_fix σ x hx m
-
 /-- **Additive Hilbert 90 for cyclic extensions.** Let $L/K$ be a finite-dimensional Galois
 extension and let $\sigma$ be a $K$-algebra automorphism of $L$ that generates its Galois group,
 that is, every $K$-algebra automorphism of $L$ is an integer power of $\sigma$. Then the kernel
@@ -97,9 +66,8 @@ theorem ker_trace_eq_range_algEquiv_sub_id (σ : L ≃ₐ[K] L)
       LinearMap.id_apply, sub_eq_zero, hmem, IsGalois.mem_bot_iff_fixed]
     constructor
     · intro hx τ
-      obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp (hσ τ)
-      rw [← hn]
-      exact zpow_fix σ x hx n
+      exact (Subgroup.zpowers_le.mpr
+        (show σ ∈ MulAction.stabilizer (L ≃ₐ[K] L) x from hx)) (hσ τ)
     · intro hx
       exact hx σ
   have hrange_top : LinearMap.range (Algebra.trace K L) = ⊤ :=

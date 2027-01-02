@@ -4,4 +4,4 @@ For every natural number $d \ge 3$ and every homogeneous polynomial $f \in \math
 
 ## Sources
 
-AIM workshop *Numerical invariants of singularities and higher-dimensional algebraic varieties*, problem list, Problem 18 (Cheltsov), https://aimath.org/WWN/singularvariety/problems_final.pdf. Proved by I. Cheltsov, Factorial threefold hypersurfaces, *J. Algebraic Geom.* 19 (2010), 781-791, arXiv:0803.3301, Theorem 1.4; Example 1.3 there ($xg + yh = 0$ with general $g, h$) has $(d-1)^2$ nodes and is not factorial, so the bound is sharp.
+AIM workshop *Numerical invariants of singularities and higher-dimensional algebraic varieties*, problem list, Problem 18 (Cheltsov). Proved by I. Cheltsov, Factorial threefold hypersurfaces, *J. Algebraic Geom.* 19 (2010), 781-791, arXiv:0803.3301, Theorem 1.4; Example 1.3 there ($xg + yh = 0$ with general $g, h$) has $(d-1)^2$ nodes and is not factorial, so the bound is sharp.

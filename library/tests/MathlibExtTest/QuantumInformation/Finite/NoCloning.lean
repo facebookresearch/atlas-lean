@@ -26,12 +26,12 @@ namespace NoCloningTest
 
 /-- Exact public-API statement check. -/
 example {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
-    (ψ φ b : H) (hψ : ‖ψ‖ = 1) (hφ : ‖φ‖ = 1) (hb : ‖b‖ = 1)
+    (ψ φ b : H) (hb : ‖b‖ = 1)
     (hpos : 0 < ‖⟪ψ, φ⟫_ℂ‖) (hlt : ‖⟪ψ, φ⟫_ℂ‖ < 1) :
     ¬ ∃ (U : (H ⊗[ℂ] H) ≃ₗᵢ[ℂ] (H ⊗[ℂ] H)),
       U (ψ ⊗ₜ[ℂ] b) = ψ ⊗ₜ[ℂ] ψ ∧ U (φ ⊗ₜ[ℂ] b) = φ ⊗ₜ[ℂ] φ :=
   MathlibExt.QuantumInformation.Finite.NoCloning.no_cloning_two_state
-    ψ φ b hψ hφ hb hpos hlt
+    ψ φ b hb hpos hlt
 
 /-- Boundary: identical unit states escape the obstruction since `‖⟪ψ, ψ⟫‖ = 1`. -/
 example {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]

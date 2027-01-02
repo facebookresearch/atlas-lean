@@ -89,9 +89,9 @@ with a resistant daughter, migration) with rates proportional to the counts.
 * `tendsto_conditionalNoResistance`, `conditionalNoResistance_eq_one`: `p_s(t) → 0` when `G`
   has a limit at `∞`, and `p_s(t) = 1` when `G(t) = 1` and `G(∞) ≠ 1`.
 
-The backward equations for the generating functions are stated in
-`WantedExt.Biology.CancerGenomics.DrugSanctuaryBranchingWanted`. The branching property is
-proved in `Domains.Biology.CancerGenomics.DrugSanctuaryBranchingPopulationGFEqProd`.
+`Domains.Biology.CancerGenomics.DrugSanctuaryBackwardEquations` proves that the generating
+functions solve the backward equations. The branching property is proved in
+`Domains.Biology.CancerGenomics.DrugSanctuaryBranchingPopulationGFEqProd`.
 
 ## References
 
@@ -778,6 +778,12 @@ private lemma ae_clock_pos (P : Params) (hP : P.IsValid) :
     (EventJumpHold.jumpPMF (eventRate P) successor (eventRate_nonneg hP))) 0
   unfold stepLaw JumpHold.inputMeasure
   exact QuasiMeasurePreserving.ae hmp.quasiMeasurePreserving hstep
+
+/-- Almost surely the initial population equals the prescribed count vector. -/
+theorem population_zero_ae {P : Params} (hP : P.IsValid) (n₀ : CellType → ℕ) :
+    (fun ω ↦ population P n₀ ω 0) =ᵐ[stepLaw P hP] fun _ ↦ n₀ := by
+  filter_upwards [ae_clock_pos P hP] with ω hω
+  exact path_zero_time (EventJumpHold.holdRate_pos _ (eventRate_nonneg hP)) n₀ hω
 
 /-- **Initial value of the generating function.** For parameters in the ranges of
 `Params.IsValid`, initial counts `n₀` and dummy variables `x`, the generating function of the

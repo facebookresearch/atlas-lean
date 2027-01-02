@@ -24,17 +24,27 @@ Thus the waist $\theta\mapsto f(\theta,0)$ is a geodesic of $M$, and the height 
 
 ## Expansion
 
-- Write $P_p$ for orthogonal projection to $T_pS$. For a differentiable tangent field $Y$ along a smooth path $c$, the induced covariant derivative is $D_tY=P_{c(t)}Y'$. Indeed projection preserves the product rule for the tangent inner product; projecting ambient derivatives of two surface fields also preserves their bracket in the torsion identity. Thus it gives the metric, torsion-free connection.
-- An affinely parametrised $C^2$ curve on an interval is geodesic exactly when $P_c c''=0$. This condition is pointwise and makes no assumption about extending the interval or choosing a global unit normal.
-- In a regular defining equation $F=0$, a geodesic satisfies $c''=-D^2F(c)[c',c']\,\nabla F(c)/|\nabla F(c)|^2$. Differentiating $F(c)=0$ twice determines the normal component of acceleration for *every* surface curve; on a geodesic it determines the entire vector.
-- The speed on a connected geodesic interval is constant, since $(|c'|^2)'=2\langle c'',c'\rangle=0$. Zero speed at one time gives the constant path; there is no need to divide by speed.
-- For a $C^2$ change of clock $t=h(s)$ on a geodesic, the new tangential acceleration is $h''(s)c'(h(s))$. Exactly the affine clocks preserve the equation on a nonconstant geodesic; a constant path satisfies it for every clock.
+- Establish $D_tY=P_{c(t)}Y'(t)$ at times where a tangent field $Y$ along a smooth curve is merely differentiable. The projected connection can also be checked directly on surface fields: projection preserves the inner-product product rule and leaves the Lie bracket unchanged when taking the difference of the two ambient directional derivatives in the torsion identity.
+- Give the geodesic criterion $P_{c(t)}c''(t)=0$ for $C^2$ curves on an interval, with one-sided derivatives at included endpoints. The criterion is pointwise and needs neither an extension of the curve nor a global unit normal.
+- In a neighborhood with regular defining equation $F=0$, differentiate $F(c(t))=0$ twice. For any $C^2$ surface curve this gives the normal component of its acceleration as $-D^2F(c(t))[c'(t),c'(t)]\nabla F(c(t))/|\nabla F(c(t))|^2$, where $D^2F$ is the Hessian bilinear form and $\nabla F$ is the Euclidean gradient. For a geodesic this is the whole acceleration.
+- On a connected geodesic interval, use $(|c'|^2)'=2\langle c'',c'\rangle=0$ to show that speed is constant. If it vanishes at one time, the path is constant; no division by speed is required.
+- For a $C^2$ clock map $h:J\to I$ between intervals and a geodesic $c:I\to S$, compute the tangential acceleration of $c\circ h$ at $s\in J$ as $h''(s)c'(h(s))$. For nonconstant $c$ the geodesic equation is preserved exactly when $h$ is affine on $J$; for constant $c$ every such clock preserves it.
 
 ## Depends on
+
 
 - [Regular local defining equations](../curvature-of-hypersurfaces/curvature-of-regular-level-sets/is-local-defining-function.md)
 - [The metric, torsion-free connection](../../../differentiable-manifolds/riemannian-geometry/levi-civita-connection/levi-civita-exists-unique.md)
 - [Pointwise covariant differentiation along a curve](../../../differentiable-manifolds/riemannian-geometry/covariant-derivatives-along-curves-jacobi-fields/has-covariant-deriv-along.md)
+- [Affine tangent plane](../smooth-embedded-surface-patches/affine-tangent-plane.md)
+- [The affine orthogonal projection map](../../../../euclidean-geometry/distances-and-projections/orthogonal-projections-onto-affine-subspaces/the-affine-orthogonal-projection-map.md)
+- [Acceleration of a space curve](../../plane-and-space-curves/f-ry-milnor-theorem/acceleration.md)
+
+## Proof depends on
+
+- [Tangent-projected differentiation along a curve](tangent-projected-derivative.md)
+- [Tangent projection gives Levi-Civita differentiation](projected-derivative-is-levi-civita.md)
+- [A geodesic has zero tangential acceleration](geodesic-normal-acceleration-test.md)
 
 ## Sources
 

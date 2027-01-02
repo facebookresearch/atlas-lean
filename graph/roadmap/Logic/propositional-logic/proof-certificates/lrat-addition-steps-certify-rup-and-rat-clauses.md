@@ -1,6 +1,6 @@
 # LRAT addition steps certify RUP and RAT clauses
 
-Use the notions of [RUP and RAT clauses](rup-and-rat-clauses.md). An LRAT proof acts on a formula given as a finite map from clause
+Use the notions of [RUP](is-rup.md) and [RAT clauses](is-rat.md). An LRAT proof acts on a formula given as a finite map from clause
 identifiers to clauses. A deletion step removes the listed identifiers. An addition step for a new clause $C_j$ lists positive hints
 $i'_1, \dots, i'_r$, then groups $(-i_k, \mathit{hints}_k)$ for $k = 1, \dots, n$. The checker works on a growing list $C$ of literals, initially $C_j$:
 
@@ -21,11 +21,16 @@ another literal true under $\tau$, and flipping $p$ to true satisfies both $F$ a
 
 ## Depends on
 
-- [RUP and RAT clauses](rup-and-rat-clauses.md)
+- [Reverse unit propagation (RUP)](is-rup.md)
+- [Resolution asymmetric tautology on a pivot](is-rat.md)
+- [Logical equivalence of CNF formulas](logically-equivalent.md)
+- [Satisfiability equivalence of CNF formulas](sat-equivalent.md)
 
 ## Proof depends on
 
-- [RUP and RAT clauses](rup-and-rat-clauses.md)
+- [RUP in terms of conflict derivations](is-rup-iff-up-conflict.md)
+- [The LRAT RAT condition retaining the pivot](is-rat-iff-checker.md)
+- [Pivoted RAT in terms of resolvents](is-rat-iff-resolvent.md)
 
 ## Sources
 

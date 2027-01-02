@@ -22,8 +22,8 @@ import Mathlib.RingTheory.ZMod
 /-!
 # Prime-power congruences for tuples of regular partitions
 
-For a prime $p$, positive $m$, $\ell$ and $s$, and natural numbers $\alpha \ge s$, $n$ and
-$1 \le r \le p^s - 1$, the count of $\ell$-regular $p^\alpha m$-tuples of total $p^s n+r$
+For a prime $p$ and natural numbers $m$, $\ell$, $s$, $\alpha$, $n$, and $r$ with $s \le \alpha$
+and $1 \le r \le p^s - 1$, the count of $\ell$-regular $p^\alpha m$-tuples of total $p^s n+r$
 is divisible by $p^{\alpha-s+1}$. We apply Frobenius directly to the partition generating
 series, then lift the congruence and use the vanishing of coefficients off multiples of $p^s$.
 
@@ -45,23 +45,22 @@ open PowerSeries
 
 namespace MetaMathlibExt
 
--- Keep the positivity hypotheses of Theorem 3; the series argument does not need all of them.
-set_option linter.unusedVariables false in
 /--
 **Prime-power congruences for $k$-tuples of $\ell$-regular partitions.** Write $T_{\ell,k}(n)$
-for the number of $k$-tuples of $\ell$-regular partitions with total $n$. Let $p$ be a prime,
-let $m$, $\ell$ and $s$ be positive integers, let $\alpha \ge s$ and $r$ be natural numbers
-with $1 \le r \le p^s - 1$. Then for every natural number $n$,
+for the number of $k$-tuples of $\ell$-regular partitions with total $n$ (where $\ell$-regular
+means no part is divisible by $\ell$, so $\ell = 0$ allows every partition, and the empty
+$0$-tuple counts once at total $0$ and zero times at positive totals). Let $p$ be a prime and
+let $m$, $\ell$, $s$, $\alpha \ge s$, and $r$ be natural numbers with $1 \le r \le p^s - 1$ (which
+forces $s \ge 1$ and hence $\alpha \ge 1$). Then for every natural number $n$,
 $$T_{\ell,p^\alpha m}(p^s n + r) \equiv 0 \pmod{p^{\alpha - s + 1}}.$$
-
-Since $s$ is positive, the hypothesis $\alpha \ge s$ also gives $\alpha \ge 1$.
 
 Source: Bishnu Paudel, James A. Sellers, and Haiyang Wang, *Extending Recent Work of Nath, Saikia,
 and Sarma on k-Tuple ℓ-Regular Partitions*, INTEGERS 26 (2026), Article A4, Theorem 3.
+The source assumes $m, \ell, s \ge 1$; the cases $m = 0$ and $\ell = 0$ are derived here (and
+$1 \le r \le p^s - 1$ already implies $s \ge 1$).
 -/
 public theorem kTupleRegularPartition_primePower_congruent (p m ℓ α s r n : ℕ)
-    (hp : Nat.Prime p) (hm : 0 < m) (hℓ : 0 < ℓ) (hs : 0 < s) (hsα : s ≤ α) (hr₁ : 1 ≤ r) (hrp : r ≤
-        p ^ s - 1) :
+    (hp : Nat.Prime p) (hsα : s ≤ α) (hr₁ : 1 ≤ r) (hrp : r ≤ p ^ s - 1) :
     Nat.ModEq (p ^ (α - s + 1))
       (kTupleRegularPartitionCount ℓ (p ^ α * m) (p ^ s * n + r)) 0 := by
   let : Fact p.Prime := ⟨hp⟩

@@ -84,7 +84,7 @@ theorem klo_one_sub_pow_le (x : ℝ) (h0 : 0 ≤ x) (k : ℕ) :
   linarith
 
 omit [Fintype ι] [DecidableEq ι] in
-theorem klo_one_sub_rhopow (ρ : ℝ) (h0 : 0 ≤ ρ) (h1 : ρ ≤ 1) (k : ℕ) :
+theorem klo_one_sub_rhopow (ρ : ℝ) (k : ℕ) :
     1 - (ρ ^ k) ^ 2 ≤ (1 - ρ ^ 2) * k := by
   rw [← pow_mul, mul_comm, pow_mul]
   exact klo_one_sub_pow_le (ρ ^ 2) (sq_nonneg _) k
@@ -104,7 +104,7 @@ theorem klo_var_sub_damped_le (φ : ConfigSpace ι → Bool) (ρ : ℝ) (h0 : 0 
       ≤ ∑ S ∈ (univ.erase (∅ : Finset ι)), (1 - ρ ^ 2) * (S.card : ℝ) * c S := by
     apply Finset.sum_le_sum
     intro S _
-    have hpow := klo_one_sub_rhopow ρ h0 h1 S.card
+    have hpow := klo_one_sub_rhopow ρ S.card
     nlinarith [hcnn S, hpow]
   refine step1.trans ?_
   have hsub : (∑ S ∈ (univ.erase (∅ : Finset ι)), (1 - ρ ^ 2) * (S.card : ℝ) * c S)

@@ -164,13 +164,13 @@ theorem BayesNet.Faithful.orientationFaithful [Fintype β] {b : BayesNet α n}
   simp only [Finset.coe_singleton] at hiff
   exact hiff.mp hindep
 
-/-- **PC recovers the skeleton and the v-structures** for any law `P` faithful to the graph
-of `b`. -/
+/-- **PC recovers the skeleton and the v-structures** for any real-valued function `P` on
+assignments faithful to the graph of `b` (no nonnegativity or unit-sum assumption is needed). -/
 theorem pc_skeleton_vstructures_of_faithful [Fintype β] {b : BayesNet α n}
-    {P : (Fin n → β) → ℝ} (hP0 : ∀ x, 0 ≤ P x) (hP1 : ∑ x, P x = 1) (h : b.Faithful P) :
+    {P : (Fin n → β) → ℝ} (h : b.Faithful P) :
     (pcAdjacency (lawOracle P)).skeleton = b.skeleton ∧
       ∀ a c d, (pcAdjacency (lawOracle P)).IsCollider a c d ↔ IsVStructure b.toPa a c d := by
-  exact ⟨pcAdjacency_lawOracle_of_faithful hP0 hP1 h,
+  exact ⟨pcAdjacency_lawOracle_of_faithful h,
     fun a c d => pcAdjacency_isCollider_iff h.markovOracle h.adjacencyFaithful
       h.orientationFaithful a c d⟩
 

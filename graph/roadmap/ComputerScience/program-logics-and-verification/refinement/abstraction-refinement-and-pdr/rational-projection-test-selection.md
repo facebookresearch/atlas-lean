@@ -10,14 +10,6 @@ For every model $M$ of $T$ and valuation $\nu$ of $x$ and $\mathbf y$ satisfying
 2. Otherwise, if any lower-bound atom $\ell<x$ occurring in $\phi$ is true, select $\ell+\varepsilon$ for a true lower-bound atom occurring in $\phi$ whose term has greatest value in $M$ under $\nu$. Among terms attaining that value, choose the least in the fixed syntactic order.
 3. If neither case applies, select $-\infty$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - A. Komuravelli, A. Gurfinkel, and S. Chaki, "SMT-based Model Checking for Recursive Programs", CAV (2014), arXiv:1405.4028v2, Section 5, p. 12, test-selection rule following equation (2).

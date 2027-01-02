@@ -12,3 +12,4 @@ Grothendieck's axiomatic Galois theory: Galois categories and fiber functors, Ga
 - [Galois subcategories](galois-subcategories/README.md)
 - [Pointed Galois objects](pointed-galois-objects/README.md)
 - [Realizing finite continuous actions as fibers](realizing-finite-continuous-actions-as-fibers/README.md)
+- [Surjectivity of the induced map of fundamental groups](surjectivity-of-the-induced-map-of-fundamental-groups.md)

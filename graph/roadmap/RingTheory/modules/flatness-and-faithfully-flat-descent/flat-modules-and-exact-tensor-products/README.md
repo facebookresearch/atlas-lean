@@ -7,13 +7,21 @@
 - [Flatness of a direct sum is tested on its summands](flatness-of-a-direct-sum.md)
 - [A faithfully flat summand suffices in a direct sum of flat modules](a-faithfully-flat-summand.md)
 - [Projective semimodules are flat](projective-semimodules-are-flat.md)
+- [Free semimodules are flat](module-flat-of-free.md)
 - [Nonzero free modules are faithfully flat](nonzero-free-modules-are-faithfully-flat.md)
 - [Flatness of a tensor product with scalars acting on the first factor](flatness-of-a-tensor-product.md)
-- [The tensor product of two faithfully flat modules](faithful-flatness-of-a-tensor-product.md)
+- [Detecting whether the right tensor factor is nonzero](nonzero-right-tensor-factor.md)
+- [The tensor product of two faithfully flat modules](tensoring-two-faithfully-flat-modules.md)
 - [Flatness after extension of scalars](flatness-after-extending-scalars.md)
 - [Faithful flatness after extension of scalars](faithful-flatness-after-extending-scalars.md)
 - [Flatness after restriction of scalars](flatness-after-restricting-scalars.md)
 - [Faithful flatness after restriction of scalars](faithful-flatness-after-restricting-scalars.md)
+
+## Flat ring maps
+
+- [Flatness of a ring homomorphism](flat-ring-homomorphism.md)
+- [Tensoring a flat algebra map on the left](tensoring-a-flat-map-on-the-left.md)
+- [Flatness under precomposition by a bijective ring map](precomposition-by-a-ring-isomorphism.md)
 
 ## Further flatness results
 

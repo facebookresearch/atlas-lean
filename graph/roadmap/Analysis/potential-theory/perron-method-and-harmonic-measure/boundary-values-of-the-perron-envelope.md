@@ -30,12 +30,13 @@ If there is a barrier at every point of $\partial\Omega$, there is exactly one $
 
 ## Expansion
 
-Attach the closure of continuous subharmonic functions under sums and their boundary maximum principle, used to compare a minorant and a majorant (Driver, Remark 43.20 and Corollary 43.24).
+- Prove that the sum of two continuous [subharmonic](continuous-subharmonic-function.md) functions on an open set $\Omega\subseteq\mathbb R^n$ is subharmonic (Driver, Remark 43.20, p. 911).
+- Prove that if $\Omega\subseteq\mathbb R^n$ is nonempty, bounded and open and $u$ is continuous on $\overline\Omega$ and [subharmonic](continuous-subharmonic-function.md) on $\Omega$, then $\max_{\overline\Omega}u=\max_{\partial\Omega}u$ (Driver, Corollary 43.24, p. 913).
 
 ## Sources
 
 - Bruce K. Driver, [*Analysis Tools with Applications*](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde2.pdf), UCSD lecture notes, June 9, 2003, §43.5, equation (43.44), p. 926; Definition 43.38 and Theorem 43.41, p. 928, with proof on pp. 928–930; §43.1, Corollaries 43.24–43.25, p. 913.
-- John K. Hunter, [*Notes on Partial Differential Equations*](https://www.math.ucdavis.edu/~hunter/pdes/pde_notes.pdf), UC Davis lecture notes, revision of June 18, 2014, §4.13, “Perron’s method,” p. 117 (overview).
+- John K. Hunter, *Notes on Partial Differential Equations*, UC Davis lecture notes, revision of June 18, 2014, §4.13, “Perron’s method,” p. 117 (overview).
 
 ## Related topics
 

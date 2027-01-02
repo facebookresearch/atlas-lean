@@ -1,22 +1,19 @@
 # Background theories in typed first-order logic
 
-Fix a many-sorted first-order signature $\Sigma$. Every function symbol has a finite list of argument sorts and a result sort; a constant has no arguments. A relation symbol has a finite list of argument sorts. A $\Sigma$-structure gives each sort a nonempty carrier, each function a total map of its declared sorts, and each relation a subset of the corresponding product. In a presentation with a distinguished Boolean sort, a predicate can instead be represented by its Boolean-valued characteristic function.
+Fix a many-sorted first-order signature $\Sigma$. It has a collection of sorts; for each finite list $s_1, \dots, s_n$ of argument sorts and each result sort $s$, a collection of function symbols with those argument sorts and that result sort (a constant is a function symbol whose list of argument sorts is empty); and for each finite list $s_1, \dots, s_n$ of argument sorts, a collection of relation symbols with those argument sorts.
 
-A **background theory** $T$ in the semantic convention is a class of $\Sigma$-structures. This page uses a nonempty class when specifying an intended synthesis background. The general SMT-LIB definition does not impose nonemptiness on the class: that restriction is distinct from the nonempty carrier required for *each sort of each structure*. A class need not be presented by a finite or computable list of axioms.
+A $\Sigma$-structure $M$ gives each sort $s$ a nonempty carrier $M_s$, each function symbol with argument sorts $s_1, \dots, s_n$ and result sort $s$ a total map $M_{s_1} \times \dots \times M_{s_n} \to M_s$, and each relation symbol with argument sorts $s_1, \dots, s_n$ a subset of $M_{s_1} \times \dots \times M_{s_n}$. For $n = 0$ the product has exactly one element, so a constant of sort $s$ is interpreted as an element of $M_s$, and a relation symbol with no arguments as either the whole one-element product (true) or the empty set (false).
+
+For the intended synthesis setting, a **background theory** over $\Sigma$ is a nonempty class $T$ of $\Sigma$-structures, all of whose carriers are taken from one fixed universe of types. No axiomatization is part of the data: the class need not be presented by a finite or computable set of axioms. The requirement that $T$ be nonempty is a convention of this definition; it is distinct from the requirement that every carrier of every structure be nonempty.
 
 ## Remarks
 
-In a formula $\varphi$, variables carry sorts and a quantifier binds occurrences of its variable at that sort. A valuation assigns each free variable a value in its carrier, and a quantifier ranges over that carrier. Validity in $T$ means truth in **every** structure in $T$ under **every** such valuation, equivalently validity of the universal closure. In the synthesis specification, this is the convention for the free input variables after supplying the candidate function.
+The source's claims beyond the statement above.
 
-For a set $\Gamma$ of closed sentences, written as premises rather than built into an object-language connective, $\Gamma\models_T\varphi$ for a closed sentence $\varphi$ means that every $T$-structure satisfying all of $\Gamma$ satisfies $\varphi$. Validity is the case of empty premises. In contrast, a sentence is satisfiable modulo $T$ if at least one structure in $T$ satisfies it. None of these judgments asserts derivability in a proof calculus.
-
-## Depends on
-
-None. The conventions for the signature and its structures are given above.
-
-## Proof depends on
-
-None.
+- In syntax-guided synthesis, the background theory determines which symbols a typed first-order specification can use, what the types range over and how to interpret the functions and relations (Alur et al., §II, "Background Theory", p. 2). Once the candidate function is supplied, validity of the specification means that its universal closure holds (Alur et al., §II, "Correctness Specification" and Example 1, p. 2). In the class-of-structures convention, this requires truth in every structure in $T$ under every assignment of the free inputs (Barrett, Fontaine and Tinelli, §5.3.1, Definition 10 and the discussion following it, pp. 79–81; §5.4, Definition 13, p. 82).
+- SMT-LIB defines a theory over a signature as a class of structures for it, with no requirement that the class be nonempty, and with no requirement that an axiom set presenting it be finite or recursive (Barrett, Fontaine and Tinelli, §5.4, Definition 11, p. 81). Its signatures have no separate relation symbols: a predicate is a function into the sort Bool, whose carrier is the two-element set of truth values (§5.2, Definitions 2 and 5, pp. 73–74 and 77; §5.3, Definitions 6 and 8, pp. 77–78).
+- To evaluate a formula in $M$, a valuation gives each free variable a value in the carrier of its sort. A quantifier binding a variable of sort $s$ ranges over $M_s$ (Barrett, Fontaine and Tinelli, §5.2, p. 72 and Figure 5.3, p. 76; §5.3.1, Definition 10, pp. 79–80).
+- For a closed sentence $\varphi$, satisfiability in $T$ asks for one structure in $T$ making $\varphi$ true. A set $\Gamma$ of closed sentences **entails** $\varphi$ modulo $T$, written $\Gamma \models_T \varphi$, if and only if no structure in $T$ makes all the premises in $\Gamma$ true and $\varphi$ false. With no premises this is validity in $T$. These judgments are semantic, not claims of derivability in a proof calculus (Barrett, Fontaine and Tinelli, §5.4, Definition 13, p. 82).
 
 ## Sources
 

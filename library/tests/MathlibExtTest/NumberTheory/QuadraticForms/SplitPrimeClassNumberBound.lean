@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.QuadraticForms.SplitPrimeClassNumberBound
+import Mathlib.Tactic.NormNum.Prime
 
 /-!
 # Tests for the split-prime bound on the class number
@@ -58,3 +59,36 @@ example : ∃ b : ℤ, 4 * ((3 : ℕ) : ℤ) ^ 2 ∣ b ^ 2 - (-20) :=
     kroneckerSym_neg_twenty_three 2
 
 #print axioms exists_four_mul_pow_dvd_sq_sub_of_kroneckerSym_eq_one
+
+#check @natAbs_div_four_le_pow_gaussClassNumber_of_isFundamentalImaginaryQuadraticDiscriminant
+
+/-- $-23$ is a fundamental imaginary quadratic discriminant: it is negative, squarefree and
+$\equiv 1 \pmod 4$. -/
+theorem isFundamentalImaginaryQuadraticDiscriminant_neg_twentyThree :
+    ImaginaryQuadraticDiscriminant.IsFundamentalImaginaryQuadraticDiscriminant (-23) :=
+  ⟨by norm_num, Or.inl ⟨by
+    rw [← Int.squarefree_natAbs]
+    exact (show Nat.Prime 23 by norm_num).squarefree, by decide⟩⟩
+
+/-- $-20 = 4 \cdot (-5)$ is a fundamental imaginary quadratic discriminant: $-5$ is squarefree
+and $\equiv 3 \pmod 4$. -/
+theorem isFundamentalImaginaryQuadraticDiscriminant_neg_twenty :
+    ImaginaryQuadraticDiscriminant.IsFundamentalImaginaryQuadraticDiscriminant (-20) :=
+  ⟨by norm_num, Or.inr ⟨-5, by norm_num, by
+    rw [← Int.squarefree_natAbs]
+    exact (show Nat.Prime 5 by norm_num).squarefree, Or.inr (by decide)⟩⟩
+
+/-- Oesterlé's form at $D = -23$ and $p = 2$: $2^{h(-23)} \ge 23/4$. -/
+example : ((-23 : ℤ).natAbs : ℝ) / 4 ≤ ((2 : ℕ) : ℝ) ^ gaussClassNumber (-23) :=
+  natAbs_div_four_le_pow_gaussClassNumber_of_isFundamentalImaginaryQuadraticDiscriminant
+    isFundamentalImaginaryQuadraticDiscriminant_neg_twentyThree Nat.prime_two
+    kroneckerSym_neg_twentyThree_two
+
+/-- Oesterlé's form at $D = -20$ and $p = 3$: $3^{h(-20)} \ge 20/4$. -/
+example : ((-20 : ℤ).natAbs : ℝ) / 4 ≤ ((3 : ℕ) : ℝ) ^ gaussClassNumber (-20) :=
+  natAbs_div_four_le_pow_gaussClassNumber_of_isFundamentalImaginaryQuadraticDiscriminant
+    isFundamentalImaginaryQuadraticDiscriminant_neg_twenty Nat.prime_three
+    kroneckerSym_neg_twenty_three
+
+#print axioms
+  natAbs_div_four_le_pow_gaussClassNumber_of_isFundamentalImaginaryQuadraticDiscriminant

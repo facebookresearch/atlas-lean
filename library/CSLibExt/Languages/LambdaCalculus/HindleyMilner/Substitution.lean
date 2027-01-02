@@ -201,128 +201,43 @@ theorem let_subst_of_not_mem (hyx : y ≠ x) (hy : y ∉ v.fv) :
 /-- Renaming keeps the free names, except that the renamed name may become the new one. -/
 private theorem fv_rename_subset (y z : String) (e : Expr) :
     (e.rename y z).fv ⊆ e.fv.erase y ∪ {z} := by
+  intro a
   induction e with
   | var w =>
-    by_cases hw : w = y
-    · simp [rename, fv, hw]
-    · simp [rename, fv, hw]
-  | app e₁ e₂ ih₁ ih₂ =>
-    intro a ha
-    simp only [rename, fv, Finset.mem_union] at ha
-    rcases ha with ha | ha
-    · have := ih₁ ha
-      simp only [Finset.mem_union, Finset.mem_erase, Finset.mem_singleton] at this ⊢
-      simp only [fv, Finset.mem_union]
+    rw [rename, fv, Finset.mem_singleton]
+    rintro rfl
+    by_cases hw : w = y <;> simp [fv, hw]
+  | app =>
+    simp only [rename, fv, Finset.mem_union, Finset.mem_erase] at *
+    tauto
+  | lam w _ _ | let_ w _ _ _ _ =>
+    by_cases hw : w = y <;>
+      simp only [rename, hw, ↓reduceIte, fv, Finset.mem_union, Finset.mem_erase] at * <;>
       tauto
-    · have := ih₂ ha
-      simp only [Finset.mem_union, Finset.mem_erase, Finset.mem_singleton] at this ⊢
-      simp only [fv, Finset.mem_union]
-      tauto
-  | lam w b ih =>
-    intro a ha
-    simp only [rename, fv, Finset.mem_erase] at ha
-    have := ih ha.2
-    simp only [Finset.mem_union, Finset.mem_erase, Finset.mem_singleton] at this ⊢
-    simp only [fv, Finset.mem_erase]
-    by_cases hw : w = y
-    · simp only [hw, ↓reduceIte] at ha
-      subst hw
-      tauto
-    · simp only [hw, ↓reduceIte] at ha
-      tauto
-  | let_ w e₁ e₂ ih₁ ih₂ =>
-    intro a ha
-    simp only [rename, fv, Finset.mem_union, Finset.mem_erase] at ha
-    simp only [Finset.mem_union, Finset.mem_erase, Finset.mem_singleton, fv]
-    rcases ha with ha | ha
-    · have := ih₁ ha
-      simp only [Finset.mem_union, Finset.mem_erase, Finset.mem_singleton] at this
-      tauto
-    · have := ih₂ ha.2
-      simp only [Finset.mem_union, Finset.mem_erase, Finset.mem_singleton] at this
-      by_cases hw : w = y
-      · simp only [hw, ↓reduceIte] at ha
-        subst hw
-        tauto
-      · simp only [hw, ↓reduceIte] at ha
-        tauto
 
 /-- **Free names after substitution.** Every free name of $e[x := v]$ is a free name of $e$
 other than $x$ or a free name of $v$. -/
 theorem fv_subst_subset : (e[x := v]).fv ⊆ e.fv.erase x ∪ v.fv := by
   rw [subst_def]
+  intro a
   induction e using Expr.subst.induct x v with
   | case1 => simp [subst, fv]
-  | case2 y hyx => simp [subst, fv, hyx]
-  | case3 e₁ e₂ ih₁ ih₂ =>
-    intro a ha
-    simp only [subst, fv, Finset.mem_union] at ha
-    simp only [fv, Finset.mem_union, Finset.mem_erase]
-    rcases ha with ha | ha
-    · have := ih₁ ha
-      simp only [Finset.mem_union, Finset.mem_erase] at this
-      tauto
-    · have := ih₂ ha
-      simp only [Finset.mem_union, Finset.mem_erase] at this
-      tauto
-  | case4 b =>
-    intro a ha
-    simp only [subst, ↓reduceIte, fv, Finset.mem_erase] at ha
-    simp only [fv, Finset.mem_union, Finset.mem_erase]
+  | case2 y hyx =>
+    rw [subst, ite_eq_right hyx, fv, Finset.mem_singleton]
+    rintro rfl
+    simp [hyx]
+  | case3 | case4 | case7 =>
+    simp only [subst, ↓reduceIte, fv, Finset.mem_union, Finset.mem_erase] at *
     tauto
-  | case5 y b hyx hy z ih =>
-    intro a ha
-    simp only [subst, hyx, hy, ↓reduceIte, fv, Finset.mem_erase] at ha
-    have h1 := ih ha.2
-    simp only [Finset.mem_union, Finset.mem_erase] at h1
-    simp only [fv, Finset.mem_union, Finset.mem_erase]
-    rcases h1 with ⟨h1, h2⟩ | h1
-    · have h3 := fv_rename_subset y _ b h2
-      simp only [Finset.mem_union, Finset.mem_erase, Finset.mem_singleton] at h3
-      tauto
-    · tauto
-  | case6 y b hyx hy ih =>
-    intro a ha
-    simp only [subst, hyx, hy, ↓reduceIte, fv, Finset.mem_erase] at ha
-    have h1 := ih ha.2
-    simp only [Finset.mem_union, Finset.mem_erase] at h1
-    simp only [fv, Finset.mem_union, Finset.mem_erase]
+  | case5 y b hyx hy z _ | case8 y _ b hyx hy z _ _ =>
+    -- In either binding form the new binder removes the extra name allowed by renaming.
+    have hr : a ∈ (b.rename y z).fv → a ∈ b.fv.erase y ∪ {z} := fun h ↦ fv_rename_subset y z b h
+    simp only [subst, hyx, hy, ↓reduceIte, fv, Finset.mem_union, Finset.mem_erase,
+      Finset.mem_singleton] at *
     tauto
-  | case7 e₁ e₂ ih₁ =>
-    intro a ha
-    simp only [subst, ↓reduceIte, fv, Finset.mem_union, Finset.mem_erase] at ha
-    simp only [fv, Finset.mem_union, Finset.mem_erase]
-    rcases ha with ha | ha
-    · have := ih₁ ha
-      simp only [Finset.mem_union, Finset.mem_erase] at this
-      tauto
-    · tauto
-  | case8 y e₁ e₂ hyx hy z ih₁ ih₂ =>
-    intro a ha
-    simp only [subst, hyx, hy, ↓reduceIte, fv, Finset.mem_union, Finset.mem_erase] at ha
-    simp only [fv, Finset.mem_union, Finset.mem_erase]
-    rcases ha with ha | ha
-    · have := ih₁ ha
-      simp only [Finset.mem_union, Finset.mem_erase] at this
-      tauto
-    · have h1 := ih₂ ha.2
-      simp only [Finset.mem_union, Finset.mem_erase] at h1
-      rcases h1 with ⟨h1, h2⟩ | h1
-      · have h3 := fv_rename_subset y _ e₂ h2
-        simp only [Finset.mem_union, Finset.mem_erase, Finset.mem_singleton] at h3
-        tauto
-      · tauto
-  | case9 y e₁ e₂ hyx hy ih₁ ih₂ =>
-    intro a ha
-    simp only [subst, hyx, hy, ↓reduceIte, fv, Finset.mem_union, Finset.mem_erase] at ha
-    simp only [fv, Finset.mem_union, Finset.mem_erase]
-    rcases ha with ha | ha
-    · have := ih₁ ha
-      simp only [Finset.mem_union, Finset.mem_erase] at this
-      tauto
-    · have h1 := ih₂ ha.2
-      simp only [Finset.mem_union, Finset.mem_erase] at h1
-      tauto
+  | case6 _ _ hyx hy _ | case9 _ _ _ hyx hy _ _ =>
+    simp only [subst, hyx, hy, ↓reduceIte, fv, Finset.mem_union, Finset.mem_erase] at *
+    tauto
 
 /-- **Binder names after substitution.** If no binder name of $e$ is a free name of $v$, every
 binder name of $e[x := v]$ is a binder name of $e$ or of $v$. -/
@@ -332,60 +247,27 @@ theorem bv_subst_subset (h : Disjoint e.bv v.fv) : (e[x := v]).bv ⊆ e.bv ∪ v
     rw [var_subst]
     split_ifs <;> simp [bv]
   | app e₁ e₂ ih₁ ih₂ =>
-    simp only [bv, Finset.disjoint_union_left] at h
-    rw [app_subst]
-    intro a ha
-    simp only [bv, Finset.mem_union] at ha ⊢
-    rcases ha with ha | ha
-    · have := ih₁ h.1 ha
-      simp only [Finset.mem_union] at this
-      tauto
-    · have := ih₂ h.2 ha
-      simp only [Finset.mem_union] at this
-      tauto
+    rw [bv, Finset.disjoint_union_left] at h
+    rw [app_subst, bv, bv, Finset.union_union_distrib_right]
+    exact Finset.union_subset_union (ih₁ h.1) (ih₂ h.2)
   | lam y b ih =>
-    have hy : y ∉ v.fv := Finset.disjoint_left.mp h (by simp [bv])
-    have hb : Disjoint b.bv v.fv := Finset.disjoint_of_subset_left (by simp [bv]) h
+    rw [bv, Finset.disjoint_insert_left] at h
     by_cases hyx : y = x
     · subst hyx
       rw [lam_subst_self]
       exact Finset.subset_union_left
-    · rw [lam_subst_of_not_mem hyx hy]
-      intro a ha
-      simp only [bv, Finset.mem_insert, Finset.mem_union] at ha ⊢
-      rcases ha with ha | ha
-      · tauto
-      · have := ih hb ha
-        simp only [Finset.mem_union] at this
-        tauto
+    · rw [lam_subst_of_not_mem hyx h.1, bv, bv, Finset.insert_union]
+      exact Finset.insert_subset_insert y (ih h.2)
   | let_ y e₁ e₂ ih₁ ih₂ =>
-    have hy : y ∉ v.fv := Finset.disjoint_left.mp h (by simp [bv])
-    have h₁ : Disjoint e₁.bv v.fv := Finset.disjoint_of_subset_left (by
-      intro a ha; simp [bv, ha]) h
-    have h₂ : Disjoint e₂.bv v.fv := Finset.disjoint_of_subset_left (by
-      intro a ha; simp [bv, ha]) h
+    rw [bv, Finset.disjoint_insert_left, Finset.disjoint_union_left] at h
+    rw [bv, Finset.insert_union, Finset.union_union_distrib_right]
+    have h₁ := ih₁ h.2.1
     by_cases hyx : y = x
     · subst hyx
-      rw [let_subst_self]
-      intro a ha
-      simp only [bv, Finset.mem_insert, Finset.mem_union] at ha ⊢
-      rcases ha with ha | ha | ha
-      · tauto
-      · have := ih₁ h₁ ha
-        simp only [Finset.mem_union] at this
-        tauto
-      · tauto
-    · rw [let_subst_of_not_mem hyx hy]
-      intro a ha
-      simp only [bv, Finset.mem_insert, Finset.mem_union] at ha ⊢
-      rcases ha with ha | ha | ha
-      · tauto
-      · have := ih₁ h₁ ha
-        simp only [Finset.mem_union] at this
-        tauto
-      · have := ih₂ h₂ ha
-        simp only [Finset.mem_union] at this
-        tauto
+      rw [let_subst_self, bv]
+      exact Finset.insert_subset_insert _ (Finset.union_subset_union h₁ Finset.subset_union_left)
+    · rw [let_subst_of_not_mem hyx h.1, bv]
+      exact Finset.insert_subset_insert _ (Finset.union_subset_union h₁ (ih₂ h.2.2))
 
 end Expr
 

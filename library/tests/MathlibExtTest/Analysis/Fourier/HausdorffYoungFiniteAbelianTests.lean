@@ -48,7 +48,7 @@ theorem hausdorffYoung_dft_single_le {G : Type*} [AddCommGroup G] [Fintype G]
         (1 / (p / (p - 1))) ≤
       (Fintype.card G : ℝ) ^ (1 / (p / (p - 1))) := by
   have hp0 : 0 < p := by linarith
-  have h := @hausdorffYoung_dft G _ _ ⊤ ⊤ _ _ p hp1 hp2 (Pi.single a 1)
+  have h := hausdorffYoung_dft (G := G) hp1 hp2 (Pi.single a 1)
   have hsum : (∑ x : G, ‖(Pi.single a (1 : ℂ) : G → ℂ) x‖ ^ p) = 1 := by
     rw [Finset.sum_eq_single a]
     · simp [Pi.single_eq_same]

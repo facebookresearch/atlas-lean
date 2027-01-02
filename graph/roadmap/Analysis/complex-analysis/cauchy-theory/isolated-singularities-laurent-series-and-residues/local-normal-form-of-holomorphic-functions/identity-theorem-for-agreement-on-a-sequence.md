@@ -12,15 +12,14 @@ Let $f,g:U\to\mathbb C$ be holomorphic, with $U\subseteq\mathbb C$ open and conn
 ## Proof depends on
 
 - [Identity theorem for a sequence of zeros](identity-theorem-for-a-sequence-of-zeros.md)
-
-## Expansion
-
-Attach the differentiation rule for differences.
+- [Derivative of a difference](derivative-of-a-difference.md)
+- [Identity theorem for analytic functions](../../identity-theorem-for-analytic-functions.md)
+- [Holomorphic maps of several complex variables are analytic](../../../several-complex-variables/holomorphic-functions-of-several-variables-are-a/analytic-on-nhd-of-differentiable-on.md)
 
 ## Sources
 
 - Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, ed. 1.6 (August 2025), §8.2, Theorem 8.2.2 and Corollary 8.2.3, p. 126; §2.2, Proposition 2.2.5(a), p. 27.
-- Dan Romik, [*Complex Analysis Lecture Notes*](https://danromik.com/resources/teaching/data/uploads/teaching/math205a-2020/complex-analysis-2020.pdf), May 14, 2020, §7, Corollary 7 and proof, p. 25 (agreement on a set with a limit point in the region, by applying the zero theorem to the difference).
+- Dan Romik, *Complex Analysis Lecture Notes*, May 14, 2020, §7, Corollary 7 and proof, p. 25 (agreement on a set with a limit point in the region, by applying the zero theorem to the difference).
 - Jiří Lebl, [*Guide to Cultivating Complex Analysis*](https://www.jirka.org/ca/ca.pdf), v1.10, Theorem 2.4.7, pp. 49–50, applied to the difference; agreement on a set with a limit point in the domain is posed as an exercise in Exercise 2.4.12, p. 50. Corollary 3.3.2, p. 73, identifies holomorphic and analytic functions on an open set; Proposition 2.2.4(i)–(ii), p. 31, supplies the differentiation rules for the difference.
 
 ## Related topics

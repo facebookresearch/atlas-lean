@@ -58,9 +58,11 @@ universe u v w w' w''
 namespace Algebra
 
 /-- Point derivations at a `k`-point `ev` of a `k`-algebra `A` with values
-in a `k`-module `M`. -/
-def PointDerivations (k : Type u) (A : Type v) [Field k] [CommRing A] [Algebra k A]
-    (ev : A →ₐ[k] k) (M : Type w) [AddCommGroup M] [Module k M] : Submodule k (A →ₗ[k] M) where
+in a `k`-module `M`. Here `k` and `A` need only be commutative semirings and `M`
+a `k`-module; the usual setting of a field `k`, a commutative ring `A` and a
+`k`-vector space `M` is a special case. -/
+def PointDerivations (k : Type u) (A : Type v) [CommSemiring k] [CommSemiring A] [Algebra k A]
+    (ev : A →ₐ[k] k) (M : Type w) [AddCommMonoid M] [Module k M] : Submodule k (A →ₗ[k] M) where
   carrier := {D | ∀ a b : A, D (a * b) = ev a • D b + ev b • D a}
   add_mem' := by
     intro D D' hD hD' a b
@@ -75,8 +77,11 @@ def PointDerivations (k : Type u) (A : Type v) [Field k] [CommRing A] [Algebra k
 
 namespace PointDerivations
 
-variable {k : Type u} {A : Type v} [Field k] [CommRing A] [Algebra k A] {ev : A →ₐ[k] k}
-  {M : Type w} [AddCommGroup M] [Module k M] {M' : Type w'} [AddCommGroup M'] [Module k M']
+section Semiring
+
+variable {k : Type u} {A : Type v} [CommSemiring k] [CommSemiring A] [Algebra k A]
+  {ev : A →ₐ[k] k} {M : Type w} [AddCommMonoid M] [Module k M] {M' : Type w'}
+  [AddCommMonoid M'] [Module k M']
 
 theorem mem_iff (D : A →ₗ[k] M) :
     D ∈ PointDerivations k A ev M ↔ ∀ a b : A, D (a * b) = ev a • D b + ev b • D a :=
@@ -85,13 +90,15 @@ theorem mem_iff (D : A →ₗ[k] M) :
 theorem apply_mul {D : A →ₗ[k] M} (hD : D ∈ PointDerivations k A ev M) (a b : A) :
     D (a * b) = ev a • D b + ev b • D a := hD a b
 
-theorem apply_one {D : A →ₗ[k] M} (hD : D ∈ PointDerivations k A ev M) : D 1 = 0 := by
+theorem apply_one [IsLeftCancelAdd M] {D : A →ₗ[k] M} (hD : D ∈ PointDerivations k A ev M) :
+    D 1 = 0 := by
   have h := hD 1 1
   rw [mul_one, show ev 1 = 1 from map_one ev, one_smul] at h
   have h2 : D 1 + D 1 = D 1 + 0 := by rw [add_zero]; exact h.symm
   exact add_left_cancel h2
 
-theorem apply_algebraMap {D : A →ₗ[k] M} (hD : D ∈ PointDerivations k A ev M) (c : k) :
+theorem apply_algebraMap [IsLeftCancelAdd M] {D : A →ₗ[k] M}
+    (hD : D ∈ PointDerivations k A ev M) (c : k) :
     D (algebraMap k A c) = 0 := by
   rw [Algebra.algebraMap_eq_smul_one, LinearMap.map_smul, apply_one hD, smul_zero]
 
@@ -111,7 +118,7 @@ theorem map_id (ev : A →ₐ[k] k) (D : ↥(PointDerivations k A ev M)) :
     map ev (LinearMap.id : M →ₗ[k] M) D = D := by
   ext a; rfl
 
-theorem map_comp {M'' : Type w''} [AddCommGroup M''] [Module k M''] (ev : A →ₐ[k] k)
+theorem map_comp {M'' : Type w''} [AddCommMonoid M''] [Module k M''] (ev : A →ₐ[k] k)
     (φ : M →ₗ[k] M') (ψ : M' →ₗ[k] M'') (D : ↥(PointDerivations k A ev M)) :
     map ev (ψ.comp φ) D = map ev ψ (map ev φ D) := by
   ext a; rfl
@@ -124,13 +131,7 @@ theorem ev_apply_algebraMap (ev : A →ₐ[k] k) (c : k) :
     ev (algebraMap k A c) = c := by
   simpa using AlgHom.commutes ev c
 
-theorem sub_algebraMap_mem_ker (ev : A →ₐ[k] k) (a : A) :
-    a - algebraMap k A (ev a) ∈ RingHom.ker ev.toRingHom := by
-  rw [RingHom.mem_ker, map_sub]
-  change ev a - ev (algebraMap k A (ev a)) = 0
-  rw [ev_apply_algebraMap ev, sub_self]
-
-theorem quotientSubmodule_le_ker (ev : A →ₐ[k] k)
+theorem quotientSubmodule_le_ker [IsLeftCancelAdd M] (ev : A →ₐ[k] k)
     (D : ↥(PointDerivations k A ev M)) :
     quotientSubmodule ev ≤ LinearMap.ker (D : A →ₗ[k] M) := by
   apply sup_le
@@ -152,6 +153,20 @@ theorem quotientSubmodule_le_ker (ev : A →ₐ[k] k)
     · intro x y hx hy
       show (D : A →ₗ[k] M) (x + y) = 0
       rw [map_add, hx, hy, add_zero]
+
+end Semiring
+
+section Ring
+
+variable {k : Type u} {A : Type v} [CommRing k] [CommRing A] [Algebra k A]
+  {ev : A →ₐ[k] k} {M : Type w} [AddCommGroup M] [Module k M] {M' : Type w'}
+  [AddCommGroup M'] [Module k M']
+
+theorem sub_algebraMap_mem_ker (ev : A →ₐ[k] k) (a : A) :
+    a - algebraMap k A (ev a) ∈ RingHom.ker ev.toRingHom := by
+  rw [RingHom.mem_ker, map_sub]
+  change ev a - ev (algebraMap k A (ev a)) = 0
+  rw [ev_apply_algebraMap ev, sub_self]
 
 def resMap (ev : A →ₐ[k] k) (M : Type w) [AddCommGroup M] [Module k M] :
     ↥(PointDerivations k A ev M) →ₗ[k] ((A ⧸ quotientSubmodule ev) →ₗ[k] M) where
@@ -208,7 +223,7 @@ theorem res_map (ev : A →ₐ[k] k) {M : Type w} {M' : Type w'}
   induction x using Submodule.Quotient.induction_on with
   | H a => rfl
 
-theorem finite_quotient (ev : A →ₐ[k] k) [Algebra.FiniteType k A] :
+theorem finite_quotient (ev : A →ₐ[k] k) [IsNoetherianRing k] [Algebra.FiniteType k A] :
     Module.Finite k (A ⧸ quotientSubmodule ev) := by
   classical
   haveI : IsNoetherianRing A := Algebra.FiniteType.isNoetherianRing k A
@@ -255,16 +270,7 @@ theorem finite_quotient (ev : A →ₐ[k] k) [Algebra.FiniteType k A] :
       rw [Algebra.algebraMap_eq_smul_one]
       exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self _)
 
-/-- The canonical identification of point derivations with values in `M`
-with point derivations with values in `k`, tensored with `M`. -/
-noncomputable def tensorEquiv (ev : A →ₐ[k] k) [Algebra.FiniteType k A]
-    (M : Type w) [AddCommGroup M] [Module k M] :
-    ↥(PointDerivations k A ev M) ≃ₗ[k]
-      (↥(PointDerivations k A ev k) ⊗[k] M) :=
-  haveI := finite_quotient ev
-  (resEquiv ev M).trans
-    ((dualTensorHomEquiv k (A ⧸ quotientSubmodule ev) M).symm.trans
-      (_root_.TensorProduct.congr (resEquiv ev k).symm (LinearEquiv.refl k M)))
+attribute [instance] finite_quotient
 
 theorem dualTensorHom_lTensor (ev : A →ₐ[k] k)
     {M : Type w} {M' : Type w'} [AddCommGroup M] [Module k M]
@@ -281,15 +287,37 @@ theorem dualTensorHom_lTensor (ev : A →ₐ[k] k)
   | add x y hx hy =>
     rw [map_add, map_add, hx, hy, map_add, LinearMap.comp_add]
 
-/-- The tensor identification is natural in the coefficient module. -/
+end Ring
+
+section Field
+
+variable {k : Type u} {A : Type v} [Field k] [CommRing A] [Algebra k A]
+  {ev : A →ₐ[k] k} {M : Type w} [AddCommGroup M] [Module k M] {M' : Type w'}
+  [AddCommGroup M'] [Module k M']
+
+/-- The canonical identification of point derivations with values in `M`
+with point derivations with values in `k`, tensored with `M`. It needs only
+that `A ⧸ quotientSubmodule ev` is finite-dimensional over `k`; the case of a
+finite-type algebra `A` is a special case, through the instance
+`finite_quotient`. -/
+noncomputable def tensorEquiv (ev : A →ₐ[k] k) [Module.Finite k (A ⧸ quotientSubmodule ev)]
+    (M : Type w) [AddCommGroup M] [Module k M] :
+    ↥(PointDerivations k A ev M) ≃ₗ[k]
+      (↥(PointDerivations k A ev k) ⊗[k] M) :=
+  (resEquiv ev M).trans
+    ((dualTensorHomEquiv k (A ⧸ quotientSubmodule ev) M).symm.trans
+      (_root_.TensorProduct.congr (resEquiv ev k).symm (LinearEquiv.refl k M)))
+
+/-- The tensor identification is natural in the coefficient module. It needs
+only that `A ⧸ quotientSubmodule ev` is finite-dimensional over `k`; the case
+of a finite-type algebra `A` is a special case. -/
 theorem tensorEquiv_natural (ev : A →ₐ[k] k)
-    [Algebra.FiniteType k A] {M : Type w} {M' : Type w'}
+    [Module.Finite k (A ⧸ quotientSubmodule ev)] {M : Type w} {M' : Type w'}
     [AddCommGroup M] [Module k M] [AddCommGroup M'] [Module k M']
     (g : M →ₗ[k] M') (δ : ↥(PointDerivations k A ev M)) :
     tensorEquiv ev M' (map ev g δ) =
       LinearMap.lTensor (↥(PointDerivations k A ev k)) g
         (tensorEquiv ev M δ) := by
-  haveI := finite_quotient ev
   have h1 : resEquiv ev M' (map ev g δ) = g ∘ₗ resEquiv ev M δ :=
     res_map ev g δ
   have h2 : (dualTensorHomEquiv k (A ⧸ quotientSubmodule ev) M').symm
@@ -322,11 +350,12 @@ theorem tensorEquiv_natural (ev : A →ₐ[k] k)
   rw [h1, h2, h3]
 
 /-- The tensor identification sends a derivation over `k` to itself
-tensored with `1`. -/
-theorem tensorEquiv_self (ev : A →ₐ[k] k) [Algebra.FiniteType k A]
+tensored with `1`. It needs only that `A ⧸ quotientSubmodule ev` is
+finite-dimensional over `k`; the case of a finite-type algebra `A` is a special
+case. -/
+theorem tensorEquiv_self (ev : A →ₐ[k] k) [Module.Finite k (A ⧸ quotientSubmodule ev)]
     (δ : ↥(PointDerivations k A ev k)) :
     tensorEquiv ev k δ = δ ⊗ₜ[k] (1 : k) := by
-  haveI := finite_quotient ev
   have h : (dualTensorHomEquiv k (A ⧸ quotientSubmodule ev) k).symm
         (resEquiv ev k δ) =
       (resEquiv ev k δ) ⊗ₜ[k] (1 : k) := by
@@ -358,6 +387,8 @@ theorem exists_linearEquiv_tensor_forall_map_eq_of_finiteType
   ⟨fun M _ _ => tensorEquiv ev M,
     fun M M' _ _ _ _ g δ => tensorEquiv_natural ev g δ,
     fun δ => tensorEquiv_self ev δ⟩
+
+end Field
 
 end PointDerivations
 

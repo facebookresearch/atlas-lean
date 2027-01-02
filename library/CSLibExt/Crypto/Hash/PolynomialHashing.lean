@@ -136,28 +136,12 @@ open Polynomial in
 private theorem hornerPoly_monic_and_natDegree {F : Type*} [Field F] (m : List F) :
     (hornerPoly m).Monic ∧ (hornerPoly m).natDegree = m.length := by
   induction m using List.reverseRecOn with
-  | nil =>
-    constructor
-    · simp [hornerPoly]
-    · simp [hornerPoly]
+  | nil => simp [hornerPoly]
   | append_singleton l a ih =>
-    obtain ⟨hm, hd⟩ := ih
-    have hne : hornerPoly l ≠ 0 := hm.ne_zero
-    have hXne : (X : Polynomial F) ≠ 0 := X_ne_zero
-    have hmul_monic : (hornerPoly l * X).Monic := hm.mul monic_X
-    have hdeg_mul : (hornerPoly l * X).natDegree = l.length + 1 := by
-      rw [natDegree_mul hne hXne, hd, natDegree_X]
-    have hlt : (C a).natDegree < (hornerPoly l * X).natDegree := by
-      rw [natDegree_C, hdeg_mul]
-      omega
-    have hmonic : (hornerPoly l * X + C a).Monic :=
-      hmul_monic.add_of_left (degree_lt_degree hlt)
-    have hdeg : (hornerPoly l * X + C a).natDegree = l.length + 1 := by
-      rw [natDegree_add_eq_left_of_natDegree_lt hlt, hdeg_mul]
-    rw [hornerPoly_append_singleton]
-    constructor
-    · exact hmonic
-    · rw [hdeg, List.length_append, List.length_singleton]
+    have hd : (hornerPoly l * X).natDegree = l.length + 1 := by
+      rw [natDegree_mul_X ih.1.ne_zero, ih.2]
+    rw [hornerPoly_append_singleton, natDegree_add_C, hd]
+    exact ⟨(ih.1.mul monic_X).add_of_left (degree_lt_degree (by simp [hd])), by simp⟩
 
 /-- Over a field, the Horner polynomial of a message is monic. -/
 theorem monic_hornerPoly {F : Type*} [Field F] (m : List F) : (hornerPoly m).Monic :=
@@ -172,46 +156,17 @@ open Polynomial in
 /-- Over a field, distinct messages have distinct Horner polynomials. -/
 theorem hornerPoly_injective {F : Type*} [Field F] :
     Function.Injective (@hornerPoly F _) := by
-  have aux : ∀ (m1 m2 : List F), hornerPoly m1 = hornerPoly m2 → m1 = m2 := by
-    intro m1
-    induction m1 using List.reverseRecOn with
-    | nil =>
-      intro m2 h
-      have hdeg : m2.length = 0 := by
-        have h1 : (hornerPoly m2).natDegree = (1 : Polynomial F).natDegree := by
-          rw [← h]
-          simp [hornerPoly]
-        rw [natDegree_hornerPoly, natDegree_one] at h1
-        exact h1
-      have hm2 : m2 = [] := List.length_eq_zero_iff.mp hdeg
-      simp [hm2]
-    | append_singleton l1 a ih =>
-      intro m2 h
-      have hdeg1 : (hornerPoly (l1 ++ [a])).natDegree = l1.length + 1 := by
-        rw [natDegree_hornerPoly, List.length_append, List.length_singleton]
-      have hne2 : m2 ≠ [] := by
-        intro hnil
-        rw [hnil] at h
-        have hdeg : (hornerPoly ([] : List F)).natDegree = l1.length + 1 := by
-          rw [← h, hdeg1]
-        simp [hornerPoly] at hdeg
-      rcases List.eq_nil_or_concat' m2 with rfl | ⟨l2, b, rfl⟩
-      · exact absurd rfl hne2
-      · have heq : hornerPoly l1 * X + C a = hornerPoly l2 * X + C b := by
-          rw [← hornerPoly_append_singleton, ← hornerPoly_append_singleton]
-          exact h
-        have hab : a = b := by
-          have h0 := congrArg (fun p => Polynomial.eval 0 p) heq
-          simpa [eval_add, eval_mul] using h0
-        have hX : hornerPoly l1 * X = hornerPoly l2 * X := by
-          have hCb : C a = C b := by rw [hab]
-          rw [hCb] at heq
-          exact add_right_cancel heq
-        have hE12 : hornerPoly l1 = hornerPoly l2 :=
-          mul_right_cancel₀ X_ne_zero hX
-        have hl : l1 = l2 := ih l2 hE12
-        simp [hl, hab]
-  exact aux
+  intro m1 m2 h
+  have hlen : m1.length = m2.length := by
+    rw [← natDegree_hornerPoly m1, h, natDegree_hornerPoly]
+  induction m1 using List.reverseRecOn generalizing m2 with
+  | nil => exact (List.length_eq_zero_iff.mp hlen.symm).symm
+  | append_singleton l1 a ih =>
+    rcases List.eq_nil_or_concat' m2 with rfl | ⟨l2, b, rfl⟩
+    · simp at hlen
+    · rw [hornerPoly_append_singleton, hornerPoly_append_singleton] at h
+      obtain rfl : a = b := by simpa using congrArg (eval 0) h
+      rw [ih (mul_right_cancel₀ X_ne_zero (add_right_cancel h)) (by simpa using hlen)]
 
 /-- **Closed form of the polynomial hash** (Boneh and Shoup, equation (7.3)). For a key `k` and a
 message `m` of length `v`, `polyHash k m = k ^ v + ∑ m[i] * k ^ (v - 1 - i)`, the sum over the
@@ -266,29 +221,12 @@ messages of length at most `ℓ` is `ℓ / |F|`-bounded universal: under a unifo
 theorem polyHash_isBoundedUniversal {F : Type*} [Field F] [Fintype F] (ℓ : ℕ) :
     IsBoundedUniversal (fun (k : F) (m : {m : List F // m.length ≤ ℓ}) => polyHash k m.1)
       ((ℓ : ℝ) / Fintype.card F) := by
-  classical
-  have : Nonempty F := ⟨0⟩
-  refine ⟨inferInstance, div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _),
-    fun x y hxy => ?_⟩
-  obtain ⟨m1, hm1⟩ := x
-  obtain ⟨m2, hm2⟩ := y
-  have hne : m1 ≠ m2 := fun h => hxy (Subtype.ext h)
-  have hp1 : (hornerPoly m1).natDegree ≤ ℓ := by rw [natDegree_hornerPoly]; exact hm1
-  have hp2 : (hornerPoly m2).natDegree ≤ ℓ := by rw [natDegree_hornerPoly]; exact hm2
-  have hpne : hornerPoly m1 ≠ hornerPoly m2 := fun h => hne (hornerPoly_injective h)
-  have heval := eval_isBoundedUniversal (F := F) ℓ
-  unfold IsBoundedUniversal at heval
-  obtain ⟨-, -, hbound⟩ := heval
-  have hxy' : (⟨hornerPoly m1, hp1⟩ : {f : Polynomial F // f.natDegree ≤ ℓ}) ≠
-      ⟨hornerPoly m2, hp2⟩ :=
-    fun h => hpne (congrArg Subtype.val h)
-  have hle := hbound _ _ hxy'
-  unfold collisionProbability at hle ⊢
-  have hfilter : (Finset.univ.filter fun k : F => polyHash k m1 = polyHash k m2) =
-      Finset.univ.filter fun k : F => (hornerPoly m1).eval k = (hornerPoly m2).eval k := by
-    simp only [← eval_hornerPoly]
-  rw [hfilter]
-  exact hle
+  obtain ⟨hF, hε, hbound⟩ := eval_isBoundedUniversal (F := F) ℓ
+  simp only [← eval_hornerPoly]
+  exact ⟨hF, hε, fun x y hxy =>
+    hbound ⟨hornerPoly x.1, (natDegree_hornerPoly x.1).trans_le x.2⟩
+      ⟨hornerPoly y.1, (natDegree_hornerPoly y.1).trans_le y.2⟩
+      fun h => hxy (Subtype.ext (hornerPoly_injective (congrArg Subtype.val h)))⟩
 
 /-- **Polynomial hashing modulo a prime** (Boneh and Shoup, Lemma 7.2). For a prime `p` and a
 length bound `ℓ`, the polynomial hash with keys and digests in `ZMod p`, on messages of at most

@@ -7,6 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import MathlibExt.AlgebraicGeometry.IndSheafDerivedSourceRequestsActualTensorCochainSource
 public import Batteries.Util.ProofWanted
 public import MathlibExt.AlgebraicGeometry.EnhancedIndQuotientModels
 public import MathlibExt.AlgebraicGeometry.IndSheafBoundedTensorModels
@@ -16,6 +17,7 @@ public import MathlibExt.AlgebraicGeometry.IndSheafInverseImageModels
 public import MathlibExt.AlgebraicGeometry.IndSheafSourceRequestsActualIndProperImageAdditive
 public import MathlibExt.AlgebraicGeometry.IndSheafDerivedSourceRequestsActualCompactTensorSource
 public import MathlibExt.AlgebraicGeometry.IndSheafDerivedSourceRequestsActualBoundedTensorSource
+public import MathlibExt.AlgebraicGeometry.IndSheafDerivedSourceRequestsActualDerivedTensorSource
 public import MathlibExt.AlgebraicGeometry.IndSheafDerivedSourceRequestsActualOrdinaryIndSource
 
 /-!
@@ -49,31 +51,11 @@ attribute [local instance] sourceAbelianPreadditive
 
 attribute [local instance] HasDerivedCategory.standard
 
-/-- The prescribed Ind tensor is additive and has its native signed cochain totals. -/
-theorem_wanted actual_tensor_cochain_source (k : Type) [Field k] (X : TopCat.{0})
-    [CompactSheafSource k X]
-    [HasSheafify (Opens.grothendieckTopology X) (ModuleCat.{0} k)]
-    (S : CompactTensorSource k X) (D : IndTensorSource k X S) : TensorCochainSource k X S D
-
-/-- The actual field-coefficient bounded tensor inverts its source bounded quasi-isomorphisms. -/
-theorem_wanted actual_derived_tensor_source (k : Type) [Field k] (X : TopCat.{0})
-    [LocallyCompactSpace X] [T2Space X] [CompactSheafSource k X]
-    [HasSheafify (Opens.grothendieckTopology X) (ModuleCat.{0} k)]
-    (S : CompactTensorSource k X) (D : IndTensorSource k X S) [TensorCochainSource k X S D]
-    (R : BoundedCohomologySource k X) (T : BoundedTensorSource k X S D) :
-    DerivedTensorSource k X S D R T
-
 /-- The actual Ind inverse image has the exact native derived localization. -/
 theorem_wanted actual_exact_ind_inverse_image_source (k : Type) [Field k] (X Y : TopCat.{0})
     [LocallyCompactSpace X] [T2Space X] [LocallyCompactSpace Y] [T2Space Y]
     [CompactSheafSource k X] [CompactSheafSource k Y]
     (f : X ⟶ Y) (S : OrdinaryIndSource k X) (D : IndInverseImageSource k f S)
     [(indInverseImage k f S D).Additive] : ExactIndInverseImageSource k f S D
-
-/-- Total right derivation refers to the prescribed compact-generator proper image. -/
-theorem_wanted actual_derived_ind_proper_image_source (k : Type) [Field k] (X Y : TopCat.{0})
-    [CompactSheafSource k X] [CompactSheafSource k Y]
-    (f : X ⟶ Y) (P : CompactPushforwardSource k f) (D : IndPushforwardSource k f P)
-    [(indProperImage k f P D).Additive] : DerivedIndPushforwardSource k f P D
 
 end WantedExt.AlgebraicGeometry.IndSheafDerivedSourceRequests

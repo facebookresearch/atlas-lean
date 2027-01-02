@@ -15,7 +15,8 @@ $$
 ## Depends on
 
 - [Kauffman bracket state-sum polynomial](kauffman-bracket-polynomial.md)
-- [Reidemeister moves and Reidemeister's theorem](reidemeister-moves-and-theorem.md)
+- [Oriented Reidemeister moves](oriented-reidemeister-moves.md)
+- [Regular isotopy of oriented link diagrams](regular-isotopy-of-oriented-link-diagrams.md)
 
 ## Proof depends on
 

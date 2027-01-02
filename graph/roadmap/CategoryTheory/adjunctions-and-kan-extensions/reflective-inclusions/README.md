@@ -9,6 +9,8 @@ Reflection gives the best approximation by an object of the smaller category in 
 ## Statements
 
 - [Reflective inclusions](statement.md) — `CategoryTheory.Reflective`.
+- [An adjunction's unit is monic when its left adjoint is faithful](unit-is-monic-when-the-left-adjoint-is-faithful.md) — `CategoryTheory.Adjunction.unit_mono_of_L_faithful`.
+- [A left adjoint is faithful when its adjunction's unit is monic](left-adjoint-is-faithful-when-the-unit-is-monic.md) — `CategoryTheory.Adjunction.faithful_L_of_mono_unit_app`.
 
 ## In Mathlib
 

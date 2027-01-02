@@ -25,7 +25,7 @@
 - [Wiman growth function](wiman-growth.md)
 - [Wiman coefficient measure](wiman-coefficient-measure.md)
 - [Tilted coefficient measure](wiman-tilted-measure.md)
-- [Point masses of the Wiman coefficient measure](wiman-coefficient-measure-singleton.md)
+- [Sum of weighted Dirac measures on a singleton](wiman-coefficient-measure-singleton.md)
 - [Exponential moments of the Wiman coefficient measure are finite](integrable-exp-mul-wiman-coefficient-mea.md)
 - [The exponential-integrability set of the Wiman coefficient measure is the whole line](integrable-exp-set-wiman-coefficient-mea.md)
 - [Every real parameter is interior to the exponential-integrability set](mem-interior-integrable-exp-set-wiman-co.md)

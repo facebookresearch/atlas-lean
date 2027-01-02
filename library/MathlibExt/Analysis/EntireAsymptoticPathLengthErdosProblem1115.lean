@@ -52,26 +52,27 @@ section Helpers
 private def Sep (K : Set ℂ) (a : ℂ) : Prop :=
   ∃ p : ℂ[X], p.eval a = 1 ∧ ∀ z ∈ K, ‖p.eval z‖ ≤ 1 / 2
 
--- Squaring leaves room to move the point where the polynomial takes value one.
+-- Cubing leaves room to move the point where the polynomial takes value one.
 -- The quotient by X - a controls the resulting error uniformly on K.
 private lemma move {K : Set ℂ} {a b : ℂ} (h : Sep K a)
-    (hd : ∀ z ∈ K, 5 * ‖a - b‖ ≤ ‖z - a‖) : Sep K b := by
+    (hd : ∀ z ∈ K, 3 * ‖a - b‖ ≤ ‖z - a‖) : Sep K b := by
   obtain ⟨p, hp, hK⟩ := h
   obtain ⟨q, hq⟩ := dvd_iff_isRoot.mpr
-    (show IsRoot (p ^ 2 - 1) a by simp [IsRoot, hp])
+    (show IsRoot (p ^ 3 - 1) a by simp [IsRoot, hp])
   refine ⟨1 + (X - C b) * q, by simp, fun z hz => ?_⟩
   have he := congrArg (eval z) hq
   simp only [eval_sub, eval_pow, eval_one, eval_mul, eval_X, eval_C] at he
-  have h1 : ‖p.eval z ^ 2‖ ≤ 1 / 4 := by
+  have h1 : ‖p.eval z ^ 3‖ ≤ 1 / 8 := by
     rw [norm_pow]
-    nlinarith [hK z hz, norm_nonneg (p.eval z)]
-  have h2 : ‖z - a‖ * ‖q.eval z‖ ≤ 5 / 4 := by
+    calc ‖p.eval z‖ ^ 3 ≤ (1 / 2) ^ 3 := pow_le_pow_left₀ (norm_nonneg _) (hK z hz) 3
+      _ = 1 / 8 := by norm_num
+  have h2 : ‖z - a‖ * ‖q.eval z‖ ≤ 9 / 8 := by
     rw [← norm_mul, ← he]
-    linarith [norm_sub_le (p.eval z ^ 2) 1, norm_one (α := ℂ)]
-  have h3 : ‖a - b‖ * ‖q.eval z‖ ≤ 1 / 4 := by
+    linarith [norm_sub_le (p.eval z ^ 3) 1, norm_one (α := ℂ)]
+  have h3 : ‖a - b‖ * ‖q.eval z‖ ≤ 3 / 8 := by
     linarith [mul_le_mul_of_nonneg_right (hd z hz) (norm_nonneg (q.eval z))]
   simp only [eval_add, eval_one, eval_mul, eval_sub, eval_X, eval_C]
-  rw [show 1 + (z - b) * q.eval z = p.eval z ^ 2 + (a - b) * q.eval z by
+  rw [show 1 + (z - b) * q.eval z = p.eval z ^ 3 + (a - b) * q.eval z by
     linear_combination -he]
   exact (norm_add_le ..).trans (by rw [norm_mul]; linarith)
 
@@ -289,10 +290,16 @@ private lemma pow_dev (w : ℂ) (m : ℕ) :
 -- Raise a separator to power m and dilate the walls by A * m. At that scale
 -- the old polynomial grows at most polynomially in m, while the new factor
 -- is bounded by 2⁻ᵐ on the walls. Choosing A large controls growth everywhere.
-private lemma factor (n : ℕ) (hn : 1 ≤ n) (p : ℂ[X]) (δ : ℝ) (hδ : 0 < δ) :
+private lemma factor (n : ℕ) (p : ℂ[X]) (δ : ℝ) (hδ : 0 < δ) :
     ∃ R : ℝ, 1 ≤ R ∧ ∃ q : ℂ[X], q.eval 0 = 1 ∧
       (∀ z, ‖q.eval z - 1‖ + 1 ≤ Real.exp (δ * ‖z‖)) ∧
       ∀ z ∈ walls n, ‖(p * q).eval (↑R * z)‖ ≤ 1 := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn0
+  · refine ⟨1, le_rfl, 1, by simp, fun z => ?_, fun z hz => ?_⟩
+    · simpa using Real.one_le_exp (by positivity : 0 ≤ δ * ‖z‖)
+    · obtain ⟨i, -⟩ := mem_iUnion.mp hz
+      exact i.elim0
+  have hn : 1 ≤ n := hn0
   obtain ⟨s, hs, hw⟩ := separator n
   obtain ⟨K, hK, hk⟩ := deviation s hs
   obtain ⟨L, hL, d, hd⟩ := poly_bound p
@@ -359,7 +366,7 @@ private lemma next_step (n : ℕ) (s : ℂ[X] × ℝ) : ∃ t, Step n s t := by
         M * (Real.exp (0 * s.2) - 1) < ε (n + 1))))).exists
   change 0 < δ at hδ
   change δ < ε (n + 1) at hδ'
-  obtain ⟨R, hR, q, hq, hg, hw⟩ := factor (n + 1) (by omega) s.1 δ hδ
+  obtain ⟨R, hR, q, hq, hg, hw⟩ := factor (n + 1) s.1 δ hδ
   refine ⟨(s.1 * q, max s.2 (max (n + 1 : ℝ) (R * (8 * ↑(n + 1))))),
     le_max_left .., le_trans (le_max_left ..) (le_max_right ..), by simp [hq], ?_, ?_,
     R, hR, ?_⟩
@@ -381,7 +388,7 @@ private lemma next_step (n : ℕ) (s : ℂ[X] × ℝ) : ∃ t, Step n s t := by
     exact mul_le_mul_of_nonneg_left (walls_bound hz) (by linarith)
 
 private lemma limit_poly (P : ℕ → ℂ[X]) (B : ℕ → ℝ) (hB : Monotone B)
-    (hN : ∀ n : ℕ, (n : ℝ) ≤ B n)
+    (hN : Tendsto B atTop atTop)
     (h : ∀ n z, ‖z‖ ≤ B n → dist ((P n).eval z) ((P (n + 1)).eval z) ≤ ε (n + 1)) :
     ∃ f : ℂ → ℂ, Differentiable ℂ f ∧
       (∀ z, Tendsto (fun n => (P n).eval z) atTop (𝓝 (f z))) ∧
@@ -391,10 +398,10 @@ private lemma limit_poly (P : ℕ → ℂ[X]) (B : ℕ → ℝ) (hB : Monotone B
     rw [show i + 1 + n = i + n + 1 by omega, ε, ← pow_add, add_comm (n + 1), ← add_assoc]
     exact h _ _ (hz.trans (hB (by omega)))
   have conv (z : ℂ) : ∃ a, Tendsto (fun n => (P n).eval z) atTop (𝓝 a) := by
-    obtain ⟨n, hn⟩ := exists_nat_gt ‖z‖
+    obtain ⟨n, hn⟩ := (hN.eventually_ge_atTop ‖z‖).exists
     obtain ⟨a, ha⟩ := cauchySeq_tendsto_of_complete
       (cauchySeq_of_le_geometric (f := fun i => (P (i + n)).eval z) _ _ (by norm_num :
-        (1 / 2 : ℝ) < 1) (shift n z (hn.le.trans (hN n))))
+        (1 / 2 : ℝ) < 1) (shift n z hn))
     exact ⟨a, (tendsto_add_atTop_iff_nat n).mp ha⟩
   choose f hf using conv
   have err (n : ℕ) (z : ℂ) (hz : ‖z‖ ≤ B n) : dist ((P n).eval z) (f z) ≤ ε n := by
@@ -409,12 +416,12 @@ private lemma limit_poly (P : ℕ → ℂ[X]) (B : ℕ → ℝ) (hB : Monotone B
   have hu : TendstoLocallyUniformly (fun n z => (P n).eval z) f atTop := by
     refine Metric.tendstoLocallyUniformly_iff.mpr fun η hη z => ?_
     refine ⟨ball 0 (‖z‖ + 1), isOpen_ball.mem_nhds (by simp), ?_⟩
-    filter_upwards [tendsto_natCast_atTop_atTop.eventually_ge_atTop (‖z‖ + 1),
+    filter_upwards [hN.eventually_ge_atTop (‖z‖ + 1),
       (tendsto_pow_atTop_nhds_zero_of_lt_one (r := (1 / 2 : ℝ)) (by norm_num)
         (by norm_num)).eventually_lt_const hη] with n hn he y hy
     rw [dist_comm]
     exact (err n y ((show ‖y‖ < ‖z‖ + 1 by simpa using hy).le.trans
-      (hn.trans (hN n)))).trans_lt he
+      hn)).trans_lt he
   exact ⟨f, differentiableOn_univ.mp (hu.tendstoLocallyUniformlyOn.differentiableOn
     (.of_forall fun n => (P n).differentiable.differentiableOn) isOpen_univ), hf, err⟩
 
@@ -431,7 +438,8 @@ private lemma construction :
     cases n with
     | zero => simp [s]
     | succ n => simpa using (hs n).2.1
-  obtain ⟨f, hf, ht, he⟩ := limit_poly (fun n => (s n).1) _ hB hN
+  obtain ⟨f, hf, ht, he⟩ := limit_poly (fun n => (s n).1) _ hB
+    (tendsto_atTop_mono hN tendsto_natCast_atTop_atTop)
     (fun n => (hs n).2.2.2.2.1)
   refine ⟨f, hf, ⟨1, 4, fun z => ?_⟩, ?_, ?_⟩
   · rw [Real.rpow_one]
@@ -469,12 +477,25 @@ private lemma construction :
 
 
 -- Crossing each pair of gaps costs at least twice the inner scale in distance.
-private lemma crossing (n : ℕ) (g : ℝ → ℂ) (hg : Continuous g)
+private lemma crossing (n : ℕ) (g : ℝ → ℂ)
     (T : ℝ) (hT : ‖g T‖ ≤ 4 * n) (hw : ∀ t, T ≤ t → g t ∉ walls n)
-    (R : ℝ) (hR : 0 < R)
+    (R : ℝ)
     (hl : ∀ a b, a ≤ b → R * ‖g a - g b‖ ≤ b - a)
     (j : ℕ) (hj : j ≤ n) (t : ℝ) (ht : T ≤ t) (he : 4 * ((n : ℝ) + j) ≤ ‖g t‖) :
     R * (2 * n) * j ≤ t - T := by
+  rcases le_or_gt R 0 with hR | hR
+  · have : R * (2 * n) * j ≤ 0 := mul_nonpos_of_nonpos_of_nonneg
+      (mul_nonpos_of_nonpos_of_nonneg hR (by positivity)) (by positivity)
+    linarith
+  have hg : Continuous g := by
+    refine (LipschitzWith.of_dist_le_mul (K := Real.toNNReal R⁻¹) fun x y => ?_).continuous
+    rw [Real.coe_toNNReal _ (inv_nonneg.mpr hR.le), le_inv_mul_iff₀ hR, dist_eq_norm,
+      Real.dist_eq]
+    rcases le_total x y with hxy | hxy
+    · rw [abs_of_nonpos (by linarith : x - y ≤ 0)]
+      linarith [hl x y hxy]
+    · rw [abs_of_nonneg (by linarith : 0 ≤ x - y), ← norm_neg, neg_sub]
+      linarith [hl y x hxy]
   induction j generalizing t with
   | zero => simpa using sub_nonneg.mpr ht
   | succ j ih =>
@@ -506,8 +527,11 @@ private lemma obstruction (γ : ℝ → ℂ) (hl : LipschitzWith 1 γ)
     (T C : ℝ) (ht : 0 ≤ T)
     (hv : ∀ r : ℝ, 1 ≤ r →
       MeasureTheory.volume {t : ℝ | 0 ≤ t ∧ ‖γ t‖ < r} ≤ ENNReal.ofReal (C * r))
-    (n : ℕ) (hn : 1 ≤ n) (hc : 8 * C < n) (hg : ‖γ T‖ < n)
+    (n : ℕ) (hc : 8 * C < n) (hg : ‖γ T‖ < n)
     (R : ℝ) (hr : 1 ≤ R) (hw : ∀ t, T ≤ t → γ t / (R : ℂ) ∉ walls n) : False := by
+  have hn : 1 ≤ n := Nat.one_le_iff_ne_zero.mpr (by
+    rintro rfl
+    simpa using (norm_nonneg _).trans_lt hg)
   have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
   have hR : 0 < R := by linarith
   have hN : (0 : ℝ) < n := by linarith
@@ -536,7 +560,7 @@ private lemma obstruction (γ : ℝ → ℂ) (hl : LipschitzWith 1 γ)
       rw [en, le_div_iff₀ hR]
       unfold r at h
       linarith
-    have low := crossing n g (hl.continuous.div_const _) T hT hw R hR lip n le_rfl t ha e
+    have low := crossing n g T hT hw R lip n le_rfl t ha e
     unfold L at hb
     linarith [show 0 < R * n * n by positivity]
   have high := (MeasureTheory.measure_mono inside).trans (hv r hr')
@@ -587,7 +611,7 @@ public theorem asymptoticPathOfLinearLength_refuted : ¬ asymptoticPathOfLinearL
     intro he
     simpa [he] using (norm_nonneg _).trans_lt hg)
   obtain ⟨R, hr, hR⟩ := hw n hn'
-  apply obstruction γ hl T C (ht T le_rfl).1 hv n hn' hc hg R hr
+  apply obstruction γ hl T C (ht T le_rfl).1 hv n hc hg R hr
   intro t hT hz
   have he := hR _ hz
   have hne : (R : ℂ) ≠ 0 := by exact_mod_cast (show 0 < R by linarith).ne'

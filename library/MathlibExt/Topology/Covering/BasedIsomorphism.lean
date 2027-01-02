@@ -12,6 +12,7 @@ public import Mathlib.Topology.Homotopy.Lifting
 public import Mathlib.Topology.Connected.LocallyPathConnected
 import MathlibExt.AlgebraicTopology.FundamentalGroupoid.PathTransportNaturality
 import MathlibExt.Topology.Covering.Lemmas
+import MathlibExt.Topology.Covering.LiftingCriterion
 
 /-!
 # Based isomorphisms between connected covering spaces
@@ -61,51 +62,17 @@ theorem locallyPathConnectedSpace (hp : IsCoveringMap p) [LocallyPathConnectedSp
   exact ⟨Subtype.val '' s, φ.open_source.isOpenMap_subtype_val.image_mem_nhds hs,
     hpc.image continuous_subtype_val, image_subset_iff.mpr hsub⟩
 
-private lemma range_eq_of_based_homeomorph (hp : Continuous p) (hq : Continuous q)
-    {x : X} (e : p ⁻¹' {x}) (f : q ⁻¹' {x}) (H : E ≃ₜ F)
-    (hb : H e = f) (hc : q ∘ H = p) :
-    (mapOfEq ⟨p, hp⟩ e.2).range = (mapOfEq ⟨q, hq⟩ f.2).range := by
-  obtain ⟨a, ha⟩ := e
-  obtain ⟨b, hb'⟩ := f
-  change H a = b at hb
-  subst b
-  subst p
-  change q (H a) = x at ha
-  subst x
-  change (mapOfEq ⟨q ∘ H, hp⟩ (x := a) rfl).range = (mapOfEq ⟨q, hq⟩ (x := H a) rfl).range
-  simp only [FundamentalGroup.mapOfEq_rfl]
-  ext γ
-  constructor
-  · rintro ⟨δ, rfl⟩
-    refine ⟨map ⟨H, H.continuous⟩ a δ, ?_⟩
-    rw [CategoryTheory.End.ext_iff, map_apply_asHom, map_apply_asHom, map_apply_asHom]
-    exact (Path.Homotopic.Quotient.map_comp ..).symm
-  · rintro ⟨δ, rfl⟩
-    let K : C(F, E) := ⟨H.symm, H.symm.continuous⟩
-    refine ⟨mapOfEq K (H.symm_apply_apply a) δ, ?_⟩
-    rw [CategoryTheory.End.ext_iff, map_apply_asHom, map_apply_asHom, mapOfEq_apply]
-    change ((δ.asHom.map K).cast (H.symm_apply_apply a).symm (H.symm_apply_apply a).symm).map
-      ⟨q ∘ H, hp⟩ = δ.asHom.map ⟨q, hq⟩
-    rw [Path.Homotopic.Quotient.map_cast, ← Path.Homotopic.Quotient.map_comp]
-    generalize δ.asHom = c
-    induction c using Path.Homotopic.Quotient.ind with | mk c => ?_
-    simp only [← Path.Homotopic.Quotient.mk_map, ← Path.Homotopic.Quotient.mk_cast]
-    congr 1
-    ext t
-    exact congrArg q (H.apply_symm_apply _)
-
-private lemma lift_of_range_le [PathConnectedSpace E] [LocallyPathConnectedSpace E]
-    (hp : IsCoveringMap p) (hq : IsCoveringMap q) {x : X} (e : p ⁻¹' {x}) (f : q ⁻¹' {x})
-    (hle : (mapOfEq ⟨p, hp.continuous⟩ e.2).range ≤ (mapOfEq ⟨q, hq.continuous⟩ f.2).range) :
-    ∃ H : C(E, F), H e = f ∧ q ∘ H = p := by
+/-- Let `p : E → X` and `q : F → X` be covering maps with `E` path-connected and locally
+path-connected. For points `e` and `f` over the same `x : X`, `p` lifts through `q` taking `e`
+to `f` exactly when the image of `π₁(E, e)` in `π₁(X, x)` lies in the image of `π₁(F, f)`. -/
+private lemma exists_based_lift_iff_range_le [hE : PathConnectedSpace E]
+    [hloc : LocallyPathConnectedSpace E] (hp : IsCoveringMap p) (hq : IsCoveringMap q)
+    {x : X} (e : p ⁻¹' {x}) (f : q ⁻¹' {x}) :
+    (∃ H : C(E, F), H e = f ∧ q ∘ H = p) ↔
+      (mapOfEq ⟨p, hp.continuous⟩ e.2).range ≤ (mapOfEq ⟨q, hq.continuous⟩ f.2).range := by
   obtain ⟨a, rfl⟩ := e
-  apply (hq.existsUnique_continuousMap_lifts_of_range_le (f := ⟨p, hp.continuous⟩) f.2 ?_).exists
-  intro γ hγ
-  obtain ⟨δ, rfl⟩ := hγ
-  apply hle
-  refine ⟨δ, ?_⟩
-  change mapOfEq ⟨p, hp.continuous⟩ (x := a) rfl δ = map ⟨p, hp.continuous⟩ a δ
   rw [FundamentalGroup.mapOfEq_rfl]
+  exact hq.exists_lift_iff_range_map_le (f := ⟨p, hp.continuous⟩) (a₀ := a) f.2
 
 /-- **Based isomorphism criterion for covering spaces.** Let $p:E\to X$ and $q:F\to X$ be
 covering maps over a locally path-connected space $X$, with $E$ and $F$ path-connected. Choose
@@ -124,14 +91,15 @@ theorem exists_based_homeomorph_iff_range_eq [LocallyPathConnectedSpace X]
     {x : X} (e : p ⁻¹' {x}) (f : q ⁻¹' {x}) :
     (∃ H : E ≃ₜ F, H e = f ∧ q ∘ H = p) ↔
       (mapOfEq ⟨p, hp.continuous⟩ e.2).range = (mapOfEq ⟨q, hq.continuous⟩ f.2).range := by
+  have := hp.locallyPathConnectedSpace
+  have := hq.locallyPathConnectedSpace
+  rw [le_antisymm_iff, ← exists_based_lift_iff_range_le hp hq e f,
+    ← exists_based_lift_iff_range_le hq hp f e]
   constructor
   · rintro ⟨H, hb, hc⟩
-    exact range_eq_of_based_homeomorph hp.continuous hq.continuous e f H hb hc
-  · intro heq
-    have := hp.locallyPathConnectedSpace
-    have := hq.locallyPathConnectedSpace
-    obtain ⟨H, H₀, hH⟩ := lift_of_range_le hp hq e f heq.le
-    obtain ⟨K, K₀, hK⟩ := lift_of_range_le hq hp f e heq.ge
+    have hc' : p ∘ H.symm = q := by rw [← hc, comp_assoc, H.self_comp_symm, comp_id]
+    exact ⟨⟨H, hb, hc⟩, ⟨H.symm, H.symm_apply_eq.mpr hb.symm, hc'⟩⟩
+  · rintro ⟨⟨H, H₀, hH⟩, ⟨K, K₀, hK⟩⟩
     have hKH : K ∘ H = id := hp.eq_of_comp_eq (K.continuous.comp H.continuous) continuous_id
       (by rw [← comp_assoc, hK, hH, comp_id]) e (by simp [H₀, K₀])
     have hHK : H ∘ K = id := hq.eq_of_comp_eq (H.continuous.comp K.continuous) continuous_id

@@ -25,3 +25,4 @@ Isolate the operator-norm quotient and relate it to the native central sequence 
 
 - OpenAI, [CharacterCriterion comparator, character_criterion](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/CharacterCriterion.lean#L2128-L2133).
 - OpenAI, [scope and accompanying papers](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/299.md).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

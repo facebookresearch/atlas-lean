@@ -13,7 +13,7 @@ On each path, serial providers jointly over-price relative to a single owner; at
 
 ## Proof depends on
 
-- [Oligopoly pricing on parallel links achieves at least 5/6 of the optimal surplus](oligopoly-pricing-on-parallel-links-achieves-at-least-5-6-of-the-optimal-surplus.md)
+- [Oligopoly pricing on parallel links achieves at least 5/6 of the optimal surplus](../../../not-yet-classified/part-02/oligopoly-priced-social-surplus-five-six.md)
 
 ## Sources
 

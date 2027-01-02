@@ -18,9 +18,10 @@ Under this identification the continuous extension in the shifted norm of $u\map
 
 ## Depends on
 
-- [Hilbert space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
+- [Positive-definite real or complex inner product](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/complex-inner-product-and-its-induced-norm.md): the inner product of $H$
+- [Complete uniform space](../../../../../Topology/uniform-spaces/complete-space.md): completeness of $H$ and of the completion
 - [Separable space](../../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
-- [Densely defined operators, their adjoints and self-adjointness](../../densely-defined-hilbert-operators-and-adjoints.md)
+- [The adjoint of a partial linear map](../adjoint-of-a-partial-linear-map.md): self-adjointness of $A$, domains included
 - [Lower bound for a symmetric operator](../unitary-evolution-and-product-formulas/lower-bound-of-a-symmetric-operator.md)
 - [Spectral form domain and quadratic form of a self-adjoint operator](../../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectral-form-domain-of-a-self-adjoint-operator.md)
 - [Shifted norm of a semibounded Hermitian form](shifted-norm-of-a-semibounded-form.md)
@@ -32,10 +33,6 @@ Under this identification the continuous extension in the shifted norm of $u\map
 - [Embedding of the form completion of a nonnegative operator](embedding-of-the-operator-form-completion.md)
 - [Spectral resolution and measurable calculus](../../spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md)
 - [Spectral integration against a projection-valued measure](../../spectral-measures-and-integrals/spectral-integration-against-a-pvm.md)
-
-## Expansion
-
-Treat the nonnegative shift and the first spectral moment separately. Identify the image of the completion by spectral truncation, including convergence in the shifted norm rather than just in the ambient space.
 
 ## Sources
 

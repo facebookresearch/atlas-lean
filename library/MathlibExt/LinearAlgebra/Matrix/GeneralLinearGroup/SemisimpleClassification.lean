@@ -38,8 +38,8 @@ cyclic, dihedral, or `A₄`, `S₄`, `A₅`. A cyclic image gives a Cartan subgr
 
 ## References
 
-* P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4) 7
-  (1974), 507–530: démonstration of Proposition 7.2, p. 524.
+* [P. Deligne and J.-P. Serre, *Formes modulaires de poids 1* (démonstration of Proposition 7.2,
+  p. 524)][deligne1974formes].
 * A. V. Sutherland, *Computing images of Galois representations attached to elliptic curves*,
   Forum Math. Sigma 4 (2016), e4: Proposition 3.1, p. 10.
 -/
@@ -67,8 +67,8 @@ Cartan subgroups are those of `Matrix.GeneralLinearGroup.IsCartanSubgroup`, and 
 `Subgroup.normalizer`. The statement holds for every prime $\ell$, including $\ell = 2$.
 Semisimplicity is used only when $\ell$ divides $|G|$.
 
-Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
-7 (1974), 507–530, démonstration of Proposition 7.2, p. 524, conditions (a)–(d).
+Source: [P. Deligne and J.-P. Serre, *Formes modulaires de poids 1* (démonstration of
+Proposition 7.2, p. 524, conditions (a)–(d))][deligne1974formes].
 
 Source: A. V. Sutherland, *Computing images of Galois representations attached to elliptic
 curves*, Forum Math. Sigma 4 (2016), e4, Proposition 3.1, p. 10, for odd $\ell$. -/

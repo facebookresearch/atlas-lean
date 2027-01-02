@@ -1,24 +1,42 @@
 # Semilinear separating invariants for two rational matrices are undecidable
 
-No algorithm decides, given two rational square matrices $A, B$ and rational points $x, y$, whether some semilinear set contains $x$, is closed under $A$ and $B$, and avoids $y$. Thus separating invariants in the semilinear domain cannot be decided even for unguarded affine programs with one location and two transitions.
+Even for unguarded affine programs with one control location and two transitions, the existence of a semilinear separating invariant is undecidable.
 
-**Theorem (Fijalkow, Lefaucheux, Ohlmann, Ouaknine, Pouly and Worrell).** The following problem is undecidable: given $d \ge 1$, matrices $A, B \in \mathbb{Q}^{d \times d}$ and points $x, y \in \mathbb{Q}^d$, does there exist a semilinear set $\mathcal{I} \subseteq \mathbb{R}^d$ with $x \in \mathcal{I}$, $A\mathcal{I} \subseteq \mathcal{I}$, $B\mathcal{I} \subseteq \mathcal{I}$ and $y \notin \mathcal{I}$?
+**Theorem.** No algorithm decides, on input a positive integer $d$, two matrices $A,B \in \mathbb{Q}^{d \times d}$ and points $x,y \in \mathbb{Q}^d$, whether there is a semilinear set $I \subseteq \mathbb{R}^d$ such that
 
-The authors remark that their proof gives undecidability already for the fixed dimension $d = 336$, and for $d = 27$ if $\mathcal{I}$ is moreover required to be topologically closed (neither value is claimed optimal), and that the proof carries over to semialgebraic invariants and to semilinear sets with rational, algebraic or real coordinates. The proof uses two transitions. For a single rational matrix the same paper decides the existence of closed semilinear separating invariants with algebraic coordinates (its Theorem 3), and Fijalkow, Ohlmann, Ouaknine, Pouly and Worrell decided the semialgebraic case; the source does not settle the non-closed semilinear case for one matrix.
+$$
+x \in I, \qquad AI \subseteq I, \qquad BI \subseteq I, \qquad y \notin I.
+$$
+
+Here $I$ is a finite union of polyhedra defined by strict or weak linear inequalities with real algebraic coefficients. It need not be topologically closed.
 
 ## Depends on
 
+- [Semilinear sets in real space](is-semilinear.md)
 - [Semilinear invariant problem](semilinear-invariant-problem.md)
 - [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-None.
+- [Undecidability on robust instances](../semilinear-separation/robust-instances.md)
+
+## Informally uses
+
+- [The shift and apply construction](../semilinear-separation/shift-and-apply.md)
 
 ## Expansion
 
-The proof first shows undecidability for robust instances, in which the target is not in the closure of the reachable set, by a reduction from the infinite Post correspondence problem ($\omega$-PCP) with nine pairs. Robustness means closedness of the invariant is no longer needed. The nine matrices of small dimension are then packed into two matrices of larger dimension, by the same construction that turns the nine $3 \times 3$ matrices of the [closed case](closed-semilinear-invariants-nine-3x3-matrices.md) into two $27 \times 27$ matrices. A good expansion links a page for the undecidability of the infinite Post correspondence problem.
+The reduction starts from [infinite Post correspondence with nine pairs](../../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/the-infinite-post-correspondence-problem-is-unde.md) ($\omega$-PCP). The [closed case](../semilinear-separation/closed-separation-under-packing.md) packs nine matrices of dimension three. The robust construction in Appendix A (pp. 19–22) instead uses sixteen matrices of dimension $21$.
+
+The paragraph after Theorem 10 (§3.1, p. 7) reuses the encoding of §4.2, not the assumption of closedness. Spell out the effective packing for this unguarded family and verify both transfers of separating invariants without a closedness hypothesis. Keep track of the rational input data throughout.
+
+## Remarks
+
+The source's claims beyond the statement above.
+
+- Fijalkow et al. (Remark 2, p. 4) give $d=336$ as a sufficient fixed dimension without claiming optimality. They also report that the proof works for semialgebraic sets and for semilinear sets with rational, algebraic or real coefficients.
+- Requiring closedness leads to different bounds and a contrast between [two matrices in dimension 27](../semilinear-separation/two-matrices-in-dimension-27.md) and [one matrix](../semilinear-separation/one-matrix.md) (Remark 2 and Theorem 3, p. 4). For one transition the authors recall decidability for semialgebraic invariants (§1, p. 4, paragraph before Theorem 3); their semilinear decision results require closedness (§3.2, p. 7).
 
 ## Sources
 
-- Nathanaël Fijalkow, Engel Lefaucheux, Pierre Ohlmann, Joël Ouaknine, Amaury Pouly and James Worrell, "On the Monniaux Problem in Abstract Interpretation", Static Analysis (SAS 2019), Lecture Notes in Computer Science 11822, pp. 162–180, 2019, <https://doi.org/10.1007/978-3-030-32304-2_9>; Theorem 1, Remark 2, Theorem 3, Theorems 9 and 10 and Section 4 of arXiv:1907.08257v1, <https://arxiv.org/abs/1907.08257v1>.
+- N. Fijalkow, E. Lefaucheux, P. Ohlmann, J. Ouaknine, A. Pouly and J. Worrell, *On the Monniaux Problem in Abstract Interpretation*, SAS 2019, LNCS 11822, [arXiv:1907.08257v1](https://arxiv.org/abs/1907.08257v1), §1, Theorem 1, Remark 2 and Theorem 3 (pp. 3–4), §2.2 (pp. 5–6), §§3.1–3.2 (p. 7), §4.2 (p. 13) and Appendix A (pp. 19–22).

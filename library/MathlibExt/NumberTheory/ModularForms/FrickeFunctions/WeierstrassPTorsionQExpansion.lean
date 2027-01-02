@@ -31,10 +31,11 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass
 public import Mathlib.NumberTheory.ModularForms.Discriminant
+public import MathlibExt.NumberTheory.ModularForms.FrickeFunctions.WeierstrassPQExpansion
 import Mathlib.Algebra.CharP.IntermediateField
 import Mathlib.NumberTheory.ModularForms.LevelOne.GradedRing
 import Mathlib.RingTheory.RootsOfUnity.Complex
-import MathlibExt.NumberTheory.ModularForms.FrickeFunctions.WeierstrassPQExpansion
+import MathlibExt.NumberTheory.ModularForms.FrickeFunctions.QExpansionHelpers
 
 /-!
 # Rationality of torsion values of the Weierstrass function
@@ -51,27 +52,15 @@ namespace FrickeFunctions.WeierstrassPTorsionQExpansion
 noncomputable section
 
 open Complex Real
+open QExpansionHelpers (qExpansion_coeff_width ratCoeff_mul ratCoeff_E ratCoeff_discriminant)
 
 namespace AuxR2
 
+open WLight (periodPairOfTau)
+open WeierstrassPQExpansion.Aux (wpTorsion)
+
 section Floor
 open scoped UpperHalfPlane Manifold
-open PeriodPair
-
-private def periodPairOfTau (τ : ℍ) : PeriodPair where
-  ω₁ := (τ : ℂ)
-  ω₂ := 1
-  indep := LinearIndependent.pair_iff.mpr fun s t hst ↦ by
-    have him : s * (τ : ℂ).im = 0 := by
-      have := congrArg Complex.im hst
-      simpa [Complex.add_im, Complex.smul_im, smul_eq_mul] using this
-    have hs : s = 0 :=
-      (mul_eq_zero.mp him).resolve_right (UpperHalfPlane.coe_im τ ▸ τ.im_ne_zero)
-    subst hs
-    simpa using hst
-
-@[scoped simp] private lemma periodPairOfTau_ω₁ (τ : ℍ) : (periodPairOfTau τ).ω₁ = (τ : ℂ) := rfl
-@[scoped simp] private lemma periodPairOfTau_ω₂ (τ : ℍ) : (periodPairOfTau τ).ω₂ = 1 := rfl
 
 private def zetaN (N : ℕ) : ℂ := cexp (2 * π * I / N)
 
@@ -175,9 +164,6 @@ private lemma summable_wpTail_majorant {r : ℝ} (hr0 : 0 ≤ r) (hr : r < 1) :
   refine (h.mul_left 4).congr fun p ↦ ?_
   simp
 
-private def wpTorsion (N a₁ a₂ : ℕ) (τ : ℍ) : ℂ :=
-  PeriodPair.weierstrassP (periodPairOfTau τ) (((a₁ : ℂ) * τ + a₂) / N)
-
 private def wpTorsionSeries (N a₁ a₂ : ℕ) (τ : ℂ) : ℂ :=
   (2 * π * I) ^ 2 *
     (zetaN N ^ a₂ * qN N τ ^ a₁ / (1 - zetaN N ^ a₂ * qN N τ ^ a₁) ^ 2 + 1 / 12 +
@@ -188,127 +174,28 @@ end Floor
 section R1_glue
 
 open scoped UpperHalfPlane Manifold
-open PeriodPair
 
-private lemma periodPair_eq_of_ω (L L' : PeriodPair) (h1 : L.ω₁ = L'.ω₁) (h2 : L.ω₂ = L'.ω₂) :
-    L = L' := by
-  rcases L with ⟨_, _, _⟩; rcases L' with ⟨_, _, _⟩
-  simp only [PeriodPair.mk.injEq]; exact ⟨h1, h2⟩
-
-private lemma L_eq_periodPairOfTau (L : ℍ → PeriodPair)
+public lemma eq_periodPairOfTau (L : ℍ → PeriodPair)
     (hL : ∀ τ, (L τ).ω₁ = (τ : ℂ) ∧ (L τ).ω₂ = 1) : L = periodPairOfTau :=
-  funext fun τ ↦ periodPair_eq_of_ω _ _ (hL τ).1 (hL τ).2
+  funext fun τ ↦ WeierstrassPQExpansion.Aux.PeriodPair.ext_omega (hL τ).1 (hL τ).2
 
-private lemma hL_ppT : ∀ τ : ℍ, (periodPairOfTau τ).ω₁ = (τ : ℂ) ∧ (periodPairOfTau τ).ω₂ = 1 :=
+public lemma periodPairOfTau_periods :
+    ∀ τ : ℍ, (periodPairOfTau τ).ω₁ = (τ : ℂ) ∧ (periodPairOfTau τ).ω₂ = 1 :=
   fun _ ↦ ⟨rfl, rfl⟩
 
 private lemma wpTorsion_eq_wpTorsionSeries {N a₁ a₂ : ℕ} (ha₁ : a₁ < N) (ha₂ : a₂ < N)
     (h0 : a₁ ≠ 0 ∨ a₂ ≠ 0) (τ : ℍ) :
     wpTorsion N a₁ a₂ τ = wpTorsionSeries N a₁ a₂ τ :=
-  (ModularForm.weierstrassP_qExpansion_package.2.2.2.1 periodPairOfTau hL_ppT N a₁ a₂ ha₁ ha₂ h0).1
-      τ
+  (ModularForm.weierstrassP_qExpansion_package.2.2.2.1 periodPairOfTau
+    periodPairOfTau_periods N a₁ a₂ ha₁ ha₂ h0).1 τ
 
 private theorem mdifferentiable_wpTorsion {N a₁ a₂ : ℕ} (ha₁ : a₁ < N) (ha₂ : a₂ < N)
     (h0 : a₁ ≠ 0 ∨ a₂ ≠ 0) :
     MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (wpTorsion N a₁ a₂) :=
-  (ModularForm.weierstrassP_qExpansion_package.2.2.2.1 periodPairOfTau hL_ppT N a₁ a₂ ha₁ ha₂ h0).2
+  (ModularForm.weierstrassP_qExpansion_package.2.2.2.1 periodPairOfTau
+    periodPairOfTau_periods N a₁ a₂ ha₁ ha₂ h0).2
 
 end R1_glue
-
-section RatGen
-open UpperHalfPlane hiding I
-open ModularForm
-open SlashInvariantForm
-open ModularFormClass
-open CuspForm
-open ModularForm.CuspForm
-open EisensteinSeries
-open scoped MatrixGroups ArithmeticFunction.sigma
-
-private def RatQExp {k : ℤ} (f : ModularForm 𝒮ℒ k) : Prop :=
-  ∀ n : ℕ, ∃ q : ℚ, (qExpansion 1 f).coeff n = (q : ℂ)
-
-section RatCoeffClosure
-
-private lemma ratCoeff_mul {p q : PowerSeries ℂ}
-    (hp : ∀ n : ℕ, ∃ a : ℚ, p.coeff n = (a : ℂ)) (hq : ∀ n : ℕ, ∃ a : ℚ, q.coeff n = (a : ℂ)) :
-    ∀ n : ℕ, ∃ a : ℚ, (p * q).coeff n = (a : ℂ) := by
-  choose F hF using hp
-  choose G hG using hq
-  intro n
-  refine ⟨∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n, F ij.1 * G ij.2, ?_⟩
-  rw [PowerSeries.coeff_mul]
-  push_cast
-  exact Finset.sum_congr rfl fun ij _ => by rw [hF, hG]
-
-private lemma ratCoeff_sub {p q : PowerSeries ℂ}
-    (hp : ∀ n : ℕ, ∃ a : ℚ, p.coeff n = (a : ℂ)) (hq : ∀ n : ℕ, ∃ a : ℚ, q.coeff n = (a : ℂ)) :
-    ∀ n : ℕ, ∃ a : ℚ, (p - q).coeff n = (a : ℂ) := by
-  intro n
-  obtain ⟨a, ha⟩ := hp n
-  obtain ⟨b, hb⟩ := hq n
-  exact ⟨a - b, by rw [map_sub, ha, hb]; push_cast; ring⟩
-
-end RatCoeffClosure
-
-section RatGenerators
-
-private lemma ratCoeff_E {k : ℕ} (hk : 3 ≤ k) (hk2 : Even k) :
-    ∀ n : ℕ, ∃ q : ℚ, (qExpansion 1 (E hk)).coeff n = (q : ℂ) := by
-  intro n
-  rw [E_qExpansion_coeff hk hk2]
-  by_cases hn : n = 0
-  · exact ⟨1, by simp [hn]⟩
-  · refine ⟨-(2 * k / bernoulli k) * (σ (k - 1) n : ℚ), ?_⟩
-    rw [ite_eq_right hn]
-    push_cast
-    ring
-
-private def eCubeSubESq : ModularForm 𝒮ℒ 12 :=
-  ModularForm.mcast (by decide) (E₄.pow 3) - ModularForm.mcast (by decide) (E₆.pow 2)
-
-private lemma eCubeSubESq_qExpansion :
-    qExpansion 1 eCubeSubESq = qExpansion 1 E₄ * qExpansion 1 E₄ * qExpansion 1 E₄ -
-      qExpansion 1 E₆ * qExpansion 1 E₆ := by
-  simp only [eCubeSubESq, FunLike.coe_sub, ModularForm.coe_mcast,
-    ModularForm.qExpansion_sub one_pos one_mem_strictPeriods_SL,
-    ModularForm.qExpansion_pow one_pos one_mem_strictPeriods_SL]
-  ring
-
-private lemma discriminant_eq_smul_eCubeSubESq :
-    ModularForm.discriminant = (1 / 1728 : ℂ) • eCubeSubESq := by
-  ext z
-  have h := discriminant_eq_E₄_cube_sub_E₆_sq z
-  simp only [Pi.smul_apply, eCubeSubESq, FunLike.coe_sub, Pi.sub_apply,
-    ModularForm.coe_mcast, ModularForm.coe_pow, Pi.pow_apply, smul_eq_mul]
-  rw [h]
-  ring
-
-private lemma ratCoeff_discriminant :
-    ∀ n : ℕ, ∃ q : ℚ, (qExpansion 1 ModularForm.discriminant).coeff n = (q : ℂ) := by
-  have h4 : ∀ n : ℕ, ∃ q : ℚ, (qExpansion 1 E₄).coeff n = (q : ℂ) :=
-    ratCoeff_E (by norm_num) (by decide)
-  have h6 : ∀ n : ℕ, ∃ q : ℚ, (qExpansion 1 E₆).coeff n = (q : ℂ) :=
-    ratCoeff_E (by norm_num) (by decide)
-  have hmain := ratCoeff_sub (ratCoeff_mul (ratCoeff_mul h4 h4) h4) (ratCoeff_mul h6 h6)
-  intro n
-  obtain ⟨a, ha⟩ := hmain n
-  refine ⟨(1 / 1728 : ℚ) * a, ?_⟩
-  rw [discriminant_eq_smul_eCubeSubESq,
-    ModularForm.qExpansion_smul one_pos one_mem_strictPeriods_SL,
-    PowerSeries.coeff_smul, eCubeSubESq_qExpansion, smul_eq_mul, ha]
-  push_cast
-  ring
-
-private lemma ratQExp_one : RatQExp (1 : ModularForm 𝒮ℒ 0) := by
-  intro n
-  refine ⟨if n = 0 then 1 else 0, ?_⟩
-  rw [ModularForm.qExpansion_one, PowerSeries.coeff_one]
-  split <;> simp
-
-end RatGenerators
-
-end RatGen
 
 section B4_qexp
 
@@ -337,7 +224,7 @@ private def wpNormSeries (N a₁ a₂ : ℕ) (τ : ℂ) : ℂ :=
 private lemma wpTorsionSeries_eq (N a₁ a₂ : ℕ) (τ : ℂ) :
     wpTorsionSeries N a₁ a₂ τ = (2 * π * I) ^ 2 * wpNormSeries N a₁ a₂ τ := rfl
 
-private def wpNorm (N a₁ a₂ : ℕ) (τ : ℍ) : ℂ := ((2 * π * I) ^ 2)⁻¹ * wpTorsion N a₁ a₂ τ
+@[expose] public def wpNorm (N a₁ a₂ : ℕ) (τ : ℍ) : ℂ := ((2 * π * I) ^ 2)⁻¹ * wpTorsion N a₁ a₂ τ
 
 private lemma wpNorm_eq {N a₁ a₂ : ℕ} (ha₁ : a₁ < N) (ha₂ : a₂ < N) (h0 : a₁ ≠ 0 ∨ a₂ ≠ 0) (τ : ℍ) :
     wpNorm N a₁ a₂ τ = wpNormSeries N a₁ a₂ τ := by
@@ -464,20 +351,19 @@ private lemma wpMonCoeff_mem_kN (N a₁ a₂ : ℕ) (i : WpIdx) : wpMonCoeff N a
     · simp only [Fin.reduceFinMk, Matrix.cons_val]
       exact mul_mem (neg_mem (by exact_mod_cast natCast_mem_kN N 2)) (natCast_mem_kN N _)
 
+private lemma mul_le_wpMonExp_tail {N a₁ : ℕ} (ha₁ : a₁ < N) (p : ℕ+ × ℕ+) (i : Fin 3) :
+    (p.1 : ℕ) * (p.2 : ℕ) ≤ wpMonExp N a₁ (Sum.inr (Sum.inr (p, i))) := by
+  have hc := Nat.le_mul_of_pos_right (p.1 : ℕ) (Nat.zero_lt_of_lt ha₁)
+  fin_cases i
+  · exact Nat.mul_le_mul_right _ (le_add_right hc)
+  · exact Nat.mul_le_mul_right _ (le_mul_sub_of_lt ha₁ p.1)
+  · exact Nat.mul_le_mul_right _ hc
+
 private lemma le_wpMonExp_tail {N a₁ : ℕ} (ha₁ : a₁ < N) (p : ℕ+ × ℕ+) (i : Fin 3) :
     (p.1 : ℕ) ≤ wpMonExp N a₁ (Sum.inr (Sum.inr (p, i))) ∧
       (p.2 : ℕ) ≤ wpMonExp N a₁ (Sum.inr (Sum.inr (p, i))) := by
-  have hc := le_mul_sub_of_lt ha₁ p.1
-  have hm : 1 ≤ (p.2 : ℕ) := p.2.pos
-  have hc1 : 1 ≤ (p.1 : ℕ) := p.1.pos
-  have key : ∀ A : ℕ, (p.1 : ℕ) ≤ A → (p.1 : ℕ) ≤ A * (p.2 : ℕ) ∧ (p.2 : ℕ) ≤ A * (p.2 : ℕ) :=
-    fun A hA ↦ ⟨hA.trans (Nat.le_mul_of_pos_right _ p.2.pos),
-      Nat.le_mul_of_pos_left _ (lt_of_lt_of_le p.1.pos hA)⟩
-  have hN : 0 < N := by omega
-  fin_cases i
-  · exact key _ (le_add_right (Nat.le_mul_of_pos_right _ hN))
-  · exact key _ hc
-  · exact key _ (Nat.le_mul_of_pos_right _ hN)
+  have h := mul_le_wpMonExp_tail ha₁ p i
+  exact ⟨(Nat.le_mul_of_pos_right _ p.2.pos).trans h, (Nat.le_mul_of_pos_left _ p.1.pos).trans h⟩
 
 private lemma finite_wpMonExp_fiber {N a₁ : ℕ} (ha₁ : a₁ < N) (n : ℕ) :
     (wpMonExp N a₁ ⁻¹' {n}).Finite := by
@@ -512,19 +398,8 @@ private theorem wpQCoeff_mem_kN {N a₁ : ℕ} (ha₁ : a₁ < N) (a₂ n : ℕ)
 
 private lemma summable_comp_fst_fin {β : Type*} {g : β → ℝ} (hg0 : ∀ b, 0 ≤ g b) (hg : Summable g)
     (k : ℕ) : Summable fun x : β × Fin k ↦ g x.1 := by
-  classical
-  refine summable_of_sum_le (fun x ↦ hg0 x.1) (c := k * ∑' b, g b) fun u ↦ ?_
-  calc ∑ x ∈ u, g x.1 ≤ ∑ x ∈ (u.image Prod.fst) ×ˢ (Finset.univ : Finset (Fin k)), g x.1 :=
-        Finset.sum_le_sum_of_subset_of_nonneg
-          (fun x hx ↦ Finset.mem_product.mpr ⟨Finset.mem_image_of_mem _ hx, Finset.mem_univ _⟩)
-          (fun _ _ _ ↦ hg0 _)
-    _ = ∑ b ∈ u.image Prod.fst, (k : ℝ) * g b := by
-        rw [Finset.sum_product]
-        simp
-    _ = k * ∑ b ∈ u.image Prod.fst, g b := (Finset.mul_sum _ _ _).symm
-    _ ≤ k * ∑' b, g b := by
-        gcongr
-        exact hg.sum_le_tsum _ fun b _ ↦ hg0 b
+  refine (summable_prod_of_nonneg (fun x ↦ hg0 x.1)).mpr ⟨fun _ ↦ (hasSum_fintype _).summable, ?_⟩
+  simpa [tsum_fintype] using hg.mul_left (k : ℝ)
 
 set_option maxHeartbeats 400000 in
 -- This summation proof elaborates slowly on this Mathlib version.
@@ -565,12 +440,7 @@ private theorem hasSum_wpMon {N a₁ a₂ : ℕ} (ha₁ : a₁ < N) {τ : ℂ} (
   have hbound : ∀ x : (ℕ+ × ℕ+) × Fin 3, ‖(G ∘ Sum.inr ∘ Sum.inr) x‖ ≤
       4 * ((x.1.2 : ℕ) * ‖q‖ ^ ((x.1.1 : ℕ) * (x.1.2 : ℕ))) := by
     rintro ⟨⟨c, m⟩, i⟩
-    obtain ⟨hc, hm⟩ := le_wpMonExp_tail ha₁ (c, m) i
-    have hcm : (c : ℕ) * (m : ℕ) ≤ wpMonExp N a₁ (Sum.inr (Sum.inr ((c, m), i))) := by
-      fin_cases i
-      · exact Nat.mul_le_mul_right _ (le_add_right (Nat.le_mul_of_pos_right _ hN))
-      · exact Nat.mul_le_mul_right _ (le_mul_sub_of_lt ha₁ c)
-      · exact Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_right _ hN)
+    have hcm := mul_le_wpMonExp_tail ha₁ (c, m) i
     have hpow : ‖q‖ ^ wpMonExp N a₁ (Sum.inr (Sum.inr ((c, m), i))) ≤ ‖q‖ ^ ((c : ℕ) * (m : ℕ)) :=
       pow_le_pow_of_le_one (norm_nonneg _) hq1 hcm
     have hz : ‖zetaN N‖ = 1 := norm_zetaN N
@@ -644,40 +514,6 @@ private theorem hasSum_qExpansion_wpNorm {N a₁ a₂ : ℕ} (ha₁ : a₁ < N) 
   hasSum_qExpansion (by exact_mod_cast (show 0 < N by omega)) (periodic_wpNorm ha₁ ha₂ h0)
     (mdifferentiable_wpNorm ha₁ ha₂ h0) (isBoundedAtImInfty_wpNorm ha₁ ha₂ h0) τ
 
-private lemma qParam_one_eq_pow {N : ℕ} (hN : N ≠ 0) (τ : ℂ) :
-    Function.Periodic.qParam 1 τ = Function.Periodic.qParam N τ ^ N := by
-  have : (N : ℂ) ≠ 0 := by exact_mod_cast hN
-  simp only [Function.Periodic.qParam, Complex.ofReal_one, div_one, Complex.ofReal_natCast]
-  rw [← Complex.exp_nat_mul]
-  congr 1
-  field_simp
-
-private theorem qExpansion_coeff_width (f : ℍ → ℂ) {N : ℕ} (hN : N ≠ 0)
-    (hper : Function.Periodic (f ∘ ofComplex) 1) (hhol : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) f)
-    (hbd : IsBoundedAtImInfty f) (n : ℕ) :
-    (qExpansion N f).coeff n =
-      if N ∣ n then (qExpansion 1 f).coeff (n / N) else 0 := by
-  have hN' : (0 : ℝ) < N := by exact_mod_cast Nat.pos_of_ne_zero hN
-  have hperN : Function.Periodic (f ∘ ofComplex) N := by
-    simpa using hper.nat_mul N
-  let f' : C(ℍ, ℂ) := ⟨f, hhol.continuous⟩
-  have hfan : AnalyticAt ℂ (cuspFunction N f') 0 :=
-    analyticAt_cuspFunction_zero hN' hperN hhol hbd
-  set c : ℕ → ℂ := fun n ↦ if N ∣ n then (qExpansion 1 f).coeff (n / N) else 0 with hc
-  have hf : ∀ τ : ℍ, HasSum (fun m ↦ c m • Function.Periodic.qParam N τ ^ m) (f' τ) := by
-    intro τ
-    have h1 := hasSum_qExpansion one_pos hper hhol hbd τ
-    have hinj : Function.Injective fun m : ℕ ↦ N * m := fun a b h ↦ by
-      simpa [Nat.mul_right_inj hN] using h
-    refine (hinj.hasSum_iff (f := fun m ↦ c m • Function.Periodic.qParam N τ ^ m) ?_).mp ?_
-    · intro x hx
-      have : ¬ N ∣ x := fun ⟨k, hk⟩ ↦ hx ⟨k, hk.symm⟩
-      simp [hc, this]
-    · refine h1.congr_fun fun m ↦ ?_
-      simp only [Function.comp_apply, hc, Nat.dvd_mul_right, ite_true,
-        Nat.mul_div_cancel_left _ (Nat.pos_of_ne_zero hN), qParam_one_eq_pow hN, ← pow_mul]
-  exact (qExpansion_coeff_unique f' hN' hfan hf n).symm
-
 private def wpFib (N a₁ a₂ n : ℕ) (i : WpIdx) : ℂ :=
   if wpMonExp N a₁ i = n then wpMonCoeff N a₁ a₂ i else 0
 
@@ -750,6 +586,31 @@ private theorem wpQCoeff_zero {N a₁ : ℕ} (ha₁ : a₁ < N) (a₂ : ℕ) :
     simp [wpFib, hne]
   simp [e1, e2, e3]
 
+private lemma tsum_wpFib_multiples {N a₁ n d : ℕ} (hn : 0 < n) (hd : 0 < d) (a₂ : ℕ)
+    {ι : Type} (idx : ι → WpIdx) (pick : ℕ+ → ι) (z : ℂ)
+    (hexp : ∀ m, wpMonExp N a₁ (idx (pick m)) = d * (m : ℕ))
+    (hcoeff : ∀ m, wpMonCoeff N a₁ a₂ (idx (pick m)) = ((m : ℕ) : ℂ) * z ^ (a₂ * (m : ℕ)))
+    (honly : ∀ i, wpMonExp N a₁ (idx i) = n → ∃ m, i = pick m) :
+    ∑' i, wpFib N a₁ a₂ n (idx i) =
+      if d ∣ n then ((n / d : ℕ) : ℂ) * z ^ (a₂ * (n / d)) else 0 := by
+  by_cases hdiv : d ∣ n
+  · let q : ℕ+ := ⟨n / d, Nat.div_pos (Nat.le_of_dvd hn hdiv) hd⟩
+    have hq : d * (q : ℕ) = n := Nat.mul_div_cancel' hdiv
+    rw [ite_eq_left hdiv, tsum_eq_single (pick q)]
+    · rw [wpFib, hexp, ite_eq_left hq, hcoeff]
+      rfl
+    · intro i hi
+      refine ite_eq_right fun h ↦ hi ?_
+      obtain ⟨m, rfl⟩ := honly i h
+      rw [hexp] at h
+      exact congrArg pick (PNat.coe_injective (Nat.eq_of_mul_eq_mul_left hd (h.trans hq.symm)))
+  · rw [ite_eq_right hdiv]
+    have hne (i : ι) : wpMonExp N a₁ (idx i) ≠ n := by
+      intro h
+      obtain ⟨m, rfl⟩ := honly i h
+      exact hdiv ⟨m, h.symm.trans (hexp m)⟩
+    simp [wpFib, hne]
+
 private theorem wpQCoeff_of_lt {N a₁ : ℕ} (ha₁ : a₁ < N) (a₂ : ℕ) {n : ℕ} (hn0 : 0 < n) (hn : n
     < N) :
     wpQCoeff N a₁ a₂ n =
@@ -764,78 +625,32 @@ private theorem wpQCoeff_of_lt {N a₁ : ℕ} (ha₁ : a₁ < N) (a₂ : ℕ) {n
       if a₁ ≠ 0 ∧ a₁ ∣ n then ((n / a₁ : ℕ) : ℂ) * zetaN N ^ (a₂ * (n / a₁)) else 0 := by
     by_cases ha : a₁ = 0
     · simp [wpFib, wpMonCoeff, ha]
-    · set m₁ : ℕ+ := (n / a₁).toPNat' with hm₁
-      rw [tsum_eq_single m₁]
-      · by_cases hd : a₁ ∣ n
-        · have hq : 0 < n / a₁ := Nat.div_pos (Nat.le_of_dvd hn0 hd) (Nat.pos_of_ne_zero ha)
-          have hm₁v : (m₁ : ℕ) = n / a₁ := by rw [hm₁, Nat.toPNat'_coe, ite_eq_left hq]
-          have hE : wpMonExp N a₁ (Sum.inr (Sum.inl m₁)) = n := by
-            simp only [wpMonExp, ha, ite_false, hm₁v, Nat.mul_div_cancel' hd]
-          simp [wpFib, hE, wpMonCoeff, ha, hd, hm₁v]
-        · have hE : wpMonExp N a₁ (Sum.inr (Sum.inl m₁)) ≠ n := by
-            simp only [wpMonExp, ha, ite_false]
-            exact fun h ↦ hd ⟨m₁, h.symm⟩
-          simp [wpFib, hE, ha, hd]
-      · intro m hm
-        have hE : wpMonExp N a₁ (Sum.inr (Sum.inl m)) ≠ n := by
-          simp only [wpMonExp, ha, ite_false]
-          intro h
-          apply hm
-          apply PNat.coe_injective
-          have : (m : ℕ) = n / a₁ := by
-            rw [← h, Nat.mul_div_cancel_left _ (Nat.pos_of_ne_zero ha)]
-          rw [this, hm₁, Nat.toPNat'_coe, ite_eq_left]
-          rw [← this]; exact m.pos
-        simp [wpFib, hE]
+    · simp only [and_iff_right ha]
+      exact tsum_wpFib_multiples hn0 (Nat.pos_of_ne_zero ha) a₂ (fun m ↦ Sum.inr (Sum.inl m))
+        id (zetaN N) (by simp [wpMonExp, ha]) (by simp [wpMonCoeff, ha]) fun m _ ↦ ⟨m, rfl⟩
   have e3 : ∑' x : (ℕ+ × ℕ+) × Fin 3, wpFib N a₁ a₂ n (Sum.inr (Sum.inr x)) =
       if (N - a₁) ∣ n then
         ((n / (N - a₁) : ℕ) : ℂ) * (zetaN N)⁻¹ ^ (a₂ * (n / (N - a₁))) else 0 := by
-    set m₀ : ℕ+ := (n / (N - a₁)).toPNat' with hm₀
-    set x₀ : (ℕ+ × ℕ+) × Fin 3 := ((1, m₀), 1) with hx₀
-    have key : ∀ x : (ℕ+ × ℕ+) × Fin 3, wpMonExp N a₁ (Sum.inr (Sum.inr x)) = n →
-        x = x₀ ∧ (N - a₁) ∣ n := by
-      rintro ⟨⟨c, m⟩, i⟩ hE
-      have hc := c.pos
-      have hm := m.pos
-      have hcN : N ≤ (c : ℕ) * N := Nat.le_mul_of_pos_left _ hc
-      fin_cases i
-      · exfalso
-        simp only [wpMonExp, Fin.zero_eta, Matrix.cons_val_zero] at hE
+    refine tsum_wpFib_multiples hn0 hNa a₂ (fun x ↦ Sum.inr (Sum.inr x))
+      (fun m ↦ ((1, m), 1)) (zetaN N)⁻¹ (by simp [wpMonExp]) (fun _ ↦ rfl) ?_
+    rintro ⟨⟨c, m⟩, i⟩ hE
+    have hc := c.pos
+    have hm := m.pos
+    have hcN : N ≤ (c : ℕ) * N := Nat.le_mul_of_pos_left _ hc
+    fin_cases i
+    · simp only [wpMonExp, Fin.zero_eta, Matrix.cons_val_zero] at hE
+      nlinarith
+    · simp only [wpMonExp, Fin.mk_one, Matrix.cons_val_one, Matrix.cons_val_zero] at hE
+      have hc1 : (c : ℕ) = 1 := by
+        by_contra hc1
+        have hc2 : 2 ≤ (c : ℕ) := by omega
+        have : 2 * N ≤ (c : ℕ) * N := Nat.mul_le_mul_right _ hc2
+        have h3 : N + 1 ≤ (c : ℕ) * N - a₁ := by omega
         nlinarith
-      · simp only [wpMonExp, Fin.mk_one, Matrix.cons_val_one, Matrix.cons_val_zero] at hE
-        have hc1 : (c : ℕ) = 1 := by
-          by_contra hc1
-          have hc2 : 2 ≤ (c : ℕ) := by omega
-          have : 2 * N ≤ (c : ℕ) * N := Nat.mul_le_mul_right _ hc2
-          have h3 : N + 1 ≤ (c : ℕ) * N - a₁ := by omega
-          nlinarith
-        rw [hc1, one_mul] at hE
-        have hd : (N - a₁) ∣ n := ⟨m, hE.symm⟩
-        have hmv : (m : ℕ) = n / (N - a₁) := by
-          rw [← hE, Nat.mul_div_cancel_left _ hNa]
-        refine ⟨?_, hd⟩
-        rw [hx₀]
-        congr
-        · exact PNat.coe_injective hc1
-        · apply PNat.coe_injective
-          rw [hmv, hm₀, Nat.toPNat'_coe, ite_eq_left (hmv ▸ hm)]
-      · exfalso
-        simp only [wpMonExp, Fin.reduceFinMk, Matrix.cons_val] at hE
-        nlinarith
-    rw [tsum_eq_single x₀]
-    · by_cases hd : (N - a₁) ∣ n
-      · have hq : 0 < n / (N - a₁) := Nat.div_pos (Nat.le_of_dvd hn0 hd) hNa
-        have hm₀v : (m₀ : ℕ) = n / (N - a₁) := by rw [hm₀, Nat.toPNat'_coe, ite_eq_left hq]
-        have hE : wpMonExp N a₁ (Sum.inr (Sum.inr x₀)) = n := by
-          simp only [wpMonExp, hx₀, PNat.one_coe, one_mul, Matrix.cons_val_one,
-            Matrix.cons_val_zero, hm₀v, Nat.mul_div_cancel' hd]
-        rw [wpFib, ite_eq_left hE, ite_eq_left hd, hx₀]
-        simp only [wpMonCoeff, Matrix.cons_val_one, Matrix.cons_val_zero, hm₀v]
-      · have hE : wpMonExp N a₁ (Sum.inr (Sum.inr x₀)) ≠ n := fun h ↦ hd (key x₀ h).2
-        simp [wpFib, hE, hd]
-    · intro x hx
-      have hE : wpMonExp N a₁ (Sum.inr (Sum.inr x)) ≠ n := fun h ↦ hx (key x h).1
-      simp [wpFib, hE]
+      rw [show c = 1 from PNat.coe_injective hc1]
+      exact ⟨m, rfl⟩
+    · simp only [wpMonExp, Fin.reduceFinMk, Matrix.cons_val] at hE
+      nlinarith
   rw [e1, e2, e3, zero_add]
 
 private lemma isPrimitiveRoot_zetaN {N : ℕ} (hN : N ≠ 0) : IsPrimitiveRoot (zetaN N) N := by
@@ -915,8 +730,6 @@ private theorem wpQCoeff_eq_iff_neg {N a₁ a₂ b₁ b₂ : ℕ} (ha₁ : a₁ 
     set kb := min b₁ (N - b₁) with hkb
     have hka0 : 0 < ka := lt_min (Nat.pos_of_ne_zero hA) (Nat.sub_pos_of_lt ha₁)
     have hkb0 : 0 < kb := lt_min (Nat.pos_of_ne_zero hB) (Nat.sub_pos_of_lt hb₁)
-    have hkaN : ka < N := lt_of_le_of_lt (min_le_left _ _) ha₁
-    have hkbN : kb < N := lt_of_le_of_lt (min_le_left _ _) hb₁
     have eval : ∀ {x₁ : ℕ} (x₂ : ℕ), x₁ < N → x₁ ≠ 0 → ∀ {n : ℕ}, 0 < n → n ≤ min x₁ (N - x₁) →
         wpQCoeff N x₁ x₂ n =
           (if x₁ = n then ζ ^ x₂ else 0) + (if N - x₁ = n then ζ⁻¹ ^ x₂ else 0) := by
@@ -936,39 +749,23 @@ private theorem wpQCoeff_eq_iff_neg {N a₁ a₂ b₁ b₂ : ℕ} (ha₁ : a₁ 
           simp
         · have : ¬ (N - x₁ ∣ n) := fun hd ↦ e (le_antisymm (Nat.le_of_dvd hn0 hd) hn2)
           rw [ite_eq_right e, ite_eq_right this]
-    have hkk : ka = kb := by
-      by_contra hne
-      rcases lt_or_gt_of_ne hne with hlt | hlt
-      · have hb := eval b₂ hb₁ hB hka0 hlt.le
-        rw [ite_eq_right (by omega : ¬ b₁ = ka), ite_eq_right (by omega : ¬ N - b₁ = ka),
-                                                                    add_zero] at hb
-        have ha := eval a₂ ha₁ hA hka0 le_rfl
-        rw [h ka, hb] at ha
-        have : a₁ = ka ∨ N - a₁ = ka := by omega
-        rcases this with e | e
-        · by_cases e' : N - a₁ = ka
-          · omega
-          · rw [ite_eq_left e, ite_eq_right e', add_zero] at ha
-            exact pow_ne_zero _ hζ0 ha.symm
-        · by_cases e' : a₁ = ka
-          · omega
-          · rw [ite_eq_right e', ite_eq_left e, zero_add] at ha
-            exact pow_ne_zero _ (inv_ne_zero hζ0) ha.symm
-      · have ha := eval a₂ ha₁ hA hkb0 hlt.le
-        rw [ite_eq_right (by omega : ¬ a₁ = kb), ite_eq_right (by omega : ¬ N - a₁ = kb),
-                                                                    add_zero] at ha
-        have hb := eval b₂ hb₁ hB hkb0 le_rfl
-        rw [← h kb, ha] at hb
-        have : b₁ = kb ∨ N - b₁ = kb := by omega
-        rcases this with e | e
-        · by_cases e' : N - b₁ = kb
-          · omega
-          · rw [ite_eq_left e, ite_eq_right e', add_zero] at hb
-            exact pow_ne_zero _ hζ0 hb.symm
-        · by_cases e' : b₁ = kb
-          · omega
-          · rw [ite_eq_right e', ite_eq_left e, zero_add] at hb
-            exact pow_ne_zero _ (inv_ne_zero hζ0) hb.symm
+    have min_le_of_coeff_eq {x u y v : ℕ} (hx : x < N) (hx0 : x ≠ 0) (hy : y < N)
+        (hy0 : y ≠ 0) (heq : ∀ n, wpQCoeff N x u n = wpQCoeff N y v n) :
+        min x (N - x) ≤ min y (N - y) := by
+      by_contra hle
+      let k := min y (N - y)
+      have hlt : k < min x (N - x) := lt_of_not_ge hle
+      have hk : 0 < k := lt_min (Nat.pos_of_ne_zero hy0) (Nat.sub_pos_of_lt hy)
+      have e := heq k
+      rw [eval u hx hx0 hk hlt.le, eval v hy hy0 hk le_rfl,
+        ite_eq_right (by omega : x ≠ k), ite_eq_right (by omega : N - x ≠ k), add_zero] at e
+      by_cases h : y = k
+      · rw [ite_eq_left h, ite_eq_right (by omega : N - y ≠ k), add_zero] at e
+        exact pow_ne_zero _ hζ0 e.symm
+      · rw [ite_eq_right h, ite_eq_left (by omega : N - y = k), zero_add] at e
+        exact pow_ne_zero _ (inv_ne_zero hζ0) e.symm
+    have hkk : ka = kb := le_antisymm (min_le_of_coeff_eq ha₁ hA hb₁ hB h)
+      (min_le_of_coeff_eq hb₁ hB ha₁ hA fun n ↦ (h n).symm)
     have ha := eval a₂ ha₁ hA hka0 le_rfl
     have hb := eval b₂ hb₁ hB hkb0 le_rfl
     rw [← hkk, ← h ka, ha] at hb
@@ -1153,7 +950,7 @@ private lemma qExpansion_E4E6_coeff_mem_kN {N : ℕ} (hN : N ≠ 0) (n : ℕ) :
       _
   · exact zero_mem _
 
-private def frickeH (N a₁ a₂ : ℕ) : ℍ → ℂ := (⇑E₄ * ⇑E₆ : ℍ → ℂ) * wpNorm N a₁ a₂
+@[expose] public def frickeH (N a₁ a₂ : ℕ) : ℍ → ℂ := (⇑E₄ * ⇑E₆ : ℍ → ℂ) * wpNorm N a₁ a₂
 
 private theorem periodic_frickeH {N a₁ a₂ : ℕ} (ha₁ : a₁ < N) (ha₂ : a₂ < N) (h0 : a₁ ≠ 0 ∨
     a₂ ≠ 0) :
@@ -1196,24 +993,6 @@ private theorem hasSum_qExpansion_frickeH {N a₁ a₂ : ℕ} (ha₁ : a₁ < N)
     (mdifferentiable_frickeH ha₁ ha₂ h0) (isBoundedAtImInfty_frickeH ha₁ ha₂ h0) τ
 
 end B4_assembly
-
-section C6_width
-
-open scoped UpperHalfPlane Manifold MatrixGroups
-open UpperHalfPlane hiding I
-open SlashInvariantFormClass ModularFormClass
-
-namespace ModularFormClass
-private theorem ModularFormClass.qExpansion_coeff_width {F : Type*} [FunLike F ℍ ℂ]
-    {Γ : Subgroup (GL (Fin 2) ℝ)} {k : ℤ} [ModularFormClass F Γ k] (f : F)
-    (h1 : (1 : ℝ) ∈ Γ.strictPeriods) {N : ℕ} (hN : N ≠ 0) (n : ℕ) :
-    (qExpansion N f).coeff n = if N ∣ n then (qExpansion 1 f).coeff (n / N) else 0 := by
-  have : Fact (IsCusp OnePoint.infty Γ) := ⟨Γ.isCusp_of_mem_strictPeriods one_pos h1⟩
-  exact AuxR2.qExpansion_coeff_width f hN (by simpa using periodic_comp_ofComplex f h1)
-    (ModularFormClass.holo f) (ModularFormClass.bdd_at_infty f) n
-
-end ModularFormClass
-end C6_width
 
 section Solution
 
@@ -1267,7 +1046,7 @@ public theorem _root_.ModularForm.weierstrassP_torsion_qExpansion_package (N : �
     ∧ (∀ n, ∃ q : ℚ,
         (qExpansion 1 (ModularForm.discriminant : ℍ → ℂ)).coeff n = (q : ℂ)) := by
   intro ζ k ζk W
-  obtain rfl := L_eq_periodPairOfTau L hL
+  obtain rfl := eq_periodPairOfTau L hL
   have hW : W = wpNorm N := by
     funext a₁ a₂ τ; rfl
   have hk : k = kN N := rfl

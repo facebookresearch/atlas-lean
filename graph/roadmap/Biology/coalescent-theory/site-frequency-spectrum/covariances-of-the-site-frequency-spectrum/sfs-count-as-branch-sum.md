@@ -6,16 +6,9 @@ $$
 \xi_i:=\sum_{k=2}^{n}\sum_{\ell=1}^{k}\mathbf{1}_{\{D_{k,\ell}=i\}}M_{k,\ell},
 $$
 
-where the indicator is one if $D_{k,\ell}=i$ and zero otherwise. The sum does not depend on the enumeration.
+where the indicator is one if $D_{k,\ell}=i$ and zero otherwise. The Lean definition represents $G$ by its ranked history and real epoch lengths $t_k$. For fixed $G$, it packages the pointwise count as a function of $M$ with its almost-everywhere measurability for the Kingman mutation law given $G$. In that law the branch counts are independent Poisson counts with means $(\theta/2)\max(t_k,0)$.
 
-## Depends on
-
-- [Branches of a Kingman genealogy, epoch by epoch](../poisson-mutation-on-the-kingman-genealogy/kingman-branch.md)
-- [Infinite-sites mutation on the Kingman genealogy](../poisson-mutation-on-the-kingman-genealogy/kingman-mutation-kernel.md)
-
-## Proof depends on
-
-None.
+**Remark.** The sum does not depend on the common enumeration of the descendant counts and the mutation counts.
 
 ## Sources
 

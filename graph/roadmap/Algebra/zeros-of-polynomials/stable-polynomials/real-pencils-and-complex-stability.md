@@ -17,11 +17,11 @@ The first condition allows a zero combination even when the two scalars are not 
 
 - [The one-variable Hermite–Kakeya–Obreschkoff test](one-variable-real-pencil-test.md)
 - [Testing stability on lines of strictly positive direction](stability-on-positive-direction-lines.md)
+- [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md)
+- [Nonconstant complex polynomials have a root](../real-rooted-polynomials/roots-ne-zero-of-nat-degree-pos.md)
+- [The factor theorem for a linear polynomial](../../polynomials/univariate-polynomial-arithmetic/factor-theorem.md)
 - [Hurwitz’s nonvanishing alternative in several variables](../../../Analysis/complex-analysis/several-complex-variables/locally-uniform-limits-of-holomorphic-functions/hurwitz-limit-in-several-variables.md)
-
-## Expansion
-
-Apply the one-variable pencil test on each line of strictly positive direction. Establish that a single choice of order works on all these lines. Include the proportional and zero cases and the limiting step for their real parts.
+- [A polynomial over an integral domain has at most as many roots as its degree](../card-roots-le-degree.md)
 
 ## Sources
 

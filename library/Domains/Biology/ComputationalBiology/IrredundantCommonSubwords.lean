@@ -327,11 +327,6 @@ theorem isCovered_comm {s₁ s₂ s w : List α} {k : ℕ} :
     exact ⟨j, hj, v, hv, hne, hlen, hc.symm⟩
 
 omit [DecidableEq α] in
--- A prefix of a suffix of `s` is an infix of `s`.
-private theorem infix_of_prefix_drop {s v : List α} {j : ℕ} (hv : v <+: s.drop j) : v <:+: s :=
-  hv.isInfix.trans (List.drop_suffix j s).isInfix
-
-omit [DecidableEq α] in
 -- A word occurring at position `j` of `s` has at most `|s| - j` letters.
 private theorem length_le_of_prefix_drop {s v : List α} {j : ℕ} (hv : v <+: s.drop j) :
     v.length ≤ s.length - j := by

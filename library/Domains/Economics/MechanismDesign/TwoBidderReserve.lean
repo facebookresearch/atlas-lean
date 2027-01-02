@@ -185,15 +185,6 @@ theorem othersWelfare_saleValue (θ : Fin 2 → Value) (i a : Fin 2) :
   · subst ha; linarith
   · linarith
 
-/- Maximum over two alternatives, used to evaluate the Clarke pivot term. -/
-private theorem sup'_fin_two (g : Fin 2 → ℝ) : univ.sup' univ_nonempty g = max (g 0) (g 1) := by
-  apply le_antisymm
-  · refine sup'_le _ _ fun b _ => ?_
-    fin_cases b
-    · exact le_max_left _ _
-    · exact le_max_right _ _
-  · exact max_le (le_sup' g (mem_univ 0)) (le_sup' g (mem_univ 1))
-
 /-- **The ordinary second-price auction is VCG with Clarke pivot payments.** On the two-buyer
 type domain, the welfare-maximizing winner `VCG.welfareChoice 0 1` (buyer `0` first in a tie)
 is the second-price winner and the Clarke pivot payment is the second-price payment. -/
@@ -212,7 +203,7 @@ theorem secondPrice_eq_vcg :
   change VCG.grovesPayment (VCG.welfareChoice 0 1) VCG.clarkePivot (VCG.ofTypes saleValue θ) i =
     secondPricePayment θ i
   rw [profile_eq θ] at hw ⊢
-  simp only [VCG.grovesPayment, VCG.clarkePivot, sup'_fin_two, othersWelfare_saleValue, hw,
+  simp only [VCG.grovesPayment, VCG.clarkePivot, Fin.univ_succ, othersWelfare_saleValue, hw,
     secondPricePayment, secondPriceWinner]
   fin_cases i <;> cases θ 0 <;> cases θ 1 <;> norm_num
 

@@ -21,11 +21,11 @@ Each updated point $x_i(t + 1)$ is a convex combination of $\{x_j(t) : j \in N_i
 
 ## Depends on
 
-- [Hegselmann–Krause bounded-confidence opinion model](hegselmann-krause-bounded-confidence-model.md)
+- [Hegselmann–Krause bounded-confidence opinion model](hegselmann-krause-opinion.md)
 
 ## Proof depends on
 
-- [Hegselmann–Krause bounded-confidence opinion model](hegselmann-krause-bounded-confidence-model.md)
+- [Hegselmann–Krause bounded-confidence opinion model](hegselmann-krause-opinion.md)
 
 ## Sources
 

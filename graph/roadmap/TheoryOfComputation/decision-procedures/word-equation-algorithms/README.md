@@ -58,3 +58,6 @@ Decidability and complexity of word equations with constants over free monoids, 
 - [Copy System fixes Terminals](copy-system-fixes-terminals.md)
 - [Unimodular morphism of the free monoid on two letters](unimodular-hom.md)
 - [Diophantine system of a word equation over two letters](word-eq-system.md)
+- [Periodicity for two unknowns](is-periodic-substitution-of-satisfied-by.md)
+- [Dropping the nonperiodic solution requirement](nonperiodic-independent-size-le-independ.md)
+- [Size of independent systems with a nonperiodic solution](nonperiodic-independent-size.md)

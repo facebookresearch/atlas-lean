@@ -9,14 +9,23 @@ This page covers a research programme around the monograph of Epstein and Mazzeo
 
 Each statement fixes the operator class, the function spaces and the boundary hypotheses from the monograph.
 
+## Depends on
+
+- [Strongly continuous contraction semigroups, generators and cores](../../../../../Analysis/operator-theory/strongly-continuous-contraction-semigroups.md), for the generator domain and the definition of a core.
+- [Neutral Wright–Fisher diffusion semigroup](wf-semigroup.md), for the neutral time scale.
+- [Well-posedness of the heat equation for generalized Kimura diffusions](../wright-fisher-diffusion/generalized-kimura-diffusions-on-manifolds-with-corners/wf-holder-well-posedness-of-the-kimura-heat-equation.md), for the WF-Hölder spaces, the estimate with zero initial data and semigroup generation on compact manifolds with corners.
+
+## Proof depends on
+
+- [Kimura operators with affine drift are twice the mutation generator](affine-drift-one-dimensional-kimura-operator-on.md), for the factor $2$ on polynomials.
+- [Polynomials form a core for the neutral Wright–Fisher semigroup](polynomials-form-a-core-for-the-neutral-wf-semig.md), for the closure of the neutral polynomial generator.
+- [The Feller domain of the neutral Wright–Fisher generator](explicit-feller-domain-of-the-neutral-wf-generat.md), for the endpoint conditions on the weighted second derivative.
+
 ## Expansion
 
-Split the programme into separately stated results, each with hypotheses fixed from the source.
-
-Prerequisites:
-
-- [Kimura operators with affine drift are twice the mutation generator](affine-drift-one-dimensional-kimura-operator-on.md)
-- [The Feller domain of the neutral Wright–Fisher generator](explicit-feller-domain-of-the-neutral-wf-generat.md)
+- The interval form of the Kimura boundary conditions and WF-Hölder norms at both endpoints for smooth inward-pointing drift.
+- Equality of the graph closures in $C[0, 1]$ of the zero-drift Kimura operator on polynomials and on $C^3[0, 1]$.
+- The generator and its domain under the time change $t \mapsto 2t$ of a strongly continuous semigroup.
 
 ## Sources
 

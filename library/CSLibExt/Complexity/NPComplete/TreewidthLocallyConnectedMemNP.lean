@@ -10,17 +10,12 @@ module
 
 public import CSLibExt.Complexity.NPComplete.TreewidthLocallyConnectedDefs
 public import CSLibExt.Computability.Complexity.Defs
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
 import CSLibExt.Complexity.NPComplete.TreewidthRankedBags
 import CSLibExt.Complexity.NPComplete.MaximumLeafSpanningTreeMemNP
 import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.PairProjection
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
 import MathlibExt.Combinatorics.SimpleGraph.ConnectedParent
 
 /-!
@@ -38,13 +33,11 @@ open Treewidth MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding FrameLoop
 open MaximumLeafSpanningTree (ascending ascending_iff mem_of_pairwise length_encode_list_le)
 open GraphColoring.Verification (ok)
+open MetaMathlibExt.Complexity.NPComplete.DecodedInputTests
 
 private abbrev Pairs := List (ℕ × ℕ)
 private abbrev Row := ℕ × ℕ × List ℕ × Pairs
 private abbrev Cert := Pairs × List Row
-
-private def joins (E : Pairs) (a b : ℕ) : Prop :=
-  a ≠ b ∧ ((a, b) ∈ E ∨ (b, a) ∈ E)
 
 private def localCheck (n : ℕ) (E : Pairs) (R : List Row) (u : ℕ) (D : Pairs) : Prop :=
   (∀ s ∈ R, joins E u s.1 → ∃ e ∈ D, e.1 = s.1) ∧
@@ -64,10 +57,6 @@ private def check (i : TreewidthInstance) (c : Cert) : Prop :=
   ∀ r ∈ c.2, rowCheck i.1 i.2.2 i.2.1 c.2 r
 
 variable {n k : ℕ} {E : Pairs} {R : List Row}
-
-private theorem joins_iff (u v : Fin n) :
-    joins E u v ↔ (Cslib.Complexity.Karp.edgeGraph n E).Adj u v := by
-  simp [joins, Cslib.Complexity.Karp.edgeGraph, SimpleGraph.fromRel_adj, Fin.ext_iff]
 
 private theorem local_sound (u : Fin n) {D : Pairs} (h : localCheck n E R u D)
     (cov : ∀ v : Fin n, ∃ r ∈ R, r.1 = v.val) :
@@ -271,147 +260,9 @@ Each projection keeps the actual input bits, not a re-encoding. A bounded quanti
 current input by one raw frame payload. In particular the test is correct on noncanonical binary
 encodings too. -/
 
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
-open StreamScan (polyPair polyAppend polyDelimit)
-
-private abbrev Bits := List Bool
-
 section Tests
 
-variable {α β γ : Type} [BitstringEncoding α] [BitstringEncoding β] [BitstringEncoding γ]
-
-private def Reads (f : α → β) : Prop :=
-  ∃ F : Bits → Bits, IsPolyTime F ∧ ∀ {s x}, bitDecode s = some x → bitDecode (F s) = some (f x)
-
-private def Checks (p : α → Prop) : Prop :=
-  ∃ P : Bits → Bool, IsPolyTime P ∧ ∀ {s x}, bitDecode s = some x → (P s = true ↔ p x)
-
-private theorem decode_pack {a : α} {b : β} {s t : Bits} (ha : bitDecode s = some a)
-    (hb : bitDecode t = some b) : bitDecode (delimit s ++ t) = some (a, b) := by
-  rw [Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, undelimit_delimit]
-  simp [ha, hb]
-
-private theorem polySelf : IsPolyTime (fun s : Bits => s) :=
-  isPolyTime_dup.comp Cslib.Complexity.isPolyTime_fst
-
-private theorem Reads.self : Reads (fun x : α => x) := ⟨_, polySelf, fun h => h⟩
-
-private theorem Reads.const (b : β) : Reads (fun _ : α => b) :=
-  ⟨_, polyConst (bitEncode b), fun _ => bitDecode_bitEncode _⟩
-
-private theorem Reads.fst {f : α → β × γ} (h : Reads f) : Reads (fun x => (f x).1) := by
-  obtain ⟨F, hf, he⟩ := h
-  exact ⟨_, hf.comp polyFirstFrame, fun h => (decode_pair_fields (he h)).1⟩
-
-private theorem Reads.snd {f : α → β × γ} (h : Reads f) : Reads (fun x => (f x).2) := by
-  obtain ⟨F, hf, he⟩ := h
-  exact ⟨_, hf.comp polyAfterFrame, fun h => (decode_pair_fields (he h)).2⟩
-
-private theorem Reads.pair {f : α → β} {g : α → γ} (h : Reads f) (k : Reads g) :
-    Reads (fun x => (f x, g x)) := by
-  obtain ⟨F, hf, he⟩ := h
-  obtain ⟨G, hg, hd⟩ := k
-  exact ⟨_, polyPack hf hg, fun h => decode_pack (he h) (hd h)⟩
-
-variable {p q : α → Prop}
-
-private theorem Checks.and (hp : Checks p) (hq : Checks q) : Checks (fun x => p x ∧ q x) := by
-  obtain ⟨P, hP, h₁⟩ := hp
-  obtain ⟨Q, hQ, h₂⟩ := hq
-  refine ⟨_, combine Bool.and hP hQ, fun h => ?_⟩
-  simp only [Bool.and_eq_true, h₁ h, h₂ h]
-
-private theorem Checks.or (hp : Checks p) (hq : Checks q) : Checks (fun x => p x ∨ q x) := by
-  obtain ⟨P, hP, h₁⟩ := hp
-  obtain ⟨Q, hQ, h₂⟩ := hq
-  refine ⟨_, combine Bool.or hP hQ, fun h => ?_⟩
-  simp only [Bool.or_eq_true, h₁ h, h₂ h]
-
-private theorem Checks.imp (hp : Checks p) (hq : Checks q) : Checks (fun x => p x → q x) := by
-  classical
-  obtain ⟨P, hP, h₁⟩ := hp
-  obtain ⟨Q, hQ, h₂⟩ := hq
-  refine ⟨_, combine Bool.or (polyNotB hP) hQ, fun h => ?_⟩
-  simp only [Bool.or_eq_true, Bool.not_eq_true', ← Bool.not_eq_true, h₁ h, h₂ h, imp_iff_not_or]
-
-private theorem Checks.all {l : α → List β} {p : α → β → Prop} (hl : Reads l)
-    (hp : Checks (fun z : α × β => p z.1 z.2)) : Checks (fun x => ∀ a ∈ l x, p x a) := by
-  classical
-  obtain ⟨L, hL, h₁⟩ := hl
-  obtain ⟨P, hP, h₂⟩ := hp
-  let Q (s t : Bits) := P (delimit s ++ t)
-  have hQ : IsPolyTime fun s => Q (firstFrame s) (afterFrame s) :=
-    (polyPack polyFirstFrame polyAfterFrame).comp hP
-  refine ⟨_, polyAllF (P := Q) hQ polySelf hL, ?_⟩
-  intro s x h
-  rw [allF_decode (Q := fun a => decide (p x a)) (h₁ h) fun t a ha =>
-    Bool.eq_iff_iff.mpr ((h₂ (decode_pack h ha)).trans (Iff.of_eq decide_eq_true_eq.symm))]
-  simp only [List.all_eq_true, decide_eq_true_eq]
-
-private theorem Checks.any {l : α → List β} {p : α → β → Prop} (hl : Reads l)
-    (hp : Checks (fun z : α × β => p z.1 z.2)) : Checks (fun x => ∃ a ∈ l x, p x a) := by
-  classical
-  obtain ⟨L, hL, h₁⟩ := hl
-  obtain ⟨P, hP, h₂⟩ := hp
-  let Q (s t : Bits) := P (delimit s ++ t)
-  have hQ : IsPolyTime fun s => Q (firstFrame s) (afterFrame s) :=
-    (polyPack polyFirstFrame polyAfterFrame).comp hP
-  refine ⟨_, polyAnyF (P := Q) hQ polySelf hL, ?_⟩
-  intro s x h
-  rw [anyF_decode (Q := fun a => decide (p x a)) (h₁ h) fun t a ha =>
-    Bool.eq_iff_iff.mpr ((h₂ (decode_pack h ha)).trans (Iff.of_eq decide_eq_true_eq.symm))]
-  simp only [List.any_eq_true, decide_eq_true_eq]
-
-variable {a b : α → ℕ}
-
-private theorem Checks.eq (ha : Reads a) (hb : Reads b) : Checks (fun x => a x = b x) := by
-  obtain ⟨A, hA, h₁⟩ := ha
-  obtain ⟨B, hB, h₂⟩ := hb
-  refine ⟨_, polyNatEq hA hB, fun h => ?_⟩
-  rw [decide_eq_true_eq, Option.some.inj (h₁ h), Option.some.inj (h₂ h)]
-
-private theorem Checks.lt (ha : Reads a) (hb : Reads b) : Checks (fun x => a x < b x) := by
-  obtain ⟨A, hA, h₁⟩ := ha
-  obtain ⟨B, hB, h₂⟩ := hb
-  refine ⟨_, polyNatLt hA hB, fun h => ?_⟩
-  rw [decide_eq_true_eq, Option.some.inj (h₁ h), Option.some.inj (h₂ h)]
-
-private theorem Checks.lengthEq {l : α → List β} (hl : Reads l) (ha : Reads a) :
-    Checks (fun x => (l x).length = a x) := by
-  obtain ⟨L, hL, h₁⟩ := hl
-  obtain ⟨A, hA, h₂⟩ := ha
-  refine ⟨_, polyFrameCountEq hA hL, fun h => ?_⟩
-  rw [frameCountEq_decode (h₁ h), decide_eq_true_eq, Option.some.inj (h₂ h)]
-
-private theorem Checks.lengthLe {l : α → List β} (hl : Reads l) (ha : Reads a) :
-    Checks (fun x => (l x).length ≤ a x) := by
-  obtain ⟨L, hL, h₁⟩ := hl
-  obtain ⟨A, hA, h₂⟩ := ha
-  refine ⟨_, polyNotB (polyFrameLt hA hL), fun h => ?_⟩
-  rw [Bool.not_eq_true', frameLt_decode (h₁ h), decide_eq_false_iff_not,
-    Option.some.inj (h₂ h), not_lt]
-
-private theorem Reads.lift {f : α → β} (hf : Reads f) : Reads (fun x : α × γ => f x.1) := by
-  obtain ⟨F, hF, h₁⟩ := hf
-  exact ⟨_, polyFirstFrame.comp hF, fun h => h₁ (decode_pair_fields h).1⟩
-
-private theorem Checks.mem {l : α → List ℕ} (ha : Reads a) (hl : Reads l) :
-    Checks (fun x => a x ∈ l x) := by
-  have h := Checks.any (p := fun x v => a x = v) hl (Checks.eq ha.lift Reads.self.snd)
-  simpa using h
-
-private theorem Checks.edge {l : α → Pairs} (hl : Reads l) (ha : Reads a) (hb : Reads b) :
-    Checks (fun x => (a x, b x) ∈ l x) := by
-  have h := Checks.any (p := fun x e => a x = e.1 ∧ b x = e.2) hl
-    ((Checks.eq ha.lift Reads.self.snd.fst).and (Checks.eq hb.lift Reads.self.snd.snd))
-  simpa [← Prod.ext_iff] using h
-
-private theorem Checks.joins {l : α → Pairs} (hl : Reads l) (ha : Reads a) (hb : Reads b) :
-    Checks (fun x => joins (l x) (a x) (b x)) := by
-  have hne := (Checks.lt ha hb).or (Checks.lt hb ha)
-  simp only [← ne_iff_lt_or_gt] at hne
-  exact hne.and ((Checks.edge hl ha hb).or (Checks.edge hl hb ha))
+variable {α : Type} [BitstringEncoding α] {a : α → ℕ}
 
 private theorem Checks.localTest {N : α → ℕ} {E D : α → Pairs} {R : α → List Row}
     (hn : Reads N) (he : Reads E) (hr : Reads R) (ha : Reads a) (hd : Reads D) :
@@ -450,61 +301,6 @@ private theorem Checks.rowTest {N K : α → ℕ} {E : α → Pairs} {R : α →
       (Checks.mem Reads.self.snd Reads.self.fst.snd.snd.snd.fst)
   · exact Checks.localTest hn he hr hu.fst hu.snd.snd.snd
 
-private theorem Checks.colour {E C : α → Pairs} (hn : Reads a) (he : Reads E) (hc : Reads C) :
-    Checks (fun x => ok (a x) (a x) (E x) (C x) = true) := by
-  obtain ⟨I, hI, hi⟩ := hn.pair (he.pair hn)
-  obtain ⟨W, hW, hw⟩ := hc
-  refine ⟨_, (polyPair hI hW).comp GraphColoring.Verification.isPolyTime_gcCheck, ?_⟩
-  intro s x h
-  simp only [Function.comp_apply, GraphColoring.Verification.gcCheck, hi h, hw h]
-
--- Drop the first frame of one list and append a second list. We reason with the decoded
--- payloads of both lists so no normalisation of their elements is required.
-private theorem Reads.tailAppend {l m : α → List β} (hl : Reads l) (hm : Reads m) :
-    Reads (fun x => (l x).tail ++ m x) := by
-  obtain ⟨L, hL, h₁⟩ := hl
-  obtain ⟨M, hM, h₂⟩ := hm
-  refine ⟨_, polyAppend (hL.comp polyAfterFrame) hM, ?_⟩
-  intro s x h
-  obtain ⟨bs, hb, hs⟩ := Option.bind_eq_some_iff.mp (h₁ h)
-  obtain ⟨cs, hc, ht⟩ := Option.bind_eq_some_iff.mp (h₂ h)
-  have hd : afterFrame (L s) = (bs.tail.map delimit).flatten := by
-    rw [blocks_decode_sound hb]
-    cases bs <;> simp [afterFrame_delimit]
-  have he : afterFrame (L s) ++ M s = ((bs.tail ++ cs).map delimit).flatten := by
-    simp only [hd, blocks_decode_sound hc, List.map_append, List.flatten_append]
-  change (undelimitBlocks (afterFrame (L s) ++ M s)).bind (List.mapM bitDecode) = _
-  rw [he, undelimitBlocks_flatten_delimit, Option.bind_some]
-  apply List.mapM_eq_some_iff_forall₂.mpr
-  apply List.rel_append _ (List.mapM_eq_some_iff_forall₂.mp ht)
-  generalize l x = as at hs ⊢
-  cases List.mapM_eq_some_iff_forall₂.mp hs with
-  | nil => exact .nil
-  | cons _ htail => exact htail
-
-private theorem Checks.ordered {R : α → List Row} (hr : Reads R) (hn : Reads a) :
-    Checks (fun x => ascending Prod.fst (R x) (a x, 0, [], []) = true) := by
-  have hsingle : Reads (fun x => [((a x, 0, [], []) : Row)]) := by
-    obtain ⟨F, hF, hf⟩ := hn.pair (Reads.const ((0, [], []) : ℕ × List ℕ × Pairs))
-    refine ⟨_, hF.comp polyDelimit, ?_⟩
-    intro s x h
-    change bitDecode (α := List Row) (delimit (F s)) = _
-    rw [← List.append_nil (delimit (F s)), decode_list_delimit, hf h]
-    rfl
-  obtain ⟨Y, hY, hy⟩ := hr.tailAppend hsingle
-  obtain ⟨X, hX, hx⟩ := hr
-  let P (_ : Bits) (u v : Bits) := decide (decodeNat (firstFrame u) < decodeNat (firstFrame v))
-  have hP : IsPolyTime fun s => P (firstFrame s) (firstFrame (afterFrame s))
-      (afterFrame (afterFrame s)) :=
-    polyNatLt ((polyAfterFrame.comp polyFirstFrame).comp polyFirstFrame)
-      ((polyAfterFrame.comp polyAfterFrame).comp polyFirstFrame)
-  refine ⟨_, polyAll2 (P := P) hP (polyConst []) hX hY, ?_⟩
-  intro s x h
-  rw [all2_decode (Q := fun u v : Row => decide (u.1 < v.1)) (hx h) (hy h) fun u v r t hu hv => by
-    simp only [P, Option.some.inj (decode_pair_fields hu).1,
-      Option.some.inj (decode_pair_fields hv).1]]
-  rfl
-
 end Tests
 
 private theorem checkPoly : Checks (fun z : TreewidthInstance × Cert => check z.1 z.2) := by
@@ -518,50 +314,27 @@ private theorem checkPoly : Checks (fun z : TreewidthInstance × Cert => check z
   apply Checks.all hc.snd
   exact Checks.rowTest hi.fst.lift hi.snd.snd.lift hi.snd.fst.lift hc.snd.lift Reads.self.snd
 
-private def verify (P : Bits → Bool) (q : Bits × Bits) : Bool :=
-  (bitDecode (α := TreewidthInstance) q.1).isSome &&
-    (bitDecode (α := Cert) q.2).isSome && P (delimit q.1 ++ q.2)
-
-private theorem polyVerify {P : Bits → Bool} (hp : IsPolyTime P) : IsPolyTime (verify P) := by
-  have hu : IsPolyTime StreamScan.unframeBits := StreamScan.polyBlocks _ _ _
-  have hx := polyFirstFrame.comp hu
-  have hw := polyAfterFrame.comp hu
+/-- **TREEWIDTH on locally connected graphs belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem treewidthLocallyConnected_mem_NP :
+    treewidthLocallyConnectedDec ∈ Cslib.Complexity.NP := by
+  classical
   have hn := polyDecodable_nat
   have hE := polyDecodable_list (polyDecodable_prod hn hn)
   have hi : PolyDecodable TreewidthInstance := polyDecodable_prod hn (polyDecodable_prod hE hn)
   have hr : PolyDecodable Row := polyDecodable_prod hn (polyDecodable_prod hn
     (polyDecodable_prod (polyDecodable_list hn) hE))
   have hc : PolyDecodable Cert := polyDecodable_prod hE (polyDecodable_list hr)
-  have h := combine Bool.and (combine Bool.and (hi _ hx) (hc _ hw)) ((polyPack hx hw).comp hp)
-  refine polyFromRaw h fun q => ?_
-  obtain ⟨x, w⟩ := q
-  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    StreamScan.unframeBits_encode, verify]
-
-/-- **TREEWIDTH on locally connected graphs belongs to NP.** A yes-instance has a polynomially
-bounded certificate checkable in polynomial time. -/
-public theorem treewidthLocallyConnected_mem_NP :
-    treewidthLocallyConnectedDec ∈ Cslib.Complexity.NP := by
-  classical
-  obtain ⟨P, hp, hP⟩ := checkPoly
-  refine ⟨Polynomial.C 300 * (Polynomial.X + 1) ^ 3, verify P, polyVerify hp, fun x => ?_⟩
-  cases hx : bitDecode (α := TreewidthInstance) x with
-  | none => simp [treewidthLocallyConnectedDec, hx, verify]
-  | some i =>
-    obtain ⟨n, E, k⟩ := i
-    simp only [treewidthLocallyConnectedDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨c, hc, hlen⟩ := complete hx hw hf
-      refine ⟨bitEncode c, by simpa using hlen, ?_⟩
-      simp only [verify, hx, bitDecode_bitEncode, Option.isSome_some, Bool.true_and]
-      exact (hP (decode_pack hx (bitDecode_bitEncode c))).mpr hc
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := Cert) w with
-      | none => simp [verify, hw] at hv
-      | some c =>
-        simp only [verify, hx, hw, Option.isSome_some, Bool.true_and] at hv
-        exact sound ((hP (decode_pack hx hw)).mp hv)
+  refine mem_NP_of_checks (good := fun i => LocallyConnectedWellFormed i ∧ TreewidthFeasible i)
+    hi hc (Polynomial.C 300 * (Polynomial.X + 1) ^ 3) (fun x => ?_)
+    checkPoly (fun i c h => ?_) (fun x i hx hg => ?_)
+  · cases hx : bitDecode (α := TreewidthInstance) x with
+    | none => simp [treewidthLocallyConnectedDec, hx]
+    | some i => simp [treewidthLocallyConnectedDec, hx]
+  · obtain ⟨n, E, k⟩ := i
+    exact sound h
+  · obtain ⟨n, E, k⟩ := i
+    obtain ⟨c, hc, hlen⟩ := complete hx hg.1 hg.2
+    exact ⟨c, hc, by simpa using hlen⟩
 
 end MetaMathlibExt.Complexity.NPComplete.TreewidthLocallyConnected

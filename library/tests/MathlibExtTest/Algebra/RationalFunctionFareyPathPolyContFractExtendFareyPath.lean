@@ -35,10 +35,6 @@ private noncomputable def testDen : ℕ → ℚ[X]
 example : ∃ b : ℚ[X], 0 < b.natDegree ∧
     (polyContFract (Function.update testPart 2 b) 2).convs 2 =
       algebraMap ℚ[X] (RatFunc ℚ) X / algebraMap ℚ[X] (RatFunc ℚ) (X ^ 2 - 1) := by
-  have ha : ∀ i, 1 ≤ i → i ≤ 1 → 0 < (testPart i).natDegree := by
-    intro i hi hin
-    interval_cases i
-    simp [testPart]
   have hA : ∀ i ≤ 1, (polyContFract testPart 1).nums i =
       algebraMap ℚ[X] (RatFunc ℚ) (testNum i) := by
     intro i hi
@@ -70,7 +66,8 @@ example : ∃ b : ℚ[X], 0 < b.natDegree ∧
     rw [h1, h2]
     decide
   obtain ⟨b, hb_pos, _, hconv⟩ := polyContFract_extend_farey_path testPart
-    le_rfl ha testNum testDen hA hB X (X ^ 2 - 1) hadj hdeg
+    le_rfl (by simp [testPart]) (fun i hi hin => by omega) testNum testDen hA hB X (X ^ 2 - 1)
+    hadj hdeg
   exact ⟨b, hb_pos, hconv⟩
 
 end MathlibExtTest.Algebra.RationalFunctionFareyPathPolyContFractExtendFareyPath

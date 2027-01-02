@@ -227,7 +227,7 @@ private theorem cyclic_comb (k : ℕ) :
 -- Bracketings of `3 k + 1` copies can reach `2 ^ (3 k + 1)` at one coordinate. These
 -- arbitrarily late witnesses force the limit superior to be at least `2`.
 example : 2 ≤ cyclic.growthRate := by
-  obtain ⟨b, hb⟩ := cyclic.exists_rootEntry_bound cyclic_nonneg
+  obtain ⟨b, hb⟩ := cyclic.exists_rootEntry_bound
   refine Filter.le_limsup_of_frequently_le ?_ (Filter.isBoundedUnder_of ⟨b, hb⟩)
   refine Filter.frequently_atTop.mpr fun N => ⟨3 * N, by omega, ?_⟩
   have hmem : (2 : ℝ) ^ (3 * N + 1) ∈ cyclic.entries (3 * N) :=

@@ -2,12 +2,18 @@
 
 A primitive polynomial can be realized as the characteristic polynomial of a matrix with a prescribed pattern of blocks. The existence theorem also covers irreducible polynomials that are not primitive. When each block is two by two, one can count how many different matrices realize a fixed polynomial, and then sum over the polynomials.
 
+- [Block substitution in the companion matrix of a minimal polynomial](block-substitution.md)
+- [Singer cycles and primitive characteristic polynomials](singer-cycle-criterion.md)
 - [Realizing a prescribed irreducible or primitive characteristic polynomial](characteristic-map.md)
 - [Counting block companion matrices with two-by-two blocks](two-by-two-blocks.md)
 
 ## Related results
 
 - [Order of the root of a primitive polynomial](../root-order-of.md)
+- [Counting bounded-degree coprime polynomial pairs with monic denominator](counting-coprime-pairs-with-monic-denominator.md)
+- [Ordered-basis characterization of the two-by-two block companion fiber](ordered-basis-characterization.md)
+- [Counting ordered bases built from two power sequences](counting-two-power-sequence-bases.md)
+- [Ordered bases giving the same two-by-two block companion matrix](bases-per-block-companion-matrix.md)
 
 ## Sources
 

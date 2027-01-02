@@ -11,6 +11,7 @@ Undecidability had previously been known only when $Q_0$ may be context-free. De
 ## Depends on
 
 - [Determinacy of a query by views](determinacy-of-a-query-by-views.md)
+- [Finite determinacy of a query by views](../finite-determinacy-of-queries-by-views/finitely-determines.md)
 - [Language denoted by a regular expression](../../../../TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/kleene-s-theorem/is-regex-denoted.md)
 - [The arithmetical class $\Pi_n$](../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
 - [Co-recognizability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-co-recognizable.md)
@@ -19,11 +20,12 @@ Undecidability had previously been known only when $Q_0$ may be context-free. De
 
 ## Proof depends on
 
-None.
+- [Determinacy of finite regular path queries is undecidable](determinacy-of-finite-regular-path-queries.md), for the undecidability of both versions
+- [Finite non-determinacy of regular path queries is recursively enumerable](finite-nondeterminacy-of-regular-path-queries-is-recognizable.md), for the upper bound of the finite version
 
 ## Expansion
 
-The reduction starts from a grid tiling problem: given a set of shades (including black) and a set of forbidden pairs of shaded edges, is there a square grid of some size whose horizontal and vertical edges carry shades, whose bottom-left vertical edge and upper-right horizontal edge are black, and which contains no forbidden path of length $2$. This problem is undecidable by a standard encoding of Turing machine computations. From an instance the proof builds regular path queries $\mathcal{Q}$ and $Q_0$ so that non-determinacy is witnessed by a structure built from red and green copies of the query paths (the "escape" from a red chain), which exists exactly when a correct grid exists. Accepting machines yield negative instances and non-accepting machines positive ones, which gives co-r.e.-hardness for both versions.
+The undecidability of both versions follows from the [case of finite languages](determinacy-of-finite-regular-path-queries.md), as every finite language is denoted by a regular expression computed from it, and the finite version is [co-recognizable](finite-nondeterminacy-of-regular-path-queries-is-recognizable.md). What remains is the co-r.e.-hardness of both versions, by the reduction of the source. The reduction starts from a grid tiling problem: given a set of shades (including black) and a set of forbidden pairs of shaded edges, is there a square grid of some size whose horizontal and vertical edges carry shades, whose bottom-left vertical edge and upper-right horizontal edge are black, and which contains no forbidden path of length $2$. This problem is undecidable by a standard encoding of Turing machine computations. From an instance the proof builds regular path queries $\mathcal{Q}$ and $Q_0$ so that non-determinacy is witnessed by a structure built from red and green copies of the query paths (the "escape" from a red chain), which exists exactly when a correct grid exists. Accepting machines yield negative instances and non-accepting machines positive ones, which gives co-r.e.-hardness for both versions.
 
 ## Sources
 

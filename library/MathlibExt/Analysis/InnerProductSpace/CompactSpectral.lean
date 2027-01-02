@@ -22,6 +22,7 @@ import Mathlib.RingTheory.Flat.TorsionFree
 import Mathlib.RingTheory.SimpleRing.Principal
 import Mathlib.Tactic.Linarith
 import Mathlib.Topology.Separation.CompletelyRegular
+import MathlibExt.Analysis.InnerProductSpace.Adjoint.Restrict
 
 @[expose] public section
 
@@ -131,53 +132,6 @@ private theorem aux_invariant_adjoint
   rw [ContinuousLinearMap.adjoint_inner_right T w v]
   exact hinner
 
-/-- The restriction of a normal operator to a subspace reducing for `T` and `T†` is normal. -/
-private theorem aux_restrict_normal
-    {E : Type uE} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
-    (T : E →L[ℂ] E) (hT : IsStarNormal T)
-    (K : Submodule ℂ E) [CompleteSpace ↥K]
-    (hTK : ∀ x ∈ K, T x ∈ K)
-    (hAK : ∀ x ∈ K, ContinuousLinearMap.adjoint T x ∈ K) :
-    IsStarNormal (T.restrict hTK) := by
-  have hadj_eq : ContinuousLinearMap.adjoint (T.restrict hTK)
-      = (ContinuousLinearMap.adjoint T).restrict hAK := by
-    rw [eq_comm, ContinuousLinearMap.eq_adjoint_iff]
-    intro x y
-    change @inner ℂ E _
-        ((((ContinuousLinearMap.adjoint T).restrict hAK) x : ↥K) : E) (y : E)
-      = @inner ℂ E _ (x : E) ((((T.restrict hTK) y : ↥K)) : E)
-    change @inner ℂ E _ (ContinuousLinearMap.adjoint T (x : E)) (y : E)
-      = @inner ℂ E _ (x : E) (T (y : E))
-    exact ContinuousLinearMap.adjoint_inner_left T (y : E) (x : E)
-  rw [isStarNormal_iff, ContinuousLinearMap.star_eq_adjoint, hadj_eq]
-  change (ContinuousLinearMap.adjoint T).restrict hAK * (T.restrict hTK)
-    = (T.restrict hTK) * (ContinuousLinearMap.adjoint T).restrict hAK
-  apply ContinuousLinearMap.ext
-  intro x
-  change (ContinuousLinearMap.adjoint T).restrict hAK ((T.restrict hTK) x)
-    = (T.restrict hTK) ((ContinuousLinearMap.adjoint T).restrict hAK x)
-  apply Subtype.ext
-  change ContinuousLinearMap.adjoint T (T (x : E))
-    = T (ContinuousLinearMap.adjoint T (x : E))
-  simpa only [ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.mul_def,
-    ContinuousLinearMap.comp_apply] using DFunLike.congr_fun hT.star_comm_self.eq (x : E)
-
-/-- Eigenspaces of a continuous operator are closed. -/
-private theorem aux_eigenspace_closed
-    {E : Type uE} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
-    (T : E →L[ℂ] E) (μ : ℂ) :
-    IsClosed (Module.End.eigenspace (T : E →ₗ[ℂ] E) μ : Set E) := by
-  have heq : Module.End.eigenspace (T : E →ₗ[ℂ] E) μ
-      = LinearMap.ker ((T - μ • 1 : E →L[ℂ] E) : E →ₗ[ℂ] E) := by
-    ext x
-    simp [LinearMap.mem_ker, sub_eq_zero]
-  rw [heq]
-  have hclosed : IsClosed (((T - μ • 1 : E →L[ℂ] E)).ker : Set E) :=
-    ContinuousLinearMap.isClosed_ker _
-  have hker_eq : ((((T - μ • 1 : E →L[ℂ] E)).ker : Submodule ℂ E) : Set E)
-      = ((LinearMap.ker ((T - μ • 1 : E →L[ℂ] E) : E →ₗ[ℂ] E) : Submodule ℂ E) : Set E) := rfl
-  rwa [hker_eq] at hclosed
-
 /-- The restriction of `T` to the orthogonal complement of all eigenspaces has no eigenvalues. -/
 private theorem aux_restrict_noEigen
     {E : Type uE} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
@@ -218,7 +172,8 @@ private theorem aux_compl_bot
   set S : ↥K →L[ℂ] ↥K := T.restrict hTK with hSdef
   have hS_compact : IsCompactOperator S :=
     hT_compact.restrict' (fun x hx => hTK x hx)
-  have hS_normal : IsStarNormal S := aux_restrict_normal T hT_normal K hTK hAK
+  have hS_normal : IsStarNormal S :=
+    ContinuousLinearMap.IsStarNormal.restrict hT_normal hTK hAK
   have hS_noEigen : ∀ μ : ℂ, ¬ Module.End.HasEigenvalue S.toLinearMap μ :=
     aux_restrict_noEigen T hTK
   have hG_compact : IsCompactOperator (ContinuousLinearMap.adjoint S ∘L S) :=
@@ -303,88 +258,6 @@ private theorem aux_compl_bot
   exact Submodule.disjoint_def.mp (Submodule.orthogonal_disjoint _) (v : E)
     (Submodule.mem_iSup_of_mem 0 hmem0) hv
 
-/-- Eigenvalues of a compact normal operator bounded away from zero form a finite set. -/
-private theorem aux_finite_eigenvalues
-    {E : Type uE} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
-    (T : E →L[ℂ] E) (hT_compact : IsCompactOperator T) (hT_normal : IsStarNormal T)
-    (ε : ℝ) (hε : 0 < ε) :
-    Set.Finite {μ : ℂ | Module.End.HasEigenvalue (T : E →ₗ[ℂ] E) μ ∧ ε ≤ ‖μ‖} := by
-  by_contra hinf
-  rw [Set.not_finite] at hinf
-  set e := hinf.natEmbedding with hedef
-  have ha : ∀ n, Module.End.HasEigenvalue (T : E →ₗ[ℂ] E) ((e n) : ℂ)
-      ∧ ε ≤ ‖((e n) : ℂ)‖ := fun n => (e n).2
-  have hinj : Function.Injective (fun n => ((e n) : ℂ)) := by
-    intro m n hmn
-    exact e.injective (Subtype.ext hmn)
-  have hex : ∀ n, ∃ x : E, T x = ((e n) : ℂ) • x ∧ ‖x‖ = 1 := by
-    intro n
-    obtain ⟨x, hx⟩ := (ha n).1.exists_hasEigenvector
-    obtain ⟨hx_mem, hx_ne⟩ := Module.End.hasEigenvector_iff.mp hx
-    have hxT : T x = ((e n) : ℂ) • x := Module.End.mem_eigenspace_iff.mp hx_mem
-    refine ⟨(((‖x‖⁻¹ : ℝ)) : ℂ) • x, ?_, ?_⟩
-    · rw [map_smul, hxT]
-      exact (smul_comm _ _ _).symm
-    · rw [norm_smul, Complex.norm_real, Real.norm_eq_abs,
-        abs_of_nonneg (inv_nonneg.mpr (norm_nonneg x)),
-        inv_mul_cancel₀ (norm_ne_zero_iff.mpr hx_ne)]
-  choose u hu_eig hu_norm using hex
-  have horth : ∀ m n, m ≠ n → @inner ℂ E _ (u m) (u n) = 0 := by
-    intro m n hmn
-    have hne : ((e m) : ℂ) ≠ ((e n) : ℂ) := fun hcon => hmn (hinj hcon)
-    exact aux_orth T hT_normal _ _ hne _ _
-      (Module.End.mem_eigenspace_iff.mpr (hu_eig m))
-      (Module.End.mem_eigenspace_iff.mpr (hu_eig n))
-  have hsep : ∀ m n, m ≠ n → ε ≤ ‖T (u m) - T (u n)‖ := by
-    intro m n hmn
-    have h1 : T (u m) - T (u n)
-        = ((e m) : ℂ) • (u m) - ((e n) : ℂ) • (u n) := by
-      rw [hu_eig m, hu_eig n]
-    have hort : @inner ℂ E _ (((e m) : ℂ) • (u m)) (((e n) : ℂ) • (u n)) = 0 := by
-      have e1 : @inner ℂ E _ (((e m) : ℂ) • (u m)) (((e n) : ℂ) • (u n))
-          = (starRingEnd ℂ ((e m) : ℂ))
-            * @inner ℂ E _ (u m) (((e n) : ℂ) • (u n)) :=
-        inner_smul_left _ _ _
-      have e2 : @inner ℂ E _ (u m) (((e n) : ℂ) • (u n))
-          = ((e n) : ℂ) * @inner ℂ E _ (u m) (u n) :=
-        inner_smul_right _ _ _
-      rw [e1, e2, horth m n hmn, mul_zero, mul_zero]
-    have hpyth : ‖T (u m) - T (u n)‖ ^ 2
-        = ‖((e m) : ℂ)‖ ^ 2 + ‖((e n) : ℂ)‖ ^ 2 := by
-      have e3 : ‖(((e m) : ℂ) • (u m)) - (((e n) : ℂ) • (u n))‖ ^ 2
-          = ‖(((e m) : ℂ) • (u m))‖ ^ 2
-            - 2 * RCLike.re (@inner ℂ E _ (((e m) : ℂ) • (u m)) (((e n) : ℂ) • (u n)))
-            + ‖(((e n) : ℂ) • (u n))‖ ^ 2 :=
-        norm_sub_sq _ _
-      rw [h1, e3, hort]
-      simp [norm_smul, hu_norm m, hu_norm n]
-    have hge : ε ^ 2 ≤ ‖T (u m) - T (u n)‖ ^ 2 := by
-      rw [hpyth]
-      have hm := (ha m).2
-      have hn := (ha n).2
-      nlinarith [sq_nonneg (‖((e m) : ℂ)‖ - ε), sq_nonneg (‖((e n) : ℂ)‖ - ε),
-        sq_nonneg (‖((e m) : ℂ)‖), sq_nonneg (‖((e n) : ℂ)‖)]
-    have hnn : (0 : ℝ) ≤ ‖T (u m) - T (u n)‖ := norm_nonneg _
-    nlinarith [sq_nonneg (‖T (u m) - T (u n)‖ - ε), hge, hnn, hε]
-  have hcompact := hT_compact.isCompact_closure_image_closedBall (1 : ℝ)
-  have hmem : ∀ n, T (u n)
-      ∈ closure (⇑T '' Metric.closedBall (0 : E) 1) := by
-    intro n
-    apply subset_closure
-    refine ⟨u n, ?_, rfl⟩
-    rw [Metric.mem_closedBall, dist_zero_right, hu_norm n]
-  obtain ⟨L, -, φ, hmono, hlim⟩ := hcompact.tendsto_subseq hmem
-  have hcauchy := hlim.cauchySeq
-  rw [Metric.cauchySeq_iff] at hcauchy
-  obtain ⟨N, hN⟩ := hcauchy (ε / 2) (by linarith)
-  have h1 := hN (N + 1) (Nat.le_succ N) N (le_refl N)
-  simp only [Function.comp_apply] at h1
-  have h2 : ε ≤ dist (T (u (φ (N + 1)))) (T (u (φ N))) := by
-    rw [dist_eq_norm]
-    apply hsep
-    exact ne_of_gt (hmono (Nat.lt_succ_self N))
-  linarith
-
 /--
 **Spectral theorem for compact normal operators.** Let $E$ be a complex Hilbert space and $T$
 a compact normal operator on $E$. Then there are a Hilbert basis $(b_i)_{i \in I}$ of $E$
@@ -411,7 +284,9 @@ theorem compactNormal_hilbertBasis
       (b : HilbertBasis w ℂ ↥(Module.End.eigenspace (T : E →ₗ[ℂ] E) μ)),
       ⇑b = Subtype.val := by
     intro μ
-    have := (aux_eigenspace_closed T μ).completeSpace_coe
+    have : CompleteSpace ↥(Module.End.eigenspace T.toLinearMap μ) := by
+      rw [Module.End.eigenspace_def]
+      exact (T - μ • 1).completeSpace_ker
     exact exists_hilbertBasis ℂ _
   choose W B hB using hex
   -- Each eigenspace basis, viewed as a family in `E`, is orthonormal.
@@ -473,15 +348,6 @@ theorem compactNormal_hilbertBasis
         have hj_mem : (j : E)
             ∈ Module.End.eigenspace (T : E →ₗ[ℂ] E) μj := hyeq_j ▸ yj.2
         exact aux_orth T hT_normal μi μj hμ _ _ hi_mem hj_mem
-  -- Global basis vectors are nonzero.
-  have hne_all : ∀ i : ↥s, (i : E) ≠ 0 := by
-    intro i
-    have h1 : ‖(Subtype.val : ↥s → E) i‖ = 1 := horth.norm_eq_one i
-    have hval : (Subtype.val : ↥s → E) i = (i : E) := rfl
-    rw [hval] at h1
-    intro hcon
-    rw [hcon, norm_zero] at h1
-    exact one_ne_zero h1.symm
   -- Step 4: the closed span is everything.
   have hspan : (Submodule.span ℂ (Set.range (Subtype.val : ↥s → E)))ᗮ = ⊥ := by
     have hle : (⨆ μ, Module.End.eigenspace (T : E →ₗ[ℂ] E) μ)
@@ -566,82 +432,31 @@ theorem compactNormal_hilbertBasis
   refine ⟨↥s, b, μf, ?_, ?_⟩
   · -- Vanishing at infinity.
     intro ε hε
-    have hF : Set.Finite {μ : ℂ |
-        Module.End.HasEigenvalue (T : E →ₗ[ℂ] E) μ ∧ ε ≤ ‖μ‖} :=
-      aux_finite_eigenvalues T hT_compact hT_normal ε hε
-    have hfib : ∀ μ₀ : ℂ, μ₀ ∈ {μ : ℂ |
-          Module.End.HasEigenvalue (T : E →ₗ[ℂ] E) μ ∧ ε ≤ ‖μ‖} →
-        Set.Finite { i : ↥s | μf i = μ₀ } := by
-      intro μ₀ hμ₀
-      obtain ⟨hEig, hle⟩ := hμ₀
-      have hne : μ₀ ≠ 0 := by
-        intro hcon
-        rw [hcon, norm_zero] at hle
-        linarith
-      have hfin_dim : FiniteDimensional ℂ
-          ↥(Module.End.eigenspace (T : E →ₗ[ℂ] E) μ₀) :=
-        ContinuousLinearMap.finite_dimensional_eigenspace hT_compact μ₀ hne
-      have hLI := (B μ₀).orthonormal.linearIndependent
-      rw [hB μ₀] at hLI
-      have hfinW : Finite ↥(W μ₀) := LinearIndependent.finite hLI
-      have htfin : (Set.image
-          (fun y : ↥(Module.End.eigenspace (T : E →ₗ[ℂ] E) μ₀) => (y : E))
-          (W μ₀)).Finite := by
-        have h1 : (Set.univ : Set ↥(W μ₀)).Finite := Set.finite_univ
-        have himg := h1.image
-          (fun z : ↥(W μ₀) => ((z : ↥(Module.End.eigenspace
-            (T : E →ₗ[ℂ] E) μ₀)) : E))
-        have heq : (fun z : ↥(W μ₀) => ((z : ↥(Module.End.eigenspace
-              (T : E →ₗ[ℂ] E) μ₀)) : E)) '' Set.univ
-            = Set.image
-              (fun y : ↥(Module.End.eigenspace (T : E →ₗ[ℂ] E) μ₀) => (y : E))
-              (W μ₀) := by
-          ext x
-          simp only [Set.mem_image, Set.mem_univ, true_and]
-          constructor
-          · rintro ⟨z, rfl⟩
-            exact ⟨z.1, z.2, rfl⟩
-          · rintro ⟨y, hyW, rfl⟩
-            exact ⟨⟨y, hyW⟩, rfl⟩
-        rwa [heq] at himg
-      have himg_sub : Subtype.val '' { i : ↥s | μf i = μ₀ }
-          ⊆ Set.image
-            (fun y : ↥(Module.End.eigenspace (T : E →ₗ[ℂ] E) μ₀) => (y : E))
-            (W μ₀) := by
-        rintro x ⟨i, hi, rfl⟩
-        simp only [Set.mem_ofPred_eq] at hi
-        obtain ⟨μ₁, y, hyW, hyeq⟩ := hmemW i
-        have h1 : (i : E) ∈ Module.End.eigenspace (T : E →ₗ[ℂ] E) μ₁ :=
-          hyeq ▸ y.2
-        have h2 : (i : E) ∈ Module.End.eigenspace (T : E →ₗ[ℂ] E) (μf i) :=
-          hμf i
-        rw [hi] at h2
-        have hμeq : μ₁ = μ₀ := by
-          have hT1 : T (i : E) = μ₁ • (i : E) :=
-            Module.End.mem_eigenspace_iff.mp h1
-          have hT2 : T (i : E) = μ₀ • (i : E) :=
-            Module.End.mem_eigenspace_iff.mp h2
-          have heq : μ₁ • (i : E) = μ₀ • (i : E) := hT1.symm.trans hT2
-          have hsm : (μ₁ - μ₀) • (i : E) = 0 := by
-            rw [sub_smul, heq, sub_self]
-          rcases smul_eq_zero.mp hsm with h | h
-          · exact sub_eq_zero.mp h
-          · exact absurd h (hne_all i)
-        subst hμeq
-        exact ⟨y, hyW, hyeq⟩
-      have himg_fin : (Subtype.val '' { i : ↥s | μf i = μ₀ }).Finite :=
-        htfin.subset himg_sub
-      exact himg_fin.of_finite_image Subtype.val_injective.injOn
-    have hsub : { i : ↥s | ε ≤ ‖μf i‖ }
-        ⊆ ⋃ μ₀ ∈ {μ : ℂ | Module.End.HasEigenvalue (T : E →ₗ[ℂ] E) μ ∧ ε ≤ ‖μ‖},
-          { i : ↥s | μf i = μ₀ } := by
-      intro i hi
-      simp only [Set.mem_ofPred_eq] at hi
-      have hEig : Module.End.HasEigenvalue (T : E →ₗ[ℂ] E) (μf i) :=
-        Module.End.hasEigenvalue_of_hasEigenvector ⟨hμf i, hne_all i⟩
-      simp only [Set.mem_iUnion, Set.mem_ofPred_eq]
-      exact ⟨μf i, ⟨hEig, hi⟩, rfl⟩
-    exact (hF.biUnion hfib).subset hsub
+    have hTs : ∀ i : ↥s, T (i : E) = μf i • (i : E) := fun i =>
+      Module.End.mem_eigenspace_iff.mp (hμf i)
+    -- Finitely many balls of radius `ε / 2` cover the image of the unit ball.
+    obtain ⟨t, ht, hcover⟩ := Metric.totallyBounded_iff.mp
+      (hT_compact.isCompact_closure_image_closedBall 1).totallyBounded (ε / 2) (half_pos hε)
+    have hcenter : ∀ i : ↥s, ∃ y ∈ t, dist (T (i : E)) y < ε / 2 := by
+      intro i
+      have hi : (i : E) ∈ Metric.closedBall (0 : E) 1 :=
+        mem_closedBall_zero_iff.mpr (horth.norm_eq_one i).le
+      simpa using hcover (subset_closure (Set.mem_image_of_mem T hi))
+    choose c hct hcd using hcenter
+    -- Images of distinct basis vectors are `ε`-separated, so each ball contains at most one.
+    refine Set.Finite.of_injOn (f := c) (fun i _ => hct i) (fun i hi j _ hij => ?_) ht
+    by_contra hne
+    have hinner : @inner ℂ E _ (i : E) (T (i : E) - T (j : E)) = μf i := by
+      rw [hTs i, hTs j, inner_sub_right, inner_smul_right, inner_smul_right,
+        orthonormal_iff_ite.mp horth i i, orthonormal_iff_ite.mp horth i j]
+      simp [hne]
+    have hsep : ‖μf i‖ ≤ dist (T (i : E)) (T (j : E)) := by
+      have h := norm_inner_le_norm (𝕜 := ℂ) (i : E) (T (i : E) - T (j : E))
+      rwa [hinner, horth.norm_eq_one i, one_mul, ← dist_eq_norm] at h
+    have hlt := dist_triangle_right (T (i : E)) (T (j : E)) (c i)
+    have hj := hcd j
+    rw [← hij] at hj
+    linarith [hcd i, show ε ≤ ‖μf i‖ from hi]
   · -- Eigen-equation.
     intro i
     have hT : T (i : E) = μf i • (i : E) :=

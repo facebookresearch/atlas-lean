@@ -6,4 +6,4 @@ particular every source has label zero. Different vertices may share a label.
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The tightness condition on vertex labels is defined here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. The tightness condition on vertex labels is defined here.

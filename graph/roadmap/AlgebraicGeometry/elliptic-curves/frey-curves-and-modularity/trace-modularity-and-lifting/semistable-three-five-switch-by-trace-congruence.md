@@ -7,9 +7,17 @@ For a semistable $W/\mathbb Z$ with $\Delta(W)\ne0$ and irreducible 5-torsion th
 - [Frobenius traces](../../elliptic-curves-over-finite-fields/point-counts-and-frobenius-traces/frobenius-trace.md)
 - [Galois action on elliptic-curve torsion](../../torsion-and-galois-representations/galois-action-on-torsion-points/gal-rep.md)
 
+## Proof depends on
+
+- [Isomorphic torsion and congruences of Frobenius traces](isomorphic-torsion-and-congruences-of-frobenius-traces.md)
+
 ## Expansion
 
-Isolate the explicit 5-torsion family and its local specialization preserving the common good-prime trace congruences.
+As the 5-torsion of $W$ is irreducible, the linked page shows that the congruences of the traces hold exactly when the 5-torsion modules of $W$ and $W'$ are isomorphic. The next pieces are:
+
+- an explicit family of curves whose 5-torsion is isomorphic to that of $W$. The [Rubin–Silverberg family](../../torsion-and-galois-representations/rubin-silverberg-families/klein-forms-and-the-rubin-silverberg-family/README.md) has pages for its equations; that its members have the same 5-torsion is to be added;
+- a member of the family with irreducible 3-torsion, for which the page on the [3-division polynomial of the generic member](../../torsion-and-galois-representations/rubin-silverberg-families/the-3-division-polynomial-of-a-rubin-silverberg/rs-member-psi3-eval-ne-zero.md) is a first step;
+- the semistability of a member with an integral model: at 5 by a choice of the parameter that is 5-adically close to $W$, and at the other primes from the action of the inertia groups on the 5-torsion.
 
 ## Conventions
 

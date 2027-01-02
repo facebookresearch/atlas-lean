@@ -30,11 +30,13 @@ property gives the R-linear PBW coordinates U → N.
 
 Coordinates of an ordered word are its single coordinate vector.
 Together with spanning, this gives N ≃ₗ[R] U and the ordered-word
-R-basis of U. In particular U is free whenever the underlying
-R-module L is free. Extracting the length-one ordered coordinates
-gives a map U →ₗ[R] L left inverse to ι, so ι is injective under the
-basis hypothesis. The worlds of R, L and I are independent, and I
-need not be finite.
+R-basis of U. Since any index type admits a linear order, U is free
+whenever L has an R-basis indexed by any type I, in particular
+whenever the underlying R-module L is free. Extracting the length-one
+ordered coordinates gives a map U →ₗ[R] L left inverse to ι, so ι is
+injective under the basis hypothesis, again for an arbitrary index
+type. The worlds of R, L and I are independent, and I need not be
+finite.
 -/
 
 @[expose] public section
@@ -247,20 +249,23 @@ theorem orderedWord_linearIndependent (b : Module.Basis I R L) :
   rw [← h]
   exact (orderedBasis b).linearIndependent
 
+omit [LinearOrder I] in
 /-- For a commutative ring R and an R-Lie algebra L with an
-R-basis b indexed by a linearly ordered type I, the underlying
-R-module of U_R(L) is free, with its ordered-word PBW basis.
+R-basis b indexed by any type I, the underlying R-module of
+U_R(L) is free. No order on I is assumed: the proof chooses a
+linear order on I and uses the resulting ordered-word PBW basis.
+The case of a linearly ordered index type is a special case.
 The index type I may be infinite. -/
-theorem free_of_basis (b : Module.Basis I R L) : Module.Free R U :=
-  Module.Free.of_basis (orderedBasis b)
+theorem free_of_basis (b : Module.Basis I R L) : Module.Free R U := by
+  classical
+  letI : LinearOrder I := linearOrderOfSTO WellOrderingRel
+  exact Module.Free.of_basis (orderedBasis b)
 
 /-- For a commutative ring R and an R-Lie algebra L whose
 underlying R-module is free, the underlying R-module of U_R(L)
 is also free. No finite-rank hypothesis is imposed on L. -/
-theorem free_of_free [Module.Free R L] : Module.Free R U := by
-  classical
-  letI : LinearOrder (Module.Free.ChooseBasisIndex R L) := linearOrderOfSTO WellOrderingRel
-  exact free_of_basis (Module.Free.chooseBasis R L)
+theorem free_of_free [Module.Free R L] : Module.Free R U :=
+  free_of_basis (Module.Free.chooseBasis R L)
 
 /-- For a commutative ring R and an R-Lie algebra L with
 ordered basis b, the degree-one projection U_R(L) →ₗ[R] L sends
@@ -289,12 +294,17 @@ theorem degreeOneProjection_comp_ι (b : Module.Basis I R L) :
   change Finsupp.linearCombination R _ (normalize b xs.val) = b i
   rw [normalize_ordered b xs, Finsupp.linearCombination_single, one_smul]
 
-/-- For a commutative ring R and an R-Lie algebra L with
-ordered R-basis b, the canonical Lie map ι : L → U_R(L) is
-injective. Its underlying R-linear map has the length-one PBW
-coordinate projection as a left inverse. -/
+omit [LinearOrder I] in
+/-- For a commutative ring R and an R-Lie algebra L with an
+R-basis b indexed by any type I, the canonical Lie map
+ι : L → U_R(L) is injective. No order on I is assumed: after
+choosing a linear order on I, the underlying R-linear map of ι has
+the length-one PBW coordinate projection as a left inverse. The case
+of an ordered basis is a special case. -/
 theorem ι_injective_of_basis (b : Module.Basis I R L) :
     Function.Injective (UniversalEnvelopingAlgebra.ι R (L := L)) := by
+  classical
+  letI : LinearOrder I := linearOrderOfSTO WellOrderingRel
   intro x y hxy
   have hx := LinearMap.congr_fun (degreeOneProjection_comp_ι b) x
   have hy := LinearMap.congr_fun (degreeOneProjection_comp_ι b) y
@@ -302,9 +312,7 @@ theorem ι_injective_of_basis (b : Module.Basis I R L) :
   exact hx.symm.trans (h.trans hy)
 
 theorem ι_injective_of_free [Module.Free R L] :
-    Function.Injective (UniversalEnvelopingAlgebra.ι R (L := L)) := by
-  classical
-  letI : LinearOrder (Module.Free.ChooseBasisIndex R L) := linearOrderOfSTO WellOrderingRel
-  exact ι_injective_of_basis (Module.Free.chooseBasis R L)
+    Function.Injective (UniversalEnvelopingAlgebra.ι R (L := L)) :=
+  ι_injective_of_basis (Module.Free.chooseBasis R L)
 
 end UniversalEnvelopingAlgebra.PBW

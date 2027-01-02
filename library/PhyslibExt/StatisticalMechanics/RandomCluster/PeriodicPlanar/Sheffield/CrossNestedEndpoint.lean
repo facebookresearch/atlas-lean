@@ -80,7 +80,7 @@ No declaration of this file is used by other modules.
 
 ## iii. Table of contents
 
-- A. Endpoint coordinates with radius requirements
+- A. Endpoint coordinates with requirements
 - B. Centered crossings and endpoint bridges
 - C. Finite-width endpoint merge rows
 - D. Mixed preferences for two nested rectangles
@@ -110,168 +110,7 @@ variable {V W : Type*} [DecidableEq V] [DecidableEq W]
   [Countable V] [Countable W]
   {P : PeriodicGraph V} {Pdual : PeriodicGraph W}
 
-/-! ## A. Endpoint coordinates with radius requirements -/
-
-/-- For `mu` with almost surely exactly one infinite cluster and, for the dual measure `muDual`,
-positive association (FKG), translation invariance and almost surely exactly one infinite cluster:
-choose radii, widths and heights (with width requirements depending on the radius) such that the
-template merge errors at the chosen radii tend to zero and the dual vertical and horizontal
-crossings of the carried endpoint rectangles tend to one, together with the coordinate inequalities
-needed later. -/
-lemma exists_carriedAsymmetricEndpointCoordinates_with_radius_requirements
-    (E : PeriodicPlaneEmbedding P) (Edual : PeriodicPlaneEmbedding Pdual)
-    (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
-    (muDual : Measure (ConfigSpace (Sym2 W)))
-      [IsProbabilityMeasure muDual]
-    (hunique : mu {omega | P.HasUniqueInfiniteCluster omega} = 1)
-    (hFKGDual : Universality.PositivelyAssociated muDual)
-    (hTIDual : Pdual.IsTranslationInvariant muDual)
-    (huniqueDual :
-      muDual {eta | Pdual.HasUniqueInfiniteCluster eta} = 1)
-    (B : Nat) (hBpos : 0 < B)
-    (hB : forall {x z : W} (hxz : Pdual.graph.Adj x z)
-      (u) (i : Fin 2),
-      |Edual.coordinates (Edual.edgeArc hxz u - Edual.vertex x) i| <= B)
-    (template : Nat -> Finset V)
-    (minimumWidth targetY : Nat -> Nat -> Nat)
-    (hminimumWidth : forall n radius,
-      3 * B + 1 <= minimumWidth n radius)
-    (htargetY : forall n radius, 20 * B + 1 <= targetY n radius) :
-    exists radius width height : Nat -> Nat,
-      Tendsto radius atTop atTop /\
-      (forall n, minimumWidth n (radius n) <= width n) /\
-      (forall q : Nat -> Fin 2 × (Fin 3 × Fin 3),
-        Tendsto (fun n => mu.real
-          (P.pairMergeErrorUnion (template (n + 1))
-            ((template (n + 1)).image (P.shift
-              (preferenceKingOffset (q (n + 1)).2 +
-                if (q (n + 1)).1.val = 0 then 0
-                else verticalShift (height n))))
-            (radius (n + 1)))) atTop (nhds 0)) /\
-      Tendsto (fun n => muDual.real (Edual.verticalCrossingEvent
-        (4 * B) (4 * B + width n) (-4 * B)
-          (targetY n (radius n) + 4 * B))) atTop (nhds 1) /\
-      Tendsto (fun n => muDual.real (Edual.horizontalCrossingEvent
-        (-4 * B) (width n + 12 * B) (4 * B)
-          (4 * B + height n))) atTop (nhds 1) /\
-      (forall n, (0 : Real) + 5 * B < width n + 8 * B - 5 * B) /\
-      (forall n, -(4 * B : Real) + 5 * B <
-        targetY n (radius n) + 4 * B - 5 * B) /\
-      (forall n, -(4 * B : Real) + 5 * B <
-        width n + 12 * B - 5 * B) /\
-      (forall n, (0 : Real) + 5 * B <
-        targetY n (radius n) + height n - 5 * B) /\
-      (forall _n : Nat, (0 : Real) + 4 * B <= 4 * B) /\
-      (forall n, (4 * B : Real) + width n <=
-        width n + 8 * B - 4 * B) /\
-      (forall _n : Nat, (0 : Real) + 4 * B <= 4 * B) /\
-      (forall n, (4 * B : Real) + height n <=
-        targetY n (radius n) + height n - 4 * B) := by
-  let r : Nat -> Int -> Nat -> Real := fun _ _ _ => 4 * B
-  let y : Nat -> Int -> Nat -> Real := fun _ _ _ => 4 * B
-  let s : Nat -> Int -> Nat -> Real := fun n _ radius =>
-    -(targetY n radius : Real) - 12 * B
-  let t : Nat -> Int -> Nat -> Int := fun n _ radius =>
-    (3 * targetY n radius + 24 * B : Nat)
-  let minimumWidth' : Nat -> Int -> Nat -> Nat := fun n _ radius =>
-    minimumWidth n radius
-  let minimumHeight : Nat -> Int -> Nat -> Nat := fun _ _ _ => 0
-  let horizontalLeft : Nat -> Int -> Nat -> Nat -> Int := fun _ _ _ _ =>
-    -(4 * (B : Int))
-  let horizontalRight : Nat -> Int -> Nat -> Nat -> Int := fun _ _ _ w =>
-    w + 12 * (B : Int)
-  have ht (n : Nat) (step : Int) (radius : Nat) :
-      3 * (B : Real) < t n step radius := by
-    dsimp only [t]
-    push_cast
-    have hBreal : (0 : Real) < B := by exact_mod_cast hBpos
-    have hy : (20 * B + 1 : Real) <= targetY n radius := by
-      exact_mod_cast htargetY n radius
-    nlinarith
-  have hhorizontalSpan (n : Nat) (step : Int) (radius width : Nat)
-      (_hwidth : minimumWidth' n step radius <= width) :
-      3 * (B : Real) <
-        horizontalRight n step radius width -
-          horizontalLeft n step radius width := by
-    dsimp only [horizontalRight, horizontalLeft]
-    push_cast
-    have hBreal : (0 : Real) < B := by exact_mod_cast hBpos
-    have hw : (0 : Real) <= width := by positivity
-    nlinarith
-  obtain ⟨state, rows, _hstate0, hstateSucc, _hstepNonneg,
-      hradius, _hmerge, hmergeShift, hvertical, hhorizontal⟩ :=
-    exists_recursiveDependentRadiusFirstAdjacentEndpointRows_with_limits
-      E Edual mu muDual hunique hFKGDual hTIDual huniqueDual
-      (B : Real) (by positivity) hB template 0 (by omega)
-      r y s t ht minimumWidth' minimumHeight horizontalLeft horizontalRight
-        hhorizontalSpan
-  let radius : Nat -> Nat := fun n => (rows n).radius
-  let width : Nat -> Nat := fun n => (rows n).width
-  let height : Nat -> Nat := fun n => (rows n).height
-  have hstateStep (n : Nat) : (state (n + 1)).1 = (height n : Int) := by
-    rw [hstateSucc n]
-  have hmergeCarried (q : Nat -> Fin 2 × (Fin 3 × Fin 3)) :
-      Tendsto (fun n => mu.real
-        (P.pairMergeErrorUnion (template (n + 1))
-          ((template (n + 1)).image (P.shift
-            (preferenceKingOffset (q (n + 1)).2 +
-              if (q (n + 1)).1.val = 0 then 0
-              else verticalShift (height n))))
-          (radius (n + 1)))) atTop (nhds 0) := by
-    apply (hmergeShift q).congr'
-    filter_upwards [] with n
-    simp only [hstateStep n, radius]
-  have hvertical' : Tendsto (fun n => muDual.real
-      (Edual.verticalCrossingEvent (4 * B) (4 * B + width n)
-        (-4 * B) (targetY n (radius n) + 4 * B))) atTop (nhds 1) := by
-    apply hvertical.congr'
-    filter_upwards [] with n
-    congr 2 <;> dsimp only [r, s, t, width] <;> push_cast <;> ring
-  have hhorizontal' : Tendsto (fun n => muDual.real
-      (Edual.horizontalCrossingEvent (-4 * B) (width n + 12 * B)
-        (4 * B) (4 * B + height n))) atTop (nhds 1) := by
-    apply hhorizontal.congr'
-    filter_upwards [] with n
-    congr 2 <;>
-      dsimp only [horizontalLeft, horizontalRight, y, width, height] <;>
-      push_cast <;> ring
-  have hwidthLower (n : Nat) : minimumWidth n (radius n) <= width n :=
-    (rows n).minimumWidth_le
-  refine ⟨radius, width, height, hradius, hwidthLower, hmergeCarried,
-    hvertical', hhorizontal', ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · intro n
-    have hw0 : 3 * B + 1 <= width n :=
-      (hminimumWidth n (radius n)).trans (hwidthLower n)
-    have hw : (3 * B + 1 : Real) <= width n := by exact_mod_cast hw0
-    have hBreal : (0 : Real) < B := by exact_mod_cast hBpos
-    norm_num at hw ⊢
-    linarith
-  · intro n
-    have hy : (20 * B + 1 : Real) <= targetY n (radius n) := by
-      exact_mod_cast htargetY n (radius n)
-    have hBreal : (0 : Real) < B := by exact_mod_cast hBpos
-    nlinarith
-  · intro n
-    have hBreal : (0 : Real) < B := by exact_mod_cast hBpos
-    have hw : (0 : Real) <= width n := by positivity
-    linarith
-  · intro n
-    have hy : (20 * B + 1 : Real) <= targetY n (radius n) := by
-      exact_mod_cast htargetY n (radius n)
-    have hBreal : (0 : Real) < B := by exact_mod_cast hBpos
-    have hh : (0 : Real) <= height n := by positivity
-    nlinarith
-  · intro n
-    norm_num
-  · intro n
-    have hBreal : (0 : Real) <= B := by positivity
-    linarith
-  · intro n
-    norm_num
-  · intro n
-    have hy : (20 * B + 1 : Real) <= targetY n (radius n) := by
-      exact_mod_cast htargetY n (radius n)
-    linarith
+/-! ## A. Endpoint coordinates with requirements -/
 
 /-- Version of `exists_carriedAsymmetricEndpointCoordinates_with_radius_requirements` with
 radius-independent width and height requirements. Assumes positive association (FKG), translation
@@ -1723,6 +1562,45 @@ lemma PeriodicPlaneEmbedding.exists_mixedAdjacentHeight_approxPreferredSide_cros
     rw [<- hleftScore x] at htransfer
     exact ⟨hroot, htransfer⟩
 
+-- The direction may change with the row: true for vertical, false for horizontal.
+private lemma exists_selected_mixed_crossing_limits
+    {hit epsilon : Nat → Real} (transfer join crossing : Bool → Nat → Real)
+    (hhit : Tendsto hit atTop (nhds 1)) (hepsilon : Tendsto epsilon atTop (nhds 0))
+    (htransfer : ∀ b, Tendsto (transfer b) atTop (nhds 0))
+    (hjoin : ∀ b, Tendsto (join b) atTop (nhds 0))
+    (hupper : ∀ b n, crossing b n ≤ 1)
+    (hbranch : ∀ n, ∃ b a, a ≤ 1 ∧ 1 - Real.sqrt (Real.sqrt (1 - hit n)) ≤ a + epsilon n ∧
+      a * (hit n * a - transfer b n - epsilon n) - join b n ≤ crossing b n) :
+    ∃ branch : Nat → Bool,
+      Tendsto (fun n => crossing (branch n) n) atTop (nhds 1) ∧
+      Tendsto (fun n => max (crossing true n) (crossing false n)) atTop (nhds 1) := by
+  choose branch A hAupper hroot hbound using hbranch
+  have hA : Tendsto A atTop (nhds 1) := by
+    have hmiss := (tendsto_const_nhds (x := (1 : Real))).sub hhit
+    have hlower : Tendsto (fun n => 1 - Real.sqrt (Real.sqrt (1 - hit n)) - epsilon n)
+        atTop (nhds 1) := by
+      simpa using ((tendsto_const_nhds (x := (1 : Real))).sub hmiss.sqrt.sqrt).sub hepsilon
+    exact tendsto_of_tendsto_of_tendsto_of_le_of_le hlower tendsto_const_nhds
+      (fun n => sub_le_iff_le_add.mpr (hroot n)) hAupper
+  have selectedError {M : Bool → Nat → Real} (hM : ∀ b, Tendsto (M b) atTop (nhds 0)) :
+      Tendsto (fun n => M (branch n) n) atTop (nhds 0) := by
+    apply ((hM true).if' (p := fun n => branch n) (hM false)).congr'
+    filter_upwards with n
+    cases branch n <;> rfl
+  have hselected : Tendsto (fun n => crossing (branch n) n) atTop (nhds 1) := by
+    have hlower := (hA.mul (((hhit.mul hA).sub (selectedError htransfer)).sub hepsilon)).sub
+      (selectedError hjoin)
+    simp only [mul_one, sub_zero] at hlower
+    exact tendsto_of_tendsto_of_tendsto_of_le_of_le hlower tendsto_const_nhds hbound
+      (fun n => hupper (branch n) n)
+  refine ⟨branch, hselected, tendsto_of_tendsto_of_tendsto_of_le_of_le hselected
+    tendsto_const_nhds ?_ (fun n => max_le (hupper true n) (hupper false n))⟩
+  intro n
+  dsimp only
+  cases branch n
+  · exact le_max_right _ _
+  · exact le_max_left _ _
+
 /-- Two-rectangle preference limit: with templates hitting infinity, vanishing merge errors and
 approximate boundary preferences, the maximum of the horizontal crossing of the first rectangle and
 the raised vertical crossing of the second tends to one. Assumes positive association (FKG) and
@@ -1904,7 +1782,6 @@ lemma PeriodicPlaneEmbedding.mixedAdjacentHeightPreference_crossing_max_tendsto_
   let Mv1 : Nat -> Real := fun n => mu.real
     (E.rectanglePairMergeErrorUnion (a1 n) (b1 n) (c1 n)
       (d1 n + step n) (source n (x n)) (shiftedVerticalSource n))
-  let Mv : Nat -> Real := fun n => Mv0 n + Mv1 n
   let Mh : Nat -> Real := fun n => mu.real
     (E.rectanglePairMergeErrorUnion (a0 n) (b0 n) (c0 n) (d0 n)
       (source n (x n)) (source n (xHorizontal n)))
@@ -1913,91 +1790,23 @@ lemma PeriodicPlaneEmbedding.mixedAdjacentHeightPreference_crossing_max_tendsto_
   have hMv1 : Tendsto Mv1 atTop (nhds 0) := by
     simpa only [Mv1, source, shiftedVerticalSource, z, hneighbor1, hzV]
       using hMv10
-  have hMv : Tendsto Mv atTop (nhds 0) := by
-    simpa only [Mv, zero_add] using hMv0.add hMv1
   have hMh : Tendsto Mh atTop (nhds 0) := by
     simpa only [Mh, source, z, hneighbor0, hzH] using hMh0
-  let verticalBranch : Nat -> Prop := fun n =>
-    1 - Real.sqrt (Real.sqrt
-        (1 - mu.real (P.setHitsInfinite (source n (x n) : Set V)))) <=
-          bottom n (x n) + epsilon n /\
-      bottom n (x n) *
-          (mu.real (P.setHitsInfinite
-              (source n (xVertical n) : Set V)) * bottom n (x n) -
-            Mv0 n - epsilon n) - Mv1 n <=
-        mu.real (E.verticalCrossingEvent
-          (a1 n) (b1 n) (c1 n) (d1 n + step n))
-  let A : Nat -> Real := fun n =>
-    if verticalBranch n then bottom n (x n) else left n (x n)
-  let Hv : Nat -> Real := fun n =>
-    mu.real (P.setHitsInfinite (source n (xVertical n) : Set V))
-  let Hh : Nat -> Real := fun n =>
-    mu.real (P.setHitsInfinite (source n (xHorizontal n) : Set V))
   let Cv : Nat -> Real := fun n => mu.real
     (E.verticalCrossingEvent (a1 n) (b1 n) (c1 n) (d1 n + step n))
   let Ch : Nat -> Real := fun n => mu.real
     (E.horizontalCrossingEvent (a0 n) (b0 n) (c0 n) (d0 n))
-  let root : Nat -> Real := fun n =>
-    1 - Real.sqrt (Real.sqrt
-      (1 - mu.real (P.setHitsInfinite (source n (x n) : Set V))))
-  have htranslatedHit (y : (n : Nat) ->
-      PreferenceGridVertex (width n) (height n)) : Tendsto (fun n =>
-      mu.real (P.setHitsInfinite (source n (y n) : Set V)))
-      atTop (nhds 1) := by
-    apply htemplateHit.congr'
-    filter_upwards with n
-    have hset : ((source n (y n) : Finset V) : Set V) =
-        P.shift (base n + preferenceGridSite (y n)) ''
-          (template n : Set V) := by
-      ext v
-      simp [source]
-    rw [hset, P.setHitsInfinite_translate_measureReal_eq mu hTI]
-  have hroot : Tendsto root atTop (nhds 1) := by
-    have hhit := htranslatedHit x
-    have hmiss : Tendsto (fun n =>
-        1 - mu.real (P.setHitsInfinite (source n (x n) : Set V)))
-        atTop (nhds 0) := by
-      simpa using (tendsto_const_nhds (x := (1 : Real))).sub hhit
-    simpa [root] using tendsto_const_nhds.sub hmiss.sqrt.sqrt
-  have hHv : Tendsto Hv atTop (nhds 1) := by
-    simpa [Hv] using htranslatedHit xVertical
-  have hHh : Tendsto Hh atTop (nhds 1) := by
-    simpa [Hh] using htranslatedHit xHorizontal
-  have hrootA (n : Nat) : root n <= A n + epsilon n := by
-    by_cases hv : verticalBranch n
-    · simpa [A, root, hv] using hv.1
-    · simpa [A, root, source, shiftedVerticalSource, Mv0, Mv1, Mh,
-        hv] using ((hbranch n).resolve_left hv).1
-  have hAupper (n : Nat) : A n <= 1 := by
-    by_cases hv : verticalBranch n
-    · simp only [A, ite_eq_left hv]
-      rw [hbottomScore n (x n)]
-      exact measureReal_le_one
-    · simp only [A, ite_eq_right hv]
-      rw [hleftScore n (x n)]
-      exact measureReal_le_one
-  have hcrossingBranch (n : Nat) :
-      A n * (Hv n * A n - Mv n - epsilon n) - Mv n <= Cv n \/
-      A n * (Hh n * A n - Mh n - epsilon n) - Mh n <= Ch n := by
-    by_cases hv : verticalBranch n
-    · left
-      have hraw := hv.2
-      have hA0 : 0 <= bottom n (x n) := by
-        rw [hbottomScore]
-        exact measureReal_nonneg
-      have hM0 : 0 <= Mv0 n := measureReal_nonneg
-      have hM1 : 0 <= Mv1 n := measureReal_nonneg
-      simp only [A, ite_eq_left hv, Hv, Cv, Mv] at ⊢
-      nlinarith
-    · right
-      have hraw := ((hbranch n).resolve_left hv).2
-      simpa [A, Hh, Ch, Mh, source, shiftedVerticalSource, Mv0, Mv1, hv]
-        using hraw
-  simpa [Cv, Ch, max_comm] using
-    crossing_max_tendsto_one_of_approxPreferredSide_root_branches
-      root A Hv Hh Mv Mh epsilon Cv Ch hroot hrootA hAupper
-      hHv hHh hMv hMh hepsilon hcrossingBranch
-      (fun _ => measureReal_le_one) (fun _ => measureReal_le_one)
+  obtain ⟨_, _, hmaximum⟩ := exists_selected_mixed_crossing_limits
+    (fun b n => if b then Mv0 n else Mh n) (fun b n => if b then Mv1 n else Mh n)
+    (fun b n => if b then Cv n else Ch n) htemplateHit hepsilon
+    (fun | true => hMv0 | false => hMh) (fun | true => hMv1 | false => hMh)
+    (by rintro (_ | _) n <;> exact measureReal_le_one) (fun n => by
+      have hb := hbranch n
+      simp only [Finset.coe_image, P.setHitsInfinite_translate_measureReal_eq mu hTI] at hb
+      rcases hb with hv | hh
+      · exact ⟨true, bottom n (x n), by rw [hbottomScore]; exact measureReal_le_one, hv⟩
+      · exact ⟨false, left n (x n), by rw [hleftScore]; exact measureReal_le_one, hh⟩)
+  simpa [Cv, Ch, max_comm] using hmaximum
 
 /-- Two-rectangle version of `exists_outward_approxPreferredSide_crossing_branch` with outward
 padding. Assumes positive association (FKG) and translation invariance for `mu`. -/
@@ -2399,8 +2208,6 @@ lemma PeriodicPlaneEmbedding.exists_uniformTemplate_outwardMixedPreference_cross
   let Mh1 : Nat -> Real := fun n => mu.real
     (E.rectanglePairMergeErrorUnion (a0 n - pad n) (b0 n + pad n)
       (c0 n) (d0 n) (Lleft n) (Rright n))
-  let Mv : Nat -> Real := fun n => Mv0 n + Mv1 n
-  let Mh : Nat -> Real := fun n => Mh0 n + Mh1 n
   have hMv0 : Tendsto Mv0 atTop (nhds 0) := by
     simpa only [Mv0, hLdown, hRdown] using hMv00
   have hMv1 : Tendsto Mv1 atTop (nhds 0) := by
@@ -2409,144 +2216,22 @@ lemma PeriodicPlaneEmbedding.exists_uniformTemplate_outwardMixedPreference_cross
     simpa only [Mh0, hLleft, hRleft] using hMh00
   have hMh1 : Tendsto Mh1 atTop (nhds 0) := by
     simpa only [Mh1, hLleft, hRright] using hMh10
-  have hMv : Tendsto Mv atTop (nhds 0) := by
-    simpa [Mv] using hMv0.add hMv1
-  have hMh : Tendsto Mh atTop (nhds 0) := by
-    simpa [Mh] using hMh0.add hMh1
-  let verticalBranch : Nat -> Prop := fun n =>
-    1 - Real.sqrt (Real.sqrt
-        (1 - mu.real (P.setHitsInfinite (source n (x n) : Set V)))) <=
-          bottom n (x n) + epsilon n /\
-      bottom n (x n) *
-          (mu.real (P.setHitsInfinite
-              (source n (xVertical n) : Set V)) * bottom n (x n) -
-            Mv0 n - epsilon n) - Mv1 n <=
-        mu.real (E.verticalCrossingEvent (a1 n) (b1 n)
-          (c1 n - pad n) (d1 n + pad n))
-  let A : Nat -> Real := fun n =>
-    if verticalBranch n then bottom n (x n) else left n (x n)
-  let Hv : Nat -> Real := fun n =>
-    mu.real (P.setHitsInfinite (source n (xVertical n) : Set V))
-  let Hh : Nat -> Real := fun n =>
-    mu.real (P.setHitsInfinite (source n (xHorizontal n) : Set V))
   let Cv : Nat -> Real := fun n => mu.real
     (E.verticalCrossingEvent (a1 n) (b1 n)
       (c1 n - pad n) (d1 n + pad n))
   let Ch : Nat -> Real := fun n => mu.real
     (E.horizontalCrossingEvent
       (a0 n - pad n) (b0 n + pad n) (c0 n) (d0 n))
-  let root : Nat -> Real := fun n =>
-    1 - Real.sqrt (Real.sqrt
-      (1 - mu.real (P.setHitsInfinite (source n (x n) : Set V))))
-  have htranslatedHit (y : (n : Nat) ->
-      PreferenceGridVertex (width n) (height n)) : Tendsto (fun n =>
-      mu.real (P.setHitsInfinite (source n (y n) : Set V)))
-      atTop (nhds 1) := by
-    apply htemplateHit.congr'
-    filter_upwards with n
-    have hset : ((source n (y n) : Finset V) : Set V) =
-        P.shift (base n + preferenceGridSite (y n)) ''
-          (template n : Set V) := by
-      ext v
-      simp [source]
-    rw [hset, P.setHitsInfinite_translate_measureReal_eq mu hTI]
-  have hroot : Tendsto root atTop (nhds 1) := by
-    have hhit := htranslatedHit x
-    have hmiss : Tendsto (fun n =>
-        1 - mu.real (P.setHitsInfinite (source n (x n) : Set V)))
-        atTop (nhds 0) := by
-      simpa using (tendsto_const_nhds (x := (1 : Real))).sub hhit
-    simpa [root] using tendsto_const_nhds.sub hmiss.sqrt.sqrt
-  have hHv : Tendsto Hv atTop (nhds 1) := by
-    simpa [Hv] using htranslatedHit xVertical
-  have hHh : Tendsto Hh atTop (nhds 1) := by
-    simpa [Hh] using htranslatedHit xHorizontal
-  have hrootA (n : Nat) : root n <= A n + epsilon n := by
-    by_cases hv : verticalBranch n
-    · simpa [A, root, hv] using hv.1
-    · simpa [A, root, source, Ldown, Rdown, Rup, Lleft, Rleft,
-        Rright, Mv0, Mv1, Mh0, Mh1, hv] using
-        ((hbranch n).resolve_left hv).1
-  have hAupper (n : Nat) : A n <= 1 := by
-    by_cases hv : verticalBranch n
-    · simp only [A, ite_eq_left hv]
-      rw [hbottomScore n (x n)]
-      exact measureReal_le_one
-    · simp only [A, ite_eq_right hv]
-      rw [hleftScore n (x n)]
-      exact measureReal_le_one
-  have hcrossingBranch (n : Nat) :
-      A n * (Hv n * A n - Mv n - epsilon n) - Mv n <= Cv n \/
-      A n * (Hh n * A n - Mh n - epsilon n) - Mh n <= Ch n := by
-    by_cases hv : verticalBranch n
-    · left
-      have hraw := hv.2
-      have hA0 : 0 <= bottom n (x n) := by
-        rw [hbottomScore]
-        exact measureReal_nonneg
-      have hM0 : 0 <= Mv0 n := measureReal_nonneg
-      have hM1 : 0 <= Mv1 n := measureReal_nonneg
-      simp only [A, ite_eq_left hv, Hv, Cv, Mv] at ⊢
-      nlinarith
-    · right
-      have hraw := ((hbranch n).resolve_left hv).2
-      have hA0 : 0 <= left n (x n) := by
-        rw [hleftScore]
-        exact measureReal_nonneg
-      have hM0 : 0 <= Mh0 n := measureReal_nonneg
-      have hM1 : 0 <= Mh1 n := measureReal_nonneg
-      have hraw' :
-          left n (x n) *
-              (Hh n * left n (x n) - Mh0 n - epsilon n) - Mh1 n <=
-            Ch n := by
-        simpa [Hh, Ch, source, Ldown, Rdown, Rup, Lleft, Rleft,
-          Rright, Mv0, Mv1, Mh0, Mh1] using hraw
-      simp only [A, ite_eq_right hv, Hh, Ch, Mh]
-      nlinarith [hraw']
-  let selectedBranch : Nat -> Bool := fun n => decide (verticalBranch n)
-  have hselectedVertical (n : Nat) (hselected : selectedBranch n = true) :
-      A n * (Hv n * A n - Mv n - epsilon n) - Mv n <= Cv n := by
-    have hv : verticalBranch n := of_decide_eq_true hselected
-    have hraw := hv.2
-    have hA0 : 0 <= bottom n (x n) := by
-      rw [hbottomScore]
-      exact measureReal_nonneg
-    have hM0 : 0 <= Mv0 n := measureReal_nonneg
-    have hM1 : 0 <= Mv1 n := measureReal_nonneg
-    simp only [A, ite_eq_left hv, Hv, Cv, Mv] at ⊢
-    nlinarith
-  have hselectedHorizontal (n : Nat)
-      (hselected : selectedBranch n = false) :
-      A n * (Hh n * A n - Mh n - epsilon n) - Mh n <= Ch n := by
-    have hv : ¬ verticalBranch n := of_decide_eq_false hselected
-    have hraw := ((hbranch n).resolve_left hv).2
-    have hA0 : 0 <= left n (x n) := by
-      rw [hleftScore]
-      exact measureReal_nonneg
-    have hM0 : 0 <= Mh0 n := measureReal_nonneg
-    have hM1 : 0 <= Mh1 n := measureReal_nonneg
-    have hraw' :
-        left n (x n) *
-            (Hh n * left n (x n) - Mh0 n - epsilon n) - Mh1 n <=
-          Ch n := by
-      simpa [Hh, Ch, source, Ldown, Rdown, Rup, Lleft, Rleft,
-        Rright, Mv0, Mv1, Mh0, Mh1] using hraw
-    simp only [A, ite_eq_right hv, Hh, Ch, Mh]
-    nlinarith [hraw']
-  have hselected :=
-    crossing_selected_tendsto_one_of_approxPreferredSide_root_branches
-      selectedBranch root A Hv Hh Mv Mh epsilon Cv Ch
-      hroot hrootA hAupper hHv hHh hMv hMh hepsilon
-      hselectedVertical hselectedHorizontal
-      (fun _ => measureReal_le_one) (fun _ => measureReal_le_one)
-  have hmaximum :=
-    crossing_max_tendsto_one_of_approxPreferredSide_root_branches
-      root A Hv Hh Mv Mh epsilon Cv Ch hroot hrootA hAupper
-      hHv hHh hMv hMh hepsilon hcrossingBranch
-      (fun _ => measureReal_le_one) (fun _ => measureReal_le_one)
-  refine ⟨selectedBranch, ?_, ?_⟩
-  · simpa [Cv, Ch] using hselected
-  · simpa [Cv, Ch] using hmaximum
+  exact exists_selected_mixed_crossing_limits
+    (fun b n => if b then Mv0 n else Mh0 n) (fun b n => if b then Mv1 n else Mh1 n)
+    (fun b n => if b then Cv n else Ch n) htemplateHit hepsilon
+    (fun | true => hMv0 | false => hMh0) (fun | true => hMv1 | false => hMh1)
+    (by rintro (_ | _) n <;> exact measureReal_le_one) (fun n => by
+      have hb := hbranch n
+      simp only [Finset.coe_image, P.setHitsInfinite_translate_measureReal_eq mu hTI] at hb
+      rcases hb with hv | hh
+      · exact ⟨true, bottom n (x n), by rw [hbottomScore]; exact measureReal_le_one, hv⟩
+      · exact ⟨false, left n (x n), by rw [hleftScore]; exact measureReal_le_one, hh⟩)
 
 /-! ## E. Aligned exact extents -/
 
@@ -2652,6 +2337,33 @@ lemma PeriodicPlaneEmbedding.exists_uniformOrbitBoxOutwardMixedRadius_alignedExa
         (Pdual.shift ((data n).raw.data.baseDual + preferenceGridSite v)) :
           Set W)
       (Edual.rectRightBoundaryVertices 0 (extentX n) 0 (extentY n)))
+  have hslack (n : Nat) := (slack n).of_le E Edual (Nat.le_max_left (radius n) n)
+  have hdown (n : Nat) (v : PreferenceGridVertex (data n).raw.data.widthDual
+      (data n).raw.data.heightDual) :
+      Pdual.shift ((data n).raw.data.baseDual + preferenceGridSite v + verticalShift (-(pad n))) ''
+        (Pdual.orbitBox (Pdual.bufferedRadius (radius n)) : Set W) ⊆
+        Edual.rectVertices (data n).raw.data.wideLeft (data n).raw.data.wideRight
+          (0 - (pad n : Real)) ((extentY n : Real) - pad n) := by
+    rintro _ ⟨u, hu, rfl⟩
+    have hcore := (data n).dualConnector_subset_wide (hslack n) v ⟨u, hu, rfl⟩
+    rw [(data n).raw.shortTop_eq] at hcore
+    rw [Pdual.shift_add]
+    simpa [verticalShift, ← sub_eq_add_neg] using
+      (Edual.shift_mem_rectVertices (verticalShift (-(pad n))) _ _ _ _ _).2 hcore
+  have hleftShift (n : Nat) (v : PreferenceGridVertex (data n).raw.data.widthDual
+      (data n).raw.data.heightDual) :
+      Pdual.shift ((data n).raw.data.baseDual + preferenceGridSite v +
+          horizontalShift (-(pad n))) ''
+        (Pdual.orbitBox (Pdual.bufferedRadius (radius n)) : Set W) ⊆
+        Edual.rectVertices (0 - (pad n : Real)) ((extentX n : Real) - pad n) 0 (extentY n) := by
+    rintro _ ⟨u, hu, rfl⟩
+    have hcore := (data n).dualConnector_subset_narrow (hslack n) v ⟨u, hu, rfl⟩
+    rw [Pdual.shift_add]
+    simpa [horizontalShift, ← sub_eq_add_neg] using
+      (Edual.shift_mem_rectVertices (horizontalShift (-(pad n))) _ _ _ _ _).2 hcore
+  have hpad_le (n : Nat) (x : Real) : x - pad n ≤ x + pad n := by
+    have hp : (0 : Real) ≤ pad n := by exact_mod_cast hpad n
+    linarith
   suffices hresult : exists branch : Nat -> Bool,
       Tendsto (fun n => if branch n then
         muDual.real (Edual.verticalCrossingEvent
@@ -2701,107 +2413,12 @@ lemma PeriodicPlaneEmbedding.exists_uniformOrbitBoxOutwardMixedRadius_alignedExa
     refine ⟨sourceVertex, Pdual.orbitBox_mono ?_ hsourceVertex, rfl⟩
     exact (Nat.le_max_right (radius n) n).trans
       (Pdual.id_le_bufferedRadius (max (radius n) n))
-  · intro n gridVertex vertex hvertex
-    obtain ⟨u, hu, rfl⟩ := hvertex
-    have hu' : u ∈ (Pdual.orbitBox
-        (Pdual.bufferedRadius (max (radius n) n)) : Set W) :=
-      Pdual.orbitBox_mono
-        (Pdual.bufferedRadius_strictMono.monotone (Nat.le_max_left _ _)) hu
-    have hcore0 := (data n).dualConnector_subset_wide
-      (slack n) gridVertex ⟨u, hu', rfl⟩
-    have hcore : Pdual.shift
-        ((data n).raw.data.baseDual + preferenceGridSite gridVertex) u ∈
-        Edual.rectVertices (data n).raw.data.wideLeft
-          (data n).raw.data.wideRight 0 (extentY n) := by
-      simpa [(data n).raw.shortTop_eq] using hcore0
-    rw [show (data n).raw.data.baseDual + preferenceGridSite gridVertex +
-        verticalShift (-(pad n)) =
-      ((data n).raw.data.baseDual + preferenceGridSite gridVertex) +
-        verticalShift (-(pad n)) by abel, Pdual.shift_add]
-    have hshift := (Edual.shift_mem_rectVertices
-      (verticalShift (-(pad n)))
-      (data n).raw.data.wideLeft (data n).raw.data.wideRight
-      0 (extentY n) _).2 hcore
-    simpa [verticalShift, ← sub_eq_add_neg] using hshift
-  · intro n gridVertex vertex hvertex
-    obtain ⟨u, hu, rfl⟩ := hvertex
-    have hu' : u ∈ (Pdual.orbitBox
-        (Pdual.bufferedRadius (max (radius n) n)) : Set W) :=
-      Pdual.orbitBox_mono
-        (Pdual.bufferedRadius_strictMono.monotone (Nat.le_max_left _ _)) hu
-    have hcore0 := (data n).dualConnector_subset_wide
-      (slack n) gridVertex ⟨u, hu', rfl⟩
-    have hcore : Pdual.shift
-        ((data n).raw.data.baseDual + preferenceGridSite gridVertex) u ∈
-        Edual.rectVertices (data n).raw.data.wideLeft
-          (data n).raw.data.wideRight 0 (extentY n) := by
-      simpa [(data n).raw.shortTop_eq] using hcore0
-    rw [show (data n).raw.data.baseDual + preferenceGridSite gridVertex +
-        verticalShift (-(pad n)) =
-      ((data n).raw.data.baseDual + preferenceGridSite gridVertex) +
-        verticalShift (-(pad n)) by abel, Pdual.shift_add]
-    have hshift := (Edual.shift_mem_rectVertices
-      (verticalShift (-(pad n)))
-      (data n).raw.data.wideLeft (data n).raw.data.wideRight
-      0 (extentY n) _).2 hcore
-    have hshift' : Pdual.shift (verticalShift (-(pad n)))
-        (Pdual.shift
-          ((data n).raw.data.baseDual + preferenceGridSite gridVertex) u) ∈
-        Edual.rectVertices (data n).raw.data.wideLeft
-          (data n).raw.data.wideRight (0 - (pad n : Real))
-          ((extentY n : Real) - pad n) := by
-      simpa [verticalShift, ← sub_eq_add_neg] using hshift
-    apply Edual.rectVertices_mono le_rfl le_rfl le_rfl _ hshift'
-    have hp : (0 : Real) <= pad n := by exact_mod_cast hpad n
-    linarith
-  · intro n gridVertex vertex hvertex
-    obtain ⟨u, hu, rfl⟩ := hvertex
-    have hu' : u ∈ (Pdual.orbitBox
-        (Pdual.bufferedRadius (max (radius n) n)) : Set W) :=
-      Pdual.orbitBox_mono
-        (Pdual.bufferedRadius_strictMono.monotone (Nat.le_max_left _ _)) hu
-    have hcore0 := (data n).dualConnector_subset_narrow
-      (slack n) gridVertex ⟨u, hu', rfl⟩
-    have hcore : Pdual.shift
-        ((data n).raw.data.baseDual + preferenceGridSite gridVertex) u ∈
-        Edual.rectVertices 0 (extentX n) 0 (extentY n) := by
-      simpa [(data n).raw.narrowRight_eq, (data n).raw.tallTop_eq]
-        using hcore0
-    rw [show (data n).raw.data.baseDual + preferenceGridSite gridVertex +
-        horizontalShift (-(pad n)) =
-      ((data n).raw.data.baseDual + preferenceGridSite gridVertex) +
-        horizontalShift (-(pad n)) by abel, Pdual.shift_add]
-    have hshift := (Edual.shift_mem_rectVertices
-      (horizontalShift (-(pad n))) 0 (extentX n) 0 (extentY n) _).2 hcore
-    simpa [horizontalShift, ← sub_eq_add_neg] using hshift
-  · intro n gridVertex vertex hvertex
-    obtain ⟨u, hu, rfl⟩ := hvertex
-    have hu' : u ∈ (Pdual.orbitBox
-        (Pdual.bufferedRadius (max (radius n) n)) : Set W) :=
-      Pdual.orbitBox_mono
-        (Pdual.bufferedRadius_strictMono.monotone (Nat.le_max_left _ _)) hu
-    have hcore0 := (data n).dualConnector_subset_narrow
-      (slack n) gridVertex ⟨u, hu', rfl⟩
-    have hcore : Pdual.shift
-        ((data n).raw.data.baseDual + preferenceGridSite gridVertex) u ∈
-        Edual.rectVertices 0 (extentX n) 0 (extentY n) := by
-      simpa [(data n).raw.narrowRight_eq, (data n).raw.tallTop_eq]
-        using hcore0
-    rw [show (data n).raw.data.baseDual + preferenceGridSite gridVertex +
-        horizontalShift (-(pad n)) =
-      ((data n).raw.data.baseDual + preferenceGridSite gridVertex) +
-        horizontalShift (-(pad n)) by abel, Pdual.shift_add]
-    have hshift := (Edual.shift_mem_rectVertices
-      (horizontalShift (-(pad n))) 0 (extentX n) 0 (extentY n) _).2 hcore
-    have hshift' : Pdual.shift (horizontalShift (-(pad n)))
-        (Pdual.shift
-          ((data n).raw.data.baseDual + preferenceGridSite gridVertex) u) ∈
-        Edual.rectVertices (0 - (pad n : Real))
-          ((extentX n : Real) - pad n) 0 (extentY n) := by
-      simpa [horizontalShift, ← sub_eq_add_neg] using hshift
-    apply Edual.rectVertices_mono le_rfl _ le_rfl le_rfl hshift'
-    have hp : (0 : Real) <= pad n := by exact_mod_cast hpad n
-    linarith
+  · exact hdown
+  · intro n v
+    exact (hdown n v).trans (Edual.rectVertices_mono le_rfl le_rfl le_rfl (hpad_le n _))
+  · exact hleftShift
+  · intro n v
+    exact (hleftShift n v).trans (Edual.rectVertices_mono le_rfl (hpad_le n _) le_rfl le_rfl)
   · intro n v
     rfl
   · intro n v
@@ -3180,16 +2797,9 @@ lemma PairedAdjacentBoundaryBandScheduleData.exists_crossNestedOutwardData
   obtain ⟨dualRadius, hdual⟩ :=
     scheduleData.exists_alignedExact_dualOutwardRadius
       hFKGDual hTIDual huniqueDual pad hpad
-  have hslack (n : Nat) := exists_pairedAlignedConnectorSlack E Edual
+  choose index slack using fun n => exists_pairedAlignedConnectorSlack E Edual
     (scheduleData.family n) (scheduleData.familyDual n)
-    (scheduleData.schedule n)
-    (max (max (scheduleData.radius n) (dualRadius n)) n)
-  let index : Nat -> Nat := fun n => Classical.choose (hslack n)
-  let slack : forall n, PairedAlignedConnectorSlack E Edual
-      (scheduleData.family n) (scheduleData.familyDual n)
-      (scheduleData.schedule n)
-      (max (max (scheduleData.radius n) (dualRadius n)) n)
-      (index n) := fun n => Classical.choose_spec (hslack n)
+    (scheduleData.schedule n) (max (max (scheduleData.radius n) (dualRadius n)) n)
   have htriple (n : Nat) :=
     exists_alignedCrossNestedThreePairedMixedBoundaryScores_ge
       E Edual mu muDual hTI hTIDual
@@ -3258,20 +2868,10 @@ lemma PairedAdjacentCrossNestedOutwardData.local_limits
         (0 - (pad n : Real))
         (((data.triple n).nextX : Real) + pad n)
         0 (data.triple n).nextY))) atTop (nhds 1) := by
-  have hprimalSlack : forall n, PairedAlignedConnectorSlack E Edual
-      (scheduleData.family n) (scheduleData.familyDual n)
-      (scheduleData.schedule n)
-      (max (scheduleData.radius n) n) (data.index n) := by
-    intro n
-    apply (data.slack n).of_le E Edual
-    omega
-  have hdualSlack : forall n, PairedAlignedConnectorSlack E Edual
-      (scheduleData.family n) (scheduleData.familyDual n)
-      (scheduleData.schedule n)
-      (max (data.dualRadius n) n) (data.index n) := by
-    intro n
-    apply (data.slack n).of_le E Edual
-    omega
+  have hprimalSlack (n : Nat) :=
+    (data.slack n).of_le E Edual (max_le_max (le_max_left _ _) le_rfl)
+  have hdualSlack (n : Nat) :=
+    (data.slack n).of_le E Edual (max_le_max (le_max_right _ _) le_rfl)
   refine ⟨scheduleData.alignedExact_primalAdjacent_limit hFKG hTI
       hunique data.index (fun n => (data.triple n).currentX)
       (fun n => (data.triple n).currentY)
@@ -4092,82 +3692,13 @@ lemma exists_alignedCrossNestedPairedChain_ge
         S Sdual p pDual family familyDual schedule k padding length,
       (forall j, lowerX <= data.extentX j) /\
       (forall j, lowerY <= data.extentY j) := by
-  obtain ⟨thresholdX0, thresholdY0, hthreshold0⟩ :=
-    exists_alignedExactExtentPairedMixedBoundaryScores_thresholds
-      E Edual mu muDual hTI hTIDual family familyDual schedule k
-  let thresholdX := max thresholdX0 lowerX
-  let thresholdY := max thresholdY0 lowerY
-  have hthreshold {extentX extentY : Nat}
-      (hx : thresholdX <= extentX) (hy : thresholdY <= extentY) :
-      Nonempty (AlignedExactExtentPairedMixedBoundaryScores
-        E Edual mu muDual S Sdual p pDual family familyDual schedule k
-          extentX extentY) :=
-    hthreshold0 ((Nat.le_max_left _ _).trans hx)
-      ((Nat.le_max_left _ _).trans hy)
-  let extentY : Nat -> Nat := fun j =>
-    thresholdY + 2 * padding * (length - j)
-  let State (j : Nat) :=
-    Sigma fun x : {x : Nat // thresholdX <= x} =>
-      AlignedExactExtentPairedMixedBoundaryScores
-        E Edual mu muDual S Sdual p pDual family familyDual schedule k x.1
-          (extentY j)
-  have hy (j : Nat) : thresholdY <= extentY j := by
-    dsimp only [extentY]
-    omega
-  let initial : State 0 :=
-    ⟨⟨thresholdX, le_rfl⟩, Classical.choice
-      (hthreshold (extentX := thresholdX) (extentY := extentY 0)
-        (le_refl _) (hy 0))⟩
-  let nextState (j : Nat) (previous : State j) : State (j + 1) := by
-    let span := previous.2.raw.wideRightInt -
-      previous.2.raw.wideLeftInt
-    have hspan : 0 <= span :=
-      (show (0 : Int) <= previous.1.1 by omega).trans
-        previous.2.raw.extentX_le_wideSpan
-    let nextX := span.toNat + 2 * padding
-    have hpreviousX : thresholdX <= previous.1.1 := previous.1.2
-    have hnextX : thresholdX <= nextX := by
-      have htoNat : previous.1.1 <= span.toNat := by
-        rw [Int.le_toNat hspan]
-        exact previous.2.raw.extentX_le_wideSpan
-      exact hpreviousX.trans (htoNat.trans (Nat.le_add_right _ _))
-    exact ⟨⟨nextX, hnextX⟩, Classical.choice
-      (hthreshold (extentX := nextX) (extentY := extentY (j + 1))
-        hnextX (hy (j + 1)))⟩
-  let state : forall j, State j := fun j =>
-    Nat.rec (motive := State) initial nextState j
-  let extentX : Nat -> Nat := fun j => (state j).1.1
-  let level : forall j, AlignedExactExtentPairedMixedBoundaryScores
-      E Edual mu muDual S Sdual p pDual family familyDual schedule k
-        (extentX j) (extentY j) := fun j => (state j).2
-  refine ⟨{
-    extentX := extentX
-    extentY := extentY
-    level := level
-    nextX_eq := ?_
-    nextY_eq := ?_ }, ?_, ?_⟩
-  · intro j hj
-    let span := (state j).2.raw.wideRightInt -
-      (state j).2.raw.wideLeftInt
-    have hspan : 0 <= span :=
-      (show (0 : Int) <= (state j).1.1 by omega).trans
-        (state j).2.raw.extentX_le_wideSpan
-    change ((state (j + 1)).1.1 : Int) = span + 2 * (padding : Int)
-    simp only [state, nextState]
-    change ((span.toNat + 2 * padding : Nat) : Int) =
-      span + 2 * (padding : Int)
-    push_cast
-    rw [Int.toNat_of_nonneg hspan]
-  · intro j hj
-    dsimp only [extentY]
-    have hsub : length - j = length - (j + 1) + 1 := by omega
-    rw [hsub]
-    simp only [Nat.mul_add, Nat.mul_one]
-    omega
-  · intro j
-    exact (Nat.le_max_right _ _).trans (state j).1.2
-  · intro j
-    exact (Nat.le_max_right _ _).trans (hy j)
+  obtain ⟨thresholdX, thresholdY, hchain⟩ :=
+    exists_alignedCrossNestedPairedChain_at_endpoints
+      E Edual mu muDual hTI hTIDual family familyDual schedule k padding length
+  obtain ⟨data, _, _, hX, hY⟩ := hchain (max thresholdX lowerX) (max thresholdY lowerY)
+    (Nat.le_max_left _ _) (Nat.le_max_left _ _)
+  exact ⟨data, fun j => (Nat.le_max_right _ _).trans (hX j),
+    fun j => (Nat.le_max_right _ _).trans (hY j)⟩
 
 /-- Chains of every length exist. Assumes translation invariance for `mu` and for the dual measure
 `muDual`. -/
@@ -4256,16 +3787,9 @@ lemma PairedAdjacentBoundaryBandScheduleData.exists_crossNestedOutwardArrayData
   obtain ⟨dualRadius, hdual⟩ :=
     scheduleData.exists_alignedExact_dualOutwardRadius
       hFKGDual hTIDual huniqueDual (fun _ => 0) (fun _ => le_rfl)
-  have hslack (n : Nat) := exists_pairedAlignedConnectorSlack E Edual
+  choose index slack using fun n => exists_pairedAlignedConnectorSlack E Edual
     (scheduleData.family n) (scheduleData.familyDual n)
-    (scheduleData.schedule n)
-    (max (max (scheduleData.radius n) (dualRadius n)) n)
-  let index : Nat -> Nat := fun n => Classical.choose (hslack n)
-  let slack : forall n, PairedAlignedConnectorSlack E Edual
-      (scheduleData.family n) (scheduleData.familyDual n)
-      (scheduleData.schedule n)
-      (max (max (scheduleData.radius n) (dualRadius n)) n)
-      (index n) := fun n => Classical.choose_spec (hslack n)
+    (scheduleData.schedule n) (max (max (scheduleData.radius n) (dualRadius n)) n)
   have hchain (n : Nat) := exists_alignedCrossNestedPairedChain_ge
     E Edual mu muDual hTI hTIDual
       (scheduleData.family n) (scheduleData.familyDual n)
@@ -4342,20 +3866,10 @@ lemma PairedAdjacentCrossNestedOutwardArrayData.even_odd_local_limits
       (muDual.real (Edual.horizontalCrossingEvent 0
         ((data.chain n).extentX (2 * k n + 1)) 0
         ((data.chain n).extentY (2 * k n + 1))))) atTop (nhds 1)) := by
-  have hprimalSlack : forall n, PairedAlignedConnectorSlack E Edual
-      (scheduleData.family n) (scheduleData.familyDual n)
-      (scheduleData.schedule n)
-      (max (scheduleData.radius n) n) (data.index n) := by
-    intro n
-    apply (data.slack n).of_le E Edual
-    omega
-  have hdualSlack : forall n, PairedAlignedConnectorSlack E Edual
-      (scheduleData.family n) (scheduleData.familyDual n)
-      (scheduleData.schedule n)
-      (max (data.dualRadius n) n) (data.index n) := by
-    intro n
-    apply (data.slack n).of_le E Edual
-    omega
+  have hprimalSlack (n : Nat) :=
+    (data.slack n).of_le E Edual (max_le_max (le_max_left _ _) le_rfl)
+  have hdualSlack (n : Nat) :=
+    (data.slack n).of_le E Edual (max_le_max (le_max_right _ _) le_rfl)
   constructor
   · intro k
     exact scheduleData.alignedExact_primalAdjacent_limit hFKG hTI hunique
@@ -4664,6 +4178,26 @@ structure PeriodicPlanarDualPair.CrossNestedOutwardArrayPreparation
   extentX_large : forall n j, 10 * B < (array.chain n).extentX j
   extentY_large : forall n j, 10 * B < (array.chain n).extentY j
 
+/-- Replace the chains in a preparation, keeping its schedule and connector slack.
+A common lower bound above ten times the arc bound ensures both extent conditions. -/
+private def PeriodicPlanarDualPair.CrossNestedOutwardArrayPreparation.rebuildWithChains
+    {D : PeriodicPlanarDualPair P Pdual} {mu : Measure (ConfigSpace (Sym2 V))}
+    (preparation : D.CrossNestedOutwardArrayPreparation mu)
+    {lower : Nat} (hlower : 10 * preparation.B < (lower : Real))
+    (chain : ∀ n, AlignedCrossNestedPairedChain
+      D.primalEmbedding D.dualEmbedding mu (D.dualMeasure mu)
+      (P.orbitBox n) (Pdual.orbitBox n)
+      (preparation.scheduleData.score n) (preparation.scheduleData.scoreDual n)
+      (preparation.scheduleData.family n) (preparation.scheduleData.familyDual n)
+      (preparation.scheduleData.schedule n)
+      (preparation.array.index n) preparation.padding (2 * (n + 1) + 2))
+    (hX : ∀ n j, lower ≤ (chain n).extentX j) (hY : ∀ n j, lower ≤ (chain n).extentY j) :
+    D.CrossNestedOutwardArrayPreparation mu :=
+  { preparation with
+    array := { preparation.array with chain := chain }
+    extentX_large := fun n j => hlower.trans_le (Nat.cast_le.mpr (hX n j))
+    extentY_large := fun n j => hlower.trans_le (Nat.cast_le.mpr (hY n j)) }
+
 /-- A preparation can be rebuilt so that the horizontal crossing of the last rectangle tends to one.
 Assumes positive association (FKG), translation invariance and almost surely exactly one infinite
 cluster for `mu` and translation invariance for the dual measure `D.dualMeasure mu`. -/
@@ -4700,57 +4234,16 @@ lemma PeriodicPlanarDualPair.CrossNestedOutwardArrayPreparation.exists_horizonta
       (preparation.array.index n) preparation.padding (2 * (n + 1) + 2)
       preparation.B preparation.Bpos.le preparation.primalArcBound
       lower lower hthree (hepsilon n)
-  let chain : forall n, AlignedCrossNestedPairedChain
-      D.primalEmbedding D.dualEmbedding mu (D.dualMeasure mu)
-      (P.orbitBox n) (Pdual.orbitBox n)
-      (preparation.scheduleData.score n)
-      (preparation.scheduleData.scoreDual n)
-      (preparation.scheduleData.family n)
-      (preparation.scheduleData.familyDual n)
-      (preparation.scheduleData.schedule n)
-      (preparation.array.index n) preparation.padding (2 * (n + 1) + 2) :=
-    fun n => Classical.choose (hrow n)
-  let array : PairedAdjacentCrossNestedOutwardArrayData
-      D.primalEmbedding D.dualEmbedding mu (D.dualMeasure mu)
-      preparation.scheduleData preparation.padding (fun n => n) := {
-    dualRadius := preparation.array.dualRadius
-    dualOutward := preparation.array.dualOutward
-    index := preparation.array.index
-    slack := preparation.array.slack
-    chain := chain }
-  have hlargeX : forall n j, 10 * preparation.B <
-      (array.chain n).extentX j := by
-    intro n j
-    have hle : lower <= (array.chain n).extentX j :=
-      (Classical.choose_spec (hrow n)).1 j
-    exact hlower.trans_le (by exact_mod_cast hle)
-  have hlargeY : forall n j, 10 * preparation.B <
-      (array.chain n).extentY j := by
-    intro n j
-    have hle : lower <= (array.chain n).extentY j :=
-      (Classical.choose_spec (hrow n)).2.1 j
-    exact hlower.trans_le (by exact_mod_cast hle)
-  let rebuilt : D.CrossNestedOutwardArrayPreparation mu := {
-    B := preparation.B
-    Bpos := preparation.Bpos
-    primalArcBound := preparation.primalArcBound
-    dualArcBound := preparation.dualArcBound
-    padding := preparation.padding
-    padding_ge := preparation.padding_ge
-    scheduleData := preparation.scheduleData
-    array := array
-    extentX_large := hlargeX
-    extentY_large := hlargeY }
+  choose chain hX hY hpointwise using hrow
+  let rebuilt := preparation.rebuildWithChains hlower chain hX hY
   have hlowerLimit : Tendsto (fun n => 1 - epsilon n)
       atTop (nhds 1) := by
     have hepsilonZero : Tendsto epsilon atTop (nhds 0) := by
       simpa only [epsilon] using
         (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := Real))
     simpa using (tendsto_const_nhds (x := (1 : Real))).sub hepsilonZero
-  refine ⟨rebuilt, tendsto_of_tendsto_of_tendsto_of_le_of_le
-    hlowerLimit tendsto_const_nhds ?_ (fun _ => measureReal_le_one)⟩
-  intro n
-  exact le_of_lt (Classical.choose_spec (hrow n)).2.2
+  exact ⟨rebuilt, tendsto_of_tendsto_of_tendsto_of_le_of_le hlowerLimit tendsto_const_nhds
+    (fun n => (hpointwise n).le) (fun _ => measureReal_le_one)⟩
 
 /-- A preparation can be rebuilt so that the vertical crossing of the first rectangle exceeds
 `1 - ε n` at every `n`, hence tends to one. Assumes positive association (FKG), translation
@@ -4793,60 +4286,13 @@ PeriodicPlanarDualPair.CrossNestedOutwardArrayPreparation.exists_verticalEndpoin
       (preparation.array.index n) preparation.padding (2 * (n + 1) + 2)
       preparation.B preparation.Bpos.le preparation.primalArcBound
       lower lower hthree (hepsilon n)
-  let chain : forall n, AlignedCrossNestedPairedChain
-      D.primalEmbedding D.dualEmbedding mu (D.dualMeasure mu)
-      (P.orbitBox n) (Pdual.orbitBox n)
-      (preparation.scheduleData.score n)
-      (preparation.scheduleData.scoreDual n)
-      (preparation.scheduleData.family n)
-      (preparation.scheduleData.familyDual n)
-      (preparation.scheduleData.schedule n)
-      (preparation.array.index n) preparation.padding (2 * (n + 1) + 2) :=
-    fun n => Classical.choose (hrow n)
-  let array : PairedAdjacentCrossNestedOutwardArrayData
-      D.primalEmbedding D.dualEmbedding mu (D.dualMeasure mu)
-      preparation.scheduleData preparation.padding (fun n => n) := {
-    dualRadius := preparation.array.dualRadius
-    dualOutward := preparation.array.dualOutward
-    index := preparation.array.index
-    slack := preparation.array.slack
-    chain := chain }
-  have hlargeX : forall n j, 10 * preparation.B <
-      (array.chain n).extentX j := by
-    intro n j
-    have hle : lower <= (array.chain n).extentX j :=
-      (Classical.choose_spec (hrow n)).1 j
-    exact hlower.trans_le (by exact_mod_cast hle)
-  have hlargeY : forall n j, 10 * preparation.B <
-      (array.chain n).extentY j := by
-    intro n j
-    have hle : lower <= (array.chain n).extentY j :=
-      (Classical.choose_spec (hrow n)).2.1 j
-    exact hlower.trans_le (by exact_mod_cast hle)
-  let rebuilt : D.CrossNestedOutwardArrayPreparation mu := {
-    B := preparation.B
-    Bpos := preparation.Bpos
-    primalArcBound := preparation.primalArcBound
-    dualArcBound := preparation.dualArcBound
-    padding := preparation.padding
-    padding_ge := preparation.padding_ge
-    scheduleData := preparation.scheduleData
-    array := array
-    extentX_large := hlargeX
-    extentY_large := hlargeY }
+  choose chain hX hY hpointwise using hrow
+  let rebuilt := preparation.rebuildWithChains hlower chain hX hY
   have hlowerLimit : Tendsto (fun n => 1 - epsilon n)
       atTop (nhds 1) := by
     simpa using (tendsto_const_nhds (x := (1 : Real))).sub hepsilonZero
-  have hpointwise : forall n, 1 - epsilon n < mu.real
-      (D.primalEmbedding.verticalCrossingEvent
-        ((rebuilt.array.chain n).level 0).raw.data.wideLeft
-        ((rebuilt.array.chain n).level 0).raw.data.wideRight 0
-        ((rebuilt.array.chain n).extentY 0)) := fun n =>
-    (Classical.choose_spec (hrow n)).2.2
-  refine ⟨rebuilt, hpointwise,
-    tendsto_of_tendsto_of_tendsto_of_le_of_le
-      hlowerLimit tendsto_const_nhds (fun n => le_of_lt (hpointwise n))
-        (fun _ => measureReal_le_one)⟩
+  exact ⟨rebuilt, hpointwise, tendsto_of_tendsto_of_tendsto_of_le_of_le
+    hlowerLimit tendsto_const_nhds (fun n => (hpointwise n).le) (fun _ => measureReal_le_one)⟩
 
 /-- A preparation can be rebuilt so that the vertical crossing of the first rectangle tends to one.
 Assumes positive association (FKG), translation invariance and almost surely exactly one infinite

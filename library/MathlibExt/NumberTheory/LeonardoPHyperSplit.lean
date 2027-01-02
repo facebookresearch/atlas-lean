@@ -19,7 +19,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Splitting Leonardo `p`-numbers at the hyper order
 
-For `p ≥ 1`, `n > p` and `k ≥ 1`, the complete Leonardo `p`-number at `n + (p + 1) * k`
+For `p ≥ 1`, `n : ℕ` and `k ≥ 1`, the complete Leonardo `p`-number at `n + (p + 1) * k`
 splits into the incomplete number of order `k - 1`, the hyper number of order `k` at `n`,
 and a binomial correction. The proof splits the complete binomial sum at `k`.
 
@@ -53,7 +53,7 @@ namespace MetaMathlibExt
 open MathlibExt.NumberTheory.LeonardoPWanted
 
 /-- **Leonardo p-numbers split into incomplete and hyper parts.** For natural numbers $p \ge 1$,
-$n > p$ and $k \ge 1$, let $N = n + (p + 1)k$. Then
+$n \in \mathbb{N}$, and $k \ge 1$, let $N = n + (p + 1)k$. Then
 $$
 \mathcal{L}_{p,N} = \mathcal{L}_{p,N}(k - 1) + \mathcal{L}^{(k)}_{p,n} + p \binom{n + k}{k},
 $$
@@ -64,14 +64,13 @@ $\mathcal{L}_{p,N}(k - 1)$ is the incomplete Leonardo $p$-number and $\mathcal{L
 the hyper Leonardo $p$-number.
 
 Source: Amine Belkhir and Elif Tan, *Combinatorial Insights into Leonardo `p`-Numbers and
-Lucas-Leonardo `p`-Numbers*, INTEGERS 25 (2025), Article A57, Proposition 11. -/
+Lucas-Leonardo `p`-Numbers*, INTEGERS 25 (2025), Article A57, Proposition 11.
+The source assumes $n > p$; the cases $n \le p$ are derived here. -/
 public theorem leonardoPK_eq_incomplete_add_hyper (p n k : ℕ) (hp : 1 ≤ p)
-    (hn : p < n) (hk : 1 ≤ k) :
+    (hk : 1 ≤ k) :
     leonardoPK p p (n + (p + 1) * k) =
       incompleteLeonardoP p (n + (p + 1) * k) (k - 1) + hyperLeonardoP p n k +
         p * ((n + k).choose k : ℤ) := by
-  -- The algebraic split works also at shorter lengths; retain the source's range.
-  have _ := hn
   let N := n + (p + 1) * k
   change leonardoPK p p N = incompleteLeonardoP p N (k - 1) + hyperLeonardoP p n k + _
   have hdiv : N / (p + 1) + 1 = k + (n / (p + 1) + 1) := by

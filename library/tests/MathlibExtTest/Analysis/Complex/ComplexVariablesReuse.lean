@@ -82,14 +82,14 @@ example {c : ℂ} {r : ℝ} {f : ℂ → ℂ} (hr : 0 < r)
 -- with `γ` and its inside in `Ω` and no zero or pole of `f` on `γ`. `N - P` is the sum over the
 -- inside of `γ` of the positive minus the negative part of the divisor of `f`, a finite sum.
 example {Ω : Set ℂ} (hΩ : IsOpen Ω) {f : ℂ → ℂ} (hf : MeromorphicOn f Ω) {x : ℂ}
-    {γ : Path x x} (hγ : γ.IsPiecewiseC1) (hγs : Set.InjOn γ (Set.Iio 1))
+    {γ : Path x x} (hγ : γ.IsPiecewiseC1)
     (hγ_pos : ∀ w ∈ (Set.range γ).inside, windingNumber γ w = 1) (hγΩ : Set.range γ ⊆ Ω)
     (hinsΩ : (Set.range γ).inside ⊆ Ω) (hγf : ∀ z ∈ Set.range γ, meromorphicOrderAt f z = 0) :
     ((MeromorphicOn.divisor f Ω).support ∩ (Set.range γ).inside).Finite ∧
       (2 * π * I)⁻¹ * ∫ᶜ z in γ, logDeriv f z • ContinuousLinearMap.id ℂ ℂ =
         (((∑ᶠ z ∈ (Set.range γ).inside, (MeromorphicOn.divisor f Ω)⁺ z) -
           ∑ᶠ z ∈ (Set.range γ).inside, (MeromorphicOn.divisor f Ω)⁻ z : ℤ) : ℂ) :=
-  MeromorphicOn.argument_principle hΩ hf hγ hγs hγ_pos hγΩ hinsΩ hγf
+  MeromorphicOn.argument_principle hΩ hf hγ hγ_pos hγΩ hinsΩ hγf
 
 -- Target 23: Rouché's theorem for a simple closed curve `γ : Circle → ℂ` whose interior
 -- `Set.inside (range γ)` lies in the region `Ω`. If `‖f - g‖ < ‖f‖` on `γ`, then `f` and `g` have

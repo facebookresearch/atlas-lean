@@ -453,10 +453,6 @@ private theorem conc_le {θ s : ℝ} (hζ : 0 < ζ) (hθ : 0 < θ) (hlam : 0 < l
       mul_le_mul_of_nonneg_left (exp_le_exp.mpr (by nlinarith)) hζ.le
     _ = θ := conc_at_crossing hζ hθ hlam
 
-private theorem conc_le_self {s : ℝ} (hζ : 0 ≤ ζ) (hlam : 0 ≤ lam) (hs : 0 ≤ s) :
-    ζ * exp (-lam * s) ≤ ζ :=
-  mul_le_of_le_one_right hζ (exp_le_one_iff.mpr (by nlinarith))
-
 -- `log (ζ / θ) / lam ≤ τ` says that the concentration has fallen to `θ` by the end of the cycle.
 private theorem crossing_le_iff {θ : ℝ} (hζ : 0 < ζ) (hθ : 0 < θ) (hlam : 0 < lam) :
     log (ζ / θ) / lam ≤ τ ↔ ζ * exp (-lam * τ) ≤ θ := by

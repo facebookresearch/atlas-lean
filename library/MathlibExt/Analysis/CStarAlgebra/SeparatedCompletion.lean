@@ -17,9 +17,10 @@ public import MathlibExt.Analysis.CStarAlgebra.Completion
 /-!
 # The computed separated completion of a C-star seminorm
 
-An isometric involution and a proved C-star norm inequality on a seminormed
-complex algebra define a C-star algebra on its actual separation quotient's
-ordinary completion. All quotient and completion operations and norms are
+A scalar-compatible involution satisfying a proved C-star norm inequality on a
+seminormed complex algebra defines a C-star algebra on its actual separation
+quotient's ordinary completion; the inequality already makes the involution
+isometric. All quotient and completion operations and norms are
 the stock operations, with the canonical map given by coercion after quotient.
 
 The source need not be separated or complete. The construction permits the
@@ -38,31 +39,34 @@ namespace CStarAlgebra
 universe uA
 
 /-- **C*-algebra of a separated completion.** Let `A` be a unital seminormed complex algebra with
-scalar-compatible isometric ring involution, and assume `‖a‖² ≤ ‖a* a‖` for every `a ∈ A`. The
-uniform completion of the separation quotient of `A` is a unital complex C*-algebra with the induced
-norm and operations. -/
+scalar-compatible ring involution, and assume `‖a‖² ≤ ‖a* a‖` for every `a ∈ A`; this inequality
+already makes the involution isometric, so isometry is not assumed. The uniform completion of the
+separation quotient of `A` is a unital complex C*-algebra with the induced norm and operations. -/
 @[instance_reducible]
 def separatedCompletionCStarAlgebra
     (A : Type uA) [SeminormedRing A] [NormedAlgebra ℂ A]
-    [StarRing A] [NormedStarGroup A] [StarModule ℂ A]
+    [StarRing A] [StarModule ℂ A]
     (hCStar : ∀ a : A, ‖a‖ * ‖a‖ ≤ ‖star a * a‖) :
     CStarAlgebra (UniformSpace.Completion (SeparationQuotient A)) := by
+  let _ : NormedStarGroup A := SeparationQuotient.normedStarGroup_of_cstar A hCStar
   let _ : StarRing (SeparationQuotient A) := SeparationQuotient.cstarStarRing A
   let _ : StarModule ℂ (SeparationQuotient A) := SeparationQuotient.cstarStarModule A
   let _ : CStarRing (SeparationQuotient A) := SeparationQuotient.cstarRing A hCStar
   exact completionCStarAlgebra (SeparationQuotient A)
 
 /-- **Canonical homomorphism to a separated C*-completion.** Let `A` be a unital seminormed complex
-algebra with scalar-compatible isometric ring involution, and assume `‖a‖² ≤ ‖a* a‖` for every `a ∈
-A`. The separation projection followed by completion inclusion is a unital complex star homomorphism
-from `A` to its separated completion. -/
+algebra with scalar-compatible ring involution, and assume `‖a‖² ≤ ‖a* a‖` for every `a ∈ A`; this
+inequality already makes the involution isometric, so isometry is not assumed. The separation
+projection followed by completion inclusion is a unital complex star homomorphism from `A` to its
+separated completion. -/
 def separatedCompletionStarAlgHom
     (A : Type uA) [SeminormedRing A] [NormedAlgebra ℂ A]
-    [StarRing A] [NormedStarGroup A] [StarModule ℂ A]
+    [StarRing A] [StarModule ℂ A]
     (hCStar : ∀ a : A, ‖a‖ * ‖a‖ ≤ ‖star a * a‖) :
     let _ : CStarAlgebra (UniformSpace.Completion (SeparationQuotient A)) :=
       separatedCompletionCStarAlgebra A hCStar
     A →⋆ₐ[ℂ] UniformSpace.Completion (SeparationQuotient A) := by
+  let _ : NormedStarGroup A := SeparationQuotient.normedStarGroup_of_cstar A hCStar
   let _ : StarRing (SeparationQuotient A) := SeparationQuotient.cstarStarRing A
   let _ : StarModule ℂ (SeparationQuotient A) := SeparationQuotient.cstarStarModule A
   let _ : CStarRing (SeparationQuotient A) := SeparationQuotient.cstarRing A hCStar
@@ -117,13 +121,14 @@ def separatedCompletionStarAlgHom
               (SeparationQuotient.mk a : SeparationQuotient A)).symm }
 
 /-- **Formula for the separated-completion homomorphism.** Let `A` be a unital seminormed complex
-algebra with scalar-compatible isometric ring involution, and assume `‖a‖² ≤ ‖a* a‖` for every `a ∈
-A`. The canonical image of `a ∈ A` is its separation-quotient class followed by the dense inclusion
-into the uniform completion. -/
+algebra with scalar-compatible ring involution, and assume `‖a‖² ≤ ‖a* a‖` for every `a ∈ A`; this
+inequality already makes the involution isometric, so isometry is not assumed. The canonical
+image of `a ∈ A` is its separation-quotient class followed by the dense inclusion into the uniform
+completion. -/
 @[simp]
 theorem separatedCompletionStarAlgHom_apply
     (A : Type uA) [SeminormedRing A] [NormedAlgebra ℂ A]
-    [StarRing A] [NormedStarGroup A] [StarModule ℂ A]
+    [StarRing A] [StarModule ℂ A]
     (hCStar : ∀ a : A, ‖a‖ * ‖a‖ ≤ ‖star a * a‖) (a : A) :
     let _ : CStarAlgebra (UniformSpace.Completion (SeparationQuotient A)) :=
       separatedCompletionCStarAlgebra A hCStar
@@ -132,12 +137,12 @@ theorem separatedCompletionStarAlgHom_apply
   rfl
 
 /-- **Norm preserved by a separated C*-completion.** Let `A` be a unital seminormed complex algebra with
-scalar-compatible isometric ring involution, and assume `‖a‖² ≤ ‖a* a‖` for every `a ∈ A`. For every
-`a ∈ A`, its canonical image has norm `‖a‖`, even when the source seminorm vanishes on nonzero
-elements. -/
+scalar-compatible ring involution, and assume `‖a‖² ≤ ‖a* a‖` for every `a ∈ A`; this inequality
+already makes the involution isometric, so isometry is not assumed. For every `a ∈ A`, its
+canonical image has norm `‖a‖`, even when the source seminorm vanishes on nonzero elements. -/
 theorem separatedCompletionStarAlgHom_norm
     (A : Type uA) [SeminormedRing A] [NormedAlgebra ℂ A]
-    [StarRing A] [NormedStarGroup A] [StarModule ℂ A]
+    [StarRing A] [StarModule ℂ A]
     (hCStar : ∀ a : A, ‖a‖ * ‖a‖ ≤ ‖star a * a‖) (a : A) :
     let _ : CStarAlgebra (UniformSpace.Completion (SeparationQuotient A)) :=
       separatedCompletionCStarAlgebra A hCStar

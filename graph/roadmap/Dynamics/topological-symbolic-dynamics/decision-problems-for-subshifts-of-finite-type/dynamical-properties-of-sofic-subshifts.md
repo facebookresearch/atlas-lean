@@ -19,7 +19,11 @@ For subshifts of finite type the analogous statement fails: containing a fixed p
 
 ## Proof depends on
 
-None.
+- [Decidability by multi-stack machines is closed under complement](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/not.md)
+- [Presenting the empty subshift over a nonempty alphabet](forbidden-empty-pattern-carrier.md)
+- [A rule on an indexed neighborhood](../../../TheoryOfComputation/equivalence-of-models/cellular-automata/is-memory-set-of-indexed-local-rule.md)
+- [Composition of cellular automata over a group](../../../TheoryOfComputation/equivalence-of-models/cellular-automata/group-foundations/compose-cellular-automata.md)
+- [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Expansion
 

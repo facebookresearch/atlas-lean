@@ -7,10 +7,8 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Ported from fairinternal/formal-math at `e4e4de3e175eab51e689706fcab2456068d90482`.
-
 Original formalization
-(introduced in commit `f204b2a6`, PR #9859); ported with attribution.
+(introduced in an earlier development); ported with attribution.
 -/
 
 module

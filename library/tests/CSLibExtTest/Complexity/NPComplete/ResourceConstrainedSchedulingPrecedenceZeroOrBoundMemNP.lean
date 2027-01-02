@@ -12,12 +12,10 @@ import all CSLibExt.Complexity.NPComplete.ResourceConstrainedSchedulingPrecedenc
 
 namespace MetaMathlibExt.Complexity.NPComplete.ResourceConstrainedSchedulingPrecedenceZeroOrBound
 
-open MetaMathlibExt.BitstringEncoding (bitEncode)
-
 example : resourceConstrainedSchedulingPrecedenceZeroOrBoundDec ∈ Cslib.Complexity.NP :=
   resourceConstrainedSchedulingPrecedenceZeroOrBound_mem_NP
 
-private def runCheck (i : Inst) (c : Cert) := verify (bitEncode i, bitEncode c)
+private def runCheck (i : Inst) (c : Cert) : Bool := decide (Valid i c)
 
 -- No anchor entry is needed for an empty task set.
 example : runCheck ((2, 1, [1], [], 1), []) (0, []) = true := by decide +kernel
@@ -44,7 +42,5 @@ example : runCheck ((2, 1, [1], [[0], [0], [0]], 3), [(0, 1), (1, 2)])
 
 example : runCheck ((2, 1, [1], [[0], [0]], 2), [(0, 1)]) (2, [(0, 1), (1, 0)]) = false := by
   decide +kernel
-
-example : verify ([true], []) = false := by decide +kernel
 
 end MetaMathlibExt.Complexity.NPComplete.ResourceConstrainedSchedulingPrecedenceZeroOrBound

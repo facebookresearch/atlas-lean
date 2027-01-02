@@ -33,9 +33,15 @@ $|\varepsilon(d)| = 1$, as the remarks on those two pages explain; Ogg and Li (1
 - [Primitive forms of type (k, ε) on Γ₀(N)](../proof-of-rankin-bound/primitive-forms-of-type-k-epsilon.md)
 - [Cusp form](../../../../../modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/cusp-form.md), for the cusp forms of weight $k$ on $\Gamma_1(N)$
 - [Congruence subgroup $\Gamma_0(N)$](../../../../../modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma0.md)
+- [Congruence subgroup $\Gamma_1(N)$](../../../../../modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma1.md)
 
 ## Proof depends on
 
+- [Finiteness of Rankin's strip integrals for cusp forms](../../../../../modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/fourier-expansions-of-modular-forms/lintegral-strip-norm-sq-ne-top.md), for $f$ on $\Gamma_1(N)$
+- [Unfolding against the Eisenstein series of Γ₀(N)](unfolding-against-the-eisenstein-series-of-gamma0.md), with $F(z) = |f(z)|^2 y^k$
+- [Rankin's integral over the strip](rankin-integral-over-the-strip.md), with $g = f$, for absolute convergence and the value of the unfolded integral
+- [Ogg's identity for Rankin's $L$-function on Γ₁(N)](../../../../../modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/fourier-expansions-of-modular-forms/rankin-identity-of-one-lt-re.md), with $g = f$ at $s - k + 1$, for the expression in terms of Epstein integrals on $\operatorname{Re}(s) > k$
+- [The Rankin–Epstein integrals](../../../../../modular-forms-q-series/modular-forms/epstein-zeta-kronecker-limit-formulas-eta-function/epstein-zeta-function-of-a-binary-form/rankin-epstein-integral-properties-of-ga.md), for the holomorphy on $\mathbb{C}$ of the integrals $I_d^0$ in Ogg's identity
 - [Rankin's unfolding identity on Γ₀(N)](rankin-unfolding-identity.md), with $g = f$ and $\varepsilon = 1$, for the convergence of $\sum_n |a_n|^2 n^{-s}$ on $\operatorname{Re}(s) > k$
 - [Rankin's theorem on the convolution of two cusp forms on Γ₀(N)](rankin-selberg-convolution-continuation.md), with $g = f$ and $\varepsilon = 1$, for the continuation of $\zeta_N(2s - 2k + 2) \sum_n |a_n|^2 n^{-s}$ with its only pole, simple with positive residue, at $s = k$
 

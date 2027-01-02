@@ -16,22 +16,19 @@ The closed recursion $1-G_{t+1}=\bigl(1-\frac1{2N}\bigr)(1-G_t)$ holds for the p
 ## Depends on
 
 - [The infinitesimal model of inheritance](infinitesimal-model-definition.md)
+- [Inbreeding coefficient under gene dropping](../pedigree-kinship-and-inbreeding/inbreeding.md)
+- [Probability of non-identity of two distinct gene copies](../../population-genetics/effective-population-size/non-identity-prob.md)
 
 ## Proof depends on
 
 - [One-step martingale property of the Wright–Fisher allele count](../../population-genetics/wright-fisher-markov-chain/sum-prob-mul-wright-fisher.md)
-
-## Expansion
-
-A full proof page must establish:
-
-- Part 1, from $\mathbb E[z_{f_i}\mid\text{generation }t]=\bar z_t$ and $\mathbb E[R_i\mid\text{choices}]=0$.
-- Part 2, by conditioning on parental choices: the midparent values of distinct offspring are independent with variance $\sigma_t^2/2$; the residuals are uncorrelated with them and with each other; $\mathbb E\bigl[\tfrac12(F_{f_i}+F_{m_i})\bigr]=\bar F_t$.
-- The common-residual comparison.
-- The gene-copy identity recursion for $G_t$ (the probability that two distinct copies share a parental copy is $1/(2N)$, as in the [geometric decay of heterozygosity](../../population-genetics/wright-fisher-markov-chain/sum-mat-pow-mul-heterozygosity.md)), and the $N=2$ computation for $\bar F_1$ (a selfed offspring of a non-inbred parent has inbreeding $\tfrac12$).
-- The relation between $\mathbb E[\bar F_{t+1}]$ and $G_t$, distinguishing within- and between-individual identity.
+- [Offspring covariance under random parent sampling](offspring-covariance-under-random-parent-sampling.md)
+- [Wright–Fisher recursion for non-identity under fluctuating population size](../../population-genetics/effective-population-size/effective-size-under-fluctuating-population-size.md)
+- [Mean pedigree inbreeding under Wright–Fisher mating](mean-pedigree-inbreeding-under-random-mating.md)
 
 ## Sources
 
 - R. Lande, *Natural selection and random genetic drift in phenotypic evolution*, Evolution (1976).
 - J. Felsenstein, *Theoretical Evolutionary Genetics* (GENOME 562 text), University of Washington (2019), <https://felsenst.github.io/pgbook/pgbook.pdf> (quantitative characters and drift; background).
+- J. Felsenstein, *Theoretical Evolutionary Genetics*, University of Washington, December 2019, §VI.3, p. 255, (VI-4), <https://felsenst.github.io/pgbook/pgbook.pdf> (parent sampling with selfing and the recursion for $1-G_t$).
+- N. H. Barton, A. M. Etheridge and A. Véber, *The infinitesimal model with dominance*, [arXiv:2211.03515v3](https://arxiv.org/abs/2211.03515v3) (2023), §1, pp. 2–3, and §3, pp. 8, 10–11, (8) and Remark 3.2 (the additive inheritance model, not the drift calculation). The listing read on 2026-12-23 records acceptance by *Genetics*.

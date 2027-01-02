@@ -278,8 +278,8 @@ private theorem inbreeding_bounds {n : ℕ} (ped : Pedigree n)
     0 ≤ ped.inbreeding A k ∧ ped.inbreeding A k < 1 :=
   inbreeding_bounds_of ped A k fun s d _ _ => entry_bounds ped A hA s d
 
-/-- Every Mendelian variance is positive. -/
-private theorem mendelianVar_pos {n : ℕ} (ped : Pedigree n)
+/- Every Mendelian variance is positive. -/
+theorem mendelianVar_pos {n : ℕ} (ped : Pedigree n)
     (A : Matrix (Fin n) (Fin n) ℝ) (hA : ped.IsTabular A) (i : Fin n) :
     0 < ped.mendelianVar A i := by
   cases hs : ped.sire i
@@ -529,8 +529,8 @@ private theorem LALt_entry {n : ℕ} (ped : Pedigree n) (A : Matrix (Fin n) (Fin
       rw [e1, LALt_symm ped A hA, Matrix.mul_assoc]
       exact LALt_apply_offdiag ped A hA j i h
 
-/-- `(I - P) A (I - P)ᵀ` is the diagonal matrix of Mendelian variances. -/
-private theorem LALt_eq_diagonal {n : ℕ} (ped : Pedigree n)
+/- `(I - P) A (I - P)ᵀ` is the diagonal matrix of Mendelian variances. -/
+theorem LALt_eq_diagonal {n : ℕ} (ped : Pedigree n)
     (A : Matrix (Fin n) (Fin n) ℝ) (hA : ped.IsTabular A) :
     ((1 - ped.parentMatrix) * A *
         (1 - ped.parentMatrix : Matrix (Fin n) (Fin n) ℝ)ᵀ) =
@@ -562,8 +562,8 @@ private theorem L_diag {n : ℕ} (ped : Pedigree n) (i : Fin n) :
   rw [ite_eq_right hs0, ite_eq_right hd0]
   norm_num
 
-/-- `I - P` has determinant one. -/
-private theorem det_L {n : ℕ} (ped : Pedigree n) :
+/- `I - P` has determinant one. -/
+theorem det_L {n : ℕ} (ped : Pedigree n) :
     (1 - ped.parentMatrix : Matrix (Fin n) (Fin n) ℝ).det = 1 := by
   rw [Matrix.det_of_isLowerTriangular _ (L_isLowerTriangular ped)]
   simp only [L_diag ped, Finset.prod_const_one]

@@ -15,6 +15,7 @@ Moving each point of a hypersurface the same signed distance along its unit norm
 - On an oriented surface in three-space the area factor is $|(1-tk_1)(1-tk_2)|$. For a compact embedded smooth surface without boundary and with a global unit normal, all sufficiently small $|t|$ give embedded parallel surfaces and both factors are positive. Consequently $A(t)=A(0)-t\int H_\Sigma\,dA+t^2\int K\,dA$, integrating on the original surface with $H_\Sigma=k_1+k_2$.
 - On a connected surface with $S=I$, the unit displacement $p+N(p)$ has zero differential and is a single centre; the image lies on its unit sphere. This conclusion is containment, not surjectivity onto the sphere.
 - More generally, a connected subset of a smooth oriented surface on which $S=I$ lies in a single unit sphere, and one on which $S=0$ lies in an affine plane. No paths inside the subset are needed: in the sphere case the coordinate functions of $p+N(p)$ have zero differential there; in the plane case first the components of $N$, then height in the resulting constant normal direction, have this property. Their connected sets of critical values are singletons for nonempty subsets.
+- The tangent-block calculation extends the local focal test to arbitrary codimension. It does not rule out collisions between distinct base points; uniform embeddedness and the small-offset area formula require separate arguments.
 
 ## Depends on
 
@@ -26,6 +27,7 @@ Moving each point of a hypersurface the same signed distance along its unit norm
 
 - [Sard's theorem for maps into Euclidean space](../../../differentiable-manifolds/differential-topology/sard-s-theorem/sard-theorem.md)
 - [Morse lemma](../../../differentiable-manifolds/differential-topology/morse-theory/morse-lemma.md)
+- [The tangent block of the normal endpoint differential](normal-endpoint-tangent-block.md)
 
 ## Sources
 

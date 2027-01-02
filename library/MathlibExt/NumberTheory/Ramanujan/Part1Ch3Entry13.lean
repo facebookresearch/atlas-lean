@@ -613,21 +613,6 @@ private theorem abel_tsum_nat_pow (m : ℕ) (a : ℝ) (ha : |a| ≥ Real.exp 1) 
       rw [hcast, ← hstep, ih]
       ring
 
-private theorem real_exp_tsum (x : ℝ) :
-    HasSum (fun n : ℕ => x ^ n / (Nat.factorial n : ℝ)) (Real.exp x) := by
-  have hsum : Summable (fun n : ℕ => x ^ n / (Nat.factorial n : ℝ)) :=
-    Real.summable_pow_div_factorial x
-  have htsum : (∑' n : ℕ, x ^ n / (Nat.factorial n : ℝ)) = Real.exp x := by
-    have hexp : Real.exp x = NormedSpace.exp x := by
-      rw [Real.exp_eq_exp_ℝ]
-    rw [hexp]
-    have htsum2 : NormedSpace.exp x = ∑' n : ℕ, x ^ n / (Nat.factorial n : ℝ) := by
-      have h := NormedSpace.exp_eq_tsum_div (𝔸 := ℝ)
-      exact congrFun h x
-    exact htsum2.symm
-  rw [← htsum]
-  exact hsum.hasSum
-
 private theorem hasDerivAt_abelTerm_all (k : ℕ) (t : ℝ) :
     HasDerivAt (fun t => abelTerm k t)
       (if k = 0 then 0 else if k = 1 then 1

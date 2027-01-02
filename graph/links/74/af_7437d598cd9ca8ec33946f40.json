@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/pac-learning/replicable-learning/enumeration-seed.md"}], "id": "af_7437d598cd9ca8ec33946f40", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.MachineLearning.PACLearning.ReplicableMoserTardos.EnumerationSeed"}}]}

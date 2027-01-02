@@ -10,7 +10,7 @@ There exists $k_0>0$ such that $h_m(F_k)>0$ for every real $k\ge k_0$. The asser
 
 ## Proof depends on
 
-- [Pesin’s entropy formula for area-preserving torus maps](pesin-formula-for-area-preserving-torus-maps.md)
+- [Pesin’s entropy formula for smooth area-preserving torus maps](torus-entropy-formula.md)
 
 ## Expansion
 
@@ -20,3 +20,4 @@ Prove the two torus shears preserve normalized area and identify the normalized 
 
 - OpenAI, [Comparator statement and definitions](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/StandardMapEntropy.lean#L10-L49) and [formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/146.md).
 - OpenAI, [Positive Metric Entropy for the Standard Map at Large Parameters](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Positive-Metric-Entropy-for-the-Standard-Map-at-Large-Parameters-September-23-2026/paper.pdf) (September 23, 2026), accompanying preprint. The comparator above specifies the selected formal scope.
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

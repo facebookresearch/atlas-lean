@@ -24,7 +24,7 @@ This node is still to be broken down. A good expansion states and links:
 - Lemma (1.9.8): for $A$ finitely generated over $\mathbb{Z}$ and $p$ with $p^\infty \mid \#G$,
   $\hat H^0(G, A)(p) \cong A^G \otimes \mathbb{Z}_p$, and the long exact sequences of Proposition (1.9.9);
 - Lemma (1.9.11): for a [level-compact module](level-compact-modules.md),
-  $\hat H^0(G, A) = A^G / N_G A$ and $\hat H^{-1}(G, A) = N_G A / I_G A$, and the profinite topology on
+  $\hat H^0(G, A) = A^G / N_G A$ and $\hat H^{-1}(G, A) = \ker N_G / I_G A$, and the profinite topology on
   $\hat H^i(G, A)$ for $i \le 0$; and Lemma (1.9.12).
 
 ## Depends on

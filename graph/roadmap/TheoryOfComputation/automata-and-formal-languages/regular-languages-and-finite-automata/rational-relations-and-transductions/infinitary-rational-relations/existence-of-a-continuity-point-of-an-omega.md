@@ -4,7 +4,7 @@ Deciding whether an ω-rational function, given by a functional Büchi transduce
 $\Sigma^1_1$-complete, although continuity everywhere is decidable.
 
 **Theorem.** The set of (codes of) Büchi transducers $\mathcal{T}_z$ with a functional relation such that the continuity set
-$C(F_{\mathcal{T}_z})$ is nonempty, in the sense of [infinitary rational relations](infinitary-rational-relations-and-omega-rational.md), is [$\Sigma^1_1$-complete](../../../../degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md).
+$C(F_{\mathcal{T}_z})$ is nonempty, in the sense of [infinitary rational relations](infinitary-rational-relations-and-omega-rational.md), is [$\Sigma^1_1$-complete](../../../../degrees-and-hierarchies/analytical-hierarchy/is-analytical-sigma-complete.md).
 
 Undecidability of this problem was proved earlier by Carton, Finkel and Simonnet; the theorem gives its exact complexity. By
 contrast, whether an ω-rational function is continuous (on its whole domain) is decidable (Prieur).
@@ -12,22 +12,14 @@ contrast, whether an ω-rational function is continuous (on its whole domain) is
 ## Depends on
 
 - [Infinitary rational relations and ω-rational functions](infinitary-rational-relations-and-omega-rational.md)
-- [Analytical hierarchy](../../../../degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md)
+- [$\Sigma^1_n$-completeness under injective reductions](../../../../degrees-and-hierarchies/analytical-hierarchy/is-analytical-sigma-complete.md)
 - [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [The infinite PCP in a regular ω-language is Σ¹₁-complete](../../../../undecidable-problems/post-correspondence-problem/infinite-pcp-in-a-regular-omega-language-is.md)
-
-## Expansion
-
-*Membership.* For $X_{k,n} = \{x \in \mathrm{Dom}(F) \mid \forall y \in \mathrm{Dom}(F)\ [d(x, y) < 2^{-k} \Rightarrow d(F(x), F(y)) < 2^{-n}]\}$,
-a point $x$ is in $C(F)$ iff $\forall n\, \exists k\ x \in X_{k,n}$. Whether $F$ maps the cylinder of $x$'s first $k + 1$ letters,
-intersected with the domain, into a single cylinder of length $n + 1$ is decidable from $x$'s prefix with Büchi automata, and
-membership in the regular domain is arithmetical, so $C(F) \ne \emptyset$ is an existential function quantifier over an
-arithmetical formula. *Hardness* reduces the infinite PCP in a regular ω-language, adapting a construction of Carton, Finkel
-and Simonnet: the function is built over the alphabet $\{1, \dots, n, a, b\}$ so that its continuity points correspond to
-solutions of the instance.
+- [The infinite PCP in a regular ω-language is Σ¹₁-complete](../../../../undecidable-problems/post-correspondence-problem/omega-pcp-reg-is-sigma11-complete.md)
+- [An ω-rational function whose continuity points code the solutions of an infinite correspondence problem](continuity-points-coding-infinite-correspondence-solutions.md): hardness
+- [Continuity points of an ω-rational function by decidable prefix tests](continuity-points-by-decidable-prefix-tests.md): membership in $\Sigma^1_1$
 
 ## Sources
 

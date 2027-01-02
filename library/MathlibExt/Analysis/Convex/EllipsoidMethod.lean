@@ -54,14 +54,19 @@ algorithm*, MIT 18.433, 2009, proof of Lemma 7.1). -/
 noncomputable def volumeRatio (n : ℕ) : ℝ :=
   ((n : ℝ) / ((n : ℝ) + 1)) * ((n : ℝ) ^ 2 / ((n : ℝ) ^ 2 - 1)) ^ (((n : ℝ) - 1) / 2)
 
-/-- **The volume factor is positive.** For `n ≥ 2`, `0 < volumeRatio n`. -/
-theorem volumeRatio_pos {n : ℕ} (hn : 2 ≤ n) : 0 < volumeRatio n := by
-  have hx : (2 : ℝ) ≤ n := by exact_mod_cast hn
+/-- **The volume factor is positive.** For `n ≥ 1`, `0 < volumeRatio n`. For `n ≥ 2` this is
+the positivity of the factor in Goemans's Lemma 7.1; at `n = 1` the exponent `(n - 1) / 2` is `0`,
+so `volumeRatio 1 = 1 / 2`. At `n = 0`, `volumeRatio 0 = 0`. -/
+theorem volumeRatio_pos {n : ℕ} (hn : 0 < n) : 0 < volumeRatio n := by
+  rcases Nat.lt_or_ge n 2 with h | h
+  · obtain rfl : n = 1 := by omega
+    norm_num [volumeRatio]
+  have hx : (2 : ℝ) ≤ n := by exact_mod_cast h
   unfold volumeRatio
   have h1 : (0 : ℝ) < (n : ℝ) ^ 2 - 1 := by nlinarith
   positivity
 
-private theorem ratio_lt_exp_aux (x : ℝ) (hx : 2 ≤ x) :
+private theorem ratio_lt_exp_aux (x : ℝ) (hx : 1 < x) :
     x / (x + 1) * (x ^ 2 / (x ^ 2 - 1)) ^ ((x - 1) / 2) < Real.exp (-1 / (2 * (x + 1))) := by
   have hx1 : (0 : ℝ) < x + 1 := by linarith
   have hx2 : (0 : ℝ) < x ^ 2 - 1 := by nlinarith
@@ -94,21 +99,33 @@ private theorem ratio_lt_exp_aux (x : ℝ) (hx : 2 ≤ x) :
   rw [e] at hprod
   exact hprod
 
-/-- **Volume reduction of the ellipsoid method.** For `n ≥ 2`,
-`(n / (n + 1)) · (n² / (n² - 1))^((n - 1) / 2) < exp(-1 / (2 (n + 1)))`
-(Goemans, *Lecture notes on the ellipsoid algorithm*, MIT 18.433, 2009, Lemma 7.1). The proof
-applies `1 + x < eˣ` (for `x ≠ 0`) to `x = -1 / (n + 1)` and to `x = 1 / (n² - 1)`. -/
-theorem volumeRatio_lt_exp {n : ℕ} (hn : 2 ≤ n) :
-    volumeRatio n < Real.exp (-1 / (2 * ((n : ℝ) + 1))) :=
-  ratio_lt_exp_aux (n : ℝ) (by exact_mod_cast hn)
+/-- **Volume reduction of the ellipsoid method.** For every `n`,
+`(n / (n + 1)) · (n² / (n² - 1))^((n - 1) / 2) < exp(-1 / (2 (n + 1)))`. The case `n ≥ 2` is
+Goemans, *Lecture notes on the ellipsoid algorithm*, MIT 18.433, 2009, Lemma 7.1; its proof
+applies `1 + x < eˣ` (for `x ≠ 0`) to `x = -1 / (n + 1)` and to `x = 1 / (n² - 1)`. At `n = 1`
+the exponent is `0` and `volumeRatio 1 = 1 / 2 < exp(-1 / 4)`; at `n = 0`, `volumeRatio 0 = 0`. -/
+theorem volumeRatio_lt_exp {n : ℕ} :
+    volumeRatio n < Real.exp (-1 / (2 * ((n : ℝ) + 1))) := by
+  rcases Nat.lt_or_ge n 2 with h | h
+  · obtain rfl | rfl : n = 0 ∨ n = 1 := by omega
+    · simp [volumeRatio, Real.exp_pos]
+    · have := Real.add_one_lt_exp (x := -1 / 4) (by norm_num)
+      norm_num [volumeRatio] at this ⊢
+      linarith
+  · exact ratio_lt_exp_aux (n : ℝ) (by exact_mod_cast h)
 
-/-- **Volume after `k` central-cut steps.** For `n ≥ 2` and `k ≥ 1`,
-`volumeRatio n ^ k < exp(-k / (2 (n + 1)))`; so after `k` steps the volume is below
-`vol(E₀) · exp(-k / (2 (n + 1)))` (Goemans, *Lecture notes on the ellipsoid algorithm*,
-MIT 18.433, 2009, the remark after Claim 7.2). -/
-theorem volumeRatio_pow_lt_exp {n k : ℕ} (hn : 2 ≤ n) (hk : k ≠ 0) :
+/-- **Volume after `k` central-cut steps.** For every `n` and `k ≥ 1`,
+`volumeRatio n ^ k < exp(-k / (2 (n + 1)))`. For `n ≥ 2`, a positive definite initial matrix and
+nonzero cuts, the volume after `k` steps is therefore below `vol(E₀) · exp(-k / (2 (n + 1)))`.
+The case `n ≥ 2` is Goemans, *Lecture notes on the ellipsoid
+algorithm*, MIT 18.433, 2009, the remark after Claim 7.2. -/
+theorem volumeRatio_pow_lt_exp {n k : ℕ} (hk : k ≠ 0) :
     volumeRatio n ^ k < Real.exp (-(k : ℝ) / (2 * ((n : ℝ) + 1))) := by
-  have h := pow_lt_pow_left₀ (volumeRatio_lt_exp hn) (volumeRatio_pos hn).le hk
+  have h0 : 0 ≤ volumeRatio n := by
+    rcases Nat.eq_zero_or_pos n with rfl | hn
+    · simp [volumeRatio]
+    · exact (volumeRatio_pos hn).le
+  have h := pow_lt_pow_left₀ volumeRatio_lt_exp h0 hk
   rw [← Real.exp_nat_mul] at h
   have e : (k : ℝ) * (-1 / (2 * ((n : ℝ) + 1))) = -(k : ℝ) / (2 * ((n : ℝ) + 1)) := by ring
   rwa [e] at h
@@ -140,11 +157,11 @@ noncomputable def nextMatrix (A : Matrix (Fin n) (Fin n) ℝ) (c : Fin n → ℝ
   ((n : ℝ) ^ 2 / ((n : ℝ) ^ 2 - 1)) •
     (A - (2 / ((n : ℝ) + 1)) • vecMulVec (cutDirection A c) (cutDirection A c))
 
-/-- For positive definite `A`, `A⁻¹ b = c / √(cᵀ A c)` where
+/-- For invertible `A`, `A⁻¹ b = c / √(cᵀ A c)` where
 `b = A c / √(cᵀ A c)` is the cut direction. -/
-private theorem inv_mulVec_cutDirection {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.PosDef)
+private theorem inv_mulVec_cutDirection {A : Matrix (Fin n) (Fin n) ℝ} (hA : IsUnit A)
     (c : Fin n → ℝ) : A⁻¹ *ᵥ cutDirection A c = (Real.sqrt (c ⬝ᵥ (A *ᵥ c)))⁻¹ • c := by
-  let : Invertible A := hA.isUnit.invertible
+  let : Invertible A := hA.invertible
   apply Matrix.inv_mulVec_eq_vec
   rw [cutDirection, mulVec_smul]
 
@@ -158,7 +175,7 @@ private theorem dotProduct_cutDirection (A : Matrix (Fin n) (Fin n) ℝ) (c : Fi
 theorem cutDirection_inv_norm {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.PosDef) {c : Fin n → ℝ}
     (hc : c ≠ 0) : cutDirection A c ⬝ᵥ (A⁻¹ *ᵥ cutDirection A c) = 1 := by
   have hpos : 0 < c ⬝ᵥ (A *ᵥ c) := by simpa using hA.dotProduct_mulVec_pos hc
-  rw [inv_mulVec_cutDirection hA, dotProduct_smul, dotProduct_comm (cutDirection A c) c,
+  rw [inv_mulVec_cutDirection hA.isUnit, dotProduct_smul, dotProduct_comm (cutDirection A c) c,
     dotProduct_cutDirection, smul_eq_mul]
   exact inv_mul_cancel₀ (Real.sqrt_pos.mpr hpos).ne'
 
@@ -228,22 +245,34 @@ theorem sqrt_detRatio_eq_volumeRatio {n : ℕ} (hn : 2 ≤ n) :
     have hn1 : (0 : ℝ) < (n : ℝ) - 1 := by linarith
     rw [hfac]
     field_simp
-  rw [← hsq, Real.sqrt_sq (volumeRatio_pos hn).le]
+  rw [← hsq, Real.sqrt_sq (volumeRatio_pos (by omega)).le]
 
-private theorem inv_symm_dot {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.PosDef) (u v : Fin n → ℝ) :
+private theorem inv_symm_dot {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.IsSymm) (u v : Fin n → ℝ) :
     u ⬝ᵥ (A⁻¹ *ᵥ v) = v ⬝ᵥ (A⁻¹ *ᵥ u) := by
-  have hsym : Aᵀ = A := by
-    have := hA.1.eq
-    rwa [conjTranspose_eq_transpose_of_trivial] at this
-  rw [dotProduct_mulVec, ← mulVec_transpose, transpose_nonsing_inv, hsym, dotProduct_comm]
+  rw [dotProduct_mulVec, ← mulVec_transpose, transpose_nonsing_inv, hA.eq, dotProduct_comm]
 
-/-- **Inverse of the matrix after a central-cut step.** For `n ≥ 2`, positive definite `A` and
-`c ≠ 0`, `A'⁻¹ = (n² - 1) / n² · (A⁻¹ + 2 / (n - 1) · c cᵀ / (cᵀ A c))`, by the Sherman-Morrison
-formula with `b = A c / √(cᵀ A c)`. -/
-theorem nextMatrix_inv {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.PosDef) {c : Fin n → ℝ}
-    (hc : c ≠ 0) (hn : 2 ≤ n) :
+/-- **Inverse of the matrix after a central-cut step.** For positive definite `A`,
+`A'⁻¹ = (n² - 1) / n² · (A⁻¹ + 2 / (n - 1) · c cᵀ / (cᵀ A c))`. For `n ≥ 2` and `c ≠ 0` this is
+the Sherman-Morrison formula with `b = A c / √(cᵀ A c)`. For `c = 0` the cut direction is `0` and
+both sides are `r⁻¹ • A⁻¹` with `r = n² / (n² - 1)`; for `n ≤ 1` both sides are degenerate (at
+`n = 1`, `n² - 1 = 0` and Lean's `x / 0 = 0` makes both sides `0`). -/
+theorem nextMatrix_inv {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.PosDef) {c : Fin n → ℝ} :
     (nextMatrix A c)⁻¹ = ((n : ℝ) ^ 2 / ((n : ℝ) ^ 2 - 1))⁻¹ •
       (A⁻¹ + ((2 / ((n : ℝ) - 1)) / (c ⬝ᵥ (A *ᵥ c))) • vecMulVec c c) := by
+  by_cases hc : c = 0
+  · subst hc
+    have hunit : IsUnit A.det := (Matrix.isUnit_iff_isUnit_det A).mp hA.isUnit
+    have hb : cutDirection A 0 = 0 := by simp [cutDirection]
+    simp only [nextMatrix, hb, vecMulVec_zero, smul_zero, sub_zero, add_zero]
+    set r : ℝ := (n : ℝ) ^ 2 / ((n : ℝ) ^ 2 - 1)
+    by_cases hr : r = 0
+    · simp [hr]
+    · apply Matrix.inv_eq_left_inv
+      rw [smul_mul_smul_comm, inv_mul_cancel₀ hr, one_smul, nonsing_inv_mul _ hunit]
+  rcases Nat.lt_or_ge n 2 with hn | hn
+  · obtain rfl | rfl : n = 0 ∨ n = 1 := by omega
+    · ext i; exact i.elim0
+    · norm_num [nextMatrix]
   have hpos : 0 < c ⬝ᵥ (A *ᵥ c) := by simpa using hA.dotProduct_mulVec_pos hc
   have hunit : IsUnit A.det := (Matrix.isUnit_iff_isUnit_det A).mp hA.isUnit
   set s := Real.sqrt (c ⬝ᵥ (A *ᵥ c)) with hs
@@ -251,7 +280,7 @@ theorem nextMatrix_inv {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.PosDef) {c : Fin
   have hss : s ^ 2 = c ⬝ᵥ (A *ᵥ c) := Real.sq_sqrt hpos.le
   have hx : (2 : ℝ) ≤ n := by exact_mod_cast hn
   have hb : cutDirection A c = s⁻¹ • (A *ᵥ c) := rfl
-  have hAinvb : A⁻¹ *ᵥ cutDirection A c = s⁻¹ • c := inv_mulVec_cutDirection hA c
+  have hAinvb : A⁻¹ *ᵥ cutDirection A c = s⁻¹ • c := inv_mulVec_cutDirection hA.isUnit c
   have hbc : cutDirection A c ⬝ᵥ c = s := by rw [dotProduct_comm, dotProduct_cutDirection]
   have hAc : A *ᵥ c = s • cutDirection A c := by
     rw [hb, smul_smul, mul_inv_cancel₀ hs0.ne', one_smul]
@@ -266,7 +295,7 @@ theorem nextMatrix_inv {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.PosDef) {c : Fin
       (A - β • vecMulVec b b) *ᵥ (A⁻¹ *ᵥ v + κ • (vecMulVec c c *ᵥ v)) = v := by
     intro v
     have hbv : b ⬝ᵥ (A⁻¹ *ᵥ v) = s⁻¹ * (c ⬝ᵥ v) := by
-      rw [inv_symm_dot hA, hAinvb, dotProduct_smul, smul_eq_mul, dotProduct_comm]
+      rw [inv_symm_dot hA.1.isSymm, hAinvb, dotProduct_smul, smul_eq_mul, dotProduct_comm]
     have e1 : A *ᵥ (A⁻¹ *ᵥ v + κ • (vecMulVec c c *ᵥ v)) = v + (κ * (c ⬝ᵥ v) * s) • b := by
       rw [mulVec_add, mulVec_mulVec, mul_nonsing_inv _ hunit, one_mulVec, vecMulVec_mulVec,
         op_smul_eq_smul, mulVec_smul, mulVec_smul, hAc]
@@ -293,25 +322,55 @@ theorem nextMatrix_inv {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.PosDef) {c : Fin
   simp only [smul_mulVec, mulVec_smul, add_mulVec]
   rw [key, smul_smul, inv_mul_cancel₀ hr, one_smul]
 
-/-- **The central-cut ellipsoid contains the half-ellipsoid.** For `n ≥ 2`, positive definite `A`
-and `c ≠ 0`, the ellipsoid `E(a', A')` produced by the central-cut step contains
-`E(a, A) ∩ {x : cᵀ x ≤ cᵀ a}` (Goemans, *Lecture notes on the ellipsoid algorithm*, MIT 18.433,
-2009, equations (4)-(5)). With `y = x - a`, `q = yᵀ A⁻¹ y ≤ 1` and `t = cᵀ y / √(cᵀ A c) ∈ [-1, 0]`,
-the quadratic form of `E(a', A')` at `x` equals `(q + 2 t (t + 1) / (n - 1) + 1 / (n² - 1)) / r`
-with `r = n² / (n² - 1)`, which is at most `1`. -/
-theorem halfEllipsoid_subset_nextEllipsoid (hn : 2 ≤ n) {A : Matrix (Fin n) (Fin n) ℝ}
-    (hA : A.PosDef) (a : Fin n → ℝ) {c : Fin n → ℝ} (hc : c ≠ 0) :
+/-- **The central-cut ellipsoid contains the half-ellipsoid.** For positive definite `A`, the
+ellipsoid `E(a', A')` produced by the central-cut step contains `E(a, A) ∩ {x : cᵀ x ≤ cᵀ a}`.
+The case `n ≥ 2`, `c ≠ 0` is Goemans, *Lecture notes on the ellipsoid algorithm*, MIT 18.433,
+2009, equations (4)-(5). There, with `y = x - a`, `q = yᵀ A⁻¹ y ≤ 1` and
+`t = cᵀ y / √(cᵀ A c) ∈ [-1, 0]`, the quadratic form of `E(a', A')` at `x` equals
+`(q + 2 t (t + 1) / (n - 1) + 1 / (n² - 1)) / r` with `r = n² / (n² - 1)`, which is at most `1`.
+For `n ≥ 2` and `c = 0` the centre is unchanged and `A' = r • A` with `r ≥ 1`. At `n = 1`,
+`A' = 0` (Lean's `x / 0 = 0`), so `E(a', A')` is the whole space; at `n = 0` there is no nonzero
+`c`. -/
+theorem halfEllipsoid_subset_nextEllipsoid {A : Matrix (Fin n) (Fin n) ℝ}
+    (hA : A.PosDef) (a : Fin n → ℝ) {c : Fin n → ℝ} :
     ellipsoid a A ∩ {x | c ⬝ᵥ x ≤ c ⬝ᵥ a} ⊆ ellipsoid (nextCenter a A c) (nextMatrix A c) := by
+  by_cases hc : c = 0
+  · subst hc
+    rintro x ⟨hx, -⟩
+    have hb : cutDirection A 0 = 0 := by simp [cutDirection]
+    have hr : 0 ≤ ((n : ℝ) ^ 2 / ((n : ℝ) ^ 2 - 1))⁻¹ ∧
+        ((n : ℝ) ^ 2 / ((n : ℝ) ^ 2 - 1))⁻¹ ≤ 1 := by
+      rw [inv_div]
+      rcases n with _ | k
+      · simp
+      · have h1 : (1 : ℝ) ≤ ((k + 1 : ℕ) : ℝ) := by exact_mod_cast Nat.succ_pos k
+        refine ⟨div_nonneg (by nlinarith) (by positivity), ?_⟩
+        rw [div_le_one (by positivity)]
+        linarith
+    change (x - nextCenter a A 0) ⬝ᵥ ((nextMatrix A 0)⁻¹ *ᵥ (x - nextCenter a A 0)) ≤ 1
+    change (x - a) ⬝ᵥ (A⁻¹ *ᵥ (x - a)) ≤ 1 at hx
+    rw [nextMatrix_inv hA, show nextCenter a A 0 = a by simp [nextCenter, hb]]
+    simp only [vecMulVec_zero, smul_zero, add_zero, smul_mulVec, dotProduct_smul, smul_eq_mul]
+    set q := (x - a) ⬝ᵥ (A⁻¹ *ᵥ (x - a))
+    rcases le_or_gt 0 q with hq | hq
+    · nlinarith [hr.1, hr.2]
+    · nlinarith [hr.1, hr.2]
+  rcases Nat.lt_or_ge n 2 with hn | hn
+  · obtain rfl | rfl : n = 0 ∨ n = 1 := by omega
+    · exact absurd (funext fun i => i.elim0) hc
+    · intro x _
+      change _ ⬝ᵥ ((nextMatrix A c)⁻¹ *ᵥ _) ≤ 1
+      norm_num [nextMatrix]
   rintro x ⟨hx, hcx⟩
   simp only [ellipsoid, Set.mem_ofPred_eq] at hx hcx ⊢
-  rw [nextMatrix_inv hA hc hn]
+  rw [nextMatrix_inv hA]
   have hpos : 0 < c ⬝ᵥ (A *ᵥ c) := by simpa using hA.dotProduct_mulVec_pos hc
   set s := Real.sqrt (c ⬝ᵥ (A *ᵥ c)) with hs
   have hs0 : 0 < s := Real.sqrt_pos.mpr hpos
   have hss : s ^ 2 = c ⬝ᵥ (A *ᵥ c) := Real.sq_sqrt hpos.le
   have hN : (2 : ℝ) ≤ n := by exact_mod_cast hn
   have hbb := cutDirection_inv_norm hA hc
-  have hAinvb : A⁻¹ *ᵥ cutDirection A c = s⁻¹ • c := inv_mulVec_cutDirection hA c
+  have hAinvb : A⁻¹ *ᵥ cutDirection A c = s⁻¹ • c := inv_mulVec_cutDirection hA.isUnit c
   have hcb : c ⬝ᵥ cutDirection A c = s := dotProduct_cutDirection A c
   have hxa : x - nextCenter a A c = (x - a) + ((n : ℝ) + 1)⁻¹ • cutDirection A c := by
     unfold nextCenter
@@ -326,7 +385,7 @@ theorem halfEllipsoid_subset_nextEllipsoid (hn : 2 ≤ n) {A : Matrix (Fin n) (F
   set t := s⁻¹ * (c ⬝ᵥ y)
   have hyb : y ⬝ᵥ (A⁻¹ *ᵥ b) = t := by
     rw [hAinvb, dotProduct_smul, smul_eq_mul, dotProduct_comm]
-  have hby : b ⬝ᵥ (A⁻¹ *ᵥ y) = t := by rw [inv_symm_dot hA, hyb]
+  have hby : b ⬝ᵥ (A⁻¹ *ᵥ y) = t := by rw [inv_symm_dot hA.1.isSymm, hyb]
   have hcy : c ⬝ᵥ y = s * t := by
     simp only [t]; field_simp
   have hval : (y + k • b) ⬝ᵥ ((r⁻¹ • (A⁻¹ + (γ / (c ⬝ᵥ (A *ᵥ c))) • vecMulVec c c)) *ᵥ

@@ -25,7 +25,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Maps
-public import WantedExt.Complexity.NPComplete.DominatingSetCircleGraphWanted
+public import CSLibExt.Complexity.NPComplete.PathwidthCircleGraphsDefs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import WantedExt.Complexity.NPComplete.PathwidthChordalGraphsWanted
@@ -52,7 +52,8 @@ model) is a polynomial certificate.
 The graph is given by its vertex count and edge list. It is a circle graph when it is isomorphic
 to the circle graph of a chord model in the sense of `DominatingSetCircleGraphWanted`: chords
 `(a, b)` with `a < b`, all endpoints distinct, two chords adjacent when their endpoints interleave
-(`DominatingSetCircleGraph.circleGraph`).
+(`DominatingSetCircleGraph.circleGraph`). The predicate `IsCircleGraph` is defined in
+`PathwidthCircleGraphsDefs`.
 
 A path decomposition of `G` is a sequence of bags `X 0, …, X (r - 1)` of vertices such that every
 vertex lies in some bag, both ends of every edge lie in a common bag, and the bags containing any
@@ -72,12 +73,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- `G` is a circle graph: it is isomorphic to the circle graph of a chord model whose chords
-`(a, b)` satisfy `a < b` and have pairwise distinct endpoints. -/
-def IsCircleGraph {n : ℕ} (G : SimpleGraph (Fin n)) : Prop :=
-  ∃ C : List (ℕ × ℕ), (∀ c ∈ C, c.1 < c.2) ∧ (C.flatMap fun c => [c.1, c.2]).Nodup ∧
-    Nonempty (G ≃g DominatingSetCircleGraph.circleGraph C)
 
 /-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n` (no
 duplicate edges in either orientation, no self-loops, endpoints in range), the graph is a circle

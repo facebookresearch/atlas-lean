@@ -10,6 +10,7 @@ module
 public import MathlibExt.AlgebraicGeometry.QuasimapConstantDefectFamilies
 public import MathlibExt.AlgebraicGeometry.QuasimapUniversalFamilies
 public import Batteries.Util.ProofWanted
+public import MathlibExt.AlgebraicGeometry.QuasimapOffBaseMap
 
 /-!
 # Native quasimap family and regularization construction requests
@@ -58,19 +59,6 @@ def_wanted nativeIndividualDegrees
     (F : Family G W n g (Over.mk (𝟙 (Spec (.of ℂ))))) :
     Σ D : InducedDegrees G W F.quotient, DegreeFunctional D
 
-/-- The unstable locus descends along the associated-bundle quotient: the
-`G`-invariant closed subscheme `P × W^us` of `P × W` is the pullback of a closed
-subscheme of the associated bundle (fppf descent of closed subschemes). -/
-def_wanted nativeAssociatedUnstable {T : Over (Spec (.of ℂ))}
-    (P : QuotientObject G W T) (B : AssociatedBundle G W P) : AssociatedUnstable L P B
-
-/-- Off its base locus a quasimap lands in the stable locus, so its torsor and
-equivariant map descend to an actual map to the stable quotient
-(Ciocan-Fontanine–Kim–Maulik, before Lemma 7.1.2). -/
-def_wanted nativeOffBaseMap {T : Over (Spec (.of ℂ))} (F : Family G W n g T)
-    (B : AssociatedFamily F) (U : AssociatedUnstable L F.quotient B)
-    (Q : StableGITTarget G W L) : OffBaseMap F B U Q
-
 def_wanted nativeIndividualRegularization
     (F : Family G W n g (Over.mk (𝟙 (Spec (.of ℂ)))))
     (B : AssociatedFamily F) (U : AssociatedUnstable L F.quotient B)
@@ -89,7 +77,7 @@ theorem_wanted nativeThetaDegreeDefect
     (h : IsPrestable F B U) (Q : StableGITTarget G W L) (O : OffBaseMap F B U Q)
     (R : RegularizedMap F B U Q O) (D : IndividualDegrees R)
     (lengths : ∀ x : F.curve.X, BasepointLength G W F.quotient L x) :
-    (thetaDegreeDefect D : ℚ) = totalBasepointLength F B U h lengths
+    (thetaDegreeDefect D : ℚ) = totalBasepointLength F B U h.1 (fun x _ => lengths x)
 
 theorem_wanted nativeGeneratedIdealLength
     (F : Family G W n g (Over.mk (𝟙 (Spec (.of ℂ)))))

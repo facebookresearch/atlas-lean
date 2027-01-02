@@ -4,6 +4,7 @@ Let $X$ be a Polish space with its collection $\mathcal F_X$ of [closed sets](..
 
 ## Depends on
 
+- [Polish spaces](../../../Topology/descriptive-set-theory/polish-spaces/polish-spaces.md)
 - [Analytic sets](analytic-set.md)
 - [Suslin schemes and their nuclei](suslin-scheme-and-nucleus.md)
 - [Closed set](../../../Topology/topological-spaces/open-and-closed-sets/closed-set.md)
@@ -11,21 +12,8 @@ Let $X$ be a Polish space with its collection $\mathcal F_X$ of [closed sets](..
 
 ## Proof depends on
 
-- [Analytic sets as continuous images of Polish spaces](analytic-sets-as-continuous-images-of-polish-spaces.md)
-- [Borel images and preimages of analytic sets](borel-images-and-preimages-of-analytic-sets.md)
+- [Measurable images of measurable sets are analytic](borel-images-of-borel-sets-are-analytic.md)
 - [Continuous map](../../../Topology/topological-spaces/continuous-map.md)
-
-## Expansion
-
-- Prove that for any nonempty collection $\mathcal P$ of subsets of $X$, $\mathcal S(\mathcal P)$ is closed under countable intersections (Bertsekas and Shreve, 1978, Section 7.6.1, Proposition 7.35(b), pp. 158–159).
-- Prove that for any nonempty collection $\mathcal P$ of subsets of $X$, $\mathcal S(\mathcal P)$ is closed under countable unions (Bertsekas and Shreve, 1978, Section 7.6.1, Proposition 7.35(c), pp. 159–160).
-- Prove that for any nonempty collection $\mathcal P$ of subsets of $X$, $\mathcal S(\mathcal S(\mathcal P)) = \mathcal S(\mathcal P)$ (Bertsekas and Shreve, 1978, Appendix B, Proposition B.2).
-- Prove that if the complement of every set in $\mathcal P$ lies in $\mathcal S(\mathcal P)$, then $\sigma(\mathcal P) \subseteq \mathcal S(\mathcal P)$ (Bertsekas and Shreve, 1978, Section 7.6.1, Corollary 7.35.1, p. 160).
-- Prove that every Borel subset of a Polish space $X$ belongs to $\mathcal S(\mathcal F_X)$ (Bertsekas and Shreve, 1978, Section 7.6.1, Proposition 7.36, p. 161).
-- Define a regular Suslin scheme $S$ for $\mathcal P$ as one satisfying $S(\sigma_1, \dots, \sigma_n) \supseteq S(\sigma_1, \dots, \sigma_n, \sigma_{n+1})$ for every $n \ge 1$ and $(\sigma_1, \dots, \sigma_{n+1}) \in \Sigma$ (Bertsekas and Shreve, 1978, Section 7.6.1, Definition 7.17, p. 161).
-- Prove that for every Suslin scheme $S$ of closed subsets of a separable metric space $(X, d)$, there exists a regular Suslin scheme $R$ of closed subsets with $N(R) = N(S)$ and $\lim_{n \to \infty} \operatorname{diam} R(\zeta_1, \dots, \zeta_n) = 0$ whenever $R(\zeta_1, \dots, \zeta_n) \neq \emptyset$ for all $n$ (Bertsekas and Shreve, 1978, Section 7.6.1, Lemma 7.22, pp. 161–162).
-- Prove that a nonempty subset $A$ of a Polish space $X$ belongs to $\mathcal S(\mathcal F_X)$ if and only if $A = f(\mathcal N_1)$ for a closed subset $\mathcal N_1 \subseteq \mathcal N$ and a continuous map $f : \mathcal N_1 \to X$ (Bertsekas and Shreve, 1978, Section 7.6.1, Lemma 7.23, p. 162).
-- Prove that every nonempty closed subset $\mathcal N_1 \subseteq \mathcal N$ is the image of $\mathcal N$ under a continuous map from $\mathcal N$ onto $\mathcal N_1$ (Bertsekas and Shreve, 1978, Section 7.6.1, Proposition 7.41(c), p. 166).
 
 ## Sources
 

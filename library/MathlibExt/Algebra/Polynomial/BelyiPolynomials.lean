@@ -29,8 +29,8 @@ Theorem 3.3, p. 262.
   pp. 262–263, in algebraic form. For a finite set `S` of elements of an algebraic closure of
   `ℚ` there is a nonconstant `p ∈ ℚ[X]` that takes rational values on `S` and at every zero of
   its derivative. `Polynomial.exists_natDegree_pos_aeval_mem_range_of_isAlgebraic` is the same
-  statement in any field `K` with an algebra structure over `ℚ`, for a finite set of elements
-  algebraic over `ℚ`.
+  statement in any integral domain `K` with an algebra structure over `ℚ` (in particular any
+  such field), for a finite set of elements algebraic over `ℚ`.
 * `Polynomial.belyiPolynomial` and `Polynomial.belyiPolynomial_spec`: the polynomial
   `q₁ = c z ^ m (1 - z) ^ n` with `c = (m + n) ^ (m + n) / (m ^ m n ^ n)` from the proof of Köck's
   Lemma 3.6, p. 263, its values at `0`, `1` and `m / (m + n)`, and its derivative
@@ -53,11 +53,12 @@ namespace Polynomial
 
 section RationalCriticalValues
 
-variable {K : Type*} [Field K] [Algebra ℚ K]
+variable {K : Type*} [CommRing K] [Algebra ℚ K]
 
 /-- **Critical values of a rational polynomial are roots of a rational polynomial of smaller
 degree.** For `f ∈ ℚ[X]` with `f' ≠ 0` there is a nonzero `g ∈ ℚ[X]` with
-`deg g ≤ deg f'` and `g (f r) = 0` for every `r ∈ K` with `f' r = 0`.
+`deg g ≤ deg f'` and `g (f r) = 0` for every `r` with `f' r = 0` in any commutative ring `K`
+over `ℚ` (in particular in any field over `ℚ`).
 
 This is the degree count of the proof of Lemma 3.5 in B. Köck, *Belyi's theorem revisited*,
 Beitr. Algebra Geom. 45 (2004), no. 1, 253–265, pp. 262–263: there the set `S₁` of values of
@@ -82,11 +83,13 @@ theorem exists_ne_zero_aeval_eq_zero_of_aeval_derivative_eq_zero (f : ℚ[X])
 
 /-- **Köck's Lemma 3.5 for the roots of a rational polynomial.** For every nonzero `f ∈ ℚ[X]`
 there is a nonconstant `p ∈ ℚ[X]` such that `p s ∈ ℚ` for every root `s ∈ K` of `f`, and
-`p r ∈ ℚ` for every `r ∈ K` with `p' r = 0`.
+`p r ∈ ℚ` for every `r ∈ K` with `p' r = 0`; here `K` is any integral domain over `ℚ`, for
+instance a field over `ℚ`.
 
 This is the induction in the proof of Lemma 3.5 in B. Köck, *Belyi's theorem revisited*,
 Beitr. Algebra Geom. 45 (2004), no. 1, 253–265, pp. 262–263, run on the degree of `f`. -/
-theorem exists_natDegree_pos_aeval_mem_range_of_aeval_eq_zero (f : ℚ[X]) (hf : f ≠ 0) :
+theorem exists_natDegree_pos_aeval_mem_range_of_aeval_eq_zero [IsDomain K] (f : ℚ[X])
+    (hf : f ≠ 0) :
     ∃ p : ℚ[X], 0 < p.natDegree ∧
       (∀ s : K, aeval s f = 0 → aeval s p ∈ Set.range (algebraMap ℚ K)) ∧
       ∀ r : K, aeval r (derivative p) = 0 → aeval r p ∈ Set.range (algebraMap ℚ K) := by
@@ -104,8 +107,12 @@ theorem exists_natDegree_pos_aeval_mem_range_of_aeval_eq_zero (f : ℚ[X]) (hf :
       · refine ⟨-f.coeff 0 / f.coeff 1, ?_⟩
         have ha' : algebraMap ℚ K (f.coeff 1) ≠ 0 :=
           (FaithfulSMul.algebraMap_eq_zero_iff ℚ K).not.mpr ha
-        rw [map_div₀, map_neg, div_eq_iff ha']
-        linear_combination -hs
+        have hQ : f.coeff 1 * (-f.coeff 0 / f.coeff 1) = -f.coeff 0 := by field_simp
+        have hq : algebraMap ℚ K (f.coeff 1) * algebraMap ℚ K (-f.coeff 0 / f.coeff 1) =
+            -algebraMap ℚ K (f.coeff 0) := by
+          rw [← map_mul, hQ, map_neg]
+        apply mul_left_cancel₀ ha'
+        linear_combination hq - hs
     · intro r hr
       simp at hr
   · have hd : derivative f ≠ 0 := fun h0 => by
@@ -129,17 +136,18 @@ theorem exists_natDegree_pos_aeval_mem_range_of_aeval_eq_zero (f : ℚ[X]) (hf :
       · exact hp₂S _ (hg r hr)
       · exact hp₂C _ hr
 
-/-- **Köck's Lemma 3.5, in any field over `ℚ`.** Let `K` be a field with an algebra structure
-over `ℚ` and `S ⊆ K` a finite set of elements algebraic over `ℚ`. Then there is a nonconstant
-polynomial `p ∈ ℚ[X]` such that `p s ∈ ℚ` for every `s ∈ S` and `p r ∈ ℚ` for every `r ∈ K` with
-`p' r = 0`.
+/-- **Köck's Lemma 3.5, in any integral domain over `ℚ`.** Let `K` be an integral domain (for
+instance a field) with an algebra structure over `ℚ` and `S ⊆ K` a finite set of elements
+algebraic over `ℚ`. Then there is a nonconstant polynomial `p ∈ ℚ[X]` such that `p s ∈ ℚ` for
+every `s ∈ S` and `p r ∈ ℚ` for every `r ∈ K` with `p' r = 0`.
 
 B. Köck, *Belyi's theorem revisited*, Beitr. Algebra Geom. 45 (2004), no. 1, 253–265,
 Lemma 3.5 and its proof, pp. 262–263: "Let S be a finite subset of Q̄. Then there is a
 non-constant polynomial p ∈ Q[z] such that p(S) and the critical values of p : P¹_C → P¹_C lie
 in Q ∪ {∞}." With `K = ℂ` the zeros of `p'` in `K` are Köck's critical points other than `∞`;
 `exists_natDegree_pos_aeval_mem_range_algebraicClosure` is the case `K = Q̄`. -/
-theorem exists_natDegree_pos_aeval_mem_range_of_isAlgebraic (S : Set K) (hS : S.Finite)
+theorem exists_natDegree_pos_aeval_mem_range_of_isAlgebraic [IsDomain K] (S : Set K)
+    (hS : S.Finite)
     (halg : ∀ s ∈ S, IsAlgebraic ℚ s) :
     ∃ p : ℚ[X], 0 < p.natDegree ∧
       (∀ s ∈ S, aeval s p ∈ Set.range (algebraMap ℚ K)) ∧
@@ -198,15 +206,31 @@ p. 263). -/
 theorem belyiPolynomial_eval_one (hn : 0 < n) : (belyiPolynomial m n).eval 1 = 0 := by
   simp [belyiPolynomial, hn.ne']
 
-/-- `q₁ (m / (m + n)) = 1` for positive `m` and `n`, where `q₁ = c z ^ m (1 - z) ^ n` and
-`c = (m + n) ^ (m + n) / (m ^ m n ^ n)`
-(B. Köck, *Belyi's theorem revisited*, Beitr. Algebra Geom. 45 (2004), proof of Lemma 3.6,
-p. 263). -/
-theorem belyiPolynomial_eval_div (hm : 0 < m) (hn : 0 < n) :
+/-- `q₁ (m / (m + n)) = 1` for all natural numbers `m` and `n`, where
+`q₁ = c z ^ m (1 - z) ^ n` and `c = (m + n) ^ (m + n) / (m ^ m n ^ n)` (with `0 ^ 0 = 1`; for
+`m = n = 0` both sides are `1`). The case of positive `m` and `n` is the one in
+B. Köck, *Belyi's theorem revisited*, Beitr. Algebra Geom. 45 (2004), proof of Lemma 3.6,
+p. 263. -/
+theorem belyiPolynomial_eval_div :
     (belyiPolynomial m n).eval ((m : ℚ) / (m + n)) = 1 := by
-  have hm' : (m : ℚ) ≠ 0 := by exact_mod_cast hm.ne'
-  have hn' : (n : ℚ) ≠ 0 := by exact_mod_cast hn.ne'
-  have hmn : (m + n : ℚ) ≠ 0 := by positivity
+  by_cases hmn : (m + n : ℚ) = 0
+  · have hm0 : m = 0 := by
+      have : (m : ℚ) = 0 := by linarith [(Nat.cast_nonneg m : (0 : ℚ) ≤ m),
+        (Nat.cast_nonneg n : (0 : ℚ) ≤ n)]
+      exact_mod_cast this
+    have hn0 : n = 0 := by
+      have : (n : ℚ) = 0 := by linarith [(Nat.cast_nonneg m : (0 : ℚ) ≤ m),
+        (Nat.cast_nonneg n : (0 : ℚ) ≤ n)]
+      exact_mod_cast this
+    subst hm0; subst hn0
+    simp [belyiPolynomial]
+  have hpow : ∀ k : ℕ, ((k : ℚ) ^ k) ≠ 0 := fun k => by
+    rcases Nat.eq_zero_or_pos k with rfl | hk
+    · simp
+    · positivity
+  have hm' := hpow m
+  have hn' := hpow n
+  have hmn' : ((m + n : ℚ)) ^ (m + n) ≠ 0 := pow_ne_zero _ hmn
   have h1 : 1 - (m : ℚ) / (m + n) = n / (m + n) := by field_simp; ring
   simp only [belyiPolynomial, eval_mul, eval_C, eval_pow, eval_X, eval_sub, eval_one, h1,
     div_pow]
@@ -238,20 +262,43 @@ theorem derivative_belyiPolynomial (hm : 0 < m) (hn : 0 < n) :
         (1 - X) ^ (n - 1) * (C ((m : ℚ) + n) * X - C (m : ℚ)) :=
   derivative_C_mul_X_pow_mul_one_sub_X_pow m n _ hm hn
 
-/-- **The zeros of `q₁'`.** For positive `m` and `n`, every zero `r` of the derivative of
-`q₁ = c z ^ m (1 - z) ^ n` in a field `K` over `ℚ` is `0`, `1` or `m / (m + n)`.
+/-- **The zeros of `q₁'`.** For natural numbers `m` and `n` with `m + n > 0`, every zero `r` of
+the derivative of `q₁ = c z ^ m (1 - z) ^ n` in an integral domain `K` over `ℚ` is `0`, `1` or
+`m / (m + n)`. For `m = 0` every such zero is `1`, and for `n = 0` it is `0`.
 
-B. Köck, *Belyi's theorem revisited*, Beitr. Algebra Geom. 45 (2004), no. 1, 253–265, proof of
-Lemma 3.6, p. 263. -/
-theorem eq_of_aeval_derivative_belyiPolynomial_eq_zero {K : Type*} [Field K] [Algebra ℚ K]
-    (hm : 0 < m) (hn : 0 < n) {r : K}
+The case of positive `m` and `n`, with `K` a field, is the one in B. Köck, *Belyi's theorem
+revisited*, Beitr. Algebra Geom. 45 (2004), no. 1, 253–265, proof of Lemma 3.6, p. 263. -/
+theorem eq_of_aeval_derivative_belyiPolynomial_eq_zero {K : Type*} [CommRing K] [IsDomain K]
+    [Algebra ℚ K] (hmn : 0 < m + n) {r : K}
     (hr : aeval r (derivative (belyiPolynomial m n)) = 0) :
     r = 0 ∨ r = 1 ∨ r = algebraMap ℚ K ((m : ℚ) / (m + n)) := by
-  have hm' : (m : ℚ) ≠ 0 := by exact_mod_cast hm.ne'
-  have hn' : (n : ℚ) ≠ 0 := by exact_mod_cast hn.ne'
+  have hcast : ∀ k : ℕ, 0 < k → (k : K) ≠ 0 := fun k hk => by
+    have h := (FaithfulSMul.algebraMap_eq_zero_iff ℚ K).not.mpr
+      (by exact_mod_cast hk.ne' : (k : ℚ) ≠ 0)
+    rwa [map_natCast] at h
+  rcases Nat.eq_zero_or_pos m with rfl | hm
+  · have hn : 0 < n := by omega
+    have hnQ : ((n : ℚ) ^ n) ≠ 0 := by positivity
+    have hb : belyiPolynomial 0 n = (1 - X) ^ n := by
+      simp [belyiPolynomial, hnQ]
+    rw [hb, derivative_pow] at hr
+    have hnK := hcast n hn
+    simp only [map_mul, map_natCast, map_pow, map_sub, map_one, aeval_X,
+      derivative_one, derivative_X, zero_sub, map_neg, mul_neg, mul_one, neg_eq_zero,
+      mul_eq_zero, hnK, false_or, pow_eq_zero_iff', sub_eq_zero] at hr
+    exact Or.inr (Or.inl hr.1.symm)
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · have hmQ : ((m : ℚ) ^ m) ≠ 0 := by positivity
+    have hb : belyiPolynomial m 0 = X ^ m := by
+      simp [belyiPolynomial, hmQ]
+    rw [hb, derivative_X_pow] at hr
+    have hmK := hcast m hm
+    simp only [map_mul, map_natCast, map_pow, aeval_X, mul_eq_zero, hmK, false_or,
+      pow_eq_zero_iff'] at hr
+    exact Or.inl hr.1
   have hc : ((m + n : ℚ) ^ (m + n)) / ((m : ℚ) ^ m * (n : ℚ) ^ n) ≠ 0 := by positivity
+  have hmnQ : (m : ℚ) + n ≠ 0 := by positivity
   have hmnK : (m : K) + n ≠ 0 := by
-    have hmnQ : (m : ℚ) + n ≠ 0 := by positivity
     have h := (FaithfulSMul.algebraMap_eq_zero_iff ℚ K).not.mpr hmnQ
     rwa [map_add, map_natCast, map_natCast] at h
   rw [derivative_belyiPolynomial m n hm hn] at hr
@@ -262,19 +309,24 @@ theorem eq_of_aeval_derivative_belyiPolynomial_eq_zero {K : Type*} [Field K] [Al
   · exact Or.inl hr
   · exact Or.inr (Or.inl hr.symm)
   · refine Or.inr (Or.inr ?_)
-    rw [map_div₀, map_add, map_natCast, map_natCast, eq_div_iff hmnK]
+    have hq : algebraMap ℚ K ((m : ℚ) / (m + n)) * ((m : K) + n) = m := by
+      rw [show ((m : K) + n) = algebraMap ℚ K ((m : ℚ) + n) by simp, ← map_mul,
+        div_mul_cancel₀ _ hmnQ, map_natCast]
+    apply mul_right_cancel₀ hmnK
     rw [map_add, map_natCast, map_natCast] at hr
-    linear_combination hr
+    linear_combination hr - hq
 
 /-- **Values and derivative of the polynomial `c z ^ m (1 - z) ^ n`.** Let `m` and `n` be
 positive integers, `c = (m + n) ^ (m + n) / (m ^ m n ^ n)` and `q₁ = c z ^ m (1 - z) ^ n ∈ ℚ[z]`.
 Then `q₁ (0) = q₁ (1) = 0`, `q₁ (m / (m + n)) = 1`,
-`q₁' = -c z ^ (m - 1) (1 - z) ^ (n - 1) ((m + n) z - m)`, and every zero of `q₁'` in a field `K`
-over `ℚ` lies in `{0, 1, m / (m + n)}`.
+`q₁' = -c z ^ (m - 1) (1 - z) ^ (n - 1) ((m + n) z - m)`, and every zero of `q₁'` in an integral
+domain `K` over `ℚ` lies in `{0, 1, m / (m + n)}`.
 
 B. Köck, *Belyi's theorem revisited*, Beitr. Algebra Geom. 45 (2004), no. 1, 253–265, proof of
-Lemma 3.6, p. 263; Köck gives `q₁'` up to a constant, which is `-c`. -/
-theorem belyiPolynomial_spec (K : Type*) [Field K] [Algebra ℚ K] (hm : 0 < m) (hn : 0 < n) :
+Lemma 3.6, p. 263, is the case where `K` is a field; Köck gives `q₁'` up to a constant, which is
+`-c`. -/
+theorem belyiPolynomial_spec (K : Type*) [CommRing K] [IsDomain K] [Algebra ℚ K] (hm : 0 < m)
+    (hn : 0 < n) :
     (belyiPolynomial m n).eval 0 = 0 ∧ (belyiPolynomial m n).eval 1 = 0 ∧
       (belyiPolynomial m n).eval ((m : ℚ) / (m + n)) = 1 ∧
       derivative (belyiPolynomial m n) =
@@ -283,8 +335,8 @@ theorem belyiPolynomial_spec (K : Type*) [Field K] [Algebra ℚ K] (hm : 0 < m) 
       ∀ r : K, aeval r (derivative (belyiPolynomial m n)) = 0 →
         r = 0 ∨ r = 1 ∨ r = algebraMap ℚ K ((m : ℚ) / (m + n)) :=
   ⟨belyiPolynomial_eval_zero m n hm, belyiPolynomial_eval_one m n hn,
-    belyiPolynomial_eval_div m n hm hn, derivative_belyiPolynomial m n hm hn,
-    fun _ hr => eq_of_aeval_derivative_belyiPolynomial_eq_zero m n hm hn hr⟩
+    belyiPolynomial_eval_div m n, derivative_belyiPolynomial m n hm hn,
+    fun _ hr => eq_of_aeval_derivative_belyiPolynomial_eq_zero m n (by omega) hr⟩
 
 end BelyiPolynomial
 

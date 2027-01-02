@@ -14,17 +14,25 @@ with $\psi$ recovered from $\langle \psi \rangle = \langle f(\varphi) \rangle$ a
 
 ## Depends on
 
+- [Derivative of a function of one real variable at a point](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivatives-of-functions-of-one-variable/a-derivative-vector-at-a-point.md)
+- [Mean over one period](../../../../Analysis/ordinary-differential-equations/dependence-on-initial-data/period-mean.md)
 - [Normed vector space](../../../../Analysis/banach-spaces/normed-spaces/normed-space.md)
 - [Complete uniform space](../../../../Topology/uniform-spaces/complete-space.md)
 - [Real-analytic functions on open subsets of $\mathbb{R}^n$](../../../../Analysis/potential-theory/regularity-of-harmonic-functions/real-analytic-function.md)
 
 ## Proof depends on
 
-None.
+- [Integral of a derivative on an ordered interval](../../../../Analysis/real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
+- [Derivative of an interval integral with respect to its upper endpoint](../../../../Analysis/real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md)
+- [Fourier coefficient identity for a periodic function and its derivative at nonzero frequencies](../../../../Analysis/harmonic-analysis/fourier-series/absolutely-convergent-fourier-series/fourier-coeff-on-eq-of-has-deriv-at.md)
+- [Uniqueness of a continuous periodic function from its Fourier coefficients on one period](../../../../Analysis/harmonic-analysis/fourier-series/fourier-coefficients/uniqueness-of-fourier-coefficients/eq-zero-of-fourier-coeff-on-eq-zero.md)
 
 ## Expansion
 
+- Existence and uniqueness of a zero-average $2\pi$-periodic antiderivative $D^{-1}h$ for each continuous $2\pi$-periodic $h$ of mean zero, with $D^{-1}h \in \mathcal{F}_0$ whenever $h \in \mathcal{F}_0$.
+- Closure of $\mathcal{F}$ under pointwise multiplication.
 - Prove that $D^2 + \kappa D$ is invertible on $\mathcal{F}_0$ and satisfies $(D^2 + \kappa D)^{-1} = (D^2 - \kappa^2 \mathrm{I})^{-1}(\mathrm{I} - \kappa D^{-1})$ (Arioli and Koch 2015, Section 2.1, Equations (2.6)–(2.7)).
+  The required bijections for both second-order operators are from $\{u \in \mathcal{F}_0 : Du, D^2u \in \mathcal{F}_0\}$ onto $\mathcal{F}_0$, including when $\kappa = 0$.
 
 ## Sources
 

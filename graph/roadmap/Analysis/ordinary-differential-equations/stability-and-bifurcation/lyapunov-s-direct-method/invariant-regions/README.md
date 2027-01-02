@@ -4,6 +4,10 @@
 
 - [Linear invariants](linear-invariant-of-has-deriv-at.md)
 
+## Nonlinear characteristic invariants
+
+- [Logarithmic first integrals of a planar characteristic center and saddle](logarithmic-invariants-of-planar-characteristics.md)
+
 ## B. Mass-action kinetics and the boundary sign
 
 - [Mass-action vector field](mass-action-field.md)
@@ -19,6 +23,8 @@
 - [Scalar exponential solution](scalar-exp-solution.md)
 - [Diagonal linear system](diagonal-exp-solution.md)
 
-## Planar first integrals
+## First integrals
+
+- [First integrals from a vanishing Lie derivative](first-integrals-from-a-vanishing-lie-derivative.md)
 
 - [Planar first integrals by integrating factors](planar-first-integrals-by-integrating-factors/README.md)

@@ -146,13 +146,39 @@ noncomputable def replacementMatrix (p : Finset V → V → V → ℝ) :
     Matrix (Finset V) (Finset V) ℝ :=
   Matrix.of fun S T => ∑ u, ∑ v, p S u v * if replace S u v = T then 1 else 0
 
--- The weight of the pair `(u, v)` under Bd updating with mutant birth parameter `r`: `u` is chosen
--- to reproduce with weight `f_S(u) / ∑_w f_S(w)` and `v` with weight `w_uv / ∑_l w_ul`.
+/-- **Weight of a replacement under Bd updating.** On the weighted graph $W$, with mutants of birth
+parameter $r$ occupying $S$ and wild types of birth parameter $1$, the weight of the pair $(u, v)$
+is $\frac{f_S(u)}{\sum_w f_S(w)} \cdot \frac{w_{uv}}{\sum_l w_{ul}}$: the vertex $u$ is chosen to
+reproduce with weight $f_S(u) / \sum_w f_S(w)$, where $f_S(u) = r$ for $u \in S$ and $f_S(u) = 1$
+otherwise, and the vertex $v$ with weight $w_{uv} / \sum_l w_{ul}$.
+
+As on the page, $W$ is any real matrix and $r$ any real number, with division by $0$ read as $0$.
+
+Source: as defined on the repository page `bd-matrix.md` in the folder
+`evolutionary-dynamics-on-graphs/` of
+`graph/roadmap/Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models/`
+`moran-processes-and-fixation-on-graphs/`, which credits [S. Yagoobi, N. Sharma and A. Traulsen,
+*Categorizing update mechanisms for graph-structured metapopulations*][yagoobi2023categorizing]
+(Appendix A.1 and Appendix A.2, Eqs. (A.5)–(A.6) (the transition probabilities of the mutant count))
+(not read; unverified). -/
 noncomputable def bdWeight (W : Matrix V V ℝ) (r : ℝ) (S : Finset V) (u v : V) : ℝ :=
   fitness r S u / (∑ w, fitness r S w) * (W u v / ∑ l, W u l)
 
--- The weight of the pair `(u, v)` under Db updating with mutant death parameter `t`: `v` is chosen
--- to die with weight `d_S(v) / ∑_w d_S(w)` and `u` with weight `w_vu / ∑_l w_vl`.
+/-- **Weight of a replacement under Db updating.** On the weighted graph $W$, with mutants of death
+parameter $t$ occupying $S$ and wild types of death parameter $1$, the weight of the pair $(u, v)$
+is $\frac{d_S(v)}{\sum_w d_S(w)} \cdot \frac{w_{vu}}{\sum_l w_{vl}}$: the vertex $v$ is chosen to
+die with weight $d_S(v) / \sum_w d_S(w)$, where $d_S(v) = t$ for $v \in S$ and $d_S(v) = 1$
+otherwise, and the vertex $u$ with weight $w_{vu} / \sum_l w_{vl}$.
+
+As on the page, $W$ is any real matrix and $t$ any real number, with division by $0$ read as $0$.
+
+Source: as defined on the repository page `db-matrix.md` in the folder
+`evolutionary-dynamics-on-graphs/` of
+`graph/roadmap/Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models/`
+`moran-processes-and-fixation-on-graphs/`, which credits [S. Yagoobi, N. Sharma and A. Traulsen,
+*Categorizing update mechanisms for graph-structured metapopulations*][yagoobi2023categorizing]
+(Appendix A.1 and Appendix A.2, Eqs. (A.7)–(A.8) (the transition probabilities of the mutant count))
+(not read; unverified). -/
 noncomputable def dbWeight (W : Matrix V V ℝ) (t : ℝ) (S : Finset V) (u v : V) : ℝ :=
   fitness t S v / (∑ w, fitness t S w) * (W v u / ∑ l, W v l)
 
@@ -208,8 +234,17 @@ fixation probability `ϕ(n)`). -/
 noncomputable def fixationProbFrom (P : Matrix (Finset V) (Finset V) ℝ) (S : Finset V) : ℝ :=
   limUnder atTop fun n => (P ^ n) S univ
 
--- The weights of the graph on `{0, 1, 2, 3}` with the two disjoint unit-weight edges `{0, 1}` and
--- `{2, 3}`: `w_01 = w_10 = w_23 = w_32 = 1`, and all other weights `0`.
+/-- **Two disjoint unit-weight edges.** The weights of the graph on the vertices $0, 1, 2, 3$ with
+the two disjoint unit-weight edges $\{0, 1\}$ and $\{2, 3\}$:
+$w_{01} = w_{10} = w_{23} = w_{32} = 1$, and all other weights are $0$.
+
+Source: as defined on the repository page
+`birth-death-and-death-birth-fixation-on-regular-weighted-graphs.md` in the folder
+`update-mechanisms-on-graph-structured-metapopulations/` of
+`graph/roadmap/Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models/`
+`moran-processes-and-fixation-on-graphs/evolutionary-dynamics-on-graphs/`, which credits
+[S. Yagoobi, N. Sharma and A. Traulsen, *Categorizing update mechanisms for graph-structured
+metapopulations*][yagoobi2023categorizing] (not read; unverified). -/
 def twoEdges : Matrix (Fin 4) (Fin 4) ℝ :=
   !![0, 1, 0, 0; 1, 0, 0, 0; 0, 0, 0, 1; 0, 0, 1, 0]
 

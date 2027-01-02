@@ -20,17 +20,14 @@ where words whose second component represents $0$ (including the empty word) con
 ## Depends on
 
 - [Encoded NFA](../../../decision-procedures/encoded-finite-automata/encoded-nfa.md)
+- [Language of an encoded NFA](../../../decision-procedures/encoded-finite-automata/language-2.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Whether a two-tape automaton accepts a word paired with a cyclic shift is undecidable](shifted-words-accepted-by-automata.md)
-
-## Expansion
-
-Item 1 reuses the construction for the problem whether an automaton over pairs accepts a word $x c^n \times c^n x$: after renaming the letters of $\Gamma$ as the digits $1, \dots, \ell$ and $c$ as $0$, and taking $k = \ell + 1$, an accepted word
-represents a power of $k$ exactly when it has the form $x 0^n \times 0^n x$. Both rest on the undecidability of the problem whether a length-preserving string rewriting system rewrites $a^n$ into $b^n$ for some $n \ge 1$ (Lemma 1 of the source).
-Item 2 recodes all words over $\{0, 1\}$ by the morphism $c \mapsto 0^{m+1}$, $a_i \mapsto 1^i 0^{m-i} 1$, which removes the dependence of the base on the alphabet. A good expansion links a page for the recoding of words over $\{0, 1\}$ that gives item 2, in addition to the linked theorem.
+- [Rewriting one letter power into another is undecidable](rewrite-power.md)
+- [A regular language encoding derivations by a shift](rewrite-power-shift-language.md)
+- [Binary recoding of a shift marker](binary-recoding-of-a-shift-marker.md)
 
 ## Sources
 

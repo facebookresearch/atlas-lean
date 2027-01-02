@@ -18,13 +18,11 @@ As $x\uparrow b$ the circles tend either to a circle of positive radius or to a 
 
 ## Proof depends on
 
+- [Sturm–Liouville initial data at an interior point](../sturm-liouville-dirichlet-problem/boundary-data-for-sturm-liouville-operators/initial-data-at-an-interior-point.md): with $g=0$. Real data at $c$ give a normalized pair, and by uniqueness the pair spans the solution space.
+- [Lagrange identity on an interior subinterval](../sturm-liouville-dirichlet-problem/boundary-data-for-sturm-liouville-operators/interior-lagrange-identity-in-quasi-derivatives.md): on $[c,x]$ with $f=g=u$ and $\tau u=zu$.
 - [Fundamental theorem of calculus for absolutely continuous functions](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md): the Lagrange identity on $[c,x]$ gives $[u]_x-[u]_c=\int_c^x |u|^2 r$. In the first-order equations the derivative of $W(u,\bar u)$ is $(z-\bar z)r|u|^2$ almost everywhere, fixing the sign even when $\Im z<0$. In particular $[u_1]_x>0$: were the integral zero, continuity and $r>0$ would give $u_1=0$ throughout the subinterval, contradicting the normalized determinant. Thus a nonzero solution with zero bracket at $x$ cannot be a multiple of $u_1$; up to scaling it has the stated coefficient form.
 - [Linearly independent family](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/linear-independent.md): write $A=[u_1]_x$, $D=[u_2]_x$ and $B=W_x(u_2,\bar u_1)/(z-\bar z)$. The bracket of $u_2+m u_1$ is $A|m|^2+2\Re(\bar m B)+D$. Expanding the two-by-two determinants gives $|W_x(u_2,\bar u_1)|^2+W_x(u_1,\bar u_1)W_x(u_2,\bar u_2)=|W_x(u_1,u_2)|^2=1$. Hence $|B|^2-AD=1/|z-\bar z|^2$. Completing the square writes the bracket as $A(|m-M_x|^2-R_x^2)$. Distinct coefficients give linearly independent solutions because the pair is fundamental.
 - [Monotone convergence theorem](../../../../MeasureTheory/integration/monotone-convergence-theorem/monotone-convergence-integrals.md): the closed disks are the sublevel sets of the bracket at zero. They shrink with increasing $x$, since each solution’s bracket increases. Disk containment gives $|M_y-M_x|\le R_x-R_y$ for $c<x<y<b$, so the centers converge with the radii. If all solutions are square integrable, $[u_1]_x$ increases to a finite positive limit and the radius does not vanish. Conversely a positive limiting radius leaves two distinct coefficients in the limiting disk. For each, $\int_c^x|u_2+mu_1|^2r\le-[u_2+mu_1]_c$ at every cut; passage to $b$ gives square integrability. Their independence then gives it for the full solution space. This proves the alternative in its square-integrability form.
-
-## Expansion
-
-Attach the weighted Lagrange identity on compact interior intervals for locally integrable Sturm–Liouville coefficients (Teschl, §9.1, (9.4), printed p. 218), the proof input specified in Problem 9.9.
 
 ## Sources
 

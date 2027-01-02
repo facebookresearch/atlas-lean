@@ -102,19 +102,20 @@ theorem ownership_management_separation (vF vM B c k : ℝ)
             professionalWelfare vM k w' φbar m' ≤ professionalWelfare vM k w φbar m) ∧
           ∀ α' ∈ Set.Icc (0 : ℝ) 1, ∀ φ ∈ Set.Icc (0 : ℝ) φbar,
             familyWelfare α' vF B φ < professionalWelfare vM k w φbar m) := by
+  have _ := hproductive
   -- Lemma 1: family management gives `vF + B`.
   have hfamily : ∀ φbar ∈ Set.Icc (0 : ℝ) 1, ∀ α' ∈ Set.Icc (0 : ℝ) 1,
       ∀ φ ∈ Set.Icc (0 : ℝ) φbar, familyWelfare α' vF B φ = vF + B :=
     fun φbar hφbar α' hα' φ hφ =>
-      ((founderManagement_payoffs_and_monitoring α' vF vM B c k 0 φbar hα' hφbar hk hproductive
-        hparameters).2.2.1 φ hφ).2.2
+      ((founderManagement_payoffs_and_monitoring α' vF vM B c k 0 φbar hα' hφbar hk).2.2.1 φ
+        hφ).2.2
   -- Under a professional manager, participation caps the founder's welfare at `vM - c`.
   have hcap : ∀ φbar ∈ Set.Icc (0 : ℝ) 1, ∀ α ∈ Set.Icc (0 : ℝ) 1, ∀ w : ℝ,
       ∀ m ∈ Set.Icc (0 : ℝ) φbar, managerParticipates vM c w φbar m →
         professionalWelfare vM k w φbar m ≤ vM - c := by
     intro φbar hφbar α hα w m hm hpart
-    have hiff := ((founderManagement_payoffs_and_monitoring α vF vM B c k w φbar hα hφbar hk
-      hproductive hparameters).2.2.2.2.1 m hm).1 hvM.le
+    have hiff := ((founderManagement_payoffs_and_monitoring α vF vM B c k w φbar hα hφbar
+      hk).2.2.2.2.1 m hm).1 hvM.le
     have hc' := hiff.mp hpart
     have hcost : 0 ≤ k * m ^ 2 / 2 := by positivity
     have he : professionalWelfare vM k w φbar m =

@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Data.Finset.Lattice.Fold
 public import Mathlib.Data.Fintype.EquivFin
 public import Mathlib.Order.Filter.Extr
@@ -40,6 +41,8 @@ minimum.
   least-core linear program, whose optimal payoff vectors are the least core; the strong `t`-core
   is nonempty exactly when `t` is at least the least-core value; and the core is nonempty exactly
   when the least-core value is at most `0`.
+* `leastCore_linearProgram_csInf`: the infimum of the largest excess is attained and gives
+  these conclusions without assuming a minimum.
 
 The declarations keep the names under which `WantedExt` stated `largestExcess` and `leastCore`.
 
@@ -295,5 +298,34 @@ theorem leastCore_linearProgram (v : CoopGame Player) (hcard : 2 ≤ Fintype.car
             linarith
     rw [← h3 0]
     exact ⟨fun ⟨x, hx⟩ => ⟨x, (hcore0 x).mp hx⟩, fun ⟨x, hx⟩ => ⟨x, (hcore0 x).mpr hx⟩⟩
+
+/-- **Least-core linear program with attained optimum.** For a normalized real worth game $v$ on
+a finite set $N$ of at least two players, let $x(S)$ be the sum of the real payoffs in $S$.
+Among vectors with $x(N) = v(N)$, the infimum $\varepsilon_0$ of the largest excess
+$v(S) - x(S)$ over nonempty proper coalitions is attained. It is the least real slack $t$
+for which such a vector satisfies $x(S) + t \ge v(S)$ for all these coalitions. The vectors
+feasible at $\varepsilon_0$ form the least core. The strong $t$-core is nonempty exactly when
+$\varepsilon_0 \le t$, and the ordinary core exactly when $\varepsilon_0 \le 0$.
+
+Derived here from attainment and `leastCore_linearProgram`.
+
+Sources: Benedek, Fliege and Nguyen, *Finding and verifying the nucleolus of cooperative games*,
+Mathematical Programming 190 (2021), §§1 and 2.1, pp. 136, 138 (not read; unverified);
+Li and Conitzer, *Cooperative Game Solution Concepts That Maximize Stability under Noise*,
+AAAI 2015, Definition 1, pp. 979–980 (not read; unverified). -/
+theorem leastCore_linearProgram_csInf (v : CoopGame Player) (hcard : 2 ≤ Fintype.card Player) :
+    let ε₀ := sInf (largestExcess v hcard '' preimputations v)
+    let feasible (x : Player → ℝ) (t : ℝ) := ∑ i, x i = v.charFun Set.univ ∧
+      ∀ S ∈ properCoalitions, v.charFun (S : Set Player) ≤ ∑ i ∈ S, x i + t
+    IsLeast (largestExcess v hcard '' preimputations v) ε₀ ∧
+    IsLeast {t | ∃ x, feasible x t} ε₀ ∧
+    (∀ x, feasible x ε₀ ↔ x ∈ (leastCore v hcard).1) ∧
+    (∀ t : ℝ, (strongEpsilonCore v t).Nonempty ↔ ε₀ ≤ t) ∧
+    ((∃ x, BondarevaShapleyWanted.IsCoreAllocation v x) ↔ ε₀ ≤ 0) := by
+  obtain ⟨x, hx, hmin⟩ := (exists_isMinOn_largestExcess v hcard).1
+  have hleast : IsLeast (largestExcess v hcard '' preimputations v) (largestExcess v hcard x) :=
+    ⟨⟨x, hx, rfl⟩, by rintro _ ⟨y, hy, rfl⟩; exact hmin hy⟩
+  rw [hleast.csInf_eq]
+  exact ⟨hleast, leastCore_linearProgram v hcard hleast⟩
 
 end MathlibExt.GameTheory.LeastCoreWanted

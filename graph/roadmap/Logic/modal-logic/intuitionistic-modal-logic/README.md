@@ -8,6 +8,7 @@ Constructive K (CK) and Intuitionistic K (IK) extend [intuitionistic proposition
 - [Hilbert derivability in CK and its axiom extensions](ck-derivability.md)
 - [Hilbert derivability in IK](ik-derivability.md)
 - [The box-only Hilbert system](ck-box-derivability.md)
+- [Derivability from hypotheses in the box-only system](ck-box-derivability-from-hypotheses.md)
 
 ## Birelational semantics
 
@@ -29,6 +30,9 @@ Constructive K (CK) and Intuitionistic K (IK) extend [intuitionistic proposition
 
 ## Box-only theorems
 
+- [Deduction theorem for the box-only system](ck-box-deduction-theorem.md)
+- [The box-only system is closed under the intuitionistic sequent rules](ck-box-sequent-rules.md)
+- [Boxing the hypotheses and the conclusion in the box-only system](ck-box-boxed-hypotheses.md)
 - [Conservativity of CK over the box-only system](ck-box-conservativity.md)
 - [Conservativity over the box-only system](box-fragment-conservativity.md)
 

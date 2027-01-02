@@ -9,11 +9,11 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
+import MathlibExt.Analysis.Complex.LogOnBall
+import MathlibExt.NumberTheory.RobinCriterion.MellinTail
 import Mathlib.Analysis.Complex.BorelCaratheodory
 import Mathlib.Analysis.Complex.Hadamard
-import Mathlib.Analysis.Complex.HasPrimitives
 import Mathlib.Analysis.MeanInequalities
-import Mathlib.Analysis.MellinTransform
 import Mathlib.Analysis.PSeriesComplex
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
@@ -68,10 +68,6 @@ section PolynomialBound
 
 open MeasureTheory Filter Topology Asymptotics
 
-/-- The integral `∫_1^∞ {x} x^{-s-1} dx`. -/
-private noncomputable def fractIntegral (s : ℂ) : ℂ :=
-  ∫ x in Set.Ioi (1 : ℝ), ((Int.fract x : ℝ) : ℂ) * (x : ℂ) ^ (-(s + 1))
-
 /-- The integrand `{x} x^{-s-1}` is bounded by `x^{-re s - 1}` for `x > 0`. -/
 private theorem norm_fract_mul_le {s : ℂ} {x : ℝ} (hx : 0 < x) :
     ‖((Int.fract x : ℝ) : ℂ) * (x : ℂ) ^ (-(s + 1))‖ ≤ x ^ (-(s.re + 1)) := by
@@ -84,24 +80,17 @@ private theorem norm_fract_mul_le {s : ℂ} {x : ℝ} (hx : 0 < x) :
         exact (Int.fract_lt_one x).le
     _ = x ^ (-(s.re + 1)) := one_mul _
 
-/-- The integrand `{x} x^{-s-1}` is measurable. -/
-private theorem measurable_fract_mul (s : ℂ) :
-    Measurable (fun x : ℝ => ((Int.fract x : ℝ) : ℂ) * (x : ℂ) ^ (-(s + 1))) :=
-  (Complex.measurable_ofReal.comp measurable_fract).mul
-    (Complex.measurable_ofReal.pow_const _)
-
-/-- The integrand `{x} x^{-s-1}` is integrable on `(1, ∞)` for `re s > 0`. -/
-private theorem integrableOn_fract {s : ℂ} (hs : 0 < s.re) :
-    IntegrableOn (fun x : ℝ => ((Int.fract x : ℝ) : ℂ) * (x : ℂ) ^ (-(s + 1))) (Set.Ioi 1) := by
-  have hg : IntegrableOn (fun x : ℝ => x ^ (-(s.re + 1))) (Set.Ioi 1) :=
-    integrableOn_Ioi_rpow_of_lt (by linarith) one_pos
-  refine hg.mono' (measurable_fract_mul s).aestronglyMeasurable ?_
-  rw [ae_restrict_iff' measurableSet_Ioi]
-  exact Eventually.of_forall fun x hx => norm_fract_mul_le (lt_trans one_pos hx)
+/-- The function `{x} x^{-a}` is integrable on `(1, ∞)` for `a > 1`. -/
+private theorem integrableOn_fract_mul_rpow {a : ℝ} (ha : 1 < a) :
+    IntegrableOn (fun x : ℝ => Int.fract x * x ^ (-a)) (Set.Ioi 1) :=
+  (integrableOn_Ioi_rpow_of_lt (by linarith) one_pos).bdd_mul (c := 1)
+    measurable_fract.aestronglyMeasurable (Eventually.of_forall fun x => by
+      rw [Real.norm_of_nonneg (Int.fract_nonneg x)]
+      exact (Int.fract_lt_one x).le)
 
 /-- `‖∫_1^∞ {x} x^{-s-1} dx‖ ≤ 1 / re s` for `re s > 0`. -/
 private theorem norm_fractIntegral_le {s : ℂ} (hs : 0 < s.re) :
-    ‖fractIntegral s‖ ≤ 1 / s.re := by
+    ‖Robin.tailMellin Int.fract (s + 1)‖ ≤ 1 / s.re := by
   have hint : ∫ x in Set.Ioi (1 : ℝ), x ^ (-(s.re + 1)) = 1 / s.re := by
     rw [integral_Ioi_rpow_of_lt (by linarith) one_pos, Real.one_rpow]
     have : -(s.re + 1) + 1 = -s.re := by ring
@@ -113,8 +102,7 @@ private theorem norm_fractIntegral_le {s : ℂ} (hs : 0 < s.re) :
 
 /-- For `1 < re s`, `ζ₀(s) = 1 - s ∫_1^∞ {x} x^{-s-1} dx`. -/
 private theorem riemannZeta₀_eq_of_one_lt {s : ℂ} (hs : 1 < s.re) :
-    riemannZeta₀ s = 1 - s * fractIntegral s := by
-  have hs0 : 0 < s.re := lt_trans one_pos hs
+    riemannZeta₀ s = 1 - s * Robin.tailMellin Int.fract (s + 1) := by
   have hs1 : s ≠ 1 := by
     rintro rfl
     simp at hs
@@ -143,7 +131,9 @@ private theorem riemannZeta₀_eq_of_one_lt {s : ℂ} (hs : 1 < s.re) :
     rw [hsum, hpow, Complex.ofReal_sub]
     ring
   rw [hcongr, integral_sub (integrableOn_Ioi_cpow_of_lt (by simp; linarith) one_pos)
-    (integrableOn_fract hs0), integral_Ioi_cpow_of_lt (by simp; linarith) one_pos] at hL
+    (Robin.integrable_tailMellin measurable_fract
+      (integrableOn_fract_mul_rpow (show 1 < s.re + 1 by linarith)) (by simp)),
+    integral_Ioi_cpow_of_lt (by simp; linarith) one_pos] at hL
   rw [Complex.ofReal_one, Complex.one_cpow] at hL
   have hsub : s - 1 ≠ 0 := sub_ne_zero.mpr hs1
   have hsub' : -s + 1 ≠ 0 := by
@@ -152,7 +142,7 @@ private theorem riemannZeta₀_eq_of_one_lt {s : ℂ} (hs : 1 < s.re) :
     linear_combination -h
   have hz := riemannZeta_eq_inv_sub_add hs1
   rw [hz] at hL
-  unfold fractIntegral
+  unfold Robin.tailMellin
   have : riemannZeta₀ s = s * (-1 / (-s + 1) -
       ∫ x in Set.Ioi (1 : ℝ), ((Int.fract x : ℝ) : ℂ) * (x : ℂ) ^ (-(s + 1))) - (s - 1)⁻¹ := by
     rw [← hL]; ring
@@ -160,75 +150,28 @@ private theorem riemannZeta₀_eq_of_one_lt {s : ℂ} (hs : 1 < s.re) :
   field_simp
   ring
 
-/-- The integral as a Mellin transform. -/
-private theorem fractIntegral_eq_mellin (s : ℂ) :
-    fractIntegral s =
-      mellin (Set.indicator (Set.Ioi (1 : ℝ)) (fun x : ℝ => ((Int.fract x : ℝ) : ℂ))) (-s) := by
-  rw [mellin, fractIntegral]
-  have h : ∀ t : ℝ, (t : ℂ) ^ (-s - 1) •
-      Set.indicator (Set.Ioi (1 : ℝ)) (fun x : ℝ => ((Int.fract x : ℝ) : ℂ)) t =
-      Set.indicator (Set.Ioi (1 : ℝ))
-        (fun x : ℝ => ((Int.fract x : ℝ) : ℂ) * (x : ℂ) ^ (-(s + 1))) t := by
-    intro t
-    by_cases ht : t ∈ Set.Ioi (1 : ℝ)
-    · rw [Set.indicator_of_mem ht, Set.indicator_of_mem ht, smul_eq_mul, mul_comm,
-        show -s - 1 = -(s + 1) by ring]
-    · rw [Set.indicator_of_notMem ht, Set.indicator_of_notMem ht, smul_zero]
-  simp_rw [h]
-  rw [setIntegral_indicator measurableSet_Ioi, Set.Ioi_inter_Ioi, max_eq_right zero_le_one]
-
 /-- `s ↦ ∫_1^∞ {x} x^{-s-1} dx` is complex differentiable on `re s > 0`. -/
 private theorem differentiableAt_fractIntegral {s : ℂ} (hs : 0 < s.re) :
-    DifferentiableAt ℂ fractIntegral s := by
-  set F : ℝ → ℂ := Set.indicator (Set.Ioi (1 : ℝ)) (fun x : ℝ => ((Int.fract x : ℝ) : ℂ)) with hF
-  have hFle : ∀ x, ‖F x‖ ≤ 1 := by
-    intro x
-    by_cases hx : x ∈ Set.Ioi (1 : ℝ)
-    · rw [hF, Set.indicator_of_mem hx, Complex.norm_real, Real.norm_eq_abs,
-        abs_of_nonneg (Int.fract_nonneg x)]
-      exact (Int.fract_lt_one x).le
-    · rw [hF, Set.indicator_of_notMem hx, norm_zero]
-      exact zero_le_one
-  have hFmeas : Measurable F :=
-    (Complex.measurable_ofReal.comp measurable_fract).indicator measurableSet_Ioi
-  have hloc : LocallyIntegrableOn F (Set.Ioi (0 : ℝ)) := by
-    rw [locallyIntegrableOn_iff isOpen_Ioi.isLocallyClosed]
-    intro k _ hk
-    exact Measure.integrableOn_of_bounded hk.measure_lt_top.ne hFmeas.aestronglyMeasurable
-      (M := 1) (Eventually.of_forall fun x => hFle x)
-  have htop : F =O[atTop] fun x : ℝ => x ^ (-(0 : ℝ)) := by
-    refine IsBigO.of_bound 1 ?_
-    filter_upwards [eventually_gt_atTop (0 : ℝ)] with x hx
-    rw [neg_zero, Real.rpow_zero, norm_one, one_mul]
-    exact hFle x
-  have hbot : F =O[𝓝[>] (0 : ℝ)] fun x : ℝ => x ^ (-((-s).re - 1)) := by
-    refine EventuallyEq.trans_isBigO ?_ (isBigO_zero _ _)
-    filter_upwards [Ioo_mem_nhdsGT zero_lt_one] with t ht
-    rw [hF, Set.indicator_of_notMem (by simpa using ht.2.le)]
-  have hd : DifferentiableAt ℂ (mellin F) (-s) :=
-    mellin_differentiableAt_of_isBigO_rpow hloc htop (by simpa using hs) hbot
-      (sub_lt_self _ one_pos)
-  have hfun : fractIntegral = fun s => mellin F (-s) := by
-    funext s
-    exact fractIntegral_eq_mellin s
-  rw [hfun]
-  exact hd.comp s (by fun_prop)
+    DifferentiableAt ℂ (fun z => Robin.tailMellin Int.fract (z + 1)) s :=
+  (Robin.hasDerivAt_tailMellin measurable_fract
+    (integrableOn_fract_mul_rpow (show 1 < s.re / 2 + 1 by linarith))
+    (by simp; linarith)).differentiableAt.comp s (differentiableAt_id.add_const 1)
 
 /-- For `0 < re s`, `ζ₀(s) = 1 - s ∫_1^∞ {x} x^{-s-1} dx`. -/
 private theorem riemannZeta₀_eq {s : ℂ} (hs : 0 < s.re) :
-    riemannZeta₀ s = 1 - s * fractIntegral s := by
+    riemannZeta₀ s = 1 - s * Robin.tailMellin Int.fract (s + 1) := by
   set U : Set ℂ := {s : ℂ | 0 < s.re} with hU
   have hUo : IsOpen U := isOpen_lt continuous_const Complex.continuous_re
   have h1 : AnalyticOnNhd ℂ riemannZeta₀ U :=
     (differentiable_riemannZeta₀.differentiableOn).analyticOnNhd hUo
-  have h2 : AnalyticOnNhd ℂ (fun s => 1 - s * fractIntegral s) U := by
+  have h2 : AnalyticOnNhd ℂ (fun s => 1 - s * Robin.tailMellin Int.fract (s + 1)) U := by
     refine DifferentiableOn.analyticOnNhd ?_ hUo
     intro z hz
     exact ((differentiableAt_const _).sub
       (differentiableAt_id.mul (differentiableAt_fractIntegral hz))).differentiableWithinAt
   have hpre : IsPreconnected U := (convex_halfSpace_re_gt 0).isPreconnected
   have h2U : (2 : ℂ) ∈ U := by simp [hU]
-  have hev : riemannZeta₀ =ᶠ[𝓝 (2 : ℂ)] fun s => 1 - s * fractIntegral s := by
+  have hev : riemannZeta₀ =ᶠ[𝓝 (2 : ℂ)] fun s => 1 - s * Robin.tailMellin Int.fract (s + 1) := by
     have hopen : IsOpen {s : ℂ | 1 < s.re} := isOpen_lt continuous_const Complex.continuous_re
     filter_upwards [hopen.mem_nhds (show (1 : ℝ) < (2 : ℂ).re by simp)] with z hz
     exact riemannZeta₀_eq_of_one_lt hz
@@ -239,8 +182,8 @@ private theorem riemannZeta₀_eq {s : ℂ} (hs : 0 < s.re) :
 private theorem norm_riemannZeta_le {s : ℂ} (hs : 0 < s.re) (hs1 : s ≠ 1) :
     ‖riemannZeta s‖ ≤ 1 / ‖s - 1‖ + 1 + ‖s‖ / s.re := by
   rw [riemannZeta_eq_inv_sub_add hs1, riemannZeta₀_eq hs]
-  calc ‖(s - 1)⁻¹ + (1 - s * fractIntegral s)‖
-      ≤ ‖(s - 1)⁻¹‖ + (‖(1 : ℂ)‖ + ‖s * fractIntegral s‖) :=
+  calc ‖(s - 1)⁻¹ + (1 - s * Robin.tailMellin Int.fract (s + 1))‖
+      ≤ ‖(s - 1)⁻¹‖ + (‖(1 : ℂ)‖ + ‖s * Robin.tailMellin Int.fract (s + 1)‖) :=
         (norm_add_le _ _).trans (add_le_add le_rfl (norm_sub_le _ _))
     _ ≤ 1 / ‖s - 1‖ + (1 + ‖s‖ * (1 / s.re)) := by
         rw [norm_inv, norm_one, norm_mul, one_div]
@@ -252,69 +195,25 @@ end PolynomialBound
 
 section HolomorphicLogarithm
 
-/-- A nonvanishing holomorphic function on a disc has a holomorphic logarithm there: a
-primitive `g` of `f' / f` with `g c = log (f c)` and `exp ∘ g = f`. -/
-private theorem exists_log {f : ℂ → ℂ} {c : ℂ} {R : ℝ}
-    (hf : DifferentiableOn ℂ f (Metric.ball c R)) (hf0 : ∀ z ∈ Metric.ball c R, f z ≠ 0) :
-    ∃ g : ℂ → ℂ, (∀ z ∈ Metric.ball c R, HasDerivAt g (deriv f z / f z) z) ∧
-      g c = Complex.log (f c) ∧ ∀ z ∈ Metric.ball c R, Complex.exp (g z) = f z := by
-  have hopen : IsOpen (Metric.ball c R) := Metric.isOpen_ball
-  have han : AnalyticOnNhd ℂ f (Metric.ball c R) := hf.analyticOnNhd hopen
-  have hderiv : DifferentiableOn ℂ (deriv f) (Metric.ball c R) := han.deriv.differentiableOn
-  have hq : DifferentiableOn ℂ (fun z => deriv f z / f z) (Metric.ball c R) :=
-    hderiv.div hf hf0
-  obtain ⟨g, hgc, hg⟩ := (hq.isExactOn_ball).with_val_at c (Complex.log (f c))
-  refine ⟨g, hg, hgc, ?_⟩
-  have hφ : ∀ z ∈ Metric.ball c R,
-      HasDerivAt (fun z => f z * Complex.exp (-g z)) 0 z := by
-    intro z hz
-    have hfz : HasDerivAt f (deriv f z) z :=
-      (hf.differentiableAt (hopen.mem_nhds hz)).hasDerivAt
-    have h2 : HasDerivAt (fun z => Complex.exp (-g z))
-        (Complex.exp (-g z) * (-(deriv f z / f z))) z :=
-      ((hg z hz).neg).cexp
-    convert hfz.mul h2 using 1
-    field_simp [hf0 z hz]
-    ring
-  intro z hz
-  have hc : c ∈ Metric.ball c R :=
-    Metric.mem_ball_self (lt_of_le_of_lt dist_nonneg (Metric.mem_ball.mp hz))
-  have hconst : f z * Complex.exp (-g z) = f c * Complex.exp (-g c) :=
-    hopen.is_const_of_deriv_eq_zero (convex_ball c R).isPreconnected
-      (fun w hw => (hφ w hw).differentiableAt.differentiableWithinAt)
-      (fun w hw => (hφ w hw).deriv) hz hc
-  have h1 : f c * Complex.exp (-g c) = 1 := by
-    rw [hgc, Complex.exp_neg, Complex.exp_log (hf0 c hc)]
-    exact mul_inv_cancel₀ (hf0 c hc)
-  rw [h1, Complex.exp_neg] at hconst
-  have hne : Complex.exp (g z) ≠ 0 := Complex.exp_ne_zero _
-  field_simp at hconst
-  exact hconst.symm
-
-/-- On a disc where `f` takes values in the slit plane, a primitive of `f' / f` that agrees
-with `log ∘ f` at the centre is `log ∘ f`. -/
+/-- If `g` is a holomorphic logarithm of `f` on a disc where `f` takes values in the slit plane,
+and `g` agrees with `log ∘ f` at the centre, then `g` is `log ∘ f` on the disc. -/
 private theorem eq_log_of_slitPlane {f g : ℂ → ℂ} {c : ℂ} {r : ℝ}
-    (hf : DifferentiableOn ℂ f (Metric.ball c r))
     (hslit : ∀ z ∈ Metric.ball c r, f z ∈ Complex.slitPlane)
-    (hg : ∀ z ∈ Metric.ball c r, HasDerivAt g (deriv f z / f z) z)
+    (hg : DifferentiableOn ℂ g (Metric.ball c r))
+    (hge : ∀ z ∈ Metric.ball c r, Complex.exp (g z) = f z)
     (hgc : g c = Complex.log (f c)) :
     ∀ z ∈ Metric.ball c r, g z = Complex.log (f z) := by
   intro z hz
-  have hopen : IsOpen (Metric.ball c r) := Metric.isOpen_ball
-  have hc : c ∈ Metric.ball c r :=
-    Metric.mem_ball_self (lt_of_le_of_lt dist_nonneg (Metric.mem_ball.mp hz))
-  have hψ : ∀ w ∈ Metric.ball c r,
-      HasDerivAt (fun w => g w - Complex.log (f w)) 0 w := by
+  have hfd : ∀ w ∈ Metric.ball c r, HasDerivAt f (Complex.exp (g w) * deriv g w) w := by
     intro w hw
-    have hfw : HasDerivAt f (deriv f w) w :=
-      (hf.differentiableAt (hopen.mem_nhds hw)).hasDerivAt
-    have := (hg w hw).fun_sub (hfw.clog (hslit w hw))
-    simpa using this
-  have hconst := hopen.is_const_of_deriv_eq_zero (convex_ball c r).isPreconnected
-    (fun w hw => (hψ w hw).differentiableAt.differentiableWithinAt)
-    (fun w hw => (hψ w hw).deriv) hz hc
-  rw [hgc, sub_self] at hconst
-  exact sub_eq_zero.mp hconst
+    have hnhds := Metric.isOpen_ball.mem_nhds hw
+    exact (hg.differentiableAt hnhds).hasDerivAt.cexp.congr_of_eventuallyEq
+      (Filter.mem_of_superset hnhds fun v hv => (hge v hv).symm)
+  refine Metric.isOpen_ball.eqOn_of_deriv_eq (convex_ball c r).isPreconnected hg
+    (fun w hw => ((hfd w hw).clog (hslit w hw)).differentiableAt.differentiableWithinAt)
+    (fun w hw => ?_) (Metric.mem_ball_self (Metric.pos_of_mem_ball hz)) hgc hz
+  rw [((hfd w hw).clog (hslit w hw)).deriv, hge w hw,
+    mul_div_cancel_left₀ _ (Complex.slitPlane_ne_zero (hslit w hw))]
 
 /-- For `a < b`, a function differentiable on the closed vertical strip `a ≤ re z ≤ b` is
 differentiable on the open strip `a < re z < b` and continuous on its closure. -/
@@ -410,6 +309,18 @@ private theorem norm_cos_le_cosh (w : ℂ) : ‖Complex.cos w‖ ≤ Real.cosh w
       ≤ ‖Complex.exp (w * I)‖ + ‖Complex.exp (-w * I)‖ := norm_add_le _ _
     _ = Real.exp w.im + Real.exp (-w.im) := by rw [e1, e2]; ring
 
+/-- `‖cos (π z / 2)‖ ≤ cosh (π im z / 2)`. -/
+private theorem norm_cos_pi_mul_div_two_le (z : ℂ) :
+    ‖Complex.cos (↑Real.pi * z / 2)‖ ≤ Real.cosh (Real.pi * z.im / 2) := by
+  simpa using norm_cos_le_cosh (↑Real.pi * z / 2)
+
+/-- The modulus of the Gaussian factor `exp ((z - i t₀)²)`. -/
+private theorem norm_exp_sq (z : ℂ) (t₀ : ℝ) :
+    ‖Complex.exp ((z - t₀ * I) ^ 2)‖ = Real.exp (z.re ^ 2 - (z.im - t₀) ^ 2) := by
+  rw [Complex.norm_exp]
+  congr 1
+  simp [sq, Complex.mul_re]
+
 /-- `cosh x ≤ exp |x|`. -/
 private theorem cosh_le_exp_abs (x : ℝ) : Real.cosh x ≤ Real.exp |x| := by
   rw [Real.cosh_eq]
@@ -473,9 +384,7 @@ private theorem norm_Gamma_mul_cosh_half_le {w : ℂ} (hw : w.re = 1 / 2) :
 private theorem norm_Gamma_mul_cos_le_of_re_eq_half {z : ℂ} (hz : z.re = 1 / 2) :
     ‖Complex.Gamma z * Complex.cos (↑Real.pi * z / 2)‖ ≤ 2 := by
   rw [norm_mul]
-  have hc := norm_cos_le_cosh (↑Real.pi * z / 2)
-  have him : (↑Real.pi * z / 2 : ℂ).im = Real.pi * z.im / 2 := by simp
-  rw [him] at hc
+  have hc := norm_cos_pi_mul_div_two_le z
   calc ‖Complex.Gamma z‖ * ‖Complex.cos (↑Real.pi * z / 2)‖
       ≤ ‖Complex.Gamma z‖ * Real.cosh (Real.pi * z.im / 2) := by gcongr
     _ ≤ 2 := norm_Gamma_mul_cosh_half_le hz
@@ -491,9 +400,8 @@ private theorem norm_Gamma_mul_cos_le_of_re_eq_three_half {z : ℂ} (hz : z.re =
   have hz' : z = w + 1 := by simp [hw]
   have hG : Complex.Gamma z = w * Complex.Gamma w := by
     rw [hz', Complex.Gamma_add_one w hw0]
-  have hc := norm_cos_le_cosh (↑Real.pi * z / 2)
-  have him : (↑Real.pi * z / 2 : ℂ).im = Real.pi * w.im / 2 := by simp [hwim]
-  rw [him] at hc
+  have hc := norm_cos_pi_mul_div_two_le z
+  rw [← hwim] at hc
   have hwn : ‖w‖ ≤ 1 / 2 + |z.im| := by
     calc ‖w‖ ≤ |w.re| + |w.im| := Complex.norm_le_abs_re_add_abs_im w
       _ = 1 / 2 + |z.im| := by rw [hwre, hwim]; norm_num
@@ -508,23 +416,17 @@ private theorem norm_Gamma_mul_cos_le_of_re_eq_three_half {z : ℂ} (hz : z.re =
         apply mul_le_mul hwn hK hK0 (by positivity)
     _ = 1 + 2 * |z.im| := by ring
 
-/-- `‖Γ(1/2 + η + it) cos (π (1/2 + η + it) / 2)‖ ≤ C |t| ^ η` for `0 ≤ η ≤ 1` and `|t| ≥ 1`,
-by the three-lines theorem on `1/2 ≤ re z ≤ 3/2` with a Gaussian factor localising at
-height `t`. -/
-private theorem norm_Gamma_mul_cos_le {η : ℝ} (hη0 : 0 ≤ η) (hη1 : η ≤ 1) :
+/-- For each real `0 ≤ η ≤ 1`, there is a real `C` such that for every real `t` with `|t| ≥ 1`,
+`‖Γ(1/2 + η + it) cos (π (1/2 + η + it) / 2)‖ ≤ C |t| ^ η`. -/
+public theorem _root_.MetaMathlibExt.norm_Gamma_mul_cos_le {η : ℝ} (hη0 : 0 ≤ η) (hη1 : η ≤ 1) :
     ∃ C : ℝ, ∀ t : ℝ, 1 ≤ |t| →
       ‖Complex.Gamma (((1 / 2 + η : ℝ) : ℂ) + t * Complex.I) *
         Complex.cos (Real.pi * (((1 / 2 + η : ℝ) : ℂ) + t * Complex.I) / 2)‖ ≤ C * |t| ^ η := by
   -- a bound for the real Gamma function on `[1/2, 3/2]`
-  obtain ⟨B, hB⟩ : ∃ B, ∀ σ ∈ Set.Icc (1 / 2 : ℝ) (3 / 2), ‖Real.Gamma σ‖ ≤ B := by
-    apply isCompact_Icc.exists_bound_of_continuousOn
-    intro σ hσ
-    apply ContinuousAt.continuousWithinAt
-    apply (Real.differentiableAt_Gamma _).continuousAt
-    intro m hm
-    have h0 : (0 : ℝ) < σ := by linarith [hσ.1]
-    have h1 : (-(m : ℝ)) ≤ 0 := by simp
-    linarith
+  obtain ⟨B, hB⟩ : ∃ B, ∀ σ ∈ Set.Icc (1 / 2 : ℝ) (3 / 2), ‖Real.Gamma σ‖ ≤ B :=
+    isCompact_Icc.exists_bound_of_continuousOn
+      (Real.differentiableOn_Gamma_Ioi.continuousOn.mono fun σ hσ =>
+        one_half_pos.trans_le hσ.1)
   have hB0 : 0 ≤ B := (norm_nonneg _).trans (hB 1 ⟨by norm_num, by norm_num⟩)
   set a : ℝ := 2 * Real.exp (1 / 4) with ha_def
   set b : ℝ := 4 * Real.exp (9 / 4) with hb_def
@@ -538,23 +440,15 @@ private theorem norm_Gamma_mul_cos_le {η : ℝ} (hη0 : 0 ≤ η) (hη1 : η �
     Complex.exp (-(z - 1 / 2) * ↑L) * Complex.exp ((z - ↑t₀ * I) ^ 2) with hF
   have hw1 : ∀ z : ℂ, ‖Complex.exp (-(z - 1 / 2) * ↑L)‖ = Real.exp (-(z.re - 1 / 2) * L) := by
     intro z; rw [Complex.norm_exp]; congr 1; simp
-  have hw2 : ∀ z : ℂ,
-      ‖Complex.exp ((z - ↑t₀ * I) ^ 2)‖ = Real.exp (z.re ^ 2 - (z.im - t₀) ^ 2) := by
-    intro z; rw [Complex.norm_exp]; congr 1; simp [sq]
   have hFn : ∀ z : ℂ, ‖F z‖ = ‖Complex.Gamma z * Complex.cos (↑Real.pi * z / 2)‖ *
       Real.exp (-(z.re - 1 / 2) * L) * Real.exp (z.re ^ 2 - (z.im - t₀) ^ 2) := by
-    intro z; simp only [hF, norm_mul, hw1, hw2]
+    intro z; simp only [hF, norm_mul, hw1, norm_exp_sq]
   -- differentiability on the right half-plane
   have hdiff : DifferentiableOn ℂ F {z : ℂ | 0 < z.re} := by
     intro z hz
     apply DifferentiableAt.differentiableWithinAt
-    have hG : DifferentiableAt ℂ Complex.Gamma z := by
-      apply Complex.differentiableAt_Gamma
-      intro m hm
-      have h0 : (0 : ℝ) < z.re := hz
-      rw [hm] at h0
-      simp at h0
-      linarith [(Nat.cast_nonneg m : (0 : ℝ) ≤ m)]
+    have hG : DifferentiableAt ℂ Complex.Gamma z :=
+      (Complex.hasDerivAt_Gamma_of_re_pos hz).differentiableAt
     have h2 : DifferentiableAt ℂ (fun z : ℂ => Complex.cos (↑Real.pi * z / 2)) z := by fun_prop
     have h3 : DifferentiableAt ℂ (fun z : ℂ => Complex.exp (-(z - 1 / 2) * ↑L)) z := by fun_prop
     have h4 : DifferentiableAt ℂ (fun z : ℂ => Complex.exp ((z - ↑t₀ * I) ^ 2)) z := by fun_prop
@@ -581,9 +475,7 @@ private theorem norm_Gamma_mul_cos_le {η : ℝ} (hη0 : 0 ≤ η) (hη1 : η �
       have hgB : Real.Gamma z.re ≤ B := by
         have := hB z.re ⟨hz.1, hz.2⟩
         exact (le_abs_self _).trans (by simpa [Real.norm_eq_abs] using this)
-      have hc := norm_cos_le_cosh (↑Real.pi * z / 2)
-      have him : (↑Real.pi * z / 2 : ℂ).im = Real.pi * z.im / 2 := by simp
-      rw [him] at hc
+      have hc := norm_cos_pi_mul_div_two_le z
       have hc2 : Real.cosh (Real.pi * z.im / 2) ≤ Real.exp (2 * |z.im|) := by
         refine (cosh_le_exp_abs _).trans (Real.exp_le_exp.mpr ?_)
         rw [abs_div, abs_mul, abs_of_pos Real.pi_pos, abs_two]
@@ -764,10 +656,11 @@ private theorem pi_sq_div_six_sub_one_le : Real.pi ^ 2 / 6 - 1 ≤ 2 / 3 := by
   have := Real.pi_lt_d2
   nlinarith [Real.pi_pos]
 
-/-- Under RH: for `1/2 + δ ≤ σ ≤ 1` and `4 ≤ |t|`, `‖ζ(σ + it)‖ ≤ exp (K (log |t|)^a)` with
-`a < 1`. -/
-private theorem norm_riemannZeta_le_exp (hRH : RiemannHypothesis) {δ : ℝ} (hδ0 : 0 < δ)
-    (hδ1 : δ ≤ 1 / 4) :
+/-- Under RH, for `0 < δ ≤ 1/4`, there are real `K` and `a < 1` such that both
+`‖ζ(σ + it)‖` and `‖ζ(σ + it)⁻¹‖` are at most `exp (K (log |t|)^a)` throughout
+`1/2 + δ ≤ σ ≤ 1`, `4 ≤ |t|`. -/
+public theorem _root_.MetaMathlibExt.norm_riemannZeta_le_exp (hRH : RiemannHypothesis)
+    {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ ≤ 1 / 4) :
     ∃ K a : ℝ, a < 1 ∧ ∀ σ t : ℝ, 1 / 2 + δ ≤ σ → σ ≤ 1 → 4 ≤ |t| →
       ‖riemannZeta (σ + t * I)‖ ≤ Real.exp (K * Real.log |t| ^ a) ∧
         ‖(riemannZeta (σ + t * I))⁻¹‖ ≤ Real.exp (K * Real.log |t| ^ a) := by
@@ -825,7 +718,9 @@ private theorem norm_riemannZeta_le_exp (hRH : RiemannHypothesis) {δ : ℝ} (h�
       linarith [(n.cast_nonneg : (0 : ℝ) ≤ n)]
     have := hRH z h0 htriv (hne1 z hz)
     linarith
-  obtain ⟨g, hgd, hgc, hge⟩ := exists_log hdiff hnz
+  have hcR : c ∈ ball c R := mem_ball_self (by linarith)
+  obtain ⟨g, hgd, hgc, hge⟩ := MathlibExt.Analysis.Complex.exists_log_of_ne_zero_on_ball c R
+    riemannZeta hdiff hnz _ (Complex.exp_log (hnz c hcR)) hcR
   -- `re g = log ‖ζ‖`
   have hgre : ∀ z ∈ ball c R, (g z).re = Real.log ‖riemannZeta z‖ := by
     intro z hz
@@ -850,7 +745,7 @@ private theorem norm_riemannZeta_le_exp (hRH : RiemannHypothesis) {δ : ℝ} (h�
     have := neg_abs_le ((riemannZeta z).re - 1)
     linarith
   have hglog : ∀ z ∈ ball c 2, g z = Complex.log (riemannZeta z) :=
-    eq_log_of_slitPlane (hdiff.mono hsub2) hslit (fun z hz => hgd z (hsub2 hz)) hgc
+    eq_log_of_slitPlane hslit (hgd.mono hsub2) (fun z hz => hge z (hsub2 hz)) hgc
   have hg6 : ∀ z ∈ ball c 2, ‖g z‖ ≤ 6 := by
     intro z hz
     rw [hglog z hz]
@@ -890,17 +785,12 @@ private theorem norm_riemannZeta_le_exp (hRH : RiemannHypothesis) {δ : ℝ} (h�
   have hBC : ∀ z, ‖z - c‖ = r₃ → ‖g z‖ ≤ M₃ := by
     intro z hz
     have hRpos : 0 < R := by linarith
-    have hfd : DifferentiableOn ℂ (fun w => g (c + w)) (ball 0 R) := by
-      intro w hw
-      have hw' : c + w ∈ ball c R := by
-        rw [mem_ball, dist_eq_norm, add_sub_cancel_left]; simpa using hw
-      exact ((hgd _ hw').differentiableAt.comp w
-        ((differentiableAt_const c).add differentiableAt_id)).differentiableWithinAt
-    have hmaps : Set.MapsTo (fun w => g (c + w)) (ball 0 R) {z | z.re ≤ M} := by
-      intro w hw
-      have hw' : c + w ∈ ball c R := by
-        rw [mem_ball, dist_eq_norm, add_sub_cancel_left]; simpa using hw
-      exact hreM _ hw'
+    have hadd : ∀ w ∈ ball (0 : ℂ) R, c + w ∈ ball c R := fun w hw => by
+      rw [mem_ball, dist_eq_norm, add_sub_cancel_left]; simpa using hw
+    have hfd : DifferentiableOn ℂ (fun w => g (c + w)) (ball 0 R) :=
+      hgd.comp (by fun_prop) hadd
+    have hmaps : Set.MapsTo (fun w => g (c + w)) (ball 0 R) {z | z.re ≤ M} :=
+      fun w hw => hreM _ (hadd w hw)
     have hzmem : z - c ∈ ball (0 : ℂ) R := by
       rw [mem_ball, dist_zero_right, hz]; linarith
     have key := Complex.borelCaratheodory hMpos hfd hmaps hRpos hzmem
@@ -927,8 +817,7 @@ private theorem norm_riemannZeta_le_exp (hRH : RiemannHypothesis) {δ : ℝ} (h�
     intro w hw
     exact hg6 w (by rw [mem_ball, dist_eq_norm, hw]; norm_num)
   have h3c := three_circles (r₁ := 1) (r₃ := r₃) (R := R) (M₁ := 6) (M₃ := M₃)
-    one_pos (by linarith) (by linarith)
-    (fun w hw => (hgd w hw).differentiableAt.differentiableWithinAt) hM₁ hBC
+    one_pos (by linarith) (by linarith) hgd hM₁ hBC
     (z := z) (by rw [hzc]; linarith) (by rw [hzc]; linarith)
   rw [hzc, Real.log_one, sub_zero, sub_zero] at h3c
   set θ : ℝ := Real.log (4 - σ) / Real.log r₃ with hθ
@@ -1022,13 +911,6 @@ private theorem abs_rpow_le {t t₀ κ : ℝ} (ht₀ : 1 ≤ |t₀|) (hκ0 : 0 �
       calc (1 + |t - t₀|) ^ κ ≤ (1 + |t - t₀|) ^ (1 : ℝ) :=
             Real.rpow_le_rpow_of_exponent_le (by linarith [abs_nonneg (t - t₀)]) hκ1
         _ = 1 + |t - t₀| := Real.rpow_one _
-
-/-- The modulus of the Gaussian factor `exp ((z - i t₀)²)`. -/
-private theorem norm_exp_sq (z : ℂ) (t₀ : ℝ) :
-    ‖Complex.exp ((z - t₀ * I) ^ 2)‖ = Real.exp (z.re ^ 2 - (z.im - t₀) ^ 2) := by
-  rw [Complex.norm_exp]
-  congr 1
-  simp [sq, Complex.mul_re]
 
 /-- Polynomial bound for `ζ` on the strip `1/4 ≤ re z ≤ 3/4`. -/
 private theorem norm_riemannZeta_le_strip {z : ℂ} (h1 : 1 / 4 ≤ z.re) (h2 : z.re ≤ 3 / 4) :

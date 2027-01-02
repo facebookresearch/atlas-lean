@@ -100,13 +100,11 @@ theorem geom_ratio_chain (ρ : ℝ≥0∞) :
 theorem geom_coeff_half :
     (∑' z : ℤ, geomUnnorm (ENNReal.ofReal (1 / 2)) z)⁻¹
       = ENNReal.ofReal (1 / 3) := by
-  have hρ0 : (0 : ℝ≥0∞) < ENNReal.ofReal (1 / 2) :=
-    ENNReal.ofReal_pos.mpr (by norm_num)
   have hρ1 : ENNReal.ofReal (1 / 2) < 1 := by
     rw [← ENNReal.ofReal_one,
       ENNReal.ofReal_lt_ofReal_iff (by norm_num : (0 : ℝ) < 1)]
     norm_num
-  have h := geomUnnorm_inv_tsum (ENNReal.ofReal (1 / 2)) hρ0 hρ1
+  have h := geomUnnorm_inv_tsum (ENNReal.ofReal (1 / 2)) hρ1
   rw [h, ← ENNReal.ofReal_one,
     ← ENNReal.ofReal_sub _ (by norm_num : (0 : ℝ) ≤ 1 / 2),
     ← ENNReal.ofReal_add (by norm_num : (0 : ℝ) ≤ 1)

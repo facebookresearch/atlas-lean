@@ -203,17 +203,10 @@ private theorem mfe_cases (i j : ℕ) :
     mfe V i j = V i j ∨ ∃ k ∈ Finset.Ico i j, mfe V i j = mfe V i k + mfe V (k + 1) j := by
   rcases (Finset.Ico i j).eq_empty_or_nonempty with h | h
   · left
-    rw [mfe_eq, h, Finset.inf_empty]
-    exact min_eq_left le_top
+    rw [mfe_eq, h, Finset.inf_empty, min_top_right]
   · obtain ⟨k, hk, hkeq⟩ := Finset.exists_mem_eq_inf _ h (fun k => mfe V i k + mfe V (k + 1) j)
-    rcases le_total (V i j) ((Finset.Ico i j).inf fun k => mfe V i k + mfe V (k + 1) j)
-      with hle | hle
-    · left
-      rw [mfe_eq]
-      exact min_eq_left hle
-    · right
-      refine ⟨k, hk, ?_⟩
-      rw [mfe_eq, min_eq_right hle, hkeq]
+    rw [mfe_eq, hkeq]
+    exact (min_choice _ _).imp_right fun h => ⟨k, hk, h⟩
 
 private theorem exists_closed_left {i j : ℕ} (k : ℕ) (hik : i ≤ k) (hkj : k < j) :
     ∃ k' ∈ Finset.Icc i k, V i k' + mfe V (k' + 1) j ≤ mfe V i k + mfe V (k + 1) j := by
@@ -330,21 +323,21 @@ private theorem inf_le_of_superset {i j : ℕ} (S : Finset ℕ)
     intro hk
     by_cases hlt : V i k < splitMin V i k
     · exact Finset.inf_le (hS k hk hlt)
-    · push Not at hlt
-      rw [Finset.mem_Ico] at hk
-      rcases (Finset.Ico i k).eq_empty_or_nonempty with he | hne
-      · have hV : V i k = ⊤ := by
-          rw [splitMin, he, Finset.inf_empty] at hlt
-          exact top_le_iff.mp hlt
-        rw [hV, top_add]
+    · rcases eq_or_ne (V i k) ⊤ with hV | hV
+      · rw [hV, top_add]
         exact le_top
-      · obtain ⟨k', hk', hkeq⟩ :=
-          Finset.exists_mem_eq_inf _ hne (fun k' => V i k' + mfe V (k' + 1) k)
-        rw [Finset.mem_Ico] at hk'
-        have hdom : V i k' + mfe V (k' + 1) k ≤ V i k := by
-          rw [splitMin, hkeq] at hlt; exact hlt
+      · obtain ⟨k', hk', hdom⟩ := (Finset.inf_le_iff hV.lt_top).mp (not_lt.mp hlt)
+        rw [Finset.mem_Ico] at hk hk'
         exact (ih k' hk'.2 (Finset.mem_Ico.mpr ⟨hk'.1, by omega⟩)).trans
           (add_mfe_le_of_le V hk'.2 hk.2 hdom)
+
+private theorem inf_filter_eq_splitMin (i j : ℕ) :
+    ((Finset.Ico i j).filter fun k => V i k < splitMin V i k).inf
+      (fun k => V i k + mfe V (k + 1) j) = splitMin V i j := by
+  apply le_antisymm
+  · refine Finset.le_inf fun k hk => ?_
+    exact inf_le_of_superset V _ (fun k' hk' hlt => Finset.mem_filter.mpr ⟨hk', hlt⟩) k hk
+  · exact Finset.inf_mono (Finset.filter_subset _ _)
 
 /-- **Eq. (3a)** of the source: only candidates need be considered as split points,
 `W(i, j) = min (V(i, j), min_{k candidate, i ≤ k < j} V(i, k) + W(k + 1, j))`.
@@ -490,15 +483,7 @@ theorem rowScan_spec (T : ℕ → ℕ → α) (i c : ℕ)
       rw [Finset.inf_congr rfl (g := fun k => V i k + mfe V (k + 1) (i + c)) (fun k hk => by
         rw [List.mem_toFinset] at hk
         have hk' := mem_rowScan_fst V T i c k hk
-        rw [hT (k + 1) (i + c) (by omega) (by omega) (by omega)])]
-      apply le_antisymm
-      · refine Finset.le_inf fun k hk => ?_
-        refine inf_le_of_superset V _ (fun k' hk' hlt => ?_) k hk
-        rw [hset]
-        exact Finset.mem_filter.mpr ⟨hk', hlt⟩
-      · refine Finset.inf_mono fun k hk => ?_
-        rw [hset] at hk
-        exact (Finset.mem_filter.mp hk).1
+        rw [hT (k + 1) (i + c) (by omega) (by omega) (by omega)]), hset, inf_filter_eq_splitMin]
     have hrange : List.range' i (c + 1) = List.range' i c ++ [i + c] := by
       rw [List.range'_concat, Nat.one_mul]
     constructor
@@ -553,14 +538,6 @@ asymmetry", BMC Bioinformatics 10 (2009), 76, Results, Definition 2 and Theorem 
 theorem windowEnergy_eq_mfe (N L i : ℕ) (hL : 0 < L) (hiN : i + L ≤ N) :
     windowEnergy V N L i = mfe V i (i + L - 1) :=
   band_eq_mfe V N L i (i + L - 1) (by omega) (by omega) (by omega)
-
-private theorem inf_filter_eq_splitMin (i j : ℕ) :
-    ((Finset.Ico i j).filter fun k => V i k < splitMin V i k).inf
-      (fun k => V i k + mfe V (k + 1) j) = splitMin V i j := by
-  apply le_antisymm
-  · refine Finset.le_inf fun k hk => ?_
-    exact inf_le_of_superset V _ (fun k' hk' hlt => Finset.mem_filter.mpr ⟨hk', hlt⟩) k hk
-  · exact Finset.inf_mono (Finset.filter_subset _ _)
 
 end Algorithm
 
@@ -677,14 +654,9 @@ theorem lintegral_bandCost_le {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω
     refine Finset.sum_le_sum fun i _ => ?_
     rw [Nat.cast_sum]
     refine Finset.sum_le_sum fun a _ => ?_
-    have hsub : (Finset.Ico i (i + a)).filter (fun k => V ω i k < splitMin (V ω) i k) ⊆
-        insert i ((Finset.Ioo i (i + a)).filter (fun k => V ω i k < splitMin (V ω) i k)) := by
-      intro k hk
-      simp only [Finset.mem_filter, Finset.mem_Ico, Finset.mem_insert, Finset.mem_Ioo] at hk ⊢
-      by_cases hki : k = i
-      · exact Or.inl hki
-      · exact Or.inr ⟨⟨by omega, hk.1.2⟩, hk.2⟩
-    have hcard := (Finset.card_le_card hsub).trans (Finset.card_insert_le _ _)
+    have hcard := Finset.pred_card_le_card_erase (a := i)
+      (s := (Finset.Ico i (i + a)).filter (fun k => V ω i k < splitMin (V ω) i k))
+    rw [← Finset.filter_erase, Finset.Ico_erase_left, Nat.sub_le_iff_le_add] at hcard
     have hind : (((Finset.Ioo i (i + a)).filter
         (fun k => V ω i k < splitMin (V ω) i k)).card : ENNReal) ≤
           ∑ k ∈ Finset.Ioo i (i + a), (M i k).indicator 1 ω := by
@@ -735,20 +707,15 @@ theorem lintegral_bandCost_le {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω
       _ ≤ ENNReal.ofReal (psi b c L) := by
           refine ENNReal.ofReal_le_ofReal ?_
           rw [psi, Finset.mul_sum]
-          have hinj : Set.InjOn (fun k => k - i) (Finset.Ioo i (i + a) : Set ℕ) := by
-            intro x hx y hy hxy
-            simp only [Finset.coe_Ioo, Set.mem_Ioo] at hx hy
-            simp only at hxy
+          refine Finset.sum_le_sum_of_injOn (fun k => k - i) (fun x hx y hy hxy => ?_)
+            (fun q hq => ?_) (fun _ _ => le_rfl) fun q _ _ =>
+              mul_nonneg hb (Real.rpow_nonneg (Nat.cast_nonneg _) _)
+          · simp only [Finset.coe_Ioo, Set.mem_Ioo] at hx hy hxy
             omega
-          rw [← Finset.sum_image (f := fun q : ℕ => b * (q : ℝ) ^ (-c)) hinj]
-          refine Finset.sum_le_sum_of_subset_of_nonneg ?_ fun q _ _ =>
-            mul_nonneg hb (Real.rpow_nonneg (Nat.cast_nonneg _) _)
-          intro q hq
-          rw [Finset.mem_image] at hq
-          obtain ⟨k, hk, rfl⟩ := hq
-          rw [Finset.mem_Ioo] at hk
-          rw [Finset.mem_Icc]
-          omega
+          · obtain ⟨k, hk, rfl⟩ := Finset.mem_image.mp hq
+            rw [Finset.mem_Ioo] at hk
+            rw [Finset.mem_Icc]
+            omega
   calc ∑ i ∈ Finset.range N, ∫⁻ ω, ∑ a ∈ Finset.range (min L (N - i)),
         (2 + ∑ k ∈ Finset.Ioo i (i + a), (M i k).indicator 1 ω) ∂μ
       ≤ ∑ i ∈ Finset.range N, ∑ a ∈ Finset.range L, (2 + ENNReal.ofReal (psi b c L)) := by
@@ -836,17 +803,6 @@ theorem mfe_eq_min_right (i j : ℕ) :
       exact (min_le_right _ _).trans
         ((Finset.inf_le (Finset.mem_Ico.mpr ⟨by omega, hk'.2⟩)).trans hle)
 
-private theorem inf_Ico_add {β : Type*} [LinearOrder β] [OrderTop β] (f : ℕ → β) (i x y : ℕ) :
-    (Finset.Ico (i + x) (i + y)).inf f = (Finset.Ico x y).inf fun k => f (i + k) := by
-  apply le_antisymm
-  · exact Finset.le_inf fun k hk => Finset.inf_le (by
-      rw [Finset.mem_Ico] at hk ⊢; omega)
-  · refine Finset.le_inf fun k hk => ?_
-    rw [Finset.mem_Ico] at hk
-    have h := Finset.inf_le (f := fun k => f (i + k))
-      (Finset.mem_Ico.mpr (⟨by omega, by omega⟩ : x ≤ k - i ∧ k - i < y))
-    simpa only [show i + (k - i) = k by omega] using h
-
 /-- `W` only reads `V` on the subintervals of `[x, y]`, and it commutes with a shift of the
 positions: tables that agree up to the shift `i` give the same `W` up to the shift. -/
 private theorem mfe_shift {β : Type*} [LinearOrderedAddCommMonoidWithTop β] (X Y : ℕ → ℕ → β)
@@ -854,12 +810,14 @@ private theorem mfe_shift {β : Type*} [LinearOrderedAddCommMonoidWithTop β] (X
     (hy : y ≤ d) : mfe X x y = mfe Y (i + x) (i + y) := by
   induction hn : y - x using Nat.strong_induction_on generalizing x y with
   | _ n ih =>
-    rw [mfe_eq X x y, mfe_eq Y (i + x) (i + y), inf_Ico_add, h x y hxy hy]
+    rw [mfe_eq X x y, mfe_eq Y (i + x) (i + y), ← Finset.map_add_left_Ico, Finset.inf_map,
+      h x y hxy hy]
     congr 1
     refine Finset.inf_congr rfl fun k hk => ?_
     rw [Finset.mem_Ico] at hk
     rw [ih (k - x) (by omega) x k hk.1 (by omega) rfl,
-      ih (y - (k + 1)) (by omega) (k + 1) y hk.2 hy rfl, Nat.add_assoc]
+      ih (y - (k + 1)) (by omega) (k + 1) y hk.2 hy rfl]
+    rfl
 
 end Mirror
 
@@ -899,25 +857,9 @@ private theorem shiftEnergy_multiB (E : LoopEnergy) (i : ℕ) :
 private theorem shiftEnergy_multiC (E : LoopEnergy) (i : ℕ) :
     (shiftEnergy E i).multiC = E.multiC := rfl
 
-private theorem zukerVW_snd_eq (s : List B) (E : LoopEnergy) (i len : ℕ) :
-    (zukerVW pair m s E i len).2 =
-      if len = 0 then ⊤
-      else
-        min ((zukerVW pair m s E i len).1 + (E.multiB : WithTop ℝ))
-          (min ((zukerVW pair m s E (i + 1) (len - 1)).2 + (E.multiC : WithTop ℝ))
-            (min ((zukerVW pair m s E i (len - 1)).2 + (E.multiC : WithTop ℝ))
-              (Finset.univ.inf fun a : Fin len =>
-                if 1 ≤ a.val then
-                  (zukerVW pair m s E i a.val).2 + (zukerVW pair m s E (i + a.val) (len - a.val)).2
-                else ⊤))) := by
-  conv_lhs => rw [zukerVW]
-  conv_rhs => rw [zukerVW]
-
 private theorem zukerVW_one (s : List B) (E : LoopEnergy) (i : ℕ) :
     (zukerVW pair m s E i 1).1 = ⊤ := by
-  rw [zukerVW]
-  dsimp only
-  rw [ite_eq_right fun h => by omega]
+  rw [zukerVW_fst, ite_eq_right fun h => by omega]
 
 /-- **Windows of Zuker's recursion**: Zuker's `V` and `WM` on an interval `[a, a + len)` of the
 window `(s.drop i).take L`, with the energies of `E` read from position `i` on, are those of
@@ -933,9 +875,7 @@ theorem zukerVW_window (E : LoopEnergy) (i L : ℕ) (len a : ℕ) (ha : a + len 
       simp only [CanPair, List.getElem?_take, List.getElem?_drop, hx, hy, ↓reduceIte]
     have hV : (zukerVW pair m ((s.drop i).take L) (shiftEnergy E i) a len).1 =
         (zukerVW pair m s E (i + a) len).1 := by
-      conv_lhs => rw [zukerVW]
-      conv_rhs => rw [zukerVW]
-      dsimp only
+      rw [zukerVW_fst, zukerVW_fst]
       by_cases hc : a + m < a + len - 1
       · have hcp : CanPair pair ((s.drop i).take L) a (a + len - 1) ↔
             CanPair pair s (i + a) (i + a + len - 1) := by
@@ -965,9 +905,7 @@ theorem zukerVW_window (E : LoopEnergy) (i L : ℕ) (len a : ℕ) (ha : a + len 
         · rw [ite_eq_right fun h => hp (hcp.mp h.2), ite_eq_right fun h => hp h.2]
       · rw [ite_eq_right fun h => hc h.1, ite_eq_right fun h => by omega]
     refine Prod.ext hV ?_
-    conv_lhs => rw [zukerVW_snd_eq]
-    conv_rhs => rw [zukerVW_snd_eq]
-    rw [hV]
+    rw [zukerVW_snd _ a, zukerVW_snd _ (i + a), hV]
     by_cases hl : len = 0
     · rw [ite_eq_left hl, ite_eq_left hl]
     · rw [ite_eq_right hl, ite_eq_right hl]
@@ -994,25 +932,24 @@ theorem zukerExterior_succ_eq_mfe (E : LoopEnergy) (l : ℕ) :
       fun a b hab => by rw [zukerBlock, ite_eq_right (by omega)]
     have hX0 : ∀ a, zukerBlock pair m s E a a = 0 := fun a => by rw [zukerBlock, ite_eq_left rfl]
     rcases l with _ | l
-    · have h0 : zukerExterior pair m s E 0 = 0 := by rw [zukerExterior]
-      rw [mfe_eq, hX0, Finset.Ico_self, Finset.inf_empty, min_eq_left le_top, zukerExterior, h0]
+    · rw [mfe_eq, hX0, Finset.Ico_self, Finset.inf_empty, min_eq_left le_top, zukerExterior_succ,
+        zukerExterior_zero]
       refine min_eq_left (Finset.le_inf fun a _ => ?_)
       have ha : a.val = 0 := by omega
-      rw [ha, h0, show 0 + 1 - 0 = 1 from rfl, zukerVW_one, add_top]
+      rw [ha, zukerExterior_zero, show 0 + 1 - 0 = 1 from rfl, zukerVW_one, add_top]
       exact le_top
-    · rw [zukerExterior, mfe_eq_min_right]
+    · rw [zukerExterior_succ, mfe_eq_min_right]
       have hzE : ∀ a, a ≤ l + 1 → 0 < a →
           zukerExterior pair m s E a = mfe (zukerBlock pair m s E) 0 (a - 1) := by
         intro a ha ha0
         obtain ⟨a', rfl⟩ : ∃ a', a = a' + 1 := ⟨a - 1, by omega⟩
         exact ih a' (by omega)
-      have hzE0 : zukerExterior pair m s E 0 = 0 := by rw [zukerExterior]
       rw [ih l (by omega)]
       apply le_antisymm
       · refine le_min ?_ (Finset.le_inf fun k hk => ?_)
         · refine (min_le_right _ _).trans ?_
           refine (Finset.inf_le (Finset.mem_univ (0 : Fin (l + 2)))).trans (le_of_eq ?_)
-          simp only [Fin.val_zero, hzE0, zero_add]
+          simp only [Fin.val_zero, zukerExterior_zero, zero_add]
           rw [hX 0 (l + 1) (by omega)]
         · rw [Finset.mem_Ico] at hk
           by_cases hkl : k = l
@@ -1031,7 +968,7 @@ theorem zukerExterior_succ_eq_mfe (E : LoopEnergy) (l : ℕ) :
             (le_of_eq ?_)
           rw [hX0, add_zero]
         · rcases Nat.eq_zero_or_pos a.val with ha | ha
-          · rw [ha, hzE0, zero_add, ← hX 0 (l + 1) (by omega)]
+          · rw [ha, zukerExterior_zero, zero_add, ← hX 0 (l + 1) (by omega)]
             exact min_le_left _ _
           · by_cases hal : a.val = l + 1
             · rw [hal, show l + 1 + 1 - (l + 1) = 1 by omega, zukerVW_one, add_top]
@@ -1140,19 +1077,16 @@ private theorem splitLabel_none {i j : ℕ} (h : splitLabel V i j = none) : mfe 
     have hlt : splitMin V i j < V i j := by
       by_contra hn
       exact hc (hms.trans (min_eq_left (not_lt.mp hn)))
-    have hS : ((Finset.Ico i j).filter fun k => V i k < splitMin V i k).Nonempty := by
-      by_contra hne
-      rw [Finset.not_nonempty_iff_eq_empty] at hne
-      rw [← inf_filter_eq_splitMin, hne, Finset.inf_empty] at hlt
-      exact not_top_lt hlt
-    obtain ⟨k, hk, hkeq⟩ := Finset.exists_mem_eq_inf _ hS (fun k => V i k + mfe V (k + 1) j)
-    rw [inf_filter_eq_splitMin] at hkeq
+    obtain ⟨k, hk, hle⟩ := (Finset.inf_le_iff (hlt.trans_le le_top)).mp
+      (inf_filter_eq_splitMin V i j).le
+    rw [Finset.mem_filter] at hk
     rw [List.find?_eq_none] at h
     refine h k ?_ ?_
-    · rw [Finset.mem_filter, Finset.mem_Ico] at hk
+    · rw [Finset.mem_Ico] at hk
       rw [List.mem_filter, List.mem_range'_1, decide_eq_true_iff]
       exact ⟨⟨hk.1.1, by omega⟩, hk.2⟩
-    · rw [decide_eq_true_iff, hms, min_eq_right hlt.le, hkeq]
+    · rw [decide_eq_true_iff, hms, min_eq_right hlt.le]
+      exact hle.antisymm (Finset.inf_le hk.1)
 
 /-- **Trace-back in `O(L)` steps** (the trace-back paragraph after Theorem 3 of the source):
 for `i ≤ j`, following the labels from `(i, j)` gives consecutive closed blocks that tile

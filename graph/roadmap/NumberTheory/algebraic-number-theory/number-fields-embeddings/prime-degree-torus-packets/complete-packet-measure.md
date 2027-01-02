@@ -26,3 +26,4 @@ Give the normalized lattice, right action and local homothety model a common int
 - [DukePrimeDegree.lean — `prime_degree_packet_measure_equidistribution_unconditional`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/DukePrimeDegree.lean#L198-L212)
 - [DukePrimeDegree.lean — `prime_degree_packet_measures_tendsto_haar_unconditional`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/DukePrimeDegree.lean#L213-L228)
 - [Source lattice, packet and convergence definitions](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/DukePrimeDegree.lean#L11-L185)
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

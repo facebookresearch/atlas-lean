@@ -123,108 +123,39 @@ theorem B_partition_of_unity {t : ℕ → ℝ} {m k : ℕ} {x : ℝ}
     ∑ i ∈ Finset.range (m - k), B t i k x = 1 := by
   induction k generalizing m x with
   | zero =>
-    have base : ∀ n : ℕ, 0 < n → t 0 ≤ x → x < t n →
-        ∑ i ∈ Finset.range n, B t i 0 x = 1 := by
-      intro n
-      induction n with
-      | zero =>
-        intro hn _ _
-        omega
-      | succ n ihn =>
-        intro hn hlo' hhi'
-        rw [Finset.sum_range_succ]
-        by_cases hxn : x < t n
-        · have hBn : B t n 0 x = 0 := by
-            simp only [B]
-            exact ite_eq_right (fun hcon => lt_irrefl _ (lt_of_le_of_lt hcon.1 hxn))
-          rw [hBn, add_zero]
-          by_cases hn0 : n = 0
-          · subst hn0
-            exact absurd hxn (not_lt.mpr hlo')
-          · exact ihn (Nat.pos_of_ne_zero hn0) hlo' hxn
-        · have hle : t n ≤ x := not_lt.mp hxn
-          have hBn : B t n 0 x = 1 := by
-            simp only [B]
-            exact ite_eq_left ⟨hle, hhi'⟩
-          have hsum : ∑ i ∈ Finset.range n, B t i 0 x = 0 := by
-            apply Finset.sum_eq_zero
-            intro i hi
-            have hi' : i < n := Finset.mem_range.mp hi
-            simp only [B]
-            exact ite_eq_right (fun hcon => lt_irrefl _
-              (lt_of_lt_of_le hcon.2 (le_trans (ht (by omega)) hle)))
-          rw [hBn, hsum, zero_add]
-    exact base m hk hlo hhi
+    have hB : ∀ i : ℕ, B t i 0 x =
+        (if x < t (i + 1) then (1 : ℝ) else 0) - if x < t i then 1 else 0 := by
+      intro i
+      by_cases hi : x < t i
+      · simp [B, hi, lt_of_lt_of_le hi (ht i.le_succ)]
+      · simp [B, hi, not_lt.mp hi]
+    rw [Finset.sum_congr rfl fun i _ => hB i,
+      Finset.sum_range_sub fun i => if x < t i then (1 : ℝ) else 0,
+      ite_eq_left hhi, ite_eq_right (not_lt.mpr hlo), sub_zero]
   | succ k ih =>
-    have hn : m - k = (m - (k + 1)) + 1 := by omega
-    have hk' : k < m - k := by omega
-    have hlo' : t k ≤ x := le_trans (ht (by omega)) hlo
-    have hhi' : x < t (m - k) := lt_of_lt_of_le hhi (ht (by omega))
-    have hIH := @ih m x hk' hlo' hhi'
+    have hIH := ih (m := m) (by omega) (le_trans (ht (by omega)) hlo)
+      (lt_of_lt_of_le hhi (ht (by omega)))
     have key : ∀ j : ℕ, (x - t j) / (t (j + k + 1) - t j) * B t j k x
         + (t (j + k + 1) - x) / (t (j + k + 1) - t j) * B t j k x
         = B t j k x := by
       intro j
-      by_cases hden : t (j + k + 1) - t j = 0
-      · have hTeq : t (j + k + 1) = t j := by
-          have h := hden
-          rw [sub_eq_zero] at h
-          exact h
-        have hc0 : (x - t j) / (t (j + k + 1) - t j) = 0 := by
-          rw [hden, div_zero]
-        have he0 : (t (j + k + 1) - x) / (t (j + k + 1) - t j) = 0 := by
-          rw [hden, div_zero]
-        have hB0 : B t j k x = 0 := by
-          by_contra hne
-          obtain ⟨h1, h2⟩ := B_local_support ht hne
-          rw [hTeq] at h2
-          exact lt_irrefl _ (lt_of_le_of_lt h1 h2)
-        simp [hc0, he0, hB0]
-      · have hnum : (x - t j) + (t (j + k + 1) - x)
-            = t (j + k + 1) - t j := by
-          rw [sub_eq_add_neg, sub_eq_add_neg, sub_eq_add_neg,
-            add_comm (x + -(t j)) (t (j + k + 1) + -x), ← add_assoc,
-            add_assoc (t (j + k + 1)) (-x) x, neg_add_cancel, add_zero]
-        have hsum : (x - t j) / (t (j + k + 1) - t j)
-            + (t (j + k + 1) - x) / (t (j + k + 1) - t j) = 1 := by
-          rw [← add_div, hnum, div_self hden]
-        rw [← add_mul, hsum, one_mul]
+      by_cases hB : B t j k x = 0
+      · simp [hB]
+      · obtain ⟨h1, h2⟩ := B_local_support ht hB
+        rw [← add_mul, ← add_div, add_comm, sub_add_sub_cancel,
+          div_self (sub_ne_zero.mpr (lt_of_le_of_lt h1 h2).ne'), one_mul]
     have hBtop : B t (m - (k + 1)) k x = 0 := by
       by_contra hne
-      obtain ⟨h1, h2⟩ := B_local_support ht hne
-      exact lt_irrefl _ (lt_of_lt_of_le hhi h1)
+      exact absurd hhi (not_lt.mpr (B_local_support ht hne).1)
     have hBbot : B t 0 k x = 0 := by
       by_contra hne
-      obtain ⟨h1, h2⟩ := B_local_support ht hne
-      rw [show (0 + k + 1 : ℕ) = k + 1 by omega] at h2
-      exact lt_irrefl _ (lt_of_lt_of_le h2 hlo)
-    have hcongr : ∑ j ∈ Finset.range (m - k), B t j k x
-        = ∑ j ∈ Finset.range (m - k), ((x - t j) / (t (j + k + 1) - t j)
-          * B t j k x + (t (j + k + 1) - x) / (t (j + k + 1) - t j)
-          * B t j k x) :=
-      Finset.sum_congr rfl (fun j _ => (key j).symm)
-    rw [hcongr, Finset.sum_add_distrib, hn] at hIH
-    have hcs : ∑ j ∈ Finset.range ((m - (k + 1)) + 1),
-          (x - t j) / (t (j + k + 1) - t j) * B t j k x
-        = (∑ i ∈ Finset.range (m - (k + 1)),
-          (x - t i) / (t (i + k + 1) - t i) * B t i k x)
-          + (x - t (m - (k + 1)))
-          / (t (m - (k + 1) + k + 1) - t (m - (k + 1)))
-          * B t (m - (k + 1)) k x :=
-      Finset.sum_range_succ _ _
-    rw [hcs] at hIH
-    have hes : ∑ j ∈ Finset.range ((m - (k + 1)) + 1),
-          (t (j + k + 1) - x) / (t (j + k + 1) - t j) * B t j k x
-        = (∑ i ∈ Finset.range (m - (k + 1)),
-          (t (i + 1 + k + 1) - x) / (t (i + 1 + k + 1) - t (i + 1))
-          * B t (i + 1) k x)
-          + (t (0 + k + 1) - x) / (t (0 + k + 1) - t 0) * B t 0 k x :=
-      Finset.sum_range_succ' _ _
-    rw [hes, hBtop, hBbot] at hIH
-    simp only [mul_zero, add_zero] at hIH
-    have hidx : ∀ i : ℕ, i + k + 2 = i + 1 + k + 1 := fun i => by omega
-    simp only [B, hidx]
-    rw [Finset.sum_add_distrib]
+      have h := (B_local_support ht hne).2
+      rw [Nat.zero_add] at h
+      exact absurd h (not_lt.mpr hlo)
+    rw [← Finset.sum_congr rfl fun j _ => key j, Finset.sum_add_distrib,
+      show m - k = m - (k + 1) + 1 by omega, Finset.sum_range_succ,
+      Finset.sum_range_succ', hBtop, hBbot, mul_zero, mul_zero, add_zero, add_zero] at hIH
+    simp only [B, show ∀ i : ℕ, i + k + 2 = i + 1 + k + 1 by omega, Finset.sum_add_distrib]
     exact hIH
 
 /-- Z1a. A repeated knot `t i = t (i + 1)` makes the degree-0 basis function

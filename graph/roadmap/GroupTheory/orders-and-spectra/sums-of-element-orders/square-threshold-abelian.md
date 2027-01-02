@@ -19,7 +19,7 @@ The denominator in $\sigma(G)$ is $|G|^2$, not $\psi(C_{|G|})$.
 
 - [Small cyclic index](large-normalized-sum-small-index.md)
 - [Normal quotient bound](normal-quotient-bound.md)
-- [Nilpotency from the square-normalized order sum](square-threshold-nilpotent.md)
+- [Nilpotency from the square-normalized order sum](nilpotency-from-the-square-normalized-order-sum/square-threshold-nilpotent.md)
 
 ## Expansion
 

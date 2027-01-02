@@ -10,4 +10,4 @@ outputs need not be distinct gates.
 
 ## Sources
 
-- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Correctness of the interpreter on every descriptor arising from that shape is proved here.
+- Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. Correctness of the interpreter on every descriptor arising from that shape is proved here.

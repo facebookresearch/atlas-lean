@@ -76,7 +76,7 @@ private theorem finite_pairs [Finite F] (n : ℤ) :
   · exact h _ (by omega)
   · exact h _ (by omega)
 
-private noncomputable def pairCount [Finite F] (κ : F[X] → ℕ) (S : Finset (MonicPrime F))
+private noncomputable def pairCount (κ : F[X] → ℕ) (S : Finset (MonicPrime F))
     (n : ℤ) : ℝ :=
   Nat.card {v : MonicPair F // (pairDegree v : ℤ) ≤ n ∧ pairFree κ S v}
 
@@ -106,7 +106,7 @@ private theorem pow_dvd_iff_count (P : MonicPrime F) {f : F[X]} (hf : f ≠ 0) (
     P.property.1.normalize_eq_self]
   norm_cast
 
-private theorem pair_shift [Finite F] (κ : F[X] → ℕ) (S : Finset (MonicPrime F))
+private theorem pair_shift (κ : F[X] → ℕ) (S : Finset (MonicPrime F))
     (P : MonicPrime F) (hP : P ∉ S) (n : ℤ) (i j : ℕ) :
     (Nat.card {v : MonicPair F // (pairDegree v : ℤ) ≤ n ∧
       (pairFree κ S v ∧ P.val ^ i ∣ v.1.val ∧ P.val ^ j ∣ v.2.val)} : ℝ) =
@@ -178,7 +178,7 @@ private theorem pair_shift [Finite F] (κ : F[X] → ℕ) (S : Finset (MonicPrim
   omega
 
 -- Consecutive divisibility conditions isolate each possible valuation of the first factor.
-private theorem bad_pair_indicator (k a b : ℕ) :
+public theorem bad_pair_indicator (k a b : ℕ) :
     (if k ≤ a + b then 1 else 0 : ℝ) =
       (∑ i ∈ Finset.range (k + 1), (if i ≤ a ∧ k - i ≤ b then 1 else 0 : ℝ)) -
       ∑ i ∈ Finset.range k, (if i + 1 ≤ a ∧ k - i ≤ b then 1 else 0 : ℝ) := by
@@ -407,7 +407,7 @@ private theorem sum_linear_geom {q : ℝ} (hq : 1 < q) (N : ℕ) :
     field_simp
     ring
 
-private theorem poly_geom_bound {r : ℝ} (hr : 0 ≤ r) (hr₁ : r < 1) :
+public theorem poly_geom_bound {r : ℝ} (hr : 0 ≤ r) (hr₁ : r < 1) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ n : ℕ, ((n : ℝ) + 1) ^ 2 * r ^ n ≤ C := by
   have hn : ‖r‖ < 1 := by simpa [Real.norm_eq_abs, abs_of_nonneg hr] using hr₁
   have hs₂ := summable_pow_mul_geometric_of_norm_lt_one 2 hn
@@ -497,7 +497,7 @@ private noncomputable def majorant (q s : ℝ) (k d : ℕ) : ℝ :=
   (k + 1 : ℝ) * q ^ (-s * (shiftDegree k d : ℝ)) +
     (k : ℝ) * q ^ (-s * (shiftDegree (k + 1) d : ℝ))
 
-private theorem factor_geom (x : ℝ) (k : ℕ) :
+public theorem factor_geom (x : ℝ) (k : ℕ) :
     1 - (k + 1 : ℝ) * x ^ k + (k : ℝ) * x ^ (k + 1) =
       (1 - x) ^ 2 * ∑ j ∈ Finset.range k, (j + 1 : ℝ) * x ^ j := by
   induction k with
@@ -512,8 +512,13 @@ private theorem zpow_shiftDegree (q : ℝ) (k d : ℕ) :
   congr 1
   ring
 
-private theorem factor_lower {q : ℝ} (hq : 2 ≤ q) {k d : ℕ} (hk : 0 < k) (hd : 0 < d) :
-    1 / 4 ≤ factor q k d := by
+/-- **Lower bound for a polynomial Euler factor.** For $q\ge 2$ and positive integers $k,d$,
+$1-(k+1)q^{-kd}+kq^{-(k+1)d}\ge 1/4$. -/
+public theorem one_div_four_le_bFreeEulerFactor {q : ℝ} (hq : 2 ≤ q) {k d : ℕ}
+    (hk : 0 < k) (hd : 0 < d) :
+    1 / 4 ≤ 1 - (k + 1 : ℝ) * q ^ (-(↑(k * d) : ℤ)) +
+      (k : ℝ) * q ^ (-(↑((k + 1) * d) : ℤ)) := by
+  change 1 / 4 ≤ factor q k d
   let x := q ^ (-(d : ℤ))
   have hq₀ : 0 < q := by linarith
   have hq₁ : 1 ≤ q := by linarith
@@ -548,7 +553,7 @@ private theorem mainTerm_insert {q : ℝ} (hq : 2 ≤ q) (κ : F[X] → ℕ)
   have hq₀ : q ≠ 0 := by linarith
   have hf : factor q (κ P) P.val.natDegree ≠ 0 :=
     ne_of_gt ((by norm_num : (0 : ℝ) < 1 / 4).trans_le
-      (factor_lower hq hk (prime_degree_pos P)))
+      (one_div_four_le_bFreeEulerFactor hq hk (prime_degree_pos P)))
   simp only [mainTerm, Finset.prod_insert hP, Finset.sum_insert hP, Int.cast_sub,
     Int.cast_natCast, zpow_sub₀ hq₀, div_eq_mul_inv, ← zpow_neg]
   rw [show (κ P * P.val.natDegree : ℕ) = shiftDegree (κ P) P.val.natDegree from rfl,
@@ -621,8 +626,11 @@ private theorem finite_error [Fintype F] (κ : F[X] → ℕ)
         · exact ih (n - e)
       _ = _ := by rw [hshift, hshift, majorant]; ring
 
-private theorem summable_prime_degree [Fintype F] {t : ℝ} (ht : 1 < t) :
-    Summable fun P : MonicPrime F => (Fintype.card F : ℝ) ^ (-t * (P.val.natDegree : ℝ)) := by
+/-- **Summability by prime degree.** Over a field with $q$ elements, the weights
+$q^{-t\deg P}$ are summable over monic irreducibles $P$ for $t>1$. -/
+public theorem summable_monicPrime_degree [Fintype F] {t : ℝ} (ht : 1 < t) :
+    Summable fun P : {P : F[X] // P.Monic ∧ Irreducible P} =>
+      (Fintype.card F : ℝ) ^ (-t * (P.val.natDegree : ℝ)) := by
   classical
   let q : ℝ := Fintype.card F
   have hq : 1 < q := by
@@ -655,12 +663,14 @@ private theorem summable_prime_degree [Fintype F] {t : ℝ} (ht : 1 < t) :
     (i := fun P : MonicPrime F => (⟨P.val, P.property.1⟩ : MonicPoly F))
     (fun _ _ h => Subtype.ext (congrArg (Subtype.val : MonicPoly F → F[X]) h))
 
--- Use an intermediate exponent to absorb the polynomial factors in the local estimates.
-private theorem summable_shift_degree [Fintype F] (κ : F[X] → ℕ) {s : ℝ}
+/-- **Summability by variable-power degree.** Write $D_P=\kappa(P)\deg P$ for a monic
+irreducible over a field of size $q$. If $s>0$ and $s\kappa_{\min}>1$, then the weights
+$(D_P+1)^2q^{-sD_P}$ are summable over these primes. -/
+public theorem summable_monicPrime_kappaDegree [Fintype F] (κ : F[X] → ℕ) {s : ℝ}
     (hs : 0 < s) (hsk : 1 < s * (kappaMin κ : ℝ)) :
-    Summable fun P : MonicPrime F =>
-      ((shiftDegree (κ P) P.val.natDegree : ℝ) + 1) ^ 2 *
-        (Fintype.card F : ℝ) ^ (-s * (shiftDegree (κ P) P.val.natDegree : ℝ)) := by
+    Summable fun P : {P : F[X] // P.Monic ∧ Irreducible P} =>
+      let D := κ P * P.val.natDegree
+      ((D : ℝ) + 1) ^ 2 * (Fintype.card F : ℝ) ^ (-s * (D : ℝ)) := by
   let q : ℝ := Fintype.card F
   have hq : 1 < q := by
     change 1 < (Fintype.card F : ℝ)
@@ -677,7 +687,7 @@ private theorem summable_shift_degree [Fintype F] (κ : F[X] → ℕ) {s : ℝ}
   let r := q ^ (t - s)
   obtain ⟨C, hC, hc⟩ := poly_geom_bound (r := r) (by positivity)
     (Real.rpow_lt_one_of_one_lt_of_neg hq (by linarith))
-  apply ((summable_prime_degree (F := F) htk).mul_left C).of_nonneg_of_le
+  apply ((summable_monicPrime_degree (F := F) htk).mul_left C).of_nonneg_of_le
     (fun _ => by positivity)
   intro P
   let d := P.val.natDegree
@@ -757,7 +767,7 @@ private theorem local_bounds {q s : ℝ} (hq : 2 ≤ q) (hs : 0 < s) (hs₁ : s 
       _ ≤ _ := by gcongr; linarith
   · change |((k + 1 : ℝ) * m * q ^ (-(m : ℤ)) -
       (k : ℝ) * e * q ^ (-(e : ℤ))) / factor q k d| ≤ _
-    have hfac := factor_lower hq hk hd
+    have hfac := one_div_four_le_bFreeEulerFactor hq hk hd
     have hfac₀ : 0 < factor q k d := lt_of_lt_of_le (by norm_num) hfac
     have hnum := mul_nonneg (show 0 ≤ (k + 1 : ℝ) * m by positivity) (sub_nonneg.mpr hzle)
     rw [heq, ← mul_sub, abs_div, abs_of_nonneg hnum, abs_of_pos hfac₀]
@@ -795,7 +805,7 @@ private theorem factor_moment_eq [Fintype F] (κ : F[X] → ℕ) (P : MonicPrime
     (x ^ (k + 1) - x * (k + 1) + k)
   refine ⟨hf, ?_⟩
   have hfac : 0 < factor q k d := (by norm_num : (0 : ℝ) < 1 / 4).trans_le
-    (factor_lower hq hk (prime_degree_pos P))
+    (one_div_four_le_bFreeEulerFactor hq hk (prime_degree_pos P))
   have hpow : x ^ (k + 1) * factor q k d = x ^ (k + 1) - x * (k + 1) + k := by
     rw [hf, pow_succ]
     field_simp
@@ -824,7 +834,7 @@ private theorem asymptotic_at_exponent [Fintype F] (κ : F[X] → ℕ)
   let W (P : MonicPrime F) := majorant q s (κ P) P.val.natDegree
   have hk (P : MonicPrime F) : 0 < κ P := by have := hκ P P.property.1 P.property.2; omega
   have hlocal (P : MonicPrime F) := local_bounds hq hs hs₁.le (hk P) (prime_degree_pos P)
-  have hsum := summable_shift_degree κ hs hsk
+  have hsum := summable_monicPrime_kappaDegree κ hs hsk
   have hW : Summable W := (hsum.mul_left 2).of_nonneg_of_le
     (fun P => majorant_nonneg hq₀ (κ P) P.val.natDegree) (fun P => (hlocal P).1)
   have hA : Multipliable A := by

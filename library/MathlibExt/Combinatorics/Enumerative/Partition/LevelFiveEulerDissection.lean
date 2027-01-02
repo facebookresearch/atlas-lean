@@ -8,8 +8,12 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Combinatorics.Enumerative.Pentagonal.EulerFunction
+public import MathlibExt.NumberTheory.ModularForms.JacobiTheta.Ramanujan
+public import MathlibExt.Combinatorics.Enumerative.Partition.ReciprocalEulerDissection
 public import MathlibExt.Combinatorics.Enumerative.Partition.QEulerProduct
 import all MathlibExt.Analysis.SpecialFunctions.JacobiTripleProduct
+import all MathlibExt.Combinatorics.Enumerative.Partition.QSeriesTransfer
 import all MathlibExt.Combinatorics.Enumerative.Partition.ReciprocalEulerDissection
 import all MathlibExt.Combinatorics.Enumerative.Partition.OddDistinctsPentagonalRecurrence
 import all MathlibExt.NumberTheory.ModularForms.JacobiTheta.RamanujanProduct
@@ -30,14 +34,17 @@ open PowerSeries
 namespace MetaMathlibExt
 namespace one_div_f1_cube_f5_two_dissection
 
-open oddDistincts_pentagonal_recurrence (norm_pow_lt euler_ne multipliable_one_add_pow_lin
-  odd_minus_prod odd_plus_prod)
+open oddDistincts_pentagonal_recurrence (norm_pow_lt multipliable_one_add_pow_lin odd_minus_prod
+  odd_plus_prod)
+open QSeriesTransfer (eulerFunction_ne_zero)
 open Analysis.SpecialFunctions.JacobiTripleProduct
 
-private noncomputable abbrev E (q : ℂ) (k : ℕ) := eulerFunction (q ^ k)
+/-- Euler’s product at the nome `q ^ k`. -/
+public noncomputable abbrev E (q : ℂ) (k : ℕ) := eulerFunction (q ^ k)
 
-private lemma E_ne {q : ℂ} (hq : ‖q‖ < 1) (k : ℕ) (hk : k ≠ 0 := by decide) :
-    E q k ≠ 0 := euler_ne (norm_pow_lt hq hk)
+/-- Euler’s product at every positive level is nonzero inside the open unit disc. -/
+public lemma E_ne {q : ℂ} (hq : ‖q‖ < 1) (k : ℕ) (hk : k ≠ 0 := by decide) :
+    E q k ≠ 0 := eulerFunction_ne_zero (norm_pow_lt hq hk)
 
 private noncomputable def factors (s q : ℂ) (d r : ℕ) : ℂ :=
   ∏' n : ℕ, (1 + s * q ^ (d * n + r))
@@ -108,7 +115,7 @@ private lemma theta_factors {s q : ℂ} (hs : s = 1 ∨ s = -1) (hq : q ≠ 0) (
   rcases hs with rfl | rfl <;> field_simp <;> ring
 
 /-- The theta factors for the two pairs of nonzero residue classes modulo five. -/
-private noncomputable abbrev U (s q : ℂ) :=
+public noncomputable abbrev U (s q : ℂ) :=
   ramanujanThetaRaw (s * q ^ 1) (s * q ^ 4) * ramanujanThetaRaw (s * q ^ 2) (s * q ^ 3)
 
 /-- The theta factors for the two pairs of invertible residue classes modulo ten. -/
@@ -138,7 +145,7 @@ private lemma all_minus {q : ℂ} (h : ‖q‖ < 1) :
 private lemma all_plus {q : ℂ} (h : ‖q‖ < 1) :
     factors 1 q 1 1 = E q 2 / E q 1 := by
   simpa [factors, E] using
-    (one_div_f1_pow_four_eight_twelve_two_dissection.plus_prod h).tprod_eq
+    (ReciprocalEulerDissection.plus_prod h).tprod_eq
 
 private lemma odd_minus {q : ℂ} (h : ‖q‖ < 1) :
     factors (-1) q 2 1 = E q 1 / E q 2 := by
@@ -151,13 +158,15 @@ private lemma odd_plus {q : ℂ} (h : ‖q‖ < 1) :
 private lemma E_pow (q : ℂ) (k d : ℕ) : E (q ^ k) d = E q (k * d) := by
   simp only [E, pow_mul]
 
-private lemma U_minus {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
+/-- At nonzero `q` in the unit disc, the negative-sign product is `E₁ E₅`. -/
+public lemma U_minus {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
     U (-1) q = E q 1 * E q 5 := by
   have hp := U_prod (.inr rfl) hq h
   rw [all_minus (norm_pow_lt h (by decide)), all_minus h, E_pow] at hp
   exact mul_right_cancel₀ (E_ne h 5) (by linear_combination hp)
 
-private lemma U_plus {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
+/-- At nonzero `q` in the unit disc, the positive-sign product is `E₅³ E₂ / (E₁ E₁₀)`. -/
+public lemma U_plus {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
     U 1 q = E q 5 ^ 3 * E q 2 / (E q 1 * E q 10) := by
   have hp := U_prod (.inl rfl) hq h
   rw [all_plus (norm_pow_lt h (by decide)), all_plus h] at hp
@@ -320,7 +329,9 @@ private lemma dual_eta_relation {z : ℂ} (hz : 0 < z.im) :
     (pow_ne_zero 7 hM))
   linear_combination (norm := (ring_nf; grind)) h
 
-private lemma dual_level_five {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
+/-- The dual level-five identity for Euler products at nonzero `q` in the unit disc:
+`E₅² E₂⁵ = E₁⁵ E₅ E₁₀ + 5 q E₁² E₂ E₁₀⁴`. -/
+public lemma dual_level_five {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
     E q 5 ^ 2 * E q 2 ^ 5 =
       E q 1 ^ 5 * E q 5 * E q 10 + 5 * q * E q 1 ^ 2 * E q 2 * E q 10 ^ 4 := by
   let z := invQParam 1 q
@@ -410,9 +421,10 @@ private lemma analytic_dissection {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
   exact combine hq (E_ne h 1) (E_ne h 2) (E_ne h 4) (E_ne h 8) (E_ne h 5)
     (E_ne h 10) (E_ne h 20) (E_ne h 40) hp hm (level_five hq h) hl hj
 
-open one_div_f1_pow_four_eight_twelve_two_dissection
+open QSeriesTransfer
 
-private lemma represents_sub {F G : ℤ⟦X⟧} {f g : ℂ → ℂ}
+/-- Subtracting two represented functions subtracts their series. -/
+public lemma represents_sub {F G : ℤ⟦X⟧} {f g : ℂ → ℂ}
     (hf : Represents F f) (hg : Represents G g) : Represents (F - G) (fun q ↦ f q - g q) := by
   intro τ
   simpa [sub_mul] using (hf τ).sub (hg τ)
@@ -421,7 +433,7 @@ end one_div_f1_cube_f5_two_dissection
 
 local notation "𝔣" => qEulerProduct
 
-open one_div_f1_cube_f5_two_dissection one_div_f1_pow_four_eight_twelve_two_dissection in
+open one_div_f1_cube_f5_two_dissection QSeriesTransfer in
 /-- **A 2-dissection of the reciprocal Euler product of levels 1 and 5.** Let
 $f_k = \prod_{m \ge 1} (1 - q^{km})$ in the ring of integer power series in $q$. Then
 $$f_2^{10} f_8^2 f_{10}^3 f_{20} = f_1^3 f_2^3 f_4^4 f_5 f_8^2 f_{10}^2 f_{20} -
@@ -456,7 +468,7 @@ public theorem one_div_f1_cube_f5_two_dissection :
     (posTerm.mul ((f 20).pow 2))).add ((quad.mul (f 10)).mul ((f 40).pow 2))
   exact lhs.eq_of_eval rhs (fun _ ↦ one_div_f1_cube_f5_two_dissection.analytic_dissection)
 
-open one_div_f1_cube_f5_two_dissection one_div_f1_pow_four_eight_twelve_two_dissection in
+open one_div_f1_cube_f5_two_dissection QSeriesTransfer in
 /-- **A level-10 Euler-product identity.** Let $f_k = \prod_{m \ge 1} (1 - q^{km})$ in the ring of
 integer power series in $q$. Then
 $f_2^5 f_5^2 = f_1^5 f_5 f_{10} + 5q f_1^2 f_2 f_{10}^4$.

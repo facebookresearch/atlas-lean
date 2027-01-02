@@ -8,7 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.Combinatorics.Enumerative.Partition.LevelFiveEulerDissection
 public import MathlibExt.Combinatorics.Enumerative.Partition.FiveCoreAnalogs
+import all MathlibExt.Combinatorics.Enumerative.Partition.QSeriesTransfer
 public import MathlibExt.Data.Set.Density
 import all MathlibExt.Analysis.SpecialFunctions.JacobiTripleProduct
 import all MathlibExt.Combinatorics.Enumerative.Partition.FiveCoreAnalogs
@@ -49,7 +51,7 @@ namespace FiveCoreAnalogsComplete
 
 open UpperHalfPlane Function
 open Analysis.SpecialFunctions.JacobiTripleProduct
-open one_div_f1_pow_four_eight_twelve_two_dissection
+open QSeriesTransfer
   (Represents represents_euler represents_X represents_const)
 open one_div_f1_cube_f5_two_dissection
   (E E_ne E_pow U U_plus theta_factors factors factors_prod all_minus all_plus odd_minus odd_plus
@@ -58,7 +60,8 @@ open oddDistincts_pentagonal_recurrence (norm_pow_lt)
 
 local notation "𝕢" => Periodic.qParam 1
 
-private lemma represents_expand {F : ℤ⟦X⟧} {f : ℂ → ℂ} (k : ℕ) (hk : k ≠ 0)
+/-- Expanding the series by `k ≠ 0` represents substitution of `q ^ k` for `q`. -/
+public lemma represents_expand {F : ℤ⟦X⟧} {f : ℂ → ℂ} (k : ℕ) (hk : k ≠ 0)
     (hf : Represents F f) : Represents (PowerSeries.expand k hk F) (fun q ↦ f (q ^ k)) := by
   intro τ
   let τ' : ℍ := ⟨(k : ℂ) * τ, by
@@ -91,7 +94,9 @@ private lemma represents_rescale_neg {F : ℤ⟦X⟧} {f : ℂ → ℂ}
   rw [neg_pow]
   ring
 
-private lemma represents_ramanujanThetaPow (i j : ℕ+) :
+/-- The formal theta series with positive exponents `i, j` represents Ramanujan’s
+theta function at `q ^ i, q ^ j`. -/
+public lemma represents_ramanujanThetaPow (i j : ℕ+) :
     Represents (ramanujanThetaPow i j)
       (fun q ↦ ramanujanThetaRaw (q ^ (i : ℕ)) (q ^ (j : ℕ))) := by
   intro τ
@@ -138,6 +143,18 @@ private lemma represents_ramanujanThetaPow (i j : ℕ+) :
     simp
   exact hfib.sigma hinner
 
+/-- The formal series `φ(q)` represents `f(q, q)`. -/
+private lemma represents_phi : Represents Φ (fun q ↦ ramanujanThetaRaw q q) := by
+  simpa only [PNat.val_ofNat, pow_one] using represents_ramanujanThetaPow 1 1
+
+/-- The formal series `ψ(q)` represents `f(q, q³)`. -/
+private lemma represents_psi : Represents Ψ (fun q ↦ ramanujanThetaRaw q (q ^ 3)) := by
+  simpa only [PNat.val_ofNat, pow_one] using represents_ramanujanThetaPow 1 3
+
+/-- Euler’s product at an even level does not change when `q` is replaced by `-q`. -/
+private lemma E_neg_of_even (q : ℂ) (k : ℕ) (hk : Even k := by decide) : E (-q) k = E q k := by
+  rw [E, hk.neg_pow]
+
 private lemma euler_neg {q : ℂ} (h : ‖q‖ < 1) :
     E (-q) 1 = E q 2 ^ 3 / (E q 1 * E q 4) := by
   have he : HasProd (fun n : ℕ ↦ 1 - (-q) ^ (2 * n + 2)) (E q 2) := by
@@ -154,6 +171,12 @@ private lemma euler_neg {q : ℂ} (h : ‖q‖ < 1) :
   rw [hneg.unique hprod]
   ring
 
+/-- For `q` in the unit disc, the level-five Euler product at `-q` is `E₁₀³ / (E₅ E₂₀)`. -/
+private lemma euler_neg_five {q : ℂ} (h : ‖q‖ < 1) :
+    E (-q) 5 = E q 10 ^ 3 / (E q 5 * E q 20) := by
+  have h5 : (-q) ^ 5 = -(q ^ 5) := by ring
+  simpa [E, h5, ← pow_mul] using euler_neg (norm_pow_lt h (by decide : (5 : ℕ) ≠ 0))
+
 private lemma phi_eval {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
     ramanujanThetaRaw q q = E q 2 ^ 5 / (E q 1 ^ 2 * E q 4 ^ 2) := by
   have ht := theta_factors (s := 1) (.inl rfl) hq h 1 1 (by decide)
@@ -161,7 +184,8 @@ private lemma phi_eval {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
   rw [ht, odd_plus h]
   ring
 
-private lemma psi_eval {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
+/-- For nonzero `q` in the unit disc, `f(q, q³) = E₂² / E₁`. -/
+public lemma psi_eval {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
     ramanujanThetaRaw q (q ^ 3) = E q 2 ^ 2 / E q 1 := by
   have ht := theta_factors (s := 1) (.inl rfl) hq h 1 3 (by decide)
   simp only [one_mul, pow_one, Nat.reduceAdd] at ht
@@ -174,6 +198,19 @@ private lemma psi_eval {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
     exact hp.unique (factors_prod (s := 1) (by norm_num) h 2 1 two_ne_zero)
   rw [ht, mul_assoc, h13, odd_plus h]
   field_simp [E_ne h 1, E_ne h 4]
+
+/-- For nonzero `q` in the unit disc, `f(-q, -q) = E₁² / E₂`. -/
+private lemma phi_neg_eval {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
+    ramanujanThetaRaw (-q) (-q) = E q 1 ^ 2 / E q 2 := by
+  rw [phi_eval (neg_ne_zero.mpr hq) (by rwa [norm_neg]), euler_neg h, E_neg_of_even q 2,
+    E_neg_of_even q 4]
+  field_simp [E_ne h 1, E_ne h 2, E_ne h 4]
+
+/-- For nonzero `q` in the unit disc, `f(-q, -q³) = E₁ E₄ / E₂`. -/
+private lemma psi_neg_eval {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
+    ramanujanThetaRaw (-q) ((-q) ^ 3) = E q 1 * E q 4 / E q 2 := by
+  rw [psi_eval (neg_ne_zero.mpr hq) (by rwa [norm_neg]), euler_neg h, E_neg_of_even q 2]
+  field_simp [E_ne h 1, E_ne h 2, E_ne h 4]
 
 private lemma chi_neg_mul_f2 :
     (∏' m : ℕ, (1 - X ^ (2 * m + 1)) : ℤ⟦X⟧) * 𝔣 2 = 𝔣 1 := by
@@ -191,89 +228,93 @@ private lemma chi_neg_mul_f2 :
     (hm_even.hasProd.congr_fun fun m ↦ by congr 2; omega)
   exact hp.tprod_eq.symm
 
-private lemma f2_ne_zero : (𝔣 2 : ℤ⟦X⟧) ≠ 0 := by
+private lemma qEulerProduct_ne_zero (k : ℕ) (hk : 1 ≤ k := by decide) : (𝔣 k : ℤ⟦X⟧) ≠ 0 := by
   intro h
   have := congrArg constantCoeff h
-  rw [constantCoeff_qEulerProduct (by decide)] at this
+  rw [constantCoeff_qEulerProduct hk] at this
   norm_num at this
 
-private lemma rescale_neg_f2 : rescale (-1 : ℤ) (𝔣 2) = 𝔣 2 := by
+private lemma rescale_neg_expand_even (d : ℕ) (hd : d ≠ 0) (heven : Even d) (F : ℤ⟦X⟧) :
+    rescale (-1 : ℤ) (expand d hd F) = expand d hd F := by
   ext n
-  rw [coeff_rescale, qEulerProduct_eq_expand 2 two_ne_zero]
-  by_cases h : 2 ∣ n
+  by_cases h : d ∣ n
   · obtain ⟨k, rfl⟩ := h
-    simp [pow_mul]
-  · simp [coeff_expand_of_not_dvd _ _ _ h]
+    simp [coeff_rescale, coeff_expand_mul, pow_mul, heven.neg_one_pow]
+  · simp [coeff_rescale, coeff_expand_of_not_dvd _ _ _ h]
 
 private lemma level_five_neg {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
     E q 2 ^ 10 * E q 5 ^ 4 * E q 20 ^ 4 - E q 10 ^ 10 * E q 1 ^ 4 * E q 4 ^ 4 =
       4 * q * E q 1 ^ 3 * E q 2 ^ 2 * E q 4 ^ 3 * E q 5 ^ 5 * E q 20 ^ 5 := by
   have hl := level_five (neg_ne_zero.mpr hq) (by simpa using h : ‖-q‖ < 1)
-  have he1 : E (-q) 1 = E q 2 ^ 3 / (E q 1 * E q 4) := euler_neg h
-  have he2 : E (-q) 2 = E q 2 := by simp [E]
-  have he5 : E (-q) 5 = E q 10 ^ 3 / (E q 5 * E q 20) := by
-    have h5 : (-q) ^ 5 = -(q ^ 5) := by ring
-    simpa [E, h5, ← pow_mul] using euler_neg (norm_pow_lt h (by decide : (5 : ℕ) ≠ 0))
-  have he10 : E (-q) 10 = E q 10 := by
-    have h10 : (-q) ^ 10 = q ^ 10 := by ring
-    simp [E, h10]
-  rw [he1, he2, he5, he10] at hl
+  rw [euler_neg h, E_neg_of_even q 2, euler_neg_five h, E_neg_of_even q 10] at hl
   field_simp [E_ne h 1, E_ne h 2, E_ne h 4, E_ne h 5, E_ne h 10, E_ne h 20] at hl
   linear_combination -hl
+
+/-- For nonzero `q` in the unit disc and `X = q E₂ E₁₀³ / (E₁³ E₅)`, the level-five relations read
+`E₂² E₅⁴ / (E₁⁴ E₁₀²) = 1 + 4X` and `E₂⁵ E₅ / (E₁⁵ E₁₀) = 1 + 5X`, and neither `X` nor `1 + 4X`
+vanishes. -/
+private lemma level_five_param {q X : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1)
+    (hX : X = q * E q 2 * E q 10 ^ 3 / (E q 1 ^ 3 * E q 5)) :
+    E q 2 ^ 2 * E q 5 ^ 4 / (E q 1 ^ 4 * E q 10 ^ 2) = 1 + 4 * X ∧
+      E q 2 ^ 5 * E q 5 / (E q 1 ^ 5 * E q 10) = 1 + 5 * X ∧ X ≠ 0 ∧ 1 + 4 * X ≠ 0 := by
+  have e1 := E_ne h 1; have e2 := E_ne h 2; have e5 := E_ne h 5; have e10 := E_ne h 10
+  have h4 : E q 2 ^ 2 * E q 5 ^ 4 / (E q 1 ^ 4 * E q 10 ^ 2) = 1 + 4 * X := by
+    rw [hX]; field_simp; linear_combination level_five hq h
+  refine ⟨h4, ?_, ?_, ?_⟩
+  · rw [hX]; field_simp; linear_combination dual_level_five hq h
+  · rw [hX]; positivity
+  · rw [← h4]; positivity
+
+/-- For nonzero `q` in the unit disc, `X = q E₂ E₁₀³ / (E₁³ E₅)` and the same quotient `Y` at `q²`,
+the parameters satisfy `X² = Y + 4Y² + 6XY + 20XY²`. Moreover `E₄² E₁₀⁴ / (E₂⁴ E₂₀²) = 1 + 4Y`, and
+neither `Y` nor `1 + 4Y` vanishes. -/
+private lemma level_five_param_sq {q X Y : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1)
+    (hX : X = q * E q 2 * E q 10 ^ 3 / (E q 1 ^ 3 * E q 5))
+    (hY : Y = q ^ 2 * E q 4 * E q 20 ^ 3 / (E q 2 ^ 3 * E q 10)) :
+    E q 4 ^ 2 * E q 10 ^ 4 / (E q 2 ^ 4 * E q 20 ^ 2) = 1 + 4 * Y ∧ Y ≠ 0 ∧ 1 + 4 * Y ≠ 0 ∧
+      X ^ 2 = Y + 4 * Y ^ 2 + 6 * X * Y + 20 * X * Y ^ 2 := by
+  have e1 := E_ne h 1; have e2 := E_ne h 2; have e4 := E_ne h 4
+  have e5 := E_ne h 5; have e10 := E_ne h 10; have e20 := E_ne h 20
+  obtain ⟨hX4, -, hX0, h1X⟩ := level_five_param hq h hX
+  obtain ⟨hY4, -, hY0, h1Y⟩ := level_five_param (X := Y) (pow_ne_zero 2 hq)
+    (norm_pow_lt h two_ne_zero) (by simpa only [E_pow, Nat.reduceMul] using hY)
+  simp only [E_pow, Nat.reduceMul] at hY4
+  refine ⟨hY4, hY0, h1Y, ?_⟩
+  have hL : (1 + 4 * X) / (1 + 4 * Y) ^ 2 - 1 = 4 * (1 + 4 * X) * Y / (X * (1 + 4 * Y)) := by
+    rw [← hX4, ← hY4, hX, hY]
+    field_simp
+    linear_combination level_five_neg hq h
+  field_simp at hL
+  linear_combination (1 / 4 : ℂ) * hL
+
+/-- For nonzero `q` in the unit disc, `X = q E₂ E₁₀³ / (E₁³ E₅)` and the same quotient `Y` at `q²`,
+`E₅⁵ / E₁` is `q E₁₀⁵ / E₂` times `(1 + 4X) / X`, and `(E₁₀³ / (E₅ E₂₀))⁵ / (E₂³ / (E₁ E₄))`, which
+is `E₅⁵ / E₁` at `-q`, is `q E₁₀⁵ / E₂` times `X (1 + 4Y) / (Y (1 + 4X))`. -/
+private lemma level_five_param_quotients {q X Y : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1)
+    (hX : X = q * E q 2 * E q 10 ^ 3 / (E q 1 ^ 3 * E q 5))
+    (hY : Y = q ^ 2 * E q 4 * E q 20 ^ 3 / (E q 2 ^ 3 * E q 10)) :
+    E q 5 ^ 5 / E q 1 = q * (E q 10 ^ 5 / E q 2) * ((1 + 4 * X) / X) ∧
+      (E q 10 ^ 3 / (E q 5 * E q 20)) ^ 5 / (E q 2 ^ 3 / (E q 1 * E q 4)) =
+        q * (E q 10 ^ 5 / E q 2) * (X * (1 + 4 * Y) / (Y * (1 + 4 * X))) := by
+  have e1 := E_ne h 1; have e2 := E_ne h 2; have e4 := E_ne h 4
+  have e5 := E_ne h 5; have e10 := E_ne h 10; have e20 := E_ne h 20
+  rw [← (level_five_param hq h hX).1, ← (level_five_param_sq hq h hX hY).1, hX, hY]
+  constructor <;> field_simp
 
 private lemma analytic_9f {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
     E q 5 ^ 5 * E q 4 * E (-q) 1 * E q 2 -
         4 * q ^ 3 * E q 20 ^ 5 * E q 1 * E (-q) 1 * E q 2 =
       E (-q) 5 ^ 5 * E q 1 * E q 4 * E q 2 +
         2 * q * E q 10 ^ 5 * E q 1 * E q 4 * E (-q) 1 := by
-  have h1 := level_five hq h
-  have h2 := level_five (pow_ne_zero 2 hq) (norm_pow_lt h two_ne_zero)
-  simp only [E_pow, Nat.reduceMul] at h2
-  have hm := level_five_neg hq h
-  have he1 : E (-q) 1 = E q 2 ^ 3 / (E q 1 * E q 4) := euler_neg h
-  have he5 : E (-q) 5 = E q 10 ^ 3 / (E q 5 * E q 20) := by
-    have h5 : (-q) ^ 5 = -(q ^ 5) := by ring
-    simpa [E, h5, ← pow_mul] using euler_neg (norm_pow_lt h (by decide : (5 : ℕ) ≠ 0))
-  rw [he1, he5]
-  have e1 := E_ne h 1
-  have e2 := E_ne h 2
-  have e4 := E_ne h 4
-  have e5 := E_ne h 5
-  have e10 := E_ne h 10
-  have e20 := E_ne h 20
+  rw [euler_neg h, euler_neg_five h]
+  have e1 := E_ne h 1; have e2 := E_ne h 2; have e4 := E_ne h 4
+  have e5 := E_ne h 5; have e10 := E_ne h 10; have e20 := E_ne h 20
   let X := q * E q 2 * E q 10 ^ 3 / (E q 1 ^ 3 * E q 5)
   let Y := q ^ 2 * E q 4 * E q 20 ^ 3 / (E q 2 ^ 3 * E q 10)
-  have hX : E q 2 ^ 2 * E q 5 ^ 4 / (E q 1 ^ 4 * E q 10 ^ 2) = 1 + 4 * X := by
-    dsimp [X]; field_simp; linear_combination h1
-  have hY : E q 4 ^ 2 * E q 10 ^ 4 / (E q 2 ^ 4 * E q 20 ^ 2) = 1 + 4 * Y := by
-    dsimp [Y]; field_simp; linear_combination h2
-  have hX0 : X ≠ 0 := by
-    dsimp [X]
-    exact div_ne_zero (mul_ne_zero (mul_ne_zero hq e2) (pow_ne_zero 3 e10))
-      (mul_ne_zero (pow_ne_zero 3 e1) e5)
-  have hY0 : Y ≠ 0 := by
-    dsimp [Y]
-    exact div_ne_zero (mul_ne_zero (mul_ne_zero (pow_ne_zero 2 hq) e4) (pow_ne_zero 3 e20))
-      (mul_ne_zero (pow_ne_zero 3 e2) e10)
-  have h1X : 1 + 4 * X ≠ 0 := by
-    rw [← hX]
-    exact div_ne_zero (mul_ne_zero (pow_ne_zero 2 e2) (pow_ne_zero 4 e5))
-      (mul_ne_zero (pow_ne_zero 4 e1) (pow_ne_zero 2 e10))
-  have h1Y : 1 + 4 * Y ≠ 0 := by
-    rw [← hY]
-    exact div_ne_zero (mul_ne_zero (pow_ne_zero 2 e4) (pow_ne_zero 4 e10))
-      (mul_ne_zero (pow_ne_zero 4 e2) (pow_ne_zero 2 e20))
-  have hXY : X ^ 2 = Y + 4 * Y ^ 2 + 6 * X * Y + 20 * X * Y ^ 2 := by
-    have hL : (1 + 4 * X) / (1 + 4 * Y) ^ 2 - 1 = 4 * (1 + 4 * X) * Y / (X * (1 + 4 * Y)) := by
-      rw [← hX, ← hY]
-      dsimp [X, Y]
-      field_simp
-      linear_combination hm
-    field_simp at hL
-    linear_combination (1 / 4 : ℂ) * hL
-  have hAB : E q 2 * E q 5 ^ 5 / (E q 1 * E q 10 ^ 5) = q * (1 + 4 * X) / X := by
-    rw [← hX]; dsimp [X]; field_simp
-  have hBC : E q 4 * E q 10 ^ 5 / (E q 2 * E q 20 ^ 5) = q ^ 2 * (1 + 4 * Y) / Y := by
+  obtain ⟨-, -, hX0, h1X⟩ := level_five_param (X := X) hq h rfl
+  obtain ⟨hY, hY0, h1Y, hXY⟩ := level_five_param_sq (X := X) (Y := Y) hq h rfl rfl
+  obtain ⟨hp, hm⟩ := level_five_param_quotients (X := X) (Y := Y) hq h rfl rfl
+  have hC : E q 20 ^ 5 / E q 4 = (E q 10 ^ 5 / E q 2) * (Y / (q ^ 2 * (1 + 4 * Y))) := by
     rw [← hY]; dsimp [Y]; field_simp
   have hgoal : (1 + 4 * X) / X - X * (1 + 4 * Y) / (Y * (1 + 4 * X)) =
       2 + 4 * Y / (1 + 4 * Y) := by
@@ -282,22 +323,7 @@ private lemma analytic_9f {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
   have hscaled : E q 5 ^ 5 / E q 1 -
       (E q 10 ^ 3 / (E q 5 * E q 20)) ^ 5 / (E q 2 ^ 3 / (E q 1 * E q 4)) =
       2 * q * (E q 10 ^ 5 / E q 2) + 4 * q ^ 3 * (E q 20 ^ 5 / E q 4) := by
-    have h1' : E q 5 ^ 5 / E q 1 = (E q 10 ^ 5 / E q 2) * (q * (1 + 4 * X) / X) := by
-      rw [← hAB]; field_simp
-    have h2' : E q 20 ^ 5 / E q 4 = (E q 10 ^ 5 / E q 2) * (Y / (q ^ 2 * (1 + 4 * Y))) := by
-      have : E q 20 ^ 5 / E q 4 =
-          (E q 10 ^ 5 / E q 2) / (E q 4 * E q 10 ^ 5 / (E q 2 * E q 20 ^ 5)) := by
-        field_simp
-      rw [this, hBC]; field_simp
-    have h3' : (E q 10 ^ 3 / (E q 5 * E q 20)) ^ 5 / (E q 2 ^ 3 / (E q 1 * E q 4)) =
-        (E q 10 ^ 5 / E q 2) * (q * X * (1 + 4 * Y) / (Y * (1 + 4 * X))) := by
-      have hprod : (E q 10 ^ 3 / (E q 5 * E q 20)) ^ 5 / (E q 2 ^ 3 / (E q 1 * E q 4)) =
-          (E q 10 ^ 5 / E q 2) *
-            ((E q 4 * E q 10 ^ 5 / (E q 2 * E q 20 ^ 5)) /
-              (E q 2 * E q 5 ^ 5 / (E q 1 * E q 10 ^ 5))) := by
-        field_simp
-      rw [hprod, hAB, hBC]; field_simp
-    rw [h1', h2', h3']
+    rw [hp, hm, hC]
     linear_combination (norm := (field_simp; ring)) q * (E q 10 ^ 5 / E q 2) * hgoal
   field_simp at hscaled ⊢
   linear_combination hscaled
@@ -305,7 +331,7 @@ private lemma analytic_9f {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
 end FiveCoreAnalogsComplete
 
 open FiveCoreAnalogsComplete
-open one_div_f1_pow_four_eight_twelve_two_dissection
+open QSeriesTransfer
   (Represents represents_euler represents_X represents_const)
 open one_div_f1_cube_f5_two_dissection
   (E E_ne E_pow U U_plus level_five dual_level_five represents_sub)
@@ -350,11 +376,9 @@ public theorem theta_level_five_identities :
   have h2 : Represents 2 (fun _ ↦ 2) := by simpa using represents_const 2
   have h4 : Represents 4 (fun _ ↦ 4) := by simpa using represents_const 4
   have hX : Represents X (fun q ↦ q) := represents_X
-  have f (k : ℕ) (hk : k ≠ 0 := by decide) := represents_euler k hk
-  have hΦ : Represents Φ (fun q ↦ ramanujanThetaRaw q q) := by
-    simpa only [PNat.val_ofNat, pow_one] using represents_ramanujanThetaPow 1 1
-  have hΨ : Represents Ψ (fun q ↦ ramanujanThetaRaw q (q ^ 3)) := by
-    simpa only [PNat.val_ofNat, pow_one] using represents_ramanujanThetaPow 1 3
+  have f (k : ℕ) (hk : k ≠ 0 := by decide) : Represents (𝔣 k) (E · k) := represents_euler k hk
+  have hΦ := represents_phi
+  have hΨ := represents_psi
   have hf1neg : Represents (rescale (-1) (𝔣 1)) (fun q ↦ E (-q) 1) :=
     represents_rescale_neg (f 1)
   have hΦ5 := represents_expand 5 (by norm_num) hΦ
@@ -365,44 +389,26 @@ public theorem theta_level_five_identities :
   have hΨneg5 := represents_expand 5 (by norm_num) hΨneg
   have hΦneg5 := represents_expand 5 (by norm_num) (represents_rescale_neg hΦ)
   have hf1neg5 := represents_expand 5 (by norm_num) hf1neg
-  have he5 {q : ℂ} (h : ‖q‖ < 1) : E (-q) 5 = E q 10 ^ 3 / (E q 5 * E q 20) := by
-    have h5 : (-q) ^ 5 = -(q ^ 5) := by ring
-    simpa [E, h5, ← pow_mul] using euler_neg (norm_pow_lt h (by decide : (5 : ℕ) ≠ 0))
-  have hphi5 {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
-      ramanujanThetaRaw (q ^ 5) (q ^ 5) = E q 10 ^ 5 / (E q 5 ^ 2 * E q 20 ^ 2) := by
-    simpa [E_pow] using phi_eval (pow_ne_zero 5 hq) (norm_pow_lt h (by decide))
-  have hphineg {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
-      ramanujanThetaRaw (-q) (-q) = E q 1 ^ 2 / E q 2 := by
-    rw [phi_eval (neg_ne_zero.mpr hq) (by simpa using h : ‖-q‖ < 1), euler_neg h]
-    have h2' : E (-q) 2 = E q 2 := by simp [E]
-    have h4' : E (-q) 4 = E q 4 := by
-      have : (-q) ^ 4 = q ^ 4 := by ring
-      simp [E, this]
-    rw [h2', h4']
-    field_simp [E_ne h 1, E_ne h 2, E_ne h 4]
-  have hpsineg {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
-      ramanujanThetaRaw (-q) ((-q) ^ 3) = E q 1 * E q 4 / E q 2 := by
-    rw [psi_eval (neg_ne_zero.mpr hq) (by simpa using h : ‖-q‖ < 1), euler_neg h]
-    have h2' : E (-q) 2 = E q 2 := by simp [E]
-    rw [h2']
-    field_simp [E_ne h 1, E_ne h 2, E_ne h 4]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · -- (9a)
     refine (((hΦ5.pow 5).mul hf1neg).add (((h4.mul hX).mul (hf1neg5.pow 5)).mul hΦ)).eq_of_eval
       (((hΦ.pow 2).mul (hΦ5.pow 3)).mul hf1neg) fun q hq h ↦ ?_
-    rw [phi_eval hq h, hphi5 hq h, euler_neg h, show E (-(q ^ 5)) 1 = E (-q) 5 by
-      simp [E, show (-q) ^ 5 = -(q ^ 5) by ring], he5 h]
+    rw [phi_eval hq h, phi_eval (pow_ne_zero 5 hq) (norm_pow_lt h (by decide)), euler_neg h,
+      euler_neg (norm_pow_lt h (by decide))]
+    simp only [E_pow, Nat.reduceMul]
     field_simp [E_ne h 1, E_ne h 2, E_ne h 4, E_ne h 5, E_ne h 10, E_ne h 20]
     linear_combination -level_five_neg hq h
   · -- (9b)
-    apply mul_right_cancel₀ f2_ne_zero
+    apply mul_right_cancel₀ (qEulerProduct_ne_zero 2)
     rw [show 4 * X * rescale (-1) (∏' m : ℕ, (1 - X ^ (2 * m + 1)) : ℤ⟦X⟧) * 𝔣 5 * 𝔣 20 * 𝔣 2 =
         4 * X * (rescale (-1) (∏' m : ℕ, (1 - X ^ (2 * m + 1)) : ℤ⟦X⟧) *
-          rescale (-1) (𝔣 2)) * 𝔣 5 * 𝔣 20 by rw [rescale_neg_f2]; ring,
+          rescale (-1) (𝔣 2)) * 𝔣 5 * 𝔣 20 by
+          rw [qEulerProduct_eq_expand 2 two_ne_zero, rescale_neg_expand_even 2 _ even_two]; ring,
       ← map_mul, chi_neg_mul_f2]
     refine ((represents_sub (hΦ.pow 2) (hΦ5.pow 2)).mul (f 2)).eq_of_eval
       ((((h4.mul hX).mul hf1neg).mul (f 5)).mul (f 20)) fun q hq h ↦ ?_
-    rw [phi_eval hq h, hphi5 hq h, euler_neg h]
+    rw [phi_eval hq h, phi_eval (pow_ne_zero 5 hq) (norm_pow_lt h (by decide)), euler_neg h]
+    simp only [E_pow, Nat.reduceMul]
     field_simp [E_ne h 1, E_ne h 2, E_ne h 4, E_ne h 5, E_ne h 10, E_ne h 20]
     linear_combination level_five_neg hq h
   · -- (9c)
@@ -411,35 +417,24 @@ public theorem theta_level_five_identities :
       ((((((h4.mul (hX.pow 3)).mul (hΨ10.pow 5)).mul hΨneg).mul hΨ).mul (f 4)).add
         (((((h2.mul hX).mul ((f 20).pow 5)).mul hΨneg).mul hΨ).mul hΨ2))
       fun q hq h ↦ ?_
-    have hq2 := norm_pow_lt h two_ne_zero
-    have hq5 := norm_pow_lt h (by decide : (5 : ℕ) ≠ 0)
-    have hq10 := norm_pow_lt h (by decide : (10 : ℕ) ≠ 0)
     have h9f := analytic_9f hq h
-    rw [euler_neg h, he5 h] at h9f
-    rw [psi_eval hq h, hpsineg hq h,
-      show ramanujanThetaRaw (-(q ^ 5)) ((-(q ^ 5)) ^ 3) = E q 5 * E q 20 / E q 10 by
-        simpa [E_pow] using hpsineg (pow_ne_zero 5 hq) hq5,
-      show ramanujanThetaRaw (q ^ 5) ((q ^ 5) ^ 3) = E q 10 ^ 2 / E q 5 by
-        simpa [E_pow] using psi_eval (pow_ne_zero 5 hq) hq5,
-      show ramanujanThetaRaw (q ^ 2) ((q ^ 2) ^ 3) = E q 4 ^ 2 / E q 2 by
-        simpa [E_pow] using psi_eval (pow_ne_zero 2 hq) hq2,
-      show ramanujanThetaRaw (q ^ 10) ((q ^ 10) ^ 3) = E q 20 ^ 2 / E q 10 by
-        simpa [E_pow] using psi_eval (pow_ne_zero 10 hq) hq10]
+    rw [euler_neg h, euler_neg_five h] at h9f
+    rw [psi_eval hq h, psi_neg_eval hq h,
+      psi_neg_eval (pow_ne_zero 5 hq) (norm_pow_lt h (by decide)),
+      psi_eval (pow_ne_zero 5 hq) (norm_pow_lt h (by decide)),
+      psi_eval (pow_ne_zero 2 hq) (norm_pow_lt h (by decide)),
+      psi_eval (pow_ne_zero 10 hq) (norm_pow_lt h (by decide))]
+    simp only [E_pow, Nat.reduceMul]
     field_simp [E_ne h 1, E_ne h 2, E_ne h 4, E_ne h 5, E_ne h 10, E_ne h 20] at h9f ⊢
     linear_combination h9f
   · -- (9d)
-    apply mul_right_cancel₀ f2_ne_zero
+    apply mul_right_cancel₀ (qEulerProduct_ne_zero 2)
     rw [mul_assoc, chi_neg_mul_f2]
     refine ((represents_sub (hΨ.pow 2) (hX.mul (hΨ5.pow 2))).mul (f 1)).eq_of_eval
       (((f 5).mul hΦneg5).mul (f 2)) fun q hq h ↦ ?_
-    have hq5 := norm_pow_lt h (by decide : (5 : ℕ) ≠ 0)
-    rw [psi_eval hq h,
-      show ramanujanThetaRaw (q ^ 5) ((q ^ 5) ^ 3) = E q 10 ^ 2 / E q 5 by
-        simpa [E_pow] using psi_eval (pow_ne_zero 5 hq) hq5,
-      show ramanujanThetaRaw (-(q ^ 5)) (-(q ^ 5)) = E q 5 ^ 2 / E q 10 by
-        simpa [E_pow] using hphineg (pow_ne_zero 5 hq) hq5]
-    change ((E q 2 ^ 2 / E q 1) ^ 2 - q * (E q 10 ^ 2 / E q 5) ^ 2) * E q 1 =
-      E q 5 * (E q 5 ^ 2 / E q 10) * E q 2
+    rw [psi_eval hq h, psi_eval (pow_ne_zero 5 hq) (norm_pow_lt h (by decide)),
+      phi_neg_eval (pow_ne_zero 5 hq) (norm_pow_lt h (by decide))]
+    simp only [E_pow, Nat.reduceMul]
     field_simp [E_ne h 1, E_ne h 2, E_ne h 5, E_ne h 10]
     have hl := level_five hq h
     have hd := dual_level_five hq h
@@ -448,10 +443,8 @@ public theorem theta_level_five_identities :
   · -- (9e)
     refine (represents_sub (hΨ.pow 2) (hX.mul (hΨ5.pow 2))).eq_of_eval
       ((represents_ramanujanThetaPow 1 4).mul (represents_ramanujanThetaPow 2 3)) fun q hq h ↦ ?_
-    have hq5 := norm_pow_lt h (by decide : (5 : ℕ) ≠ 0)
-    rw [psi_eval hq h,
-      show ramanujanThetaRaw (q ^ 5) ((q ^ 5) ^ 3) = E q 10 ^ 2 / E q 5 by
-        simpa [E_pow] using psi_eval (pow_ne_zero 5 hq) hq5]
+    rw [psi_eval hq h, psi_eval (pow_ne_zero 5 hq) (norm_pow_lt h (by decide))]
+    simp only [E_pow, Nat.reduceMul]
     have hu : ramanujanThetaRaw (q ^ 1) (q ^ 4) * ramanujanThetaRaw (q ^ 2) (q ^ 3) =
         E q 5 ^ 3 * E q 2 / (E q 1 * E q 10) := by
       simpa [U, one_mul] using U_plus hq h
@@ -482,18 +475,12 @@ end
 namespace FiveCoreAnalogsComplete
 
 open UpperHalfPlane Function
-open one_div_f1_pow_four_eight_twelve_two_dissection
+open QSeriesTransfer
   (Represents represents_euler represents_X represents_const)
 open one_div_f1_cube_f5_two_dissection (E E_ne U theta_factors)
 open oddDistincts_pentagonal_recurrence (norm_pow_lt)
 
 local notation "𝕢" => Periodic.qParam 1
-
-private lemma qEulerProduct_ne_zero (k : ℕ) (hk : 1 ≤ k := by decide) : (𝔣 k : ℤ⟦X⟧) ≠ 0 := by
-  intro h
-  have := congrArg constantCoeff h
-  rw [constantCoeff_qEulerProduct hk] at this
-  norm_num at this
 
 private lemma rescale_neg_ne_zero {F : ℤ⟦X⟧} (h0 : constantCoeff F = 1) :
     rescale (-1 : ℤ) F ≠ 0 := by
@@ -511,14 +498,6 @@ private lemma rescale_neg_expand_odd (d : ℕ) (hd : d ≠ 0) (hodd : Odd d) (F 
     simp [coeff_rescale, coeff_expand_mul, pow_mul, hodd.neg_one_pow]
   · simp [coeff_rescale, coeff_expand_of_not_dvd _ _ _ h]
 
-private lemma rescale_neg_expand_even (d : ℕ) (hd : d ≠ 0) (heven : Even d) (F : ℤ⟦X⟧) :
-    rescale (-1 : ℤ) (expand d hd F) = expand d hd F := by
-  ext n
-  by_cases h : d ∣ n
-  · obtain ⟨k, rfl⟩ := h
-    simp [coeff_rescale, coeff_expand_mul, pow_mul, heven.neg_one_pow]
-  · simp [coeff_rescale, coeff_expand_of_not_dvd _ _ _ h]
-
 private lemma rescale_neg_rescale_neg (F : ℤ⟦X⟧) :
     rescale (-1 : ℤ) (rescale (-1 : ℤ) F) = F := by
   ext n
@@ -532,29 +511,30 @@ private lemma mk_fiveCoreCount_mul_f1 : mk fiveCoreCount * 𝔣 1 = 𝔣 5 ^ 5 :
   rw [qEulerProduct_one]
   exact mk_fiveCoreCount_mul
 
+/-- For `d ≠ 0`, the generating function of the 5-core counts at `q ^ d` times the Euler product
+`𝔣 d` is `𝔣 (d * 5) ^ 5`. -/
+private lemma expand_mk_fiveCoreCount_mul (d : ℕ) (hd : d ≠ 0) :
+    expand d hd (mk fiveCoreCount) * 𝔣 d = 𝔣 (d * 5) ^ 5 := by
+  simpa only [map_mul, map_pow, expand_qEulerProduct d 1 hd one_ne_zero, mul_one,
+    expand_qEulerProduct d 5 hd (by decide)] using congrArg (expand d hd) mk_fiveCoreCount_mul_f1
+
+/-- The generating function of the 5-core counts at `-q` times the Euler product `𝔣 1` at `-q` is
+the fifth power of `𝔣 1` at `-(q ^ 5)`. -/
+private lemma rescale_neg_mk_fiveCoreCount_mul :
+    rescale (-1) (mk fiveCoreCount) * rescale (-1) (𝔣 1) =
+      expand 5 (by norm_num) (rescale (-1) (𝔣 1)) ^ 5 := by
+  have := congrArg (rescale (-1 : ℤ)) mk_fiveCoreCount_mul_f1
+  rwa [map_mul, map_pow, qEulerProduct_eq_expand 5 (by decide), ← qEulerProduct_one,
+    rescale_neg_expand_odd 5 (by decide) (by decide)] at this
+
 private lemma fiveCoreCount_two_dissection :
     mk fiveCoreCount - rescale (-1) (mk fiveCoreCount) =
       2 * X * expand 2 (by norm_num) (mk fiveCoreCount) +
         4 * X ^ 3 * expand 4 (by norm_num) (mk fiveCoreCount) := by
   have h9f := theta_level_five_identities.2.2.2.2.2.1
-  have h1 : 𝔣 5 ^ 5 = mk fiveCoreCount * 𝔣 1 := mk_fiveCoreCount_mul_f1.symm
-  have h1n : expand 5 (by norm_num) (rescale (-1) (𝔣 1)) ^ 5 =
-      rescale (-1) (mk fiveCoreCount) * rescale (-1) (𝔣 1) := by
-    have := congrArg (rescale (-1 : ℤ)) mk_fiveCoreCount_mul_f1
-    rw [map_mul, map_pow, qEulerProduct_eq_expand 5 (by decide), ← qEulerProduct_one,
-      rescale_neg_expand_odd 5 (by decide) (by decide)] at this
-    exact this.symm
-  have h2 : 𝔣 10 ^ 5 = expand 2 (by norm_num) (mk fiveCoreCount) * 𝔣 2 := by
-    have := congrArg (expand 2 (by norm_num)) mk_fiveCoreCount_mul_f1
-    simp only [map_mul, map_pow, expand_qEulerProduct 2 1 (by decide) (by decide),
-      expand_qEulerProduct 2 5 (by decide) (by decide), Nat.reduceMul] at this
-    exact this.symm
-  have h4 : 𝔣 20 ^ 5 = expand 4 (by norm_num) (mk fiveCoreCount) * 𝔣 4 := by
-    have := congrArg (expand 4 (by norm_num)) mk_fiveCoreCount_mul_f1
-    simp only [map_mul, map_pow, expand_qEulerProduct 4 1 (by decide) (by decide),
-      expand_qEulerProduct 4 5 (by decide) (by decide), Nat.reduceMul] at this
-    exact this.symm
-  rw [h1, h1n, h2, h4] at h9f
+  have h2 : 𝔣 10 ^ 5 = _ := (expand_mk_fiveCoreCount_mul 2 two_ne_zero).symm
+  have h4 : 𝔣 20 ^ 5 = _ := (expand_mk_fiveCoreCount_mul 4 four_ne_zero).symm
+  rw [← mk_fiveCoreCount_mul_f1, ← rescale_neg_mk_fiveCoreCount_mul, h2, h4] at h9f
   have hne : 𝔣 1 * 𝔣 2 * 𝔣 4 * rescale (-1) (𝔣 1) ≠ 0 :=
     mul_ne_zero (mul_ne_zero (mul_ne_zero (qEulerProduct_ne_zero 1) (qEulerProduct_ne_zero 2))
       (qEulerProduct_ne_zero 4)) (rescale_neg_ne_zero (constantCoeff_qEulerProduct (by decide)))
@@ -938,22 +918,14 @@ private lemma coeff_mul_expand_five_eq_zero {F G : ℤ⟦X⟧} {r : ℕ}
   · rw [hF p.1 (by omega), zero_mul]
   · rw [coeff_expand_of_not_dvd _ _ _ h5, mul_zero]
 
-private lemma phiFiveCoreAnalog_five_mul_add_two (n : ℕ) :
-    phiFiveCoreAnalog (5 * n + 2) = 4 * fiveCoreCount (5 * n + 1) := by
-  have hc := congrArg (coeff (5 * n + 2)) phiFiveCoreAnalog_sub_four_fiveCoreCount
-  rw [map_sub, coeff_mk, show 4 * X * mk fiveCoreCount = 4 * (X * mk fiveCoreCount) by ring,
-    coeff_ofNat_mul, coeff_succ_X_mul, coeff_mk, ← map_pow,
-    coeff_mul_expand_five_eq_zero (r := 2) (fun k hk ↦ by
-      rw [coeff_rescale, coeff_phi_zero_mod_five k (.inl hk), mul_zero]) (by omega)] at hc
-  omega
-
-private lemma phiFiveCoreAnalog_five_mul_add_three (n : ℕ) :
-    phiFiveCoreAnalog (5 * n + 3) = 4 * fiveCoreCount (5 * n + 2) := by
-  have hc := congrArg (coeff (5 * n + 3)) phiFiveCoreAnalog_sub_four_fiveCoreCount
-  rw [map_sub, coeff_mk, show 4 * X * mk fiveCoreCount = 4 * (X * mk fiveCoreCount) by ring,
-    coeff_ofNat_mul, coeff_succ_X_mul, coeff_mk, ← map_pow,
-    coeff_mul_expand_five_eq_zero (r := 3) (fun k hk ↦ by
-      rw [coeff_rescale, coeff_phi_zero_mod_five k (.inr hk), mul_zero]) (by omega)] at hc
+/-- If `m` is `1` or `2` modulo `5`, the coefficient of `q ^ (m + 1)` in the φ-analog is four times
+the 5-core count of `m`. -/
+private lemma phiFiveCoreAnalog_succ_of_mod_five (m : ℕ) (hm : m % 5 = 1 ∨ m % 5 = 2) :
+    phiFiveCoreAnalog (m + 1) = 4 * fiveCoreCount m := by
+  have hc := congrArg (coeff (m + 1)) phiFiveCoreAnalog_sub_four_fiveCoreCount
+  rw [map_sub, coeff_mk, mul_assoc 4 X, coeff_ofNat_mul, coeff_succ_X_mul, coeff_mk, ← map_pow,
+    coeff_mul_expand_five_eq_zero (r := (m + 1) % 5) (fun k hk ↦ by
+      rw [coeff_rescale, coeff_phi_zero_mod_five k (by omega), mul_zero]) rfl] at hc
   omega
 
 private def phiTwoIndex (p : Fin 3 × ℤ) : ℤ :=
@@ -1000,28 +972,13 @@ private lemma phiFiveCoreAnalog_mul_f10 :
       rw [← mul_pow, mk_fiveCoreCount_mul_f1, ← pow_mul]
     linear_combination 𝔣 2 * rescale (-1) Φ * hsq
   rw [hL, hR]
-  have f (k : ℕ) (hk : k ≠ 0 := by decide) := represents_euler k hk
-  have hΦneg : Represents (rescale (-1) Φ) (fun q ↦ ramanujanThetaRaw (-q) (-q)) :=
-    represents_rescale_neg (by simpa only [PNat.val_ofNat, pow_one] using
-      represents_ramanujanThetaPow 1 1)
+  have f (k : ℕ) (hk : k ≠ 0 := by decide) : Represents (𝔣 k) (E · k) := represents_euler k hk
+  have hΦneg := represents_rescale_neg represents_phi
   have hΦneg5 := represents_expand 5 (by norm_num) hΦneg
   refine (((hΦneg5.pow 5).mul ((f 10).pow 5)).mul ((f 1).pow 2)).eq_of_eval
     ((((f 5).pow 10).mul (f 2)).mul hΦneg) fun q hq h ↦ ?_
-  have hphineg {w : ℂ} (hw0 : w ≠ 0) (hw : ‖w‖ < 1) :
-      ramanujanThetaRaw (-w) (-w) = E w 1 ^ 2 / E w 2 := by
-    rw [phi_eval (neg_ne_zero.mpr hw0) (by simpa using hw : ‖-w‖ < 1), euler_neg hw]
-    have h2' : E (-w) 2 = E w 2 := by simp [E]
-    have h4' : E (-w) 4 = E w 4 := by
-      have : (-w) ^ 4 = w ^ 4 := by ring
-      simp [E, this]
-    rw [h2', h4']
-    field_simp [E_ne hw 1, E_ne hw 2, E_ne hw 4]
-  have h5 := norm_pow_lt h (by decide : (5 : ℕ) ≠ 0)
-  rw [hphineg hq h,
-    show ramanujanThetaRaw (-(q ^ 5)) (-(q ^ 5)) = E q 5 ^ 2 / E q 10 by
-      simpa [E_pow] using hphineg (pow_ne_zero 5 hq) h5]
-  change (E q 5 ^ 2 / E q 10) ^ 5 * E q 10 ^ 5 * E q 1 ^ 2 =
-    E q 5 ^ 10 * E q 2 * (E q 1 ^ 2 / E q 2)
+  rw [phi_neg_eval hq h, phi_neg_eval (pow_ne_zero 5 hq) (norm_pow_lt h (by decide))]
+  simp only [E_pow, Nat.reduceMul]
   field_simp [E_ne h 2, E_ne h 10]
 
 private lemma even_fiveCore_alg {Y Z : ℂ}
@@ -1048,10 +1005,8 @@ private lemma even_fiveCoreCount_theta_id :
     have f (k : ℕ) (hk : k ≠ 0 := by decide) := represents_euler k hk
     have h2 : Represents 2 (fun _ ↦ 2) := by simpa using represents_const 2
     have hX : Represents X (fun q ↦ q) := represents_X
-    have hΦ : Represents Φ (fun q ↦ ramanujanThetaRaw q q) := by
-      simpa only [PNat.val_ofNat, pow_one] using represents_ramanujanThetaPow 1 1
-    have hΨ : Represents Ψ (fun q ↦ ramanujanThetaRaw q (q ^ 3)) := by
-      simpa only [PNat.val_ofNat, pow_one] using represents_ramanujanThetaPow 1 3
+    have hΦ := represents_phi
+    have hΨ := represents_psi
     have hf1neg := represents_rescale_neg (f 1)
     have hf1neg5 := represents_expand 5 (by norm_num) hf1neg
     have hL : Represents L (fun q ↦ 2 * E q 4 * E q 10 ^ 3 *
@@ -1069,67 +1024,25 @@ private lemma even_fiveCoreCount_theta_id :
       ((f 2).mul (f 20)).mul ((((f 5).pow 5).mul hf1neg).add ((hf1neg5.pow 5).mul (f 1)))
     refine (hL.pow 2).eq_of_eval (hR.pow 2) fun q hq h ↦ ?_
     have hq2 := norm_pow_lt h two_ne_zero
-    have hq4 := norm_pow_lt h (by decide : (4 : ℕ) ≠ 0)
     have hq5 := norm_pow_lt h (by decide : (5 : ℕ) ≠ 0)
-    have hq10 := norm_pow_lt h (by decide : (10 : ℕ) ≠ 0)
-    have hq20 := norm_pow_lt h (by decide : (20 : ℕ) ≠ 0)
-    have he1 : E (-q) 1 = E q 2 ^ 3 / (E q 1 * E q 4) := euler_neg h
-    have he5 : E (-(q ^ 5)) 1 = E q 10 ^ 3 / (E q 5 * E q 20) := by
-      simpa [E, ← pow_mul] using euler_neg hq5
-    rw [he1, he5,
-      show ramanujanThetaRaw (q ^ 2) (q ^ 2) = E q 4 ^ 5 / (E q 2 ^ 2 * E q 8 ^ 2) by
-        simpa [E_pow] using phi_eval (pow_ne_zero 2 hq) hq2,
-      show ramanujanThetaRaw (q ^ 10) (q ^ 10) = E q 20 ^ 5 / (E q 10 ^ 2 * E q 40 ^ 2) by
-        simpa [E_pow] using phi_eval (pow_ne_zero 10 hq) hq10,
-      show ramanujanThetaRaw (q ^ 4) ((q ^ 4) ^ 3) = E q 8 ^ 2 / E q 4 by
-        simpa [E_pow] using psi_eval (pow_ne_zero 4 hq) hq4,
-      show ramanujanThetaRaw (q ^ 20) ((q ^ 20) ^ 3) = E q 40 ^ 2 / E q 20 by
-        simpa [E_pow] using psi_eval (pow_ne_zero 20 hq) hq20]
+    rw [euler_neg h, euler_neg hq5, phi_eval (pow_ne_zero 2 hq) hq2,
+      phi_eval (pow_ne_zero 10 hq) (norm_pow_lt h (by decide)),
+      psi_eval (pow_ne_zero 4 hq) (norm_pow_lt h (by decide)),
+      psi_eval (pow_ne_zero 20 hq) (norm_pow_lt h (by decide))]
+    simp only [E_pow, Nat.reduceMul]
     have e1 := E_ne h 1; have e2 := E_ne h 2; have e4 := E_ne h 4; have e8 := E_ne h 8
     have e5 := E_ne h 5; have e10 := E_ne h 10; have e20 := E_ne h 20; have e40 := E_ne h 40
-    -- Use level_five and dual_level_five at q^2 and level_five at q^4 and -q^2.
-    have hL2 := level_five (pow_ne_zero 2 hq) hq2
-    have hD2 := dual_level_five (pow_ne_zero 2 hq) hq2
-    have hL4 := level_five (pow_ne_zero 4 hq) hq4
-    have hm2 := level_five_neg (pow_ne_zero 2 hq) hq2
-    simp only [E_pow, Nat.reduceMul] at hL2 hD2 hL4 hm2
     have h9f := analytic_9f hq h
-    rw [he1, show E (-q) 5 = E q 10 ^ 3 / (E q 5 * E q 20) by
-      have h5' : (-q) ^ 5 = -(q ^ 5) := by ring
-      simpa [E, h5', ← pow_mul] using euler_neg hq5] at h9f
+    rw [euler_neg h, euler_neg_five h] at h9f
     -- Express both sides divided by (E q 2 * E q 20 * E (-q) 1 * E q 1 * q * E q 10 ^ 5 / E q 2)^2
     let Y := q ^ 2 * E q 4 * E q 20 ^ 3 / (E q 2 ^ 3 * E q 10)
     let Z := q ^ 4 * E q 8 * E q 40 ^ 3 / (E q 4 ^ 3 * E q 20)
-    have hY0 : Y ≠ 0 := by
-      dsimp [Y]
-      exact div_ne_zero (mul_ne_zero (mul_ne_zero (pow_ne_zero 2 hq) e4) (pow_ne_zero 3 e20))
-        (mul_ne_zero (pow_ne_zero 3 e2) e10)
-    have hZ0 : Z ≠ 0 := by
-      dsimp [Z]
-      exact div_ne_zero (mul_ne_zero (mul_ne_zero (pow_ne_zero 4 hq) e8) (pow_ne_zero 3 e40))
-        (mul_ne_zero (pow_ne_zero 3 e4) e20)
-    have hY : E q 4 ^ 2 * E q 10 ^ 4 / (E q 2 ^ 4 * E q 20 ^ 2) = 1 + 4 * Y := by
-      dsimp [Y]; field_simp; linear_combination hL2
-    have hY5 : E q 4 ^ 5 * E q 10 / (E q 2 ^ 5 * E q 20) = 1 + 5 * Y := by
-      dsimp [Y]; field_simp; linear_combination hD2
-    have hZ : E q 8 ^ 2 * E q 20 ^ 4 / (E q 4 ^ 4 * E q 40 ^ 2) = 1 + 4 * Z := by
-      dsimp [Z]; field_simp; linear_combination hL4
-    have h1Y : 1 + 4 * Y ≠ 0 := by
-      rw [← hY]
-      exact div_ne_zero (mul_ne_zero (pow_ne_zero 2 e4) (pow_ne_zero 4 e10))
-        (mul_ne_zero (pow_ne_zero 4 e2) (pow_ne_zero 2 e20))
-    have h1Z : 1 + 4 * Z ≠ 0 := by
-      rw [← hZ]
-      exact div_ne_zero (mul_ne_zero (pow_ne_zero 2 e8) (pow_ne_zero 4 e20))
-        (mul_ne_zero (pow_ne_zero 4 e4) (pow_ne_zero 2 e40))
-    have hYZ : Y ^ 2 = Z + 4 * Z ^ 2 + 6 * Y * Z + 20 * Y * Z ^ 2 := by
-      have hLm : (1 + 4 * Y) / (1 + 4 * Z) ^ 2 - 1 = 4 * (1 + 4 * Y) * Z / (Y * (1 + 4 * Z)) := by
-        rw [← hY, ← hZ]
-        dsimp [Y, Z]
-        field_simp
-        linear_combination hm2
-      field_simp at hLm
-      linear_combination (1 / 4 : ℂ) * hLm
+    have hYdef : Y = q ^ 2 * E (q ^ 2) 2 * E (q ^ 2) 10 ^ 3 / (E (q ^ 2) 1 ^ 3 * E (q ^ 2) 5) := by
+      simp only [Y, E_pow, Nat.reduceMul]
+    obtain ⟨hY, hY5, hY0, h1Y⟩ := level_five_param (pow_ne_zero 2 hq) hq2 hYdef
+    obtain ⟨hZ, -, h1Z, hYZ⟩ := level_five_param_sq (Y := Z) (pow_ne_zero 2 hq) hq2 hYdef (by
+      simp only [Z, E_pow, ← pow_mul, Nat.reduceMul])
+    simp only [E_pow, Nat.reduceMul] at hY hY5 hZ
     -- Now express the LHS^2 and RHS^2 in terms of Y and Z.
     let A := E q 5 ^ 5 / E q 1
     let Am := (E q 10 ^ 3 / (E q 5 * E q 20)) ^ 5 / (E q 2 ^ 3 / (E q 1 * E q 4))
@@ -1227,14 +1140,8 @@ private lemma phiFiveCoreAnalog_odd_sub_two_fiveCoreCount_even (n : ℕ) :
       (mk fiveCoreCount - rescale (-1) (mk fiveCoreCount)) *
         (mk fiveCoreCount + rescale (-1) (mk fiveCoreCount)) * 𝔣 2 := by
     linear_combination phiFiveCoreAnalog_mul_f10 - ha_neg
-  have h2 : expand 2 (by norm_num) (mk fiveCoreCount) * 𝔣 2 = 𝔣 10 ^ 5 := by
-    have := congrArg (expand 2 (by norm_num)) mk_fiveCoreCount_mul_f1
-    simpa only [map_mul, map_pow, expand_qEulerProduct 2 1 (by decide) (by decide),
-      expand_qEulerProduct 2 5 (by decide) (by decide), Nat.reduceMul] using this
-  have h4 : expand 4 (by norm_num) (mk fiveCoreCount) * 𝔣 4 = 𝔣 20 ^ 5 := by
-    have := congrArg (expand 4 (by norm_num)) mk_fiveCoreCount_mul_f1
-    simpa only [map_mul, map_pow, expand_qEulerProduct 4 1 (by decide) (by decide),
-      expand_qEulerProduct 4 5 (by decide) (by decide), Nat.reduceMul] using this
+  have h2 : _ = 𝔣 10 ^ 5 := expand_mk_fiveCoreCount_mul 2 two_ne_zero
+  have h4 : _ = 𝔣 20 ^ 5 := expand_mk_fiveCoreCount_mul 4 four_ne_zero
   have hstep1 : (mk phiFiveCoreAnalog - rescale (-1) (mk phiFiveCoreAnalog) -
       2 * X * (mk fiveCoreCount + rescale (-1) (mk fiveCoreCount))) * 𝔣 4 * 𝔣 10 ^ 5 =
       4 * X ^ 3 * 𝔣 2 * 𝔣 20 ^ 5 * (mk fiveCoreCount + rescale (-1) (mk fiveCoreCount)) := by
@@ -1244,29 +1151,17 @@ private lemma phiFiveCoreAnalog_odd_sub_two_fiveCoreCount_even (n : ℕ) :
       4 * X ^ 3 * 𝔣 2 * (mk fiveCoreCount + rescale (-1) (mk fiveCoreCount)) * h4
   have hphi_psi : expand 10 (by norm_num) Φ * expand 20 (by norm_num) Ψ * 𝔣 10 ^ 2 = 𝔣 20 ^ 4 := by
     have f (k : ℕ) (hk : k ≠ 0 := by decide) := represents_euler k hk
-    have hΦ : Represents Φ (fun q ↦ ramanujanThetaRaw q q) := by
-      simpa only [PNat.val_ofNat, pow_one] using represents_ramanujanThetaPow 1 1
-    have hΨ : Represents Ψ (fun q ↦ ramanujanThetaRaw q (q ^ 3)) := by
-      simpa only [PNat.val_ofNat, pow_one] using represents_ramanujanThetaPow 1 3
-    refine (((represents_expand 10 (by norm_num) hΦ).mul
-      (represents_expand 20 (by norm_num) hΨ)).mul ((f 10).pow 2)).eq_of_eval
+    refine (((represents_expand 10 (by norm_num) represents_phi).mul
+      (represents_expand 20 (by norm_num) represents_psi)).mul ((f 10).pow 2)).eq_of_eval
       ((f 20).pow 4) fun q hq h ↦ ?_
-    have hq10 := norm_pow_lt h (by decide : (10 : ℕ) ≠ 0)
-    have hq20 := norm_pow_lt h (by decide : (20 : ℕ) ≠ 0)
-    rw [show ramanujanThetaRaw (q ^ 10) (q ^ 10) = E q 20 ^ 5 / (E q 10 ^ 2 * E q 40 ^ 2) by
-        simpa [E_pow] using phi_eval (pow_ne_zero 10 hq) hq10,
-      show ramanujanThetaRaw (q ^ 20) ((q ^ 20) ^ 3) = E q 40 ^ 2 / E q 20 by
-        simpa [E_pow] using psi_eval (pow_ne_zero 20 hq) hq20]
+    rw [phi_eval (pow_ne_zero 10 hq) (norm_pow_lt h (by decide)),
+      psi_eval (pow_ne_zero 20 hq) (norm_pow_lt h (by decide))]
+    simp only [E_pow, Nat.reduceMul]
     field_simp [E_ne h 10, E_ne h 20, E_ne h 40]
   have hsum_c : (mk fiveCoreCount + rescale (-1) (mk fiveCoreCount)) * 𝔣 1 * rescale (-1) (𝔣 1) =
       𝔣 5 ^ 5 * rescale (-1) (𝔣 1) + expand 5 (by norm_num) (rescale (-1) (𝔣 1)) ^ 5 * 𝔣 1 := by
-    have h1n : rescale (-1) (mk fiveCoreCount) * rescale (-1) (𝔣 1) =
-        expand 5 (by norm_num) (rescale (-1) (𝔣 1)) ^ 5 := by
-      have := congrArg (rescale (-1 : ℤ)) mk_fiveCoreCount_mul_f1
-      rw [map_mul, map_pow, qEulerProduct_eq_expand 5 (by decide), ← qEulerProduct_one,
-        rescale_neg_expand_odd 5 (by decide) (by decide)] at this
-      exact this
-    linear_combination rescale (-1) (𝔣 1) * mk_fiveCoreCount_mul_f1 + 𝔣 1 * h1n
+    linear_combination rescale (-1) (𝔣 1) * mk_fiveCoreCount_mul_f1 +
+      𝔣 1 * rescale_neg_mk_fiveCoreCount_mul
   have hmain : mk phiFiveCoreAnalog - rescale (-1) (mk phiFiveCoreAnalog) -
       2 * X * (mk fiveCoreCount + rescale (-1) (mk fiveCoreCount)) =
       2 * X * expand 2 (by norm_num)
@@ -1475,26 +1370,25 @@ public theorem phiFiveCoreAnalog_eq_fiveCoreCount (n : ℕ) :
       phiFiveCoreAnalog (10 * n + 9) = 2 * fiveCoreCount (10 * n + 8) ∧
       phiFiveCoreAnalog (20 * n + 6) = 10 * fiveCoreCount (10 * n + 2) ∧
       phiFiveCoreAnalog (20 * n + 14) = 10 * fiveCoreCount (10 * n + 6) := by
-  refine ⟨FiveCoreAnalogsComplete.phiFiveCoreAnalog_five_mul_add_two n,
-    FiveCoreAnalogsComplete.phiFiveCoreAnalog_five_mul_add_three n, ?_, ?_, ?_, ?_⟩
+  refine ⟨FiveCoreAnalogsComplete.phiFiveCoreAnalog_succ_of_mod_five (5 * n + 1) (by omega),
+    FiveCoreAnalogsComplete.phiFiveCoreAnalog_succ_of_mod_five (5 * n + 2) (by omega),
+    ?_, ?_, ?_, ?_⟩
   · simpa [show 2 * (5 * n) + 1 = 10 * n + 1 by omega, show 2 * (5 * n) = 10 * n by omega] using
       FiveCoreAnalogsComplete.phiFiveCoreAnalog_odd_zero_mod_five (5 * n) (.inl (by omega))
   · simpa [show 2 * (5 * n + 4) + 1 = 10 * n + 9 by omega,
         show 2 * (5 * n + 4) = 10 * n + 8 by omega] using
       FiveCoreAnalogsComplete.phiFiveCoreAnalog_odd_zero_mod_five (5 * n + 4) (.inr (by omega))
   · have h4 := FiveCoreAnalogsComplete.phiFiveCoreAnalog_four_mul_add_two (5 * n + 1)
-    have h3 := FiveCoreAnalogsComplete.phiFiveCoreAnalog_five_mul_add_three (2 * n)
+    have h3 := FiveCoreAnalogsComplete.phiFiveCoreAnalog_succ_of_mod_five (10 * n + 2) (by omega)
     rw [show 4 * (5 * n + 1) + 2 = 20 * n + 6 by omega,
-      show 2 * (5 * n + 1) + 1 = 5 * (2 * n) + 3 by omega,
+      show 2 * (5 * n + 1) + 1 = 10 * n + 2 + 1 by omega,
       show 2 * (5 * n + 1) = 10 * n + 2 by omega] at h4
-    rw [show 5 * (2 * n) + 2 = 10 * n + 2 by omega] at h3
     omega
   · have h4 := FiveCoreAnalogsComplete.phiFiveCoreAnalog_four_mul_add_two (5 * n + 3)
-    have h2 := FiveCoreAnalogsComplete.phiFiveCoreAnalog_five_mul_add_two (2 * n + 1)
+    have h2 := FiveCoreAnalogsComplete.phiFiveCoreAnalog_succ_of_mod_five (10 * n + 6) (by omega)
     rw [show 4 * (5 * n + 3) + 2 = 20 * n + 14 by omega,
-      show 2 * (5 * n + 3) + 1 = 5 * (2 * n + 1) + 2 by omega,
+      show 2 * (5 * n + 3) + 1 = 10 * n + 6 + 1 by omega,
       show 2 * (5 * n + 3) = 10 * n + 6 by omega] at h4
-    rw [show 5 * (2 * n + 1) + 1 = 10 * n + 6 by omega] at h2
     omega
 
 /-- **Congruences for the $\varphi$-analog of the 5-core counts.** Let
@@ -1548,10 +1442,7 @@ private lemma psiFiveCoreAnalog_two_dissection :
       expand 2 (by norm_num) (rescale (-1) (mk psiFiveCoreAnalog)) * expand 2 (by norm_num) Ψ := by
     have := congrArg (expand 2 (by norm_num)) h1n
     simpa only [map_mul, map_pow, expand_expand, Nat.reduceMul] using this
-  have h4 : 𝔣 20 ^ 5 = expand 4 (by norm_num) (mk fiveCoreCount) * 𝔣 4 := by
-    have := congrArg (expand 4 (by norm_num)) mk_fiveCoreCount_mul_f1
-    simpa only [map_mul, map_pow, expand_qEulerProduct 4 1 (by decide) (by decide),
-      expand_qEulerProduct 4 5 (by decide) (by decide), Nat.reduceMul] using this.symm
+  have h4 : 𝔣 20 ^ 5 = _ := (expand_mk_fiveCoreCount_mul 4 four_ne_zero).symm
   rw [h1, h1n, h2, h4] at h9c
   have hΨne : Ψ ≠ 0 := by
     intro h
@@ -1611,14 +1502,10 @@ private lemma psiFiveCoreAnalog_four_mul_add_one_aux (n : ℕ) :
 private lemma psi_signed_euler :
     rescale (-1) Ψ * 𝔣 2 = 𝔣 1 * 𝔣 4 := by
   have f (k : ℕ) (hk : k ≠ 0 := by decide) := represents_euler k hk
-  have hΨneg : Represents (rescale (-1) Ψ) (fun q ↦ ramanujanThetaRaw (-q) ((-q) ^ 3)) :=
-    represents_rescale_neg (by simpa only [PNat.val_ofNat, pow_one] using
-      represents_ramanujanThetaPow 1 3)
-  refine (hΨneg.mul (f 2)).eq_of_eval ((f 1).mul (f 4)) fun q hq h ↦ ?_
-  rw [psi_eval (neg_ne_zero.mpr hq) (by simpa using h : ‖-q‖ < 1), euler_neg h,
-    show E (-q) 2 = E q 2 by simp [E]]
-  change (E q 2 ^ 2 / (E q 2 ^ 3 / (E q 1 * E q 4))) * E q 2 = E q 1 * E q 4
-  field_simp [E_ne h 1, E_ne h 2, E_ne h 4]
+  refine ((represents_rescale_neg represents_psi).mul (f 2)).eq_of_eval ((f 1).mul (f 4))
+    fun q hq h ↦ ?_
+  rw [psi_neg_eval hq h]
+  exact div_mul_cancel₀ _ (E_ne h 2)
 
 private lemma psi_extract_recurrence
     {z : ℂ} (hz : IsPrimitiveRoot z 5) (u f b c : ℂ⟦X⟧)
@@ -1743,21 +1630,10 @@ private lemma psi_base_recurrence (n : ℕ) :
       have := congrArg (E_c 8 (by decide)) hψe
       simpa only [map_mul, E_c, phiFiveCoreAnalog_five_pow_mul.E, ← expand_mul, Nat.reduceMul]
         using this
-    have hn8 : normFive z (E_c 8 (by decide) (pentagonalSeries ℂ)) *
-        V (V (E_c 8 (by decide) (pentagonalSeries ℂ))) =
-        V (E_c 8 (by decide) (pentagonalSeries ℂ)) ^ 6 := by
-      simpa only [V, E_c, phiFiveCoreAnalog_five_pow_mul.E, ← expand_mul, Nat.reduceMul] using
-        norm_euler z hz 8 (by decide) (by decide)
-    have hn16 : normFive z (E_c 16 (by decide) (pentagonalSeries ℂ)) *
-        V (V (E_c 16 (by decide) (pentagonalSeries ℂ))) =
-        V (E_c 16 (by decide) (pentagonalSeries ℂ)) ^ 6 := by
-      simpa only [V, E_c, phiFiveCoreAnalog_five_pow_mul.E, ← expand_mul, Nat.reduceMul] using
-        norm_euler z hz 16 (by decide) (by decide)
-    have hn32 : normFive z (E_c 32 (by decide) (pentagonalSeries ℂ)) *
-        V (V (E_c 32 (by decide) (pentagonalSeries ℂ))) =
-        V (E_c 32 (by decide) (pentagonalSeries ℂ)) ^ 6 := by
-      simpa only [V, E_c, phiFiveCoreAnalog_five_pow_mul.E, ← expand_mul, Nat.reduceMul] using
-        norm_euler z hz 32 (by decide) (by decide)
+    have hn (d : ℕ) (hd : d ≠ 0) (h5 : ¬ 5 ∣ d) : normFive z (E_c d hd (pentagonalSeries ℂ)) *
+        V (V (E_c d hd (pentagonalSeries ℂ))) = V (E_c d hd (pentagonalSeries ℂ)) ^ 6 := by
+      simpa only [V, E_c, phiFiveCoreAnalog_five_pow_mul.E, ← expand_mul, ← mul_assoc,
+        Nat.reduceMul] using norm_euler z hz d hd h5
     have hd16 : V (E_c 16 (by decide) (pentagonalSeries ℂ)) ≠ 0 := by
       intro h0
       have hc := congrArg constantCoeff h0
@@ -1786,14 +1662,14 @@ private lemma psi_base_recurrence (n : ℕ) :
             (normFive z (E_c 8 (by decide) ψn) *
               normFive z (E_c 16 (by decide) (pentagonalSeries ℂ))) *
             (V (V (E_c 8 (by decide) ψn)) * V (V (E_c 16 (by decide) (pentagonalSeries ℂ)))) := by
-          rw [← hn16]; ring
+          rw [← hn 16 (by decide) (by decide)]; ring
         _ = (normFive z (E_c 8 (by decide) (pentagonalSeries ℂ)) *
               V (V (E_c 8 (by decide) (pentagonalSeries ℂ)))) *
             (normFive z (E_c 32 (by decide) (pentagonalSeries ℂ)) *
               V (V (E_c 32 (by decide) (pentagonalSeries ℂ)))) := by
           rw [hnm, hV2]; ring
         _ = (V (E_c 8 (by decide) ψn) * V (E_c 16 (by decide) (pentagonalSeries ℂ))) ^ 6 := by
-          rw [hn8, hn32, ← mul_pow, ← hV1]
+          rw [hn 8 (by decide) (by decide), hn 32 (by decide) (by decide), ← mul_pow, ← hV1]
         _ = V (E_c 8 (by decide) ψn) ^ 6 * V (E_c 16 (by decide) (pentagonalSeries ℂ)) ^ 6 :=
           mul_pow _ _ _
     have hnormX : normFive z (X : ℂ⟦X⟧) = X ^ 5 := by
@@ -1819,39 +1695,31 @@ private lemma psi_base_recurrence (n : ℕ) :
     rw [signed_expand Ψ 25 (by decide) (by decide)]
     change E_c 8 (by decide) (E_c 25 (by decide) ψn) = V (V (E_c 8 (by decide) ψn))
     simp only [V, E_c, phiFiveCoreAnalog_five_pow_mul.E, ← expand_mul]
-  have h5_eq : E_c 8 (by decide) (signed (expand 5 (by norm_num) Ψ)) =
-      V (E_c 8 (by decide) ψn) := by
-    rw [signed_expand Ψ 5 (by decide) (by decide), hV8]
+  have h5_eq (g : ℤ⟦X⟧) : E_c 8 (by decide) (signed (expand 5 (by norm_num) g)) =
+      V (E_c 8 (by decide) (signed g)) := by
+    rw [signed_expand g 5 (by decide) (by decide), hV8]
+  have hX1 : E_c 8 (by decide) (signed X) = -X ^ 8 := by
+    simp [signed, castSeries, rescale_X, E_c, phiFiveCoreAnalog_five_pow_mul.E]
+  have hVu : V u = X ^ 5 * V (E_c 8 (by decide) ψn) := by
+    dsimp [u]; simp only [V, E_c, phiFiveCoreAnalog_five_pow_mul.E, map_mul, expand_X]
+  have hVVu : V (V u) = X ^ 25 * V (V (E_c 8 (by decide) ψn)) := by
+    rw [hVu]; simp only [V, E_c, phiFiveCoreAnalog_five_pow_mul.E, map_mul, map_pow, expand_X]
+    ring
+  have h14 : expand 5 (by norm_num) (ramanujanThetaPow 1 4) = ramanujanThetaPow 5 20 :=
+    expand_ramanujanThetaPow 5 1 4
+  have h23 : expand 5 (by norm_num) (ramanujanThetaPow 2 3) = ramanujanThetaPow 10 15 :=
+    expand_ramanujanThetaPow 5 2 3
   have hu_decomp : u = -V (V u) + b + c := by
     have h5 := congrArg (fun g ↦ X * E_c 8 (by decide) (signed g)) theta_five_dissections.2
     simp only [map_add, map_mul, map_pow] at h5
-    rw [h25_eq] at h5
-    have hX1 : E_c 8 (by decide) (signed X) = -X ^ 8 := by
-      simp [signed, castSeries, rescale_X, E_c, phiFiveCoreAnalog_five_pow_mul.E]
-    rw [hX1] at h5
-    have hVV : V (V u) = X ^ 25 * V (V (E_c 8 (by decide) ψn)) := by
-      dsimp [u]
-      simp only [V, E_c, phiFiveCoreAnalog_five_pow_mul.E, map_mul, map_pow, expand_X]
-      ring
-    dsimp [u, b, c] at hVV ⊢
-    linear_combination h5 + hVV
+    rw [h25_eq, hX1] at h5
+    dsimp [u, b, c] at hVVu ⊢
+    linear_combination h5 + hVVu
   have hbc : V (V u) ^ 2 + b * c = -V u ^ 2 := by
     have h9e := theta_level_five_identities.2.2.2.2.1
-    have h14 : expand 5 (by norm_num) (ramanujanThetaPow 1 4) = ramanujanThetaPow 5 20 :=
-      expand_ramanujanThetaPow 5 1 4
-    have h23 : expand 5 (by norm_num) (ramanujanThetaPow 2 3) = ramanujanThetaPow 10 15 :=
-      expand_ramanujanThetaPow 5 2 3
     have h9e5 := congrArg (fun g ↦ E_c 8 (by decide) (signed (expand 5 (by norm_num) g))) h9e
     simp only [map_sub, map_mul, map_pow, expand_X, expand_expand, Nat.reduceMul, h14, h23] at h9e5
-    rw [h5_eq, h25_eq] at h9e5
-    have hX1 : E_c 8 (by decide) (signed X) = -X ^ 8 := by
-      simp [signed, castSeries, rescale_X, E_c, phiFiveCoreAnalog_five_pow_mul.E]
-    rw [hX1] at h9e5
-    have hVu : V u = X ^ 5 * V (E_c 8 (by decide) ψn) := by
-      dsimp [u]; simp only [V, E_c, phiFiveCoreAnalog_five_pow_mul.E, map_mul, expand_X]
-    have hVVu : V (V u) = X ^ 25 * V (V (E_c 8 (by decide) ψn)) := by
-      rw [hVu]; simp only [V, E_c, phiFiveCoreAnalog_five_pow_mul.E, map_mul, map_pow, expand_X]
-      ring
+    rw [h5_eq, h25_eq, hX1] at h9e5
     rw [hVVu, hVu]
     dsimp [b, c]
     linear_combination X ^ 10 * h9e5
@@ -1860,57 +1728,15 @@ private lemma psi_base_recurrence (n : ℕ) :
     have ht : (z ^ i) ^ 5 = 1 := by
       rw [← pow_mul, Nat.mul_comm, pow_mul, hz.pow_eq_one, one_pow]
     have hb_tw : rescale (z ^ i) b = C z ^ i * b := by
-      dsimp [b]
-      rw [map_mul, rescale_X, ← C.map_pow, mul_assoc]
-      congr 1
-      congr 1
-      ext m
-      rw [coeff_rescale]
-      by_cases h : coeff m (E_c 8 (by decide) (signed (ramanujanThetaPow 10 15))) = 0
-      · dsimp only [signed, RingHom.comp_apply] at h; simp [h]
-      · have h5m : 5 ∣ m := by
-          by_contra hnd
-          apply h
-          by_cases h8 : 8 ∣ m
-          · obtain ⟨k, rfl⟩ := h8
-            dsimp only [E_c, phiFiveCoreAnalog_five_pow_mul.E]
-            rw [coeff_expand_mul]
-            have h5k : ¬ 5 ∣ k := fun hk ↦ hnd (dvd_mul_of_dvd_right hk 8)
-            simp [signed, castSeries, coeff_map, coeff_rescale,
-              coeff_ramanujanThetaPow_zero_of_not_dvd (i := 10) (j := 15) (d := 5)
-                (by decide) (by decide) h5k]
-          · exact coeff_expand_of_not_dvd _ _ _ h8
-        obtain ⟨k, rfl⟩ := h5m
-        rw [pow_mul, ht, one_pow, one_mul]
+      dsimp only [b]
+      rw [← h23, h5_eq, map_mul, rescale_X, twist_expand _ ht, ← C.map_pow, mul_assoc]
     have hc_tw : rescale (z ^ i) c = C z ^ ((4 * i) % 5) * c := by
-      dsimp [c]
-      rw [map_mul, map_neg, map_pow, rescale_X, mul_pow, ← C.map_pow, ← pow_mul]
-      have h9i : z ^ (i * 9) = z ^ ((4 * i) % 5) := by
-        rw [Nat.mul_comm i 9, pow_eq_pow_mod _ hz.pow_eq_one,
+      have h9i : (z ^ i) ^ 9 = z ^ ((4 * i) % 5) := by
+        rw [← pow_mul, Nat.mul_comm i 9, pow_eq_pow_mod _ hz.pow_eq_one,
           show 9 * i % 5 = 4 * i % 5 by omega]
-      rw [h9i, C.map_pow]
-      have hE : rescale (z ^ i) (E_c 8 (by decide) (signed (ramanujanThetaPow 5 20))) =
-          E_c 8 (by decide) (signed (ramanujanThetaPow 5 20)) := by
-        ext m
-        rw [coeff_rescale]
-        by_cases h : coeff m (E_c 8 (by decide) (signed (ramanujanThetaPow 5 20))) = 0
-        · dsimp only [signed, RingHom.comp_apply] at h; simp [h]
-        · have h5m : 5 ∣ m := by
-            by_contra hnd
-            apply h
-            by_cases h8 : 8 ∣ m
-            · obtain ⟨k, rfl⟩ := h8
-              dsimp only [E_c, phiFiveCoreAnalog_five_pow_mul.E]
-              rw [coeff_expand_mul]
-              have h5k : ¬ 5 ∣ k := fun hk ↦ hnd (dvd_mul_of_dvd_right hk 8)
-              simp [signed, castSeries, coeff_map, coeff_rescale,
-                coeff_ramanujanThetaPow_zero_of_not_dvd (i := 5) (j := 20) (d := 5)
-                  (by decide) (by decide) h5k]
-            · exact coeff_expand_of_not_dvd _ _ _ h8
-          obtain ⟨k, rfl⟩ := h5m
-          rw [pow_mul, ht, one_pow, one_mul]
-      dsimp only [signed, RingHom.comp_apply] at hE
-      rw [hE]
+      dsimp only [c]
+      rw [← h14, h5_eq, map_mul, map_neg, map_pow, rescale_X, twist_expand _ ht, mul_pow,
+        ← C.map_pow, h9i, C.map_pow]
       ring
     conv_lhs => rw [hu_decomp]
     rw [map_add, map_add, map_neg, twist_expand _ ht, hb_tw, hc_tw]
@@ -1991,10 +1817,7 @@ private lemma X_mul_psiFiveCoreAnalog_eq :
     mul_ne_zero (rescale_neg_ne_zero (constantCoeff_ramanujanThetaPow 1 3))
       (qEulerProduct_ne_zero 2)
   apply mul_right_cancel₀ hne
-  have h2 : expand 2 (by norm_num) (mk fiveCoreCount) * 𝔣 2 = 𝔣 10 ^ 5 := by
-    have := congrArg (expand 2 (by norm_num)) mk_fiveCoreCount_mul_f1
-    simpa only [map_mul, map_pow, expand_qEulerProduct 2 1 (by decide) (by decide),
-      expand_qEulerProduct 2 5 (by decide) (by decide), Nat.reduceMul] using this
+  have h2 : _ = 𝔣 10 ^ 5 := expand_mk_fiveCoreCount_mul 2 two_ne_zero
   have hL : X * mk psiFiveCoreAnalog * (rescale (-1) Ψ * 𝔣 2) =
       X * expand 5 (by norm_num) (rescale (-1) Ψ) ^ 5 * 𝔣 2 := by
     linear_combination X * 𝔣 2 * mk_psiFiveCoreAnalog_mul
@@ -2007,81 +1830,48 @@ private lemma X_mul_psiFiveCoreAnalog_eq :
   rw [hL, hR]
   have f (k : ℕ) (hk : k ≠ 0 := by decide) := represents_euler k hk
   have hX : Represents X (fun q ↦ q) := represents_X
-  have hΨ : Represents Ψ (fun q ↦ ramanujanThetaRaw q (q ^ 3)) := by
-    simpa only [PNat.val_ofNat, pow_one] using represents_ramanujanThetaPow 1 3
-  have hΨneg := represents_rescale_neg hΨ
+  have hΨneg := represents_rescale_neg represents_psi
   have hΨneg5 := represents_expand 5 (by norm_num) hΨneg
   refine ((hX.mul (hΨneg5.pow 5)).mul (f 2)).eq_of_eval
     (represents_sub (((f 10).pow 5).mul hΨneg)
       (((hΨneg.pow 2).mul (hΨneg5.pow 3)).mul (f 2))) fun q hq h ↦ ?_
-  have hq5 := norm_pow_lt h (by decide : (5 : ℕ) ≠ 0)
-  have hpsineg {w : ℂ} (hw0 : w ≠ 0) (hw : ‖w‖ < 1) :
-      ramanujanThetaRaw (-w) ((-w) ^ 3) = E w 1 * E w 4 / E w 2 := by
-    rw [psi_eval (neg_ne_zero.mpr hw0) (by simpa using hw : ‖-w‖ < 1), euler_neg hw,
-      show E (-w) 2 = E w 2 by simp [E]]
-    field_simp [E_ne hw 1, E_ne hw 2, E_ne hw 4]
-  rw [hpsineg hq h,
-    show ramanujanThetaRaw (-(q ^ 5)) ((-(q ^ 5)) ^ 3) = E q 5 * E q 20 / E q 10 by
-      simpa [E_pow] using hpsineg (pow_ne_zero 5 hq) hq5]
-  change q * (E q 5 * E q 20 / E q 10) ^ 5 * E q 2 =
-    E q 10 ^ 5 * (E q 1 * E q 4 / E q 2) -
-      (E q 1 * E q 4 / E q 2) ^ 2 * (E q 5 * E q 20 / E q 10) ^ 3 * E q 2
+  rw [psi_neg_eval hq h, psi_neg_eval (pow_ne_zero 5 hq) (norm_pow_lt h (by decide))]
+  simp only [E_pow, Nat.reduceMul]
   have hl := level_five (neg_ne_zero.mpr hq) (by simpa using h : ‖-q‖ < 1)
   have hd := dual_level_five (neg_ne_zero.mpr hq) (by simpa using h : ‖-q‖ < 1)
-  have he1 : E (-q) 1 = E q 2 ^ 3 / (E q 1 * E q 4) := euler_neg h
-  have he2 : E (-q) 2 = E q 2 := by simp [E]
-  have he5 : E (-q) 5 = E q 10 ^ 3 / (E q 5 * E q 20) := by
-    have h5 : (-q) ^ 5 = -(q ^ 5) := by ring
-    simpa [E, h5, ← pow_mul] using euler_neg hq5
-  have he10 : E (-q) 10 = E q 10 := by
-    have h10 : (-q) ^ 10 = q ^ 10 := by ring
-    simp [E, h10]
-  rw [he1, he2, he5, he10] at hl hd
+  rw [euler_neg h, E_neg_of_even q 2, euler_neg_five h, E_neg_of_even q 10] at hl hd
   have e1 := E_ne h 1; have e2 := E_ne h 2; have e4 := E_ne h 4
   have e5 := E_ne h 5; have e10 := E_ne h 10; have e20 := E_ne h 20
   field_simp at hl hd ⊢
   apply mul_left_cancel₀ (mul_ne_zero (pow_ne_zero 3 e1) (pow_ne_zero 3 e4))
   linear_combination E q 5 ^ 3 * E q 20 ^ 3 * hd - hl
 
+/-- If `m` is `1` or `3` modulo `5`, the coefficient of `q ^ m` in the ψ-analog is the coefficient
+of `q ^ (m + 1)` in the generating function of the 5-core counts at `q²`. -/
+private lemma psiFiveCoreAnalog_of_mod_five (m : ℕ) (hm : m % 5 = 1 ∨ m % 5 = 3) :
+    psiFiveCoreAnalog m = coeff (m + 1) (expand 2 (by norm_num) (mk fiveCoreCount)) := by
+  have hc := congrArg (coeff (m + 1)) X_mul_psiFiveCoreAnalog_eq
+  rwa [coeff_succ_X_mul, coeff_mk, map_sub, ← map_pow,
+    coeff_mul_expand_five_eq_zero (r := (m + 1) % 5) (fun k hk ↦ by
+      rw [coeff_rescale, coeff_psi_zero_mod_five k (by omega), mul_zero]) rfl, sub_zero] at hc
+
 private lemma psiFiveCoreAnalog_ten_mul_add_one (n : ℕ) :
     psiFiveCoreAnalog (10 * n + 1) = fiveCoreCount (5 * n + 1) := by
-  have hc := congrArg (coeff (10 * n + 2)) X_mul_psiFiveCoreAnalog_eq
-  rw [coeff_succ_X_mul, coeff_mk, map_sub, show 10 * n + 2 = 2 * (5 * n + 1) by omega,
-    coeff_expand_mul, coeff_mk, ← map_pow,
-    coeff_mul_expand_five_eq_zero (r := 2) (fun k hk ↦ by
-      rw [coeff_rescale, coeff_psi_zero_mod_five k (.inl hk), mul_zero]) (by omega),
-    sub_zero] at hc
-  exact hc
+  rw [psiFiveCoreAnalog_of_mod_five _ (by omega), show 10 * n + 1 + 1 = 2 * (5 * n + 1) by omega,
+    coeff_expand_mul, coeff_mk]
 
 private lemma psiFiveCoreAnalog_ten_mul_add_three (n : ℕ) :
     psiFiveCoreAnalog (10 * n + 3) = fiveCoreCount (5 * n + 2) := by
-  have hc := congrArg (coeff (10 * n + 4)) X_mul_psiFiveCoreAnalog_eq
-  rw [coeff_succ_X_mul, coeff_mk, map_sub, show 10 * n + 4 = 2 * (5 * n + 2) by omega,
-    coeff_expand_mul, coeff_mk, ← map_pow,
-    coeff_mul_expand_five_eq_zero (r := 4) (fun k hk ↦ by
-      rw [coeff_rescale, coeff_psi_zero_mod_five k (.inr hk), mul_zero]) (by omega),
-    sub_zero] at hc
-  exact hc
+  rw [psiFiveCoreAnalog_of_mod_five _ (by omega), show 10 * n + 3 + 1 = 2 * (5 * n + 2) by omega,
+    coeff_expand_mul, coeff_mk]
 
 private lemma psiFiveCoreAnalog_ten_mul_add_six (n : ℕ) :
     psiFiveCoreAnalog (10 * n + 6) = 0 := by
-  have hc := congrArg (coeff (10 * n + 7)) X_mul_psiFiveCoreAnalog_eq
-  rw [coeff_succ_X_mul, coeff_mk, map_sub,
-    coeff_expand_of_not_dvd _ _ _ (by omega), ← map_pow,
-    coeff_mul_expand_five_eq_zero (r := 2) (fun k hk ↦ by
-      rw [coeff_rescale, coeff_psi_zero_mod_five k (.inl hk), mul_zero]) (by omega),
-    sub_zero] at hc
-  exact hc
+  rw [psiFiveCoreAnalog_of_mod_five _ (by omega), coeff_expand_of_not_dvd _ _ _ (by omega)]
 
 private lemma psiFiveCoreAnalog_ten_mul_add_eight (n : ℕ) :
     psiFiveCoreAnalog (10 * n + 8) = 0 := by
-  have hc := congrArg (coeff (10 * n + 9)) X_mul_psiFiveCoreAnalog_eq
-  rw [coeff_succ_X_mul, coeff_mk, map_sub,
-    coeff_expand_of_not_dvd _ _ _ (by omega), ← map_pow,
-    coeff_mul_expand_five_eq_zero (r := 4) (fun k hk ↦ by
-      rw [coeff_rescale, coeff_psi_zero_mod_five k (.inr hk), mul_zero]) (by omega),
-    sub_zero] at hc
-  exact hc
+  rw [psiFiveCoreAnalog_of_mod_five _ (by omega), coeff_expand_of_not_dvd _ _ _ (by omega)]
 
 private lemma psiFiveCoreAnalog_ten_mul_add_two_coeff (n : ℕ) :
     psiFiveCoreAnalog (10 * n + 2) =
@@ -2165,12 +1955,6 @@ private lemma phi_fiveCore_psi_cube_id :
     have := congrArg (rescale (-1 : ℤ)) mk_phiFiveCoreAnalog_mul
     simpa only [map_mul, map_pow, rescale_neg_expand_odd 5 (by decide) (by decide),
       rescale_neg_rescale_neg] using this
-  have hc_neg : rescale (-1) (mk fiveCoreCount) * rescale (-1) (𝔣 1) =
-      expand 5 (by norm_num) (rescale (-1) (𝔣 1)) ^ 5 := by
-    have := congrArg (rescale (-1 : ℤ)) mk_fiveCoreCount_mul_f1
-    rw [map_mul, map_pow, qEulerProduct_eq_expand 5 (by decide), ← qEulerProduct_one,
-      rescale_neg_expand_odd 5 (by decide) (by decide)] at this
-    exact this
   have hL : (mk phiFiveCoreAnalog - rescale (-1) (mk phiFiveCoreAnalog) +
       2 * X * (mk fiveCoreCount + rescale (-1) (mk fiveCoreCount))) *
       (rescale (-1) Φ * Φ * 𝔣 1 * rescale (-1) (𝔣 1)) =
@@ -2182,16 +1966,14 @@ private lemma phi_fiveCore_psi_cube_id :
     linear_combination Φ * 𝔣 1 * rescale (-1) (𝔣 1) * mk_phiFiveCoreAnalog_mul -
       rescale (-1) Φ * 𝔣 1 * rescale (-1) (𝔣 1) * ha_neg +
       2 * X * rescale (-1) Φ * Φ * rescale (-1) (𝔣 1) * mk_fiveCoreCount_mul_f1 +
-      2 * X * rescale (-1) Φ * Φ * 𝔣 1 * hc_neg
+      2 * X * rescale (-1) Φ * Φ * 𝔣 1 * rescale_neg_mk_fiveCoreCount_mul
   rw [hL]
   have f (k : ℕ) (hk : k ≠ 0 := by decide) := represents_euler k hk
   have h2 : Represents 2 (fun _ ↦ 2) := by simpa using represents_const 2
   have h4 : Represents 4 (fun _ ↦ 4) := by simpa using represents_const 4
   have hX : Represents X (fun q ↦ q) := represents_X
-  have hΦ : Represents Φ (fun q ↦ ramanujanThetaRaw q q) := by
-    simpa only [PNat.val_ofNat, pow_one] using represents_ramanujanThetaPow 1 1
-  have hΨ : Represents Ψ (fun q ↦ ramanujanThetaRaw q (q ^ 3)) := by
-    simpa only [PNat.val_ofNat, pow_one] using represents_ramanujanThetaPow 1 3
+  have hΦ := represents_phi
+  have hΨ := represents_psi
   have hΦneg := represents_rescale_neg hΦ
   have hΦ5 := represents_expand 5 (by norm_num) hΦ
   have hΦneg5 := represents_expand 5 (by norm_num) hΦneg
@@ -2207,64 +1989,17 @@ private lemma phi_fiveCore_psi_cube_id :
         hΦneg).mul hΦ)))).eq_of_eval
     ((((h4.mul hX).mul ((hΨneg5.mul (hΨneg.pow 3)).add (hΨ5.mul (hΨ.pow 3)))).mul
       (((hΦneg.mul hΦ).mul (f 1)).mul hf1neg))) fun q hq h ↦ ?_
-  have hq2 := norm_pow_lt h two_ne_zero
   have hq5 := norm_pow_lt h (by decide : (5 : ℕ) ≠ 0)
-  have he1 : E (-q) 1 = E q 2 ^ 3 / (E q 1 * E q 4) := euler_neg h
-  have he5 : E (-(q ^ 5)) 1 = E q 10 ^ 3 / (E q 5 * E q 20) := by
-    simpa [E, ← pow_mul] using euler_neg hq5
-  have hphineg {w : ℂ} (hw0 : w ≠ 0) (hw : ‖w‖ < 1) :
-      ramanujanThetaRaw (-w) (-w) = E w 1 ^ 2 / E w 2 := by
-    rw [phi_eval (neg_ne_zero.mpr hw0) (by simpa using hw : ‖-w‖ < 1), euler_neg hw,
-      show E (-w) 2 = E w 2 by simp [E],
-      show E (-w) 4 = E w 4 by simp [E, show (-w) ^ 4 = w ^ 4 by ring]]
-    field_simp [E_ne hw 1, E_ne hw 2, E_ne hw 4]
-  have hpsineg {w : ℂ} (hw0 : w ≠ 0) (hw : ‖w‖ < 1) :
-      ramanujanThetaRaw (-w) ((-w) ^ 3) = E w 1 * E w 4 / E w 2 := by
-    rw [psi_eval (neg_ne_zero.mpr hw0) (by simpa using hw : ‖-w‖ < 1), euler_neg hw,
-      show E (-w) 2 = E w 2 by simp [E]]
-    field_simp [E_ne hw 1, E_ne hw 2, E_ne hw 4]
-  rw [phi_eval hq h, hphineg hq h, psi_eval hq h, hpsineg hq h, he1, he5,
-    show ramanujanThetaRaw (q ^ 5) (q ^ 5) = E q 10 ^ 5 / (E q 5 ^ 2 * E q 20 ^ 2) by
-      simpa [E_pow] using phi_eval (pow_ne_zero 5 hq) hq5,
-    show ramanujanThetaRaw (-(q ^ 5)) (-(q ^ 5)) = E q 5 ^ 2 / E q 10 by
-      simpa [E_pow] using hphineg (pow_ne_zero 5 hq) hq5,
-    show ramanujanThetaRaw (q ^ 5) ((q ^ 5) ^ 3) = E q 10 ^ 2 / E q 5 by
-      simpa [E_pow] using psi_eval (pow_ne_zero 5 hq) hq5,
-    show ramanujanThetaRaw (-(q ^ 5)) ((-(q ^ 5)) ^ 3) = E q 5 * E q 20 / E q 10 by
-      simpa [E_pow] using hpsineg (pow_ne_zero 5 hq) hq5]
+  rw [phi_eval hq h, phi_neg_eval hq h, psi_eval hq h, psi_neg_eval hq h, euler_neg h,
+    euler_neg hq5, phi_eval (pow_ne_zero 5 hq) hq5, phi_neg_eval (pow_ne_zero 5 hq) hq5,
+    psi_eval (pow_ne_zero 5 hq) hq5, psi_neg_eval (pow_ne_zero 5 hq) hq5]
+  simp only [E_pow, Nat.reduceMul]
   have e1 := E_ne h 1; have e2 := E_ne h 2; have e4 := E_ne h 4
   have e5 := E_ne h 5; have e10 := E_ne h 10; have e20 := E_ne h 20
-  have hL1 := level_five hq h
-  have hD1 := dual_level_five hq h
-  have hL2 := level_five (pow_ne_zero 2 hq) hq2
-  simp only [E_pow, Nat.reduceMul] at hL2
-  have hm := level_five_neg hq h
   let X := q * E q 2 * E q 10 ^ 3 / (E q 1 ^ 3 * E q 5)
   let Y := q ^ 2 * E q 4 * E q 20 ^ 3 / (E q 2 ^ 3 * E q 10)
-  have hX0 : X ≠ 0 := div_ne_zero (mul_ne_zero (mul_ne_zero hq e2) (pow_ne_zero 3 e10))
-    (mul_ne_zero (pow_ne_zero 3 e1) e5)
-  have hY0 : Y ≠ 0 := div_ne_zero
-    (mul_ne_zero (mul_ne_zero (pow_ne_zero 2 hq) e4) (pow_ne_zero 3 e20))
-    (mul_ne_zero (pow_ne_zero 3 e2) e10)
-  have hX_eq : E q 2 ^ 2 * E q 5 ^ 4 / (E q 1 ^ 4 * E q 10 ^ 2) = 1 + 4 * X := by
-    dsimp [X]; field_simp; linear_combination hL1
-  have hX5_eq : E q 2 ^ 5 * E q 5 / (E q 1 ^ 5 * E q 10) = 1 + 5 * X := by
-    dsimp [X]; field_simp; linear_combination hD1
-  have hY_eq : E q 4 ^ 2 * E q 10 ^ 4 / (E q 2 ^ 4 * E q 20 ^ 2) = 1 + 4 * Y := by
-    dsimp [Y]; field_simp; linear_combination hL2
-  have h1X : 1 + 4 * X ≠ 0 := by
-    rw [← hX_eq]
-    exact div_ne_zero (mul_ne_zero (pow_ne_zero 2 e2) (pow_ne_zero 4 e5))
-      (mul_ne_zero (pow_ne_zero 4 e1) (pow_ne_zero 2 e10))
-  have h1Y : 1 + 4 * Y ≠ 0 := by
-    rw [← hY_eq]
-    exact div_ne_zero (mul_ne_zero (pow_ne_zero 2 e4) (pow_ne_zero 4 e10))
-      (mul_ne_zero (pow_ne_zero 4 e2) (pow_ne_zero 2 e20))
-  have hXY : X ^ 2 = Y + 4 * Y ^ 2 + 6 * X * Y + 20 * X * Y ^ 2 := by
-    have hL : (1 + 4 * X) / (1 + 4 * Y) ^ 2 - 1 = 4 * (1 + 4 * X) * Y / (X * (1 + 4 * Y)) := by
-      rw [← hX_eq, ← hY_eq]; dsimp [X, Y]; field_simp; linear_combination hm
-    field_simp at hL
-    linear_combination (1 / 4 : ℂ) * hL
+  obtain ⟨hX_eq, hX5_eq, hX0, h1X⟩ := level_five_param (X := X) hq h rfl
+  obtain ⟨hY_eq, hY0, h1Y, hXY⟩ := level_five_param_sq (X := X) (Y := Y) hq h rfl rfl
   let Xm := (2 * Y + 4 * Y ^ 2 - X) / (1 + 4 * X)
   have h1Xm : 1 + 4 * Xm = (1 + 4 * Y) ^ 2 / (1 + 4 * X) := by
     dsimp [Xm]; field_simp; ring
@@ -2277,16 +2012,10 @@ private lemma phi_fiveCore_psi_cube_id :
         (1 + 4 * Y) ^ 2 / (1 + 4 * X) := by
       rw [← hX_eq, ← hY_eq]
       field_simp
-      linear_combination hm
+      linear_combination level_five_neg hq h
     linear_combination (1 / 4 : ℂ) * (h4Xm - h1Xm)
   have hD1m := dual_level_five (neg_ne_zero.mpr hq) (by simpa using h : ‖-q‖ < 1)
-  rw [he1, show E (-q) 2 = E q 2 by simp [E],
-    show E (-q) 5 = E q 10 ^ 3 / (E q 5 * E q 20) by
-      have h5' : (-q) ^ 5 = -(q ^ 5) := by ring
-      simpa [E, h5', ← pow_mul] using euler_neg hq5,
-    show E (-q) 10 = E q 10 by
-      have h10' : (-q) ^ 10 = q ^ 10 := by ring
-      simp [E, h10']] at hD1m
+  rw [euler_neg h, E_neg_of_even q 2, euler_neg_five h, E_neg_of_even q 10] at hD1m
   have hXm5_eq : E q 2 ^ 5 * (E q 10 ^ 3 / (E q 5 * E q 20)) /
       ((E q 2 ^ 3 / (E q 1 * E q 4)) ^ 5 * E q 10) = 1 + 5 * Xm := by
     rw [← hXm_eq]
@@ -2295,10 +2024,9 @@ private lemma phi_fiveCore_psi_cube_id :
   let B := E q 10 ^ 5 / E q 2
   let cp := E q 5 ^ 5 / E q 1
   let cm := (E q 10 ^ 3 / (E q 5 * E q 20)) ^ 5 / (E q 2 ^ 3 / (E q 1 * E q 4))
-  have hcp : cp / (q * B) = (1 + 4 * X) / X := by
-    rw [← hX_eq]; dsimp [cp, B, X]; field_simp
-  have hcm : cm / (q * B) = X * (1 + 4 * Y) / (Y * (1 + 4 * X)) := by
-    rw [← hX_eq, ← hY_eq]; dsimp [cm, B, X, Y]; field_simp
+  obtain ⟨hc1', hc2'⟩ : cp = q * B * ((1 + 4 * X) / X) ∧
+      cm = q * B * (X * (1 + 4 * Y) / (Y * (1 + 4 * X))) :=
+    level_five_param_quotients hq h rfl rfl
   have hp1 : (E q 10 ^ 2 / E q 5) * (E q 2 ^ 2 / E q 1) ^ 3 / cp =
       ((1 + 5 * X) / (1 + 4 * X)) ^ 2 := by
     rw [← hX_eq, ← hX5_eq]; dsimp [cp]; field_simp
@@ -2319,16 +2047,14 @@ private lemma phi_fiveCore_psi_cube_id :
       q ^ 2 * B * ((1 + 4 * X) ^ 2 / X ^ 2) := by
     have : (E q 5 ^ 2 / E q 10) ^ 5 / (E q 1 ^ 2 / E q 2) = cp ^ 2 / B := by
       dsimp [cp, B]; field_simp
-    rw [this, show cp = q * B * ((1 + 4 * X) / X) by rw [← hcp]; field_simp]
+    rw [this, hc1']
     field_simp
   have ha2 : (E q 10 ^ 5 / (E q 5 ^ 2 * E q 20 ^ 2)) ^ 5 / (E q 2 ^ 5 / (E q 1 ^ 2 * E q 4 ^ 2)) =
       q ^ 2 * B * (X ^ 2 * (1 + 4 * Y) ^ 2 / (Y ^ 2 * (1 + 4 * X) ^ 2)) := by
     have : (E q 10 ^ 5 / (E q 5 ^ 2 * E q 20 ^ 2)) ^ 5 / (E q 2 ^ 5 / (E q 1 ^ 2 * E q 4 ^ 2)) =
         cm ^ 2 / B := by dsimp [cm, B]; field_simp
-    rw [this, show cm = q * B * (X * (1 + 4 * Y) / (Y * (1 + 4 * X))) by rw [← hcm]; field_simp]
+    rw [this, hc2']
     field_simp
-  have hc1' : cp = q * B * ((1 + 4 * X) / X) := by rw [← hcp]; field_simp
-  have hc2' : cm = q * B * (X * (1 + 4 * Y) / (Y * (1 + 4 * X))) := by rw [← hcm]; field_simp
   have hψ1 : (E q 10 ^ 2 / E q 5) * (E q 2 ^ 2 / E q 1) ^ 3 =
       q * B * (((1 + 5 * X) / (1 + 4 * X)) ^ 2 * ((1 + 4 * X) / X)) := by
     have : (E q 10 ^ 2 / E q 5) * (E q 2 ^ 2 / E q 1) ^ 3 =
@@ -2588,32 +2314,6 @@ private lemma finite_fiveCoreQuad_fiber (n : ℕ) :
   intro a b h
   exact Subtype.ext (Subtype.mk.inj h)
 
-private lemma summable_int_geom {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) :
-    Summable (fun k : ℤ ↦ r ^ k.natAbs) := by
-  have hnat : Summable (fun n : ℕ ↦ r ^ n) := summable_geometric_of_lt_one hr0 hr1
-  rw [← summable_subtype_and_compl (s := {k : ℤ | 0 ≤ k})]
-  constructor
-  · let e : ℕ ≃ {k : ℤ | 0 ≤ k} :=
-      { toFun := fun n ↦ ⟨(n : ℤ), Set.mem_ofPred_eq.mpr (Nat.cast_nonneg n)⟩
-        invFun := fun k ↦ k.1.toNat
-        left_inv := fun n ↦ Int.toNat_natCast n
-        right_inv := fun ⟨k, hk⟩ ↦ Subtype.ext (Int.toNat_of_nonneg (Set.mem_ofPred_eq.mp hk)) }
-    rw [← e.summable_iff]
-    refine hnat.congr fun n ↦ ?_
-    simp [e]
-  · let e : ℕ ≃ ({k : ℤ | 0 ≤ k}ᶜ : Set ℤ) :=
-      { toFun := fun n ↦ ⟨-((n + 1 : ℕ) : ℤ), by simp; omega⟩
-        invFun := fun k ↦ k.1.natAbs - 1
-        left_inv := fun n ↦ by dsimp; omega
-        right_inv := fun ⟨k, hk⟩ ↦ by
-          simp only [Set.mem_compl_iff, Set.mem_ofPred_eq, not_le] at hk
-          exact Subtype.ext (by dsimp; omega) }
-    rw [← e.summable_iff]
-    have hshift : Summable (fun n : ℕ ↦ r ^ (n + 1)) :=
-      hnat.comp_injective (add_left_injective 1)
-    refine hshift.congr fun n ↦ ?_
-    simp only [Function.comp_apply, e, Equiv.coe_fn_mk, Int.natAbs_neg, Int.natAbs_natCast]
-
 private lemma summable_fin_prod_nonneg :
     ∀ {n : ℕ} {f : Fin n → ℤ → ℝ}, (∀ i k, 0 ≤ f i k) → (∀ i, Summable (f i)) →
       Summable (fun v : Fin n → ℤ ↦ ∏ i : Fin n, f i (v i))
@@ -2643,6 +2343,67 @@ private lemma tsum_fin_prod :
 private noncomputable def fiveCoreQuadSeries : ℤ⟦X⟧ :=
   mk fun n ↦ (Nat.card {v : Fin 5 → ℤ // (∑ i : Fin 5, v i = 0) ∧ fiveCoreQuad v = n} : ℤ)
 
+/-- If `q` is nonzero in the unit disc and the natural numbers `e k` and `c` satisfy `|k| ≤ e k + c`
+for every integer `k`, then the series of the norms `‖q ^ e k‖` converges. -/
+private lemma summable_norm_pow_of_natAbs_le {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) {e : ℤ → ℕ} (c : ℕ)
+    (he : ∀ k : ℤ, k.natAbs ≤ e k + c) : Summable (fun k : ℤ ↦ ‖q ^ e k‖) := by
+  have hs := oddDistincts_pentagonal_recurrence.summable_norm_int h (fun _ ↦ 1) (by simp) _ he
+  refine (hs.mul_right (‖q‖ ^ c)⁻¹).congr fun k ↦ ?_
+  rw [one_mul, norm_pow, norm_pow, pow_add,
+    mul_inv_cancel_right₀ (pow_ne_zero c (norm_ne_zero_iff.mpr hq))]
+
+/-- For `i < 5` and every integer `k`, the exponent `5 k (k - 1) / 2 + i k` is nonnegative and at
+least `|k| - 2`. -/
+private lemma fiveCoreExp_bound (i : Fin 5) (k : ℤ) :
+    0 ≤ 5 * (k * (k - 1) / 2) + (i.val : ℤ) * k ∧
+      (k.natAbs : ℤ) - 2 ≤ 5 * (k * (k - 1) / 2) + (i.val : ℤ) * k := by
+  have he := Int.mul_ediv_cancel_of_dvd (even_iff_two_dvd.mp (Int.even_mul_pred_self k))
+  have hi0 : (0 : ℤ) ≤ i.val := Nat.cast_nonneg _
+  have hi4 : (i.val : ℤ) ≤ 4 := by omega
+  have hcases : k ≤ -1 ∨ k = 0 ∨ 1 ≤ k := by omega
+  rcases hcases with hk | rfl | hk
+  · have habs : (k.natAbs : ℤ) = -k := Int.ofNat_natAbs_of_nonpos (by omega)
+    constructor <;> nlinarith
+  · simp
+  · have habs : (k.natAbs : ℤ) = k := Int.natAbs_of_nonneg (by omega)
+    constructor <;> nlinarith
+
+/-- For nonzero `q` in the unit disc and `i < 5`, the series of the powers of `q` with exponents
+`5 k (k - 1) / 2 + i k`, over the integers `k`, converges absolutely. -/
+private lemma summable_norm_fiveCoreExp {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) (i : Fin 5) :
+    Summable (fun k : ℤ ↦ ‖q ^ (5 * (k * (k - 1) / 2) + (i.val : ℤ) * k).toNat‖) :=
+  summable_norm_pow_of_natAbs_le hq h 2 fun k ↦ by have := (fiveCoreExp_bound i k).2; omega
+
+/-- For nonzero `q` in the unit disc, the series over `v : Fin 5 → ℤ` of the products over `i < 5`
+of the powers of `q` with exponents `5 vᵢ (vᵢ - 1) / 2 + i vᵢ` converges absolutely. -/
+private lemma summable_norm_prod_fiveCoreExp {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
+    Summable (fun v : Fin 5 → ℤ ↦
+      ‖∏ i : Fin 5, q ^ (5 * (v i * (v i - 1) / 2) + (i.val : ℤ) * v i).toNat‖) := by
+  simp_rw [norm_prod]
+  exact summable_fin_prod_nonneg
+    (f := fun i k ↦ ‖q ^ (5 * (k * (k - 1) / 2) + (i.val : ℤ) * k).toNat‖)
+    (fun _ _ ↦ norm_nonneg _) (summable_norm_fiveCoreExp hq h)
+
+/-- If the entries of `v : Fin 5 → ℤ` sum to zero, the exponents `5 vᵢ (vᵢ - 1) / 2 + i vᵢ`, as
+natural numbers, sum to the quadratic form `fiveCoreQuad v`. -/
+private lemma sum_fiveCoreExp_toNat {v : Fin 5 → ℤ} (hv : ∑ i : Fin 5, v i = 0) :
+    ∑ i : Fin 5, (5 * (v i * (v i - 1) / 2) + (i.val : ℤ) * v i).toNat =
+      (fiveCoreQuad v).toNat := by
+  have h2 := two_mul_fiveCoreQuad hv
+  have hsum : 2 * ∑ i : Fin 5, (5 * (v i * (v i - 1) / 2) + (i.val : ℤ) * v i) =
+      5 * ∑ i : Fin 5, v i ^ 2 + 2 * ∑ i : Fin 5, (i.val : ℤ) * v i := by
+    rw [Finset.mul_sum]
+    have hterm (i : Fin 5) : 2 * (5 * (v i * (v i - 1) / 2) + (i.val : ℤ) * v i) =
+        5 * v i ^ 2 - 5 * v i + 2 * ((i.val : ℤ) * v i) := by
+      linear_combination 5 * Int.mul_ediv_cancel_of_dvd
+        (even_iff_two_dvd.mp (Int.even_mul_pred_self (v i)))
+    simp_rw [hterm, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum, hv,
+      mul_zero, sub_zero]
+  apply Nat.cast_injective (R := ℤ)
+  rw [Nat.cast_sum, Int.toNat_of_nonneg (fiveCoreQuad_nonneg hv),
+    Finset.sum_congr rfl fun i _ ↦ Int.toNat_of_nonneg (fiveCoreExp_bound i (v i)).1]
+  omega
+
 private lemma represents_fiveCoreQuadSeries :
     Represents fiveCoreQuadSeries
       (fun q ↦ ∑' v : {v : Fin 5 → ℤ // ∑ i : Fin 5, v i = 0},
@@ -2650,69 +2411,13 @@ private lemma represents_fiveCoreQuadSeries :
   intro τ
   set q := Function.Periodic.qParam 1 τ
   have hq : ‖q‖ < 1 := Function.Periodic.norm_qParam_lt_one one_pos τ.im_pos
-  have hsumm_all : Summable (fun v : Fin 5 → ℤ ↦
-      ∏ i : Fin 5, ‖q‖ ^ ((5 * (v i * (v i - 1) / 2) + (i.val : ℤ) * v i).toNat)) := by
-    have h1 (i : Fin 5) : Summable (fun k : ℤ ↦
-        ‖q‖ ^ ((5 * (k * (k - 1) / 2) + (i.val : ℤ) * k).toNat)) := by
-      have hi : (i.val : ℤ) ≤ 4 := by omega
-      have hgeom : Summable (fun k : ℤ ↦ ‖q‖ ^ k.natAbs) :=
-        summable_int_geom (norm_nonneg _) hq
-      refine Summable.of_nonneg_of_le (fun _ ↦ pow_nonneg (norm_nonneg _) _) (fun k ↦ ?_)
-        (hgeom.mul_left (1 / ‖q‖ ^ 2))
-      have hq0 : 0 < ‖q‖ := norm_pos_iff.mpr (Function.Periodic.qParam_ne_zero _)
-      have hexp : (k.natAbs : ℤ) - 2 ≤ 5 * (k * (k - 1) / 2) + (i.val : ℤ) * k := by
-        have he := Int.mul_ediv_cancel_of_dvd (even_iff_two_dvd.mp (Int.even_mul_pred_self k))
-        have hi0 : (0 : ℤ) ≤ i.val := Nat.cast_nonneg _
-        have hcases : k ≤ -1 ∨ k = 0 ∨ 1 ≤ k := by omega
-        rcases hcases with hk | rfl | hk
-        · have habs : (k.natAbs : ℤ) = -k := Int.ofNat_natAbs_of_nonpos (by omega)
-          nlinarith
-        · simp
-        · have habs : (k.natAbs : ℤ) = k := Int.natAbs_of_nonneg (by omega)
-          nlinarith
-      have hle : k.natAbs ≤ (5 * (k * (k - 1) / 2) + (i.val : ℤ) * k).toNat + 2 := by omega
-      calc
-        ‖q‖ ^ (5 * (k * (k - 1) / 2) + (i.val : ℤ) * k).toNat =
-            (1 / ‖q‖ ^ 2) * ‖q‖ ^ ((5 * (k * (k - 1) / 2) + (i.val : ℤ) * k).toNat + 2) := by
-          rw [pow_add]; field_simp
-        _ ≤ (1 / ‖q‖ ^ 2) * ‖q‖ ^ k.natAbs :=
-          mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one (norm_nonneg _) hq.le hle)
-            (by positivity)
-    exact summable_fin_prod_nonneg
-      (f := fun i k ↦ ‖q‖ ^ ((5 * (k * (k - 1) / 2) + (i.val : ℤ) * k).toNat))
-      (fun _ _ ↦ pow_nonneg (norm_nonneg _) _) h1
   have hsumm_sub : Summable (fun v : {v : Fin 5 → ℤ // ∑ i : Fin 5, v i = 0} ↦
       q ^ (fiveCoreQuad v.1).toNat) := by
     refine Summable.of_norm ?_
-    have hsub := hsumm_all.subtype (fun v : Fin 5 → ℤ ↦ ∑ i : Fin 5, v i = 0)
-    refine hsub.congr fun ⟨v, hv⟩ ↦ ?_
+    refine ((summable_norm_prod_fiveCoreExp (Function.Periodic.qParam_ne_zero _) hq).subtype
+      (fun v : Fin 5 → ℤ ↦ ∑ i : Fin 5, v i = 0)).congr fun ⟨v, hv⟩ ↦ ?_
     dsimp only [Function.comp_apply]
-    rw [norm_pow, Finset.prod_pow_eq_pow_sum]
-    congr 1
-    have hsum_eq : ∑ i : Fin 5, (5 * (v i * (v i - 1) / 2) + (i.val : ℤ) * v i) =
-        fiveCoreQuad v := by
-      have h2 := two_mul_fiveCoreQuad hv
-      have he (i : Fin 5) :=
-        Int.mul_ediv_cancel_of_dvd (even_iff_two_dvd.mp (Int.even_mul_pred_self (v i)))
-      have hsum2 : 2 * ∑ i : Fin 5, (5 * (v i * (v i - 1) / 2) + (i.val : ℤ) * v i) =
-          5 * ∑ i : Fin 5, v i ^ 2 + 2 * ∑ i : Fin 5, (i.val : ℤ) * v i := by
-        rw [Finset.mul_sum]
-        have hterm (i : Fin 5) :
-            2 * (5 * (v i * (v i - 1) / 2) + (i.val : ℤ) * v i) =
-            5 * v i ^ 2 - 5 * v i + 2 * ((i.val : ℤ) * v i) := by
-          linear_combination 5 * he i
-        simp_rw [hterm, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum, hv,
-          mul_zero, sub_zero]
-      omega
-    have hnonneg (i : Fin 5) : 0 ≤ 5 * (v i * (v i - 1) / 2) + (i.val : ℤ) * v i := by
-      have he := Int.mul_ediv_cancel_of_dvd (even_iff_two_dvd.mp (Int.even_mul_pred_self (v i)))
-      have hi0 : (0 : ℤ) ≤ i.val := Nat.cast_nonneg _
-      have hi4 : (i.val : ℤ) ≤ 4 := by omega
-      have hcases : v i ≤ -1 ∨ v i = 0 ∨ 1 ≤ v i := by omega
-      rcases hcases with h | h | h <;> nlinarith
-    apply Nat.cast_injective (R := ℤ)
-    rw [Nat.cast_sum, Int.toNat_of_nonneg (fiveCoreQuad_nonneg hv), ← hsum_eq]
-    exact Finset.sum_congr rfl fun i _ ↦ Int.toNat_of_nonneg (hnonneg i)
+    rw [Finset.prod_pow_eq_pow_sum, sum_fiveCoreExp_toNat hv]
   let deg (v : {v : Fin 5 → ℤ // ∑ i : Fin 5, v i = 0}) : ℕ := (fiveCoreQuad v.1).toNat
   have hfib := (Equiv.sigmaFiberEquiv deg).hasSum_iff.mpr hsumm_sub.hasSum
   have hinner (m : ℕ) :
@@ -2757,12 +2462,7 @@ private lemma jtp_fiveCore_prod {q z : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) (hz
       (mul_ne_zero (neg_ne_zero.mpr hz0) (pow_ne_zero _ hq)) hq5
     have hterm (n : ℤ) : z ^ n * q ^ (5 * (n * (n - 1) / 2) + (i.val : ℤ) * n).toNat =
         jtpTheta (q ^ 5) (-z * q ^ i.val) n := by
-      have hnonneg : 0 ≤ 5 * (n * (n - 1) / 2) + (i.val : ℤ) * n := by
-        have he := Int.mul_ediv_cancel_of_dvd (even_iff_two_dvd.mp (Int.even_mul_pred_self n))
-        have hi0 : (0 : ℤ) ≤ i.val := Nat.cast_nonneg _
-        have hi4 : (i.val : ℤ) ≤ 4 := by omega
-        have hcases : n ≤ -1 ∨ n = 0 ∨ 1 ≤ n := by omega
-        rcases hcases with hn | hn | hn <;> nlinarith
+      have hnonneg := (fiveCoreExp_bound i n).1
       symm
       dsimp [jtpTheta, jtpTri]
       rw [show -z * q ^ i.val = (-1) * (z * q ^ i.val) by ring, mul_zpow (-1), mul_zpow z,
@@ -2938,44 +2638,10 @@ private lemma fiveCoreQuadSeries_mul_f1 : fiveCoreQuadSeries * 𝔣 1 = 𝔣 5 ^
           zpow_natCast, hζ.pow_eq_one, one_zpow, sub_self, zero_div]
       rw [hsum, mul_zero]
   -- Summability of the full 5-fold product and the 1-fold RHS sum:
-  have hsumm_i (i : Fin 5) :
-      Summable (fun n : ℤ ↦ ‖q ^ (5 * (n * (n - 1) / 2) + (i.val : ℤ) * n).toNat‖) := by
-    have hgeom : Summable (fun k : ℤ ↦ ‖q‖ ^ k.natAbs) :=
-      summable_int_geom (norm_nonneg _) h
-    refine Summable.of_nonneg_of_le (fun _ ↦ norm_nonneg _) (fun k ↦ ?_)
-      (hgeom.mul_left (1 / ‖q‖ ^ 2))
-    rw [norm_pow]
-    have hq0 : 0 < ‖q‖ := norm_pos_iff.mpr hq
-    have hexp : (k.natAbs : ℤ) - 2 ≤ 5 * (k * (k - 1) / 2) + (i.val : ℤ) * k := by
-      have he := Int.mul_ediv_cancel_of_dvd (even_iff_two_dvd.mp (Int.even_mul_pred_self k))
-      have hi0 : (0 : ℤ) ≤ i.val := Nat.cast_nonneg _
-      have hi4 : (i.val : ℤ) ≤ 4 := by omega
-      have hcases : k ≤ -1 ∨ k = 0 ∨ k = 1 ∨ 2 ≤ k := by omega
-      rcases hcases with hk | rfl | rfl | hk
-      · have habs : (k.natAbs : ℤ) = -k := Int.ofNat_natAbs_of_nonpos (by omega); nlinarith
-      · simp
-      · simp
-      · have habs : (k.natAbs : ℤ) = k := Int.natAbs_of_nonneg (by omega); nlinarith
-    have hle : k.natAbs ≤ (5 * (k * (k - 1) / 2) + (i.val : ℤ) * k).toNat + 2 := by omega
-    calc
-      ‖q‖ ^ (5 * (k * (k - 1) / 2) + (i.val : ℤ) * k).toNat =
-          (1 / ‖q‖ ^ 2) * ‖q‖ ^ ((5 * (k * (k - 1) / 2) + (i.val : ℤ) * k).toNat + 2) := by
-        rw [pow_add]; field_simp
-      _ ≤ (1 / ‖q‖ ^ 2) * ‖q‖ ^ k.natAbs :=
-        mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one (norm_nonneg _) h.le hle) (by positivity)
-  have hsumm_5 : Summable (fun v : Fin 5 → ℤ ↦
-      ‖∏ i : Fin 5, q ^ (5 * (v i * (v i - 1) / 2) + (i.val : ℤ) * v i).toNat‖) := by
-    simp_rw [norm_prod]
-    exact summable_fin_prod_nonneg
-      (f := fun i k ↦ ‖q ^ (5 * (k * (k - 1) / 2) + (i.val : ℤ) * k).toNat‖)
-      (fun _ _ ↦ norm_nonneg _) hsumm_i
+  have hsumm_i := summable_norm_fiveCoreExp hq h
+  have hsumm_5 := summable_norm_prod_fiveCoreExp hq h
   have hsumm_1 : Summable (fun k : ℤ ↦ ‖q ^ (k * (k - 1) / 2).toNat‖) := by
-    have hgeom : Summable (fun k : ℤ ↦ ‖q‖ ^ k.natAbs) :=
-      summable_int_geom (norm_nonneg _) h
-    refine Summable.of_nonneg_of_le (fun _ ↦ norm_nonneg _) (fun k ↦ ?_)
-      (hgeom.mul_left (1 / ‖q‖))
-    rw [norm_pow]
-    have hq0 : 0 < ‖q‖ := norm_pos_iff.mpr hq
+    refine summable_norm_pow_of_natAbs_le hq h 1 fun k ↦ ?_
     have hexp : (k.natAbs : ℤ) - 1 ≤ k * (k - 1) / 2 := by
       have he := Int.mul_ediv_cancel_of_dvd (even_iff_two_dvd.mp (Int.even_mul_pred_self k))
       have hcases : k ≤ -1 ∨ k = 0 ∨ k = 1 ∨ 2 ≤ k := by omega
@@ -2984,12 +2650,7 @@ private lemma fiveCoreQuadSeries_mul_f1 : fiveCoreQuadSeries * 𝔣 1 = 𝔣 5 ^
       · simp
       · simp
       · have habs : (k.natAbs : ℤ) = k := Int.natAbs_of_nonneg (by omega); nlinarith
-    have hle : k.natAbs ≤ (k * (k - 1) / 2).toNat + 1 := by omega
-    calc
-      ‖q‖ ^ (k * (k - 1) / 2).toNat = (1 / ‖q‖) * ‖q‖ ^ ((k * (k - 1) / 2).toNat + 1) := by
-        rw [pow_succ]; field_simp
-      _ ≤ (1 / ‖q‖) * ‖q‖ ^ k.natAbs :=
-        mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one (norm_nonneg _) h.le hle) (by positivity)
+    omega
   -- For each M ≥ 1, the average of LHS equals the average of RHS:
   have havg_eq (M : ℕ) (hM : 0 < M) :
       (∑' v : Fin 5 → ℤ, avg M (∑ i : Fin 5, v i) *
@@ -3076,32 +2737,7 @@ private lemma fiveCoreQuadSeries_mul_f1 : fiveCoreQuadSeries * 𝔣 1 = 𝔣 5 ^
     · refine tsum_congr fun ⟨v, hv⟩ ↦ ?_
       simp only [Set.mem_ofPred_eq] at hv
       simp only [hv, ↓reduceIte, one_mul]
-      rw [Finset.prod_pow_eq_pow_sum]
-      congr 1
-      have h2 := two_mul_fiveCoreQuad hv
-      have he (i : Fin 5) :=
-        Int.mul_ediv_cancel_of_dvd (even_iff_two_dvd.mp (Int.even_mul_pred_self (v i)))
-      have hsum2 : 2 * ∑ i : Fin 5, (5 * (v i * (v i - 1) / 2) + (i.val : ℤ) * v i) =
-          5 * ∑ i : Fin 5, v i ^ 2 + 2 * ∑ i : Fin 5, (i.val : ℤ) * v i := by
-        rw [Finset.mul_sum]
-        have hterm (i : Fin 5) :
-            2 * (5 * (v i * (v i - 1) / 2) + (i.val : ℤ) * v i) =
-            5 * v i ^ 2 - 5 * v i + 2 * ((i.val : ℤ) * v i) := by
-          linear_combination 5 * he i
-        simp_rw [hterm, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum, hv,
-          mul_zero, sub_zero]
-      have hnonneg (i : Fin 5) : 0 ≤ 5 * (v i * (v i - 1) / 2) + (i.val : ℤ) * v i := by
-        have he' := he i
-        have hi0 : (0 : ℤ) ≤ i.val := Nat.cast_nonneg _
-        have hi4 : (i.val : ℤ) ≤ 4 := by omega
-        have hcases : v i ≤ -1 ∨ v i = 0 ∨ 1 ≤ v i := by omega
-        rcases hcases with h | h | h <;> nlinarith
-      apply Nat.cast_injective (R := ℤ)
-      rw [Nat.cast_sum, Int.toNat_of_nonneg (fiveCoreQuad_nonneg hv)]
-      have hsum_eq : ∑ i : Fin 5, (5 * (v i * (v i - 1) / 2) + (i.val : ℤ) * v i) =
-          fiveCoreQuad v := by omega
-      rw [← hsum_eq]
-      exact Finset.sum_congr rfl fun i _ ↦ Int.toNat_of_nonneg (hnonneg i)
+      rw [Finset.prod_pow_eq_pow_sum, sum_fiveCoreExp_toNat hv]
     · intro v hv
       simp only [Function.mem_support, ne_eq, Set.mem_ofPred_eq] at hv ⊢
       by_contra h0
@@ -3147,6 +2783,8 @@ private lemma exists_fiveCoreQuad_of_not_dvd {n : ℕ} (hn3 : 3 ≤ n) (h5 : ¬ 
   -- Permute (x0, y0, z0) so that z1 % 5 = 0, x1^2 % 5 = 1, y1^2 % 5 = 4:
   have hperm : ∃ x y z : ℤ, x ^ 2 + y ^ 2 + z ^ 2 = 40 * ((n : ℤ) + 1) - 125 ∧
       x % 5 = 4 ∧ y % 5 = 3 ∧ z % 5 = 0 := by
+    have h5dvd {a : ℤ} (ha : a ^ 2 % 5 = 0) : (5 : ℤ) ∣ a :=
+      Int.Prime.dvd_pow' Nat.prime_five (Int.dvd_of_emod_eq_zero ha)
     have hsq5 (a : ℤ) : a ^ 2 % 5 = 0 ∨ a ^ 2 % 5 = 1 ∨ a ^ 2 % 5 = 4 := by
       have : a % 5 = 0 ∨ a % 5 = 1 ∨ a % 5 = 2 ∨ a % 5 = 3 ∨ a % 5 = 4 := by omega
       rcases this with h | h | h | h | h <;>
@@ -3156,31 +2794,7 @@ private lemma exists_fiveCoreQuad_of_not_dvd {n : ℕ} (hn3 : 3 ≤ n) (h5 : ¬ 
       rw [hxyz_int]; omega
     have hnot000 : ¬ ((x0 : ℤ) ^ 2 % 5 = 0 ∧ (y0 : ℤ) ^ 2 % 5 = 0 ∧ (z0 : ℤ) ^ 2 % 5 = 0) := by
       rintro ⟨hx, hy, hz⟩
-      have h5x : (5 : ℤ) ∣ x0 := by
-        have : (x0 : ℤ) % 5 = 0 := by
-          have : (x0 : ℤ) % 5 = 0 ∨ (x0 : ℤ) % 5 = 1 ∨ (x0 : ℤ) % 5 = 2 ∨
-              (x0 : ℤ) % 5 = 3 ∨ (x0 : ℤ) % 5 = 4 := by omega
-          rcases this with h | h | h | h | h
-          · exact h
-          all_goals (rw [sq, Int.mul_emod, h] at hx; norm_num at hx)
-        omega
-      have h5y : (5 : ℤ) ∣ y0 := by
-        have : (y0 : ℤ) % 5 = 0 := by
-          have : (y0 : ℤ) % 5 = 0 ∨ (y0 : ℤ) % 5 = 1 ∨ (y0 : ℤ) % 5 = 2 ∨
-              (y0 : ℤ) % 5 = 3 ∨ (y0 : ℤ) % 5 = 4 := by omega
-          rcases this with h | h | h | h | h
-          · exact h
-          all_goals (rw [sq, Int.mul_emod, h] at hy; norm_num at hy)
-        omega
-      have h5z : (5 : ℤ) ∣ z0 := by
-        have : (z0 : ℤ) % 5 = 0 := by
-          have : (z0 : ℤ) % 5 = 0 ∨ (z0 : ℤ) % 5 = 1 ∨ (z0 : ℤ) % 5 = 2 ∨
-              (z0 : ℤ) % 5 = 3 ∨ (z0 : ℤ) % 5 = 4 := by omega
-          rcases this with h | h | h | h | h
-          · exact h
-          all_goals (rw [sq, Int.mul_emod, h] at hz; norm_num at hz)
-        omega
-      obtain ⟨a, ha⟩ := h5x; obtain ⟨b, hb⟩ := h5y; obtain ⟨c, hc⟩ := h5z
+      obtain ⟨a, ha⟩ := h5dvd hx; obtain ⟨b, hb⟩ := h5dvd hy; obtain ⟨c, hc⟩ := h5dvd hz
       exact h25 ⟨a ^ 2 + b ^ 2 + c ^ 2, by rw [ha, hb, hc]; ring⟩
     have hsign : ∀ a b c : ℤ, a ^ 2 + b ^ 2 + c ^ 2 = 40 * ((n : ℤ) + 1) - 125 →
         a ^ 2 % 5 = 1 → b ^ 2 % 5 = 4 → c ^ 2 % 5 = 0 →
@@ -3203,11 +2817,7 @@ private lemma exists_fiveCoreQuad_of_not_dvd {n : ℕ} (hn3 : 3 ≤ n) (h5 : ¬ 
         · left; exact h
         · right; exact h
         · rw [sq, Int.mul_emod, h] at hb; norm_num at hb
-      have hc' : c % 5 = 0 := by
-        have : c % 5 = 0 ∨ c % 5 = 1 ∨ c % 5 = 2 ∨ c % 5 = 3 ∨ c % 5 = 4 := by omega
-        rcases this with h | h | h | h | h
-        · exact h
-        all_goals (rw [sq, Int.mul_emod, h] at hc; norm_num at hc)
+      have hc' : c % 5 = 0 := Int.emod_eq_zero_of_dvd (h5dvd hc)
       rcases ha' with ha1 | ha4 <;> rcases hb' with hb2 | hb3
       · exact ⟨-a, -b, c, by linear_combination habc, by omega, by omega, hc'⟩
       · exact ⟨-a, b, c, by linear_combination habc, by omega, hb3, hc'⟩

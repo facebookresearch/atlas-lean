@@ -22,6 +22,8 @@ Different seats can have different priorities, such as reserved seats followed b
 - [Slot-specific branch choice can fail unilateral substitutability and the law of aggregate demand](slot-specific-branch-choice-can-fail-unilateral-substitutability-and-the-law-of-aggregate-demand.md)
 - [Slot-specific branch choice is bilaterally substitutable and ignores rejected contracts](slot-specific-branch-choice-is-bilaterally-substitutable-and-ignores-rejected-contracts.md)
 - [The agent–slot market and slot-stability](the-agent-slot-market-and-slot-stability.md)
+- [Agent-optimal slot-stable slot-outcomes](agent-optimal-slot-stable-slot-outcomes.md)
+- [Projection of a slot-stable slot-outcome](projection-of-a-slot-stable-slot-outcome.md)
 - [Slot-stable slot-outcomes project to stable outcomes](slot-stable-slot-outcomes-project-to-stable-outcomes.md)
 - [Adding contracts of a new agent improves every slot](adding-contracts-of-a-new-agent-improves-every-slot.md)
 - [Slot assignments improve during the cumulative offer process](slot-assignments-improve-during-the-cumulative-offer-process.md)

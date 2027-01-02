@@ -1,20 +1,21 @@
-# Constant-free Datalog queries are definable by negation-free formulas with non-monadic fixpoints
+# Constant-free Datalog queries are definable in UNFP with non-monadic fixpoints
 
-Every constant-free Datalog query can be written as a formula of least fixpoint logic without negation, which lies in the extension of unary negation fixpoint logic with non-monadic fixpoints.
+Every constant-free Datalog query can be written as a formula of least fixpoint logic in the extension of unary negation fixpoint logic with non-monadic fixpoints. Negation is needed at most for a sentence that is true in all structures, the empty one included.
 
-**Lemma (ten Cate and Segoufin).** Let $q = (\Pi, R)$ be a [constant-free Datalog query](datalog-queries-on-arbitrary-structures.md) over a relational vocabulary $\sigma$, with $R$ of arity $k$. Then there is a formula $\varphi_q(x_1, \dots, x_k)$ over $\sigma$ of the extension of [unary negation fixpoint logic](unary-negation-fragment-and-fixpoint-logic.md) UNFP with non-monadic least fixpoint operators, containing no negation, such that for every $\sigma$-structure $\mathcal A$, finite or infinite, with universe $A$, and every $\bar a \in A^k$,
+Let $q = (\Pi, R)$ be a [constant-free Datalog query](datalog-queries-on-arbitrary-structures.md) over a relational vocabulary $\sigma$, with $R$ of arity $k$. Let $\top$ be the sentence $\exists x\,(x = x) \vee \neg \exists x\,(x = x)$.
 
-$$
-\mathcal A \models \varphi_q(\bar a) \quad\text{if and only if}\quad \bar a \in q(\mathcal A).
-$$
+1. There is a formula $\varphi_q(x_1, \dots, x_k)$ over $\sigma$ of the extension of [unary negation fixpoint logic](unary-negation-fragment-and-fixpoint-logic.md) UNFP with non-monadic least fixpoint operators such that for every $\sigma$-structure $\mathcal A$, finite, infinite or empty, with universe $A$, and every $\bar a \in A^k$,
 
-Moreover, $\varphi_q$ can be computed from $q$.
+    $$
+    \mathcal A \models \varphi_q(\bar a) \quad\text{if and only if}\quad \bar a \in q(\mathcal A).
+    $$
+
+    Moreover, $\varphi_q$ can be computed from $q$, and negation occurs in $\varphi_q$ only in subformulas $\top$.
+2. If no rule of $\Pi$ has both a head of arity $0$ and an empty body, then $\varphi_q$ can be chosen without negation. For every $\Pi$, replacing $\top$ by $\exists x\,(x = x)$ in $\varphi_q$ gives a formula without negation that has the property of item 1 for all nonempty structures.
 
 ## Remarks
 
-In the proof of its Theorem 7.2 the source writes each Datalog query $\Pi_i$ as a formula $\phi_{\Pi_i}$ of LFP, for use in the sentence whose unsatisfiability expresses containment, and observes that $\phi_{\Pi_i}$ contains no negation and hence lies in UNFP extended by non-monadic fixed point operators (p. 44). It notes that UNFP is syntactically contained in least fixpoint logic (LFP), which adds the least fixpoint operator to full first-order logic (p. 4). The page reads the source's Datalog queries as constant-free and takes their computation on arbitrary structures from the linked page, since the source defines neither. The page adds that $\varphi_q$ can be computed from $q$; the source uses these formulas in a reduction from the containment problem to the problem of Theorem 7.2 (p. 44).
-
-The source's claims beyond the statement above. Every monadic Datalog query, that is, one whose IDB relations are all unary (the source's reference [20]), is definable in UNFP (p. 5).
+The source's claims beyond the statement above. Every monadic Datalog query, that is, one whose IDB relations are all unary (the source's reference [20]), is definable in UNFP (p. 5). UNFP is syntactically contained in least fixpoint logic (LFP), which adds the least fixpoint operator to full first-order logic (p. 4). In the proof of its Theorem 7.2 the source uses formulas for Datalog queries and observes that they contain no negation (p. 44).
 
 ## Depends on
 
@@ -23,12 +24,14 @@ The source's claims beyond the statement above. Every monadic Datalog query, tha
 
 ## Proof depends on
 
-None.
+- [The computation of a Datalog program is the least fixpoint of its rules](datalog-computation-is-the-least-fixpoint-of-the-rules.md)
+- [Simultaneous least fixed points as nested least fixed points](../../../Order/fixed-points-domain-theory/knaster-tarski-fixed-point-theorem/simultaneous-least-fixed-points-as-nested-least-fixed-points.md)
 
 ## Expansion
 
-The source gives no proof. A good expansion gives the translation from a constant-free Datalog query to a formula of the extension and links a page for each step it uses: that the intensional relations of the computation form the least fixpoint, on every structure, of the map that the rules define on tuples of relations, and that this simultaneous least fixpoint is expressed by nested least fixpoint operators whose bodies have no first-order variable outside the bound tuple, as the linked definition of the extension requires. Leads: [Least fixed point of a monotone map](../../../Order/fixed-points-domain-theory/knaster-tarski-fixed-point-theorem/lfp.md); the source's reference for the semantics of LFP, L. Libkin, *Elements of Finite Model Theory*, Springer, 2004 (its reference [33], p. 4); and the claim of Grohe and Schwandtner, credited on the linked page of the computation, that the unions of the stages form a fixed point.
+A good expansion gives a page to the formula of a single rule and one to the elimination of the relation variables one after another, with the check that the body of each least fixpoint operator has no first-order variable outside the bound tuple.
 
 ## Sources
 
 - B. ten Cate and L. Segoufin, "Unary negation", *Logical Methods in Computer Science* 9(3), paper 25, 2013, pp. 1–46, doi:[10.2168/LMCS-9(3:25)2013](https://doi.org/10.2168/LMCS-9(3:25)2013); read in [arXiv:1309.2069v2](https://arxiv.org/abs/1309.2069v2), whose header carries the journal's volume, page range and publication date and whose page numbers are used: Section 2.1, pp. 4–5 (UNFP as a fragment of LFP, and monadic Datalog), and Section 7.3, the proof of Theorem 7.2, p. 44.
+- The form given here, with the empty structure, and the proof are derived here.

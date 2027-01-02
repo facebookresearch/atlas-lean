@@ -10,7 +10,7 @@ Here $dx(z) = \frac{1 - z}{z}\,dz$ has a unique simple ramification point at $z 
 
 **Theorem (Eynard–Mulase–Safnuk 2011).** For all $g \ge 0$ and $n \ge 1$ with $2g - 2 + n > 0$, expanding the Eynard–Orantin correlator $\omega_{g,n}^{\mathrm{Lambert}}(z_1, \dots, z_n)$ around $e^{x_i} = z_i e^{-z_i} = 0$ yields the generating series of connected labeled simple Hurwitz numbers:
 
-$$\omega_{g,n}^{\mathrm{Lambert}}(z_1, \dots, z_n) = (-1)^n \sum_{\mu_1, \dots, \mu_n \ge 1} \frac{H_{g;\mu}^{\mathrm{lab}}}{(2g - 2 + |\mu| + n)!} \prod_{i=1}^n \mu_i \, e^{\mu_i x(z_i)} \, dx(z_i).$$
+$$\omega_{g,n}^{\mathrm{Lambert}}(z_1, \dots, z_n) = \sum_{\mu_1, \dots, \mu_n \ge 1} \frac{H_{g;\mu}^{\mathrm{lab}}}{(2g - 2 + |\mu| + n)!} \prod_{i=1}^n \mu_i \, e^{\mu_i x(z_i)} \, dx(z_i).$$
 
 Equivalently, applying the discrete Laplace transform to the Goulden–Jackson cut-and-join equation produces the Eynard–Orantin residue recursion on the Lambert curve, and combining with the ELSV formula expresses the local expansion at $z = 1$ as the generating series of linear Hodge integrals $\int_{\overline{\mathcal{M}}_{g,n}} \Lambda_g^\vee(1) \prod \psi_i^{d_i}$.
 
@@ -23,16 +23,17 @@ Equivalently, applying the discrete Laplace transform to the Goulden–Jackson c
 
 - [Eynard–Orantin topological recursion](eynard-orantin-topological-recursion.md)
 - [Simple and double Hurwitz numbers](simple-and-double-hurwitz-numbers.md)
-- [The Ekedahl–Lando–Shapiro–Vainshtein (ELSV) formula](elsv-formula-for-simple-hurwitz-numbers.md)
+- [The Ekedahl–Lando–Shapiro–Vainshtein (ELSV) formula](elsv-formula-and-its-proof/elsv-formula-for-simple-hurwitz-numbers.md)
 - [Goulden–Jackson cut-and-join operator and PDE for Hurwitz numbers](goulden-jackson-cut-and-join-equation.md)
+- [Lagrange–Bürmann formula from the fixed-point equation alone](../../../../../RingTheory/formal-power-series/lagrange-inversion-theorem/fps-lagrange-burmann-coeff.md), for the expansion of $z$ in powers of $e^{x} = z e^{-z}$
+- [Polynomiality of the stable ELSV transform on the Lambert curve](stable-elsv-transform-polynomiality.md)
+- [Unstable two-point Hurwitz differential on the Lambert curve](unstable-two-point-hurwitz-differential.md)
+- [Polynomial cut-and-join recursion on the Lambert curve](lambert-polynomial-cut-and-join-recursion.md)
 
 ## Expansion
 
-This node is still to be expanded into modular steps:
 
-- Laplace transform of the Goulden–Jackson cut-and-join equation in the Lambert variable $w = z e^{-z}$ yielding the linear and quadratic loop equations on the Lambert curve (Eynard–Mulase–Safnuk 2011, §3);
-- verification of the pole structure of the Laplace-transformed ELSV polynomials at the unique ramification point $z = 1$ (Borot–Eynard–Mulase–Safnuk 2011, Theorem 3.2);
-- proof that the projection onto principal parts at $z = 1$ matches Eynard–Orantin topological recursion for all $2g - 2 + n > 0$ (Eynard–Mulase–Safnuk 2011, Theorem 1.1).
+The stable ELSV transform gives polynomial primitives and locates the possible poles of the Hurwitz differentials at $z=1$. The unstable two-point formula and the polynomial cut-and-join identity provide the inputs for the local calculation. The remaining step is to take the trace along the local two-sheeted projection, summing over the two points exchanged by the deck involution, then to take principal parts (Eynard–Mulase–Safnuk, §7), and to show that this gives the Eynard–Orantin residue recursion.
 
 ## Sources
 

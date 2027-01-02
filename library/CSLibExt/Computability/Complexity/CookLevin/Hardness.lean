@@ -16,7 +16,7 @@ final section of `Pkg.lean` of `JoshuaTan42/millennium-cook-levin` at commit
 (<https://github.com/JoshuaTan42/millennium-cook-levin/blob/879c4835640119ad009abeb62ebd7a96f87eb9e8/Pkg.lean>),
 licensed under the Apache License, Version 2.0
 (<https://www.apache.org/licenses/LICENSE-2.0>). Changes: the verifier, the certificate bound and
-the reduction are restated against formal-math's `MetaMathlibExt.ComplexityTheory.NP`,
+the reduction are restated against `MetaMathlibExt.ComplexityTheory.NP`,
 `IsPolyTime` and `Cslib.CookLevin.PolyManyOneRed` (the source used its own `Millennium`
 definitions): the certificate bound is an arbitrary polynomial `p` (the precomputation evaluates it
 by Horner's rule), and the verifier and the reduction are wrapped in encoding-converter machines.
@@ -32,7 +32,7 @@ public import CSLibExt.Computability.Complexity.CookLevin.Package
 /-!
 # Cook-Levin for dense CNF-SAT on the canonical classes
 
-Every decision problem in formal-math's canonical `MetaMathlibExt.ComplexityTheory.NP`
+Every decision problem in the canonical `MetaMathlibExt.ComplexityTheory.NP`
 polynomial-time many-one reduces (`Cslib.CookLevin.PolyManyOneRed`) to dense CNF-SAT
 (`Cslib.Complexity.DenseSAT.denseSatDec`), and together with `denseSatDec_mem_NP` dense CNF-SAT is
 NP-complete (`denseSatDec_npComplete`). The definitions of `P` and `NP` are not changed.

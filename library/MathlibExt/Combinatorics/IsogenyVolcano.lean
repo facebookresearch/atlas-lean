@@ -105,46 +105,12 @@ theorem degreeOn_congr (G : Multigraph V) [Fintype V]
     [DecidablePred P] [DecidablePred Q]
     (h : ∀ w, G.edgeMult v w > 0 → (P w ↔ Q w)) :
     G.degreeOn v P = G.degreeOn v Q := by
-  unfold degreeOn
-  have hsubP :
-      Finset.univ.filter (fun w => P w ∧ Q w) ⊆
-        Finset.univ.filter P := by
-    intro x hx
-    simp only [Finset.mem_filter, Finset.mem_univ,
-      true_and] at hx ⊢
-    exact hx.1
-  have hsubQ :
-      Finset.univ.filter (fun w => P w ∧ Q w) ⊆
-        Finset.univ.filter Q := by
-    intro x hx
-    simp only [Finset.mem_filter, Finset.mem_univ,
-      true_and] at hx ⊢
-    exact hx.2
-  have hzP : ∀ x ∈ Finset.univ.filter P,
-      x ∉ Finset.univ.filter (fun w => P w ∧ Q w) →
-        G.edgeMult v x = 0 := by
-    intro x hxP hxN
-    simp only [Finset.mem_filter, Finset.mem_univ,
-      true_and] at hxP hxN
-    have hNQ : ¬ Q x := fun hQx => hxN ⟨hxP, hQx⟩
-    by_contra hne
-    have hpos : G.edgeMult v x > 0 :=
-      Nat.pos_of_ne_zero hne
-    exact hNQ ((h x hpos).mp hxP)
-  have hzQ : ∀ x ∈ Finset.univ.filter Q,
-      x ∉ Finset.univ.filter (fun w => P w ∧ Q w) →
-        G.edgeMult v x = 0 := by
-    intro x hxQ hxN
-    simp only [Finset.mem_filter, Finset.mem_univ,
-      true_and] at hxQ hxN
-    have hNP : ¬ P x := fun hPx => hxN ⟨hPx, hxQ⟩
-    by_contra hne
-    have hpos : G.edgeMult v x > 0 :=
-      Nat.pos_of_ne_zero hne
-    exact hNP ((h x hpos).mpr hxQ)
-  have eP := Finset.sum_subset hsubP hzP
-  have eQ := Finset.sum_subset hsubQ hzQ
-  rw [← eP, ← eQ]
+  simp only [degreeOn, Finset.sum_filter]
+  apply Finset.sum_congr rfl
+  intro w _
+  rcases Nat.eq_zero_or_pos (G.edgeMult v w) with hzero | hpos
+  · simp [hzero]
+  · simp only [h w hpos]
 
 end Multigraph
 
@@ -270,32 +236,14 @@ vertices $v$ and $w$, $(v, w)$ is a descending edge if and only if $(w, v)$ is a
 edge. -/
 theorem descending_iff_ascending_symm (v w : C.V) :
     C.IsDescendingEdge v w ↔ C.IsAscendingEdge w v := by
-  simp only [IsDescendingEdge, IsAscendingEdge]
-  constructor
-  · rintro ⟨hpos, hlev⟩
-    refine ⟨?_, hlev⟩
-    rw [← C.graph.symm v w]
-    exact hpos
-  · rintro ⟨hpos, hlev⟩
-    refine ⟨?_, hlev⟩
-    rw [C.graph.symm v w]
-    exact hpos
+  rw [IsDescendingEdge, IsAscendingEdge, C.graph.symm v w]
 
 /-- **Reversing an ascending edge gives a descending edge.** In an $\ell$-isogeny volcano, for
 vertices $v$ and $w$, $(v, w)$ is an ascending edge if and only if $(w, v)$ is a descending
 edge. -/
 theorem ascending_iff_descending_symm (v w : C.V) :
     C.IsAscendingEdge v w ↔ C.IsDescendingEdge w v := by
-  simp only [IsAscendingEdge, IsDescendingEdge]
-  constructor
-  · rintro ⟨hpos, hlev⟩
-    refine ⟨?_, hlev⟩
-    rw [← C.graph.symm v w]
-    exact hpos
-  · rintro ⟨hpos, hlev⟩
-    refine ⟨?_, hlev⟩
-    rw [C.graph.symm v w]
-    exact hpos
+  rw [IsAscendingEdge, IsDescendingEdge, C.graph.symm v w]
 
 /-- **Every edge of an isogeny volcano is horizontal, descending or ascending.**
 Let $C$ be an $\ell$-isogeny volcano, with levels numbered from $0$ at the surface, and let $v, w$
@@ -316,12 +264,7 @@ theorem edge_direction (v w : C.V)
 lies on the surface of $C$ if and only if the level of $v$, as a natural number, is $0$. -/
 @[simp] theorem isSurface_iff (v : C.V) :
     C.isSurface v ↔ (C.level v : ℕ) = 0 := by
-  change C.level v = (0 : Fin (C.depth + 1)) ↔ (C.level v : ℕ) = 0
-  constructor
-  · intro h
-    exact congrArg Fin.val h
-  · intro h
-    exact Fin.ext h
+  exact Fin.ext_iff
 
 /-- **Floor vertices are those whose level equals the depth.** A vertex $v$ of an
 $\ell$-isogeny volcano $C$ lies on the floor of $C$ if and only if the level of $v$, as a natural
@@ -341,20 +284,6 @@ This restates the surface-regularity condition of an isogeny volcano in terms of
 predicate. -/
 @[simp] theorem surface_degreeOn (v : C.V) (hv : C.isSurface v) :
     C.graph.degreeOn v (fun w => C.isSurface w) = C.surfaceDegree := by
-  have hv0 : C.level v = ⟨0, Nat.zero_lt_succ _⟩ := by
-    exact Fin.ext ((C.isSurface_iff v).mp hv)
-  calc
-    C.graph.degreeOn v (fun w => C.isSurface w) =
-        C.graph.degreeOn v
-          (fun w => C.level w = ⟨0, Nat.zero_lt_succ _⟩) := by
-      apply C.graph.degreeOn_congr
-      intro w _
-      constructor
-      · intro hw
-        exact Fin.ext ((C.isSurface_iff w).mp hw)
-      · intro hw
-        apply (C.isSurface_iff w).mpr
-        exact congrArg Fin.val hw
-    _ = C.surfaceDegree := C.surface_regular v hv0
+  exact C.surface_regular v hv
 
 end IsogenyVolcano

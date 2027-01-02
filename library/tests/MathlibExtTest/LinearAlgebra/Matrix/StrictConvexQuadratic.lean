@@ -110,6 +110,19 @@ example : ∃ y, y ≠ (![2, 0] : Fin 2 → ℝ) ∧
     IsMinOn (fun z ↦ z ⬝ᵥ (A *ᵥ z) - 2 * ((![4, 0] : Fin 2 → ℝ) ⬝ᵥ z)) Set.univ y :=
   exists_ne_isMinOn_quadratic_sub_linear_of_det_eq_zero hA hdet ((consistent_iff _).2 rfl)
 
+-- The affine description works from any solution, including one with a nonzero second coordinate.
+example :
+    let x₀ : Fin 2 → ℝ := ![2, 3]
+    let S := {x | IsMinOn (fun y ↦ y ⬝ᵥ (A *ᵥ y) - 2 * ((![4, 0] : Fin 2 → ℝ) ⬝ᵥ y))
+      Set.univ x}
+    S = (AffineSubspace.mk' x₀ (LinearMap.ker A.mulVecLin) : Set (Fin 2 → ℝ)) ∧ S.Nontrivial := by
+  intro x₀ S
+  obtain ⟨-, -, -, h⟩ := (quadratic_convexity_and_minimizers A).2 hA hdet
+  obtain ⟨-, -, hsol, -⟩ := h ![4, 0]
+  apply hsol x₀
+  ext i
+  fin_cases i <;> norm_num [A, x₀, mulVec_diagonal]
+
 private lemma inconsistent : (![0, 1] : Fin 2 → ℝ) ∉ Set.range A.mulVec := by
   rintro ⟨x, hx⟩
   have h := congrFun hx 1

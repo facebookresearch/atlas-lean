@@ -105,52 +105,65 @@ def componentIdeal (Z : P.Component) : Ideal (TropicalTorIntersection.Coordinate
 def RelevantComponent (tau : Polyhedron n) :=
   {Z : P.Component // tau.carrier ⊆ tropicalizationOver (L := K) (componentIdeal K n P Z)}
 
-variable [IsNoetherianRing P.ambientRing]
-
-instance componentFinite : Finite P.Component :=
-  (Ideal.finite_minimalPrimes_of_isNoetherianRing P.ambientRing P.intersectionIdeal).to_subtype
+instance componentFinite : Finite P.Component := by
+  have : IsNoetherianRing (TropicalTorIntersection.CoordinateRing K n) :=
+    Algebra.FiniteType.isNoetherianRing K _
+  exact
+    (Ideal.finite_minimalPrimes_of_isNoetherianRing P.ambientRing P.intersectionIdeal).to_subtype
 
 instance relevantFinite (tau : Polyhedron n) : Finite (RelevantComponent K n P tau) := by
   let : Finite P.Component := componentFinite K n P
   exact Finite.of_injective (fun Z : RelevantComponent K n P tau ↦ Z.val) Subtype.val_injective
 
 /-- Serre's alternating Tor coefficients of the relevant components, times their tropical
-multiplicities. -/
+multiplicities. No Noetherian hypothesis is assumed: the ambient ring and the geometric initial
+schemes are quotients of Laurent polynomial rings of finite type over a field, so they are
+Noetherian automatically. -/
 def weightedTorSum (tau : Polyhedron n) (t : Fin n → Kˣ)
-    (T : ∀ Z : RelevantComponent K n P tau, P.LocalTor Z.val)
-    (C : ∀ Z : RelevantComponent K n P tau,
-      _root_.AlgebraicGeometry.IsNoetherian
-        (geometricInitialScheme (componentIdeal K n P Z.val) t).left) : ℤ := by
+    (T : ∀ Z : RelevantComponent K n P tau, P.LocalTor Z.val) : ℤ := by
   classical
   letI := Fintype.ofFinite (RelevantComponent K n P tau)
   exact ∑ Z : RelevantComponent K n P tau,
-    letI := C Z
+    haveI : _root_.AlgebraicGeometry.IsNoetherian
+        (geometricInitialScheme (componentIdeal K n P Z.val) t).left := by
+      have : IsNoetherianRing
+          (ValuativeTropicalization.CoordinateRing (AlgebraicClosure (Residue (K := K))) n) :=
+        Algebra.FiniteType.isNoetherianRing (AlgebraicClosure (Residue (K := K))) _
+      exact inferInstanceAs (_root_.AlgebraicGeometry.IsNoetherian
+        (_root_.AlgebraicGeometry.Spec (CommRingCat.of
+          (ValuativeTropicalization.CoordinateRing (AlgebraicClosure (Residue (K := K))) n ⧸
+            geometricInitialIdeal (componentIdeal K n P Z.val) t))))
     P.componentCoefficient Z.val (T Z) * tropicalMultiplicity (componentIdeal K n P Z.val) t
 
 /-- The sum of the local length coefficients `length(O_Z / (I + J))` times the tropical
 multiplicities. Each length is converted with `ENat.toNat`, so this is the intended sum only when
 every local length is finite, as it is when the local Tor modules have finite length
-(`weightedSum_of_higherTor_zero`). -/
-def weightedSchemeSum (tau : Polyhedron n) (t : Fin n → Kˣ)
-    (C : ∀ Z : RelevantComponent K n P tau,
-      _root_.AlgebraicGeometry.IsNoetherian
-        (geometricInitialScheme (componentIdeal K n P Z.val) t).left) : ℤ := by
+(`weightedSum_of_higherTor_zero`). No Noetherian hypothesis is assumed: the geometric initial
+schemes are Noetherian automatically. -/
+def weightedSchemeSum (tau : Polyhedron n) (t : Fin n → Kˣ) : ℤ := by
   classical
   letI := Fintype.ofFinite (RelevantComponent K n P tau)
   exact ∑ Z : RelevantComponent K n P tau,
-    letI := C Z
+    haveI : _root_.AlgebraicGeometry.IsNoetherian
+        (geometricInitialScheme (componentIdeal K n P Z.val) t).left := by
+      have : IsNoetherianRing
+          (ValuativeTropicalization.CoordinateRing (AlgebraicClosure (Residue (K := K))) n) :=
+        Algebra.FiniteType.isNoetherianRing (AlgebraicClosure (Residue (K := K))) _
+      exact inferInstanceAs (_root_.AlgebraicGeometry.IsNoetherian
+        (_root_.AlgebraicGeometry.Spec (CommRingCat.of
+          (ValuativeTropicalization.CoordinateRing (AlgebraicClosure (Residue (K := K))) n ⧸
+            geometricInitialIdeal (componentIdeal K n P Z.val) t))))
     (P.componentSchemeCoefficient Z.val).toNat *
       tropicalMultiplicity (componentIdeal K n P Z.val) t
 
-/-- With actual higher-Tor vanishing, equality of the two literal sums is proved. -/
+/-- With actual higher-Tor vanishing, equality of the two literal sums is proved. No Noetherian
+hypothesis on the ambient ring or on the geometric initial schemes is needed, since both are
+quotients of rings of finite type over a field. -/
 theorem weightedSum_of_higherTor_zero (tau : Polyhedron n) (t : Fin n → Kˣ)
     (T : ∀ Z : RelevantComponent K n P tau, P.LocalTor Z.val)
-    (C : ∀ Z : RelevantComponent K n P tau,
-      _root_.AlgebraicGeometry.IsNoetherian
-        (geometricInitialScheme (componentIdeal K n P Z.val) t).left)
     (h : ∀ Z : RelevantComponent K n P tau,
       HigherTorZero (P.LocalRing Z.val) (P.localLeft Z.val) (P.localRight Z.val)) :
-    weightedTorSum K n P tau t T C = weightedSchemeSum K n P tau t C := by
+    weightedTorSum K n P tau t T = weightedSchemeSum K n P tau t := by
   classical
   unfold weightedTorSum weightedSchemeSum
   apply Finset.sum_congr rfl

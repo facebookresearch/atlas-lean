@@ -123,16 +123,25 @@ end DerivedCategory.Minus
 
 namespace DerivedCategory.LeftDerivedMinus
 
+section Underived
+
+variable {C : Type uC} [Category.{vC} C] [HasZeroMorphisms C]
+  {D : Type uD} [Category.{vD} D] [Abelian D] [HasDerivedCategory.{wD} D]
+  (F : C ⥤ D) [F.PreservesZeroMorphisms]
+
+/-- For `F : C ⥤ D` preserving zero morphisms, from a category with zero morphisms to an
+abelian category with a chosen derived category of `D`, termwise application to bounded-above
+complexes followed by localization. Additive `F` between abelian categories is a special case. -/
+def underived : CochainComplex.Minus C ⥤ DerivedCategory.Minus D :=
+  F.mapCochainComplexMinus ⋙ DerivedCategory.Minus.Q D
+
+end Underived
+
 variable {C : Type uC} [Category.{vC} C] [Abelian C]
   {D : Type uD} [Category.{vD} D] [Abelian D]
   [HasDerivedCategory.{wC} C] [HasDerivedCategory.{wCo} Cᵒᵖ]
   [HasDerivedCategory.{wD} D] [HasDerivedCategory.{wDo} Dᵒᵖ]
   (F : C ⥤ D) [F.Additive]
-
-/-- For additive `F : C ⥤ D` between abelian categories and a chosen derived category of `D`,
-termwise application to bounded-above complexes followed by localization. -/
-def underived : CochainComplex.Minus C ⥤ DerivedCategory.Minus D :=
-  F.mapCochainComplexMinus ⋙ DerivedCategory.Minus.Q D
 
 private def mapReflectionIso :
     (CochainComplex.minusOppositePlusEquivalence C).functor ⋙ BoundedAboveDual.mapComplex F ≅
@@ -263,11 +272,13 @@ private theorem dualTransportCounit_isIso_of_projective (K : CochainComplex.Minu
 
 end DualConstruction
 
+omit [HasDerivedCategory.{wC} C] in
 /-- For additive `F : C ⥤ D` between abelian categories with enough projectives in `C`,
-and chosen derived categories of `C,D`, bounded-above termwise localization has a left
+and a chosen derived category of `D`, bounded-above termwise localization has a left
 derived functor. -/
 instance hasLeftDerivedFunctorMinus :
     (underived F).HasLeftDerivedFunctor (CochainComplex.Minus.quasiIso C) := by
+  let _ := HasDerivedCategory.standard C
   let _ := HasDerivedCategory.standard Cᵒᵖ
   let _ := HasDerivedCategory.standard Dᵒᵖ
   let _ : (dualTransport F).IsLeftDerivedFunctor (dualTransportCounit F)

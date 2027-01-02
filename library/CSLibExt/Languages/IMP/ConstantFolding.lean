@@ -58,9 +58,6 @@ private theorem litVal_eq_some {e : AExp} {n : Nat}
     (h : litVal e = some n) : e = .const n := by
   cases e <;> simp_all [litVal]
 
-private theorem zero_sub_nat (n : Nat) : 0 - n = 0 := by
-  omega
-
 /-- Fold arithmetic expressions using known constants. -/
 def afold : ConstTable → AExp → AExp
   | _, .const v => .const v
@@ -89,53 +86,15 @@ theorem afold_eval (t : ConstTable) (a : AExp) (s : State)
     (h : ConstApprox t s) :
     (afold t a).eval s = a.eval s := by
   induction a with
-  | const _v => rfl
+  | const => rfl
   | var x =>
-      have hxx : ∀ n, t x = some n →
-          (afold t (.var x)).eval s = s x := by
-        intro n hn
-        have hsn : s x = n := h x n hn
-        simp [afold, hn, hsn]
-      cases htx : t x with
-      | none => simp [afold, htx]
-      | some n => exact hxx n htx
-  | add l r ihl ihr =>
-      cases hl : afold t l with
-      | const _m =>
-          cases hr : afold t r with
-          | const _n => simp_all [afold]
-          | var _x => simp_all [afold]
-          | add _a _b => simp_all [afold]
-          | sub _a _b => simp_all [afold]
-          | mul _a _b => simp_all [afold]
-      | var _x => cases hr : afold t r <;> simp_all [afold]
-      | add _a _b => cases hr : afold t r <;> simp_all [afold]
-      | sub _a _b => cases hr : afold t r <;> simp_all [afold]
-      | mul _a _b => cases hr : afold t r <;> simp_all [afold]
-  | sub l r ihl ihr =>
-      cases hl : afold t l with
-      | const m =>
-          have hl0 : l.eval s = m := by
-            rw [hl, AExp.eval_const] at ihl
-            exact ihl.symm
-          cases hr : afold t r <;> by_cases hm : m = 0 <;> simp_all [afold]
-      | var _x => cases hr : afold t r <;> simp_all [afold]
-      | add _a _b => cases hr : afold t r <;> simp_all [afold]
-      | sub _a _b => cases hr : afold t r <;> simp_all [afold]
-      | mul _a _b => cases hr : afold t r <;> simp_all [afold]
-  | mul l r ihl ihr =>
-      cases hl : afold t l with
-      | const _m =>
-          cases hr : afold t r with
-          | const _n => simp_all [afold]
-          | var _x => simp_all [afold]
-          | add _a _b => simp_all [afold]
-          | sub _a _b => simp_all [afold]
-          | mul _a _b => simp_all [afold]
-      | var _x => cases hr : afold t r <;> simp_all [afold]
-      | add _a _b => cases hr : afold t r <;> simp_all [afold]
-      | sub _a _b => cases hr : afold t r <;> simp_all [afold]
-      | mul _a _b => cases hr : afold t r <;> simp_all [afold]
+    cases hx : t x with
+    | none => simp [afold, hx]
+    | some n => simp [afold, hx, h x n hx]
+  | add l r ihl ihr | sub l r ihl ihr | mul l r ihl ihr =>
+    simp only [afold, AExp.eval, ← ihl, ← ihr]
+    repeat' split
+    all_goals simp [*]
 
 /-- Fold boolean expressions using known constants. -/
 def bfold : ConstTable → BExp → BExp
@@ -163,73 +122,15 @@ theorem bfold_eval (t : ConstTable) (b : BExp) (s : State)
     (h : ConstApprox t s) :
     (bfold t b).eval s = b.eval s := by
   induction b with
-  | truth _v => rfl
-  | eq l r =>
-      have hal : (afold t l).eval s = l.eval s :=
-        afold_eval t l s h
-      have har : (afold t r).eval s = r.eval s :=
-        afold_eval t r s h
-      cases hl : afold t l with
-      | const _m =>
-          cases hr : afold t r with
-          | const _n => simp_all [bfold, BExp.eval]
-          | var _x => simp_all [bfold, BExp.eval]
-          | add _a _b => simp_all [bfold, BExp.eval]
-          | sub _a _b => simp_all [bfold, BExp.eval]
-          | mul _a _b => simp_all [bfold, BExp.eval]
-      | var _x =>
-          cases hr : afold t r <;> simp_all [bfold, BExp.eval]
-      | add _a _b =>
-          cases hr : afold t r <;> simp_all [bfold, BExp.eval]
-      | sub _a _b =>
-          cases hr : afold t r <;> simp_all [bfold, BExp.eval]
-      | mul _a _b =>
-          cases hr : afold t r <;> simp_all [bfold, BExp.eval]
-  | le l r =>
-      have hal : (afold t l).eval s = l.eval s :=
-        afold_eval t l s h
-      have har : (afold t r).eval s = r.eval s :=
-        afold_eval t r s h
-      cases hl : afold t l with
-      | const _m =>
-          cases hr : afold t r with
-          | const _n => simp_all [bfold, BExp.eval]
-          | var _x => simp_all [bfold, BExp.eval]
-          | add _a _b => simp_all [bfold, BExp.eval]
-          | sub _a _b => simp_all [bfold, BExp.eval]
-          | mul _a _b => simp_all [bfold, BExp.eval]
-      | var _x =>
-          cases hr : afold t r <;> simp_all [bfold, BExp.eval]
-      | add _a _b =>
-          cases hr : afold t r <;> simp_all [bfold, BExp.eval]
-      | sub _a _b =>
-          cases hr : afold t r <;> simp_all [bfold, BExp.eval]
-      | mul _a _b =>
-          cases hr : afold t r <;> simp_all [bfold, BExp.eval]
-  | not b ih =>
-      cases hb : bfold t b with
-      | truth _v => simp_all [bfold, BExp.eval]
-      | eq _l _r => simp_all [bfold, BExp.eval]
-      | le _l _r => simp_all [bfold, BExp.eval]
-      | not _c => simp_all [bfold, BExp.eval]
-      | and _l _r => simp_all [bfold, BExp.eval]
-  | and l r ihl ihr =>
-      cases hl : bfold t l with
-      | truth _a =>
-          cases hr : bfold t r with
-          | truth _b => simp_all [bfold, BExp.eval]
-          | eq _l _r => simp_all [bfold, BExp.eval]
-          | le _l _r => simp_all [bfold, BExp.eval]
-          | not _c => simp_all [bfold, BExp.eval]
-          | and _l _r => simp_all [bfold, BExp.eval]
-      | eq _l _r =>
-          cases hr : bfold t r <;> simp_all [bfold, BExp.eval]
-      | le _l _r =>
-          cases hr : bfold t r <;> simp_all [bfold, BExp.eval]
-      | not _c =>
-          cases hr : bfold t r <;> simp_all [bfold, BExp.eval]
-      | and _l _r =>
-          cases hr : bfold t r <;> simp_all [bfold, BExp.eval]
+  | truth => rfl
+  | eq l r | le l r =>
+    have hl := afold_eval t l s h
+    have hr := afold_eval t r s h
+    rw [bfold]
+    split <;> simp_all [BExp.eval]
+  | not | and =>
+    rw [bfold]
+    split <;> simp_all [BExp.eval]
 
 /-- Variables that a command may assign. -/
 private def assignedVars : Cmd → List Nat
@@ -669,33 +570,14 @@ private theorem foldCmd_forward {t : ConstTable} {c : Cmd}
     (hf : BigStep c s f) :
     BigStep (foldCmd t c).1 s f ∧
       ConstApprox (foldCmd t c).2 f := by
-  have hall : ∀ (t' : ConstTable), ConstApprox t' s →
-      BigStep (foldCmd t' c).1 s f ∧
-        ConstApprox (foldCmd t' c).2 f := by
-    clear h
-    induction hf with
-    | skip =>
-        intro t' h'
-        exact forward_skip t' _ h'
-    | assign =>
-        intro t' h'
-        exact forward_assign t' _ _ _ h'
-    | seq _h1 _h2 ih1 ih2 =>
-        intro t' h'
-        exact forward_seq t' _ _ _ _ _ h' ih1 ih2
-    | iteTrue gT _bS ih =>
-        intro t' h'
-        exact forward_iteTrue t' _ _ _ _ _ h' gT ih
-    | iteFalse gF _bS ih =>
-        intro t' h'
-        exact forward_iteFalse t' _ _ _ _ _ h' gF ih
-    | whileFalse gF =>
-        intro t' h'
-        exact forward_whileFalse t' _ _ _ h' gF
-    | whileTrue gT bS _lS ihB ihL =>
-        intro t' h'
-        exact forward_whileTrue t' _ _ _ _ _ h' gT bS ihB ihL
-  exact hall t h
+  induction hf generalizing t with
+  | skip => exact forward_skip t _ h
+  | assign => exact forward_assign t _ _ _ h
+  | seq _ _ ih1 ih2 => exact forward_seq t _ _ _ _ _ h (@ih1) (@ih2)
+  | iteTrue gT _ ih => exact forward_iteTrue t _ _ _ _ _ h gT (@ih)
+  | iteFalse gF _ ih => exact forward_iteFalse t _ _ _ _ _ h gF (@ih)
+  | whileFalse gF => exact forward_whileFalse t _ _ _ h gF
+  | whileTrue gT bS _ ihB ihL => exact forward_whileTrue t _ _ _ _ _ h gT bS (@ihB) (@ihL)
 
 private theorem backward_skip (t : ConstTable) (s f : State)
     (h : ConstApprox t s)
@@ -785,22 +667,10 @@ private theorem backward_while_aux (t : ConstTable) (g : BExp)
   intro s f c p hf
   revert p
   induction hf with
-  | skip =>
-      intro p
-      have heq := p.2
-      simp at heq
-  | assign =>
-      intro p
-      have heq := p.2
-      simp at heq
-  | seq _h1 _h2 _ih1 _ih2 =>
-      intro p
-      have heq := p.2
-      simp at heq
-  | iteTrue _gT _bS _ih =>
-      intro p
-      have heq := p.2
-      simp at heq
+  | skip
+  | assign
+  | seq _h1 _h2 _ih1 _ih2
+  | iteTrue _gT _bS _ih
   | iteFalse _gF _bS _ih =>
       intro p
       have heq := p.2
@@ -851,22 +721,12 @@ private theorem foldCmd_backward (c : Cmd) :
     ∀ (t : ConstTable) (s f : State) (_h : ConstApprox t s)
       (_hf : BigStep (foldCmd t c).1 s f),
       BigStep c s f ∧ ConstApprox (foldCmd t c).2 f := by
-  induction c
-  next =>
-    intro t s f h hf
-    exact backward_skip t s f h hf
-  next x a =>
-    intro t s f h hf
-    exact backward_assign t s f x a h hf
-  next c1 c2 ih1 ih2 =>
-    intro t s f h hf
-    exact backward_seq t c1 c2 s f h hf ih1 ih2
-  next g c1 c2 ih1 ih2 =>
-    intro t s f h hf
-    exact backward_ite t g c1 c2 s f h hf ih1 ih2
-  next g b ih =>
-    intro t s f h hf
-    exact backward_while t g b s f h ih hf
+  induction c with
+  | skip => exact backward_skip
+  | assign x a => exact fun t s f => backward_assign t s f x a
+  | seq c1 c2 ih1 ih2 => exact fun t s f h hf => backward_seq t c1 c2 s f h hf ih1 ih2
+  | ite g c1 c2 ih1 ih2 => exact fun t s f h hf => backward_ite t g c1 c2 s f h hf ih1 ih2
+  | «while» g b ih => exact fun t s f h => backward_while t g b s f h ih
 
 end Cslib.IMP
 end
@@ -889,15 +749,8 @@ namespace Cslib.IMP
 initial state. -/
 theorem fold_equiv (t : ConstTable) (c : Cmd) (s f : State)
     (h : ConstApprox t s) :
-    BigStep (fold t c) s f ↔ BigStep c s f := by
-  constructor
-  · intro hf
-    have hf' : BigStep (foldCmd t c).1 s f := hf
-    exact (foldCmd_backward c t s f h hf').1
-  · intro ho
-    have ho' : BigStep (foldCmd t c).1 s f :=
-      (foldCmd_forward h ho).1
-    exact ho'
+    BigStep (fold t c) s f ↔ BigStep c s f :=
+  ⟨fun hf => (foldCmd_backward c t s f h hf).1, fun ho => (foldCmd_forward h ho).1⟩
 
 /-- Empty-table folding preserves all executions. -/
 theorem fold_equiv_empty (c : Cmd) (s f : State) :

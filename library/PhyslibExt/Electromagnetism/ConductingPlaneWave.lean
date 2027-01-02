@@ -293,7 +293,7 @@ lemma attenuationConstant_zero_sigma (epsilon mu omega : ℝ)
 /-- Lossless reduction: for `epsilon, mu, omega > 0`, at zero conductivity the phase constant is the
 lossless wavenumber. -/
 lemma phaseConstant_zero_sigma (epsilon mu omega : ℝ)
-    (hepsilon : 0 < epsilon) (hmu : 0 < mu) (homega : 0 < omega) :
+    (hepsilon : 0 < epsilon) (hmu : 0 < mu) :
     phaseConstant epsilon mu omega 0 = omega * Real.sqrt (mu * epsilon) := by
   unfold phaseConstant
   simp only [zero_div, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, add_zero,
@@ -317,7 +317,7 @@ lemma propagationConstant_zero_sigma (epsilon mu omega : ℝ)
       Complex.I * (omega * Real.sqrt (mu * epsilon) : ℂ) := by
   unfold propagationConstant
   rw [attenuationConstant_zero_sigma epsilon mu omega hepsilon hmu homega,
-    phaseConstant_zero_sigma epsilon mu omega hepsilon hmu homega]
+    phaseConstant_zero_sigma epsilon mu omega hepsilon hmu]
   simp
 
 /-- For `epsilon, mu, omega > 0`, with positive conductivity the skin depth is positive and
@@ -390,8 +390,7 @@ complex conjugate of the forward phasor `exp (i * (omega * t - beta * x)) * E0` 
 convention, that is the phasor of the opposite time convention; the two have the same real part
 because cosine is even, so this identity does not check the sign convention. The phasor of the
 declared convention is `planeWave_eq_re_forward_phasor_at_zero_sigma`. -/
-lemma planeWave_eq_re_phasor_at_zero_sigma (E0 epsilon mu omega : ℝ)
-    (hepsilon : 0 < epsilon) (hmu : 0 < mu) (homega : 0 < omega) (x t : ℝ) :
+lemma planeWave_eq_re_phasor_at_zero_sigma (E0 epsilon mu omega : ℝ) (x t : ℝ) :
     PhyslibExt.Electromagnetism.ElectrostaticsAndLinearWaves.planeWave
         E0 (phaseConstant epsilon mu omega 0) omega x t =
       (Complex.exp (Complex.I *

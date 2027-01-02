@@ -11,6 +11,7 @@ Smooth dynamics studies differentiable maps and flows: hyperbolicity, stable man
 - [Nonlinear dynamics and chaos: from equilibria to the logistic map](logistic-map-bifurcation/README.md)
 - [Period functions and limit cycles of planar systems](period-functions-and-limit-cycles-of-planar-syst/README.md)
 - [Periodic forcing of resonant period annuli](periodic-forcing-of-resonant-period-annuli/README.md)
+- [Transverse multipliers of a periodic orbit](transverse-multipliers-of-a-periodic-orbit/README.md)
 - [Polynomial networks and deficiency](polynomial-networks-and-deficiency/README.md)
 - [Reaction networks with real exponents](reaction-networks-with-real-exponents/README.md)
 - [Shadowing lemma](shadowing-lemma/README.md)
@@ -24,6 +25,7 @@ Smooth dynamics studies differentiable maps and flows: hyperbolicity, stable man
 - [Standard sine map](standard-sine-map/README.md)
 
 - [Ergodicity of the specular billiard flow in an irrational triangle](ergodicity-of-irrational-triangle-billiards.md)
+- [Billiard flow in a triangle](billiard-flow-in-a-triangle/README.md)
 
 - [Bifurcations and chaotic attractors](bifurcations-and-chaotic-attractors/README.md)
 
@@ -31,7 +33,9 @@ Smooth dynamics studies differentiable maps and flows: hyperbolicity, stable man
 
 ## Research directions
 
-- [Finiteness of planar central configurations of six bodies](finiteness-of-six-body-central-configurations.md)
+- [Normalized planar central configuration](normalized-planar-central-configuration.md)
+- [A normalized planar central configuration has center of mass at the origin](zero-center-of-mass-for-normalized-central-configurations.md)
+- [The planar six-body finiteness question](six-body-finiteness-question.md)
 
 ## The fold of the zeros of a one-parameter family
 

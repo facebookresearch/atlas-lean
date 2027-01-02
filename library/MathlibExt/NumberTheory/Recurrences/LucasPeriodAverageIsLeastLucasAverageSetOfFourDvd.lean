@@ -101,8 +101,9 @@ private theorem dvd_of_modEq {d P Q : ℤ} (hP : P ≡ 0 [ZMOD d]) (hQ : -Q ≡ 
 
 public section
 
-/-- **Multiples of $4$ in the average set when $P \equiv 0$ and $Q \equiv 1$.** Let $(P, Q)$ be a
-nondegenerate Lucas pair with Lucas sequence $U$, period set $S(U)$ and average set $S'(U)$. Let
+/-- **Multiples of $4$ in the average set when $P \equiv 0$ and $Q \equiv 1$.** Let $(P, Q)$ be
+any Lucas pair (no nondegeneracy assumption is needed) with Lucas sequence $U$, period set $S(U)$
+and average set $S'(U)$. Let
 $k \ge 2$, let $n_1$ be odd and put $n = 2^k n_1$. Suppose that $P \equiv 0$ and
 $Q \equiv 1 \pmod 4$, and that $P \equiv 0$ and $Q \equiv 1 \pmod{\ell}$ for every prime $\ell$
 dividing $n_1$. Then $n$ is the least element of $S'(U)$ divisible by $n$ and the least element
@@ -116,14 +117,12 @@ Source: Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Averag
 Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Theorem 2.23
 (`integers-2024-A36-thm-2-23`). -/
 theorem isLeast_lucasAverageSet_of_four_dvd (params : LucasSequenceParams)
-    (hnd : IsNondegenerateLucasPair params.p params.q) (k n₁ : ℕ) (hk : 2 ≤ k) (hodd : Odd n₁)
+    (k n₁ : ℕ) (hk : 2 ≤ k) (hodd : Odd n₁)
     (hp4 : params.p ≡ 0 [ZMOD 4]) (hq4 : -params.q ≡ -1 [ZMOD 4])
     (hcong : ∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ n₁ → params.p ≡ 0 [ZMOD ℓ] ∧ -params.q ≡ -1 [ZMOD ℓ]) :
     IsLeast {x | 2 ^ k * n₁ ∣ x ∧ x ∈ lucasAverageSet params} (2 ^ k * n₁) ∧
     IsLeast {x | 2 ^ k * n₁ ∣ x ∧ x ∈ lucasPeriodSet params} (2 ^ k * n₁) ∧
     lucasAllAveragesIntegral params (2 ^ k * n₁) := by
-  -- Nondegeneracy is not needed for the matrix argument; retain it as in the source.
-  have _ := hnd
   set n := 2 ^ k * n₁ with hn_def
   set g := Int.gcd params.p (params.q - 1) with hg_def
   have hgP : (g : ℤ) ∣ params.p := Int.gcd_dvd_left _ _

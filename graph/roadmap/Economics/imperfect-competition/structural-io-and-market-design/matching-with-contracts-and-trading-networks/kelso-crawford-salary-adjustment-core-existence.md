@@ -2,7 +2,7 @@
 
 When every firm's hiring demand satisfies gross substitutes in a Kelso–Crawford job market with discrete salary increments, the firm-proposing salary-adjustment process terminates in finitely many rounds at a strict-core allocation.
 
-Consider a [Kelso–Crawford job-matching market](kelso-crawford-gross-substitutes-job-market.md) with finite sets $F$ and $W$, bounded discrete salary grids, and every firm satisfying the gross-substitutes condition. Initialize every worker's offered salary by every firm at its minimum grid value. In each round:
+Consider a [Kelso–Crawford job-matching market](kelso-crawford-job-matching-market.md) with finite sets $F$ and $W$, bounded discrete salary grids, and every firm satisfying the gross-substitutes condition. Initialize every worker's offered salary by every firm at its minimum grid value. In each round:
 
 1. Each firm $f$ makes offers at current salaries to the workers in its demand set $C_f(s_f)$.
 2. Each worker $w$ holds her most-preferred offer received and rejects all others.
@@ -17,11 +17,15 @@ Consider a [Kelso–Crawford job-matching market](kelso-crawford-gross-substitut
 
 ## Depends on
 
-- [Kelso–Crawford many-to-one job-matching market with gross substitutes](kelso-crawford-gross-substitutes-job-market.md)
+- [Kelso–Crawford job-matching market with gross substitutes](kelso-crawford-job-matching-market.md)
+- [Individually rational allocations in a Kelso–Crawford market](kelso-crawford-individually-rational-allocation.md)
+- [Strict core of a Kelso–Crawford market](kelso-crawford-strict-core.md)
 
 ## Proof depends on
 
-- [Kelso–Crawford many-to-one job-matching market with gross substitutes](kelso-crawford-gross-substitutes-job-market.md)
+- [Kelso–Crawford job-matching market with gross substitutes](kelso-crawford-job-matching-market.md)
+- [Individually rational allocations in a Kelso–Crawford market](kelso-crawford-individually-rational-allocation.md)
+- [Strict core of a Kelso–Crawford market](kelso-crawford-strict-core.md)
 
 ## Sources
 

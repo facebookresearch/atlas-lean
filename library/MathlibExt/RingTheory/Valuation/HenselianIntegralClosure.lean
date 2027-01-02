@@ -33,10 +33,9 @@ public import Mathlib.RingTheory.Henselian
 public import Mathlib.RingTheory.Valuation.ValuationSubring
 public import Mathlib.RingTheory.IntegralClosure.IsIntegralClosure.Basic
 
-import Mathlib.RingTheory.Idempotents
 import Mathlib.RingTheory.Ideal.GoingUp
 import Mathlib.RingTheory.Valuation.LocalSubring
-import MathlibExt.RingTheory.Henselian.IdempotentLifting
+import MathlibExt.AlgebraicGeometry.ProEtaleVanishing.IdempotentNbhd
 
 @[expose] public section
 
@@ -49,149 +48,23 @@ namespace S17Hens
 private theorem isLocalRing_of_isDomain_of_moduleFinite
     {R : Type u} [CommRing R] [HenselianLocalRing R]
     {S : Type v} [CommRing S] [IsDomain S] [Algebra R S] [Module.Finite R S] : IsLocalRing S := by
-  classical
-  by_contra hS
-
-  have h1 : ∃ a : S, ¬ IsUnit a ∧ ¬ IsUnit (1 - a) := by
-    by_contra h
-    push Not at h
-    exact hS (IsLocalRing.of_isUnit_or_isUnit_one_sub_self fun a => by
-      by_cases ha : IsUnit a
-      · exact Or.inl ha
-      · exact Or.inr (h a ha))
-  obtain ⟨a, ha, ha'⟩ := h1
-  obtain ⟨m₁, hm₁, ham₁⟩ := exists_max_ideal_of_mem_nonunits ha
-  obtain ⟨m₂, hm₂, ham₂⟩ := exists_max_ideal_of_mem_nonunits ha'
-  have hne : m₁ ≠ m₂ := by
-    intro h
-    subst h
-    have : (1 : S) ∈ m₁ := by
-      have := m₁.add_mem ham₁ ham₂
-      rwa [add_sub_cancel] at this
-    exact hm₁.ne_top ((Ideal.eq_top_iff_one _).mpr this)
-
-  set J : Ideal S := (IsLocalRing.maximalIdeal R).map (algebraMap R S) with hJ
-  have hJle : ∀ m : Ideal S, m.IsMaximal → J ≤ m := by
-    intro m hm
-    rw [hJ, Ideal.map_le_iff_le_comap]
-    haveI := hm
-    have hmax : (m.comap (algebraMap R S)).IsMaximal :=
-      Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := R) m
-    rw [IsLocalRing.eq_maximalIdeal hmax]
-
-  have : IsArtinianRing (S ⧸ J) := by
-    let := Ideal.Quotient.field (IsLocalRing.maximalIdeal R)
-    have : Module.Finite (R ⧸ IsLocalRing.maximalIdeal R) (S ⧸ J) :=
-      .of_restrictScalars_finite R _ _
-    exact .of_finite (R ⧸ IsLocalRing.maximalIdeal R) _
-  have hsurj : Function.Surjective (Ideal.Quotient.mk J) := Ideal.Quotient.mk_surjective
-  have hmaxq : ∀ m : Ideal S, m.IsMaximal → (m.map (Ideal.Quotient.mk J)).IsMaximal := by
-    intro m hm
-    rcases Ideal.map_eq_top_or_isMaximal_of_surjective _ hsurj hm with h | h
-    · exfalso
-      have h2 := Ideal.comap_map_mk (hJle m hm)
-      rw [h, Ideal.comap_top] at h2
-      exact hm.ne_top h2.symm
-    · exact h
-  let M₁ : MaximalSpectrum (S ⧸ J) := ⟨m₁.map (Ideal.Quotient.mk J), hmaxq m₁ hm₁⟩
-  let M₂ : MaximalSpectrum (S ⧸ J) := ⟨m₂.map (Ideal.Quotient.mk J), hmaxq m₂ hm₂⟩
-  have hM : M₁ ≠ M₂ := by
-    intro h
-    apply hne
-    have h2 : m₁.map (Ideal.Quotient.mk J) = m₂.map (Ideal.Quotient.mk J) :=
-      congrArg MaximalSpectrum.asIdeal h
-    rw [← Ideal.comap_map_mk (hJle m₁ hm₁), h2, Ideal.comap_map_mk (hJle m₂ hm₂)]
-
-  let π := IsArtinianRing.quotNilradicalEquivPi (S ⧸ J)
-  let f₀ : ∀ I : MaximalSpectrum (S ⧸ J), (S ⧸ J) ⧸ I.asIdeal := Pi.single M₁ 1
-  have hf₀ : IsIdempotentElem f₀ := by
-    show f₀ * f₀ = f₀
-    ext I
-    by_cases hI : I = M₁
-    · subst hI; simp [f₀]
-    · simp [f₀, hI]
-  have hf₀0 : f₀ ≠ 0 := by
-    intro h
-    have := congrFun h M₁
-    simp [f₀] at this
-    exact M₁.isMaximal.ne_top (Ideal.Quotient.zero_eq_one_iff.mp this.symm)
-  have hf₀1 : f₀ ≠ 1 := by
-    intro h
-    have := congrFun h M₂
-    have h0 : f₀ M₂ = 0 := Pi.single_eq_of_ne hM.symm _
-    rw [h0, Pi.one_apply] at this
-    exact M₂.isMaximal.ne_top (Ideal.Quotient.zero_eq_one_iff.mp this)
-  let ē₀ := π.symm f₀
-  have hē₀ : IsIdempotentElem ē₀ := by
-    show π.symm f₀ * π.symm f₀ = π.symm f₀
-    rw [← map_mul, hf₀.eq]
-
-  have hnil : ∀ y ∈ RingHom.ker (Ideal.Quotient.mk (nilradical (S ⧸ J))), IsNilpotent y := by
-    intro y hy
-    rw [Ideal.mk_ker] at hy
-    exact hy
-  obtain ⟨ē, hē, hēē₀⟩ := exists_isIdempotentElem_eq_of_ker_isNilpotent
-    (Ideal.Quotient.mk (nilradical (S ⧸ J))) hnil ē₀
-    (Ideal.Quotient.mk_surjective ē₀) hē₀
-
-  obtain ⟨e, ⟨he, hemk⟩, -⟩ :=
-    HenselianLocalRing.existsUnique_isIdempotentElem_mk_eq_of_moduleFinite ē hē
-
-  rcases IsIdempotentElem.iff_eq_zero_or_one.mp he with h0 | h1
-  · apply hf₀0
-    have : ē = 0 := by rw [← hemk, h0, map_zero]
-    have : ē₀ = 0 := by rw [← hēē₀, this, map_zero]
-    have : f₀ = π 0 := by rw [← this]; exact (π.apply_symm_apply f₀).symm
-    rw [this, map_zero]
-  · apply hf₀1
-    have : ē = 1 := by rw [← hemk, h1, map_one]
-    have : ē₀ = 1 := by rw [← hēē₀, this, map_one]
-    have : f₀ = π 1 := by rw [← this]; exact (π.apply_symm_apply f₀).symm
-    rw [this, map_one]
+  have : Algebra.IsIntegral R S := .of_finite R S
+  obtain ⟨M, hM⟩ := Ideal.exists_maximal S
+  refine .of_unique_max_ideal ⟨M, hM, fun N hN => ?_⟩
+  by_contra hne
+  obtain ⟨s, hsN, hsM⟩ :=
+    IsConcreteLE.not_le_iff_exists.mp fun h => hne (hN.eq_of_le hM.ne_top h)
+  obtain ⟨e, b, he, heM, hsb⟩ :=
+    MathlibExt.AlgebraicGeometry.ProEtaleVanishing.exists_mul_eq_isIdempotentElem R M s hsM
+  rcases IsIdempotentElem.iff_eq_zero_or_one.mp he with rfl | rfl
+  · exact heM M.zero_mem
+  · exact hN.ne_top (N.eq_top_of_isUnit_mem hsN (.of_mul_eq_one b hsb))
 
 end S17Hens
 
 namespace EsbG2bPrufer
 
 variable {E F : Type*} [Field E] [Field F] [Algebra E F]
-
-private theorem val_le_one_of_isIntegral (O : ValuationSubring E) (O' : ValuationSubring F)
-    (hO : ∀ x : E, algebraMap E F x ∈ O' ↔ x ∈ O) {b : F} (hb : IsIntegral ↥O b) :
-    O'.valuation b ≤ 1 := by
-  obtain ⟨p, hpm, hpe⟩ := hb
-  by_contra hgt
-  rw [not_le] at hgt
-  have hb0 : b ≠ 0 := by
-    rintro rfl
-    rw [map_zero] at hgt
-    exact absurd hgt (by simp)
-  have hvb0 : O'.valuation b ≠ 0 := (Valuation.ne_zero_iff _).mpr hb0
-  have hn : p.natDegree ≠ 0 := by
-    intro h0
-    have h1 : p = 1 := hpm.natDegree_eq_zero.mp h0
-    rw [h1, Polynomial.eval₂_one] at hpe
-    exact one_ne_zero hpe
-  have hrel : ∑ i ∈ Finset.range (p.natDegree + 1),
-      algebraMap ↥O F (p.coeff i) * b ^ i = 0 := by
-    rw [← Polynomial.eval₂_eq_sum_range]
-    exact hpe
-  rw [Finset.sum_range_succ, Polynomial.Monic.coeff_natDegree hpm, map_one, one_mul] at hrel
-  have hbn : b ^ p.natDegree
-      = -∑ i ∈ Finset.range p.natDegree, algebraMap ↥O F (p.coeff i) * b ^ i :=
-    eq_neg_of_add_eq_zero_right hrel
-  have hlt : O'.valuation (∑ i ∈ Finset.range p.natDegree,
-      algebraMap ↥O F (p.coeff i) * b ^ i) < O'.valuation b ^ p.natDegree := by
-    refine Valuation.map_sum_lt _ (pow_ne_zero _ hvb0) fun i hi => ?_
-    rw [map_mul, map_pow]
-    calc O'.valuation (algebraMap ↥O F (p.coeff i)) * O'.valuation b ^ i
-        ≤ 1 * O'.valuation b ^ i := by
-          gcongr
-          exact O'.valuation_le_one ⟨_, (hO _).mpr (p.coeff i).2⟩
-      _ = O'.valuation b ^ i := one_mul _
-      _ < O'.valuation b ^ p.natDegree := by
-          exact pow_lt_pow_right₀ hgt (Finset.mem_range.mp hi)
-  rw [← map_pow, hbn, Valuation.map_neg] at hlt
-  exact lt_irrefl _ hlt
 
 private def tail (A : ℕ → E) (x : F) (n j : ℕ) : F :=
   ∑ i ∈ Finset.Ico j (n + 1), algebraMap E F (A i) * x ^ ((i : ℤ) - (j : ℤ))
@@ -508,7 +381,10 @@ private theorem mem_iff_rep [Algebra.IsAlgebraic E F] (O : ValuationSubring E)
       · rw [OneMemClass.coe_one, ZeroMemClass.coe_zero, zero_mul]
     · exact exists_rep O O' hO hx hx0
   · rintro ⟨b, s, hs1, hmul⟩
-    have hble : O'.valuation (b : F) ≤ 1 := val_le_one_of_isIntegral O O' hO b.2
+    have hble : O'.valuation (b : F) ≤ 1 :=
+      (ValuationRing.integers O' F).isIntegral_iff_v_le_one.mp
+        (RingHom.IsIntegralElem.of_comp
+          (f := (algebraMap ↥O F).codRestrict O' (fun o => (hO o).mpr o.2)) b.2)
     have hxv : O'.valuation x * O'.valuation (s : F) = O'.valuation (b : F) := by
       rw [← map_mul, hmul]
     rw [hs1, mul_one] at hxv
@@ -521,7 +397,10 @@ private theorem mem_of_agree [Algebra.IsAlgebraic E F] (O : ValuationSubring E)
     (hag : ∀ b : ↥(integralClosure ↥O F), W₁.valuation (b : F) < 1 ↔ W₂.valuation (b : F) < 1)
     {x : F} (hx : x ∈ W₁) : x ∈ W₂ := by
   obtain ⟨b, s, hs1, hmul⟩ := (mem_iff_rep O W₁ h₁ x).mp hx
-  have hsle : W₂.valuation (s : F) ≤ 1 := val_le_one_of_isIntegral O W₂ h₂ s.2
+  have hsle : W₂.valuation (s : F) ≤ 1 :=
+    (ValuationRing.integers W₂ F).isIntegral_iff_v_le_one.mp
+      (RingHom.IsIntegralElem.of_comp
+        (f := (algebraMap ↥O F).codRestrict W₂ (fun o => (h₂ o).mpr o.2)) s.2)
   have hs2 : W₂.valuation (s : F) = 1 := by
     rcases lt_or_eq_of_le hsle with hlt | he
     · exfalso
@@ -572,64 +451,6 @@ private noncomputable def incl (O : ValuationSubring K) (V : ValuationSubring L)
     (hV : ∀ x : K, algebraMap K L x ∈ V ↔ x ∈ O) (o : O) :
     ((incl O V hV o : V) : L) = algebraMap K L o := rfl
 
-private lemma algebraMap_comp_incl (O : ValuationSubring K) (V : ValuationSubring L)
-    (hV : ∀ x : K, algebraMap K L x ∈ V ↔ x ∈ O) :
-    (algebraMap V L).comp (incl O V hV) = algebraMap O L := by
-  ext o
-  rfl
-
-private lemma mem_of_isIntegral (O : ValuationSubring K) (V : ValuationSubring L)
-    (hV : ∀ x : K, algebraMap K L x ∈ V ↔ x ∈ O) {x : L} (hx : IsIntegral O x) : x ∈ V := by
-  have hx' : IsIntegral V x := by
-    obtain ⟨p, hp, hpx⟩ := hx
-    refine ⟨p.map (incl O V hV), hp.map _, ?_⟩
-    rw [Polynomial.eval₂_map, algebraMap_comp_incl]
-    exact hpx
-  obtain ⟨y, hy⟩ := (IsIntegrallyClosed.isIntegral_iff (R := V) (K := L)).mp hx'
-  rw [← hy]
-  exact y.2
-
-private lemma isUnit_incl_iff (O : ValuationSubring K) (V : ValuationSubring L)
-    (hV : ∀ x : K, algebraMap K L x ∈ V ↔ x ∈ O) (o : O) :
-    IsUnit (incl O V hV o) ↔ IsUnit o := by
-  constructor
-  · intro hu
-    by_contra hno
-    have ho0 : (o : K) ≠ 0 := by
-      intro h0
-      have : incl O V hV o = 0 := by
-        ext
-        simp [h0]
-      rw [this] at hu
-      exact not_isUnit_zero hu
-    have hinvV : (algebraMap K L (o : K))⁻¹ ∈ V := by
-      obtain ⟨u, hu'⟩ := hu
-      have h1 : (((u⁻¹ : Vˣ) : V) : L) * ((u : V) : L) = 1 := by
-        have h := u.inv_mul
-        rw [Subtype.ext_iff] at h
-        exact h
-      have h2 : (((u⁻¹ : Vˣ) : V) : L) = ((u : V) : L)⁻¹ := eq_inv_of_mul_eq_one_left h1
-      have h3 : ((u : V) : L) = algebraMap K L (o : K) := by
-        rw [hu']
-        rfl
-      rw [← h3, ← h2]
-      exact ((u⁻¹ : Vˣ) : V).2
-    have hinvO : (o : K)⁻¹ ∈ O := by
-      rw [← hV]
-      simpa using hinvV
-    apply hno
-    refine isUnit_iff_exists_inv.mpr ⟨⟨(o : K)⁻¹, hinvO⟩, ?_⟩
-    ext
-    simp [ho0]
-  · intro hu
-    exact hu.map _
-
-private lemma incl_mem_maximalIdeal_iff (O : ValuationSubring K) (V : ValuationSubring L)
-    (hV : ∀ x : K, algebraMap K L x ∈ V ↔ x ∈ O) (o : O) :
-    incl O V hV o ∈ maximalIdeal V ↔ o ∈ maximalIdeal O := by
-  rw [IsLocalRing.mem_maximalIdeal, IsLocalRing.mem_maximalIdeal, mem_nonunits_iff,
-    mem_nonunits_iff, isUnit_incl_iff]
-
 private lemma isIntegral_inv_of_valuation_eq_one (O : ValuationSubring K) [HenselianLocalRing O]
     (V : ValuationSubring L) (hV : ∀ x : K, algebraMap K L x ∈ V ↔ x ∈ O)
     {s : L} (hs : IsIntegral O s) (hs1 : V.valuation s = 1) : IsIntegral O s⁻¹ := by
@@ -647,7 +468,9 @@ private lemma isIntegral_inv_of_valuation_eq_one (O : ValuationSubring K) [Hense
     subst hy
     exact (mem_integralClosure_iff O L).mpr hs
   have hSV : ∀ y : S, (y : L) ∈ V := fun y =>
-    mem_of_isIntegral O V hV ((mem_integralClosure_iff O L).mp (hSle y.2))
+    V.mem_of_valuation_le_one _ <|
+      (ValuationRing.integers V L).isIntegral_iff_v_le_one.mp <|
+        RingHom.IsIntegralElem.of_comp (f := incl O V hV) (hSle y.2)
 
   let φ : S →+* V :=
     { toFun := fun y => ⟨(y : L), hSV y⟩
@@ -665,7 +488,8 @@ private lemma isIntegral_inv_of_valuation_eq_one (O : ValuationSubring K) [Hense
     ext o
     change φ (algebraMap O S o) ∈ maximalIdeal V ↔ _
     rw [show φ (algebraMap O S o) = incl O V hV o from by rw [← hφO]; rfl]
-    exact incl_mem_maximalIdeal_iff O V hV o
+    simp only [← ValuationSubring.coe_mem_nonunits_iff, ValuationSubring.mem_nonunits_iff_or,
+      incl_apply, map_eq_zero, ← map_inv₀, hV]
   have hPmax : P.IsMaximal := by
     refine Ideal.isMaximal_of_isIntegral_of_isMaximal_under (R := O) P ?_
     rw [Ideal.under_def, hPO]
@@ -723,7 +547,9 @@ private theorem main (O : ValuationSubring K) [HenselianLocalRing O] [Algebra.Is
       ∀ V' : ValuationSubring L, (∀ x : K, algebraMap K L x ∈ V' ↔ x ∈ O) → V' = V := by
   have key : ∀ (W : ValuationSubring L), (∀ x : K, algebraMap K L x ∈ W ↔ x ∈ O) →
       ∀ x : L, x ∈ W ↔ IsIntegral O x := fun W hW x =>
-    ⟨fun hx => isIntegral_of_mem O W hW hx, fun hx => mem_of_isIntegral O W hW hx⟩
+    ⟨fun hx => isIntegral_of_mem O W hW hx, fun hx => W.mem_of_valuation_le_one _ <|
+      (ValuationRing.integers W L).isIntegral_iff_v_le_one.mp <|
+        RingHom.IsIntegralElem.of_comp (f := incl O W hW) hx⟩
   refine ⟨key V hV, fun V' hV' => ?_⟩
   ext x
   rw [key V' hV' x, key V hV x]

@@ -65,18 +65,15 @@ def forgetMarkings (F : Family q n g T b) {m : ℕ} (a : Fin m → Fin n)
     (injective : Function.Injective a) : Family q m g T b :=
   ⟨retainMarkings F.curve a injective, F.map, F.over⟩
 
-theorem composeTarget_evaluation (F : Family q n g T b) (h : V ⟶ Y) (over : h ≫ r = q)
-    (i : Fin n) : evaluation (composeTarget F h over) i = evaluation F i ≫ h := by
-  exact (Category.assoc _ _ _).symm
-
 theorem forgetMarkings_evaluation (F : Family q n g T b) {m : ℕ} (a : Fin m → Fin n)
     (injective : Function.Injective a) (i : Fin m) :
     evaluation (forgetMarkings F a injective) i = evaluation F (a i) := rfl
 
-/-- A projected geometric fiber is constant only if its actual map factors
-through its base point. -/
+/-- The projected fiber over `p` is constant only if its actual map factors
+through its base point. `Ω` is any commutative ring; the projected geometric fiber,
+used by `IsStabilizable`, is the special case of an algebraically closed field. -/
 def IsFiberConstant (F : Family q n g T b) (h : V ⟶ Y)
-    {Ω : Type} [Field Ω] (p : Spec (.of Ω) ⟶ T) : Prop :=
+    {Ω : Type} [CommRing Ω] (p : Spec (.of Ω) ⟶ T) : Prop :=
   ∃ y : Spec (.of Ω) ⟶ Y,
     pullback.snd F.curve.π p ≫ y = pullback.fst F.curve.π p ≫ F.map ≫ h
 
@@ -94,9 +91,14 @@ structure Contraction (X Z : Scheme.{0}) where
   unit : IsIso (structureUnit map)
   higher : IsZero (((Scheme.Modules.pushforward map).rightDerived 1).obj (structureModule X))
 
-/-- The actual stable map after target composition and forgetting selected markings. -/
-structure Stabilization (F : Family q n g T b) (h : V ⟶ Y) (over : h ≫ r = q)
-    {m : ℕ} (a : Fin m → Fin n) (injective : Function.Injective a) where
+/-- The actual stable map over `r` after composing with `h` and retaining the markings `a`.
+Neither `h ≫ r = q` nor injectivity of `a` is assumed: no field uses them. On the image of
+`F.map`, `h ≫ r = q` follows from `base`, `target` and `family.over`. Stabilization after
+target composition and forgetting distinct markings is the special case `h ≫ r = q` and
+`a` injective; over a nonempty base, a non-injective `a` admits none, since the retained
+markings would not be disjoint. -/
+structure Stabilization (F : Family q n g T b) (h : V ⟶ Y) (r : Y ⟶ S)
+    {m : ℕ} (a : Fin m → Fin n) where
   family : Family r m g T b
   stable : IsGeometricallyStable family
   contraction : Contraction F.curve.X family.curve.X

@@ -20,3 +20,4 @@ Yuen (2016) proved that the entangled value of the repeated game decays at a pol
 
 - OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science*, unrefereed preprint, Chapter 6, §1 and Theorem 1.1, pp. 155–156 (not read; unverified), <https://cdn.openai.com/pdf/ten-proofs-oai.pdf>.
 - H. Yuen, "A parallel repetition theorem for all entangled games", 43rd International Colloquium on Automata, Languages, and Programming (ICALP 2016), LIPIcs, Article 77, p. 77:2, <https://doi.org/10.4230/LIPIcs.ICALP.2016.77>.
+- One of the sources given here is OpenAI's published material (OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science*), which we have not read, so we have not checked the statement against it.

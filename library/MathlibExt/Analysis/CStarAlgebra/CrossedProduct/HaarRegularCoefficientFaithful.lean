@@ -18,8 +18,9 @@ public import Mathlib.Analysis.CStarAlgebra.Hom
 /-!
 # Faithfulness of Haar regular coefficient operators
 
-Let G be a locally compact Borel topological group, μ a regular left Haar measure, A a
-nonunital complex C-star algebra and α a point-norm action of G on A. Let H be a complex
+Let G be a locally compact Borel topological group, μ a regular measure that is positive on
+nonempty open sets (for instance a regular left Haar measure), A a nonunital complex C-star
+algebra and α a point-norm action of G on A. Let H be a complex
 Hilbert space and ρ:A→B(H) a nonunital complex star homomorphism. On K=L²(G,μ;H), let
 Π(a)=regularCoefficientOperator α ρ μ a, given almost everywhere by
 (Π(a)ξ)(s)=ρ(α_(s⁻¹)(a))ξ(s). If Π(a)=0, then ρ(a)=0. Hence injectivity of ρ implies
@@ -45,12 +46,13 @@ variable {G : Type uG} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
 variable {A : Type uA} [NonUnitalCStarAlgebra A]
 variable {H : Type uH} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 variable (α : PointNormCStarAction G A) (ρ : A →⋆ₙₐ[ℂ] (H →L[ℂ] H))
-variable (μ : Measure G) [μ.Regular] [μ.IsHaarMeasure]
+variable (μ : Measure G) [μ.Regular] [μ.IsOpenPosMeasure]
 
 /-- **A zero regular coefficient operator has zero coefficient image.**
 
-Let G be a locally compact Borel topological group, μ a regular left Haar measure, A a
-nonunital complex C-star algebra and α a point-norm action of G on A. Let H be a complex
+Let G be a locally compact Borel topological group, μ a regular measure that is positive on
+nonempty open sets (for instance a regular left Haar measure), A a nonunital complex C-star
+algebra and α a point-norm action of G on A. Let H be a complex
 Hilbert space and ρ:A→B(H) a nonunital complex star homomorphism. On K=L²(G,μ;H), let
 Π(a)=regularCoefficientOperator α ρ μ a, given almost everywhere by
 (Π(a)ξ)(s)=ρ(α_(s⁻¹)(a))ξ(s). For a∈A, regularCoefficientOperator α ρ μ a=0 implies ρ(a)=0.
@@ -88,8 +90,9 @@ theorem regularCoefficientOperator_eq_zero_implies (a : A)
 
 /-- **A faithful coefficient representation gives a faithful regular one.**
 
-Let G be a locally compact Borel topological group, μ a regular left Haar measure, A a
-nonunital complex C-star algebra and α a point-norm action of G on A. Let H be a complex
+Let G be a locally compact Borel topological group, μ a regular measure that is positive on
+nonempty open sets (for instance a regular left Haar measure), A a nonunital complex C-star
+algebra and α a point-norm action of G on A. Let H be a complex
 Hilbert space and ρ:A→B(H) a nonunital complex star homomorphism. On K=L²(G,μ;H), let
 Π(a)=regularCoefficientOperator α ρ μ a, given almost everywhere by
 (Π(a)ξ)(s)=ρ(α_(s⁻¹)(a))ξ(s). If ρ is injective, then regularCoefficientHom α ρ μ:A→B(K),
@@ -107,8 +110,9 @@ theorem regularCoefficientHom_injective (hρ : Function.Injective ρ) :
 
 /-- **Norm preservation of a faithful regular coefficient representation.**
 
-Let G be a locally compact Borel topological group, μ a regular left Haar measure, A a
-nonunital complex C-star algebra and α a point-norm action of G on A. Let H be a complex
+Let G be a locally compact Borel topological group, μ a regular measure that is positive on
+nonempty open sets (for instance a regular left Haar measure), A a nonunital complex C-star
+algebra and α a point-norm action of G on A. Let H be a complex
 Hilbert space and ρ:A→B(H) a nonunital complex star homomorphism. On K=L²(G,μ;H), let
 Π(a)=regularCoefficientOperator α ρ μ a, given almost everywhere by
 (Π(a)ξ)(s)=ρ(α_(s⁻¹)(a))ξ(s). If ρ is injective, then ‖regularCoefficientHom α ρ μ a‖=‖a‖ for

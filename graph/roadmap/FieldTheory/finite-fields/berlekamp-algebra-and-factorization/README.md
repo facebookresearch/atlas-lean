@@ -13,7 +13,12 @@ In the quotient by a monic square-free polynomial, the elements fixed by Frobeni
 
 - [The Berlekamp matrix and its row null space](frobenius-matrix.md)
 - [A uniform Berlekamp element has independent scalar coordinates](uniform-residue-coordinates.md)
-- [A gcd splits a square-free modulus using its fixed algebra](splitting-by-a-gcd.md)
+- [Nondegeneracy of the absolute trace on a finite field](finite-field-trace-nondegenerate.md)
+- [Euler's criterion for nonzero squares in a finite field of odd characteristic](finite-field-is-square-iff-pow.md)
+- [Identifying a gcd with a square-free modulus from zero Chinese remainder coordinates](gcd-from-zero-crt-coordinates.md)
+- [Half the elements of a finite field of characteristic two have trace zero](characteristic-two-trace-zero-count.md)
+- [Count of roots of the half-power splitting polynomial in odd characteristic](odd-characteristic-half-power-zero-count.md)
+- [A gcd splits a square-free modulus using its fixed algebra](berlekamp-splitting-by-gcd.md)
 
 ## Related results
 

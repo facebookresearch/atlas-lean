@@ -11,11 +11,9 @@ module
 public import CSLibExt.Complexity.NPComplete.CoveringByCompleteBipartiteSubgraphsDefs
 import CSLibExt.Computability.Complexity.Karp.ColorComplete
 import CSLibExt.Computability.Complexity.Karp.BinaryCspEmit
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.MapFirst
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
+import CSLibExt.Computability.Complexity.PolynomialEncoding.UnaryRange
 import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import MathlibExt.Computability.TuringMachine.Iteration
 import Mathlib.Data.Fintype.EquivFin
 
 /-!
@@ -31,6 +29,8 @@ a diagonal edge. Conversely, one biclique per private edge suffices to cover eve
 except the diagonal. The remaining budget of three covers the diagonal exactly when the
 original graph admits a proper three-coloring.
 
+The edge list uses `FrameLoop.polyRange` twice, once for each vertex index, and
+`FrameLoop.polyLength` to encode the indices and offsets in binary.
 The binary length conversion uses `PolynomialEncoding.UnaryNat.run_raw` with the host
 construction for counting input bits as in `Karp.CardinalitySubsetSum` (there framed).
 -/
@@ -40,89 +40,6 @@ namespace MetaMathlibExt.Complexity.NPComplete.CoveringByCompleteBipartiteSubgra
 open MetaMathlibExt.ComplexityTheory MetaMathlibExt.BitstringEncoding
 open Cslib.Complexity Cslib.Complexity.Karp Cslib.Complexity.PolynomialEncoding
 open Cslib.Complexity.PolynomialEncoding.FrameLoop Cslib.Complexity.PolynomialEncoding.StreamScan
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse
-
-/-! ### Enumerating a unary range in polynomial time
-
-The counter goes down, so we prepend each chunk to the output. The padding has length
-`m * q(m)` where `m` is the length of the framed context followed by the counter and `q`
-bounds a chunk's length. Decrementing the counter pays for the entire next chunk. The
-length check makes iteration safe even on states with missing padding.
--/
-
-private noncomputable def buffer (q : Polynomial ℕ) (c t acc : Bits) : Bits :=
-  delimit c ++ (delimit t ++ (delimit (List.replicate
-    ((Polynomial.X * q).eval (delimit c ++ t).length) false) ++ acc))
-
-private noncomputable def advance (q : Polynomial ℕ) (f : Bits → ℕ → Bits) (s : Bits) : Bits :=
-  let c := firstFrame s
-  let t := (firstFrame (afterFrame s)).tail
-  buffer q c t (f c t.length ++ afterFrame (afterFrame (afterFrame s)))
-
-private noncomputable def tick (q : Polynomial ℕ) (f : Bits → ℕ → Bits) (s : Bits) : Bits :=
-  if (firstFrame (afterFrame s)).isEmpty then s
-  else if decide ((advance q f s).length ≤ s.length) then advance q f s else s
-
-private theorem enumerate (q : Polynomial ℕ) (f : Bits → ℕ → Bits) (c : Bits)
-    (hb : ∀ t : Bits, (f c t.length).length ≤ q.eval (delimit c ++ t).length)
-    (t acc : Bits) (k : ℕ) (hk : t.length ≤ k) :
-    (tick q f)^[k] (buffer q c t acc) =
-      buffer q c [] ((List.range t.length).flatMap (f c) ++ acc) := by
-  induction t generalizing k acc with
-  | nil =>
-    have hs : tick q f (buffer q c [] acc) = buffer q c [] acc := by simp [tick, buffer]
-    simpa using Function.iterate_fixed hs k
-  | cons b t ih =>
-    cases k with
-    | zero => simp at hk
-    | succ k =>
-      have ha : advance q f (buffer q c (b :: t) acc) =
-          buffer q c t (f c t.length ++ acc) := by simp [advance, buffer]
-      have hlen : (buffer q c t (f c t.length ++ acc)).length ≤
-          (buffer q c (b :: t) acc).length := by
-        let m := (delimit c ++ t).length
-        have hpay : m * q.eval m + (f c t.length).length ≤ (m + 1) * q.eval (m + 1) := by
-          rw [Nat.succ_mul]
-          have h := TM2Composition.eval_mono q (Nat.le_succ m)
-          exact Nat.add_le_add (Nat.mul_le_mul_left _ h) ((hb t).trans h)
-        unfold m at hpay
-        simp only [buffer, List.length_append, length_delimit, List.length_cons,
-          List.length_replicate, Polynomial.eval_mul, Polynomial.eval_X, ← Nat.add_assoc] at hpay ⊢
-        omega
-      have hs : tick q f (buffer q c (b :: t) acc) = buffer q c t (f c t.length ++ acc) := by
-        rw [tick, ha, ite_eq_right (by simp [buffer]), ite_eq_left (decide_eq_true hlen)]
-      rw [Function.iterate_succ_apply, hs, ih _ k (by simpa using hk)]
-      simp [List.range_succ]
-
-private theorem polyRange (f : Bits → ℕ → Bits)
-    (hf : ∀ {a b : Bits → Bits}, IsPolyTime a → IsPolyTime b →
-      IsPolyTime fun s => f (a s) (b s).length)
-    {c t : Bits → Bits} (hc : IsPolyTime c) (ht : IsPolyTime t) :
-    IsPolyTime fun s => (List.range (t s).length).flatMap (f (c s)) := by
-  obtain ⟨q, hq⟩ := (hf polyFirstFrame polyAfterFrame).length_bound
-  have hbuf {a b d : Bits → Bits} (ha : IsPolyTime a) (hb : IsPolyTime b) (hd : IsPolyTime d) :
-      IsPolyTime fun s => buffer q (a s) (b s) (d s) :=
-    polyPack ha (polyPack hb (polyPack ((polyPack ha hb).comp (polySize (Polynomial.X * q))) hd))
-  have hid : IsPolyTime (fun s : Bits => s) := ⟨Turing.idComputableInPolyTime bitEncode⟩
-  have hctr := polyAfterFrame.comp polyFirstFrame
-  have hout := (polyAfterFrame.comp polyAfterFrame).comp polyAfterFrame
-  have ha : IsPolyTime (advance q f) :=
-    hbuf polyFirstFrame (hctr.comp polyTail)
-      (polyAppend (hf polyFirstFrame (hctr.comp polyTail)) hout)
-  have hstep : IsPolyTime (tick q f) := polyIte (hctr.comp polyIsEmpty) hid
-    (polyIte ((polyPair hid ha).comp polyLengthLe) ha hid)
-  have hrun := hstep.iterate 0 (fun s => by
-    rw [length_bitEncode_bits, length_bitEncode_bits]
-    unfold tick
-    split_ifs <;> simp_all only [decide_eq_true_eq, Nat.add_zero] <;> omega)
-  have h := ((hbuf hc ht (polyConst [])).comp hrun).comp hout
-  convert h using 2 with s
-  simp only [Function.comp_apply]
-  rw [enumerate q f _ (fun t => by simpa using hq (delimit (c s) ++ t)) _ _ _ (by
-    rw [length_bitEncode_bits]
-    simp only [buffer, List.length_append, length_delimit]
-    omega)]
-  simp [buffer]
 
 /-! ### The four copies of the vertex set
 
@@ -341,6 +258,8 @@ Reuse the 3-COLOR to binary CSP transducer as a parser. Its domain list has one 
 vertex and its constraint list records the two ordered endpoints first in each frame.
 -/
 
+private abbrev Bits := List Bool
+
 private def width (c : Bits) : Bits := marks [false] (firstFrame c)
 
 private def samePair (p e : Bits) : Bool :=
@@ -408,27 +327,12 @@ private theorem convertGraph_csp (n : ℕ) (es : List (ℕ × ℕ)) :
 private theorem polyWidth : IsPolyTime width := by
   exact polyFirstFrame.comp (polyBlocks [] (fun _ => []) (fun _ => [false]))
 
--- Count the input bits on stack A and use UnaryNat's raw binary output.
-private theorem polyBin : IsPolyTime (fun x : Bits => bitEncode x.length) := by
-  apply Host.isPolyTime_reduction (c := UnaryNat.component false) (cX := EmitSS.K.A)
-    (cO := EmitSS.K.O) (gX := fun _ => EmitSS.U) (start := .emit .hv) (done := .done)
-    (Equiv.refl Bool) _ (Polynomial.C 710 * Polynomial.X + Polynomial.C 306) rfl
-  intro x
-  let init := Function.update (fun k : EmitSS.K => ([] : List (EmitSS.Γ k)))
-    EmitSS.K.A (x.map fun _ => EmitSS.U)
-  obtain ⟨w, out, hrun, hbits, _⟩ := UnaryNat.run_raw x.length [] false init
-    (by simp [init, TM2Program.cnt]) (by simp [init]) (by simp [init]) (by simp [init])
-    (by simp [init])
-  refine ⟨w, out, ?_, ?_⟩
-  · simpa [UnaryNat.component, init] using hrun
-  · change out .O = List.map id _
-    simpa using hbits
-
 private theorem polyOffset (m : ℕ) {a b : Bits → Bits} (ha : IsPolyTime a) (hb : IsPolyTime b) :
     IsPolyTime fun s => bitEncode (m * (a s).length + (b s).length) := by
-  have h := (polyAppend (ha.comp (polySize (Polynomial.C m * Polynomial.X))) hb).comp polyBin
+  have h := ha.comp (polyReplicate (Polynomial.C m * Polynomial.X))
   simpa only [Function.comp_def, List.length_append, List.length_replicate,
-    Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X] using h
+    Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X, BinaryNatEncoding.bitEncode_nat]
+    using (polyAppend h hb).comp FrameLoop.polyLength
 
 private theorem polyChunk {a b d : Bits → Bits} (ha : IsPolyTime a) (hb : IsPolyTime b)
     (hd : IsPolyTime d) : IsPolyTime fun s => chunk (a s) (b s).length (d s).length := by
@@ -437,20 +341,19 @@ private theorem polyChunk {a b d : Bits → Bits} (ha : IsPolyTime a) (hb : IsPo
   have hsame : IsPolyTime fun s => samePair (firstFrame s) (afterFrame s) :=
     IsPolyTime.combine Bool.and (polyNatEq (hF.comp hF) (hA.comp hF))
       (polyNatEq (hF.comp hA) ((hA.comp hA).comp hF))
-  have hi := hb.comp polyBin
-  have hj := hd.comp polyBin
+  have hi := hb.comp FrameLoop.polyLength
+  have hj := hd.comp FrameLoop.polyLength
   have hm : IsPolyTime fun s => anyF samePair (bitEncode ((b s).length, (d s).length))
       (afterFrame (a s)) := polyAnyF (P := samePair) hsame (polyPack hi hj) (ha.comp hA)
   have heq : IsPolyTime fun s => decide ((b s).length = (d s).length) := by
-    simpa only [Function.comp_def, BinaryNatEncoding.bitEncode_nat, Computability.decode_encodeNat]
-      using polyNatEq hi hj
+    simpa only [Function.comp_def, Computability.decode_encodeNat] using polyNatEq hi hj
   have hn := ha.comp polyWidth
   have hrow := polyOffset 1 hn hb
   simp only [one_mul] at hrow
   have hdiag := polyOffset 2 hn hb
   have hpriv := polyOffset 3 hn hb
   have hcol := polyOffset 2 hn hd
-  have hnil := polyConst []
+  have hnil : IsPolyTime (fun _ : Bits => ([] : Bits)) := PolyRaw.nil.isPolyTime
   have hyes := polyPack (polyPack hi hdiag) (polyPack (polyPack hi hpriv)
     (polyPack (polyPack hrow hpriv) hnil))
   have hno := polyPack (polyPack hi hcol) (polyPack (polyPack hrow hcol) hnil)
@@ -459,17 +362,16 @@ private theorem polyChunk {a b d : Bits → Bits} (ha : IsPolyTime a) (hb : IsPo
   split_ifs <;> rfl
 
 private theorem polyEmit : IsPolyTime emit := by
-  have hid : IsPolyTime (fun s : Bits => s) := ⟨Turing.idComputableInPolyTime bitEncode⟩
-  refine polyRange (fun c i => (List.range (width c).length).flatMap (chunk c i)) ?_ hid polyWidth
-  intro a b ha hb
-  have h := polyRange (fun z j => chunk (firstFrame z) (afterFrame z).length j)
-    (fun hc hd => polyChunk (hc.comp polyFirstFrame) (hc.comp polyAfterFrame) hd)
-    (polyPack ha hb) (ha.comp polyWidth)
-  simpa only [Function.comp_def, firstFrame_delimit, afterFrame_delimit] using h
+  refine FrameLoop.polyRange (f := fun c i => (List.range (width c).length).flatMap (chunk c i))
+    ?_ polyId polyWidth
+  -- Use the outer loop's input (framed context and unary row index) as the inner context.
+  exact FrameLoop.polyRange (f := fun z => chunk (firstFrame z) (afterFrame z).length)
+    (polyChunk (polyFirstFrame.comp polyFirstFrame) (polyFirstFrame.comp polyAfterFrame)
+      polyAfterFrame) polyId (polyFirstFrame.comp polyWidth)
 
 private theorem polyConvertGraph : IsPolyTime convertGraph := by
-  have hsize := polyOffset 4 polyWidth (polyConst [])
-  have hbound := polyOffset 1 polyWidth (polyConst [false, false, false])
+  have hsize := polyOffset 4 polyWidth PolyRaw.nil.isPolyTime
+  have hbound := polyOffset 1 polyWidth (PolyRaw.const [false, false, false]).isPolyTime
   simp only [List.length_nil, List.length_cons, Nat.add_zero, one_mul] at hsize hbound
   exact polyPack hsize (polyPack polyEmit hbound)
 

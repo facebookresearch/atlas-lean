@@ -7,3 +7,7 @@
 - [Invertibility of 1 − A when row sums are below one](is-unit-one-sub-of-row-sum-lt-one.md)
 - [Neumann series for the Leontief inverse when row sums are below one](has-sum-pow-of-row-sum-lt-one.md)
 - [Leontief inverse is nonnegative when row sums are below one](inv-one-sub-nonneg-of-row-sum-lt-one.md)
+
+## Related topics
+
+- [Nonsubstitution theorem](../../producer-theory/nonsubstitution-theorem/README.md): choosing an optimal Leontief technique with a single primary factor and no joint production.

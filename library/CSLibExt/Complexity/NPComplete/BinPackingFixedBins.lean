@@ -19,7 +19,7 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 
 /-!
-# BIN PACKING with a fixed number `K ≥ 2` of bins belongs to NP
+# BIN PACKING with a fixed number `K` of bins belongs to NP
 
 For every fixed number `K` of bins, the decision problem `binPackingFixedBinsDec K` belongs to
 NP. Its instances are a list of item sizes and a bin capacity `B`; it accepts exactly the
@@ -35,7 +35,7 @@ which BIN PACKING rejects. The map is a composition of finite-state scans.
 ## Main results
 
 * `MetaMathlibExt.Complexity.NPComplete.BinPackingFixedBins.binPackingFixedBins_mem_NP`:
-  BIN PACKING belongs to NP for every fixed number `K ≥ 2` of bins.
+  BIN PACKING belongs to NP for every fixed number `K` of bins.
 -/
 
 public section
@@ -140,12 +140,10 @@ private theorem reduce_correct (K : ℕ) (x : Bits) :
         simp only [decide_eq_false_iff_not, not_and]
         exact fun h => absurd (hwf.mp h) ha
 
-/-- **BIN PACKING belongs to NP for every fixed number `K ≥ 2` of bins.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem binPackingFixedBins_mem_NP (K : ℕ) (hK : 2 ≤ K) :
+/-- **BIN PACKING belongs to NP for every fixed number `K` of bins.** For every natural number
+`K`, a yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem binPackingFixedBins_mem_NP (K : ℕ) :
     binPackingFixedBinsDec K ∈ Cslib.Complexity.NP := by
-  -- The proof does not use `hK`, which the wanted statement keeps.
-  have _ := hK
   have h : binPackingFixedBinsDec K = BinPacking.binPackingDec ∘ reduce K :=
     funext (reduce_correct K)
   rw [h]

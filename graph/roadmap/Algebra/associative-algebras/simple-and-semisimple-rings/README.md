@@ -4,6 +4,11 @@ Simplicity tests the two-sided ideals of a ring. Semisimplicity asks a different
 question: do all left ideals have complements? The Artin–Wedderburn theorem describes
 the latter rings as finite products of matrix rings over division rings.
 
+## Homomorphisms from simple rings
+
+- [Testing simplicity of a ring by its homomorphisms](simplicity-by-homomorphisms/README.md)
+- [Ring isomorphisms preserve simplicity](simplicity-under-isomorphism.md)
+
 ## Simple modules and their endomorphisms
 
 Schur’s lemma says that a homomorphism between simple left modules is either zero or
@@ -14,6 +19,10 @@ work over an algebraically closed field.
 - [Schur’s lemma for the endomorphism ring of a simple module](../../modules/simple-and-semisimple-modules/schur-endomorphisms.md)
 - [The endomorphisms of a finite simple module form a field](../../modules/simple-and-semisimple-modules/is-field-end.md)
 - [Schur's lemma, dimension form](../../../RepresentationTheory/finite-group-representations/schur-s-lemma-and-multiplicities/finrank-intertwining-map-eq-one-or-zero.md)
+
+## Centralizers in the first Weyl algebra
+
+- [Centralizers of Weyl pairs](centralizers-of-weyl-pairs/README.md)
 
 ## Semisimplicity and matrix rings
 
@@ -27,8 +36,12 @@ work over an algebraically closed field.
 - [Semisimplicity of the left regular module](../../modules/simple-and-semisimple-modules/semisimple-ring.md)
 - [Semiprimary rings and Jacobson radicals](semiprimary-rings-and-jacobson-radicals/README.md)
 - [Every module over a semisimple ring is semisimple](../../modules/simple-and-semisimple-modules/modules-over-a-semisimple-ring.md)
+- [Commutators from a matrix hyperplane](commutators-from-a-matrix-hyperplane/README.md)
 - [A simple Artinian ring is a full matrix ring](simple-artinian.md)
+- [Maximal subalgebras surjecting onto each simple factor](maximal-subalgebras-surjecting-onto-each-factor/README.md)
+- [Two-sided ideals of full matrix rings](two-sided-ideals-of-full-matrix-rings/README.md)
 - [Artin–Wedderburn decomposition of a semisimple algebra](artin-wedderburn.md)
+- [Subring covers of finite matrix rings](subring-covers-of-finite-matrix-rings/README.md)
 - [Square-zero rings from minimal subring covers](square-zero-rings-from-minimal-subring-covers/README.md)
 
 ## Division rings and their centers
@@ -42,8 +55,12 @@ $k[G]$ when $|G|$ is nonzero in $k$. Averaging a projection onto a subrepresenta
 produces a projection that respects the group action.
 
 - [Maschke averaging preserves a retraction](../../../RepresentationTheory/finite-group-representations/maschke-averaging.md)
-- [Maschke's theorem](../../../RepresentationTheory/finite-group-representations/maschke-decomposition.md)
+- [Maschke's theorem](../../../RepresentationTheory/finite-group-representations/maschke-s-theorem/maschke-decomposition.md)
 - [Wedderburn decomposition of the group algebra](../../../RepresentationTheory/finite-group-representations/wedderburn-decomposition-of-the-group-algebra/README.md)
+
+## Algebras specified by generators
+
+- [Simple algebras from two idempotents](simple-algebras-from-two-idempotents/README.md)
 
 ## Sources
 

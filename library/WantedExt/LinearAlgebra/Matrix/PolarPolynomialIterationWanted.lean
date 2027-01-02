@@ -16,49 +16,22 @@ public import Mathlib.Analysis.Matrix.Normed
 public import MathlibExt.LinearAlgebra.Matrix.Factorizations.Polar
 public import MathlibExt.LinearAlgebra.Matrix.PolarPolynomialIteration
 public import MathlibExt.LinearAlgebra.Matrix.PolarNewtonSchulzNormalized
+public import MathlibExt.LinearAlgebra.Matrix.PolarPolynomialIterationTendstoPolarNewtonSchulzIterateOfCompactSvd
 
 /-!
-# Singular-value calculus and convergence of odd polar iterations
+# The Newton–Schulz convergence interval
 
-The statements use exact arithmetic. A thin factorization uses orthonormal columns on both sides;
-its diagonal may be signed when the statement concerns polynomial calculus, and strictly positive
-when it describes the compact singular value decomposition of a nonzero matrix. The canonical
-polar factor is `Matrix.polarFactor`.
+The remaining statement concerns starting the scalar Newton–Schulz iteration outside its usual
+convergence interval.
 
-See Amsel, Persson, Musco and Gower, *The Polar Express*, arXiv:2505.16932v5, §2 for the Gram-power
-formula and the reduction to singular values, §1.2 for the printed Jordan coefficients, and
-equations (3)–(6) and Appendix E for the worst-case spectral reduction. See Bernstein and
-Newhouse, *Old Optimizer, New Norm*, arXiv:2409.20325v2, Appendix A, equations (36)–(37), for
-Newton–Schulz and its convergence interval. The outside-basin and nonconvergence examples
-below are deductions from the scalar formulas, not statements quoted from either source.
+See Bernstein and Newhouse, *Old Optimizer, New Norm*, arXiv:2409.20325v2, Appendix A,
+equations (36)–(37), for the cubic iteration and its convergence interval. The outside-basin
+examples below are deductions from the scalar formula.
 -/
 
 namespace Matrix
 
 open Filter Function Polynomial Set
 open scoped Topology
-
-variable {m n r : ℕ}
-
-open scoped Matrix.Norms.L2Operator in
-/-- On a positive-rank compact SVD, the spectral error after finitely many odd steps is the
-largest of the scalar errors. The diagonal iterate itself is given by
-`oddPolarPolynomialEval_iterate_factorization`, which also applies to signed diagonal data. -/
-public theorem_wanted oddPolarPolynomialEval_iterate_error (q : Polynomial ℝ) (k : ℕ)
-    (X : Matrix (Fin m) (Fin n) ℝ) (U : Matrix (Fin m) (Fin r) ℝ)
-    (V : Matrix (Fin n) (Fin r) ℝ) (s : Fin r → ℝ) (hU : Uᵀ * U = 1) (hV : Vᵀ * V = 1)
-    (hX : X = U * diagonal s * Vᵀ) (hs : ∀ i, 0 < s i) (hr : 0 < r) :
-    let Y := (oddPolarPolynomialEval q)^[k] X
-    let sₖ := fun i => (oddPolarScalarEval q)^[k] (s i)
-    IsGreatest (range fun i => |1 - sₖ i|) ‖X.polarFactor - Y‖
-
-/-- The interval $(0,\sqrt 3)$ is sufficient, not necessary, for the scalar cubic iteration
-to converge to $1$. An initial $x>\sqrt 3$ with $x^3-3x-4=0$ maps to $-2$ and then to $1$.
-In contrast, $9/5$ maps to $-27/125$ and converges to $-1$, by oddness and the positive basin.
-Both examples follow from the scalar Newton–Schulz formula. -/
-public theorem_wanted polarNewtonSchulzScalar_outside_basin :
-    (∃ x : ℝ, Real.sqrt 3 < x ∧ x ^ 3 - 3 * x - 4 = 0 ∧
-      polarNewtonSchulzScalar x = -2 ∧ (polarNewtonSchulzScalar^[2]) x = 1) ∧
-    Tendsto (fun k : ℕ => (polarNewtonSchulzScalar^[k]) (9 / 5)) atTop (𝓝 (-1 : ℝ))
 
 end Matrix

@@ -60,7 +60,7 @@ descent action is effective when it is isomorphic to a canonical one.
   finitely presented morphism, a descent action on a scheme in which every finite set of
   points lies in an affine open is effective.
 * `AlgebraicGeometry.DescentAction.effective_of_finiteEtale`: the case of a finite étale
-  faithfully flat ring map.
+  ring map.
 -/
 
 @[expose] public section
@@ -397,14 +397,15 @@ public theorem effective_of_finiteLocallyFree
   exact ⟨Y, f, e, he, hc⟩
 
 -- The proof uses only that `R'` is finite, flat and finitely presented
--- (`effective_of_finiteLocallyFree`); faithful flatness is kept from the source statement.
-/-- Along `Spec R' ⟶ Spec R` for a finite étale faithfully flat `R`-algebra `R'`, every
-descent action on a scheme `X'` in which each finite set of points lies in an affine open
-is effective. -/
-@[nolint unusedArguments]
+-- (`effective_of_finiteLocallyFree`).
+/-- Along `Spec R' ⟶ Spec R` for a finite étale `R`-algebra `R'`, every descent action on a
+scheme `X'` in which each finite set of points lies in an affine open is effective.
+
+Faithful flatness of `R'` is not needed. The source statement, for a finite étale faithfully
+flat `R`-algebra `R'`, is the special case. -/
 public theorem effective_of_finiteEtale
     (R : Type u) [CommRing R] (R' : Type u) [CommRing R'] [Algebra R R'] [Module.Finite R R']
-    [Algebra.Etale R R'] [Module.FaithfullyFlat R R']
+    [Algebra.Etale R R']
     {X' : Scheme.{u}} {x' : X' ⟶ Spec (CommRingCat.of R')}
     (A : DescentAction (Spec.map (CommRingCat.ofHom (algebraMap R R'))) x')
     (haff : ∀ S : Finset X', ∃ U : X'.Opens, IsAffineOpen U ∧ ∀ x ∈ S, x ∈ U) :

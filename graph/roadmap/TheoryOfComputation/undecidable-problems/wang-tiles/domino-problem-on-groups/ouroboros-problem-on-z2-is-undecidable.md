@@ -9,9 +9,10 @@ No algorithm decides whether a tileset graph for $\mathbb Z^2$ with its standard
 - [Domino snake problems on finitely generated groups](domino-snake-problems-on-groups.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
-## Expansion
+## Proof depends on
 
-Aubrun and Bitar recall the theorem in the stronger form that the problem is $\Sigma^0_1$-complete, citing Ebbinghaus (1982) and Kari (2002), and their Proposition 2 gives the easy half: since $\mathbb Z^2$ has a decidable word problem, trying all tilings of the simple closed paths described by words of increasing length semi-decides the problem. A good expansion follows the undecidability proofs of Ebbinghaus and Kari, which are posed for Wang tiles: it states their constructions as planned pages with the prerequisites they use, and links the translation between Wang tiles and tileset graphs (Lemmas 4 and 5 in Appendix B of Aubrun and Bitar).
+- [Wang tiles give tileset graphs with the same snakes](wang-tiles-give-tileset-graphs-with-the-same-snakes.md)
+- [The Wang-tile ouroboros problem on ℤ² is undecidable](wang-tile-ouroboros-problem-is-undecidable.md)
 
 ## Sources
 

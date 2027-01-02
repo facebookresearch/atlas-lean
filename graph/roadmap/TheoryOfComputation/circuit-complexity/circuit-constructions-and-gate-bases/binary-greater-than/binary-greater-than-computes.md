@@ -7,4 +7,4 @@ gives false.
 
 ## Sources
 
-- B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Correctness of the comparator for strict unsigned order is proved here.
+- B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. Correctness of the comparator for strict unsigned order is proved here.

@@ -16,13 +16,16 @@ $$
 ## Proof depends on
 
 - [Learning-rate weights of optimistic Q-learning](learning-rate-weights-of-optimistic-q-learning.md)
+- [Optimal action value of a tabular episodic MDP](optimal-action-value.md)
+- [Bellman optimality recursion and greedy optimal policies in a tabular episodic MDP](optimal-value-bellman.md)
+- [Bellman equations and value bounds of a Markov policy in a tabular episodic MDP](value-bellman.md)
 - [Law of total variance for episodic returns](law-of-total-variance-for-episodic-returns.md)
 - [Freedman's maximal inequality for adaptive supermartingales](../../../../../Probability/concentration-inequalities/adaptive-martingale-tail-bounds/freedman-maximal-inequality.md)
 - [Azuma-Hoeffding inequality for adaptive processes with bounded conditional ranges](../../../../../Probability/concentration-inequalities/adaptive-martingale-tail-bounds/azuma-hoeffding-bounded-conditional-ranges.md)
 
 ## Expansion
 
-The additive term $\sqrt{H^9S^3A^3}\,\iota^2$ dominates until $T$ is large compared with $S$, $A$ and $H$; Jin, Allen-Zhu, Bubeck and Jordan leave open whether it is necessary. The leading term $\sqrt{H^3SAT}$, which is $\sqrt{H^4SAK}$ in episodes, is a factor $\sqrt{H}$ above the [stage-dependent lower bound](episodic-minimax-regret-lower-bound.md).
+The additive term $\sqrt{H^9S^3A^3}\,\iota^2$ dominates until $T$ is large compared with $S$, $A$ and $H$; Jin, Allen-Zhu, Bubeck and Jordan leave open whether it is necessary. The leading term $\sqrt{H^3SAT}$, which is $\sqrt{H^4SAK}$ in episodes, is a factor $\sqrt{H}$ above the [stage-dependent lower bound](episodic-regret-lower-bound/minimax-regret-lower-bound-with-stage-dependent-transitions.md).
 
 The proof keeps the recursion of the Hoeffding case. A coarse bound, valid because $\beta_t \le c_2\sqrt{H^3\iota/t}$, controls $Q^k - Q^\star$ without optimism. A finer bound replaces the range $H$ in the concentration of $\sum_i \alpha_t^i ((\hat P_h^{k_i} - P_h)V_{h+1}^\star)$ by the empirical variance $W_t$, using a martingale Bernstein inequality, which the source calls the Azuma–Bernstein inequality and which is a form of Freedman's inequality, and the gap between $W_t$ and the true next-state variance of $V^\star$; this gives optimism for the Bernstein bonus. The sum of the bonuses is then controlled by the sum of next-state variances of $V^{\pi_k}$ along the played trajectories, which the law of total variance and a martingale argument bound by $c(HT + H^3\iota)$ with probability at least $1 - p$ (Lemma C.5 of the full version), instead of the $H^2 T$ a range bound gives.
 

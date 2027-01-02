@@ -254,10 +254,6 @@ private theorem eigenspectrumDistance_eq_dist (M : Matrix ι ι ℝ) (M' : Matri
   rw [eigenspectrumDistance_eq_sqrt_sum M M' hN, EuclideanSpace.dist_eq, Finset.sum_range]
   simp [padded, Real.dist_eq, sq_abs]
 
-theorem eigenspectrumDistance_nonneg (M : Matrix ι ι ℝ) (M' : Matrix κ κ ℝ) :
-    0 ≤ eigenspectrumDistance M M' :=
-  Real.sqrt_nonneg _
-
 @[simp]
 theorem eigenspectrumDistance_self (M : Matrix ι ι ℝ) : eigenspectrumDistance M M = 0 := by
   simp [eigenspectrumDistance]
@@ -292,7 +288,7 @@ theorem eigenspectrumDistance_pseudometric (M : Matrix ι ι ℝ) (M' : Matrix �
     0 ≤ eigenspectrumDistance M M' ∧ eigenspectrumDistance M M = 0 ∧
       eigenspectrumDistance M M' = eigenspectrumDistance M' M ∧
       eigenspectrumDistance M M'' ≤ eigenspectrumDistance M M' + eigenspectrumDistance M' M'' :=
-  ⟨eigenspectrumDistance_nonneg M M', eigenspectrumDistance_self M, eigenspectrumDistance_comm M M',
+  ⟨Real.sqrt_nonneg _, eigenspectrumDistance_self M, eigenspectrumDistance_comm M M',
     eigenspectrumDistance_triangle M M' M''⟩
 
 theorem magnitudeSortedSpectrum_submatrix (M : Matrix ι ι ℝ) (e : κ ≃ ι) :
@@ -448,7 +444,7 @@ private theorem continuousWithinAt_of_eventually_sorted {M : Matrix (Fin n) (Fin
     (M' : Matrix κ κ ℝ) :
     ContinuousWithinAt (fun A => eigenspectrumDistance A M') {A | A.IsSymm} M := by
   have h0 : Tendsto (fun A => eigenspectrumDistance A M) (𝓝[{A | A.IsSymm}] M) (𝓝 0) := by
-    refine squeeze_zero' (Eventually.of_forall fun A => eigenspectrumDistance_nonneg A M) ?_
+    refine squeeze_zero' (Eventually.of_forall fun _ => Real.sqrt_nonneg _) ?_
       ((tendsto_frobenius M).mono_left nhdsWithin_le_nhds)
     filter_upwards [hev, self_mem_nhdsWithin] with A hA' hA
     simp only [eigAt_of_isSymm hA] at hA'

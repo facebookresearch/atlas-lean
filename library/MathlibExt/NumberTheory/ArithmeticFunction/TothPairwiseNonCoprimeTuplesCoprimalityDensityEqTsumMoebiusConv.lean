@@ -8,9 +8,10 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Algebra.Order.Antidiag.Nat
+public import Mathlib.Data.Fin.Tuple.NatAntidiagonal
 public import Mathlib.NumberTheory.ArithmeticFunction.Moebius
 public import MathlibExt.NumberTheory.ArithmeticFunction.TothPairwiseNonCoprimeTuples
-import Mathlib.Algebra.Order.Antidiag.Nat
 import Mathlib.NumberTheory.EulerProduct.Basic
 import MathlibExt.NumberTheory.ArithmeticFunction.MultiplicativeSummable
 import Mathlib.NumberTheory.LSeries.RiemannZeta
@@ -73,16 +74,24 @@ private lemma coprime_iff_of_prime_pow {p a b : ℕ} (hp : p.Prime) (ha : ∃ x,
   rw [Nat.coprime_pow_left_iff hx, Nat.coprime_pow_right_iff hy, Nat.coprime_self]
   exact hp.one_lt.ne'
 
--- Inclusion–exclusion over the edges.
-private lemma ite_forall_edges_eq_sum {k : ℕ} (E : Finset (Fin k × Fin k)) (D : Fin k → Prop)
-    [DecidablePred D] :
-    (if ∀ e ∈ E, ¬ (D e.1 ∧ D e.2) then 1 else 0 : ℝ) =
-      ∑ F ∈ E.powerset, (-1 : ℝ) ^ F.card *
-        ∏ i, (if i ∈ vset F then (if D i then 1 else 0) else 1) := by
-  have h1 : (if ∀ e ∈ E, ¬ (D e.1 ∧ D e.2) then 1 else 0 : ℝ) =
+/-- **Inclusion–exclusion over the edges.** Let $R$ be a commutative ring, $E$ a set of ordered
+pairs of elements of $\{0, \dots, k-1\}$, $D$ a predicate on $\{0, \dots, k-1\}$, and $V(F)$ the
+set of entries of the pairs in $F \subseteq E$. Writing $[P]$ for $1$ if $P$ holds and $0$
+otherwise,
+$$[\forall (a, b) \in E,\ \lnot (D(a) \land D(b))] =
+\sum_{F \subseteq E} (-1)^{|F|} \prod_{i \in V(F)} [D(i)]. $$ -/
+public lemma ite_forall_edges_eq_sum_powerset {k : ℕ} {R : Type*} [CommRing R]
+    (E : Finset (Fin k × Fin k)) (D : Fin k → Prop) [DecidablePred D] :
+    (if ∀ e ∈ E, ¬ (D e.1 ∧ D e.2) then 1 else 0 : R) =
+      ∑ F ∈ E.powerset, (-1 : R) ^ F.card *
+        ∏ i, (if i ∈ univ.filter (fun i => ∃ e ∈ F, e.1 = i ∨ e.2 = i)
+          then (if D i then 1 else 0) else 1) := by
+  change _ = ∑ F ∈ E.powerset, (-1 : R) ^ F.card *
+    ∏ i, (if i ∈ vset F then (if D i then 1 else 0) else 1)
+  have h1 : (if ∀ e ∈ E, ¬ (D e.1 ∧ D e.2) then 1 else 0 : R) =
       ∏ e ∈ E, (-(if D e.1 ∧ D e.2 then 1 else 0) + 1) := by
-    have h : ∏ e ∈ E, (-(if D e.1 ∧ D e.2 then 1 else 0) + 1 : ℝ) =
-        ∏ e ∈ E, (if ¬ (D e.1 ∧ D e.2) then 1 else 0 : ℝ) :=
+    have h : ∏ e ∈ E, (-(if D e.1 ∧ D e.2 then 1 else 0) + 1 : R) =
+        ∏ e ∈ E, (if ¬ (D e.1 ∧ D e.2) then 1 else 0 : R) :=
       prod_congr rfl fun e _ => by split_ifs <;> simp_all
     rw [h, prod_boole]
     congr 1
@@ -90,7 +99,7 @@ private lemma ite_forall_edges_eq_sum {k : ℕ} (E : Finset (Fin k × Fin k)) (D
   refine sum_congr rfl fun F _ => ?_
   rw [prod_const_one, mul_one, prod_neg]
   congr 1
-  have h2 : ∀ i, (if i ∈ vset F then (if D i then 1 else 0) else 1 : ℝ) =
+  have h2 : ∀ i, (if i ∈ vset F then (if D i then 1 else 0) else 1 : R) =
       if i ∈ vset F → D i then 1 else 0 := by
     intro i
     by_cases hi : i ∈ vset F <;> by_cases hD : D i <;> simp [hi, hD]
@@ -137,7 +146,7 @@ private lemma conv_prime_pow {k : ℕ} (E : Finset (Fin k × Fin k)) {p : ℕ} (
       intro i
       obtain ⟨j, hj, hdj⟩ := (Nat.dvd_prime_pow hp).1 (Nat.dvd_of_mem_divisors (hd i))
       exact ⟨ν i - j, by rw [hdj, Nat.pow_div hj hp.pos]⟩
-    rw [← ite_forall_edges_eq_sum]
+    refine Eq.trans ?_ (ite_forall_edges_eq_sum_powerset E (fun i => p ∣ p ^ ν i / d i))
     unfold coprimalityIndicator
     push_cast
     congr 1
@@ -176,8 +185,13 @@ private lemma sum_cind_antidiagonalTuple {k : ℕ} (F : Finset (Fin k × Fin k))
   apply propext
   simp
 
-private lemma sum_finMulAntidiag_prime_pow {k : ℕ} {p : ℕ} (hp : p.Prime) (e : ℕ)
-    (φ : (Fin k → ℕ) → ℝ) :
+/-- **Factorizations of a prime power.** Let $p$ be a prime, $e, k \in \mathbb{N}$ and $\varphi$ a
+function on $\mathbb{N}^k$ with values in an additive commutative monoid. Then
+$$\sum_{n_1 \cdots n_k = p^e} \varphi(n) =
+\sum_{\nu_1 + \cdots + \nu_k = e} \varphi(p^{\nu_1}, \dots, p^{\nu_k}),$$
+the sums running over $n \in \mathbb{N}^k$ and $\nu \in \mathbb{N}^k$. -/
+public lemma sum_finMulAntidiag_prime_pow_eq_sum_antidiagonalTuple {k : ℕ} {M : Type*}
+    [AddCommMonoid M] {p : ℕ} (hp : p.Prime) (e : ℕ) (φ : (Fin k → ℕ) → M) :
     ∑ n ∈ Nat.finMulAntidiag k (p ^ e), φ n =
       ∑ ν ∈ Finset.Nat.antidiagonalTuple k e, φ (fun i => p ^ ν i) := by
   symm
@@ -221,7 +235,7 @@ private lemma sum_term_prime_pow {k : ℕ} (E : Finset (Fin k × Fin k)) {p : �
     ∑ n ∈ Nat.finMulAntidiag k (p ^ e), term E n =
       (∑ F ∈ E.powerset, (-1 : ℝ) ^ F.card * (if (vset F).card = e then 1 else 0)) /
         (p : ℝ) ^ e := by
-  rw [sum_finMulAntidiag_prime_pow hp]
+  rw [sum_finMulAntidiag_prime_pow_eq_sum_antidiagonalTuple hp]
   unfold term
   rw [sum_congr rfl fun ν hν => by rw [prod_cast_prime_pow hν, conv_prime_pow E hp], ← sum_div,
     sum_comm]
@@ -233,7 +247,7 @@ private lemma sum_abs_term_prime_pow_le {k : ℕ} (E : Finset (Fin k × Fin k)) 
     (hp : p.Prime) (e : ℕ) :
     ∑ n ∈ Nat.finMulAntidiag k (p ^ e), |term E n| ≤
       (∑ F ∈ E.powerset, (if (vset F).card = e then 1 else 0 : ℝ)) / (p : ℝ) ^ e := by
-  rw [sum_finMulAntidiag_prime_pow hp]
+  rw [sum_finMulAntidiag_prime_pow_eq_sum_antidiagonalTuple hp]
   unfold term
   have hp0 : (0 : ℝ) < (p : ℝ) ^ e := pow_pos (by exact_mod_cast hp.pos) e
   rw [sum_congr rfl fun ν hν => by rw [prod_cast_prime_pow hν, conv_prime_pow E hp, abs_div,
@@ -249,8 +263,11 @@ private lemma sum_abs_term_prime_pow_le {k : ℕ} (E : Finset (Fin k × Fin k)) 
         rw [sum_comm]
         exact sum_congr rfl fun F _ => sum_cind_antidiagonalTuple F e
 
-private lemma prod_gcd_eq {k M N : ℕ} (hMN : Nat.Coprime M N) {n : Fin k → ℕ}
-    (hn : n ∈ Nat.finMulAntidiag k (M * N)) :
+/-- **Splitting a factorization along coprime factors.** Let $M, N \in \mathbb{N}$ be coprime and
+let $n \in \mathbb{N}^k$ satisfy $n_1 \cdots n_k = MN \ne 0$. Then
+$\prod_i \gcd(n_i, M) = M$ and $\prod_i \gcd(n_i, N) = N$. -/
+public lemma prod_gcd_eq_of_mem_finMulAntidiag_mul {k M N : ℕ} (hMN : Nat.Coprime M N)
+    {n : Fin k → ℕ} (hn : n ∈ Nat.finMulAntidiag k (M * N)) :
     ∏ i, Nat.gcd (n i) M = M ∧ ∏ i, Nat.gcd (n i) N = N := by
   have hMN0 : M * N ≠ 0 := (Nat.mem_finMulAntidiag.1 hn).2
   have hsplit : ∀ i, Nat.gcd (n i) M * Nat.gcd (n i) N = n i := fun i => by
@@ -280,7 +297,15 @@ private lemma prod_gcd_eq {k M N : ℕ} (hMN : Nat.Coprime M N) {n : Fin k → �
   exact ⟨by rw [hu, Nat.eq_one_of_mul_eq_one_right huv, mul_one],
     by rw [hv, Nat.eq_one_of_mul_eq_one_left huv, mul_one]⟩
 
-private lemma sum_finMulAntidiag_mul {k : ℕ} (φ : (Fin k → ℕ) → ℝ)
+/-- **Multiplicativity of sums over factorizations.** Let $R$ be a commutative semiring and let
+$\varphi : \mathbb{N}^k \to R$ satisfy $\varphi(ab) = \varphi(a)\varphi(b)$, with $ab$ taken
+coordinatewise, whenever $a_1 \cdots a_k$ and $b_1 \cdots b_k$ are coprime. If $M$ and $N$ are
+coprime, then
+$$\sum_{n_1 \cdots n_k = MN} \varphi(n) =
+\Bigl(\sum_{a_1 \cdots a_k = M} \varphi(a)\Bigr) \Bigl(\sum_{b_1 \cdots b_k = N} \varphi(b)\Bigr),$$
+each sum running over the $k$-tuples of natural numbers with the given nonzero product. -/
+public lemma sum_finMulAntidiag_mul_of_coprime {k : ℕ} {R : Type*} [CommSemiring R]
+    (φ : (Fin k → ℕ) → R)
     (hφ : ∀ a b : Fin k → ℕ, Nat.Coprime (∏ i, a i) (∏ i, b i) → φ (a * b) = φ a * φ b)
     {M N : ℕ} (hMN : Nat.Coprime M N) :
     ∑ n ∈ Nat.finMulAntidiag k (M * N), φ n =
@@ -296,7 +321,7 @@ private lemma sum_finMulAntidiag_mul {k : ℕ} (φ : (Fin k → ℕ) → ℝ)
     simp only [Pi.mul_apply, prod_mul_distrib, h.1.1, h.2.1]
   · intro n hn
     have hMN0 := (Nat.mem_finMulAntidiag.1 hn).2
-    obtain ⟨hA, hB⟩ := prod_gcd_eq hMN hn
+    obtain ⟨hA, hB⟩ := prod_gcd_eq_of_mem_finMulAntidiag_mul hMN hn
     rw [mem_product, Nat.mem_finMulAntidiag, Nat.mem_finMulAntidiag]
     exact ⟨⟨hA, left_ne_zero_of_mul hMN0⟩, ⟨hB, right_ne_zero_of_mul hMN0⟩⟩
   · rintro ⟨a, b⟩ h
@@ -411,7 +436,10 @@ private lemma card_vset_ne_one {k : ℕ} {E : Finset (Fin k × Fin k)} (hE : ∀
     have : 1 < (vset F).card := one_lt_card.2 ⟨_, h1, _, h2, (hE x (hF hx)).ne⟩
     omega
 
-private lemma mem_fiber_iff {k N : ℕ} {n : Fin k → ℕ} :
+/-- **Shifted factorizations.** For $n \in \mathbb{N}^k$ and $N \in \mathbb{N}$, the tuple $n$ is
+$(m_1 - 1, \dots, m_k - 1)$ for some $m \in \mathbb{N}^k$ with $m_1 \cdots m_k = N \ne 0$ if and
+only if $(n_1 + 1) \cdots (n_k + 1) = N$. -/
+public lemma mem_image_finMulAntidiag_sub_one_iff {k N : ℕ} {n : Fin k → ℕ} :
     n ∈ (Nat.finMulAntidiag k N).image (fun m i => m i - 1) ↔ ∏ i, (n i + 1) = N := by
   constructor
   · intro hn
@@ -427,7 +455,12 @@ private lemma mem_fiber_iff {k N : ℕ} {n : Fin k → ℕ} :
     · funext i
       simp
 
-private lemma sum_fiber {k N : ℕ} (φ : (Fin k → ℕ) → ℝ) :
+/-- **Reindexing a sum over factorizations.** Let $\varphi$ be a function on $\mathbb{N}^k$ with
+values in an additive commutative monoid and $N \in \mathbb{N}$. The sum of
+$\varphi(n_1 + 1, \dots, n_k + 1)$ over the tuples $n = (m_1 - 1, \dots, m_k - 1)$ with
+$m_1 \cdots m_k = N \ne 0$ equals $\sum_{m_1 \cdots m_k = N} \varphi(m)$. -/
+public lemma sum_image_finMulAntidiag_sub_one {k N : ℕ} {M : Type*} [AddCommMonoid M]
+    (φ : (Fin k → ℕ) → M) :
     ∑ n ∈ (Nat.finMulAntidiag k N).image (fun m i => m i - 1), φ (fun i => n i + 1) =
       ∑ m ∈ Nat.finMulAntidiag k N, φ m := by
   have hpos : ∀ m ∈ Nat.finMulAntidiag k N, ∀ i, m i - 1 + 1 = m i := fun m hm i =>
@@ -471,9 +504,9 @@ public theorem hasSum_moebius_conv_coprimalityIndicator {k : ℕ}
   have hGa1 : Ga 1 = 1 := by
     simp only [hGadef, Nat.finMulAntidiag_one, sum_singleton, term_one, abs_one]
   have hGmul : ∀ {m n : ℕ}, Nat.Coprime m n → G (m * n) = G m * G n := fun hmn =>
-    sum_finMulAntidiag_mul _ (term_mul E) hmn
+    sum_finMulAntidiag_mul_of_coprime _ (term_mul E) hmn
   have hGamul : ∀ {m n : ℕ}, Nat.Coprime m n → Ga (m * n) = Ga m * Ga n := fun hmn =>
-    sum_finMulAntidiag_mul _ (fun a b hab => by rw [term_mul E a b hab, abs_mul]) hmn
+    sum_finMulAntidiag_mul_of_coprime _ (fun a b hab => by rw [term_mul E a b hab, abs_mul]) hmn
   have hG0 : G 0 = 0 := by
     simp [hGdef, Nat.finMulAntidiag_zero_right]
   have hGa_nonneg : ∀ N, 0 ≤ Ga N := fun N => sum_nonneg fun _ _ => abs_nonneg _
@@ -524,10 +557,10 @@ public theorem hasSum_moebius_conv_coprimalityIndicator {k : ℕ}
           refine sum_le_sum fun N _ => ?_
           rw [hGadef]
           dsimp only
-          rw [← sum_fiber (fun m => |term E m|)]
+          rw [← sum_image_finMulAntidiag_sub_one (fun m => |term E m|)]
           refine sum_le_sum_of_subset_of_nonneg (fun n hn => ?_) (fun _ _ _ => abs_nonneg _)
           rw [mem_filter] at hn
-          exact mem_fiber_iff.2 hn.2
+          exact mem_image_finMulAntidiag_sub_one_iff.2 hn.2
       _ ≤ ∑' N, Ga N := Summable.sum_le_tsum _ (fun N _ => hGa_nonneg N) hsumGa
   have hfib := (hsumF.of_abs.hasSum).tsum_fiberwise P
   have hfib' : (fun N => ∑' b : ↑(P ⁻¹' {N}), term E (fun i => (b : Fin k → ℕ) i + 1)) = G := by
@@ -535,8 +568,9 @@ public theorem hasSum_moebius_conv_coprimalityIndicator {k : ℕ}
     have hset : P ⁻¹' {N} = ↑((Nat.finMulAntidiag k N).image (fun m i => m i - 1)) := by
       ext n
       simp only [Set.mem_preimage, Set.mem_singleton_iff, mem_coe]
-      exact mem_fiber_iff.symm
-    rw [hset, Finset.tsum_subtype' _ (fun n : Fin k → ℕ => term E (fun i => n i + 1)), sum_fiber]
+      exact mem_image_finMulAntidiag_sub_one_iff.symm
+    rw [hset, Finset.tsum_subtype' _ (fun n : Fin k → ℕ => term E (fun i => n i + 1)),
+      sum_image_finMulAntidiag_sub_one]
   rw [hfib'] at hfib
   rw [hsumF.of_abs.hasSum_iff, ← hfib.tsum_eq, ← heuler]
   symm

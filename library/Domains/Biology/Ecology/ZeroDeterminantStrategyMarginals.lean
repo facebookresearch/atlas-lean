@@ -22,7 +22,7 @@ For simultaneous play in outcome order `CC, CD, DC, DD`, the Press–Dyson matri
 row-stochastic when both memory-one vectors have entries in `[0, 1]`. Summing the
 columns in which a player cooperates gives that player's one-step marginal.
 
-For Prisoner's Dilemma payoffs `T > R > P > S`, if a feasible memory-one strategy
+For payoffs with `T > R > P` (any `S`), if a feasible memory-one strategy
 has adjusted column `α S_X + γ 1`, then `α = 0` and the strategy is `(1, 1, 0, 0)`.
 
 ## References
@@ -98,16 +98,15 @@ theorem payoffX_apply_two (R S T P : ℝ) : payoffX R S T P 2 = T := rfl
 /-- **X's payoff after mutual defection.** The `DD` coordinate of X's payoff vector is `P`. -/
 theorem payoffX_apply_three (R S T P : ℝ) : payoffX R S T P 3 = P := rfl
 
-/-- **X cannot fix her own score** (Press and Dyson 2012, eq. (10)). If `T > R > P > S` and a
-memory-one strategy `p` satisfies `p̃ = α S_X + γ 1` for reals `α, γ`, then `α = 0` and `p` is
-the singular strategy `(1, 1, 0, 0)`.
+/-- **X cannot fix her own score** (Press and Dyson 2012, eq. (10)). If `T > R > P` (for any real
+`S`; no `S < P` ordering is needed) and a memory-one strategy `p` satisfies `p̃ = α S_X + γ 1` for
+reals `α, γ`, then `α = 0` and `p` is the singular strategy `(1, 1, 0, 0)`.
 
 Source: Press and Dyson (2012), "X tries to set her own score", eq. (10). -/
 theorem own_score_singular {R S T P α γ : ℝ} (hTR : R < T) (hRP : P < R)
-    (hPS : S < P) {p : Fin 4 → ℝ} (hp : IsStrategy p)
+    {p : Fin 4 → ℝ} (hp : IsStrategy p)
     (hzd : pTilde p = fun i => α * payoffX R S T P i + γ) :
     α = 0 ∧ p = ![1, 1, 0, 0] := by
-  have _ := hPS
   obtain ⟨hp_nonneg, hp_le_one⟩ := isStrategy_iff_bounds.mp hp
   have hcc : -1 + p 0 = α * R + γ := by
     simpa only [pTilde_apply_of_lt_two p 0 (by decide), payoffX_apply_zero] using

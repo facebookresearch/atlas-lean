@@ -1,5 +1,7 @@
 # Open subgroups of topological groups
 
+An open subgroup of a topological group is also closed, because its complement is a union of open cosets ([`Subgroup.isClosed_of_isOpen`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/OpenSubgroup.lean#L298 "Subgroup.isClosed_of_isOpen")).
+
 ## Subgroup
 
 - [Closure eq connected Component Of One](closure-eq-connected-component-of-one.md)

@@ -52,7 +52,7 @@ private theorem fibAB_one_add_two_add (j : ℕ) :
 /-- The Lucas numbers on either side of an index add up to five times a Fibonacci number. -/
 private theorem lucasAB_one_add_two_add (j : ℕ) :
     lucasAB 1 1 (j + 2) + lucasAB 1 1 j = 5 * fibAB 1 1 (j + 1) := by
-  linear_combination -disc_mul_fibAB 1 1 (by norm_num) j
+  linear_combination -disc_mul_fibAB 1 1 j
 
 /-- **Alternating sums of Fibonacci and Lucas numbers.** Let $(F_n)$ and $(L_n)$ be the
 Fibonacci and Lucas numbers, that is, the $(1, 1)$-Fibonacci and $(1, 1)$-Lucas numbers, viewed

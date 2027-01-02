@@ -1,0 +1,65 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import MathlibExt.Combinatorics.FourFiveColouring.TerminalFresh
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
+
+/-! The coverage error at moment order $\lceil10\log n\rceil$ is sublinear in $n$. -/
+
+@[expose] public section
+
+namespace FourFiveColouring
+
+namespace PhaseLimits
+
+open Finset Filter TestTrajectory GroupedMoment SharedAsymptotic
+
+private theorem estimate (r : ℕ) : error r ≤ 1000000 * ((r : ℝ) + 1)^4 := by
+  have hr : 0 ≤ (r : ℝ) := Nat.cast_nonneg _
+  have hl : Real.log 4 ≤ 4 :=
+    (Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 4)).trans (by norm_num)
+  have p := mul_le_mul_of_nonneg_left hl hr
+  norm_num [error, slack, sum_insert] at ⊢
+  nlinarith only [p, hr, sq_nonneg (r : ℝ), pow_nonneg hr 3, pow_nonneg hr 4]
+
+/-- **Sublinear fluctuation in the coverage tests.** At moment order $\lceil10\log n\rceil$, the
+coverage error divided by $n$ tends to zero as $n$ tends to infinity.
+
+Source: [F. Joos and D. Mubayi, *Ramsey theory constructions from hypergraph matchings*
+(§4, Theorem 4.2, properties (III)–(V))][joosMubayi2024] for the application; the formulation here
+is derived. -/
+theorem error_ratio : Tendsto (fun n : ℕ => error (order n) / (n : ℝ)) atTop (nhds 0) := by
+  have loglim : Tendsto (fun n : ℕ => Real.log (n : ℝ)^4 / (n : ℝ)) atTop (nhds 0) := by
+    have h := (isLittleO_log_rpow_rpow_atTop (4 : ℝ) (s := 1) zero_lt_one).tendsto_div_nhds_zero
+    simpa [Function.comp_def, Real.rpow_natCast] using h.comp tendsto_natCast_atTop_atTop
+  have upper := loglim.const_mul (1000000 * 12^4 : ℝ)
+  rw [mul_zero] at upper
+  apply squeeze_zero' _ _ upper
+  · filter_upwards with n
+    have hlog := Real.log_nonneg (by norm_num : (1 : ℝ) ≤ 4)
+    dsimp [error, slack]; positivity
+  · have grow : Tendsto (fun n : ℕ => Real.log (n : ℝ)) atTop atTop :=
+      Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+    filter_upwards [grow.eventually_ge_atTop 1] with n hn
+    have ho : (order n : ℝ) < 10 * Real.log (n : ℝ) + 1 := Nat.ceil_lt_add_one (by positivity)
+    have b : (order n : ℝ) + 1 ≤ 12 * Real.log (n : ℝ) := by linarith
+    calc
+      _ ≤ 1000000 * (12 * Real.log (n : ℝ))^4 / n := div_le_div_of_nonneg_right
+        ((estimate _).trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) b 4)
+          (by norm_num))) (Nat.cast_nonneg _)
+      _ = _ := by ring
+
+end PhaseLimits
+
+end FourFiveColouring

@@ -66,19 +66,6 @@ private theorem prefix_eq {v k : ℕ} (hv : v < fib (k + 2)) :
   rw [Finset.sum_ite_mem, Finset.inter_eq_right.mpr hs, List.sum_toFinset _ hnd,
     Nat.sum_zeckendorf_fib]
 
-private theorem length_step {k w : ℕ} (hw : w < fib k) :
-    (zeckendorf (fib (k + 1) + w)).length = (zeckendorf w).length + 1 := by
-  have hf : fib (k + 2) = fib k + fib (k + 1) := Nat.fib_add_two
-  have hg : Nat.greatestFib (fib (k + 1) + w) = k + 1 := by
-    apply le_antisymm _ (Nat.le_greatestFib.mpr (Nat.le_add_right _ _))
-    apply Nat.lt_add_one_iff.mp
-    apply Nat.greatestFib_lt.mpr
-    change fib (k + 1) + w < fib (k + 2)
-    omega
-  have hp : 0 < fib (k + 1) := Nat.fib_pos.mpr (by omega)
-  rw [Nat.zeckendorf_of_pos (show 0 < fib (k + 1) + w by omega), hg,
-    Nat.add_sub_cancel_left, List.length_cons]
-
 private noncomputable def variation (r k w : ℕ) : ℤ :=
   zeckAdicVariation r (zeckAdicOfNat (fib k + w - r))
 
@@ -88,15 +75,15 @@ private theorem variation_step {r k w : ℕ} (hk : 1 ≤ k) (hr : r < fib (k - 1
   have hf : fib (k + 2) = fib k + fib (k + 1) := Nat.fib_add_two
   have h₁ := hr.trans_le (Nat.fib_mono (show k - 1 ≤ k by omega))
   have h₂ := h₁.trans_le (Nat.fib_mono (show k ≤ k + 1 by omega))
-  have hlen := length_step (hw.trans hr)
+  have hlen := zeckNIZ_fib_variation_order_succ.length_fib_add (hw.trans hr)
   rw [Nat.sub_add_cancel hk] at hlen
   unfold variation
   rw [zeckAdicVariation_zeckAdicOfNat, zeckAdicVariation_zeckAdicOfNat,
     Nat.sub_add_cancel (show r ≤ fib (k + 2) + w by omega),
     Nat.sub_add_cancel (show r ≤ fib k + w by omega),
     show fib (k + 2) + w - r = fib (k + 1) + (fib k + w - r) by omega,
-    length_step (hw.trans h₂), hlen,
-    length_step (show fib k + w - r < fib k by omega)]
+    zeckNIZ_fib_variation_order_succ.length_fib_add (hw.trans h₂), hlen,
+    zeckNIZ_fib_variation_order_succ.length_fib_add (show fib k + w - r < fib k by omega)]
   omega
 
 private theorem variation_iterate {r k w : ℕ} (hk : 1 ≤ k) (hr : r < fib (k - 1))

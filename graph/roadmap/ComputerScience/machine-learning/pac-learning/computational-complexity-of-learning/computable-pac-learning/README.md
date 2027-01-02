@@ -24,3 +24,6 @@ Even for these classes, no algorithm decides SCPAC learnability from the index. 
 - [Deciding threshold realizability is equivalent to deciding the cutoffs](decidable-threshold-realizability.md)
 - [The SCPAC indices of the threshold family are exactly REC](threshold-scpac-index-set.md)
 - [A computable threshold family with a Σ⁰₃-complete SCPAC index set](scpac-completeness-for-thresholds.md)
+- [Computable family of binary hypothesis classes](computable-family-of-binary-hypothesis-classes.md) — defines uniform enumeration of codes for nonempty classes.
+- [Finite-stage normal form for PAC learnability](finite-stage-normal-form-for-pac-learnability.md) — expresses learnability as a bound on the sizes of witnessed shattered sets.
+- [Finite c.e. sets encode PAC learnability](finite-ce-sets-encode-pac-learnability.md) — constructs a family that is learnable exactly at the indices of finite sets.

@@ -19,3 +19,4 @@ Give the infinite construction and its self-duality separately from the two nega
 
 - OpenAI, [scope note of the challenge](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/185.md).
 - N. Bowler and J. Carmesin, *Matroid intersection, base packing and base covering for infinite matroids*, [arXiv:1202.3409v2](https://arxiv.org/abs/1202.3409v2) (2012), Conjecture 1.2, p. 3, the packing/covering conjecture: "For any family of matroids $(M_k \mid k \in K)$ on the same ground set $E$, the ground set admits a partition $E = P \,\dot\cup\, C$ such that $(M_k \restriction P \mid k \in K)$ has a packing and $(M_k.C \mid k \in K)$ has a covering."
+- One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read, so we have not checked the statement against it.

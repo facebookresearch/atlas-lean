@@ -54,13 +54,8 @@ public theorem setOf_isSPerfect_neg_one_infinite (m : ℕ) (hm : 1 ≤ m) :
   set β := (m + 1).factorization 2
   set b := (m + 1) / 2 ^ β
   have hm1 : m + 1 ≠ 0 := by omega
-  have hpow_dvd : 2 ^ β ∣ m + 1 := Nat.ordProj_dvd (m + 1) 2
-  have hm_eq : 2 ^ β * b = m + 1 := Nat.mul_div_cancel' hpow_dvd
-  have hb_ne : b ≠ 0 := by
-    intro hb0
-    rw [hb0, mul_zero] at hm_eq
-    exact hm1 hm_eq.symm
-  have hb_pos : 0 < b := Nat.pos_of_ne_zero hb_ne
+  have hm_eq : 2 ^ β * b = m + 1 := Nat.ordProj_mul_ordCompl_eq_self (m + 1) 2
+  have hb_pos : 0 < b := Nat.ordCompl_pos 2 hm1
   have hnot_two : ¬ 2 ∣ b := Nat.not_dvd_ordCompl Nat.prime_two hm1
   have hcop2b : Nat.Coprime 2 b := (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr hnot_two
   set α := (β + 1) * b.totient
@@ -112,31 +107,34 @@ public theorem setOf_isSPerfect_neg_one_infinite (m : ℕ) (hm : 1 ≤ m) :
   · have h2k : 1 ≤ 2 ^ k := Nat.one_le_two_pow
     exact lt_of_lt_of_le hpN (Nat.le_mul_of_pos_left p h2k)
 
-private theorem isSPerfect_neg_one_one_two_pow_mul_odd_prime {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
-    ∃ k : ℕ, 1 ≤ k ∧ IsSPerfect {-1, 1} ((2 : ℤ) ^ k * (p : ℤ)) := by
+private theorem signed_target_of_mod_four {p k : ℕ} (hk : 2 ≤ k) (hsize : 2 * p ≤ 2 ^ k)
+    {T : ℤ} (hlo : 0 ≤ T) (hhi : T ≤ 3 * p - 1) (hmod : T ≡ 2 [ZMOD 4]) :
+    IsSignedPowTwoSum 1 1 k T := by
+  rw [isSignedPowTwoSum_iff 1 1 k le_rfl (by omega)]
+  simp only [show k - 1 + 1 = k by omega, pow_one, Nat.cast_one, mul_one]
+  have hbound : (2 * p : ℤ) ≤ 2 ^ k := by exact_mod_cast hsize
+  refine ⟨by omega, by omega, ?_⟩
+  rw [show (2 : ℤ) * (1 + 1) = 4 by norm_num]
+  refine hmod.trans ?_
+  have h4 : (4 : ℤ) ∣ 2 ^ k := by exact_mod_cast (Nat.pow_dvd_pow 2 hk)
+  obtain ⟨q, hq⟩ := h4
+  exact Int.modEq_iff_dvd.mpr ⟨-2 * q, by linarith⟩
+
+private theorem odd_prime_not_dvd_two_pow {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (j : ℕ) :
+    ¬ p ∣ 2 ^ j :=
+  hp.coprime_iff_not_dvd.mp (((Nat.coprime_primes hp Nat.prime_two).mpr hp2).pow_right j)
+
+-- Assign ε to p and +1 to the other multiples of p. The pure powers of two
+-- must then supply the remaining target (2 - ε) * p - 1.
+private theorem isSPerfect_of_signed_target {p k : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
+    (hk : 1 ≤ k) {ε : ℤ} (hε : ε ∈ ({-1, 1} : Set ℤ))
+    (hT : IsSignedPowTwoSum 1 1 k ((2 - ε) * p - 1)) :
+    IsSPerfect {-1, 1} ((2 : ℤ) ^ k * (p : ℤ)) := by
   have hp_ge3 : 3 ≤ p := by
     have := hp.two_le
     omega
-  have hp_odd : p % 2 = 1 := Nat.odd_iff.mp (hp.odd_of_ne_two hp2)
-  set k := 2 * p + 2
-  have hk2 : 2 ≤ k := by omega
-  have h2k_gt : 2 * p ≤ 2 ^ k := by
-    have hlt : k < 2 ^ k := Nat.lt_two_pow_self
-    omega
-  have hN_gt1 : 1 < (((2 : ℤ) ^ k * (p : ℤ)).natAbs) := by
-    have hnat : ((2 : ℤ) ^ k * (p : ℤ)).natAbs = 2 ^ k * p := by
-      rw [show (2 : ℤ) ^ k * (p : ℤ) = ((2 ^ k * p : ℕ) : ℤ) by push_cast; rfl, Int.natAbs_natCast]
-    rw [hnat]
-    have : 1 ≤ 2 ^ k := Nat.one_le_two_pow
-    nlinarith
-  have hmod_neg : -(2 : ℤ) * (2 ^ k - 1) ≡ 2 [ZMOD 4] := by
-    have h4 : (4 : ℤ) ∣ 2 ^ k := by
-      have : 2 ^ 2 ∣ 2 ^ k := Nat.pow_dvd_pow 2 hk2
-      exact_mod_cast this
-    obtain ⟨q, hq⟩ := h4
-    apply Int.modEq_iff_dvd.mpr
-    refine ⟨2 * q, ?_⟩
-    linarith
+  have hnat : ((2 : ℤ) ^ k * (p : ℤ)).natAbs = 2 ^ k * p := by
+    rw [show (2 : ℤ) ^ k * (p : ℤ) = ((2 ^ k * p : ℕ) : ℤ) by push_cast; rfl, Int.natAbs_natCast]
   let S1 := (Finset.Icc 1 k).image (fun j => 2 ^ j)
   let S2 := (Finset.range k).image (fun j => 2 ^ j * p)
   have hdisj : Disjoint S1 S2 := by
@@ -145,8 +143,7 @@ private theorem isSPerfect_neg_one_one_two_pow_mul_odd_prime {p : ℕ} (hp : p.P
     rw [Finset.mem_image] at hd1 hd2
     obtain ⟨j₁, _, rfl⟩ := hd1
     obtain ⟨j₂, _, hEq⟩ := hd2
-    have hp_dvd : p ∣ 2 ^ j₁ := ⟨2 ^ j₂, by linarith⟩
-    exact hp2 ((Nat.prime_two.dvd_iff_eq hp.ne_one).mp (hp.dvd_of_dvd_pow hp_dvd)).symm
+    exact odd_prime_not_dvd_two_pow hp hp2 j₁ ⟨2 ^ j₂, by linarith⟩
   have hpart : (2 ^ k * p).properDivisors.erase 1 = S1 ∪ S2 := by
     ext d
     simp only [Finset.mem_erase, Nat.mem_properDivisors, Finset.mem_union, S1, S2,
@@ -182,175 +179,62 @@ private theorem isSPerfect_neg_one_one_two_pow_mul_odd_prime {p : ℕ} (hp : p.P
         · have : 1 ≤ 2 ^ j := Nat.one_le_two_pow
           nlinarith
         · exact Nat.mul_lt_mul_of_pos_right (Nat.pow_lt_pow_right (by norm_num) hjlt) hp.pos
-  -- Choose target `T` (either `p - 1` or `3 * p - 1`) with `T ≡ 2 [ZMOD 4]`.
-  by_cases hmod4 : p % 4 = 3
-  · have hT_sum : IsSignedPowTwoSum 1 1 k ((p : ℤ) - 1) := by
-      rw [isSignedPowTwoSum_iff 1 1 k le_rfl (by omega)]
-      have hk_sub : k - 1 + 1 = k := by omega
-      simp only [hk_sub, pow_one, Nat.cast_one, mul_one]
-      refine ⟨?_, ?_, ?_⟩
-      · have : (2 * p : ℤ) ≤ 2 ^ k := by exact_mod_cast h2k_gt
-        linarith
-      · have : (2 * p : ℤ) ≤ 2 ^ k := by exact_mod_cast h2k_gt
-        linarith
-      · have hmod4_eq : (2 : ℤ) * (1 + 1) = 4 := by norm_num
-        rw [hmod4_eq]
-        refine Int.ModEq.trans ?_ hmod_neg.symm
-        apply Int.modEq_iff_dvd.mpr
-        refine ⟨-((p / 4 : ℕ) : ℤ), ?_⟩
-        have hdiv : p = 4 * (p / 4) + 3 := by omega
-        have hdivZ : (p : ℤ) = 4 * (p / 4 : ℕ) + 3 := by exact_mod_cast hdiv
-        linarith
-    obtain ⟨μ, hμ_mem, hμ_sum⟩ := hT_sum
-    refine ⟨k, by omega, hN_gt1, fun d => if p ∣ d then 1 else μ (d.factorization 2), ?_, ?_⟩
-    · intro d hd
-      by_cases hpd : p ∣ d
-      · simp [hpd]
-      · simp only [hpd, ite_false]
-        rw [Finset.mem_erase, Nat.mem_properDivisors] at hd
-        have hnat : ((2 : ℤ) ^ k * (p : ℤ)).natAbs = 2 ^ k * p := by
-          rw [show (2 : ℤ) ^ k * (p : ℤ) = ((2 ^ k * p : ℕ) : ℤ) by push_cast; rfl,
-            Int.natAbs_natCast]
-        rw [hnat] at hd
-        have hcop_dp : Nat.Coprime d p := (Nat.Prime.coprime_iff_not_dvd hp).mpr hpd |>.symm
-        have hd_pow2 : d ∣ 2 ^ k := hcop_dp.dvd_of_dvd_mul_right hd.2.1
-        obtain ⟨j, hjk, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hd_pow2
-        have hj1 : 1 ≤ j := by
-          rcases Nat.eq_zero_or_pos j with rfl | hj
-          · exact absurd rfl hd.1
-          · exact hj
-        have hfac : (2 ^ j).factorization 2 = j := by
-          simp [Nat.Prime.factorization_pow Nat.prime_two]
-        rw [hfac]
-        have hm := hμ_mem j (Finset.mem_Icc.mpr ⟨hj1, hjk⟩)
-        simpa using hm
-    · have hnat : ((2 : ℤ) ^ k * (p : ℤ)).natAbs = 2 ^ k * p := by
-        rw [show (2 : ℤ) ^ k * (p : ℤ) = ((2 ^ k * p : ℕ) : ℤ) by push_cast; rfl,
-          Int.natAbs_natCast]
-      rw [hnat]
-      rw [hpart, Finset.sum_union hdisj]
-      have hsum1 : ∑ d ∈ S1, (if p ∣ d then (1 : ℤ) else μ (d.factorization 2)) * (d : ℤ) =
-          (p : ℤ) - 1 := by
-        rw [Finset.sum_image (fun a _ b _ h => Nat.pow_right_injective (by norm_num) h)]
-        rw [hμ_sum]
-        refine Finset.sum_congr rfl fun j _ => ?_
-        have hnp : ¬ p ∣ 2 ^ j := fun h =>
-          hp2 ((Nat.prime_two.dvd_iff_eq hp.ne_one).mp (hp.dvd_of_dvd_pow h)).symm
-        simp [hnp, Nat.Prime.factorization_pow Nat.prime_two]
-      have hsum2 : ∑ d ∈ S2, (if p ∣ d then (1 : ℤ) else μ (d.factorization 2)) * (d : ℤ) =
-          (p : ℤ) * ((2 : ℤ) ^ k - 1) := by
-        rw [Finset.sum_image (fun a _ b _ h =>
-          Nat.pow_right_injective (by norm_num) (Nat.eq_of_mul_eq_mul_right hp.pos h))]
-        have hterm : ∀ j ∈ Finset.range k,
-            (if p ∣ 2 ^ j * p then (1 : ℤ) else μ ((2 ^ j * p).factorization 2)) *
-              ((2 ^ j * p : ℕ) : ℤ) = (p : ℤ) * (2 : ℤ) ^ j := by
-          intro j _
-          rw [ite_eq_left (dvd_mul_left p _)]
-          push_cast
-          ring
-        rw [Finset.sum_congr rfl hterm, ← Finset.mul_sum]
-        have hgeom : ∑ j ∈ Finset.range k, (2 : ℤ) ^ j = (2 : ℤ) ^ k - 1 := by
-          have := geom_sum_mul (2 : ℤ) k
-          linarith
-        rw [hgeom]
-      rw [hsum1, hsum2]
+  obtain ⟨μ, hμ_mem, hμ_sum⟩ := hT
+  let w (d : ℕ) := if p ∣ d then (if d = p then ε else 1) else μ (d.factorization 2)
+  have hw1 (j : ℕ) : w (2 ^ j) = μ j := by
+    simp [w, odd_prime_not_dvd_two_pow hp hp2 j, Nat.Prime.factorization_pow Nat.prime_two]
+  have hinj : Function.Injective (fun j : ℕ => 2 ^ j * p) := fun _ _ h =>
+    Nat.pow_right_injective (by norm_num) (Nat.eq_of_mul_eq_mul_right hp.pos h)
+  have hw2 (j : ℕ) : w (2 ^ j * p) = if j = 0 then ε else 1 := by
+    have heq : 2 ^ j * p = p ↔ j = 0 := by simpa using hinj.eq_iff (a := j) (b := 0)
+    simp only [w, ite_eq_left (dvd_mul_left p _), heq]
+  rw [isSPerfect_iff, hnat, hpart]
+  refine ⟨hp.one_lt.trans_le (Nat.le_mul_of_pos_left _ Nat.one_le_two_pow), w, ?_, ?_⟩
+  · intro d hd
+    rcases Finset.mem_union.mp hd with hd | hd
+    · obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hd
+      rw [hw1]
+      simpa using hμ_mem j hj
+    · obtain ⟨j, _, rfl⟩ := Finset.mem_image.mp hd
+      rw [hw2]
+      split
+      · exact hε
+      · simp
+  have hsum1 : ∑ d ∈ S1, w d * (d : ℤ) = (2 - ε) * p - 1 := by
+    rw [Finset.sum_image (fun a _ b _ h => Nat.pow_right_injective (by norm_num) h), hμ_sum]
+    simp only [hw1, Nat.cast_pow, Nat.cast_ofNat]
+  have hsum2 : ∑ d ∈ S2, w d * (d : ℤ) = ε * p + p * ((2 : ℤ) ^ k - 2) := by
+    have h0 : 0 ∈ Finset.range k := Finset.mem_range.mpr hk
+    rw [Finset.sum_image hinj.injOn, ← Finset.add_sum_erase _ _ h0, hw2, ite_eq_left rfl]
+    have hrest : ∀ j ∈ (Finset.range k).erase 0,
+        w (2 ^ j * p) * ((2 ^ j * p : ℕ) : ℤ) = (p : ℤ) * 2 ^ j := by
+      intro j hj
+      rw [hw2, ite_eq_right (Finset.mem_erase.mp hj).1]
+      push_cast
       ring
-  · have hmod4' : p % 4 = 1 := by omega
-    have hT_sum : IsSignedPowTwoSum 1 1 k (3 * (p : ℤ) - 1) := by
-      rw [isSignedPowTwoSum_iff 1 1 k le_rfl (by omega)]
-      have hk_sub : k - 1 + 1 = k := by omega
-      simp only [hk_sub, pow_one, Nat.cast_one, mul_one]
-      refine ⟨?_, ?_, ?_⟩
-      · have : (2 * p : ℤ) ≤ 2 ^ k := by exact_mod_cast h2k_gt
-        linarith
-      · have : (2 * p : ℤ) ≤ 2 ^ k := by exact_mod_cast h2k_gt
-        linarith
-      · have hmod4_eq : (2 : ℤ) * (1 + 1) = 4 := by norm_num
-        rw [hmod4_eq]
-        refine Int.ModEq.trans ?_ hmod_neg.symm
-        apply Int.modEq_iff_dvd.mpr
-        refine ⟨-(3 * (p / 4 : ℕ) : ℤ), ?_⟩
-        have hdiv : p = 4 * (p / 4) + 1 := by omega
-        have hdivZ : (p : ℤ) = 4 * (p / 4 : ℕ) + 1 := by exact_mod_cast hdiv
-        linarith
-    obtain ⟨μ, hμ_mem, hμ_sum⟩ := hT_sum
-    refine ⟨k, by omega, hN_gt1,
-      fun d => if d = p then -1 else if p ∣ d then 1 else μ (d.factorization 2), ?_, ?_⟩
-    · intro d hd
-      by_cases hdp : d = p
-      · simp [hdp]
-      · by_cases hpd : p ∣ d
-        · simp [hdp, hpd]
-        · simp only [hdp, hpd, ite_false]
-          rw [Finset.mem_erase, Nat.mem_properDivisors] at hd
-          have hnat : ((2 : ℤ) ^ k * (p : ℤ)).natAbs = 2 ^ k * p := by
-            rw [show (2 : ℤ) ^ k * (p : ℤ) = ((2 ^ k * p : ℕ) : ℤ) by push_cast; rfl,
-              Int.natAbs_natCast]
-          rw [hnat] at hd
-          have hcop_dp : Nat.Coprime d p := (Nat.Prime.coprime_iff_not_dvd hp).mpr hpd |>.symm
-          have hd_pow2 : d ∣ 2 ^ k := hcop_dp.dvd_of_dvd_mul_right hd.2.1
-          obtain ⟨j, hjk, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hd_pow2
-          have hj1 : 1 ≤ j := by
-            rcases Nat.eq_zero_or_pos j with rfl | hj
-            · exact absurd rfl hd.1
-            · exact hj
-          have hfac : (2 ^ j).factorization 2 = j := by
-            simp [Nat.Prime.factorization_pow Nat.prime_two]
-          rw [hfac]
-          have hm := hμ_mem j (Finset.mem_Icc.mpr ⟨hj1, hjk⟩)
-          simpa using hm
-    · have hnat : ((2 : ℤ) ^ k * (p : ℤ)).natAbs = 2 ^ k * p := by
-        rw [show (2 : ℤ) ^ k * (p : ℤ) = ((2 ^ k * p : ℕ) : ℤ) by push_cast; rfl,
-          Int.natAbs_natCast]
-      rw [hnat]
-      rw [hpart, Finset.sum_union hdisj]
-      have hsum1 : ∑ d ∈ S1,
-          (if d = p then (-1 : ℤ) else if p ∣ d then 1 else μ (d.factorization 2)) * (d : ℤ) =
-          3 * (p : ℤ) - 1 := by
-        rw [Finset.sum_image (fun a _ b _ h => Nat.pow_right_injective (by norm_num) h)]
-        rw [hμ_sum]
-        refine Finset.sum_congr rfl fun j _ => ?_
-        have hnp : ¬ p ∣ 2 ^ j := fun h =>
-          hp2 ((Nat.prime_two.dvd_iff_eq hp.ne_one).mp (hp.dvd_of_dvd_pow h)).symm
-        have hne : 2 ^ j ≠ p := fun h => hnp (h ▸ dvd_refl p)
-        simp [hne, hnp, Nat.Prime.factorization_pow Nat.prime_two]
-      have hsum2 : ∑ d ∈ S2,
-          (if d = p then (-1 : ℤ) else if p ∣ d then 1 else μ (d.factorization 2)) * (d : ℤ) =
-          (p : ℤ) * ((2 : ℤ) ^ k - 3) := by
-        rw [Finset.sum_image (fun a _ b _ h =>
-          Nat.pow_right_injective (by norm_num) (Nat.eq_of_mul_eq_mul_right hp.pos h))]
-        have h0mem : (0 : ℕ) ∈ Finset.range k := Finset.mem_range.mpr (by omega)
-        rw [← Finset.add_sum_erase _ _ h0mem]
-        have h0val : (if 2 ^ 0 * p = p then (-1 : ℤ) else if p ∣ 2 ^ 0 * p then 1 else
-            μ ((2 ^ 0 * p).factorization 2)) * ((2 ^ 0 * p : ℕ) : ℤ) = -(p : ℤ) := by
-          simp
-        rw [h0val]
-        have hrest : ∀ j ∈ (Finset.range k).erase 0,
-            (if 2 ^ j * p = p then (-1 : ℤ) else if p ∣ 2 ^ j * p then 1 else
-              μ ((2 ^ j * p).factorization 2)) * ((2 ^ j * p : ℕ) : ℤ) = (p : ℤ) * (2 : ℤ) ^ j := by
-          intro j hj
-          have hj0 : j ≠ 0 := (Finset.mem_erase.mp hj).1
-          have hne : 2 ^ j * p ≠ p := by
-            intro heq
-            have hj1 : 1 ≤ j := Nat.pos_of_ne_zero hj0
-            have h2j : 2 ≤ 2 ^ j :=
-              le_trans (by norm_num) (Nat.pow_le_pow_right (by norm_num) hj1)
-            nlinarith [hp.pos]
-          rw [ite_eq_right hne, ite_eq_left (dvd_mul_left p _)]
-          push_cast
-          ring
-        rw [Finset.sum_congr rfl hrest, ← Finset.mul_sum]
-        have hgeom : ∑ j ∈ (Finset.range k).erase 0, (2 : ℤ) ^ j = (2 : ℤ) ^ k - 2 := by
-          have hall : ∑ j ∈ Finset.range k, (2 : ℤ) ^ j = (2 : ℤ) ^ k - 1 := by
-            have := geom_sum_mul (2 : ℤ) k
-            linarith
-          have hsplit := Finset.add_sum_erase (Finset.range k) (fun j => (2 : ℤ) ^ j) h0mem
-          simp only [pow_zero] at hsplit
-          linarith
-        rw [hgeom]
-        ring
-      rw [hsum1, hsum2]
-      ring
+    rw [Finset.sum_congr rfl hrest, ← Finset.mul_sum]
+    have hgeom : ∑ j ∈ (Finset.range k).erase 0, (2 : ℤ) ^ j = (2 : ℤ) ^ k - 2 := by
+      have h := geom_sum_mul (2 : ℤ) k
+      rw [← Finset.add_sum_erase _ _ h0, pow_zero] at h
+      linarith
+    rw [hgeom, pow_zero, one_mul]
+  rw [Finset.sum_union hdisj, hsum1, hsum2]
+  ring
+
+private theorem isSPerfect_neg_one_one_two_pow_mul_odd_prime {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
+    ∃ k : ℕ, 1 ≤ k ∧ IsSPerfect {-1, 1} ((2 : ℤ) ^ k * (p : ℤ)) := by
+  have hp_odd : p % 2 = 1 := Nat.odd_iff.mp (hp.odd_of_ne_two hp2)
+  set k := 2 * p + 2
+  have hk : 2 ≤ k := by omega
+  have hsize : 2 * p ≤ 2 ^ k := by
+    have : k < 2 ^ k := Nat.lt_two_pow_self
+    omega
+  refine ⟨k, by omega, ?_⟩
+  -- Choose the sign of p so the remaining target is 2 modulo 4.
+  refine isSPerfect_of_signed_target hp hp2 (by omega)
+    (ε := if p % 4 = 3 then 1 else -1) (by split <;> simp) ?_
+  apply signed_target_of_mod_four hk hsize
+  all_goals split <;> norm_num [Int.ModEq] <;> omega
 
 private theorem isSPerfect_neg_one_one_mul_coprime {n : ℤ} {m : ℕ} (hm : 1 ≤ m)
     (hcop : Nat.Coprime n.natAbs m) (hsp : IsSPerfect {-1, 1} n) :
@@ -365,13 +249,9 @@ private theorem isSPerfect_neg_one_one_mul_coprime {n : ℤ} {m : ℕ} (hm : 1 �
       set e := m.factorization q
       have he_pos : 1 ≤ e :=
         Nat.Prime.factorization_pos_of_dvd hq_prime (by omega) hq_dvd
-      have hqe_dvd : q ^ e ∣ m := Nat.ordProj_dvd m q
       set m' := m / q ^ e
-      have hm_eq : q ^ e * m' = m := Nat.mul_div_cancel' hqe_dvd
-      have hm'_pos : 1 ≤ m' := by
-        by_cases h0 : m' = 0
-        · rw [h0, mul_zero] at hm_eq; omega
-        · exact Nat.pos_of_ne_zero h0
+      have hm_eq : q ^ e * m' = m := Nat.ordProj_mul_ordCompl_eq_self m q
+      have hm'_pos : 1 ≤ m' := Nat.ordCompl_pos q (Nat.ne_of_gt hm)
       have hm'_lt : m' < m := by
         have hqe_gt1 : 1 < q ^ e := one_lt_pow₀ hq_prime.one_lt (by omega)
         nlinarith
@@ -497,18 +377,12 @@ public theorem isSPerfect_neg_one_one_two_pow_mul_iff :
     have he_odd : Odd e := hp_odd_exp
     rcases he_odd with ⟨r, hr⟩
     set d' := d / p ^ e
-    have hpe_dvd : p ^ e ∣ d := Nat.ordProj_dvd d p
-    have hd_eq : p ^ e * d' = d := Nat.mul_div_cancel' hpe_dvd
-    have hd'_pos : 1 ≤ d' := by
-      by_cases h0 : d' = 0
-      · rw [h0, mul_zero] at hd_eq; omega
-      · exact Nat.pos_of_ne_zero h0
+    have hd_eq : p ^ e * d' = d := Nat.ordProj_mul_ordCompl_eq_self d p
+    have hd'_pos : 1 ≤ d' := Nat.ordCompl_pos p hd_pos.ne'
     have hp_not_dvd_d' : ¬ p ∣ d' := Nat.not_dvd_ordCompl hp hd_pos.ne'
     obtain ⟨k₀, hk₀_pos, hsp_base⟩ := isSPerfect_neg_one_one_two_pow_mul_odd_prime hp hp2
     have hpn : ¬ (p : ℤ) ∣ (2 : ℤ) ^ k₀ := by
-      intro h
-      have hnat : p ∣ 2 ^ k₀ := Int.ofNat_dvd.mp h
-      exact hp2 ((Nat.prime_two.dvd_iff_eq hp.ne_one).mp (hp.dvd_of_dvd_pow hnat)).symm
+      exact_mod_cast odd_prime_not_dvd_two_pow hp hp2 k₀
     have hsp_pe : IsSPerfect {-1, 1} ((2 : ℤ) ^ k₀ * (p : ℤ) ^ e) := by
       have h := (isSPerfect_neg_one_one_mul_prime_pow ((2 : ℤ) ^ k₀) p hp hpn).2
         hsp_base (r + 1) (by omega)
@@ -554,11 +428,8 @@ public theorem isSPerfect_neg_one_one_two_pow_mul_iff :
       · exact h
     set a := r.factorization 2
     set r₀ := r / 2 ^ a
-    have hr_eq : 2 ^ a * r₀ = r := Nat.mul_div_cancel' (Nat.ordProj_dvd r 2)
-    have hr₀_pos : 1 ≤ r₀ := by
-      by_cases h0 : r₀ = 0
-      · rw [h0, mul_zero] at hr_eq; omega
-      · exact Nat.pos_of_ne_zero h0
+    have hr_eq : 2 ^ a * r₀ = r := Nat.ordProj_mul_ordCompl_eq_self r 2
+    have hr₀_pos : 1 ≤ r₀ := Nat.ordCompl_pos 2 (Nat.ne_of_gt hr_pos)
     have hr₀_odd : Odd r₀ := by
       have hnot2 : ¬ 2 ∣ r₀ := Nat.not_dvd_ordCompl Nat.prime_two (by omega)
       exact Nat.odd_iff.mpr (by omega)

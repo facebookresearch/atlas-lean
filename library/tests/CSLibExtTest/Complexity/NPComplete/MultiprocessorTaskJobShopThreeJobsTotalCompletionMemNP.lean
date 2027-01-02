@@ -23,13 +23,13 @@ together with the rows `(j, k, s)` of start times.
 namespace MetaMathlibExt.Complexity.NPComplete.MultiprocessorTaskJobShopThreeJobsTotalCompletion
 
 open MultiPurposeJobShopThreeJobs (MPMJobShopInstance)
-open MetaMathlibExt.BitstringEncoding (bitEncode)
+open MetaMathlibExt.BitstringEncoding (bitDecode delimit)
 
-private def instanceBits : List Bool := bitEncode
-  ((3, [[(2, [1, 2]), (1, [3])], [(1, [2]), (2, [1, 3])], [(0, [1])]], 8) : MPMJobShopInstance)
+private def shop : MPMJobShopInstance :=
+  (3, [[(2, [1, 2]), (1, [3])], [(1, [2]), (2, [1, 3])], [(0, [1])]], 8)
 
 private def accepts (bounds : List ℕ) (rows : List (ℕ × ℕ × ℕ)) :=
-  verify (instanceBits, bitEncode (bounds, rows))
+  check (shop, bounds, rows)
 
 -- The tight schedule, with the zero-length task inside job zero's first task.
 example : accepts [3, 5, 0] [(0, 0, 0), (0, 1, 2), (1, 0, 2), (1, 1, 3), (2, 0, 0)] = true := by
@@ -43,7 +43,7 @@ example : accepts [3, 5, 1] [(0, 0, 0), (0, 1, 2), (1, 0, 2), (1, 1, 3), (2, 0, 
 example : accepts [2, 5, 1] [(0, 0, 0), (0, 1, 2), (1, 0, 2), (1, 1, 3), (2, 0, 0)] = false := by
   decide +kernel
 
--- Dropping the row of job one's second task breaks the successor check.
+-- Dropping the row of job one's second task leaves that task uncovered.
 example : accepts [3, 5, 0] [(0, 0, 0), (0, 1, 2), (1, 0, 2), (2, 0, 0)] = false := by
   decide +kernel
 
@@ -55,7 +55,8 @@ example : accepts [3, 5, 0] [(0, 0, 0), (0, 1, 2), (1, 0, 1), (1, 1, 3), (2, 0, 
 example : accepts [3, 5, 0] [(0, 0, 0), (0, 1, 1), (1, 0, 2), (1, 1, 3), (2, 0, 0)] = false := by
   decide +kernel
 
-example : verify ([true], []) = false := by decide
+-- The shared verifier rejects a malformed instance before running the decoded check.
+example : (bitDecode (delimit [true] ++ [])).elim false check = false := by decide
 
 example : multiprocessorTaskJobShopThreeJobsTotalCompletionDec ∈ Cslib.Complexity.NP :=
   multiprocessorTaskJobShopThreeJobsTotalCompletion_mem_NP

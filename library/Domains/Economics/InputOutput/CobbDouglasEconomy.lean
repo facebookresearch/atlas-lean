@@ -55,8 +55,8 @@ in the coefficient of variation is Lean's `1/0 = 0`; with no sectors, the averag
 
 ## References
 
-* D. Acemoglu, V. M. Carvalho, A. Ozdaglar and A. Tahbaz-Salehi, "The network origins of
-  aggregate fluctuations", Econometrica 80 (2012), 1977–2016.
+* [D. Acemoglu, V. M. Carvalho, A. Ozdaglar and A. Tahbaz-Salehi, *The network origins of
+  aggregate fluctuations*][acemoglu2012network]
 -/
 
 @[expose] public section
@@ -71,28 +71,31 @@ every row sum equal to one, $\sum_{j} w_{ij} = 1$, independent sectoral producti
 $z_i = e^{\varepsilon_i}$, where $\varepsilon_i$ has the probability distribution $F_i$, and a
 normalization constant $A > 0$. A representative household supplies one unit of labor inelastically
 and has utility $A \prod_{i} c_i^{1/n}$ over consumption. Sector $i$ is competitive and produces
-$$x_i = z_i^{\alpha}\, \ell_i^{\alpha} \prod_{j} x_{ij}^{(1-\alpha) w_{ij}}$$
-from labor $\ell_i \ge 0$ and quantities $x_{ij} \ge 0$ of the goods $j$; $w_{ij}$ is the share of
-good $j$ in sector $i$'s intermediate inputs.
 
-Source: introduced here, for the economy of D. Acemoglu, V. M. Carvalho, A. Ozdaglar and
-A. Tahbaz-Salehi, "The network origins of aggregate fluctuations", Econometrica 80 (2012),
-1977–2016 (read in the published article as posted by Columbia Business School), Section 2,
-equations (1) and (2) and Assumption 1, which is stated there with the sectors numbered
-$1, \dots, n$. -/
+$$x_i = z_i^{\alpha}\, \ell_i^{\alpha} \prod_{j} x_{ij}^{(1-\alpha) w_{ij}}$$
+
+from labor $\ell_i \ge 0$ and quantities $x_{ij} \ge 0$ of the goods $j$; $w_{ij}$ is the share of
+good $j$ in sector $i$'s intermediate inputs. An input $j$ with $w_{ij} = 0$ contributes the factor
+$x_{ij}^{0} = 1$, even when $x_{ij} = 0$. With no sectors, $n = 0$, the empty product makes the
+utility the constant $A$.
+
+Source: introduced here, for the economy of [D. Acemoglu, V. M. Carvalho, A. Ozdaglar and
+A. Tahbaz-Salehi, *The network origins of aggregate fluctuations* (§2, equations (1) and (2) and
+Assumption 1)][acemoglu2012network], which is stated there with the sectors numbered $1, \dots, n$.
+-/
 structure Economy (ι : Type*) [Fintype ι] where
-  -- The labor share `α`.
+  /-- The labor share `α`. -/
   α : ℝ
   α_pos : 0 < α
   α_lt_one : α < 1
-  -- The input–output matrix `W`.
+  /-- The input–output matrix `W`. -/
   W : Matrix ι ι ℝ
   W_nonneg : ∀ i j, 0 ≤ W i j
   rowSum_eq_one : ∀ i, ∑ j, W i j = 1
-  -- The law `Fᵢ` of the log shock `εᵢ` of sector `i`.
+  /-- The law `Fᵢ` of the log shock `εᵢ` of sector `i`. -/
   F : ι → Measure ℝ
   isProbabilityMeasure_F : ∀ i, IsProbabilityMeasure (F i)
-  -- The normalization constant `A` of the household's utility.
+  /-- The normalization constant `A` of the household's utility. -/
   A : ℝ
   A_pos : 0 < A
 
@@ -109,9 +112,8 @@ shocks $\varepsilon_i = \log z_i$ of the sectors are independent and $\varepsilo
 distribution $F_i$: the vector $\varepsilon = (\varepsilon_i)_i$ has the product law
 $\bigotimes_i F_i$.
 
-Source: introduced here, for the shocks of D. Acemoglu, V. M. Carvalho, A. Ozdaglar and
-A. Tahbaz-Salehi, "The network origins of aggregate fluctuations", Econometrica 80 (2012),
-1977–2016 (read in the published article as posted by Columbia Business School), Section 2, which
+Source: introduced here, for the shocks of [D. Acemoglu, V. M. Carvalho, A. Ozdaglar and
+A. Tahbaz-Salehi, *The network origins of aggregate fluctuations* (§2)][acemoglu2012network], which
 are stated there as independent shocks $z_i$ whose logarithms have the distributions $F_i$. -/
 noncomputable def shockLaw : Measure (ι → ℝ) := Measure.pi E.F
 
@@ -147,10 +149,13 @@ $c_i$ and quantities $\ell_i, x_i, x_{ij}$ such that:
   over all $\ell \ge 0$ and $y_j \ge 0$;
 - markets clear: $c_i + \sum_j x_{ji} = x_i$ for every $i$ and $\sum_i \ell_i = 1$.
 
-Source: introduced here, for the competitive equilibrium of D. Acemoglu, V. M. Carvalho,
-A. Ozdaglar and A. Tahbaz-Salehi, "The network origins of aggregate fluctuations", Econometrica 80
-(2012), 1977–2016 (read in the published article as posted by Columbia Business School),
-Appendix A, which is stated there without the household's budget. -/
+In the technology, an input $j$ with $w_{ij} = 0$ contributes the factor $x_{ij}^{0} = 1$, even
+when $x_{ij} = 0$. With no sectors the labor market cannot clear, since then
+$\sum_i \ell_i = 0 \ne 1$, so there is no competitive equilibrium.
+
+Source: introduced here, for the competitive equilibrium of [D. Acemoglu, V. M. Carvalho,
+A. Ozdaglar and A. Tahbaz-Salehi, *The network origins of aggregate fluctuations*
+(Appendix A)][acemoglu2012network], which is stated there without the household's budget. -/
 def IsCompetitiveEquilibrium (ε p : ι → ℝ) (h : ℝ) (c l x : ι → ℝ) (X : Matrix ι ι ℝ) : Prop :=
   Economics.Consumer.IsMarshallianDemand E.utility {c' | ∀ i, 0 ≤ c' i} p
       (h + ∑ i, E.profit ε p h i (l i) (X i)) c ∧
@@ -160,40 +165,42 @@ def IsCompetitiveEquilibrium (ε p : ι → ℝ) (h : ℝ) (c l x : ι → ℝ) 
 /-- **Degree of a sector.** If $w_{ji}$ is sector $j$'s input share for good $i$, then the
 *degree* of sector $i$ is $d_i = \sum_j w_{ji}$, including the term $j=i$.
 
-Source: D. Acemoglu, V. M. Carvalho, A. Ozdaglar and A. Tahbaz-Salehi, "The network origins of
-aggregate fluctuations", Econometrica 80 (2012), 1977–2016 (read in the published article as
-posted by Columbia Business School), Section 2, p. 1985. -/
+Source: [D. Acemoglu, V. M. Carvalho, A. Ozdaglar and A. Tahbaz-Salehi, *The network origins of
+aggregate fluctuations* (§2, p. 1985)][acemoglu2012network]. -/
 def degree (i : ι) : ℝ := ∑ j, E.W j i
 
 /-- **Average degree.** The *average degree* of an economy with $n$ sectors is
 $\bar d = \frac1n \sum_{i} d_i$, where $d_i = \sum_j w_{ji}$ is the degree of sector $i$. With no
 sectors, $n = 0$, it is read as $0/0 = 0$.
 
-Source: D. Acemoglu, V. M. Carvalho, A. Ozdaglar and A. Tahbaz-Salehi, "The network origins of
-aggregate fluctuations", Econometrica 80 (2012), 1977–2016 (read in the published article as
-posted by Columbia Business School), Section 3.3, Definition 1. -/
+Source: [D. Acemoglu, V. M. Carvalho, A. Ozdaglar and A. Tahbaz-Salehi, *The network origins of
+aggregate fluctuations* (§3.3, Definition 1)][acemoglu2012network]. -/
 noncomputable def averageDegree : ℝ := (∑ i, E.degree i) / Fintype.card ι
 
 /-- **Coefficient of variation of the degrees.** For an economy with $n$ sectors, degrees
 $d_i = \sum_j w_{ji}$ and average degree $\bar d$, the *coefficient of variation* of the degrees is
+
 $$CV = \frac{1}{\bar d} \Bigl[\frac{1}{n-1} \sum_{i} (d_i - \bar d)^2\Bigr]^{1/2}.$$
+
 For $n = 1$ the factor $\frac{1}{n-1}$ is read as $0$, and with no sectors the factor
 $\frac{1}{\bar d}$ is read as $\frac10 = 0$; in both cases $CV = 0$.
 
-Source: D. Acemoglu, V. M. Carvalho, A. Ozdaglar and A. Tahbaz-Salehi, "The network origins of
-aggregate fluctuations", Econometrica 80 (2012), 1977–2016 (read in the published article as
-posted by Columbia Business School), Section 3.3, Definition 1. -/
+Source: [D. Acemoglu, V. M. Carvalho, A. Ozdaglar and A. Tahbaz-Salehi, *The network origins of
+aggregate fluctuations* (§3.3, Definition 1)][acemoglu2012network]. -/
 noncomputable def coefficientOfVariation : ℝ :=
   1 / E.averageDegree *
     Real.sqrt (1 / ((Fintype.card ι : ℝ) - 1) * ∑ i, (E.degree i - E.averageDegree) ^ 2)
 
 /-- **Influence vector.** For an economy with $n$ sectors, labor share $\alpha$ and input–output
 matrix $W$, the *influence vector* is
+
 $$v = \frac{\alpha}{n} \bigl[I - (1-\alpha) W^{\top}\bigr]^{-1} \mathbf 1.$$
 
-Source: D. Acemoglu, V. M. Carvalho, A. Ozdaglar and A. Tahbaz-Salehi, "The network origins of
-aggregate fluctuations", Econometrica 80 (2012), 1977–2016 (read in the published article as
-posted by Columbia Business School), Section 2, equation (4). -/
+With no sectors, $n = 0$, the factor $\frac{\alpha}{n}$ is read as $\frac{\alpha}{0} = 0$ and $v$ is
+the empty vector.
+
+Source: [D. Acemoglu, V. M. Carvalho, A. Ozdaglar and A. Tahbaz-Salehi, *The network origins of
+aggregate fluctuations* (§2, equation (4), p. 1985)][acemoglu2012network]. -/
 noncomputable def influenceVector [DecidableEq ι] : ι → ℝ :=
   (E.α / Fintype.card ι) • ((1 - (1 - E.α) • E.Wᵀ)⁻¹ *ᵥ fun _ => 1)
 
@@ -201,11 +208,10 @@ noncomputable def influenceVector [DecidableEq ι] : ι → ℝ :=
 $\alpha \in (0, 1)$ and input–output matrix $W$ with nonnegative entries and row sums one, the
 matrix $I - (1-\alpha) W^{\top}$ is invertible.
 
-Source: derived here, for the Leontief inverse in the influence vector of D. Acemoglu,
-V. M. Carvalho, A. Ozdaglar and A. Tahbaz-Salehi, "The network origins of aggregate fluctuations",
-Econometrica 80 (2012), 1977–2016 (read in the published article as posted by Columbia Business
-School), Section 2, equation (4) (p. 1985), which is written there without a statement that it
-exists. -/
+Source: derived here, for the Leontief inverse in the influence vector of [D. Acemoglu,
+V. M. Carvalho, A. Ozdaglar and A. Tahbaz-Salehi, *The network origins of aggregate fluctuations*
+(§2, equation (4), p. 1985)][acemoglu2012network], which is written there without a statement that
+it exists. -/
 theorem isUnit_one_sub_smul_transpose [DecidableEq ι] : IsUnit (1 - (1 - E.α) • E.Wᵀ) := by
   have h : IsUnit (1 - (1 - E.α) • E.W) :=
     MathlibExt.Economics.InputOutput.isUnit_one_sub_of_rowSum_lt_one

@@ -17,10 +17,7 @@ The sums start at $2$, not $1$. The nonzero terms use squarefree moduli: the div
 - [Möbius inversion formula for divisor sums](../../../../NumberTheory/arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/m-bius-inversion-for-arithmetic-functions/mobius-inversion.md)
 - [Möbius function](../../../../NumberTheory/arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md)
 - [Divisibility classes for the coefficient sieve](divisibility-classes.md)
-
-## Expansion
-
-The counting step needs the correspondence between a set of distinct Eisenstein primes and their squarefree product. A prime witness forces a nonzero constant coefficient, so the product of its distinct witnesses is bounded by the height.
+- [Squarefree divisors as products of distinct primes](squarefree-divisors-as-products-of-distinct-primes.md): for the product of the distinct prime witnesses of one polynomial.
 
 ## Sources
 

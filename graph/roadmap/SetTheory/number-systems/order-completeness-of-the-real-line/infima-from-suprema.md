@@ -5,7 +5,7 @@ Let $F$ be an ordered field with the least-upper-bound property. Every nonempty 
 ## Depends on
 
 - [An ordered field](ordered-field.md)
-- [The least-upper-bound property](least-upper-bound-property.md)
+- [The least-upper-bound property](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/has-least-upper-bound-property.md)
 - [Greatest lower bound of a subset](greatest-lower-bound.md)
 
 ## Proof depends on

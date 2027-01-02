@@ -1,8 +1,9 @@
 # The identity simplex represents the relative fundamental class of a simplicial cell
 
 For $n\ge0$, the top simplicial homology of the standard simplex relative to its boundary is
-isomorphic to the coefficient object $R$ in any abelian category with the required coproducts.
-The map from $R$ is represented by the identity simplex with its boundary taken relatively.
+isomorphic to the coefficient object $R$ in any preadditive category with homology and the
+required coproducts; abelian categories with these coproducts are a special case. The map
+from $R$ is represented by the identity simplex with its boundary taken relatively.
 
 ## Sources
 

@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityLucasUStrongFrobeniusOfQEqOneOrNegOne
 import Batteries.Util.ProofWanted
 import Mathlib.Tactic.NormNum.LegendreSymbol
 import Mathlib.Tactic.NormNum.Prime
@@ -24,6 +25,7 @@ public import MathlibExt.NumberTheory.Recurrences.LucasSequenceModThree
 public import MathlibExt.NumberTheory.Recurrences.LucasSequenceModTwo
 public import MathlibExt.NumberTheory.Recurrences.LucasSequenceNegation
 public import MathlibExt.NumberTheory.Recurrences.NondegenerateLucasPair
+public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityExistsIsPrimitivePrimeDivisorLucasUOfDiscrPos
 public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityGcdLucasUTwoMulDivPEqOne
 public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityIsLucasFrobeniusPseudoprimeOfIsEulerLucasPseudoprime
 public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityStrongOddRank
@@ -38,6 +40,8 @@ public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityLucas
 public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityLucasUTwoMulDivIsLucasPseudoprimeOfQEqOneOrNegOne
 public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityLucasRankOfAppearanceEqLcmAndIsSuperPseudoprimeIff
 public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityIsSuperPseudoprimeOfLucasRankOfAppearanceEq
+public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityNatAbsLucasUPrimeCompositeCriteria
+public import MathlibExt.NumberTheory.Recurrences.LucasSequenceDivisibilityInfiniteFrobeniusPseudoprimesModEq
 
 /-! # Divisibility and parity lemmas for Lucas sequences
 
@@ -49,7 +53,8 @@ with `D > 0` is nondegenerate exactly when `P ≠ 0` and `Q ≠ 0`, so "nondegen
 `D > 0`" is the hypothesis pair `L.p ≠ 0`, `0 < L.p ^ 2 - 4 * L.q`. The source's
 `U_{2m}/P` is the integer quotient `lucasU L (2 * m) / L.p`, exact by `P ∣ U_{2m}`.
 
-The later statements use the source's rank of appearance (`lucasRankOfAppearance`), its
+The positive-discriminant primitive divisor theorem is imported from `MathlibExt`. The
+remaining requests use the source's rank of appearance (`lucasRankOfAppearance`), its
 nondegeneracy (the canonical `IsNondegenerateLucasPair L.p L.q`), and its Section 3 pseudoprime
 notions
 (Lucas, second-kind, Dickson, Frobenius, Euler, Euler–Lucas, strong, and super pseudoprimes).
@@ -141,18 +146,6 @@ public theorem isSuperPseudoprime_one_five_nine :
 
 /-! ### Statements -/
 
-/-- **Carmichael's primitive divisor theorem.** Let $P$ and $Q$ be coprime integers forming a
-nondegenerate Lucas pair with discriminant $D = P^2 - 4Q > 0$, and let $(U_n)$ be the Lucas
-sequence $U(P, Q)$. Then for every $n \ge 1$ with $n \notin \{1, 2, 6, 12\}$, the term $U_n$ has
-a primitive prime divisor: a prime $p$ that divides $U_n$ but divides no $U_s$ with $1 \le s < n$.
-
-Source: Lawrence Somer and Michal Křížek, *On Lucas and Frobenius Pseudoprimes*,
-INTEGERS 25 (2025), Article A107, Theorem 4.1 (`integers-2025-A107-thm-4-1`). -/
-public theorem_wanted exists_isPrimitivePrimeDivisor_lucasU_of_discr_pos
-    (L : LucasSequenceParams) (hL : IsNondegenerateLucasPair L.p L.q) (hcop : Int.gcd L.p L.q = 1)
-    (hD : 0 < L.p ^ 2 - 4 * L.q) (n : ℕ) (hn : 1 ≤ n) (hn' : n ∉ ({1, 2, 6, 12} : Finset ℕ)) :
-    ∃ p : ℕ, IntegerSequence.IsPrimitivePrimeDivisor (lucasU L) n p
-
 /-- **Bilu–Hanrot–Voutier theorem for Lucas sequences.** Let $P$ and $Q$ be coprime integers
 forming a nondegenerate Lucas pair, and let $(U_n)$ be the Lucas sequence $U(P, Q)$. Then for
 every $n \ge 1$ with $n \notin \{1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 13, 18, 30\}$, the term $U_n$
@@ -166,62 +159,6 @@ public theorem_wanted exists_isPrimitivePrimeDivisor_lucasU
     (n : ℕ) (hn : 1 ≤ n)
     (hn' : n ∉ ({1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 13, 18, 30} : Finset ℕ)) :
     ∃ p : ℕ, IntegerSequence.IsPrimitivePrimeDivisor (lucasU L) n p
-
-/-- **Rotkiewicz: Frobenius pseudoprimes in arithmetic progressions.** Let $P$ and $Q$ be
-integers forming a nondegenerate Lucas pair with $Q = \pm 1$, and let $a$ and $b$ be coprime
-positive integers. Then infinitely many natural numbers $N \equiv b \pmod a$ are Frobenius
-pseudoprimes with parameters $P$ and $Q$.
-
-Source: Lawrence Somer and Michal Křížek, *On Lucas and Frobenius Pseudoprimes*,
-INTEGERS 25 (2025), Article A107, Theorem 4.6 (`integers-2025-A107-thm-4-6`). -/
-public theorem_wanted infinite_frobenius_pseudoprimes_modEq
-    (L : LucasSequenceParams) (hL : IsNondegenerateLucasPair L.p L.q) (hQ : L.q = 1 ∨ L.q = -1)
-    (a b : ℕ) (ha : 0 < a) (hb : 0 < b) (hab : Nat.Coprime a b) :
-    {N : ℕ | N ≡ b [MOD a] ∧ IsLucasFrobeniusPseudoprime L N}.Infinite
-
-/-- **Compositeness criteria for $|U_p|$.** Let $P$ and $Q$ be coprime integers such that the
-Lucas pair $(P, Q)$ is nondegenerate, let $U_n$ be the Lucas sequence $U(P, Q)$, let
-$D = P^2 - 4Q$, and write $\left(\frac{a}{b}\right)$ for the Jacobi symbol. Call a prime $p$
-admissible if $p \ge 5$ and $\gcd(p, PQD) = 1$. Then the following hold.
-
-First, if $Q$ is the square of an integer and $D > 0$, then for every admissible prime $p$, $|U_p|$
-is greater than $1$, is not prime, and has at least two distinct prime factors.
-
-Second, let $p$ be an admissible prime such that $2p + 1$ is prime and
-$\left(\frac{D}{2p+1}\right) = \left(\frac{Q}{2p+1}\right) = 1$. Then $2p + 1 \mid |U_p|$ if
-$|U_p| > 2p + 1$; and if $D > 0$, then $|U_p| > 2p + 1$ unless $p = 5$, $|P| = 1$ and $Q = -2$.
-
-Third, if $D < 0$, there is a constant $C$ such that $|U_p| > 2p + 1$ for every prime $p \ge C$.
-
-Fourth, let $p$ be an admissible prime such that $2p - 1$ is prime,
-$\left(\frac{D}{2p-1}\right) = -1$ and $\left(\frac{Q}{2p-1}\right) = 1$. Then $2p - 1 \mid |U_p|$
-if $|U_p| > 2p - 1$; and if $D > 0$, then $|U_p| > 2p - 1$ unless $p = 7$, $|P| = 1$ and $Q = -1$.
-
-The source states the bound for $D < 0$ in both parts (ii) and (iii) of Theorem 5.1, as printed
-with $2p + 1$ in each; the third claim above is that bound.
-
-Source: Lawrence Somer and Michal Křížek, *On Lucas and Frobenius Pseudoprimes*,
-INTEGERS 25 (2025), Article A107, Theorem 5.1 (i)–(iii) (`integers-2025-A107-thm-5-1`). -/
-public theorem_wanted natAbs_lucasU_prime_composite_criteria
-    (L : LucasSequenceParams) (hL : IsNondegenerateLucasPair L.p L.q) (hcop : Int.gcd L.p L.q = 1) :
-    (∀ p : ℕ, p.Prime → 5 ≤ p → Int.gcd p (L.p * L.q * (L.p ^ 2 - 4 * L.q)) = 1 →
-      (∃ c : ℤ, L.q = c ^ 2) → 0 < L.p ^ 2 - 4 * L.q →
-        1 < (lucasU L p).natAbs ∧ ¬ (lucasU L p).natAbs.Prime ∧
-          2 ≤ (lucasU L p).natAbs.primeFactors.card) ∧
-    (∀ p : ℕ, p.Prime → 5 ≤ p → Int.gcd p (L.p * L.q * (L.p ^ 2 - 4 * L.q)) = 1 →
-      (2 * p + 1).Prime → jacobiSym (L.p ^ 2 - 4 * L.q) (2 * p + 1) = 1 →
-        jacobiSym L.q (2 * p + 1) = 1 →
-          (2 * p + 1 < (lucasU L p).natAbs → 2 * p + 1 ∣ (lucasU L p).natAbs) ∧
-          (0 < L.p ^ 2 - 4 * L.q → ¬ (p = 5 ∧ |L.p| = 1 ∧ L.q = -2) →
-            2 * p + 1 < (lucasU L p).natAbs)) ∧
-    (L.p ^ 2 - 4 * L.q < 0 → ∃ C : ℕ, ∀ p : ℕ, p.Prime → C ≤ p →
-      2 * p + 1 < (lucasU L p).natAbs) ∧
-    (∀ p : ℕ, p.Prime → 5 ≤ p → Int.gcd p (L.p * L.q * (L.p ^ 2 - 4 * L.q)) = 1 →
-      (2 * p - 1).Prime → jacobiSym (L.p ^ 2 - 4 * L.q) (2 * p - 1) = -1 →
-        jacobiSym L.q (2 * p - 1) = 1 →
-          (2 * p - 1 < (lucasU L p).natAbs → 2 * p - 1 ∣ (lucasU L p).natAbs) ∧
-          (0 < L.p ^ 2 - 4 * L.q → ¬ (p = 7 ∧ |L.p| = 1 ∧ L.q = -1) →
-            2 * p - 1 < (lucasU L p).natAbs))
 
 /-- **Super strong Lucas pseudoprimes from composed Lucas pairs.** Let $P_1, Q_1$ be integers
 with $\gcd(P_1, Q_1) = 1$ such that the Lucas pair $(P_1, Q_1)$ is nondegenerate, with Lucas
@@ -288,29 +225,6 @@ public theorem_wanted isSuperPseudoprime_natAbs_lucasU_two_mul_prime_div
       (lucasU ⟨12 * ε, 55, by decide⟩ 10 / (12 * ε)).natAbs = 3739 ∧
       (lucasU ⟨ε, 2, by decide⟩ 26).natAbs = 181 ∧
       Nat.Prime 11 ∧ Nat.Prime 31 ∧ Nat.Prime 3739 ∧ Nat.Prime 181
-
-/-- **$|U_m|$ is a strong Lucas and Frobenius pseudoprime when $Q = \pm 1$.** Let $P$ and $Q$ be
-integers with $Q = 1$ or $Q = -1$ such that the Lucas pair $(P, Q)$ is nondegenerate, let $U_n$
-be the Lucas sequence $U(P, Q)$, and let $D = P^2 - 4Q$. Let $m \ge 5$ be either an odd prime or
-a Lucas pseudoprime of the second kind for $(P, Q)$, with $\gcd(m, PD) = 1$ and with $3 \nmid m$
-if $P$ is odd. Then $D > 0$, $\gcd(U_m, PD) = 1$, and $3 \nmid U_m$ if $P$ is odd. Suppose
-moreover that $|U_m|$ is not prime whenever $m$ is prime and $Q = -1$, and that $P$ is odd, or
-$P$ is even and $Q = -1$. Then $|U_m|$ is both a strong Lucas pseudoprime and a Frobenius
-pseudoprime for $(P, Q)$.
-
-Source: Lawrence Somer and Michal Křížek, *On Lucas and Frobenius Pseudoprimes*,
-INTEGERS 25 (2025), Article A107, Theorem 6.3 (`integers-2025-A107-thm-6-3`). -/
-public theorem_wanted lucasU_strong_frobenius_of_q_eq_one_or_neg_one
-    (L : LucasSequenceParams) (hL : IsNondegenerateLucasPair L.p L.q) (hQ : L.q = 1 ∨ L.q = -1)
-    (m : ℕ)
-    (hm5 : 5 ≤ m) (hm : (m.Prime ∧ Odd m) ∨ IsLucasPseudoprimeSecondKind L m)
-    (hmD : Int.gcd m (L.p * (L.p ^ 2 - 4 * L.q)) = 1) (h3 : Odd L.p → ¬ 3 ∣ m) :
-    0 < L.p ^ 2 - 4 * L.q ∧ Int.gcd (lucasU L m) (L.p * (L.p ^ 2 - 4 * L.q)) = 1 ∧
-      (Odd L.p → ¬ 3 ∣ lucasU L m) ∧
-      ((m.Prime → L.q = -1 → ¬ (lucasU L m).natAbs.Prime) →
-        (Odd L.p ∨ (Even L.p ∧ L.q = -1)) →
-          IsStrongLucasPseudoprime L (lucasU L m).natAbs ∧
-            IsLucasFrobeniusPseudoprime L (lucasU L m).natAbs)
 
 /-- **Frobenius criterion for Lucas pseudoprimes that are not strong.** Let $U$ be the Lucas
 sequence with parameters $P$ and $Q$, where $Q = 1$ or $Q = -1$, and let $D = P^2 - 4Q$. Let $N$

@@ -52,6 +52,28 @@ theorem merge_validWithin {input left right : RunSpan}
 
 end RunSpan
 
+private theorem replayBoundaryPower_absorption {input left middle right : RunSpan}
+    (hinputMax : input.len ≤ PY_LIST_MAX)
+    (hleft : left.ValidWithin input) (hmiddle : middle.ValidWithin input)
+    (hright : right.ValidWithin input)
+    (hleftMiddle : left.Adjacent middle) (hmiddleRight : middle.Adjacent right) :
+    let p := replayBoundaryPower input left middle
+    let q := replayBoundaryPower input middle right
+    (p < q → replayBoundaryPower input left (middle.merge right) = p) ∧
+      (q < p → replayBoundaryPower input (left.merge middle) right = q) := by
+  have hleftBase := hleft.1
+  have hrightEnd := hright.2.1
+  unfold RunSpan.Adjacent RunSpan.endIndex at hleftMiddle hmiddleRight
+  unfold RunSpan.endIndex at hrightEnd
+  have hmiddleBase : middle.base - input.base = left.base - input.base + left.len := by
+    omega
+  have hfits : left.base - input.base + left.len + middle.len + right.len ≤ input.len := by
+    omega
+  dsimp only [replayBoundaryPower]
+  rw [hmiddleBase]
+  exact (boundaryPowerGeometry (left.base - input.base) left.len middle.len right.len
+    input.len hleft.2.2 hmiddle.2.2 hright.2.2 hfits hinputMax).2
+
 /-- For three consecutive positive spans, if the left boundary has smaller
 power, absorbing the right two spans leaves that left boundary power exactly
 unchanged.  This is the right-absorption clause of the finite-width
@@ -68,29 +90,8 @@ theorem replayBoundaryPower_absorb_right
       replayBoundaryPower input middle right) :
     replayBoundaryPower input left (middle.merge right) =
       replayBoundaryPower input left middle := by
-  let s := left.base - input.base
-  have hleftBase : input.base ≤ left.base := hleft.1
-  have hmiddleBase : middle.base - input.base = s + left.len := by
-    dsimp [s]
-    unfold RunSpan.Adjacent RunSpan.endIndex at hleftMiddle
-    omega
-  have hfits : s + left.len + middle.len + right.len ≤ input.len := by
-    dsimp [s]
-    unfold RunSpan.ValidWithin RunSpan.endIndex at hright
-    unfold RunSpan.Adjacent RunSpan.endIndex at hleftMiddle hmiddleRight
-    omega
-  have hgeometry := boundaryPowerGeometry s left.len middle.len right.len
-    input.len hleft.2.2 hmiddle.2.2 hright.2.2 hfits hinputMax
-  dsimp only at hgeometry
-  have hpower' :
-      powerloop (BitVec.ofNat 64 s) (BitVec.ofNat 64 left.len)
-          (BitVec.ofNat 64 middle.len) (BitVec.ofNat 64 input.len) <
-        powerloop (BitVec.ofNat 64 (s + left.len))
-          (BitVec.ofNat 64 middle.len) (BitVec.ofNat 64 right.len)
-          (BitVec.ofNat 64 input.len) := by
-    simpa [replayBoundaryPower, s, hmiddleBase] using hpower
-  have habsorb := hgeometry.2.1 hpower'
-  simpa [replayBoundaryPower, RunSpan.merge, s] using habsorb
+  exact (replayBoundaryPower_absorption hinputMax hleft hmiddle hright
+    hleftMiddle hmiddleRight).1 hpower
 
 /-- Symmetrically, if the right boundary has smaller power, absorbing the
 left two spans leaves the right boundary power exactly unchanged. -/
@@ -106,32 +107,8 @@ theorem replayBoundaryPower_absorb_left
       replayBoundaryPower input left middle) :
     replayBoundaryPower input (left.merge middle) right =
       replayBoundaryPower input middle right := by
-  let s := left.base - input.base
-  have hleftBase : input.base ≤ left.base := hleft.1
-  have hmiddleBase : middle.base - input.base = s + left.len := by
-    dsimp [s]
-    unfold RunSpan.Adjacent RunSpan.endIndex at hleftMiddle
-    omega
-  have hfits : s + left.len + middle.len + right.len ≤ input.len := by
-    dsimp [s]
-    unfold RunSpan.ValidWithin RunSpan.endIndex at hright
-    unfold RunSpan.Adjacent RunSpan.endIndex at hleftMiddle hmiddleRight
-    omega
-  have hgeometry := boundaryPowerGeometry s left.len middle.len right.len
-    input.len hleft.2.2 hmiddle.2.2 hright.2.2 hfits hinputMax
-  dsimp only at hgeometry
-  have hpower' :
-      powerloop (BitVec.ofNat 64 (s + left.len))
-          (BitVec.ofNat 64 middle.len) (BitVec.ofNat 64 right.len)
-          (BitVec.ofNat 64 input.len) <
-        powerloop (BitVec.ofNat 64 s) (BitVec.ofNat 64 left.len)
-          (BitVec.ofNat 64 middle.len) (BitVec.ofNat 64 input.len) := by
-    simpa [replayBoundaryPower, s, hmiddleBase] using hpower
-  have habsorb := hgeometry.2.2 hpower'
-  have hmergedBase : (left.merge middle).base - input.base = s := by
-    simp [RunSpan.merge, s]
-  simpa [replayBoundaryPower, RunSpan.merge, s, hmiddleBase,
-    hmergedBase] using habsorb
+  exact (replayBoundaryPower_absorption hinputMax hleft hmiddle hright
+    hleftMiddle hmiddleRight).2 hpower
 
 /-! ## Certified open forests and canonical final completion -/
 
@@ -465,50 +442,28 @@ private theorem canonicalTopPairRoot_of_open_certificate
                 exact htrees entry (by simp [hentry])
               simp only [List.pairwise_cons] at hstrict
               have hrightPost := ih hspanTail htailTrees htail hstrict.2
-              have hleftRight : first.span.Adjacent right.span := by
-                cases hspanTail with
-                | cons right rest hrightBase hrightSpan hrest =>
-                    unfold RunSpan.Adjacent
-                    exact hrightBase.symm
               let rightRoot := canonicalTopPairRoot input right rest
+              have hbelowRight : ∀ childPower,
+                  rightRoot.tree.rootPower = some childPower → power < childPower := by
+                intro childPower hchild
+                exact hstrict.1 childPower
+                  (List.mem_of_head? (hrightPost.rootPower_eq.symm.trans hchild))
               have haggregatePower :
                   replayBoundaryPower input first.span rightRoot.span = power := by
                 cases rest with
-                | nil =>
-                    cases htail with
-                    | singleton right length isLeaf =>
-                        simpa [rightRoot, canonicalTopPairRoot] using hpower.symm
+                | nil => exact hpower.symm
                 | cons next tail =>
-                    cases htail with
-                    | cons middle next tail nextPower tailPowers
-                        hnextPower hnextBelow hnextTail =>
-                        cases hspanTail with
-                        | cons right rest hrightBase hrightSpan hrestChain =>
-                            have hrestPost :=
-                              canonicalTopPairRoot_span_of_chain hrestChain
-                            dsimp only at hrestPost
-                            let restRoot := canonicalTopPairRoot input next tail
-                            have hrightRest :
-                                right.span.Adjacent restRoot.span := by
-                              unfold RunSpan.Adjacent
-                              simpa [restRoot] using hrestPost.1.symm
-                            have hnextAggregate :
-                                replayBoundaryPower input right.span restRoot.span =
-                                  nextPower := by
-                              have hrootPower := hrightPost.rootPower_eq
-                              simpa [rightRoot, restRoot, canonicalTopPairRoot,
-                                SpannedMergeTree.merge, MergeTree.rootPower] using
-                                  hrootPower
-                            have hpowerLt : power < nextPower :=
-                              hstrict.1 nextPower (by simp)
-                            have habsorb := replayBoundaryPower_absorb_right
-                              input first.span right.span restRoot.span hinputMax
-                              hleftSpan hrightSpan hrestPost.2.2 hleftRight
-                              hrightRest
-                              (by simpa [hpower, hnextAggregate] using hpowerLt)
-                            simpa [rightRoot, restRoot, canonicalTopPairRoot,
-                              SpannedMergeTree.merge, RunSpan.merge, hpower] using
-                                habsorb
+                    cases hspanTail with
+                    | cons right rest hrightBase hrightSpan hrestChain =>
+                        have hrestPost := canonicalTopPairRoot_span_of_chain hrestChain
+                        let restRoot := canonicalTopPairRoot input next tail
+                        have hpowerLt :
+                            power < replayBoundaryPower input right.span restRoot.span :=
+                          hbelowRight _ rfl
+                        exact (replayBoundaryPower_absorb_right
+                          input first.span right.span restRoot.span hinputMax
+                          hleftSpan hrightSpan hrestPost.2.2 hrightBase.symm hrestPost.1.symm
+                          (hpower.symm.trans_lt hpowerLt)).trans hpower.symm
               have hleftAggregate : first.span.Adjacent rightRoot.span := by
                 exact hrightPost.base_eq.symm
               have hnewPowerValid :
@@ -522,7 +477,7 @@ private theorem canonicalTopPairRoot_of_open_certificate
                   hleftTree.1
                 have hrightLen : rightRoot.tree.totalLength =
                     rightRoot.span.len := hrightPost.spannedValid
-                refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+                refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
                 · simpa [hleftBase] using hleftSpan.1
                 · rw [hword]
                   have hend : rightRoot.span.endIndex = input.endIndex := by
@@ -546,23 +501,8 @@ private theorem canonicalTopPairRoot_of_open_certificate
                       rightRoot.span hinputMax hleftSpan
                       hrightPost.spanValid hleftAggregate
                 · simp [replayBoundaryPower, hleftBase, hleftLen, hrightLen]
-                · intro childPower hchild
-                  rw [haggregatePower]
-                  exact hbelow childPower hchild
-                · intro childPower hchild
-                  rw [haggregatePower]
-                  cases hpowers : powers with
-                  | nil =>
-                      have : rightRoot.tree.rootPower = none := by
-                        simpa [hpowers] using hrightPost.rootPower_eq
-                      rw [this] at hchild
-                      contradiction
-                  | cons nextPower tailPowers =>
-                      have hroot : rightRoot.tree.rootPower = some nextPower := by
-                        simpa [hpowers] using hrightPost.rootPower_eq
-                      rw [hroot] at hchild
-                      cases hchild
-                      exact hstrict.1 childPower (by simp [hpowers])
+                · rw [haggregatePower]
+                  exact ⟨hbelow, hbelowRight⟩
               have hspanPost := canonicalTopPairRoot_span_of_chain
                 (OpenSpanChain.cons first (right :: rest) hleftBase hleftSpan
                   hspanTail)

@@ -2,7 +2,9 @@
 
 Impulsive (periodic pulse) vaccination of a population with logistic susceptible growth: eradication thresholds, bifurcation curves and seasonal chaos.
 
-- [Pulse-vaccination bifurcation diagram for an SI model with logistic susceptibles](pulse-vaccination-bifurcation-diagram-for-a-logistic-sir-model.md)
+- [Unforced pulse-vaccination bifurcation diagram](unforced-pulse-vaccination-bifurcation-diagram.md)
+- [Disease-free stability under weak seasonality](disease-free-stability-under-weak-seasonality.md)
+- [Horseshoe under strong seasonal forcing](horseshoe-under-strong-seasonal-forcing.md)
 - [Pulse vaccination strategy](pulse-vaccination-strategy/README.md)
 - [Pulse-vaccination SIR model with distributed delay: parameters](params.md)
 - [Pulse-vaccination SIR model with distributed delay: standing assumptions](admissible.md)

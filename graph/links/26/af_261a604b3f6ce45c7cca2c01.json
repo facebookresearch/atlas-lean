@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/distance-methods/tree-reconstruction-rates-and-comparisons/informative-probabilities.md"}], "id": "af_261a604b3f6ce45c7cca2c01", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Biology.Phylogenetics.SixLeafParsimony.informative_probabilities"}}]}

@@ -61,14 +61,15 @@ private lemma quadratic_char {F L : Type*} [Field F] [Field L] [Algebra ℚ F] [
     rw [←Algebra.smul_def,map_smul,e.apply_symm_apply]; rfl
   rw [← e'.charpoly_conj,eqn,LinearMap.charpoly_prodMap,pow_two]
 
-/-- **Characteristic polynomial, trace and norm of the positive eighth root of two.**
-For the positive real eighth root $r$ of $2$, let $K=\mathbb Q(r)$ and $L=K(i)$ inside
+/-- **Characteristic polynomial, trace and norm of a real eighth root of two.**
+For any real eighth root $r$ of $2$ (Milne states this for the positive eighth root; both real
+roots are covered here), let $K=\mathbb Q(r)$ and $L=K(i)$ inside
 $\mathbb C$. Their rational degrees are $8$ and $16$, and $L$ splits $X^8-2$ as its
 splitting field. Multiplication by $r$ has characteristic polynomial $X^8-2$ on $K$ and
 $(X^8-2)^2$ on $L$. Both traces vanish; the respective field norms are $-2$ and $4$.
 
 Source: J. S. Milne, [*Fields and Galois Theory*](https://www.jmilne.org/math/CourseNotes/FT.pdf), version 5.10 (2022), Example 5.46(b), p. 83, computes the characteristic polynomials, traces and norms. The splitting field and its degree are posed as Exercise 4-3 and proved in the solution on p. 134. -/
-public theorem eighth_root_two_trace_norm_comparison {r : ℝ} (_hr : 0 < r) (hr : r ^ 8 = 2) :
+public theorem eighth_root_two_trace_norm_comparison {r : ℝ} (hr : r ^ 8 = 2) :
     let K := ℚ⟮(r : ℂ)⟯
     let L := K⟮Complex.I⟯
     let x : K := AdjoinSimple.gen ℚ (r : ℂ)
@@ -141,7 +142,7 @@ public theorem eighth_root_two_trace_norm_comparison {r : ℝ} (_hr : 0 < r) (hr
       rcases ht with rfl|ht
       · exact mem _ hpow
       · obtain rfl := Set.mem_singleton_iff.mp ht
-        have r0 : (r:ℂ)≠0 := by exact_mod_cast _hr.ne'
+        have r0 : (r:ℂ)≠0 := by exact_mod_cast (show r ≠ 0 from fun h0 => by norm_num [h0] at hr)
         have hI : Complex.I = (Complex.I*r)/(r:ℂ) := (mul_div_cancel_right₀ _ r0).symm
         rw [hI]; apply (adjoin ℚ (f.rootSet ℂ)).div_mem _ (mem _ hpow)
         apply mem; rw [mul_pow,hpow,show (8:ℕ)=2*4 by decide,pow_mul,Complex.I_sq]; norm_num

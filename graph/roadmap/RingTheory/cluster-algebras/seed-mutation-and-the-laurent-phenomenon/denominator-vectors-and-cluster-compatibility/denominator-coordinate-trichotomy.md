@@ -26,10 +26,17 @@ In particular, if $x$ is outside the reference cluster, every coordinate of its 
 
 - [Iterated seed mutation](../mutate-seq.md) and Cao–Li, Theorem 6.2 (v2, pp. 16–17): two reference clusters containing $y$ can be connected while retaining $y$. Proposition 2.8 (pp. 5–6) preserves its coordinate at each step.
 - Cao–Li, Proposition 2.9 (v2, p. 6) and Proposition 6.1 (p. 16), permit the proof to use principal coefficients without imposing them in the statement. Corollary 5.3 (p. 14) supplies the coordinate bound and the cluster-membership tests used in the trichotomy.
+- [Mutation preserves denominator coordinates at unchanged positions](denominator-coordinates-under-reference-mutation.md), for the single-step comparison of reference clusters.
+- [Seeds containing prescribed cluster variables form a connected subgraph](exchange-graph-fixed-variable-connectivity.md), for the path between reference seeds that retains $y$.
+- [Denominator matrices follow a recurrence independent of coefficients](denominator-matrix-mutation-recurrence.md), for comparing the same denominator coordinate in different coefficient systems.
+- [The omitted row of a relative g-vector matrix detects cluster membership](omitted-row-g-pair-sign-test.md), for the sign test in the auxiliary cluster used in Corollary 5.3.
 
 ## Expansion
 
+
 Separate reference-cluster independence from the sign test. For distinct variables already in one cluster, expanding one in that cluster makes the other variable’s denominator coordinate zero. For the converse use the cluster provided by Corollary 5.3, as in the proof of Theorem 6.3.
+
+For reference-cluster independence, connect the two reference seeds by mutations that retain $y$ and apply one-step coordinate invariance along the path. For the sign test, use the denominator-matrix recurrence to compare coefficient systems and the omitted-row lemma to read off the coordinate in the auxiliary cluster. The remaining ingredients are the existence of the required $g$-pair (Theorem 4.8, as used in Corollary 5.3) and the identification of cluster variables across coefficient systems (Proposition 6.1(i)).
 
 ## Sources
 

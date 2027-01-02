@@ -22,3 +22,4 @@ For each dimension, one measurable randomized algorithm works for every such $V$
 
 - OpenAI, [*Subpolynomial query complexity for well-conditioned log-concave sampling*, Theorem 8.5, p. 47](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Subpolynomial-query-complexity-for-well-conditioned-log-concave-sampling-September-26-2026/article.pdf#page=47).
 - OpenAI, [`source_subpolynomial_upper`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/LogConcave/Main.lean#L28-L52), the first clause of the [comparator statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/LogConcaveQuery.lean#L63-L85).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

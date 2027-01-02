@@ -10,22 +10,24 @@ The quotient is exact in $\mathbb Z[X]$. Taking monic representatives fixes the 
 
 - [Successive quotients of prefix least common multiples](prefix-lcm-quotients.md)
 - [Polynomials in one variable over a semiring](../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
-- [The cyclotomic polynomial $\Phi_n$ is monic of degree $\varphi(n)$ with integer coefficients](../../../FieldTheory/galois-theory/kummer-theory-and-cyclotomic-extensions/cyclotomic-and-kummer-extensions/cyclotomic-polynomial-monic-integer-coefficients.md): $\Phi_n$ is a monic polynomial in $\mathbb Z[X]$, so the equality is meant there.
+- [Cyclotomic polynomials by change of coefficients](../../polynomials/reciprocal-0-1-polynomials/littlewood-divisors-with-newman-multiples/cyclotomic-polynomial-by-change-of-coefficients.md)
 
 ## Proof depends on
 
-- [The prefix lcm criterion for strong divisibility](reconstruction.md)
-- [The unique divisor factors of a strong divisibility sequence](unique-divisor-factors.md)
-- Nowicki, §2, p. 5, uses strong divisibility of the sequence $X^n-1$ in $\mathbb Z[X]$ and its factorization into the cyclotomic polynomials at the divisors of $n$. These identify the factors uniquely.
-
-## Expansion
-
-Formalize the monic-lcm description in Ordowski’s observation presented by Nowicki, Corollary 2.2 (p. 5).
+- [The factorization of $X^n-1$ into cyclotomic polynomials](../../../FieldTheory/galois-theory/kummer-theory-and-cyclotomic-extensions/cyclotomic-and-kummer-extensions/x-pow-sub-one-eq-prod-cyclotomic.md)
+- [Monicity and integrality of $\Phi_n$](../../../FieldTheory/galois-theory/kummer-theory-and-cyclotomic-extensions/cyclotomic-and-kummer-extensions/cyclotomic-polynomial-monic-integer-coefficients.md)
+- [A complex root of unity of order $n$](../../../LinearAlgebra/special-matrices/circulant-matrices/the-fourier-matrix/zeta-is-primitive-root.md)
+- [Irreducibility of the cyclotomic polynomials over the rationals](../../../FieldTheory/galois-theory/kummer-theory-and-cyclotomic-extensions/cyclotomic-and-kummer-extensions/cyclotomic-irreducible-over-rationals.md)
+- [Unique factorization in a polynomial ring over a unique factorization domain](../../../RingTheory/factorization-domains/factorization-in-polynomial-rings/polynomial-ring-over-a-ufd-is-a-ufd.md)
+- [Divisibility by a primitive polynomial over the fraction field and over the ring](../../../RingTheory/factorization-domains/factorization-in-polynomial-rings/primitive-divisor-over-the-fraction-field.md)
+- [The universal property of a finite least common multiple](../the-universal-property-of-a-finite-least-common/statement.md)
+- [Associated monic polynomials are equal](../../polynomials/univariate-polynomial-arithmetic/associated-monic-polynomials-are-equal.md)
 
 ## Related results
 
+- [The prefix lcm criterion for strong divisibility](reconstruction.md)
+- [The unique divisor factors of a strong divisibility sequence](unique-divisor-factors.md)
 - [Factorization into composed cyclotomic polynomials](../../../NumberTheory/algebraic-number-theory/cyclotomic-fields/prime-divisor-bounds-for-cyclotomic-values/x-pow-sub-one-eq-mul-prod-cyclotomic-com.md)
-- [Testing common multiples of a finite family](https://github.com/facebookresearch/atlas-lean/blob/1bba98a7ba73da6e8b99576cc09c9e87f14a0735/graph/roadmap/Algebra/divisibility-and-gcd/finite-lcms-and-rational-denominators/common-multiples.md)
 
 ## Sources
 

@@ -178,7 +178,6 @@ structure Model where
 structure System where
   base : ∀ v z a, SourceBaseMap g J t L G v z a
   parent : ParentRestriction L
-  affine : ∀ z a, IsAffine (baseTuple L z a)
   labels : ∀ z a i, LabelRestriction L z a i
   sourceLabel : ∀ v i, SourceLabelMap L v i
   functor : ModuleCat.{0} A ⥤ CosimplicialObject (ModuleCat.{0} A)
@@ -194,6 +193,29 @@ structure System where
     (((model N).comparison z).hom ((comparison N).hom.app z ((functor.map u).app z x))).val.2 a i =
       TensorProduct.map LinearMap.id u.hom
         ((((model I).comparison z).hom ((comparison I).hom.app z x)).val.2 a i)
+
+section
+
+variable {g J t L G V}
+
+/-- Every base Cech tuple of a system is affine. This is a consequence, not a structure field:
+each base chart is the spectrum of a ring, and the base tuple is a wide pullback of these charts,
+hence a limit of affine schemes. The system argument is retained only so that the former field
+projection `H.affine z a` keeps elaborating; it is not used. -/
+theorem System.affine (_H : System g J t L G V) (z : SimplexCategory)
+    (a : Fin (z.len + 1) → Label L) : IsAffine (baseTuple L z a) := by
+  have : ∀ j, IsAffine ((WidePullbackShape.wideCospan (Spec (.of A))
+      (fun i => baseChart L (a i)) (fun i => baseArrow L (a i))).obj j) := by
+    intro j
+    cases j with
+    | none => dsimp; infer_instance
+    | some i =>
+      dsimp
+      generalize a i = x
+      cases x <;> dsimp only [baseChart] <;> infer_instance
+  exact Scheme.isAffine_of_isLimit _ (limit.isLimit _)
+
+end
 
 def transport {I N : ModuleCat.{0} A} (u : I ⟶ N) (H : System g J t L G V) :
     (H.model I).cochains ⟶ (H.model N).cochains :=

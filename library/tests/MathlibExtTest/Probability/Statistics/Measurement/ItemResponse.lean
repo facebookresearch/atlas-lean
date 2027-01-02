@@ -159,6 +159,40 @@ theorem test_rasch_sufficient :
       (fun θ : ℝ => raschPMF b_zero θ) totalScore :=
   totalScore_sufficient_rasch b_zero
 
+-- Two centered difficulties, with the easier item first.
+private def difficulties : Fin 2 → ℝ := ![-1, 1]
+
+private theorem difficulties_centered : ∑ i, difficulties i = 0 := by
+  norm_num [difficulties, Fin.sum_univ_two]
+
+-- At either extreme only one pattern has the specified score.
+example (θ : ℝ) :
+    let p := raschPMF difficulties θ
+    (p (fun _ => false) / p.map totalScore 0).toReal = 1 ∧
+    (p (fun _ => true) / p.map totalScore 2).toReal = 1 := by
+  have h0 : Finset.univ.filter (fun x : Fin 2 → Bool => totalScore x = 0) =
+      {fun _ => false} := by decide
+  have h2 : Finset.univ.filter (fun x : Fin 2 → Bool => totalScore x = 2) =
+      {fun _ => true} := by decide
+  have h := raschPMF_given_totalScore (by decide) difficulties difficulties_centered
+  constructor
+  · rw [((h 0 (by decide)).2 θ).2 _ (by decide), h0, Finset.sum_singleton,
+      div_self (Real.exp_pos _).ne']
+  · rw [((h 2 (by decide)).2 θ).2 _ (by decide), h2, Finset.sum_singleton,
+      div_self (Real.exp_pos _).ne']
+
+-- Conditional on a single success, the easier item has weight exp(1).
+example (θ : ℝ) :
+    let p := raschPMF difficulties θ
+    (p ![true, false] / p.map totalScore 1).toReal =
+      Real.exp 1 / (Real.exp 1 + Real.exp (-1)) := by
+  have h1 : Finset.univ.filter (fun x : Fin 2 → Bool => totalScore x = 1) =
+      {![true, false], ![false, true]} := by decide
+  have h := raschPMF_given_totalScore (by decide) difficulties difficulties_centered 1 (by decide)
+  dsimp only
+  rw [(h.2 θ).2 _ (by decide), h1, Finset.sum_pair (by decide)]
+  norm_num [Finset.sum_filter, Fin.sum_univ_two, difficulties]
+
 /-- Item difficulties are fixed outside the family: the Rasch family varies
 only with ability `θ`. -/
 noncomputable def test_rasch_family_shape : ℝ → PMF (Fin 1 → Bool) :=

@@ -10,11 +10,11 @@ module
 public import CSLibExt.Logics.Timed.ClockRegions
 public import Cslib.Foundations.Semantics.LTS.Bisimulation
 public import CSLibExt.Logics.Timed.TimedAutomaton
-import Mathlib.Data.Finset.Max
 import Mathlib.Basic.Real.Basic
 import Mathlib.Data.Fintype.Basic
 import Mathlib.Data.Fintype.Sigma
 import Mathlib.Data.Fintype.Option
+import Mathlib.Order.CountableDenseLinearOrder
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -47,115 +47,22 @@ private theorem finite_cut_interpolation {I : Type*} [Finite I] (f g : I → ℝ
     refine ⟨g i0, fun i => ?_⟩
     rw [← hi0]
     exact ⟨hagree i i0, hagree i0 i⟩
-  · have hne : ∀ i, f i ≠ d := fun i hi => hex ⟨i, hi⟩
-    have hmem : ∀ i : I,
-        i ∈ Finset.univ.filter (fun i => f i < d) ∨
-        i ∈ Finset.univ.filter (fun i => d < f i) := by
-      intro i
-      by_cases h : f i < d
-      · left
-        exact Finset.mem_filter.mpr ⟨Finset.mem_univ i, h⟩
-      · right
-        have hle : d ≤ f i := le_of_not_gt h
-        have hlt : d < f i :=
-          (lt_iff_le_and_ne).mpr ⟨hle, Ne.symm (hne i)⟩
-        exact Finset.mem_filter.mpr ⟨Finset.mem_univ i, hlt⟩
-    have memL_of : ∀ i : I,
-        i ∈ Finset.univ.filter (fun i => f i < d) → f i < d := by
-      intro i hi
-      exact (Finset.mem_filter.mp hi).2
-    have memU_of : ∀ i : I,
-        i ∈ Finset.univ.filter (fun i => d < f i) → d < f i := by
-      intro i hi
-      exact (Finset.mem_filter.mp hi).2
-    let lo := (Finset.univ.filter (fun i => f i < d)).image g
+  · let lo := (Finset.univ.filter (fun i => f i < d)).image g
     let hi := (Finset.univ.filter (fun i => d < f i)).image g
     have hcross : ∀ a ∈ lo, ∀ b ∈ hi, a < b := by
       intro a ha b hb
-      have ha' : a ∈ (Finset.univ.filter (fun i => f i < d)).image g := ha
-      have hb' : b ∈ (Finset.univ.filter (fun i => d < f i)).image g := hb
-      obtain ⟨i, hiL, rfl⟩ := Finset.mem_image.mp ha'
-      obtain ⟨j, hjU, rfl⟩ := Finset.mem_image.mp hb'
-      have hfi' : f i < d := (Finset.mem_filter.mp hiL).2
-      have hfj' : d < f j := (Finset.mem_filter.mp hjU).2
-      have hlt : f i < f j := lt_trans hfi' hfj'
-      have hgle : g i ≤ g j := (hagree i j).mp (le_of_lt hlt)
-      have hnle : ¬ f j ≤ f i := not_le.mpr hlt
-      have hnge : ¬ g j ≤ g i := fun h => hnle ((hagree j i).mpr h)
-      exact lt_of_not_ge hnge
-    by_cases hLne : (Finset.univ.filter (fun i => f i < d)).Nonempty
-    · by_cases hUne : (Finset.univ.filter (fun i => d < f i)).Nonempty
-      · obtain ⟨iL, hiL⟩ := hLne
-        obtain ⟨iU, hiU⟩ := hUne
-        have hgLne : lo.Nonempty :=
-          ⟨g iL, Finset.mem_image_of_mem g hiL⟩
-        have hgUne : hi.Nonempty :=
-          ⟨g iU, Finset.mem_image_of_mem g hiU⟩
-        have hlmem : (lo.max' hgLne) ∈ lo :=
-          Finset.max'_mem _ _
-        have humem : (hi.min' hgUne) ∈ hi :=
-          Finset.min'_mem _ _
-        have hlt : (lo.max' hgLne) < (hi.min' hgUne) :=
-          hcross _ hlmem _ humem
-        refine ⟨(((lo.max' hgLne) + (hi.min' hgUne)) / 2), fun i => ?_⟩
-        rcases hmem i with hl | hu
-        · have hfi := memL_of i hl
-          have hgi : g i ∈ lo :=
-            Finset.mem_image_of_mem g hl
-          have h1 : g i ≤ (lo.max' hgLne) :=
-            Finset.le_max' _ _ hgi
-          have h2 : g i < (((lo.max' hgLne) + (hi.min' hgUne)) / 2) := by
-            linarith
-          exact ⟨iff_of_true (le_of_lt hfi) (le_of_lt h2),
-            iff_of_false (not_le.mpr hfi) (not_le.mpr h2)⟩
-        · have hfj := memU_of i hu
-          have hgj : g i ∈ hi :=
-            Finset.mem_image_of_mem g hu
-          have h1 : (hi.min' hgUne) ≤ g i :=
-            Finset.min'_le _ _ hgj
-          have h2 : (((lo.max' hgLne) + (hi.min' hgUne)) / 2) < g i := by
-            linarith
-          exact ⟨iff_of_false (not_le.mpr hfj) (not_le.mpr h2),
-            iff_of_true (le_of_lt hfj) (le_of_lt h2)⟩
-      · obtain ⟨iL, hiL⟩ := hLne
-        have hgLne : lo.Nonempty :=
-          ⟨g iL, Finset.mem_image_of_mem g hiL⟩
-        refine ⟨((lo.max' hgLne) + 1), fun i => ?_⟩
-        have hiLmem : i ∈ Finset.univ.filter (fun i => f i < d) := by
-          rcases hmem i with h | h
-          · exact h
-          · exact absurd ⟨i, h⟩ hUne
-        have hfi := memL_of i hiLmem
-        have hgi : g i ∈ lo :=
-          Finset.mem_image_of_mem g hiLmem
-        have h1 : g i ≤ (lo.max' hgLne) :=
-          Finset.le_max' _ _ hgi
-        have h2 : g i < (lo.max' hgLne) + 1 := by
-          linarith
-        exact ⟨iff_of_true (le_of_lt hfi) (le_of_lt h2),
-          iff_of_false (not_le.mpr hfi) (not_le.mpr h2)⟩
-    · by_cases hUne : (Finset.univ.filter (fun i => d < f i)).Nonempty
-      · obtain ⟨iU, hiU⟩ := hUne
-        have hgUne : hi.Nonempty :=
-          ⟨g iU, Finset.mem_image_of_mem g hiU⟩
-        refine ⟨((hi.min' hgUne) - 1), fun i => ?_⟩
-        have hiUmem : i ∈ Finset.univ.filter (fun i => d < f i) := by
-          rcases hmem i with h | h
-          · exact absurd ⟨i, h⟩ hLne
-          · exact h
-        have hfj := memU_of i hiUmem
-        have hgj : g i ∈ hi :=
-          Finset.mem_image_of_mem g hiUmem
-        have h1 : (hi.min' hgUne) ≤ g i :=
-          Finset.min'_le _ _ hgj
-        have h2 : (hi.min' hgUne) - 1 < g i := by
-          linarith
-        exact ⟨iff_of_false (not_le.mpr hfj) (not_le.mpr h2),
-          iff_of_true (le_of_lt hfj) (le_of_lt h2)⟩
-      · refine ⟨0, fun i => ?_⟩
-        rcases hmem i with h | h
-        · exact False.elim (hLne ⟨i, h⟩)
-        · exact False.elim (hUne ⟨i, h⟩)
+      obtain ⟨i, hiL, rfl⟩ := Finset.mem_image.mp ha
+      obtain ⟨j, hjU, rfl⟩ := Finset.mem_image.mp hb
+      have hlt : f i < f j := lt_trans (Finset.mem_filter.mp hiL).2 (Finset.mem_filter.mp hjU).2
+      exact lt_of_not_ge fun h => hlt.not_ge ((hagree j i).mpr h)
+    obtain ⟨e, hlo, hhi⟩ := Order.exists_between_finsets lo hi hcross
+    refine ⟨e, fun i => ?_⟩
+    have hne : f i ≠ d := fun h => hex ⟨i, h⟩
+    rcases lt_or_gt_of_ne hne with h | h
+    · have hg : g i < e := hlo _ (Finset.mem_image_of_mem g (by simp [h]))
+      exact ⟨iff_of_true h.le hg.le, iff_of_false h.not_ge hg.not_ge⟩
+    · have hg : e < g i := hhi _ (Finset.mem_image_of_mem g (by simp [h]))
+      exact ⟨iff_of_false h.not_ge hg.not_ge, iff_of_true h.le hg.le⟩
 
 /-- Guard satisfaction agrees on region-equivalent valuations once the
 ceiling covers every per-clock bound of the guard. Private helper for
@@ -295,21 +202,23 @@ private theorem reset_preserves_regionEquiv {X : Type*}
     have hiff := hfrac x y d1 d2 hx_old hy_old
     simpa [e1, e2, e3, e4] using hiff
 
-/-- Finite common event index for a region-equivalent pair: zero anchor
-plus one entry per initially active clock and per natural bound. -/
-private def EventIdx (X : Type*) [Finite X] (c : X → ℕ)
+/-- For a set $X$ of clocks, ceilings $c : X \to \mathbb N$, and a valuation
+$v : X \to \mathbb R$ with $v(x) \ge 0$ for all $x$, the event indices consist of a zero
+anchor and one index for each $(x,k) \in X \times \mathbb N$ with $v(x) \le c(x)$ and
+$k \le c(x)$. -/
+private def EventIdx (X : Type*) (c : X → ℕ)
     (v : Cslib.Timed.ClockValuation X) : Type _ :=
   Option { p : (Σ x : X, Fin (c x + 1)) // v.1 p.1 ≤ (c p.1 : ℝ) }
 
 /-- Left event times: zero at the anchor, else `k - v x`. -/
-private def leftEvent {X : Type*} [Finite X] {c : X → ℕ}
+private def leftEvent {X : Type*} {c : X → ℕ}
     {v : Cslib.Timed.ClockValuation X} (i : EventIdx X c v) : ℝ :=
   match i with
   | none => 0
   | some ⟨⟨x, k⟩, _⟩ => (k.val : ℝ) - v.1 x
 
 /-- Right event times on the same index universe: zero else `k - w x`. -/
-private def rightEvent {X : Type*} [Finite X] {c : X → ℕ}
+private def rightEvent {X : Type*} {c : X → ℕ}
     {v w : Cslib.Timed.ClockValuation X} (i : EventIdx X c v) : ℝ :=
   match i with
   | none => 0
@@ -341,7 +250,7 @@ private theorem offset_sub_fract_le_eq {a b : ℤ} {fa fb : ℝ}
   constructor <;> intro h <;> linarith
 
 /-- Boundary order agrees on the two sides, with a shared zero anchor. -/
-private theorem event_order_agree {X : Type*} [Finite X]
+private theorem event_order_agree {X : Type*}
     {c : X → ℕ} {v w : Cslib.Timed.ClockValuation X}
     (h : Cslib.Timed.regionEquiv c v w) (i j : EventIdx X c v) :
     leftEvent i ≤ leftEvent j ↔ rightEvent (w := w) i ≤ rightEvent (w := w) j := by
@@ -469,7 +378,7 @@ private theorem event_order_agree {X : Type*} [Finite X]
         exact iff_of_false (not_le.mpr hLL) (not_le.mpr hRR)
 
 /-- Matched cut between two real delays on the shared event index. -/
-private def MatchedCut {X : Type*} [Finite X] {c : X → ℕ}
+private def MatchedCut {X : Type*} {c : X → ℕ}
     (v w : Cslib.Timed.ClockValuation X) (d e : ℝ) : Prop :=
   ∀ i : EventIdx X c v,
     (leftEvent i ≤ d ↔ rightEvent (w := w) i ≤ e) ∧
@@ -477,7 +386,7 @@ private def MatchedCut {X : Type*} [Finite X] {c : X → ℕ}
 
 /-- Threshold transfer across a matched cut: shifted valuations agree on
 each natural threshold up to the ceiling. -/
-private theorem shift_threshold_transfer {X : Type*} [Finite X]
+private theorem shift_threshold_transfer {X : Type*}
     {c : X → ℕ} {v w : Cslib.Timed.ClockValuation X}
     (h : Cslib.Timed.regionEquiv c v w) {d e : NNReal}
     (hcut : MatchedCut (c := c) v w (d : ℝ) (e : ℝ))
@@ -527,7 +436,7 @@ private theorem shift_threshold_transfer {X : Type*} [Finite X]
     · exact iff_of_true (by linarith) (by linarith)
 
 /-- Shifted endpoints share the same interval class on both sides. -/
-private theorem shift_intvClass_eq {X : Type*} [Finite X]
+private theorem shift_intvClass_eq {X : Type*}
     {c : X → ℕ} {v w : Cslib.Timed.ClockValuation X}
     (h : Cslib.Timed.regionEquiv c v w) {d e : NNReal}
     (hcut : MatchedCut (c := c) v w (d : ℝ) (e : ℝ))
@@ -620,7 +529,7 @@ private theorem shift_intvClass_eq {X : Type*} [Finite X]
     exact hR.symm
 
 /-- Shifted endpoints are region-equivalent across a matched cut. -/
-private theorem shift_regionEquiv {X : Type*} [Finite X]
+private theorem shift_regionEquiv {X : Type*}
     {c : X → ℕ} {v w : Cslib.Timed.ClockValuation X}
     (h : Cslib.Timed.regionEquiv c v w) {d e : NNReal}
     (hcut : MatchedCut (c := c) v w (d : ℝ) (e : ℝ)) :

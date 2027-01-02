@@ -144,11 +144,10 @@ lemma PeriodicPlaneEmbedding.exists_leftBoundaryExhaustion_subset
 
 omit [Countable V] in
 /-- For finite `S`, the exhaustion events increase to the event that `S` meets the infinite cluster
-and is joined inside the half-plane to its boundary. The half-plane hypothesis `_hSH` is not used.
--/
+and is joined inside the half-plane to its boundary. -/
 lemma PeriodicPlaneEmbedding.iUnion_leftBoundaryExhaustionEvent
     (E : PeriodicPlaneEmbedding P) (r : Real) {S : Set V}
-    (hSfinite : S.Finite) (_hSH : S ⊆ E.rightHalfPlaneVertices r) :
+    (hSfinite : S.Finite) :
     (⋃ n : Nat, E.leftBoundaryExhaustionEvent r S n) =
       P.infiniteSetConnectionWithin (E.rightHalfPlaneVertices r) S
         (E.rightHalfPlaneBoundaryVertices r) := by
@@ -225,7 +224,7 @@ lemma PeriodicPlaneEmbedding.leftBoundaryExhaustion_measureReal_tendsto
         (E.rightHalfPlaneBoundaryVertices r)))) := by
   have hmeasure := tendsto_measure_iUnion_atTop (μ := mu)
     (E.leftBoundaryExhaustionEvent_mono r S)
-  rw [E.iUnion_leftBoundaryExhaustionEvent r hSfinite hSH] at hmeasure
+  rw [E.iUnion_leftBoundaryExhaustionEvent r hSfinite] at hmeasure
   exact (ENNReal.tendsto_toReal (measure_ne_top mu _)).comp hmeasure
 
 omit [Countable V] in

@@ -32,7 +32,7 @@ parsimonious reductions, and a solution is checked in polynomial time, so decidi
 is NP-complete.
 
 The cells of an `h × w` grid are `Fin h × Fin w`, adjacent when orthogonally neighboring (the
-box product of two path graphs, as in `WantedExt.Complexity.NPComplete.PathPuzzleWanted`). A
+box product of two path graphs, as in `CSLibExt.Complexity.NPComplete.PathPuzzleDefs`). A
 closed loop traversing every cell exactly once is a Hamiltonian cycle of this grid graph
 (Mathlib's `Walk.IsHamiltonianCycle`), traversed in one direction. The loop enters region `r`
 along each of its steps (`Walk.darts`) from a cell outside `r` to a cell in `r`, and exits it

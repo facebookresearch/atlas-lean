@@ -13,7 +13,9 @@ public import Mathlib.RingTheory.Localization.FractionRing
 public import Mathlib.RingTheory.PowerSeries.Inverse
 public import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
 
+import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Ring
 
 /-!
 # Tools for evaluating the sum over placements
@@ -349,6 +351,89 @@ theorem egf_rec_list (F : μ → μ → Prop) [DecidableRel F] (X : Finset μ) (
     (2 * ι (markedTreeEGF F X) * ι (markedTreeEGF F ∅) +
       2 * (Lv.map fun Y => ι (markedTreeEGF F Y)).sum +
       (Ls.map fun p => ι (markedTreeEGF F p.1) * ι (markedTreeEGF F p.2)).sum) * ι_X_mul F
+
+/- The small cases in EvalK1, EvalK2 and EvalK3 use different types of marks and different
+forbidden relations. Their recursions agree once we specify the possible root deletions
+and ordered splits. Check these lists on the concrete marks, but evaluate each shape once. -/
+variable {F : μ → μ → Prop} [DecidableRel F] {b : K} {X A B C AB AC BC : Finset μ}
+
+abbrev ValidLists (F : μ → μ → Prop) [DecidableRel F] (X : Finset μ)
+    (Lv : List (Finset μ)) (Ls : List (Finset μ × Finset μ)) : Prop :=
+  X.Nonempty ∧
+    Lv.toFinset = (X.filter fun v => ∀ y ∈ X.erase v, ¬ F v y).image X.erase ∧ Lv.Nodup ∧
+    Ls.toFinset = (X.powerset.filter fun Y => Y ≠ ∅ ∧ Y ≠ X).image (fun Y => (Y, X \ Y)) ∧
+    Ls.Nodup
+
+theorem egf_of_lists (h0 : ι (markedTreeEGF F ∅) = b)
+    {Lv : List (Finset μ)} {Ls : List (Finset μ × Finset μ)} (h : ValidLists F X Lv Ls) :
+    ι (markedTreeEGF F X) =
+      b * (2 * (Lv.map fun Y => ι (markedTreeEGF F Y)).sum +
+        (Ls.map fun p => ι (markedTreeEGF F p.1) * ι (markedTreeEGF F p.2)).sum) / (2 - b ^ 2) := by
+  obtain ⟨hX, hv, hvnd, hs, hsnd⟩ := h
+  rw [← h0, eq_div_iff (two_sub_ne_zero F)]
+  exact egf_rec_list F X hX Lv hv hvnd Ls hs hsnd
+
+theorem egf_singleton (h0 : ι (markedTreeEGF F ∅) = b)
+    (h : ValidLists F X [∅] []) :
+    ι (markedTreeEGF F X) = (2 * b ^ 2) / (2 - b ^ 2) ^ 1 := by
+  rw [egf_of_lists h0 h]
+  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, h0]
+  ring
+
+-- A and B are the two singleton subsets. The forbidden directions determine which
+-- of them can remain after deleting the root.
+theorem egf_pair_mutual (h0 : ι (markedTreeEGF F ∅) = b)
+    (ha : ι (markedTreeEGF F A) = (2 * b ^ 2) / (2 - b ^ 2) ^ 1)
+    (hb : ι (markedTreeEGF F B) = (2 * b ^ 2) / (2 - b ^ 2) ^ 1)
+    (h : ValidLists F X [] [(A, B), (B, A)]) :
+    ι (markedTreeEGF F X) = (8 * b ^ 5) / (2 - b ^ 2) ^ 3 := by
+  rw [egf_of_lists h0 h]
+  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, ha, hb]
+  have hne := two_sub_ne_zero F
+  rw [h0] at hne
+  field_simp
+  ring
+
+theorem egf_pair_free (h0 : ι (markedTreeEGF F ∅) = b)
+    (ha : ι (markedTreeEGF F A) = (2 * b ^ 2) / (2 - b ^ 2) ^ 1)
+    (hb : ι (markedTreeEGF F B) = (2 * b ^ 2) / (2 - b ^ 2) ^ 1)
+    (h : ValidLists F X [A, B] [(A, B), (B, A)]) :
+    ι (markedTreeEGF F X) = (16 * b ^ 3) / (2 - b ^ 2) ^ 3 := by
+  rw [egf_of_lists h0 h]
+  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, ha, hb]
+  have hne := two_sub_ne_zero F
+  rw [h0] at hne
+  field_simp
+  ring
+
+theorem egf_pair_one_way (h0 : ι (markedTreeEGF F ∅) = b)
+    (ha : ι (markedTreeEGF F A) = (2 * b ^ 2) / (2 - b ^ 2) ^ 1)
+    (hb : ι (markedTreeEGF F B) = (2 * b ^ 2) / (2 - b ^ 2) ^ 1)
+    (h : ValidLists F X [A] [(A, B), (B, A)]) :
+    ι (markedTreeEGF F X) = (8 * b ^ 3 + 4 * b ^ 5) / (2 - b ^ 2) ^ 3 := by
+  rw [egf_of_lists h0 h]
+  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, ha, hb]
+  have hne := two_sub_ne_zero F
+  rw [h0] at hne
+  field_simp
+  ring
+
+-- A mutually forbidden pair AB and a third mark C unrelated to either member.
+theorem egf_triple (h0 : ι (markedTreeEGF F ∅) = b)
+    (ha : ι (markedTreeEGF F A) = (2 * b ^ 2) / (2 - b ^ 2) ^ 1)
+    (hb : ι (markedTreeEGF F B) = (2 * b ^ 2) / (2 - b ^ 2) ^ 1)
+    (hc : ι (markedTreeEGF F C) = (2 * b ^ 2) / (2 - b ^ 2) ^ 1)
+    (hab : ι (markedTreeEGF F AB) = (8 * b ^ 5) / (2 - b ^ 2) ^ 3)
+    (hac : ι (markedTreeEGF F AC) = (16 * b ^ 3) / (2 - b ^ 2) ^ 3)
+    (hbc : ι (markedTreeEGF F BC) = (16 * b ^ 3) / (2 - b ^ 2) ^ 3)
+    (h : ValidLists F X [AB] [(A, BC), (B, AC), (C, AB), (AB, C), (AC, B), (BC, A)]) :
+    ι (markedTreeEGF F X) = (160 * b ^ 6 + 16 * b ^ 8) / (2 - b ^ 2) ^ 5 := by
+  rw [egf_of_lists h0 h]
+  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, ha, hb, hc, hab, hac, hbc]
+  have hne := two_sub_ne_zero F
+  rw [h0] at hne
+  field_simp
+  ring
 
 end Tree
 

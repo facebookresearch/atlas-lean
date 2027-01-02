@@ -344,36 +344,15 @@ theorem pre1_loop (a b c' d : List Γ') (bits : List Bool) (v : Option Γ') :
     frun c (bits.length + 1) (some ⟨some (Sum.inl Phase.pre1), v, mkStk a b c' d bits []⟩) =
       some ⟨some (Sum.inl Phase.pre2), none,
         mkStk a ((bits.map boolToΓ').reverse ++ b) c' d [] []⟩ := by
-  induction bits generalizing b v with
-  | nil =>
-    rw [List.length_nil, frun_one]
-    simp [fwdProg, TM2.step, TM2.stepAux, mkStk]
-  | cons x bits ih =>
-    rw [List.length_cons, frun, Function.iterate_succ_apply, ← frun]
-    dsimp only [flip, bind, Option.bind]
-    have : fstep c ⟨some (Sum.inl Phase.pre1), v, mkStk a b c' d (x :: bits) []⟩ =
-        some ⟨some (Sum.inl Phase.pre1), some (boolToΓ' x),
-          mkStk a (boolToΓ' x :: b) c' d bits []⟩ := by
-      simp [fwdProg, TM2.step, TM2.stepAux, mkStk]
-    rw [this, ih]
-    simp
+  induction bits generalizing b v <;> rw [frun_add, frun_one] <;>
+    simp [frun_zero, fwdProg, TM2.step, TM2.stepAux, mkStk, *]
 
 theorem pre2_loop (a r c' d : List Γ') (v : Option Γ') :
     frun c (r.length + 1) (some ⟨some (Sum.inl Phase.pre2), v, mkStk a r c' d [] []⟩) =
       some ⟨some (Sum.inr ⟨trNormal c Cont'.halt, start_mem c⟩), none,
         mkStk (r.reverse ++ a) [] c' d [] []⟩ := by
-  induction r generalizing a v with
-  | nil =>
-    rw [List.length_nil, frun_one]
-    simp [fwdProg, TM2.step, TM2.stepAux, mkStk]
-  | cons x r ih =>
-    rw [List.length_cons, frun, Function.iterate_succ_apply, ← frun]
-    dsimp only [flip, bind, Option.bind]
-    have : fstep c ⟨some (Sum.inl Phase.pre2), v, mkStk a (x :: r) c' d [] []⟩ =
-        some ⟨some (Sum.inl Phase.pre2), some x, mkStk (x :: a) r c' d [] []⟩ := by
-      simp [fwdProg, TM2.step, TM2.stepAux, mkStk]
-    rw [this, ih]
-    simp
+  induction r generalizing a v <;> rw [frun_add, frun_one] <;>
+    simp [frun_zero, fwdProg, TM2.step, TM2.stepAux, mkStk, *]
 
 /-- **Pre-phase of the wrapped machine.** Let $c$ be a code and $b$ a list of bits of length $k$,
 and write $\beta(b)$ for $b$ with each bit $0$ replaced by the symbol bit0 and each bit $1$ by the
@@ -387,15 +366,9 @@ theorem pre_phase (bits : List Bool) :
         (some ⟨some (Sum.inl Phase.pre0), none, mkStk [] [] [] [] bits []⟩) =
       some ⟨some (Sum.inr ⟨trNormal c Cont'.halt, start_mem c⟩), none,
         mkStk (bits.map boolToΓ' ++ [Γ'.cons]) [] [] [] [] []⟩ := by
-  rw [frun, Function.iterate_succ_apply, ← frun]
-  dsimp only [flip, bind, Option.bind]
-  have h0 : fstep c ⟨some (Sum.inl Phase.pre0), none, mkStk [] [] [] [] bits []⟩ =
-      some ⟨some (Sum.inl Phase.pre1), none, mkStk [Γ'.cons] [] [] [] bits []⟩ := by
-    simp [fwdProg, TM2.step, TM2.stepAux, mkStk]
-  rw [h0, frun_add, pre1_loop]
-  have hlen : bits.length = ((bits.map boolToΓ').reverse ++ []).length := by simp
-  rw [hlen, pre2_loop]
-  simp
+  rw [frun_add, frun_one, frun_add]
+  simpa [fwdProg, TM2.step, TM2.stepAux, mkStk, pre1_loop] using
+    pre2_loop c [Γ'.cons] (bits.map boolToΓ').reverse [] [] none
 
 /-! ### The post-phase -/
 
@@ -414,36 +387,14 @@ theorem post1_loop (bits : List Bool) (r : List Γ') (o : List Bool) (v : Option
         mkStk (bits.map boolToΓ' ++ [Γ'.cons]) r [] [] [] o⟩) =
       some ⟨some (Sum.inl Phase.post2), some Γ'.cons,
         mkStk [] ((bits.map boolToΓ').reverse ++ r) [] [] [] o⟩ := by
-  induction bits generalizing r v with
-  | nil =>
-    rw [List.length_nil, frun_one]
-    simp [fwdProg, TM2.step, TM2.stepAux, mkStk]
-  | cons x bits ih =>
-    rw [List.length_cons, frun, Function.iterate_succ_apply, ← frun]
-    dsimp only [flip, bind, Option.bind]
-    have : fstep c ⟨some (Sum.inl Phase.post1), v,
-        mkStk ((x :: bits).map boolToΓ' ++ [Γ'.cons]) r [] [] [] o⟩ =
-        some ⟨some (Sum.inl Phase.post1), some (boolToΓ' x),
-          mkStk (bits.map boolToΓ' ++ [Γ'.cons]) (boolToΓ' x :: r) [] [] [] o⟩ := by
-      simp [fwdProg, TM2.step, TM2.stepAux, mkStk, boolToΓ'_ne_cons]
-    rw [this, ih]
-    simp
+  induction bits generalizing r v <;> rw [frun_add, frun_one] <;>
+    simp [frun_zero, fwdProg, TM2.step, TM2.stepAux, mkStk, boolToΓ'_ne_cons, *]
 
 theorem post2_loop (r : List Γ') (o : List Bool) (v : Option Γ') :
     frun c (r.length + 1) (some ⟨some (Sum.inl Phase.post2), v, mkStk [] r [] [] [] o⟩) =
       some ⟨none, none, mkStk [] [] [] [] [] ((r.map Γ'ToBool).reverse ++ o)⟩ := by
-  induction r generalizing o v with
-  | nil =>
-    rw [List.length_nil, frun_one]
-    simp [fwdProg, TM2.step, TM2.stepAux, mkStk]
-  | cons x r ih =>
-    rw [List.length_cons, frun, Function.iterate_succ_apply, ← frun]
-    dsimp only [flip, bind, Option.bind]
-    have : fstep c ⟨some (Sum.inl Phase.post2), v, mkStk [] (x :: r) [] [] [] o⟩ =
-        some ⟨some (Sum.inl Phase.post2), some x, mkStk [] r [] [] [] (Γ'ToBool x :: o)⟩ := by
-      simp [fwdProg, TM2.step, TM2.stepAux, mkStk]
-    rw [this, ih]
-    simp
+  induction r generalizing o v <;> rw [frun_add, frun_one] <;>
+    simp [frun_zero, fwdProg, TM2.step, TM2.stepAux, mkStk, *]
 
 /-- **Post-phase of the wrapped machine.** Let $c$ be a code and $b$ a list of bits of length
 $k$, and write $\beta(b)$ for $b$ with each bit $0$ replaced by the symbol bit0 and each bit $1$ by
@@ -457,9 +408,8 @@ theorem post_phase (bits : List Bool) :
           mkStk (bits.map boolToΓ' ++ [Γ'.cons]) [] [] [] [] []⟩) =
       some ⟨none, none, mkStk [] [] [] [] [] bits⟩ := by
   rw [frun_add, post1_loop]
-  have hlen : bits.length = ((bits.map boolToΓ').reverse ++ []).length := by simp
-  rw [hlen, post2_loop]
-  simp [List.map_reverse, Function.comp_def]
+  simpa [List.map_reverse, Function.comp_def] using
+    post2_loop c (bits.map boolToΓ').reverse [] (some Γ'.cons)
 
 /-! ### The main phase simulates `tr` -/
 

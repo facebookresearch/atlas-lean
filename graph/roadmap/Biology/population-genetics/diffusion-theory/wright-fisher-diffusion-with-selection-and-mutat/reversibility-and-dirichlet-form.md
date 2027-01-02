@@ -8,14 +8,26 @@ because $a\pi$ behaves like $x^{\theta_1}$ near $0$ and like $(1 - x)^{\theta_2}
 
 ## Depends on
 
+- [Generator of the Wright–Fisher diffusion with selection and mutation](selection-mutation-generator.md)
+- [Drift of an allele under selection with dominance](../selection-duality-and-general-one-dimensional-di/dominance-drift.md)
 - [Speed density with selection and mutation](../scale-and-speed-of-one-dimensional-diffusions/selection-mutation-speed-density.md)
+- [Stationary law under selection–mutation balance](selection-mutation-stationary-law.md)
+- [Closable symmetric form](../../../../Probability/markov-chains/dirichlet-forms/is-closable.md)
+- [Dirichlet form](../../../../Probability/markov-chains/dirichlet-forms/is-dirichlet-form.md)
+
+## Proof depends on
+
+- [Zero probability flux of the Beta density](../wright-fisher-diffusion-with-mutation/flux-beta-pdfreal.md)
+- [The interval integral of the product rule](../../../../Analysis/real-functions/integration/integration-of-the-derivative-of-a-product/the-interval-integral-of-the-product-rule.md)
 
 ## Expansion
 
-1. The zero-current condition and the divergence form $\pi\,Lg = \frac12(a\pi g')'$.
-2. Integration by parts with vanishing boundary terms for $\theta_1, \theta_2 > 0$.
-3. Closability of $\mathcal E$ on polynomials, its closure, and the associated self-adjoint generator in $L^2(\pi)$.
-4. Reversibility of the stationary process: symmetry of the transition kernels with respect to $\pi$.
+- The zero-current identity $\tfrac12(a\pi)' = b\pi$ for genic and diploid selection.
+- The divergence form $\pi\,Lg = \tfrac12(a\pi g')'$ on $(0, 1)$.
+- Vanishing of the boundary terms in integration by parts for $\theta_1, \theta_2 > 0$.
+- Closability of $\mathcal E$ on polynomials in $L^2(\pi)$.
+- The closure of $\mathcal E$ and its associated self-adjoint generator.
+- Symmetry of the transition kernels with respect to $\pi$ (reversibility of the stationary diffusion).
 
 ## Sources
 

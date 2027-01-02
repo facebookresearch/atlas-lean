@@ -38,7 +38,17 @@ Because the treatment term saturates, the treatment control is not a linear proj
 
 ## Depends on
 
-- [Backward bifurcation criterion for the SIR model with saturated incidence and saturated treatment](backward-bifurcation-criterion-for-the-sir-model-with-saturated-incidence-and-treatment.md)
+- [Local stability of the disease-free equilibrium of the SIR model with saturated incidence and treatment](local-stability-of-the-disease-free-equilibrium.md)
+- [Global stability of the disease-free equilibrium of the SIR model with saturated incidence and treatment](global-stability-of-the-disease-free-equilibrium.md)
+- [Transcritical bifurcation in the treatment level for the SIR model with saturated incidence and treatment](transcritical-bifurcation-in-the-treatment-level.md)
+- [Backward bifurcation criterion for the SIR model with saturated incidence and treatment](backward-bifurcation-criterion-for-the-sir-model.md)
+- [Stability of the endemic equilibria of the SIR model with saturated incidence and treatment](stability-of-the-endemic-equilibria-of-the-sir.md)
+
+## Proof depends on
+
+- Also uses an existence theorem for optimal controls (an integrand convex in the controls, a compact convex control set, and bounded, Lipschitz state dynamics, as in the expansion below), which has no page yet.
+- Also uses Pontryagin's maximum principle for a finite-horizon problem with free terminal state (as in the expansion below), which has no page yet.
+- Also uses the boundedness of solutions in the invariant region $\{S+I+R \le A/d\}$ (as in the expansion below), which has no page yet.
 
 ## Expansion
 

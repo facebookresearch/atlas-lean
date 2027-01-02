@@ -10,18 +10,6 @@ Because $\epsilon>0$, equality of the real energies $\epsilon w(x)=\epsilon r$ i
 
 To compute **all** multiplicities without enumerating configurations, use the [descending row update](two-level-shell-counts.md). For three sites the energies $0,\epsilon,2\epsilon,3\epsilon$ have multiplicities $1,3,3,1$. On the $\epsilon$ shell each possible location of the excitation has mass $1/3$; the energy itself has probability one. Both endpoint shells are singletons, so their entropies vanish. For $r>N$ there are no configurations with $r$ excitations: a zero count is not a normalized law.
 
-## Depends on
-
-- [Two-level system with energies zero and a positive gap](../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/two-level-energy.md)
-- [Microcanonical law on a finite energy shell](finite-microcanonical-shell-law.md)
-- [Shannon entropy of a finite distribution](../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/shannon-entropy.md)
-
-## Proof depends on
-
-- [Fixed-size subsets with a prescribed overlap](../../Combinatorics/elementary-enumeration/fibre-and-double-counting/card-filter-powerset-card-inter-eq-choos.md): take the distinguished set to be empty and the prescribed overlap zero.
-- [Microcanonical law on a finite energy shell](finite-microcanonical-shell-law.md): use its mass function, not a separate entropy identity.
-- [Shannon entropy of a finite distribution](../../Chemistry/chemical-thermodynamics/canonical-ensemble-of-a-finite-system/shannon-entropy.md): group its terms into those on the shell and those off it.
-
 ## Sources
 
 - David Tong, *Statistical Physics*, [§1.2 and §1.2.1, equations (1.1)–(1.2)](https://www.damtp.cam.ac.uk/user/tong/statphys/statmechhtml/S1.html#SS2): the postulate, multiplicity and Boltzmann entropy.

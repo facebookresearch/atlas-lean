@@ -35,6 +35,20 @@ universe uC vC uD vD
 
 namespace DerivedCategory.BoundedAboveDual
 
+section MapComplex
+
+variable {C : Type uC} [Category.{vC} C] [HasZeroMorphisms C]
+  {D : Type uD} [Category.{vD} D] [HasZeroMorphisms D] (F : C ⥤ D) [F.PreservesZeroMorphisms]
+
+/-- For `F : C ⥤ D` preserving zero morphisms between categories with zero morphisms,
+termwise application of `F.op` followed by passage to the opposite category. Additive `F`
+between abelian categories is a special case. -/
+def mapComplex : (CochainComplex.Plus Cᵒᵖ)ᵒᵖ ⥤ (CochainComplex.Plus Dᵒᵖ)ᵒᵖ :=
+  haveI : F.op.PreservesZeroMorphisms := ⟨fun X Y => Quiver.Hom.unop_inj (by simp)⟩
+  F.op.mapCochainComplexPlus.op
+
+end MapComplex
+
 variable (C : Type uC) [Category.{vC} C] [Abelian C] [HasDerivedCategory Cᵒᵖ]
 
 /-- For abelian `C` with a chosen derived category of `Cᵒᵖ`, opposite bounded-below localization. -/
@@ -47,11 +61,6 @@ instance localization : (Q C).IsLocalization (CochainComplex.Plus.quasiIso Cᵒ�
 
 variable {C} {D : Type uD} [Category.{vD} D] [Abelian D]
   [HasDerivedCategory Dᵒᵖ] (F : C ⥤ D) [F.Additive]
-
-/-- For additive `F : C ⥤ D` between abelian categories, termwise application of `F.op`
-followed by passage to the opposite category. -/
-def mapComplex : (CochainComplex.Plus Cᵒᵖ)ᵒᵖ ⥤ (CochainComplex.Plus Dᵒᵖ)ᵒᵖ :=
-  F.op.mapCochainComplexPlus.op
 
 variable [EnoughProjectives C]
 

@@ -13,7 +13,6 @@ public import Mathlib.Analysis.Convex.Hull
 public import Mathlib.LinearAlgebra.AffineSpace.Midpoint
 public import MathlibExt.Geometry.TwoD
 
-import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -97,13 +96,6 @@ private lemma edge_sign_on_hull {U V P : Plane} {S : Set Plane} {d : ℝ}
       exact mul_nonpos_of_nonneg_of_nonpos hk hd
     exact convexHull_min hS (convex_edge_halfSpaces U V).2 hP
 
-private lemma diagonal_sub_lineMap (U V : Plane) (t : ℝ) :
-    U - AffineMap.lineMap U V t = (-t) • (V - U) ∧
-      V - AffineMap.lineMap U V t = (1 - t) • (V - U) := by
-  rw [AffineMap.lineMap_apply_module']
-  constructor <;> apply PiLp.ext <;> intro i <;>
-    simp only [PiLp.sub_apply, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul] <;> ring
-
 private lemma det₂_translate (U V Q X : Plane) :
     det₂ (U - Q) (V - Q) = det₂ ((U - X) - (Q - X)) ((V - X) - (Q - X)) := by
   simp only [det₂, PiLp.sub_apply]
@@ -121,10 +113,12 @@ private lemma area_sign_of_crossing {A B C D X P : Plane}
   -- Express each corner relative to the intersection of the diagonals.
   obtain ⟨hA, hC⟩ : A - X = (-t) • u ∧ C - X = (1 - t) • u := by
     rw [← htX]
-    exact diagonal_sub_lineMap A C t
+    exact ⟨by simpa [u, neg_smul, ← smul_neg] using AffineMap.left_vsub_lineMap A C t,
+      AffineMap.right_vsub_lineMap A C t⟩
   obtain ⟨hB, hD⟩ : B - X = (-s) • v ∧ D - X = (1 - s) • v := by
     rw [← hsX]
-    exact diagonal_sub_lineMap B D s
+    exact ⟨by simpa [v, neg_smul, ← smul_neg] using AffineMap.left_vsub_lineMap B D s,
+      AffineMap.right_vsub_lineMap B D s⟩
   have hdetC : det₂ (A - C) (B - C) = s * det₂ u v := by
     rw [det₂_translate A B C X, hA, hB, hC]
     simp only [det₂, PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul]
@@ -147,16 +141,7 @@ private lemma area_sign_of_crossing {A B C D X P : Plane}
   exact ⟨fun hd => div_nonneg (hsign.1 hd) zero_le_two,
     fun hd => div_nonpos_of_nonpos_of_nonneg (hsign.2 hd) zero_le_two⟩
 
--- Cycling the vertices preserves both the region and the diagonal determinant.
-private lemma rotate_vertices (A B C D : Plane) :
-    ({B, C, D, A} : Set Plane) = {A, B, C, D} := by
-  ext P
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
-  calc
-    (P = B ∨ P = C ∨ P = D ∨ P = A) ↔ ((P = B ∨ P = C ∨ P = D) ∨ P = A) := by
-      simp only [or_assoc]
-    _ ↔ (P = A ∨ P = B ∨ P = C ∨ P = D) := or_comm
-
+-- Cycling the vertices preserves the diagonal determinant.
 private lemma rotate_diagonal_det (A B C D : Plane) :
     det₂ (D - B) (A - C) = det₂ (C - A) (D - B) := by
   simp only [det₂, PiLp.sub_apply]
@@ -173,41 +158,11 @@ private lemma signed_balance (A B C D P : Plane) :
 
 private lemma det₂_eq_zero_iff_smul {u v : Plane} (hv : v ≠ 0) :
     det₂ u v = 0 ↔ ∃ r : ℝ, r • v = u := by
-  constructor
-  · intro h
-    have heq : u 0 * v 1 = u 1 * v 0 := sub_eq_zero.mp h
-    by_cases hv₀ : v 0 = 0
-    · have hv₁ : v 1 ≠ 0 := by
-        intro hv₁
-        apply hv
-        apply PiLp.ext
-        intro i
-        fin_cases i
-        · simpa using hv₀
-        · simpa using hv₁
-      have hu₀ : u 0 = 0 := by
-        rw [hv₀, mul_zero] at heq
-        exact (mul_eq_zero.mp heq).resolve_right hv₁
-      refine ⟨u 1 / v 1, ?_⟩
-      apply PiLp.ext
-      intro i
-      fin_cases i
-      · simp [hv₀, hu₀]
-      · change u 1 / v 1 * v 1 = u 1
-        exact div_mul_cancel₀ _ hv₁
-    · refine ⟨u 0 / v 0, ?_⟩
-      apply PiLp.ext
-      intro i
-      fin_cases i
-      · change u 0 / v 0 * v 0 = u 0
-        exact div_mul_cancel₀ _ hv₀
-      · change u 0 / v 0 * v 1 = u 1
-        rw [div_mul_eq_mul_div]
-        exact (div_eq_iff hv₀).2 heq
-  · rintro ⟨r, hr⟩
-    rw [← hr]
-    simp only [det₂, PiLp.smul_apply, smul_eq_mul]
-    ring
+  have h : (Matrix.of ![v.ofLp, u.ofLp]).det = -det₂ u v := by
+    simp [Matrix.det_fin_two, det₂, mul_comm]
+  rw [← neg_eq_zero, ← h, ← not_iff_not, ← ne_eq, ← isUnit_iff_ne_zero,
+    ← Matrix.isUnit_iff_isUnit_det, ← Matrix.linearIndependent_row_iff_isUnit, not_exists]
+  exact (LinearIndependent.pair_iff' (by simpa using hv)).trans (by simp [WithLp.ext_iff])
 
 private lemma det₂_eq_zero_iff {M N P : Plane} :
     det₂ (M - P) (N - P) = 0 ↔ M = N ∨ P ∈ affineSpan ℝ ({M, N} : Set Plane) := by
@@ -251,11 +206,11 @@ theorem anne_theorem {A B C D X P : EuclideanSpace ℝ (Fin 2)}
     exact det₂_eq_zero_iff
   rw [← hline]
   have hP₁ : P ∈ convexHull ℝ ({B, C, D, A} : Set Plane) := by
-    rwa [rotate_vertices A B C D]
+    rwa [Set.pair_comm D, Set.insert_comm C, Set.insert_comm B]
   have hP₂ : P ∈ convexHull ℝ ({C, D, A, B} : Set Plane) := by
-    rwa [rotate_vertices B C D A]
+    rwa [Set.pair_comm A, Set.insert_comm D, Set.insert_comm C]
   have hP₃ : P ∈ convexHull ℝ ({D, A, B, C} : Set Plane) := by
-    rwa [rotate_vertices C D A B]
+    rwa [Set.pair_comm B, Set.insert_comm A, Set.insert_comm D]
   have hCA : Sbtw ℝ C X A := sbtw_comm.mp hAC
   have hDB : Sbtw ℝ D X B := sbtw_comm.mp hBD
   have hAB := area_sign_of_crossing hAC hBD hP

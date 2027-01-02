@@ -8,10 +8,12 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import Domains.Biology.Phylogenetics.MLSupertree.Attainment
 import Domains.Biology.Phylogenetics.MLSupertree.Risk
+import Domains.Biology.Phylogenetics.MLSupertree.UniformRisk
 import Mathlib.Tactic.NormNum
 
-/-! # Regression tests for restriction and weak quartet coverage -/
+/-! # Regression tests for restrictions, quartet coverage, supertree likelihood and uniform risk -/
 
 open Finset Domains.Biology.Phylogenetics.MLSupertree
 
@@ -166,6 +168,31 @@ example : twoPointModel.risk truth candidate (L := fun _ => univ) (k := 2)
     ENNReal.toReal_ofReal (by norm_num : (0 : ℝ) ≤ 3 / 4),
     ENNReal.toReal_ofReal (by norm_num : (0 : ℝ) ≤ 1 / 2)]
   ring
+
+-- One maximizer works simultaneously against every comparison tree, even when the sampled
+-- leaf sets vary and no positivity or identifiability hypothesis is available.
+example (M : Model Taxon 3) (hLip : M.LocalLogLipschitz) {L : ℕ → Finset Taxon} {k : ℕ}
+    (y : Sample L k) : ∃ T, ∀ U, M.risk U T y ≤ 0 := by
+  obtain ⟨T, hT⟩ := exists_mle M (by norm_num) hLip y
+  exact ⟨T, fun U => risk_mle_nonpos M U T y hT⟩
+
+-- With no observations, the collapsed tree and the tree with positive branches tie.
+example (L : ℕ → Finset Taxon) (y : Sample L 0) :
+    twoPointModel.IsMLE y truth ∧ twoPointModel.IsMLE y candidate := by
+  constructor <;> intro U <;> simp [Model.logLikelihood]
+
+-- A single constant works at every sample size from three onwards, even when the
+-- candidate is chosen after seeing the sample and the choice need not be measurable.
+example (M : Model Taxon 3) (hpos : M.Positive) (hLip : M.LocalLogLipschitz)
+    (L : ℕ → Finset Taxon) :
+    ∃ C : ℝ, 0 < C ∧ ∀ k ≥ 3, ∀ pick : Sample L k → BoundedTree univ 3,
+      (M.sampleLaw truth L k).real {y | C * Real.log k / Real.sqrt k <
+        |M.risk truth (pick y) y - M.meanRisk truth (pick y) L k|} ≤ 1 / 2 := by
+  obtain ⟨C, hC, h⟩ := uniform_risk_tail M (by norm_num) truth L hpos hLip (1 / 2) (by norm_num)
+  refine ⟨C, hC, fun k hk pick => ?_⟩
+  let _ : IsProbabilityMeasure (M.sampleLaw truth L k) := by unfold Model.sampleLaw; infer_instance
+  refine le_trans (measureReal_mono ?_) (h k hk)
+  exact fun y hy => ⟨pick y, hy⟩
 
 end Likelihood
 

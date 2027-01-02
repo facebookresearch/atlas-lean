@@ -30,8 +30,9 @@ Combin. Probab. Comput. 26 (2017), arXiv:1204.2846v2, equations (1)-(4)). At the
 `a = 1 - 1/(t+1)` the extremal graph is the balanced complete `(t + 1)`-partite graph and
 `h(a) = t (t - 1) / (t + 1) ^ 2` (`razborovTriangleDensity_one_sub_inv`).
 
-The lower bound `g₃(a) ≥ h(a)` is Razborov's theorem, recorded in
-`WantedExt/GraphTheory/RazborovTriangleDensityWanted`.
+The lower bound `g₃(a) ≥ h(a)` is Razborov's theorem, proved in
+`MathlibExt/Combinatorics/SimpleGraph/RazborovTriangleDensity`
+(`razborov_minimum_triangle_density`).
 -/
 
 @[expose] public section

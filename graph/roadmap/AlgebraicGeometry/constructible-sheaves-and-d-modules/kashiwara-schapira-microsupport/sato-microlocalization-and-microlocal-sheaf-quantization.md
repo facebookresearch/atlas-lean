@@ -28,11 +28,12 @@ A good expansion contains:
 
 1. **Fourier–Sato transform:** equivalence between conic sheaves on a real vector bundle $E \to Z$ and conic sheaves on its dual $E^* \to Z$.
 2. **Specialization $\nu_M$ and Sato microlocalization $\mu_M$:** deformation to the normal cone, definition of $\mu_M = (\nu_M)^\wedge$, and construction of $\mu\operatorname{hom}(F, G)$.
-3. **Microlocal category $D^b(\mathbf{k}_X; \Omega)$:** Verdier quotient by complexes whose microsupport misses $\Omega$, and pure/simple sheaves along smooth Lagrangians (shift/Maslov index).
+3. **Microlocal category $D^b(\mathbf{k}_X; \Omega)$:** use the linked localization for the chosen open set $\Omega$. Describe pure and simple sheaves along smooth Lagrangians and specify the shift and Maslov index conventions.
 4. **Quantized contact transformations:** kernel composition $K \circ -$ realizing local homogeneous symplectomorphisms on $D^b(\mathbf{k}_X; \Omega)$.
 
 ## Depends on
 
+- [The microlocal category over a subset of the cotangent bundle](microlocal-category-over-a-cotangent-subset.md)
 - [Kashiwara–Schapira microsupport $\operatorname{SS}(F)$](kashiwara-schapira-microsupport.md)
 - [Kashiwara–Schapira involutivity theorem for microsupport](kashiwara-schapira-involutivity-theorem.md)
 - [Lagrangian microsupport of $\mathbb{R}$- and $\mathbb{C}$-constructible sheaves](microsupport-of-constructible-sheaves.md)
@@ -44,4 +45,4 @@ A good expansion contains:
 
 ## Sources
 
-- Masaki Kashiwara and Pierre Schapira, *Sheaves on Manifolds*, Grundlehren der mathematischen Wissenschaften 292, Springer, 1990, Chapters 3, 4, 6, and 7 (Sections 3.7, 4.3, 4.4, 6.1, and 7.2), [DOI: 10.1007/978-3-662-02661-8](https://doi.org/10.1007/978-3-662-02661-8).
+- Masaki Kashiwara and Pierre Schapira, *Sheaves on Manifolds*, Grundlehren der mathematischen Wissenschaften 292, Springer, 1990, Chapters 3, 4, 6, and 7 (Sections 3.7, 4.3, 4.4, 6.1, and 7.2), [DOI: 10.1007/978-3-662-02661-8](https://doi.org/10.1007/978-3-662-02661-8) (not read; unverified).

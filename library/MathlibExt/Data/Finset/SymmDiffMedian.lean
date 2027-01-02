@@ -11,6 +11,7 @@ module
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Data.Finset.SymmDiff
 public import Mathlib.Data.Fintype.Basic
+import Mathlib.Algebra.BigOperators.Ring.Finset
 
 /-!
 # Medians for symmetric-difference distance
@@ -43,31 +44,13 @@ def strictMajority [Fintype α] (P : ι → Finset α) : Finset α :=
 private def voteCost (P : ι → Finset α) (S : Finset α) (x : α) : ℕ :=
   if x ∈ S then (univ.filter fun i => x ∉ P i).card else (univ.filter fun i => x ∈ P i).card
 
-private theorem card_as_sum {β : Type*} [Fintype β] (S : Finset β) [DecidableEq β] :
-    S.card = ∑ x : β, if x ∈ S then 1 else 0 := by
-  rw [← Finset.sum_filter]
-  simp
-
 private theorem score_eq [Fintype α] (P : ι → Finset α) (S : Finset α) :
     symmDiffScore P S = ∑ x, voteCost P S x := by
-  classical
-  unfold symmDiffScore
-  calc
-    _ = ∑ i, ∑ x : α, if x ∈ S ∆ P i then 1 else 0 :=
-      sum_congr rfl fun i _ => card_as_sum _
-    _ = ∑ x : α, ∑ i, if x ∈ S ∆ P i then 1 else 0 := sum_comm
-    _ = _ := by
-      apply sum_congr rfl
-      intro x _
-      by_cases hx : x ∈ S
-      · rw [voteCost, ite_eq_left hx, card_as_sum]
-        apply sum_congr rfl
-        intro i _
-        by_cases hi : x ∈ P i <;> simp [mem_symmDiff, hx, hi]
-      · rw [voteCost, ite_eq_right hx, card_as_sum]
-        apply sum_congr rfl
-        intro i _
-        by_cases hi : x ∈ P i <;> simp [mem_symmDiff, hx, hi]
+  simp only [symmDiffScore, card_eq_sum_ite (subset_univ _)]
+  rw [sum_comm]
+  refine sum_congr rfl fun x _ => ?_
+  rw [sum_boole]
+  by_cases hx : x ∈ S <;> simp [voteCost, mem_symmDiff, hx]
 
 /-- For finite voters and coordinates, the total symmetric-difference distance to `S` is the
 sum of the coordinate costs: one pays for the absences of each included coordinate and the
@@ -112,36 +95,10 @@ theorem symmDiffScore_minimal_iff [Fintype α] (P : ι → Finset α) (S : Finse
       have he : symmDiffScore P (strictMajority P) = symmDiffScore P S := by
         simp only [score_eq]; exact sum_congr rfl fun x _ => h x
       exact he ▸ strictMajority_minimizes P T
-  rw [eqv]
-  have counts (x : α) := card_filter_add_card_filter_not (s := (univ : Finset ι)) (fun i => x ∈ P i)
-  simp only [card_univ] at counts
-  constructor
-  · intro h
-    constructor
-    · intro x hx
-      have e := h x
-      have c := counts x
-      by_contra hn
-      simp [voteCost, hx, hn] at e
-      simp [strictMajority] at hx
-      omega
-    · intro x hx
-      have e := h x
-      have c := counts x
-      by_cases hm : x ∈ strictMajority P
-      · simp [strictMajority] at hm
-        omega
-      · simp [voteCost, hx, hm] at e
-        omega
-  · rintro ⟨hlo, hhi⟩ x
-    have c := counts x
-    by_cases hm : x ∈ strictMajority P
-    · simp [voteCost, hm, hlo hm]
-    · by_cases hx : x ∈ S
-      · have h := hhi x hx
-        simp [voteCost, hm, hx]
-        simp [strictMajority] at hm
-        omega
-      · simp [voteCost, hm, hx]
+  rw [eqv, subset_iff, ← forall_and]
+  refine forall_congr' fun x => ?_
+  have counts := card_filter_add_card_filter_not (s := (univ : Finset ι)) (fun i => x ∈ P i)
+  rw [card_univ] at counts
+  by_cases hx : x ∈ S <;> simp [voteCost, strictMajority, hx] <;> omega
 
 end Finset

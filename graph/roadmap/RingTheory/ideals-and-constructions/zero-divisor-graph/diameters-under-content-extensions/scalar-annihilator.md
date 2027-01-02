@@ -6,14 +6,17 @@ Let $B$ be a content algebra over a commutative ring $R$ with identity. For $b\i
 
 - [Content of an element and the content-algebra conditions](content-algebra.md)
 - [Nonzero zero divisors](../vertex.md)
+- [Zero divisors and the extra nonzero condition for vertices](../exists-vertex-iff.md)
 
 ## Proof depends on
 
 - [Content of an element and the content-algebra conditions](content-algebra.md)
-
-## Expansion
-
-A proof needs the passage from an annihilator in the algebra to a nonzero scalar annihilator. The reference recalls this property; the monoid-algebra hypotheses of Theorem 3 are not needed for a given content algebra.
+- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
+- [Membership in an arbitrary infimum of left ideals of a semiring](../../../commutative-rings/ideals-and-ideal-operations/membership-in-an-arbitrary-infimum-of-left-ideal/membership-in-an-arbitrary-infimum-of-left-ideal.md)
+- [Sum, intersection and product of two ideals](../../../commutative-rings/ideals-and-ideal-operations/operations-on-ideals/sum-intersection-product-of-ideals.md)
+- [Ordinary powers by submodule multiplication](../../../commutative-rings/ideals-and-ideal-operations/products-and-powers-of-ideals/ratliff-rush-closure-and-ideal-powers/ordinary-powers-by-submodule-multiplication.md)
+- [Every nonempty set of natural numbers has a least element](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/well-ordering-naturals.md)
+- [Equality with the product of a principal ideal and an ideal](../../../commutative-rings/ideals-and-ideal-operations/products-and-powers-of-ideals/equality-with-a-principal-ideal-times-an-ideal.md)
 
 ## Sources
 

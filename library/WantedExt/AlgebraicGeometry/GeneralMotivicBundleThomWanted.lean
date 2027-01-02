@@ -45,30 +45,6 @@ open MotivicPointedProducts MotivicTateThomModels MotivicTorusClassModels
 open MotivicCofiberComparisons GeneralMotivicBundleThom
 open FiniteBundleCycleRealization FiniteBundleThomComparisons
 
-/-- The original section map on a pulled-back bundle preserves the nonzero complement. -/
-public def_wanted native_pullback_complement (k : Type) [Field k]
-    [HasSheafify (nisnevichTopology (k := k)) (ModuleCat.{1} ℤ)]
-    (X Y : SmoothScheme k) (f : X ⟶ Y) (M : Y.scheme.left.Modules) (d : ℕ)
-    (G : BundleGeometry Y M d)
-    (H : BundleGeometry X ((Scheme.Modules.pullback f.left).obj M) d) :
-    ComplementMap H G f (𝟙 _)
-
-/-- Construct the native bundle-base and parameterized diagonals on all original simplices. -/
-public def_wanted native_bundle_thom_diagonals (k : Type) [Field k]
-    [HasSheafify (nisnevichTopology (k := k)) (ModuleCat.{1} ℤ)]
-    (X : SmoothScheme k) (M : X.scheme.left.Modules) (d : ℕ)
-    (G : BundleGeometry X M d) : BundleThomDiagonals G
-
-/-- Construct the actual finite generic-image cycle of the original support and whole frame. -/
-public def_wanted native_finite_bundle_cycle_geometry (k : Type) [Field k]
-    [HasSheafify (nisnevichTopology (k := k)) (ModuleCat.{1} ℤ)]
-    (P : SmoothProductSystem k) (A : StandardSchemes P)
-    (X : SmoothScheme k) (M L : X.scheme.left.Modules) (d e n : ℕ)
-    (G : BundleGeometry X M d) (G_L : BundleGeometry X L e)
-    (G_S : BundleGeometry X (M ⊞ L) n)
-    (φ : (M ⊞ L) ≅ SheafOfModules.free (R := X.scheme.left.ringCatSheaf) (Fin n))
-    (z : G.RelativeGenerator) : CycleGeometry A G G_L G_S φ z
-
 variable {k : Type} [Field k]
   [HasSheafify (nisnevichTopology (k := k)) (ModuleCat.{1} ℤ)]
   {D₀ : CompositionSystem k} {G₀ : GraphSystem k}
@@ -211,17 +187,6 @@ public theorem_wanted native_base_thom_isomorphism [PerfectField k]
     (p q : ℤ) (A₁ : ModuleCat.{1} ℤ) :
     Function.Bijective (baseThomAction N B I Q F J V T₀ K F₀ D H M₁ hF U₀
       G Δ t p q A₁)
-
-/-- The actual finite-cycle coefficient section vanishes on the original nonzero complement. -/
-public theorem_wanted native_finite_bundle_complement_null
-    (X : SmoothScheme k) (M L : X.scheme.left.Modules) (d e n : ℕ)
-    (G : BundleGeometry X M d) (G_L : BundleGeometry X L e)
-    (G_S : BundleGeometry X (M ⊞ L) n)
-    (φ : (M ⊞ L) ≅ SheafOfModules.free (R := X.scheme.left.ringCatSheaf) (Fin n))
-    (C_G : ∀ z : G.RelativeGenerator, CycleGeometry A G G_L G_S φ z)
-    (A₁ : ModuleCat.{1} ℤ) (z : RelativeCoefficientCycles G A₁) :
-    ComplementNull (D₀ := D₀) (G₀ := G₀) (R := R)
-      A G G_L G_S φ N Q Msec C_G A₁ z
 
 /-- Voevodsky, Construction 5.1 (class of a finite relative cycle): let $k$ be a perfect field,
 and fix the given motivic interface data, whose affine-to-Tate comparison has the properties of

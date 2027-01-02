@@ -15,11 +15,9 @@ Conventions: the input complexes are finite and connected (connectedness is deci
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-Rabin and Adian proved that no algorithm decides, given a finite presentation $\langle g_1, \dots, g_k \mid r_1, \dots, r_l \rangle$, whether the group it presents is trivial. From such a presentation one effectively builds the presentation complex: one vertex, one edge for each generator and one $2$-cell for each relator, attached along the corresponding word; after barycentric subdivision this is a finite simplicial $2$-complex whose fundamental group is the presented group, by van Kampen's theorem. An algorithm deciding simple connectivity of finite $2$-complexes would therefore decide triviality of finite presentations. A good expansion links the undecidability of triviality, the presentation complex and van Kampen's theorem.
+- [Undecidability of triviality for finite presentations (Markov-property corollary of Adian–Rabin)](../../../GroupTheory/presentations-and-decision-problems/isomorphism-recognition-and-search-problems/markov-properties-of-finite-presentations/triviality-of-finite-presentations-undecidable.md)
+- [Effective triangulation of a presentation complex](effective-triangulation-of-a-presentation-complex.md)
+- [Seifert–van Kampen for an open two-set cover (fundamental groupoids)](../../not-yet-classified/van-kampen/seifert-van-kampen-fundamental-groupoid.md)
 
 ## Sources
 

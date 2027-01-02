@@ -7,3 +7,4 @@ Then $0 \le h_i \le 186$ for every $i \in \{0, \dots, 39\}$.
 ## Sources
 
 - the explicit tuple in OpenAI (2026), equation (1.3).
+- The only source given for this statement is OpenAI's published material, which we have not read; we have not checked the statement against a source.

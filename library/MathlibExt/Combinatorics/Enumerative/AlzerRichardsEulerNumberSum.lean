@@ -158,10 +158,8 @@ private lemma lhs_eq (n : ℕ) (T : ℕ → ℕ → ℚ)
 
 end sum_eulerNumber_mul_sum_centralPowerSum
 
--- Keep the source's lower bound on n. The coefficient proof also works at n = 0.
-set_option linter.unusedVariables false in
 open sum_eulerNumber_mul_sum_centralPowerSum in
-/-- **Alzer–Richards identity for Euler numbers.** Let $n \ge 1$ be an integer. For integers
+/-- **Alzer–Richards identity for Euler numbers.** Let $n \in \mathbb{N}$. For integers
 $k, i \ge 0$ let $T(k, i) = 2^{-k} \sum_{j=0}^{k} \binom{k}{j} (k-2j)^i$ (with $0^0 = 1$), and
 let $E_k$ be the Euler numbers: $E_k = 0$ for odd $k$, and for even $k$ they are given by
 $E_0 = 1$ and $E_{2m} = -\sum_{s=0}^{m-1} \binom{2m}{2s} E_{2s}$ for $m \ge 1$. Then
@@ -173,8 +171,9 @@ $$
 With these conventions $1/\cosh x = \sum_{k \ge 0} E_k x^k / k!$.
 
 Source: Horst Alzer and Kendall C. Richards, *Extensions of Some Combinatorial Identities and
-Various Related Results*, INTEGERS 25 (2025), Article A61, Theorem 6. -/
-public theorem sum_eulerNumber_mul_sum_centralPowerSum {n : ℕ} (hn : 1 ≤ n)
+Various Related Results*, INTEGERS 25 (2025), Article A61, Theorem 6.
+The source assumes $n \ge 1$; the case $n = 0$ (with empty outer sum) is derived here. -/
+public theorem sum_eulerNumber_mul_sum_centralPowerSum {n : ℕ}
     (T : ℕ → ℕ → ℚ)
     (hT : ∀ k n, T k n = (∑ j ∈ range (k + 1), (k.choose j : ℚ) * ((k : ℚ) - 2 * j) ^ n) / 2 ^ k) :
     ∑ k ∈ range n, (n.choose k : ℚ) *

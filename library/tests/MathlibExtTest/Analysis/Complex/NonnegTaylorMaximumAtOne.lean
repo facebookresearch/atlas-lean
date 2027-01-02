@@ -20,13 +20,13 @@ namespace MathlibExtTest.Analysis.Complex.NonnegTaylorMaximumAtOne
 -- The exponential has nonnegative Taylor data on the whole plane, so on the closed unit disc its
 -- modulus is at most its value at `1`, which is real.
 example : (Complex.exp 1).im = 0 ∧ ∀ z : ℂ, ‖z‖ ≤ 1 → ‖Complex.exp z‖ ≤ (Complex.exp 1).re :=
-  norm_le_re_one_of_iteratedDeriv_nonneg isOpen_univ (Set.subset_univ _)
+  norm_le_re_one_of_iteratedDeriv_nonneg (Set.subset_univ _)
     Complex.differentiable_exp.differentiableOn
     fun n ↦ by simp [iteratedDeriv_eq_iterate, Complex.iter_deriv_exp]
 
 -- At `z = -1` this gives `exp (-1) ≤ exp 1`.
 example : ‖Complex.exp (-1)‖ ≤ (Complex.exp 1).re :=
-  (norm_le_re_one_of_iteratedDeriv_nonneg isOpen_univ (Set.subset_univ _)
+  (norm_le_re_one_of_iteratedDeriv_nonneg (Set.subset_univ _)
     Complex.differentiable_exp.differentiableOn
     fun n ↦ by simp [iteratedDeriv_eq_iterate, Complex.iter_deriv_exp]).2 (-1) (by simp)
 

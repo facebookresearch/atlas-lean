@@ -16,6 +16,7 @@ $L^1$.
 ## Statements
 
 - [Uniform integrability](uniform-integrability.md)
+- [Uniform integrability of conditional expectations](uniform-integrable-cond-exp.md)
 
 ## Background
 

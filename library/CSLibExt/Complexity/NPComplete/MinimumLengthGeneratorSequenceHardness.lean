@@ -13,6 +13,7 @@ public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.MinimumLengthGeneratorSequenceDefs
 import CSLibExt.Complexity.NPComplete.GraphColoring.Hardness
 import CSLibExt.Computability.Complexity.Karp.ColorComplete
+import CSLibExt.Computability.Complexity.Karp.UnaryGraphFrames
 import CSLibExt.Computability.Complexity.PairEncodingConverter
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.UnaryNat
@@ -39,12 +40,13 @@ namespace MetaMathlibExt.Complexity.NPComplete.MinimumLengthGeneratorSequence
 
 open ComplexityTheory BitstringEncoding Computability
 open Cslib.Complexity Cslib.Complexity.Karp
+open Cslib.Complexity.Karp.UnaryGraphFrames
 open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyLengthLe polySize polyEncode)
+open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse
+  (Bits polyConst polyLengthLe polySize polyEncode)
 
 /-! ## Disjoint transpositions -/
 
-private abbrev Bits := List Bool
 private abbrev Pick := ℕ × Fin 3
 private abbrev Test := Pick → Bool
 
@@ -170,8 +172,6 @@ private theorem make_cover {k : ℕ} {gs : List Pick} {ts : List Test}
   exact List.countP_pos_iff.mp (by omega)
 
 /-! ## The colouring gadget -/
-
-private abbrev Edges := List (ℕ × ℕ)
 
 -- Keep group n as a dummy vertex so even an empty graph has positive budget.
 private def budget (n : ℕ) (es : Edges) := n + 1 + es.length
@@ -308,8 +308,6 @@ with output bound `q`, a context of length `m` carries `m * q(m)` padding bits.
 Shortening the unary index frees at least the length of the next block. Thus the
 loop can reject growing steps on arbitrary states without affecting any run we need.
 -/
-
-private def unary (n : ℕ) : Bits := List.replicate n true
 
 private def ctx (x : Bits) (i : ℕ) := delimit (unary i) ++ x
 
@@ -543,64 +541,6 @@ private theorem emitRow {bs : α → Bits} (hs : Emits d bs) :
   split <;> simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil] <;> rfl
 
 /-! ## Reading a graph and emitting the gadget -/
-
-private def payload (e : ℕ × ℕ) := delimit (unary e.1) ++ unary e.2
-
-private def edgeFrames (es : Edges) := ((es.map payload).map delimit).flatten
-
--- The three states read the vertex count, then alternately the two endpoints.
-private def frameStep : Option Bool → Bool → Option Bool × Bits
-  | none, true => (none, [true, true])
-  | none, false => (some false, [false])
-  | some false, true => (some false, [true, true, true, true])
-  | some false, false => (some true, [true, false])
-  | some true, true => (some true, [true, true])
-  | some true, false => (some false, [false])
-
-private def reframe := scan frameStep (fun _ => [])
-
-private theorem reframe_edge (u v : ℕ) (r : Bits) :
-    reframe (some false) (unary u ++ false :: (unary v ++ false :: r)) =
-      delimit (payload (u, v)) ++ reframe (some false) r := by
-  have second (m : ℕ) : reframe (some true) (unary m ++ false :: r) =
-      delimit (unary m) ++ reframe (some false) r := by
-    induction m with
-    | zero => rfl
-    | succ m ih =>
-      change true :: true :: reframe (some true) (unary m ++ false :: r) = _
-      rw [ih]
-      rfl
-  induction u with
-  | zero =>
-    change true :: false :: reframe (some true) (unary v ++ false :: r) = _
-    rw [second]
-    rfl
-  | succ u ih =>
-    change true :: true :: true :: true :: reframe (some false)
-      (unary u ++ false :: (unary v ++ false :: r)) = _
-    rw [ih]
-    rfl
-
-private theorem reframe_correct (n : ℕ) (es : Edges) :
-    reframe none (encodeE n es) = delimit (unary n) ++ edgeFrames es := by
-  have he : reframe (some false) (edgeBits es) = edgeFrames es := by
-    induction es with
-    | nil => rfl
-    | cons e es ih =>
-      simp only [edgeBits, List.flatMap_cons, List.append_assoc, List.cons_append,
-        List.nil_append] at *
-      rw [show List.replicate e.1 true = unary e.1 from rfl,
-        show List.replicate e.2 true = unary e.2 from rfl, reframe_edge, ih]
-      rfl
-  induction n with
-  | zero =>
-    change false :: reframe (some false) (edgeBits es) = _
-    rw [he]
-    rfl
-  | succ n ih =>
-    change true :: true :: reframe none (encodeE n es) = _
-    rw [ih]
-    rfl
 
 variable {n j : α → ℕ} {es : α → Edges}
 

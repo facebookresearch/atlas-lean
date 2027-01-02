@@ -7,18 +7,33 @@ In a strict 2-category, an adjunction specified by its adjoints, unit, counit an
 - [Enriched categories and full functor mapping objects](../../../enriched-categories/development-route/enriched-functor-mapping.md)
 - [Adjunction in a bicategory](../bicategorical-prerequisites/adjunctions.md)
 - [Strict bicategory](../bicategorical-prerequisites/strict-bicategories.md)
+- [Strict pseudofunctors: definition](../../strict-pseudofunctors/statement.md)
 - [Simplicial set](../../../../Topology/simplicial-homotopy-theory/simplicial-set.md)
+- [Nerve of a category](../../../../Topology/simplicial-homotopy-theory/nerve-of-category.md)
 - [Kan complex](../../../../Topology/simplicial-homotopy-theory/kan-complex.md)
 - [Quasicategory](../../../../Topology/simplicial-homotopy-theory/quasi-category.md)
+- [The homotopy category functor is strong monoidal for products](../../../../Topology/simplicial-homotopy-theory/development-route/monoidal-homotopy-category-functor.md)
+- [Simplicial categories and coherent nerve presentations](../../../../Topology/simplicial-homotopy-theory/development-route/simplicial-category-presentations.md)
+- [Quasicategory cores, equivalences and lifting](../../../../Topology/simplicial-homotopy-theory/development-route/quasicategory-core-equivalences.md)
+- [Segal and complete Segal-space presentations](../../../../Topology/simplicial-homotopy-theory/development-route/complete-segal-presentations.md)
+- [Marked simplicial sets](../../../../Topology/simplicial-homotopy-theory/marked-simplicial-sets/marked.md)
+
+## Proof depends on
+
+- [The image of an adjunction under a pseudofunctor](pseudofunctor-adjunctions.md)
 
 ## Expansion
 
 1. The free strict walking adjunction: its two objects, adjoints, unit, counit and both triangle equations; the left and right adjunction orientations are separate choices.
-2. The simplicial walking adjunction and adjunctions in the homotopy 2-category of a quasi-category-enriched category; coherent restriction and extension give both existence directions.
-3. The extension preserving f, u, η, ε and the specified f-triangle β, with the other triangle witness allowed to vary.
-4. Relative extension along parental subcomputad inclusions, with a local isofibration of quasi-category-enriched categories and a compatible fixed-boundary lifting square.
-5. The contractible Kan spaces of coherent extensions fixing a counit or fixing a left adjoint, with the boundary conditions stated separately.
-6. Preservation and reflection of adjointness through the cited cosmological biequivalences of (∞,1)-category models; forward images of supplied witnesses are distinguished from reverse fixed-boundary lifts.
+2. The simplicial walking adjunction, its parental subcomputads and the finite presentation with two triangle simplices.
+3. Restriction and existence of coherent extensions for adjunctions in the homotopy 2-category of a quasi-category-enriched category $K$. For objects $A,B$ of $K$ the hom-category is $h(K(A,B))$, where $h$ denotes the homotopy category functor.
+4. Extension fixing the left adjoint $f$, right adjoint $u$, unit $\eta$, counit $\varepsilon$ and specified triangle simplex $\beta$ at $f$, with the triangle simplex at $u$ allowed to vary.
+5. Relative extension along parental subcomputad inclusions, with a local isofibration of quasi-category-enriched categories and a compatible fixed-boundary lifting square.
+6. Contractibility and the Kan property for the space of coherent extensions of a fixed counit.
+7. Contractibility and the Kan property for the space of coherent extensions of a fixed left adjoint.
+8. Preservation of a supplied finite adjunction presentation, including both triangle witnesses, by a simplicial functor.
+9. The biequivalence of homotopy 2-categories and the bijection on natural-isomorphism classes of parallel functors for the cited cosmological biequivalences of $(\infty,1)$-category models.
+10. Preservation and reflection of adjointness of a given pair and of existence of left or right adjoints under these comparisons, distinct from reverse fixed-boundary lifting.
 
 ## Source-specific criteria
 

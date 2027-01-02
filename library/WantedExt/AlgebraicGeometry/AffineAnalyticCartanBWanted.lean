@@ -16,12 +16,10 @@ public import MathlibExt.AlgebraicGeometry.AnalyticRealization
 /-!
 # Cartan B on the actual analytification of a smooth affine scheme
 
-The manifold and holomorphic sheaf live on the fixed complex-point topology,
-and the regular-function map is normalized pointwise. Request that analytic
-structure for smooth affine complex schemes in every dimension, and
-the higher-cohomology vanishing of any finite-presentation holomorphic
-module sheaf. The cohomology is the actual derived morphism group from the
-holomorphic structure module; no supplied vanishing predicate is used.
+For an affine complex scheme smooth of fixed relative dimension `d`, the remaining request is
+Cartan B for **any** supplied normalized realization on its complex points: every finitely
+presented holomorphic module sheaf has vanishing positive cohomology. The cohomology groups
+are derived morphism groups from the holomorphic structure module.
 
 Reference: H. Cartan, *Variétés analytiques complexes et cohomologie*,
 Colloque sur les fonctions de plusieurs variables, Bruxelles (1953),
@@ -37,13 +35,6 @@ open _root_.AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 open MathlibExt.AlgebraicGeometry.AnalyticRealization
 
 attribute [local instance] HasDerivedCategory.standard
-
-/-- Construct the normalized holomorphic realization on the actual smooth
-affine complex-point space. Its two classes specify charts and evaluation. -/
-public def_wanted smoothAffineAnalyticRealization
-    (X : ComplexScheme) (d : ℕ)
-    [IsAffine X.left] [SmoothOfRelativeDimension d X.hom] :
-    Σ a : AnalyticManifold X d, @RegularFunctions X d a
 
 /-- Cartan B for the actual holomorphic coefficient sheaf on this affine
 analytification, including modules that need not be algebraizations. -/

@@ -17,8 +17,8 @@ public import CSLibExt.Complexity.NPComplete.IndependentDominatingSetDefs
 # INDEPENDENT DOMINATING SET on bipartite graphs: definitions
 
 The definitions that the statements of
-`WantedExt.Complexity.NPComplete.IndependentDominatingSetBipartiteWanted` use, moved here unchanged
-so that their proofs can import them.
+`CSLibExt.Complexity.NPComplete.IndependentDominatingSetBipartiteMemNP` and
+`CSLibExt.Complexity.NPComplete.IndependentDominatingSetBipartiteHardness` use.
 
 Source:
 D. G. Corneil and Y. Perl, "Clustering and domination in perfect graphs", Discrete Applied

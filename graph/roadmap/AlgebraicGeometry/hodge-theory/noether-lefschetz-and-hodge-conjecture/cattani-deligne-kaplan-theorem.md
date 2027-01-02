@@ -13,26 +13,30 @@ $$\mathrm{HL}(\mathbb{V}, K) = \bigl\{s \in S : \exists\, \lambda \in \mathbb{V}
 
 ## Expansion
 
-A full expansion should decompose the Cattani–Deligne–Kaplan proof (or the o-minimal proof of Bakker–Klingler–Tsimerman 2020) into:
+The planned route goes through the space of pairs of a point and a Hodge class of bounded squared norm. That this space is algebraic and finite over $S$ is a goal with [its own page](algebraicity-of-the-space-of-hodge-classes-of-bounded-norm.md); its exact form has to be compared with the article first. If it holds in the form given there, the two items above follow:
 
-- Reduction to proving that the closure of a bounded-norm Hodge locus $T_K(\mathbb{V})$ in a smooth compactification $\bar S$ with simple normal crossing boundary $D = \bar S \setminus S$ is an analytic subset of $\bar S$ (then Chow's theorem / GAGA gives algebraicity).
-- Multivariable $\mathrm{SL}_2$-orbit theorem of Cattani–Kaplan–Schmid (1986) on polydisks $(\Delta^*)^r \times \Delta^s$ near the boundary $D$, yielding uniform asymptotic Hodge norm estimates on Siegel sectors.
-- Finiteness of integral monodromy-orbit types of Hodge classes of bounded norm $Q(\lambda, \lambda) \le K$ near $D$ and analyticity of the closure via Remmert–Stein / Grauert–Remmert extension (Cattani–Deligne–Kaplan 1995, §2–§4).
+- $\mathrm{HL}(\mathbb V,K)$ is the image of the pairs with a nonzero class, and a finite morphism is closed;
+- each irreducible component of the germ of $S_\lambda$ at $s$ is an irreducible component of the germ at $s$ of the image of an irreducible component through $(s,\lambda)$. The germ of the image can have further components.
+
+A source check compares the two items with the corollaries in the cited article and book.
 
 ## Depends on
 
 - [Hodge locus of a variation of Hodge structure](hodge-locus-of-a-variation-of-hodge-structure.md)
-- [Schmid's $\mathrm{SL}_2$-orbit theorem and limiting mixed Hodge structure](../variations-of-hodge-structure/schmid-sl2-orbit-theorem.md)
-- [Schmid's nilpotent orbit theorem](../variations-of-hodge-structure/schmid-nilpotent-orbit-theorem.md)
+- [Polarized variation of Hodge structure](../variations-of-hodge-structure/variation-of-hodge-structure.md)
 
 ## Proof depends on
 
-- [Hodge locus of a variation of Hodge structure](hodge-locus-of-a-variation-of-hodge-structure.md)
-- [Schmid's $\mathrm{SL}_2$-orbit theorem and limiting mixed Hodge structure](../variations-of-hodge-structure/schmid-sl2-orbit-theorem.md)
-- [Schmid's nilpotent orbit theorem](../variations-of-hodge-structure/schmid-nilpotent-orbit-theorem.md)
+- [The space of Hodge classes of bounded norm is analytic and finite over the base](space-of-hodge-classes-of-bounded-norm.md)
+- [Algebraicity of the space of Hodge classes of bounded norm](algebraicity-of-the-space-of-hodge-classes-of-bounded-norm.md), a goal whose form is provisional
+- [Finite morphisms are the proper locally quasi-finite morphisms](../../schemes-and-morphisms/immersions-proper-and-quasi-finite-morphisms/zariski-s-main-theorem/finite-iff-proper-and-locally-quasi-finite.md), as a proper morphism is closed
+- [Local dimension, dimension and pure dimension of an analytic set](../../../Analysis/complex-analysis/several-complex-variables/zero-sets-of-holomorphic-functions/regular-points-and-dimension/dimension-and-pure-dimension.md)
+
+- An irreducible complex algebraic variety is connected in the analytic topology, and a nonempty Zariski open subset of it is dense in this topology (Shafarevich's book, cited below)
 
 ## Sources
 
 - E. Cattani, P. Deligne, and A. Kaplan, *On the locus of Hodge classes*, [J. Amer. Math. Soc. 8 (1995), 483–506](https://doi.org/10.1090/S0894-0347-1995-1273413-2), Theorem 1.1 and Theorem 1.3.
 - B. Bakker, B. Klingler, and J. Tsimerman, *Tame topology of arithmetic quotients and algebraicity of Hodge loci*, [J. Amer. Math. Soc. 33 (2020), 917–939](https://doi.org/10.1090/jams/952), Theorem 1.4.
 - J. Carlson, S. Müller-Stach, and C. Peters, [*Period Mappings and Period Domains*](https://doi.org/10.1017/9781316995846), 2nd ed., Cambridge University Press, 2017, §15.3, Theorem 15.3.1.
+- I. R. Shafarevich, *Basic Algebraic Geometry 2*, 3rd ed., Springer, 2013, Chapter 7, Sections 1 and 2, [doi:10.1007/978-3-642-38010-5](https://doi.org/10.1007/978-3-642-38010-5), for the analytic topology of complex algebraic varieties.

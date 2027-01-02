@@ -4,16 +4,21 @@ Let $A \in \mathbb{R}^{n \times n}$, $B \in \mathbb{R}^{n \times p}$, $C \in \ma
 
 $$P \succ 0, \qquad \begin{bmatrix} A^\top P + PA + C^\top C & PB + C^\top D \\ B^\top P + D^\top C & D^\top D - I \end{bmatrix} \preceq 0 .$$
 
-1. **Sufficiency.** If the inequality has a solution $P$, then $\frac{d}{dt}\big(x^\top Px\big) \le u^\top u - y^\top y$ along every solution, the system is nonexpansive, and $\|H(i\omega)\| \le 1$ for every real $\omega$ with $i\omega$ not an eigenvalue of $A$.
+1. **Sufficiency.** If the inequality has a solution $P$, then $\frac{d}{dt}\big(x^\top Px\big) \le u^\top u - y^\top y$ for almost every $t$ along every solution with locally square-integrable $u$, the system is nonexpansive, and $\|H(i\omega)\| \le 1$ for every real $\omega$ with $i\omega$ not an eigenvalue of $A$.
 2. **Converse.** If $A$ is Hurwitz and $(A, B, C)$ is minimal, then the inequality is feasible if and only if the system is nonexpansive, if and only if $H(s)^\ast H(s) \preceq I$ for all $\operatorname{Re} s > 0$, that is $\|H\|_\infty \le 1$.
 
-Scaling $C$ and $D$ by $1/\gamma$ turns nonexpansiveness into an $L^2$ gain at most $\gamma$.
+For $\gamma>0$, scaling $C$ and $D$ by $1/\gamma$ turns nonexpansiveness into an $L^2$ gain at most $\gamma$.
 
-**Proof of part 1.** With $\eta = (x, u)$, the derivative $\frac{d}{dt}(x^\top Px) = 2x^\top P(Ax + Bu)$ equals $u^\top u - y^\top y + \eta^\top N\eta$, where $N$ is the block matrix of the inequality, and $N \preceq 0$ gives the dissipation inequality. Integrating from $x(0) = 0$ and using $P \succ 0$ gives nonexpansiveness. For the frequency bound, take $u(t) = e^{i\omega t}u_0$ and $x(t) = e^{i\omega t}(i\omega I - A)^{-1}Bu_0$, a complex solution of the equations; the real and imaginary parts are real solutions, and the dissipation inequality applied to them and added gives $0 = \frac{d}{dt}(x^\ast Px) \le |u_0|^2 - |H(i\omega)u_0|^2$.
+**Proof of part 1.** With $\eta = (x, u)$, the derivative $\frac{d}{dt}(x^\top Px) = 2x^\top P(Ax + Bu)$ equals $u^\top u - y^\top y + \eta^\top N\eta$ for almost every $t$, where $N$ is the block matrix of the inequality, and $N \preceq 0$ gives the dissipation inequality. Integrating from $x(0) = 0$ and using $P \succ 0$ gives nonexpansiveness. For the frequency bound, take $u(t) = e^{i\omega t}u_0$ and $x(t) = e^{i\omega t}(i\omega I - A)^{-1}Bu_0$, a complex solution of the equations; the real and imaginary parts are real solutions, and the dissipation inequality applied to them and added gives $0 = \frac{d}{dt}(x^\ast Px) \le |u_0|^2 - |H(i\omega)u_0|^2$.
+
+## Proof depends on
+
+- [Schur-complement form of the bounded-real LMI](schur-complement-form-of-the-bounded-real-lmi.md)
 
 ## Expansion
 
-The converse needs a construction of $P$ from the frequency-domain bound: by the Kalman–Yakubovich–Popov lemma, or, when $D^\top D \prec I$, from the stabilizing solution of the Riccati equation $A^\top P + PA + C^\top C + (PB + C^\top D)(I - D^\top D)^{-1}(PB + C^\top D)^\top = 0$, which exists exactly when the associated Hamiltonian matrix has no imaginary eigenvalues. The converse rests on one of these two results.
+
+The Schur-complement form reduces the matrix inequality for a given $P$ to three conditions, even when $R=I-D^\top D$ is singular: $R$ is positive semidefinite, a kernel condition, and a quadratic inequality (Boyd et al., (2.39), p. 26, and (2.41), p. 28). The first cannot be dropped: for $n=1$, $p=2$, $P=1$, $A=-1$, $B=C^\top=0$ and $D=\operatorname{diag}(1,3)$ the other two hold, but the block matrix has the positive diagonal entry $8$. The converse still needs a proof that nonexpansiveness is equivalent to the right-half-plane bound and that the bound yields a positive-definite $P$ for a Hurwitz minimal realization, including at gain one.
 
 ## Background
 

@@ -142,58 +142,6 @@ theorem IsRegular.isQuadratic [DecidableEq V] {e : WordEq α V} (h : e.IsRegular
   have hr := List.nodup_iff_count.mp h.2 x
   omega
 
-private theorem no_reverse_pair {xs : List V} (nd : xs.Nodup) {x y : V}
-    (hxy : [x, y] <+ xs) (hyx : [y, x] <+ xs) : False := by
-  induction xs with
-  | nil => cases hxy
-  | cons a zs ih =>
-    have hd := List.nodup_cons.mp nd
-    rcases List.sublist_cons_iff.mp hxy with ht | ⟨r, he, hr⟩
-    · rcases List.sublist_cons_iff.mp hyx with hu | ⟨s, hf, _⟩
-      · exact ih hd.2 ht hu
-      · have hy : y ∈ zs := ht.subset (by simp)
-        exact hd.1 ((List.cons.inj hf).1 ▸ hy)
-    · rcases List.sublist_cons_iff.mp hyx with hu | ⟨s, hf, _⟩
-      · have hx : x ∈ zs := hu.subset (by simp)
-        exact hd.1 ((List.cons.inj he).1 ▸ hx)
-      · have hy : y ∈ zs := List.singleton_sublist.mp ((List.cons.inj he).2.symm ▸ hr)
-        exact hd.1 ((List.cons.inj hf).1 ▸ hy)
-
-private theorem eq_of_no_reverse_pair {xs ys : List V} (ndx : xs.Nodup) (ndy : ys.Nodup)
-    (hm : ∀ v, v ∈ xs ↔ v ∈ ys)
-    (h : ∀ x y, [x, y] <+ xs → ¬ [y, x] <+ ys) : xs = ys := by
-  induction xs generalizing ys with
-  | nil =>
-    cases ys with
-    | nil => rfl
-    | cons b bs => exact False.elim (List.not_mem_nil ((hm b).mpr (by simp)))
-  | cons a as ih =>
-    cases ys with
-    | nil => exact False.elim (List.not_mem_nil ((hm a).mp (by simp)))
-    | cons b bs =>
-      have hab : a = b := by
-        by_contra he
-        have hb : b ∈ as := by simpa [Ne.symm he] using (hm b).mpr (by simp)
-        have ha : a ∈ bs := by simpa [he] using (hm a).mp (by simp)
-        exact h a b ((List.singleton_sublist.mpr hb).cons_cons a)
-          ((List.singleton_sublist.mpr ha).cons_cons b)
-      subst b
-      have ha := List.nodup_cons.mp ndx
-      have hb := List.nodup_cons.mp ndy
-      congr 1
-      apply ih ha.2 hb.2
-      · intro v
-        by_cases hv : v = a
-        · subst v
-          simp [ha.1, hb.1]
-        · simpa [hv] using hm v
-      · exact fun x y hh hu => h x y (hh.cons a) (hu.cons a)
-
-private theorem filter_pair {p : V → Bool} {xs : List V} {x y : V}
-    (h : [x, y] <+ xs) (hx : p x = true) (hy : p y = true) :
-    [x, y] <+ xs.filter p := by
-  simpa [hx, hy] using h.filter p
-
 /-- A word equation is regular-ordered exactly when it is regular and no pair
 of variables occurs in opposite orders on the two sides. Each order is expressed
 by a two-element subsequence of the variable occurrences of that side. -/
@@ -205,21 +153,36 @@ theorem isRegularOrdered_iff_no_inversion [DecidableEq V] (e : WordEq α V) :
   let l' := l.filter (fun x => decide (x ∈ r))
   let r' := r.filter (fun x => decide (x ∈ l))
   change (e.IsRegular ∧ l' = r') ↔ e.IsRegular ∧ ∀ x y, [x, y] <+ l → ¬ [y, x] <+ r
+  refine and_congr_right fun h => ?_
+  have dl : l'.Nodup := List.filter_sublist.nodup h.1
+  have dr : r'.Nodup := List.filter_sublist.nodup h.2
+  have idx_lt {xs : List V} (nd : xs.Nodup) {a b : V} (hab : [a, b] <+ xs) :
+      xs.idxOf a < xs.idxOf b := by
+    have hp : xs.Pairwise (fun x y => xs.idxOf x < xs.idxOf y) :=
+      List.pairwise_iff_getElem.mpr fun i j _ _ hij => by
+        simpa only [nd.idxOf_getElem] using hij
+    exact hp.forall_sublist hab
   constructor
-  · rintro ⟨h, he⟩
-    refine ⟨h, fun x y hxy hyx => ?_⟩
-    have hl : [x, y] <+ l' := filter_pair hxy
-      (decide_eq_true (hyx.subset (by simp))) (decide_eq_true (hyx.subset (by simp)))
-    have hr : [y, x] <+ r' := filter_pair hyx
-      (decide_eq_true (hxy.subset (by simp))) (decide_eq_true (hxy.subset (by simp)))
+  · intro he x y hxy hyx
+    have hl : [x, y] <+ l' := by
+      obtain ⟨hy, hx⟩ : y ∈ r ∧ x ∈ r := by simpa using hyx.subset
+      exact List.sublist_filter_iff.mpr ⟨_, hxy, by simp [hx, hy]⟩
+    have hr : [y, x] <+ r' := by
+      obtain ⟨hx, hy⟩ : x ∈ l ∧ y ∈ l := by simpa using hxy.subset
+      exact List.sublist_filter_iff.mpr ⟨_, hyx, by simp [hx, hy]⟩
     rw [← he] at hr
-    exact no_reverse_pair (List.filter_sublist.nodup h.1) hl hr
-  · rintro ⟨h, hi⟩
-    refine ⟨h, eq_of_no_reverse_pair (List.filter_sublist.nodup h.1)
-      (List.filter_sublist.nodup h.2) ?_ ?_⟩
-    · intro v
-      simp [l', r', and_comm]
-    · exact fun x y hl hr => hi x y (hl.trans List.filter_sublist) (hr.trans List.filter_sublist)
+    exact Nat.lt_asymm (idx_lt dl hl) (idx_lt dl hr)
+  · intro hi
+    -- Both projections follow the union of their two orders, which has no reversed pair.
+    refine List.Perm.eq_of_pairwise (le := fun a b => [a, b] <+ l' ∨ [a, b] <+ r') ?_
+      (List.pairwise_of_forall_sublist fun hab => Or.inl hab)
+      (List.pairwise_of_forall_sublist fun hab => Or.inr hab)
+      ((List.perm_ext_iff_of_nodup dl dr).mpr (by simp [l', r', and_comm]))
+    rintro a b _ _ (hab | hab) (hba | hba)
+    · exact (Nat.lt_asymm (idx_lt dl hab) (idx_lt dl hba)).elim
+    · exact (hi a b (hab.trans List.filter_sublist) (hba.trans List.filter_sublist)).elim
+    · exact (hi b a (hba.trans List.filter_sublist) (hab.trans List.filter_sublist)).elim
+    · exact (Nat.lt_asymm (idx_lt dr hab) (idx_lt dr hba)).elim
 
 /-- A strictly regular-ordered equation is regular-ordered with the same variables
 present on both sides, and every such regular-ordered equation is strict. -/

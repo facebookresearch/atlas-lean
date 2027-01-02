@@ -9,3 +9,4 @@
 - [Quasipolynomial time bound](qp-time.md)
 - [The quasipolynomial graph isomorphism statement](conjecture.md)
 - [Babai's theorem: graph isomorphism in quasipolynomial time](conjecture-holds.md)
+- [Luks's theorem: polynomial-time Graph Isomorphism for bounded-degree graphs](luks-bounded-degree-graph-isomorphism.md)

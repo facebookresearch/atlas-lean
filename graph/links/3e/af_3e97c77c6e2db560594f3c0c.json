@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/planar-graphs-and-minors/graph-minors/finite-graph-minors-iff-branch-set-models.md"}], "id": "af_3e97c77c6e2db560594f3c0c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.isMinor_iff_exists_branchSetModel"}}]}

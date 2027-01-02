@@ -194,91 +194,23 @@ public theorem extendedCarlitzBeta_eq_tsum (q : ℝ) (hq0 : 0 < q) (hq1 : q < 1)
       else -n * ∑' k : ℕ, q ^ ((r + 1) * k) * qBracket q k ^ (n - 1) +
         r * (1 - q) * ∑' k : ℕ, q ^ (r * k) * qBracket q k ^ n := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
-  have hq1' : q ≠ 1 := ne_of_lt hq1
-  have hfin : ∀ N : ℕ, (m.succ : ℝ)
-      * ∑ k ∈ range N, q ^ ((r + 1) * k) * qBracket q k ^ (m.succ - 1) +
-      (q - 1) * r * ∑ k ∈ range N, q ^ (r * k) * qBracket q k ^ m.succ =
-      q ^ (r * N) * extendedCarlitzBetaPoly q r m.succ N - extendedCarlitzBetaPoly q r m.succ 0 :=
-    fun N => sum_qpow_mul_qBracket_pow_eq_extendedCarlitzBeta q hq0 hq1' r m.succ N
-  by_cases hr : r = 0
-  · subst hr
-    rw [ite_eq_left rfl]
-    have hs1 : Summable fun k : ℕ => q ^ k * qBracket q (k : ℝ) ^ (m.succ - 1) := by
-      have h := summable_qpow_mul_qBracket_pow q hq0 hq1 1 (m.succ - 1) (by omega)
-      simpa only [one_mul] using h
-    have hS1 : Tendsto (fun N : ℕ => ∑ k ∈ range N, q ^ k * qBracket q (k : ℝ) ^ (m.succ - 1))
-        atTop (𝓝 (∑' k : ℕ, q ^ k * qBracket q (k : ℝ) ^ (m.succ - 1))) :=
-      hs1.hasSum.tendsto_sum_nat
-    have hB : Tendsto (fun N : ℕ => q ^ ((0 : ℕ) * N) * extendedCarlitzBetaPoly q 0 m.succ (N : ℝ))
-        atTop (𝓝 (((1 - q) ^ m.succ)⁻¹)) := by
-      have h := tendsto_boundary q hq0 hq1 0 m.succ
-      rw [ite_eq_left rfl] at h
-      exact h
-    have hsum1 : ∀ N : ℕ, (∑ k ∈ range N, q ^ ((0 + 1) * k) * qBracket q (k : ℝ) ^ (m.succ - 1))
-        = ∑ k ∈ range N, q ^ k * qBracket q (k : ℝ) ^ (m.succ - 1) := by
-      intro N
-      refine sum_congr rfl fun k _ => ?_
-      simp only [Nat.zero_add, one_mul]
-    have heq : (fun _ : ℕ => extendedCarlitzBetaPoly q 0 m.succ 0)
-        = fun N : ℕ => (q ^ ((0 : ℕ) * N) * extendedCarlitzBetaPoly q 0 m.succ (N : ℝ))
-          - (m.succ : ℝ) * ∑ k ∈ range N, q ^ k * qBracket q (k : ℝ) ^ (m.succ - 1) := by
-      funext N
-      have hN := hfin N
-      rw [hsum1 N] at hN
-      simp only [Nat.cast_zero, mul_zero, zero_mul, add_zero] at hN
-      linear_combination hN
-    have hlim : Tendsto
-        (fun N : ℕ => (q ^ ((0 : ℕ) * N) * extendedCarlitzBetaPoly q 0 m.succ (N : ℝ))
-          - (m.succ : ℝ) * ∑ k ∈ range N, q ^ k * qBracket q (k : ℝ) ^ (m.succ - 1))
-        atTop
-          (𝓝 ((((1 - q) ^ m.succ)⁻¹
-            - (m.succ : ℝ) * ∑' k : ℕ, q ^ k * qBracket q (k : ℝ) ^ (m.succ - 1)))) :=
-      hB.sub (hS1.const_mul (m.succ : ℝ))
-    have hconst : Tendsto (fun _ : ℕ => extendedCarlitzBetaPoly q 0 m.succ 0) atTop
-        (𝓝 (extendedCarlitzBetaPoly q 0 m.succ 0)) := tendsto_const_nhds
-    have hlim' : Tendsto (fun _ : ℕ => extendedCarlitzBetaPoly q 0 m.succ 0) atTop
-        (𝓝 ((((1 - q) ^ m.succ)⁻¹
-          - (m.succ : ℝ) * ∑' k : ℕ, q ^ k * qBracket q (k : ℝ) ^ (m.succ - 1)))) := by
-      rw [heq]
-      exact hlim
-    have huniq := tendsto_nhds_unique hconst hlim'
-    linear_combination huniq
-  · rw [ite_eq_right hr]
-    have hrpos : 0 < r := Nat.pos_of_ne_zero hr
-    have hs1 : Summable fun k : ℕ => q ^ ((r + 1) * k) * qBracket q (k : ℝ) ^ (m.succ - 1) :=
-      summable_qpow_mul_qBracket_pow q hq0 hq1 (r + 1) (m.succ - 1) (by omega)
-    have hs2 : Summable fun k : ℕ => q ^ (r * k) * qBracket q (k : ℝ) ^ m.succ :=
-      summable_qpow_mul_qBracket_pow q hq0 hq1 r m.succ hrpos
-    have hS1 := hs1.hasSum.tendsto_sum_nat
-    have hS2 := hs2.hasSum.tendsto_sum_nat
-    have hB : Tendsto (fun N : ℕ => q ^ (r * N) * extendedCarlitzBetaPoly q r m.succ (N : ℝ))
-        atTop (𝓝 (0 : ℝ)) := by
-      have h := tendsto_boundary q hq0 hq1 r m.succ
-      rw [ite_eq_right hr] at h
-      exact h
-    have heq : (fun _ : ℕ => extendedCarlitzBetaPoly q r m.succ 0)
-        = fun N : ℕ => (q ^ (r * N) * extendedCarlitzBetaPoly q r m.succ (N : ℝ))
-          - ((m.succ : ℝ) * ∑ k ∈ range N, q ^ ((r + 1) * k) * qBracket q (k : ℝ) ^ (m.succ - 1)
-            + (q - 1) * (r : ℝ) * ∑ k ∈ range N, q ^ (r * k) * qBracket q (k : ℝ) ^ m.succ) := by
-      funext N
-      have hN := hfin N
-      linear_combination hN
-    have hlim : Tendsto (fun N : ℕ => (q ^ (r * N) * extendedCarlitzBetaPoly q r m.succ (N : ℝ))
-        - ((m.succ : ℝ) * ∑ k ∈ range N, q ^ ((r + 1) * k) * qBracket q (k : ℝ) ^ (m.succ - 1)
-          + (q - 1) * (r : ℝ) * ∑ k ∈ range N, q ^ (r * k) * qBracket q (k : ℝ) ^ m.succ))
-        atTop
-          (𝓝 (0 - ((m.succ : ℝ) * ∑' k : ℕ, q ^ ((r + 1) * k) * qBracket q (k : ℝ) ^ (m.succ - 1)
-          + (q - 1) * (r : ℝ) * ∑' k : ℕ, q ^ (r * k) * qBracket q (k : ℝ) ^ m.succ))) :=
-      hB.sub ((hS1.const_mul (m.succ : ℝ)).add (hS2.const_mul ((q - 1) * (r : ℝ))))
-    have hconst : Tendsto (fun _ : ℕ => extendedCarlitzBetaPoly q r m.succ 0) atTop
-        (𝓝 (extendedCarlitzBetaPoly q r m.succ 0)) := tendsto_const_nhds
-    have hlim' : Tendsto (fun _ : ℕ => extendedCarlitzBetaPoly q r m.succ 0) atTop
-        (𝓝 (0 - ((m.succ : ℝ) * ∑' k : ℕ, q ^ ((r + 1) * k) * qBracket q (k : ℝ) ^ (m.succ - 1)
-          + (q - 1) * (r : ℝ) * ∑' k : ℕ, q ^ (r * k) * qBracket q (k : ℝ) ^ m.succ))) := by
-      rw [heq]
-      exact hlim
-    have huniq := tendsto_nhds_unique hconst hlim'
-    linear_combination huniq
+  have hfirst := (summable_qpow_mul_qBracket_pow q hq0 hq1 (r + 1) m
+    (Nat.succ_pos r)).tendsto_sum_tsum_nat
+  -- At r = 0 the coefficient vanishes, so we need no convergence of the unweighted sum.
+  have hsecond : Tendsto (fun N : ℕ => (q - 1) * r *
+      ∑ k ∈ range N, q ^ (r * k) * qBracket q k ^ m.succ) atTop
+      (𝓝 ((q - 1) * r * ∑' k : ℕ, q ^ (r * k) * qBracket q k ^ m.succ)) := by
+    by_cases hr : r = 0
+    · simp [hr]
+    · exact (summable_qpow_mul_qBracket_pow q hq0 hq1 r m.succ
+        (Nat.pos_of_ne_zero hr)).tendsto_sum_tsum_nat.const_mul _
+  have hlim := tendsto_nhds_unique_of_forall ((hfirst.const_mul (m.succ : ℝ)).add hsecond)
+    ((tendsto_boundary q hq0 hq1 r m.succ).sub_const (extendedCarlitzBetaPoly q r m.succ 0))
+    (sum_qpow_mul_qBracket_pow_eq_extendedCarlitzBeta q hq0 hq1.ne r m.succ)
+  by_cases hr : r = 0 <;>
+    simp only [hr, ↓reduceIte, Nat.cast_zero, mul_zero, zero_mul, add_zero, Nat.zero_add,
+      one_mul, Nat.succ_sub_one] at hlim ⊢ <;>
+    linear_combination hlim
 
 end
 

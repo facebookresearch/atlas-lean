@@ -13,6 +13,7 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.NumberTheory.LSeries.RiemannZeta
 public import MathlibExt.Analysis.SpecialFunctions.DickmanDeBruijn
 public import MathlibExt.NumberTheory.ArithmeticFunction.CompletelyMultiplicative
+public import MathlibExt.NumberTheory.BurgessPolyaVinogradovReSumDivPrimesCpowLe
 public import MathlibExt.NumberTheory.LSeries.RiemannZetaLogDeriv
 public import MathlibExt.NumberTheory.PrimeCounting.PrimeZetaTailBound
 public import MathlibExt.NumberTheory.PrimeCounting.DusartMertensReciprocalSumDefs
@@ -55,50 +56,6 @@ Pólya--Vinogradov*, INTEGERS 24 (2024), Article A66, Proposition 2
 public theorem_wanted log_log_add_le_sum_inv_primes_le {x : ℝ} (hx : 2 ≤ x) :
     log (log x) + 0.2614 ≤ ∑ p ∈ (Finset.Iic ⌊x⌋₊).filter Nat.Prime, (1 : ℝ) / p ∧
       ∑ p ∈ (Finset.Iic ⌊x⌋₊).filter Nat.Prime, (1 : ℝ) / p ≤ log (log x) + 0.8666
-
-/-- **Explicit bound for a cosine-weighted sum over primes.** Let $K$ be a real number with
-$\frac{1}{2\pi} \int_0^{2\pi} |\cos t - K| \, dt = 1 - K$ (this equation has exactly one real
-solution, $K \approx 0.3286$). Then for every real $\alpha$ with $0 < \alpha \le 1$ and every real
-$\tau$, $\sum_{p \le e^{1/\alpha}} |\cos(\tau \log p) - K|/p \le (1 - K) \log(1/\alpha) +
-(2 + 2K) \log \log(|\tau| + 3) + 7.28$, where the sum runs over the primes $p \le e^{1/\alpha}$.
-
-Source: Matteo Bordignon and Forrest J. Francis, *Explicit Improvements to the Burgess Bound via
-Pólya--Vinogradov*, INTEGERS 24 (2024), Article A66, Lemma 7 (`integers-2024-A66-lem-7`). -/
-public theorem_wanted sum_abs_cos_sub_div_primes_le {K : ℝ}
-    (hK : (2 * π)⁻¹ * ∫ t in (0 : ℝ)..(2 * π), |cos t - K| = 1 - K)
-    {α : ℝ} (hα₀ : 0 < α) (hα₁ : α ≤ 1) (τ : ℝ) :
-    ∑ p ∈ (Finset.Iic ⌊exp (1 / α)⌋₊).filter Nat.Prime, |cos (τ * log p) - K| / p ≤
-      (1 - K) * log (1 / α) + (2 + 2 * K) * log (log (|τ| + 3)) + 7.28
-
-/-- **Upper bound for twisted prime sums with real coefficients.** Throughout, sums over $p$ run
-over primes. Let $K$ be a real number with
-$\frac{1}{2\pi} \int_0^{2\pi} |\cos t - K| \, dt = 1 - K$. Let $g$ be a real-valued function on
-the natural numbers with $|g(p)| \le 1$ for every prime $p$, let $\alpha$ be a real number with
-$0 < \alpha \le 1$, put $x = e^{1/\alpha}$, and let $\lambda$ be a real number with
-$\sum_{p \le x} (1 - g(p))/p = \lambda \sum_{p \le x} 1/p$. Let $M$ be the Meissel–Mertens
-constant and $M'(x) = \sum_{p \le x} 1/p - \log \log x - M$. Then for every real $\tau$,
-$\operatorname{Re} \sum_{p \le x} g(p)/p^{1 + i\tau}$ is at most
-$(1 - K\lambda) \log(1/\alpha) + (2 + 2K) \log \log(|\tau| + 3) + 7.28 +
-(K - K\lambda)(M + M'(x))$.
-
-The paper prints $(2 + 2K)(\log \log |\tau| + 3)$; its proof applies Lemma 7, which has
-$\log \log(|\tau| + 3)$, and the printed form fails at $\alpha = 1$, $g \equiv 1$,
-$\tau = 1.0001$. The paper allows $\alpha \in [0, 1]$; here $\alpha > 0$, where $e^{1/\alpha}$
-is defined.
-
-Source: Matteo Bordignon and Forrest J. Francis, *Explicit Improvements to the Burgess Bound via
-Pólya--Vinogradov*, INTEGERS 24 (2024), Article A66, Lemma 8 (`integers-2024-A66-lem-8`). -/
-public theorem_wanted re_sum_div_primes_cpow_le {K : ℝ}
-    (hK : (2 * π)⁻¹ * ∫ t in (0 : ℝ)..(2 * π), |cos t - K| = 1 - K)
-    {g : ℕ → ℝ} (hg : ∀ p, p.Prime → |g p| ≤ 1) {α : ℝ} (hα₀ : 0 < α) (hα₁ : α ≤ 1) {lam : ℝ}
-    (hlam : ∑ p ∈ (Finset.Iic ⌊exp (1 / α)⌋₊).filter Nat.Prime, (1 - g p) / p =
-      lam * ∑ p ∈ (Finset.Iic ⌊exp (1 / α)⌋₊).filter Nat.Prime, (1 : ℝ) / p) (τ : ℝ) :
-    (∑ p ∈ (Finset.Iic ⌊exp (1 / α)⌋₊).filter Nat.Prime,
-        (g p : ℂ) / (p : ℂ) ^ (1 + τ * Complex.I)).re ≤
-      (1 - K * lam) * log (1 / α) + (2 + 2 * K) * log (log (|τ| + 3)) + 7.28 +
-        (K - K * lam) * (meisselMertensConstant +
-          ((∑ p ∈ (Finset.Iic ⌊exp (1 / α)⌋₊).filter Nat.Prime, (1 : ℝ) / p) -
-            log (log (exp (1 / α))) - meisselMertensConstant))
 
 end
 

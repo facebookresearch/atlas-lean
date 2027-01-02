@@ -53,12 +53,6 @@ lemma mem_upComp (a : α ⊕ α) (𝒜 : Finset (Finset (α ⊕ α))) (s : Finse
   rw [UV.mem_compression]
   simp_rw [uvCompress_singleton_empty]
 
-lemma mem_upRight (i : α) (𝒜 : Finset (Finset (α ⊕ α))) (s : Finset (α ⊕ α)) :
-    s ∈ upRight i 𝒜 ↔
-      (s ∈ 𝒜 ∧ insert (Sum.inr i) s ∈ 𝒜) ∨
-        (s ∉ 𝒜 ∧ ∃ b ∈ 𝒜, insert (Sum.inr i) b = s) :=
-  mem_upComp (Sum.inr i) 𝒜 s
-
 lemma insert_mem_upComp (a : α ⊕ α) (𝒜 : Finset (Finset (α ⊕ α))) {b : Finset (α ⊕ α)}
     (hb : b ∈ 𝒜) : insert a b ∈ upComp a 𝒜 := by
   have := UV.compress_mem_compression (s := 𝒜) (u := ({a} : Finset (α ⊕ α))) (v := ∅) hb

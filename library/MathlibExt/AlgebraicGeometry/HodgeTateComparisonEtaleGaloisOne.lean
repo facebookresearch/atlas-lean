@@ -81,26 +81,6 @@ private def pullbackId (R : Type) [CommRing R] (X : Scheme.{u}) :
     pullback R (𝟙 X) ≅ 𝟭 _ :=
   (pullbackAdjunction R (𝟙 X)).leftAdjointIdIso (pushforwardId R X)
 
-private theorem homEquiv_pullbackId_hom_app (R : Type) [CommRing R] (X : Scheme.{u})
-    (F : CoefficientSheaf X R) :
-    ((pullbackAdjunction R (𝟙 X)).homEquiv _ F ((pullbackId R X).hom.app F)) =
-      (pushforwardId R X).inv.app F := by
-  rw [Adjunction.homEquiv_unit]
-  have hfold : (pullbackId R X).hom =
-      ((pullbackAdjunction R (𝟙 X)).leftAdjointIdIso (pushforwardId R X)).hom := rfl
-  have hconj := Adjunction.conjugateEquiv_leftAdjointIdIso_hom
-    (pullbackAdjunction R (𝟙 X)) (pushforwardId R X)
-  have h2 : (conjugateEquiv Adjunction.id (pullbackAdjunction R (𝟙 X))
-      (pullbackId R X).hom).app F = (pushforwardId R X).inv.app F := by
-    rw [hfold, hconj]
-  have h1 := unit_conjugateEquiv Adjunction.id (pullbackAdjunction R (𝟙 X))
-    (pullbackId R X).hom F
-  simp only [Functor.id_obj] at h1
-  rw [h2] at h1
-  have hid : (Adjunction.id (C := CoefficientSheaf X R)).unit.app F = 𝟙 F := rfl
-  rw [hid, Category.id_comp] at h1
-  exact h1.symm
-
 private theorem pushforwardId_inv_app (R : Type) [CommRing R] (X : Scheme.{u})
     (M : Type (u + 1)) [TopologicalSpace M] [AddCommGroup M] [Module R M]
     [IsTopologicalAddGroup M] [ContinuousConstSMul R M] :
@@ -116,7 +96,9 @@ private theorem coefficientPullback_eq (R : Type) [CommRing R] (X : Scheme.{u})
       (pullbackId R X).hom.app (continuousModuleSheaf R M X) := by
   apply Equiv.injective ((pullbackAdjunction R (𝟙 X)).homEquiv _ _)
   simp only [coefficientPullback, Equiv.apply_symm_apply]
-  rw [homEquiv_pullbackId_hom_app]
+  erw [(pullbackAdjunction R (𝟙 X)).homEquiv_unit,
+    ← unit_conjugateEquiv_symm Adjunction.id (pullbackAdjunction R (𝟙 X)) (pushforwardId R X).inv,
+    Adjunction.id_unit, NatTrans.id_app, Category.id_comp]
   exact (pushforwardId_inv_app R X M).symm
 
 private theorem pushforwardId_hom_app_eq (R : Type) [CommRing R] (X : Scheme.{u})
@@ -160,7 +142,9 @@ private theorem constantPullbackIso_hom (R : Type) [CommRing R] (X : Scheme.{u})
     (ModuleCat.of R (ULift.{u + 1} R))
   rw [hchar]
   rw [Adjunction.comp_homEquiv, Equiv.trans_apply]
-  rw [homEquiv_pullbackId_hom_app]
+  erw [(pullbackAdjunction R (𝟙 X)).homEquiv_unit,
+    ← unit_conjugateEquiv_symm Adjunction.id (pullbackAdjunction R (𝟙 X)) (pushforwardId R X).inv,
+    Adjunction.id_unit, NatTrans.id_app, Category.id_comp]
   exact (mate_pushforwardId_inv_app R X).symm
 
 private theorem continuousPullbackLinear_id (R : Type) [CommRing R]

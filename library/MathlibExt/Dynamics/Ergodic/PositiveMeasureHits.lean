@@ -54,13 +54,15 @@ $\mu(T^{-1}A) = \mu(A)$ for every $A \in \mathcal{F}$. The following are equival
 
 Here $T^{-n}A$ is the preimage of $A$ under the $n$-th iterate of $T$.
 
-Source: derived here from the
-[Ergodicity tested by hits of events of positive measure](https://github.com/facebookresearch/atlas-lean/blob/752a224cc55daeddb66c167848234ef07451401f/graph/roadmap/Dynamics/ergodic-theory/ergodic-theorems-and-averages/orbit-averages-in-discrete-and-continuous-time/visit-frequency-tests-of-ergodicity/ergodicity-and-hits-of-positive-measure-events.md)
-page, which credits [K. Dajani and S. Dirksin, *A Simple Introduction to Ergodic Theory*
+Source: derived here from the repository page
+`ergodicity-and-hits-of-positive-measure-events.md` in the folder
+`orbit-averages-in-discrete-and-continuous-time/visit-frequency-tests-of-ergodicity` under
+`graph/roadmap/Dynamics/ergodic-theory/ergodic-theorems-and-averages`, which credits
+[K. Dajani and S. Dirksin, *A Simple Introduction to Ergodic Theory*
 (Definition 1.6.1 and Theorem 1.6.1, (i), (iii) and (iv), p. 20; proof of
-(i) ⇒ (ii) ⇒ (iii) ⇒ (iv) ⇒ (i), p. 21)][dajani2008ergodic] and [Y. Benoist and F. Paulin,
-*Systèmes dynamiques élémentaires* (§4.1 (definition of ergodicity), p. 27, and exercise
-E.4.15, p. 34)][benoist2010systemes] (not read; unverified). -/
+(i) ⇒ (ii) ⇒ (iii) ⇒ (iv) ⇒ (i), p. 21)][dajani2008ergodic] (not read; unverified) and
+[Y. Benoist and F. Paulin, *Systèmes dynamiques élémentaires* (§4.1 (definition of ergodicity),
+p. 27, and exercise E.4.15, p. 34)][benoist2010systemes] (not read; unverified). -/
 public theorem tfae_hits_of_measure_pos [IsProbabilityMeasure μ] (hT : MeasurePreserving T μ μ) :
     List.TFAE [
       ∀ A : Set α, MeasurableSet A → IsInvariantSet T A → μ A = 0 ∨ μ A = 1,

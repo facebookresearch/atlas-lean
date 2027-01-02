@@ -60,9 +60,7 @@ private theorem mode_stability :
       (∀ ω : ℝ, ω ≠ 0 → (ω : ℂ) * Complex.I ∉ spectrum ℂ (A.map (algebraMap ℝ ℂ))) ∧
       (∀ z ∈ spectrum ℂ (A.map (algebraMap ℝ ℂ)), z.im = 0 → ¬ 0 < z.re) ∧
       (∀ z ∈ spectrum ℂ (A.map (algebraMap ℝ ℂ)), z.im ≠ 0 → ¬ 0 < z.re) := by
-  exact isHurwitz_sub_smul_diagonal_of_forall_eq (fun y => J *ᵥ y) 0
-    (LinearMap.toContinuousLinearMap (mulVecLin J)).differentiableAt
-    (mulVec_zero J) (MetaMathlibExt.jacobianMatrix_fun_mulVec J 0) stable
+  exact isHurwitz_sub_smul_diagonal_of_forall_eq stable
     (fun _ => 1) 1 (by norm_num) (fun _ => rfl) 2 (by norm_num)
 
 example : (-3 : ℂ) + Complex.I ∈ spectrum ℂ (A.map (algebraMap ℝ ℂ)) := by
@@ -85,9 +83,7 @@ example (z : ℂ) (hz : z ∈ spectrum ℂ (A.map (algebraMap ℝ ℂ)))
   mode_stability.2.2.2.2 z hz hi
 
 example : J.IsHurwitz := by
-  have h := isHurwitz_sub_smul_diagonal_of_forall_eq (fun y => J *ᵥ y) 0
-    (LinearMap.toContinuousLinearMap (mulVecLin J)).differentiableAt
-    (mulVec_zero J) (MetaMathlibExt.jacobianMatrix_fun_mulVec J 0) stable
+  have h := isHurwitz_sub_smul_diagonal_of_forall_eq stable
     (fun _ => 0) 0 (by norm_num) (fun _ => rfl) 2 (by norm_num)
   simpa using h.1
 
@@ -97,9 +93,7 @@ example :
     M.IsHurwitz ∧
       ∀ z ∈ spectrum ℂ (M.map (algebraMap ℝ ℂ)), z.im = 0 → ¬ 0 < z.re := by
   let M : Matrix (Fin 2) (Fin 2) ℝ := (-1 : ℝ) • 1
-  have h := isHurwitz_sub_smul_diagonal_of_forall_eq (fun y => M *ᵥ y) 0
-    (LinearMap.toContinuousLinearMap (mulVecLin M)).differentiableAt
-    (mulVec_zero M) (MetaMathlibExt.jacobianMatrix_fun_mulVec M 0)
+  have h := isHurwitz_sub_smul_diagonal_of_forall_eq (J := M)
     (isHurwitz_smul_one (by norm_num)) (fun _ => 1) 1 (by norm_num)
     (fun _ => rfl) 2 (by norm_num)
   exact ⟨h.1, h.2.2.2.1⟩
@@ -112,9 +106,7 @@ example : (-3 : ℂ) ∈ spectrum ℂ
 
 example : (0 : Matrix (Fin 0) (Fin 0) ℝ).det ≠ 0 := by
   let M : Matrix (Fin 0) (Fin 0) ℝ := 0
-  have h := isHurwitz_sub_smul_diagonal_of_forall_eq (fun y => M *ᵥ y) 0
-    (LinearMap.toContinuousLinearMap (mulVecLin M)).differentiableAt
-    (mulVec_zero _) (MetaMathlibExt.jacobianMatrix_fun_mulVec _ 0)
+  have h := isHurwitz_sub_smul_diagonal_of_forall_eq (J := M)
     (fun z hz => by simp [spectrum.of_subsingleton] at hz)
     (fun _ => 1) 1 (by norm_num) (fun _ => rfl) 2 (by norm_num)
   convert h.2.1 using 1; simp [M]

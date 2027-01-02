@@ -12,3 +12,4 @@
 - [Kimura's fixation probability is below x for σ < 0 and 0 < x < 1](kimura-fixation-lt.md)
 - [Kimura's fixation probability increases strictly in σ for 0 < x < 1](strict-mono-kimura-fixation-in-sigma.md)
 - [Derivative of Kimura's fixation probability in σ at σ = 0](has-deriv-at-kimura-fixation-sigma-zero.md)
+- [Derivative of mean fitness for two alleles](mean-fitness-derivative-for-two-alleles.md)

@@ -6,9 +6,8 @@ where $f(n)$ is the largest number such that some set $A$ of $n$ points in the p
 $f(n)$ points of $A$ equidistant from each $x\in A$.
 
 As of 7 December 2026, the question that this negation answers is posed in Erdős Problems, Problem
-92 (erdosproblems.com/92), which reports (as of 28 November 2026) that the conjecture is “a stronger
-form of the unit distance conjecture (see [90]). As such the recent disproof of [90] also disproves
-this”, Problem 90 citing a paper by W. Sawin (arXiv:2605.20579v1, unrefereed). This Lean statement
+92 (erdosproblems.com/92),
+Problem 90 citing a paper by W. Sawin (arXiv:2605.20579v1, unrefereed). This Lean statement
 is not settled by the sources quoted here.
 
 ## Sources

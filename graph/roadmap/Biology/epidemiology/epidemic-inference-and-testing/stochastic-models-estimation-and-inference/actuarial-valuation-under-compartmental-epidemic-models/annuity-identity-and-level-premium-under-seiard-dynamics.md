@@ -12,7 +12,7 @@ $$\bar a^{\,s+e}_{\overline\infty|}=\int_0^\infty e^{-\delta t}\big(s(t)+e(t)\bi
 
 and the equivalence principle gives the level premium $\bar P=\bar a^{\,i+a}_{\overline\infty|}/\bar a^{\,s+e}_{\overline\infty|}$.
 
-**Proposition (annuity identity).** If $\gamma_I=\gamma_A$, $\delta_I=\delta_A$ and the initial state has $s_0+e_0+i_0+a_0=1$ (no one initially removed), then
+**Proposition (annuity identity).** If $\gamma_I=\gamma_A$, $\delta_I=\delta_A$, and the initial state has $s_0+e_0+i_0+a_0=1$ (no sign restrictions on the model parameters or $N$ are needed since the infection terms cancel in $(s+e+i+a)'$), then
 
 $$\bar a^{\,s+e}_{\overline\infty|}+\Big(1+\frac{\gamma_I+\delta_I}{\delta}\Big)\bar a^{\,i+a}_{\overline\infty|}=\frac1\delta .$$
 

@@ -32,6 +32,7 @@ module
 public import Mathlib.Analysis.Complex.IntegerCompl
 public import Mathlib.Analysis.Complex.UpperHalfPlane.Manifold
 public import Mathlib.Analysis.SpecialFunctions.Elliptic.Weierstrass
+public import MathlibExt.NumberTheory.ModularForms.LevelNAlgebra
 import Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
 
 /-!
@@ -46,6 +47,8 @@ function of the lattice `ℤτ + ℤ` at torsion points.
 -/
 namespace FrickeFunctions.WeierstrassPQExpansion
 
+open WLight (periodPairOfTau periodPairOfTau_ω₁ periodPairOfTau_ω₂)
+
 noncomputable section
 
 open Complex Real
@@ -56,7 +59,7 @@ section B1_homogeneity
 
 open PeriodPair
 
-private def smulPeriodPair (a : ℂ) (ha : a ≠ 0) (L : PeriodPair) : PeriodPair where
+@[expose] public def smulPeriodPair (a : ℂ) (ha : a ≠ 0) (L : PeriodPair) : PeriodPair where
   ω₁ := a * L.ω₁
   ω₂ := a * L.ω₂
   indep := LinearIndependent.pair_iff.mpr fun s t hst => by
@@ -71,7 +74,7 @@ private def smulPeriodPair (a : ℂ) (ha : a ≠ 0) (L : PeriodPair) : PeriodPai
 @[scoped simp] private lemma smulPeriodPair_ω₂ (a : ℂ) (ha : a ≠ 0) (L : PeriodPair) :
     (smulPeriodPair a ha L).ω₂ = a * L.ω₂ := rfl
 
-private lemma mem_smulPeriodPair_lattice {a : ℂ} (ha : a ≠ 0) (L : PeriodPair) {x : ℂ} :
+public lemma mem_smulPeriodPair_lattice {a : ℂ} (ha : a ≠ 0) (L : PeriodPair) {x : ℂ} :
     x ∈ (smulPeriodPair a ha L).lattice ↔ ∃ y ∈ L.lattice, x = a * y := by
   simp only [mem_lattice, smulPeriodPair_ω₁, smulPeriodPair_ω₂]
   constructor
@@ -80,7 +83,7 @@ private lemma mem_smulPeriodPair_lattice {a : ℂ} (ha : a ≠ 0) (L : PeriodPai
   · rintro ⟨y, ⟨m, n, h⟩, rfl⟩
     exact ⟨m, n, by rw [← h]; ring⟩
 
-private def smulLatticeEquiv (a : ℂ) (ha : a ≠ 0) (L : PeriodPair) :
+@[expose] public def smulLatticeEquiv (a : ℂ) (ha : a ≠ 0) (L : PeriodPair) :
     L.lattice ≃ (smulPeriodPair a ha L).lattice where
   toFun l := ⟨a * l, (mem_smulPeriodPair_lattice ha L).mpr ⟨l, l.2, rfl⟩⟩
   invFun l := ⟨a⁻¹ * l, by
@@ -89,11 +92,11 @@ private def smulLatticeEquiv (a : ℂ) (ha : a ≠ 0) (L : PeriodPair) :
   left_inv l := Subtype.ext (inv_mul_cancel_left₀ ha _)
   right_inv l := Subtype.ext (mul_inv_cancel_left₀ ha _)
 
-@[scoped simp] private lemma smulLatticeEquiv_coe (a : ℂ) (ha : a ≠ 0) (L : PeriodPair) (l :
+@[scoped simp] public lemma smulLatticeEquiv_coe (a : ℂ) (ha : a ≠ 0) (L : PeriodPair) (l :
     L.lattice) :
     ((smulLatticeEquiv a ha L) l : ℂ) = a * l := rfl
 
-private theorem weierstrassP_smulPeriodPair (a : ℂ) (ha : a ≠ 0) (L : PeriodPair) (z : ℂ) :
+public theorem weierstrassP_smulPeriodPair (a : ℂ) (ha : a ≠ 0) (L : PeriodPair) (z : ℂ) :
     weierstrassP (smulPeriodPair a ha L) (a * z) = a⁻¹ ^ 2 * weierstrassP L z := by
   have key : ∀ u : ℂ, 1 / (a * u) ^ 2 = a⁻¹ ^ 2 * (1 / u ^ 2) := fun u => by
     simp [one_div, mul_pow, inv_pow, mul_comm]
@@ -412,21 +415,6 @@ section B2_rearrange
 open PeriodPair
 open scoped UpperHalfPlane
 
-private def periodPairOfTau (τ : ℍ) : PeriodPair where
-  ω₁ := (τ : ℂ)
-  ω₂ := 1
-  indep := LinearIndependent.pair_iff.mpr fun s t hst ↦ by
-    have him : s * (τ : ℂ).im = 0 := by
-      have := congrArg Complex.im hst
-      simpa [Complex.add_im, Complex.smul_im, smul_eq_mul] using this
-    have hs : s = 0 :=
-      (mul_eq_zero.mp him).resolve_right (UpperHalfPlane.coe_im τ ▸ τ.im_ne_zero)
-    subst hs
-    simpa using hst
-
-@[scoped simp] private lemma periodPairOfTau_ω₁ (τ : ℍ) : (periodPairOfTau τ).ω₁ = (τ : ℂ) := rfl
-@[scoped simp] private lemma periodPairOfTau_ω₂ (τ : ℍ) : (periodPairOfTau τ).ω₂ = 1 := rfl
-
 private abbrev wpSummand (L : PeriodPair) (z : ℂ) (p : ℤ × ℤ) : ℂ :=
   1 / (z - (p.1 * L.ω₁ + p.2 * L.ω₂)) ^ 2 - 1 / (p.1 * L.ω₁ + p.2 * L.ω₂) ^ 2
 
@@ -701,7 +689,7 @@ private theorem weierstrassP_torsionPt_eq_tsum_prod (τ : ℍ) {N a₁ a₂ : �
   rw [← tsum_zero_pnat_eq_tsum_nat hs]
   simp [hF]
 
-private def wpTorsion (N a₁ a₂ : ℕ) (τ : ℍ) : ℂ :=
+@[expose] public def wpTorsion (N a₁ a₂ : ℕ) (τ : ℍ) : ℂ :=
   PeriodPair.weierstrassP (periodPairOfTau τ) (((a₁ : ℂ) * τ + a₂) / N)
 
 private def wpTorsionSeries (N a₁ a₂ : ℕ) (τ : ℂ) : ℂ :=
@@ -781,7 +769,7 @@ section R1Bridge
 
 open scoped UpperHalfPlane Manifold
 
-private lemma PeriodPair.ext_omega {L L' : PeriodPair} (h1 : L.ω₁ = L'.ω₁) (h2 : L.ω₂ = L'.ω₂) :
+public lemma PeriodPair.ext_omega {L L' : PeriodPair} (h1 : L.ω₁ = L'.ω₁) (h2 : L.ω₂ = L'.ω₂) :
     L = L' := by
   cases L; cases L'; simp_all
 

@@ -46,14 +46,11 @@ local notation "𝔩" => generalizedFibonacciPolynomial 2 X X 1
 local notation "𝔏[" k "]" => ite (Odd k) ((k + 1) / 2) (k / 2 + 1)
 local notation "𝔰[" k ", " r "]" => ite (Odd k) (2 * r - 1) (2 * r)
 
--- The argument never needs `k` to be positive; the hypothesis `hk` is kept, under its wanted
--- name, for fidelity to the source's statement.
-set_option linter.unusedVariables false in
 /-- **Even-power sums with even-index Lucas polynomial denominators.** Let $f_n$ and $\ell_n$
 denote the Fibonacci and Lucas polynomials, given by $f_0 = 0$, $f_1 = 1$, $\ell_0 = 2$,
 $\ell_1 = x$ and $g_{n+2} = x g_{n+1} + g_n$ for $g \in \{f, \ell\}$, evaluated at a real number
-$x > 0$, and let $k$ and $m$ be positive integers. Put $L = (k + 1)/2$ and $s_r = 2r - 1$ if $k$
-is odd, and $L = k/2 + 1$ and $s_r = 2r$ if $k$ is even. Then
+$x > 0$, let $k \in \mathbb{N}$, and let $m$ be a positive integer. Put $L = (k + 1)/2$ and
+$s_r = 2r - 1$ if $k$ is odd, and $L = k/2 + 1$ and $s_r = 2r$ if $k$ is even. Then
 $$\sum_{n \ge L} \frac{\sum_{j=0}^{m-1} \binom{2m}{j} (-1)^{kj} f_{2k(m-j)} f_{4n(m-j)}}
 {\left(\ell_{2n}^2 + (-1)^k (x^2 + 4) f_k^2\right)^{2m}}
 = \frac{1}{x^2 + 4} \sum_{r=1}^{k} \frac{1}{\ell_{s_r}^{2m}}.$$
@@ -61,9 +58,10 @@ $$\sum_{n \ge L} \frac{\sum_{j=0}^{m-1} \binom{2m}{j} (-1)^{kj} f_{2k(m-j)} f_{4
 Source: Yinqi Lin and Bo Zhou, *Infinite Sums Involving Powers of Gibonacci Polynomials*,
 The Fibonacci Quarterly 62 (2024), Article linzhou02172024,
 Theorem 1.2 (`fq-2024-linzhou02172024-thm-1.2`). Lin and Zhou take `x` to be an integer variable;
-the proof here establishes their identity for every positive real `x`. -/
+the proof here establishes their identity for every positive real `x`.
+The source assumes $k \ge 1$; the case $k = 0$ (where both sides vanish) is derived here. -/
 public theorem tsum_lucasPoly_even_pow_even_index {x : ℝ} (hx : 0 < x) {k m : ℕ}
-    (hk : 0 < k) (hm : 0 < m) :
+    (hm : 0 < m) :
     ∑' n : ℕ, (∑ j ∈ Finset.range m, ((2 * m).choose j : ℝ) * (-1) ^ (k * j) *
           aeval x (𝔣 (2 * k * (m - j))) * aeval x (𝔣 (4 * (n + 𝔏[k]) * (m - j)))) /
         (aeval x (𝔩 (2 * (n + 𝔏[k]))) ^ 2 + (-1) ^ k * (x ^ 2 + 4) * aeval x (𝔣 k) ^ 2) ^ (2 * m) =
@@ -130,9 +128,8 @@ public theorem tsum_lucasPoly_even_pow_even_index {x : ℝ} (hx : 0 < x) {k m : 
       have hm' : 0 < 2 * m := Nat.mul_pos (by decide) hm
       by_cases ho : Odd k
       · simpa only [d, ite_eq_left ho, L] using
-          tsum_inv_pow_gibonacciPoly_sub_odd (g := 𝔩) hx (Or.inr rfl) ho hm'
+          tsum_inv_pow_gibonacciPoly_sub_odd (g := 𝔩) hx (Or.inr rfl) hm'
       · simpa only [d, ite_eq_right ho, L] using
-          tsum_inv_pow_gibonacciPoly_sub_even (g := 𝔩) hx (Or.inr rfl)
-            (Nat.not_odd_iff_even.mp ho) hm'
+          tsum_inv_pow_gibonacciPoly_sub_even (g := 𝔩) hx (Or.inr rfl) hm'
 
 end MetaMathlibExt

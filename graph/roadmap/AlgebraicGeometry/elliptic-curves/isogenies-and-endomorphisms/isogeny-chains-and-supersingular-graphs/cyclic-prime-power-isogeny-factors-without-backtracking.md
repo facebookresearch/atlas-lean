@@ -1,35 +1,43 @@
 # A cyclic isogeny of prime-power degree is a chain without backtracking
 
-A cyclic isogeny of degree $\ell^m$, with $\ell$ prime to the characteristic, is the composite of a chain of $m$ isogenies of degree $\ell$ without backtracking, obtained from the subgroups of its kernel.
+Let $k$ be an algebraically closed field, let $\ell$ be a prime different from $\operatorname{char}(k)$, and let $m\ge 1$ be an integer. Let $E_0$ and $E$ be elliptic curves over $k$, and let $\varphi\colon E_0\to E$ be a separable [cyclic isogeny](cyclic-isogeny.md) of degree $\ell^m$ with kernel $\langle P_0\rangle$, where $P_0\in E_0(k)$ has order $\ell^m$.
 
-Let $k$ be an algebraically closed field, $\ell$ a prime different from $\operatorname{char}k$, $m\ge 1$, and $\varphi\colon E_0\to E$ a [cyclic](cyclic-isogeny.md) $\ell^m$-isogeny over $k$ with kernel $\langle P_0\rangle$. Then there is a chain of $\ell$-isogenies $\varphi_i\colon E_{i-1}\to E_i$, $1\le i\le m$, with $E_m=E$, [without backtracking](isogeny-chain-without-backtracking.md), such that
+There are elliptic curves $E_1,\ldots,E_m$ over $k$ with $E_m=E$ and separable isogenies $\varphi_i\colon E_{i-1}\to E_i$ of degree $\ell$ for $1\le i\le m$. For the prefix composites $F_i=\varphi_i\circ\cdots\circ\varphi_1$, they satisfy
 
 $$
-\varphi=\varphi_m\circ\varphi_{m-1}\circ\cdots\circ\varphi_1,\qquad \ker(\varphi_i\circ\cdots\circ\varphi_1)=\langle\ell^{m-i}P_0\rangle\quad(1\le i\le m).
+F_m=\varphi,\qquad \ker F_i=\langle\ell^{m-i}P_0\rangle\quad(1\le i\le m).
 $$
 
-Rational version. Let $E_0$, $E$ and $\varphi$ be defined over a finite field $\mathbb{F}_q$ of characteristic different from $\ell$, with $P_0\in E_0(\mathbb{F}_q)$. Then the curves $E_1,\dots,E_{m-1}$ and the isogenies $\varphi_1,\dots,\varphi_m$ can be chosen defined over $\mathbb{F}_q$.
+The chain is [without backtracking](isogeny-chain-without-backtracking.md): for each $1\le i<m$ there is no isomorphism of elliptic curves $u\colon E_{i-1}\to E_{i+1}$ with $\varphi_{i+1}=u\circ\widehat{\varphi_i}$, where $\widehat{\varphi_i}$ is the dual of $\varphi_i$. For $m=1$ there are no intermediate curves and the no-backtracking condition is vacuous.
+
+If $k$ is an algebraic closure of a finite field $\mathbb F_q$, the given curves and $\varphi$ are defined over $\mathbb F_q$, and $P_0\in E_0(\mathbb F_q)$, then all the intermediate curves and the maps $\varphi_i$ can be chosen over $\mathbb F_q$, with the composite equal to the given $\varphi$ over that field.
 
 ## Depends on
 
+- [Isogeny of elliptic curves](../isogenies-of-elliptic-curves/isogeny-of-elliptic-curves.md)
 - [Cyclic isogeny](cyclic-isogeny.md)
 - [Chain of isogenies without backtracking](isogeny-chain-without-backtracking.md)
+- [Existence and uniqueness of the dual isogeny](../isogenies-of-elliptic-curves/dual-isogeny.md)
 
 ## Proof depends on
 
+- [Extending a cyclic isogeny kernel by one step](extend-cyclic-isogeny-kernel-prefix.md)
+- [A backtrack kills the source's prime torsion](backtracking-kills-source-prime-torsion.md)
 - [Every finite subgroup is the kernel of a separable isogeny](../isogenies-of-elliptic-curves/separable-isogeny-with-prescribed-kernel.md)
 - [An isogeny factors through a separable isogeny with contained kernel](../isogenies-of-elliptic-curves/factorization-through-a-separable-isogeny.md)
 - [Vélu's formulas for the quotient by a finite subgroup](../isogenies-of-elliptic-curves/velu-formulas.md)
 - [Degrees of isogenies multiply under composition](../isogenies-of-elliptic-curves/degree-is-multiplicative.md)
+- [The kernel of a nonzero isogeny has order its separable degree](../isogenies-of-elliptic-curves/kernel-order-equals-separable-degree.md)
 - [Structure of the prime-power torsion of an elliptic curve](../isogenies-of-elliptic-curves/structure-of-prime-power-torsion.md)
 
 ## Expansion
 
-Put $P_i=\varphi_i(P_{i-1})$ and let $\varphi_i$ be the separable isogeny with kernel $\langle\ell^{m-i}P_{i-1}\rangle$, a group of order $\ell$. By induction $\varphi_i\circ\cdots\circ\varphi_1$ has kernel $\langle\ell^{m-i}P_0\rangle$; for $i=m$ the composite has the same kernel as $\varphi$, so after composing $\varphi_m$ with an isomorphism it equals $\varphi$. If the chain backtracked at step $i$, then $\varphi_{i+1}\circ\varphi_i$ would have kernel $E_{i-1}[\ell]$, so $\ker\varphi$ would contain $E_0[\ell]\cong(\mathbb{Z}/\ell)^2$, which a cyclic group cannot.
+For $0\le i\le m$ put $H_i=\langle\ell^{m-i}P_0\rangle$, so $H_0$ is trivial. Start with $G_0=\operatorname{id}_{E_0}$. Given a separable prefix $G_{i-1}\colon E_0\to D_{i-1}$ with kernel $H_{i-1}$, where $D_0=E_0$, the subgroup $G_{i-1}(H_i)$ has order $\ell$. Choose a separable quotient $\pi_i\colon D_{i-1}\to D_i$ with that kernel. The prefix-extension lemma applies to every such choice: $\deg\pi_i=\ell$ and $G_i=\pi_i\circ G_{i-1}$ has kernel $H_i$. Degrees multiply, so $\deg G_i=\ell^i=|H_i|$. The geometric kernel order equals the separable degree, so $G_i$ is separable and the induction continues.
 
-Rational version: each $P_i$ is $\mathbb{F}_q$-rational, so Vélu's formulas give the quotient isogenies $\varphi_1,\dots,\varphi_{m-1}$ and their targets over $\mathbb{F}_q$. The Vélu quotient $\psi$ of $E_{m-1}$ by $\langle P_{m-1}\rangle$ is also over $\mathbb{F}_q$, and $\varphi$ and $\psi\circ\varphi_{m-1}\circ\cdots\circ\varphi_1$ are separable over $\mathbb{F}_q$ with the same kernel, so the isomorphism between their targets is defined over $\mathbb{F}_q$ by the factorization page; composing it with $\psi$ gives $\varphi_m$ over $\mathbb{F}_q$. Costache, Feigon, Lauter, Massierer and Puskás make the same remark through Vélu's formulas. Charles, Goren and Lauter describe the factorization as a Jordan–Hölder series of the cyclic kernel, which is unique.
+In particular, $G_m$ is separable and has the same kernel as $\varphi$. Factor each through the other using the separable factorization property. Since both maps are surjective, the induced maps between their targets are inverse isomorphisms. Write $u\colon D_m\to E$ for the one with $\varphi=u\circ G_m$. Take $E_i=D_i$ and $\varphi_i=\pi_i$ for $1\le i<m$, and take $E_m=E$ and $\varphi_m=u\circ\pi_m$. This last isomorphism preserves the kernel and degree of the final prefix. If the resulting chain had a backtrack, its composite would kill $E_0[\ell]\cong(\mathbb Z/\ell\mathbb Z)^2$. A cyclic group cannot contain that subgroup, so the chain has no backtracking.
+
+For the finite-field assertion, choose each preliminary quotient $\pi_i$ by Vélu's formulas. Inductively $G_{i-1}$ is defined over $\mathbb F_q$, so $G_{i-1}(H_i)$ is generated by the rational point $\ell^{m-i}G_{i-1}(P_0)$. The resulting quotient and its target are defined over $\mathbb F_q$. The same prefix-extension lemma applies to this particular quotient after base change to $k$. At the last step, separable factorization over $\mathbb F_q$ gives the isomorphism $u$ over $\mathbb F_q$, since $G_m$ and $\varphi$ are defined over that field and have the same geometric kernel. Thus the adjusted last map is also defined over $\mathbb F_q$.
 
 ## Sources
 
-- Anamaria Costache, Brooke Feigon, Kristin Lauter, Maike Massierer, Anna Puskás, "Ramanujan graphs in cryptography", in *Research Directions in Number Theory (Women in Numbers IV)*, Association for Women in Mathematics Series 19, Springer (2019) 1–40, [doi:10.1007/978-3-030-19478-9_1](https://doi.org/10.1007/978-3-030-19478-9_1); numbers from arXiv:1806.05709v2, Lemma 4.2 and Remark 4.3.
-- Denis X. Charles, Eyal Z. Goren, Kristin E. Lauter, "Cryptographic Hash Functions from Expander Graphs", *Journal of Cryptology* 22 (2009) 93–113, [doi:10.1007/s00145-007-9002-x](https://doi.org/10.1007/s00145-007-9002-x), proof of Proposition 1.
+- Anamaria Costache, Brooke Feigon, Kristin Lauter, Maike Massierer, and Anna Puskás, “Ramanujan graphs in cryptography,” in *Research Directions in Number Theory (Women in Numbers IV)* (Springer, 2019). Locators in [arXiv:1806.05709v2](https://arxiv.org/pdf/1806.05709v2): §2, p. 4 (degree multiplicativity); §4, Definition 4.1 (p. 10), Lemma 4.2 (pp. 10–11), and Remark 4.3 (p. 11).

@@ -546,8 +546,17 @@ that is, the functions $u$ twice differentiable at every $r > 0$ that satisfy th
 are precisely the linear combinations of $F_\ell(z, \cdot)$ and $G_\ell(z, \cdot)$ on $r > 0$. No
 boundary condition at infinity or square integrability is imposed.
 
-Source: [G. Teschl, *Mathematical Methods in Quantum Mechanics* (2nd ed., §10.4,
-(10.54)–(10.56), p. 267) (not read; unverified)][teschl2014mathematical]. -/
+Sources:
+- [G. Teschl, *Mathematical Methods in Quantum Mechanics* (2nd ed., AMS Graduate Studies in
+  Mathematics 157, 2014, §10.4, (10.54)–(10.56) and the note after (10.56),
+  p. 267) (not read; unverified)][teschl2014mathematical] gives the solution pair and its entire
+  dependence on $z$. Both arguments of the Wronskian include the factor $r$ from (10.55). For
+  the Wronskian convention and initial-value uniqueness see (9.5)–(9.6) and Theorem 9.1, p. 218
+  (not read; unverified); for the powers at zero energy see the proof of Theorem 10.9, p. 266
+  (not read; unverified).
+- Mathlib supplies the
+  [complex cosine and sine series](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Trigonometric/Series.lean#L70-L79)
+  used in the proof, not the radial solution-pair theorem. -/
 theorem free_radial_entire_solution_pair (ℓ : ℕ) :
     let D : (ℂ → ℂ) → ℂ → ℂ := fun f w => w⁻¹ * deriv f w
     let j : ℂ → ℂ := fun w => (-w) ^ ℓ * D^[ℓ] (fun w => Complex.sin w / w) w

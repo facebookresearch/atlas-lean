@@ -179,38 +179,16 @@ def serialize (order : List (Fin n)) (s : List (Op n X)) : List (Op n X) :=
 
 /-! ### Order facts about duplicate-free lists -/
 
-private theorem pair_sublist_total {α : Type*} {a b : α} :
-    ∀ {l : List α}, a ∈ l → b ∈ l → a ≠ b → [a, b] <+ l ∨ [b, a] <+ l
-  | [], ha, _, _ => absurd ha List.not_mem_nil
-  | c :: l, ha, hb, hab => by
-    rcases List.mem_cons.mp ha with rfl | ha'
-    · have hb' : b ∈ l := (List.mem_cons.mp hb).resolve_left (Ne.symm hab)
-      exact Or.inl (List.cons_sublist_cons.mpr (List.singleton_sublist.mpr hb'))
-    · rcases List.mem_cons.mp hb with rfl | hb'
-      · exact Or.inr (List.cons_sublist_cons.mpr (List.singleton_sublist.mpr ha'))
-      · rcases pair_sublist_total ha' hb' hab with h | h
-        · exact Or.inl (List.sublist_cons_of_sublist c h)
-        · exact Or.inr (List.sublist_cons_of_sublist c h)
+private theorem pair_sublist_total {α : Type*} {a b : α} {l : List α} (ha : a ∈ l) (hb : b ∈ l)
+    (hab : a ≠ b) : [a, b] <+ l ∨ [b, a] <+ l :=
+  have : Std.Symm fun x y => [x, y] <+ l ∨ [y, x] <+ l := ⟨fun _ _ => Or.symm⟩
+  List.Pairwise.forall (R := fun x y => [x, y] <+ l ∨ [y, x] <+ l)
+    (List.pairwise_iff_forall_sublist.mpr Or.inl) ha hb hab
 
-private theorem not_pair_sublist_both {α : Type*} {a b : α} :
-    ∀ {l : List α}, l.Nodup → [a, b] <+ l → [b, a] <+ l → False
-  | [], _, h, _ => by simp at h
-  | c :: l, hnd, h₁, h₂ => by
-    have hc : c ∉ l := (List.nodup_cons.mp hnd).1
-    rw [List.sublist_cons_iff] at h₁ h₂
-    rcases h₁ with h₁ | ⟨r, hr, h₁⟩
-    · rcases h₂ with h₂ | ⟨r', hr', h₂⟩
-      · exact not_pair_sublist_both (List.nodup_cons.mp hnd).2 h₁ h₂
-      · simp only [List.cons.injEq] at hr'
-        obtain ⟨rfl, rfl⟩ := hr'
-        exact hc (h₁.subset (by simp))
-    · simp only [List.cons.injEq] at hr
-      obtain ⟨rfl, rfl⟩ := hr
-      rcases h₂ with h₂ | ⟨r', hr', -⟩
-      · exact hc (h₂.subset (by simp))
-      · simp only [List.cons.injEq] at hr'
-        obtain ⟨rfl, rfl⟩ := hr'
-        exact hc (List.singleton_sublist.mp h₁)
+private theorem not_pair_sublist_both {α : Type*} {a b : α} {l : List α}
+    (hnd : l.Nodup) (h₁ : [a, b] <+ l) (h₂ : [b, a] <+ l) : False := by
+  have heq := (hnd.perm_iff_eq_of_sublist h₁ h₂).mp (List.Perm.swap b a [])
+  exact (hnd.sublist h₁).notMem (List.mem_singleton.mpr (List.cons.inj heq).1)
 
 private theorem exists_lt_of_pair_sublist {α : Type*} {a b : α} {l : List α} (h : [a, b] <+ l) :
     ∃ i j : ℕ, i < j ∧ l[i]? = some a ∧ l[j]? = some b := by

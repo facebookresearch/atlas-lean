@@ -75,17 +75,17 @@ open Finset Complex
 private noncomputable def cayley (x a b : ℝ) : ℂ := ((x - a : ℝ) - (b : ℂ) * I) / ((x - a : ℝ) +
     (b : ℂ) * I)
 
+private noncomputable def pole (x a b : ℝ) : ℂ := ((x - a : ℝ) : ℂ) + (b : ℂ) * I
+
+private lemma pole_ne (x a b : ℝ) (hb : 0 < b) : pole x a b ≠ 0 := by
+  intro h
+  have := congrArg im h
+  simp [pole] at this
+  linarith
+
 private lemma norm_cayley (x a b : ℝ) (hb : 0 < b) : ‖cayley x a b‖ = 1 := by
-  let d : ℂ := ((x - a : ℝ) : ℂ) + b * I
-  have hd : d ≠ 0 := by
-    intro h
-    have := congrArg im h
-    simp [d] at this
-    linarith
-  have hh : conj d = (x - a : ℝ) - (b : ℂ) * I := by simp [d, sub_eq_add_neg]
-  rw [cayley, ← hh]
-  change ‖conj d / d‖ = 1
-  rw [norm_div, norm_conj, div_self (norm_ne_zero_iff.mpr hd)]
+  rw [show cayley x a b = conj (pole x a b) / pole x a b by simp [cayley, pole, sub_eq_add_neg],
+    norm_div, norm_conj, div_self (norm_ne_zero_iff.mpr (pole_ne x a b hb))]
 
 private lemma disk_gap {z w : ℂ} (hz : ‖z‖ = 1) (hw : ‖w‖ = 1) {r : ℝ} (hr : 0 < r) :
     Real.sqrt r * ‖z - w‖ ≤ ‖1 - (r : ℂ) * z * conj w‖ := by
@@ -102,14 +102,6 @@ private lemma disk_gap {z w : ℂ} (hz : ‖z‖ = 1) (hw : ‖w‖ = 1) {r : �
   apply le_of_sq_le_sq _ (norm_nonneg _)
   rw [mul_pow, Real.sq_sqrt hr.le, diff, normeq]
   nlinarith [sq_nonneg (1 - r)]
-
-private noncomputable def pole (x a b : ℝ) : ℂ := ((x - a : ℝ) : ℂ) + (b : ℂ) * I
-
-private lemma pole_ne (x a b : ℝ) (hb : 0 < b) : pole x a b ≠ 0 := by
-  intro h
-  have := congrArg im h
-  simp [pole] at this
-  linarith
 
 private lemma cayley_distance (x y a b : ℝ) (hb : 0 < b) :
     ‖cayley x a b - cayley y a b‖ = 2 * b * |x - y| / (‖pole x a b‖ * ‖pole y a b‖) := by
@@ -274,6 +266,11 @@ private def modes : List Gaussian → List (ℕ × Gaussian)
 private noncomputable def evalModes (g : List Gaussian) (z : ℂ) :=
   ((modes g).map fun (k, c) ↦ coeff c * z ^ k).sum
 
+-- The real part of the Fourier sum is the sum of the real parts of its modes.
+private lemma evalModes_re (g : List Gaussian) (z : ℂ) :
+    (evalModes g z).re = ((modes g).map fun p ↦ (coeff p.2 * z ^ p.1).re).sum :=
+  (map_list_sum Complex.reAddGroupHom _).trans (by rw [List.map_map]; rfl)
+
 private lemma horner_modes (g : List Gaussian) (z p : ℂ) :
     z * g.foldl (fun y c ↦ coeff c + z * y) p = z ^ (g.length + 1) * p + evalModes g z := by
   induction g generalizing p with
@@ -298,25 +295,14 @@ private lemma endpoint_parts (s : ℕ) :
 
 private lemma fourier_le_mass (x : ℝ) : (evalModes gRev (cayley x 1 (3 / 2))).re ≤
     2000000000000 := by
-  let z := cayley x 1 (3 / 2)
-  have hz : ‖z‖ = 1 := norm_cayley _ _ _ (by norm_num)
-  have he (ps : List (ℕ × Gaussian)) :
-      ((ps.map fun p ↦ coeff p.2 * z ^ p.1).sum).re ≤
-      ((ps.map (fun p ↦ p.2.1.natAbs + p.2.2.natAbs)).sum : ℕ) := by
-    induction ps with
-    | nil => simp
-    | cons p ps ih =>
-      have h := Complex.re_le_norm (coeff p.2 * z ^ p.1)
-      rw [norm_mul, norm_pow, hz, one_pow, mul_one] at h
-      have hh := Complex.norm_le_abs_re_add_abs_im (coeff p.2)
-      simp only [List.map_cons, List.sum_cons, add_re, Nat.cast_add, Nat.cast_natAbs, Int.cast_abs]
-      dsimp [coeff] at hh
-      rw [abs_neg] at hh
-      exact add_le_add (h.trans hh) ih
+  have hz : ‖cayley x 1 (3 / 2)‖ = 1 := norm_cayley _ _ _ (by norm_num)
   have h : ((modes gRev).map (fun p ↦ p.2.1.natAbs + p.2.2.natAbs)).sum ≤ 2000000000000 := by
     decide +kernel
-  exact (he (modes gRev)).trans (by exact_mod_cast h)
-
+  refine le_trans ?_ (Nat.cast_le (α := ℝ).mpr h |>.trans_eq (by norm_num))
+  rw [evalModes_re, Nat.cast_list_sum, List.map_map]
+  refine List.sum_le_sum fun p _ ↦ (Complex.re_le_norm _).trans ?_
+  rw [norm_mul, norm_pow, hz, one_pow, mul_one]
+  simpa [coeff] using Complex.norm_le_abs_re_add_abs_im (coeff p.2)
 
 -- Polynomial evaluation respects reduction modulo the difference of the two abscissae.
 private def pairMod (m : ℤ) (a b : Gaussian) := Int.ModEq m a.1 b.1 ∧ Int.ModEq m a.2 b.2
@@ -418,11 +404,8 @@ private lemma origin_checked : numerator origin coefficientTree = originValue :=
 
 private lemma residue_le (u m : ℤ) (hu : 0 ≤ u) : u % m ≤ u := by
   lift u to ℕ using hu
-  cases m with
-  | ofNat k => exact Int.ofNat_le.mpr (Nat.mod_le u k)
-  | negSucc k =>
-    rw [show Int.negSucc k = -(↑(k + 1) : ℤ) from rfl, Int.emod_neg]
-    exact_mod_cast Nat.mod_le u (k + 1)
+  rw [← Int.emod_abs, Int.abs_eq_natAbs]
+  exact_mod_cast Nat.mod_le u m.natAbs
 
 private lemma fourier_sound (s : ℕ) :
     (evalModes gRev (cayley ((s : ℝ) / S) 1 (3 / 2))).re ≤ (fourier s : ℝ) := by
@@ -488,19 +471,9 @@ private lemma evalModes_upper (g : List Gaussian) {l r t : ℝ} (hlr : l ≤ r) 
     simp only [sub_re, add_re, hre] at he
     push_cast [Nat.cast_natAbs, Int.cast_abs]
     linear_combination he
-  have go (ls : List (ℕ × Gaussian)) :
-      ((ls.map fun (k, c) ↦ coeff c * z ((1 - t) * l + t * r) ^ k).sum).re ≤
-      (1 - t) * ((ls.map fun (k, c) ↦ coeff c * z l ^ k).sum).re+
-      t * ((ls.map fun (k, c) ↦ coeff c * z r ^ k).sum).re+
-      ((ls.map fun (k, c) ↦ k ^ 2 * (c.1.natAbs + c.2.natAbs)).sum : ℕ) * (3 / (4 * q ^ 3)) *
-        (r - l) ^ 2 := by
-    induction ls with
-    | nil => simp
-    | cons p ps ih =>
-      obtain ⟨k, c⟩ := p
-      simp only [List.map_cons, List.sum_cons, add_re, Nat.cast_add]
-      linear_combination each k c + ih
-  exact go (modes g)
+  simp only [evalModes_re, moment2, Nat.cast_list_sum, List.map_map, ← List.sum_map_mul_left,
+    ← List.sum_map_mul_right, ← List.sum_map_add]
+  exact List.sum_le_sum fun p _ ↦ each p.1 p.2
 
 end TraceCertificate2025
 
@@ -765,14 +738,13 @@ private lemma radius_bounds (a b : ℕ) :
   have ha := (div_le_iff₀ hS).mp hy
   have hb := (le_div_iff₀ hS).mp hy'
   have hk : (k : ℝ) ≤ |y * S - S| := by
-    dsimp [k]; rw [Nat.cast_max]
-    apply max_le
-    · by_cases h : S ≤ a
-      · rw [Nat.cast_sub h]; exact (by linarith : (a : ℝ) - S ≤ y * S - S).trans (le_abs_self _)
-      · simp [Nat.sub_eq_zero_of_le (le_of_not_ge h)]
-    · by_cases h : b ≤ S
-      · rw [Nat.cast_sub h]; exact (by linarith : (S : ℝ) - b ≤ -(y * S - S)).trans (neg_le_abs _)
-      · simp [Nat.sub_eq_zero_of_le (le_of_not_ge h)]
+    have sub_le (m n : ℕ) (h : (m : ℝ) - n ≤ |y * S - S|) : ((m - n : ℕ) : ℝ) ≤ |y * S - S| := by
+      rcases le_total n m with hn | hn
+      · rwa [Nat.cast_sub hn]
+      · simp [Nat.sub_eq_zero_of_le hn]
+    rw [Nat.cast_max]
+    exact max_le (sub_le _ _ ((by linarith : _ ≤ y * S - S).trans (le_abs_self _)))
+      (sub_le _ _ ((by linarith : _ ≤ -(y * S - S)).trans (neg_le_abs _)))
   have h₁ : ((radius a b : ℕ) : ℝ) ^ 2 ≤ (2 * (k : ℝ)) ^ 2 + (3 * (S : ℝ)) ^ 2 := by
     exact_mod_cast Nat.sqrt_le' ((2 * k) ^ 2 + (3 * S) ^ 2)
   have h₂ := sq_le_sq' ((neg_nonpos.mpr (abs_nonneg _)).trans (Nat.cast_nonneg k)) hk
@@ -929,17 +901,11 @@ private lemma tail_logs {x : ℝ} (hx : 1 ≤ x) (reg : ∀ p ∈ polys, 0 < p.2
     have hsmall := mul_le_mul_of_nonneg_left h₂ (Nat.cast_nonneg (α := ℝ) (sizeExp p.2.2))
     apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg (α := ℝ) p.1)
     linarith only [hh, hsmall]
-  have go (ps : List PolyRow) (hs : ps ⊆ polys) : (ps.map (logval x)).sum ≤
-      weightSize ps + weightDegree ps * Real.log x := by
-    induction ps with
-    | nil => simp [weightSize, weightDegree]
-    | cons p ps ih =>
-      have h₁ := one p (hs (List.mem_cons_self ..))
-      have h₂ := ih (fun _ he ↦ hs (List.mem_cons_of_mem _ he))
-      simp only [weightSize, weightDegree, List.map_cons, List.sum_cons, Nat.cast_add,
-        Nat.cast_mul] at *
-      linarith only [h₁, h₂]
-  exact go polys fun _ h ↦ h
+  simp only [weightSize, weightDegree, Nat.cast_list_sum, List.map_map, ← List.sum_map_mul_right,
+    ← List.sum_map_add]
+  refine List.sum_le_sum fun p hp ↦ (one p hp).trans_eq ?_
+  simp only [Function.comp_apply, Nat.cast_mul]
+  ring
 
 private lemma tail {x : ℝ} (hx : 32 ≤ x) (reg : ∀ p ∈ polys,
     0 < p.2.1 ∧ value p.2.2 x ≠ 0) : scalar x := by
@@ -1062,18 +1028,11 @@ private lemma log_discriminant {n : ℕ} (x : Fin n → ℝ)
     exact abs_ne_zero.mpr (sub_ne_zero.mpr (hinj.ne (Finset.mem_Ioi.mp hj).ne'))
   rw [Real.log_prod (fun i _ ↦ Finset.prod_ne_zero_iff.mpr (hfac i))] at hlog
   simp_rw [Real.log_prod (hfac _)] at hlog
-  let f (i j : Fin n) := if i<j then Real.log |x j - x i| else 0
-  have hsum : 0 ≤ ∑ i, ∑ j, f i j := by
-    simpa only [f, ← Finset.sum_filter, Finset.filter_lt_eq_Ioi] using hlog
-  have split (i j) : Real.log |x i - x j| = f i j + f j i := by
-    rcases lt_trichotomy i j with hij|rfl|hji
-    · simp [f, hij, hij.asymm, abs_sub_comm]
-    · simp [f]
-    · simp [f, hji, hji.asymm]
-  simp_rw [split, Finset.sum_add_distrib]
-  have comm := Finset.sum_comm (s := (Finset.univ : Finset (Fin n)))
-    (t := (Finset.univ : Finset (Fin n))) (f := f)
-  linarith only [hsum, comm]
+  have hoff (i : Fin n) : ∑ j, Real.log |x i - x j| = ∑ j ∈ {i}ᶜ, Real.log |x i - x j| := by
+    simp [Fintype.sum_eq_add_sum_compl i]
+  simp_rw [hoff, ← sum_sum_Ioi_add_eq_sum_sum_off_diag (fun i j ↦ Real.log |x j - x i|),
+    fun i j ↦ abs_sub_comm (x i) (x j), sum_add_distrib] at hlog ⊢
+  exact add_nonneg hlog hlog
 
 open Finset Polynomial Set
 open TraceCertificate2025 Complex Finset
@@ -1173,17 +1132,12 @@ private lemma Dval_spec (y : ℝ) :
     unfold Dval
     linarith
 
-private lemma fourier_sum_swap {n : ℕ} (z : Fin n → ℂ) :
-    ∑ i, (evalModes gRev (z i)).re =
-      ((modes gRev).map (fun p ↦ (coeff p.2 * (∑ i, z i ^ p.1)).re)).sum := by
-  have gen (ps : List (ℕ × Gaussian)) :
-      ∑ i, ((ps.map fun p ↦ coeff p.2 * z i ^ p.1).sum).re =
-        (ps.map (fun p ↦ (coeff p.2 * (∑ i, z i ^ p.1)).re)).sum := by
-    induction ps with
-    | nil => simp
-    | cons p ps ih => simp only [List.map_cons, List.sum_cons, Complex.add_re, sum_add_distrib, ih,
-      ← Complex.re_sum, ← mul_sum]
-  exact gen (modes gRev)
+-- A finite sum of list sums may be taken one list entry at a time.
+private lemma sum_list_comm {ι κ : Type*} [Fintype ι] (l : List κ) (f : ι → κ → ℝ) :
+    ∑ i, (l.map (f i)).sum = (l.map fun k ↦ ∑ i, f i k).sum := by
+  induction l with
+  | nil => simp
+  | cons k l ih => simp only [List.map_cons, List.sum_cons, sum_add_distrib, ih]
 
 private lemma energy_payment {n : ℕ} (x : Fin n → ℝ) (hx : Function.Injective x)
     (hdisc : 0 ≤ ∑ i, ∑ j, Real.log |x i - x j|) (hn : 10 ^ 8 ≤ n) :
@@ -1197,20 +1151,14 @@ private lemma energy_payment {n : ℕ} (x : Fin n → ℝ) (hx : Function.Inject
     (r := r0) (by norm_num [r0]) (by norm_num [r0]) (M.map Prod.fst).toFinset
   change (∑ k ∈ (M.map Prod.fst).toFinset, E k) ≤ _ at hev
   rw [List.sum_toFinset E moment_data.1, List.map_map] at hev
-  have go (ps : List (ℕ × Gaussian)) (hs : ps ⊆ M) :
-      -(n : ℝ) ^ 2 * (ps.map budget).sum ≤ T * (ps.map (E ∘ Prod.fst)).sum +
-      n * (ps.map (fun p ↦ (coeff p.2 * (∑ i, (z i) ^ p.1)).re)).sum := by
-    induction ps with
-    | nil => simp
-    | cons p ps ih =>
-      have h₁ := single_square p (hs (List.mem_cons_self ..)) (∑ i, (z i) ^ p.1) n
-      have h₂ := ih (fun _ he ↦ hs (List.mem_cons_of_mem _ he))
-      simp only [List.map_cons, List.sum_cons, Nat.cast_add, Function.comp_apply, E]
-      linear_combination h₁ + h₂
-  have hg := go M (fun _ h ↦ h)
+  have hg : -(n : ℝ) ^ 2 * (M.map budget).sum ≤ T * (M.map (E ∘ Prod.fst)).sum +
+      n * (M.map (fun p ↦ (coeff p.2 * (∑ i, (z i) ^ p.1)).re)).sum := by
+    simp only [Nat.cast_list_sum, List.map_map, ← List.sum_map_mul_left, ← List.sum_map_add]
+    refine List.sum_le_sum fun p hp ↦ (single_square p hp (∑ i, (z i) ^ p.1) n).trans_eq ?_
+    simp only [E, Function.comp_apply, mul_assoc]
   have hc := correction hn
   have hb : ((M.map budget).sum : ℝ) ≤ 169746000000 := by exact_mod_cast moment_data.2.2
-  rw [fourier_sum_swap]
+  simp_rw [evalModes_re, sum_list_comm, ← re_sum, ← mul_sum]
   change _ ≤ T * (∑ i, Dval (x i)) + (M.map (fun p ↦ (coeff p.2 * (∑ i, (z i) ^ p.1)).re)).sum + _
   have hnp : (0 : ℝ) < n := by exact_mod_cast lt_of_lt_of_le (by decide : 0 < 10 ^ 8) hn
   apply le_of_mul_le_mul_left _ hnp
@@ -1226,28 +1174,24 @@ private lemma aux_row (p : PolyRow) (hp : p ∈ auxes) :
 
 private noncomputable def ipoly (p : List ℤ) := p.foldl (fun (v : ℤ[X]) c ↦ X * v + C c) 0
 
+-- A ring homomorphism evaluates the Horner polynomial by Horner's rule.
+private lemma map_ipoly {A : Type*} [CommRing A] (φ : ℤ[X] →+* A) (p : List ℤ) :
+    φ (ipoly p) = p.foldl (fun v (c : ℤ) ↦ φ X * v + c) 0 := by
+  rw [← map_zero φ]
+  exact (List.foldl_hom φ (g₂ := fun v (c : ℤ) ↦ φ X * v + c) fun v c ↦ by simp).symm
+
 private lemma ipoly_ne_zero (p : PolyRow) (hp : p ∈ auxes) : ipoly p.2.2 ≠ 0 := by
-  have he (l : List ℤ) (P : ℤ[X]) : (l.foldl (fun v c ↦ X * v + C c) P).eval (-1) =
-      l.foldl (fun v c ↦ -v + c) (P.eval (-1)) := by
-    induction l generalizing P with
-    | nil => rfl
-    | cons c cs ih =>
-      simp only [List.foldl_cons, ih, eval_add, eval_mul, eval_X, eval_C, neg_one_mul]
   intro h
   apply (aux_row _ hp).2
-  have hh := congrArg (Polynomial.eval (-1)) h
-  change Polynomial.eval (-1) (p.2.2.foldl (fun v c ↦ X * v + C c) 0) = _ at hh
-  simpa only [he, eval_zero] using hh
+  simpa [h] using (map_ipoly (evalRingHom (-1)) p.2.2).symm
 
 private lemma eval_ipoly (p : List ℤ) (z : ℂ) (hz : z.im = 0) :
     aeval z (ipoly p) = (value p z.re : ℂ) := by
   have hh : (z.re : ℂ) = z := Complex.ext rfl hz.symm
-  have gen (l : List ℤ) (P : ℤ[X]) (w : ℝ) (hP : aeval z P = (w : ℂ)) :
-      aeval z (l.foldl (fun v c ↦ X * v + C c) P) = (l.foldl (fun v c ↦ z.re * v + c) w : ℝ) := by
-    induction l generalizing P w with
-    | nil => exact hP
-    | cons c cs ih => apply ih; simp [hP, hh]
-  exact gen p 0 0 (by simp)
+  refine (map_ipoly (aeval z).toRingHom p).trans ?_
+  simp only [value, List.pure_def, List.bind_eq_flatMap, ← List.map_eq_flatMap, List.foldl_map]
+  exact List.foldl_hom ofReal (g₁ := fun v (c : ℤ) ↦ z.re * v + c)
+    (g₂ := fun v (c : ℤ) ↦ aeval z X * v + c) fun v c ↦ by simp [hh]
 
 private def bad : Set ℂ := {α | IsTotallyPositive α ∧
   ∃ z ∈ conjugates α, ∃ p ∈ auxes, value p.2.2 z.re = 0}
@@ -1320,15 +1264,9 @@ private lemma large_trace {α : ℂ} (hα : IsTotallyPositive α) (hn : 10 ^ 8 �
     change 0 ≤ (s.val.map (fun w ↦ logval w.re p)).sum
     rw [← Finset.sum_eq_multiset_sum]
     exact sum_logval hα s rfl p hp (fun w hw ↦ haux w hw p hp)
-  have has (ps : List PolyRow) (hp : ps ⊆ auxes) :
-      0 ≤ ∑ i, (ps.map (logval (x i))).sum := by
-    induction ps with
-    | nil => simp
-    | cons p ps ih =>
-      simp only [List.map_cons, List.sum_cons, Finset.sum_add_distrib]
-      exact add_nonneg (ha p (hp (List.mem_cons_self ..))) (ih (fun _ h ↦ hp
-        (List.mem_cons_of_mem _ h)))
-  have hpos := has auxes fun _ h ↦ h
+  have hpos : 0 ≤ ∑ i, (auxes.map (logval (x i))).sum := by
+    rw [sum_list_comm]
+    exact List.sum_nonneg (List.forall_mem_map.mpr ha)
   have hpoint (i : Fin n) : (auxes.map (logval (x i))).sum + T * Dval (x i) +
       (evalModes gRev (z i)).re + 169745664000 + 1802035000000 ≤ W * x i := by
     have hh := full_scalar (hx i).le (regular i)

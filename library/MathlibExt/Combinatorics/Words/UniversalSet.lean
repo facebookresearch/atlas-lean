@@ -15,9 +15,8 @@ import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Algebra.Order.Field.Basic
 import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Logic.Equiv.Fin.Basic
 import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+import MathlibExt.Combinatorics.Words.WordCounting
 
 /-!
 # Universal sets of words of a fixed length
@@ -98,36 +97,6 @@ noncomputable def minUniversalSize (α : Type*) (w k : ℕ) : ℕ :=
 
 end
 
-private theorem sum_comp_embedding [Fintype α] {n p : ℕ} (e : Fin p ↪ Fin n)
-    (g : (Fin p → α) → ℕ) :
-    ∑ s : Fin n → α, g (s ∘ e) = Fintype.card α ^ (n - p) * ∑ c : Fin p → α, g c := by
-  classical
-  set T : Finset (Fin n) := Finset.univ.map e
-  let E := Equiv.piEquivPiSubtypeProd (fun x => x ∈ T) (fun _ => α)
-  have hι : Function.Bijective (fun j : Fin p => (⟨e j, by simp [T]⟩ : {x // x ∈ T})) := by
-    constructor
-    · intro a b h
-      exact e.injective (congrArg Subtype.val h)
-    · rintro ⟨x, hx⟩
-      obtain ⟨j, -, rfl⟩ := Finset.mem_map.mp hx
-      exact ⟨j, rfl⟩
-  let ιe := Equiv.ofBijective _ hι
-  rw [← Equiv.sum_comp E.symm, Fintype.sum_prod_type]
-  have hinner : ∀ u : {x // x ∈ T} → α, ∀ v : {x // x ∉ T} → α,
-      g (E.symm (u, v) ∘ e) = g (u ∘ ιe) := by
-    intro u v
-    congr 1
-    funext j
-    simp [E, ιe, T, Equiv.piEquivPiSubtypeProd_symm_apply]
-  simp only [hinner, Finset.sum_const, Finset.card_univ, smul_eq_mul]
-  have hcard : Fintype.card ({x // x ∉ T} → α) = Fintype.card α ^ (n - p) := by
-    rw [Fintype.card_fun, Fintype.card_subtype_compl, Fintype.card_coe, Finset.card_map,
-      Finset.card_univ, Fintype.card_fin, Fintype.card_fin]
-  rw [← Finset.mul_sum, hcard]
-  congr 1
-  exact Fintype.sum_equiv (Equiv.arrowCongr ιe (Equiv.refl α)).symm _ _ (fun u => by
-    congr 1)
-
 /-- **Number of words with a prescribed factor.** For a finite alphabet `α` of size `σ`, a set
 `U` of words of length `k` and a start `x` with `x + k ≤ n`, the number of words `s` of length `n`
 whose factor `factorAt s k x _` lies in `U` is `|U| σ ^ (n - k)`.
@@ -142,11 +111,9 @@ public theorem card_filter_factorAt_mem [Fintype α] [DecidableEq α] {n k x : �
   let e : Fin k ↪ Fin n := ⟨fun j => ⟨x + j, by have := j.2; omega⟩, fun a b hab => by
     simp only [Fin.mk.injEq] at hab
     exact Fin.ext (by omega)⟩
-  have hfac : ∀ s : Fin n → α, factorAt s k x h = s ∘ e := fun _ => rfl
-  rw [Finset.card_filter]
-  simp only [hfac]
-  rw [sum_comp_embedding e (fun c => if c ∈ U then 1 else 0), Finset.sum_boole, mul_comm]
-  simp
+  have hcount := WordCounting.sum_comp_embedding e (fun c : Fin k → α => if c ∈ U then 1 else 0)
+  rw [sum_boole, sum_boole, filter_mem_eq_inter, univ_inter, mul_comm] at hcount
+  exact_mod_cast hcount
 
 /-- **The set of all words is universal.** For a finite alphabet, a window size `w ≥ 1` and a
 word length `k`, the set of all words of length `k` is universal: the factor at start `0` of every
@@ -191,40 +158,19 @@ public theorem pow_card_le_mul_card [Fintype α] [Nonempty α] {w k : ℕ} (hw :
     {U : Finset (Fin k → α)} (hU : IsUniversalSet w U) :
     Fintype.card α ^ k ≤ w * U.card := by
   classical
-  set n := w + k - 1 with hn
-  set P : (Fin n → α) → ℕ → Prop := fun s x => ∃ h : x + k ≤ n, factorAt s k x h ∈ U with hP
-  have hlow : Fintype.card α ^ n ≤ ∑ s : Fin n → α, ((range w).filter (P s)).card := by
-    have hcu : Fintype.card α ^ n = ∑ _s : Fin n → α, 1 := by
-      rw [Finset.sum_const, Finset.card_univ, Fintype.card_fun, Fintype.card_fin, smul_eq_mul,
-        mul_one]
-    rw [hcu]
-    refine Finset.sum_le_sum fun s _ => ?_
+  let n := w + k - 1
+  let A (x : Fin w) := univ.filter fun s : Fin n → α => factorAt s k x (by omega) ∈ U
+  have hcover : univ ⊆ univ.biUnion A := by
+    intro s _
     obtain ⟨x, hx, hxU⟩ := hU s
-    exact Finset.card_pos.mpr ⟨x, Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega),
-      hx, hxU⟩⟩
-  have hsum : ∑ s : Fin n → α, ((range w).filter (P s)).card =
-      w * (U.card * Fintype.card α ^ (n - k)) := by
-    simp only [Finset.card_filter]
-    rw [Finset.sum_comm]
-    have hx : ∀ x ∈ range w, (∑ s : Fin n → α, if P s x then 1 else 0) =
-        U.card * Fintype.card α ^ (n - k) := by
-      intro x hxw
-      have hxk : x + k ≤ n := by have := Finset.mem_range.mp hxw; omega
-      rw [← Finset.card_filter, ← card_filter_factorAt_mem hxk U]
-      congr 1
-      exact Finset.filter_congr fun s _ => ⟨fun ⟨_, hs⟩ => hs, fun hs => ⟨hxk, hs⟩⟩
-    rw [Finset.sum_congr rfl hx, Finset.sum_const, Finset.card_range, smul_eq_mul]
-  have hpow : Fintype.card α ^ n = Fintype.card α ^ (n - k) * Fintype.card α ^ k := by
-    rw [← pow_add]
-    congr 1
-    omega
+    exact mem_biUnion.mpr ⟨⟨x, by omega⟩, mem_univ _, mem_filter.mpr ⟨mem_univ _, hxU⟩⟩
+  have hsize : ∀ x ∈ univ, (A x).card ≤ U.card * Fintype.card α ^ (n - k) :=
+    fun x _ => (card_filter_factorAt_mem (n := n) (x := x) (by omega) U).le
   have hpos : 0 < Fintype.card α ^ (n - k) := pow_pos Fintype.card_pos _
-  have key : Fintype.card α ^ (n - k) * Fintype.card α ^ k ≤
-      Fintype.card α ^ (n - k) * (w * U.card) := by
-    calc Fintype.card α ^ (n - k) * Fintype.card α ^ k = Fintype.card α ^ n := hpow.symm
-      _ ≤ w * (U.card * Fintype.card α ^ (n - k)) := hsum ▸ hlow
-      _ = Fintype.card α ^ (n - k) * (w * U.card) := by ring
-  exact Nat.le_of_mul_le_mul_left key hpos
+  apply Nat.le_of_mul_le_mul_right _ hpos
+  rw [← pow_add, Nat.add_sub_of_le (show k ≤ n by omega), mul_assoc]
+  simpa only [card_univ, Fintype.card_pi_const, Fintype.card_fin] using
+    (card_le_card hcover).trans (card_biUnion_le_card_mul univ A _ hsize)
 
 /-- **Lower bound on the minimum size of a universal set.** For a nonempty finite alphabet of size
 `σ`, a window size `w ≥ 1` and every word length `k`, `β_w(D_{k,σ}) ≥ σ ^ k / w`.

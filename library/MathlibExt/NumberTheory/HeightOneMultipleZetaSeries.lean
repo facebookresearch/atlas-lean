@@ -85,15 +85,19 @@ public theorem multipleHurwitzZeta_zero (s : ℂ) : multipleHurwitzZeta 0 s = 1 
 open Finset Filter
 open scoped Topology
 
--- The elementary symmetric sum in the reciprocals of the first a positive integers.
-private noncomputable def harmonicCoeff (a p : ℕ) : ℝ :=
+namespace HeightOneMultipleZeta
+
+/-- The elementary symmetric sum of degree `p` in `1, 1/2, …, 1/a`. -/
+public noncomputable def harmonicCoeff (a p : ℕ) : ℝ :=
   ∑ T ∈ (Icc 1 a).powersetCard p, ∏ m ∈ T, (1 / (m : ℝ))
 
-private lemma harmonicCoeff_nonneg (a p : ℕ) : 0 ≤ harmonicCoeff a p := by
+/-- Each summand is a product of nonnegative reciprocals. -/
+public lemma harmonicCoeff_nonneg (a p : ℕ) : 0 ≤ harmonicCoeff a p := by
   unfold harmonicCoeff
   positivity
 
-private lemma harmonicCoeff_succ (a p : ℕ) :
+/-- Grouping the subsets by their largest index reduces the degree by one. -/
+public lemma harmonicCoeff_succ (a p : ℕ) :
     harmonicCoeff a (p + 1) = ∑ i ∈ range a, harmonicCoeff i p / (i + 1) := by
   induction a with
   | zero =>
@@ -118,6 +122,10 @@ private lemma harmonicCoeff_succ (a p : ℕ) :
       rintro T ht him
       obtain ⟨U, _, rfl⟩ := mem_image.mp him
       exact hT ht (mem_insert_self ..)
+
+end HeightOneMultipleZeta
+
+open HeightOneMultipleZeta
 
 -- The integer beta kernel and its two first differences.
 private noncomputable def betaKernel (a b : ℕ) : ℝ :=
@@ -435,6 +443,13 @@ private lemma hurwitzSeries_eq (r : ℝ) (p : ℕ) :
   rw [show (p : ℂ) + 2 = ((p + 2 : ℕ) : ℂ) by push_cast; rfl, Complex.cpow_neg,
     Complex.cpow_natCast]
   simp [pochCoeff, hp, div_eq_mul_inv]
+
+/-- The real beta-kernel expansion at integer exponents at least two, for orders in `[0, 1]`. -/
+public lemma HeightOneMultipleZeta.hasSum_kernel {x : ℝ} (hx : x ∈ Set.Icc 0 1) (p : ℕ) :
+    HasSum (fun a : ℕ => ((harmonicCoeff a p / ((a + 1) * (a + 1 + x)) : ℝ) : ℂ))
+      (multipleHurwitzZeta (1 - x) ((p : ℂ) + 2)) := by
+  simpa only [hurwitzSeries_eq, Complex.ofReal_sub, Complex.ofReal_one] using
+    (Complex.hasSum_ofReal.mpr (kernel_expansion hx p))
 
 /-- **Shifted alternating series of height one multiple zeta values.** Let $k \ge -1$ and
 $p \ge 0$ be integers, write $\zeta(s, \{1\}^p)$ for the height one multiple zeta function and

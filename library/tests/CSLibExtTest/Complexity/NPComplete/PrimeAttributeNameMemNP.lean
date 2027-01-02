@@ -13,14 +13,14 @@ import all CSLibExt.Complexity.NPComplete.PrimeAttributeNameMemNP
 /-!
 # PRIME ATTRIBUTE NAME NP membership tests
 
-The tests run the certificate check `check` and the bit-string verifier `verify` of
-`CSLibExt.Complexity.NPComplete.PrimeAttributeNameMemNP` on small instances, and decide one
-instance with the decision problem.
+The tests run the certificate check `check` of
+`CSLibExt.Complexity.NPComplete.PrimeAttributeNameMemNP` on small instances, including a decoded
+instance-certificate pair, and decide one instance with the decision problem.
 
 * On the attributes `{0, 1, 2}` with the dependencies `0 → 1` and `1 → 0` and the queried attribute
   `2`, `check` accepts the certificate for the candidate key `{0, 2}` with the base list `[0]`, the
   pair `(1, 0)` and the pair `(0, [0, 1])`, and rejects it once that last pair is `(0, [0])`.
-  `verify` accepts the encodings of this instance and of the accepted certificate.
+  `check` also accepts after encoding and decoding the instance and the first certificate as a pair.
 * On the attributes `{0, 1, 2}` with the dependencies `0 → 1` and `1 → 2` and the queried attribute
   `0`, `check` accepts the certificate with the base list `[0]`, the pairs `(1, 0)` and `(2, 1)` and
   no pairs of names and lists, and rejects it once the pairs are `(1, 1)` and `(2, 1)`.
@@ -46,11 +46,11 @@ example : check twoWay twoWayCert = true := by decide
 -- the list and a name of its right side in it.
 example : check twoWay ([0], [(1, 0)], [(0, [0])]) = false := by decide
 
--- On the encodings, the raw check gives the value of `check`, so `verify` accepts.
-example : verify (bitEncode twoWay, bitEncode twoWayCert) = true := by
-  have h : checkRaw (bitEncode twoWay) (bitEncode twoWayCert) = true :=
-    (checkRaw_eq (bitDecode_bitEncode _) (bitDecode_bitEncode _)).trans (by decide)
-  simpa [verify] using h
+-- Run the decoded check with rejection on decode failure, as in `mem_NP_of_polyRaw`.
+example : (bitDecode (α := PrimeAttributeNameInstance × Certificate)
+    (bitEncode (twoWay, twoWayCert))).elim false (fun z => check z.1 z.2) = true := by
+  rw [bitDecode_bitEncode]
+  decide
 
 -- The chain `0 → 1 → 2` on three attributes, queried at `0`.
 private def chainOfThree : PrimeAttributeNameInstance := (3, [([0], [1]), ([1], [2])], 0)

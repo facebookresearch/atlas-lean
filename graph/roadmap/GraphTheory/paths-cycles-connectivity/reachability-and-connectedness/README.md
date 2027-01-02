@@ -1,6 +1,7 @@
 # Reachability and connectedness
 
 - [Parent vertex towards a root in a connected graph](exists-parent.md)
+- [Connectedness by walks in a nonempty graph](connected-iff.md)
 - [A connected graph admits a spanning tree](exists-is-tree-le.md)
 - [Unique paths in a tree](exists-unique-path.md)
 - [Internally disjoint walks](internally-disjoint.md)

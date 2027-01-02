@@ -78,9 +78,6 @@ def complement : Base → Base
 theorem complement_complement (b : Base) : b.complement.complement = b := by
   cases b <;> rfl
 
-theorem complement_involutive : Function.Involutive complement :=
-  complement_complement
-
 -- The place of a base in the period `ACGT`, counted from `0`.
 def index : Base → ℕ
   | A => 0
@@ -340,7 +337,7 @@ theorem synthesisCost_acgt_add_synthesisCost_tgca_of_isChain {S : List Base} (hS
 
 theorem synthesisCost_acgt_map_complement (S : List Base) :
     synthesisCost acgt (S.map Base.complement) = synthesisCost tgca S := by
-  rw [tgca_eq_map_complement, synthesisCost_map Base.complement_involutive]
+  rw [tgca_eq_map_complement, synthesisCost_map Base.complement_complement]
 
 /-- **Reverse reference strand symmetry of DNA synthesis cost.** Let `acgt = (ACGT)*`, the period
 `A, C, G, T` repeated indefinitely, let `tgca = (TGCA)*` be its reverse, and let the cost

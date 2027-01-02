@@ -30,23 +30,24 @@ namespace ModuleCat
 universe u v z t s
 
 /-- Flatten the two lifted module carriers into one lift at the maximum
-of the two lift universes. -/
-def uliftFlattenEquiv.{z₁, t₁, v₁, u₁} (R : Type u₁) [Ring R]
-    (M : Type v₁) [AddCommGroup M] [Module R M] :
+of the two lift universes. Only a semiring of scalars and an additive
+commutative monoid carrier are needed. -/
+def uliftFlattenEquiv.{z₁, t₁, v₁, u₁} (R : Type u₁) [Semiring R]
+    (M : Type v₁) [AddCommMonoid M] [Module R M] :
     ULift.{t₁} (ULift.{z₁} M) ≃ₗ[R] ULift.{max z₁ t₁} M :=
   (ULift.moduleEquiv : ULift.{t₁} (ULift.{z₁} M) ≃ₗ[R] ULift.{z₁} M).trans
     ((ULift.moduleEquiv : ULift.{z₁} M ≃ₗ[R] M).trans
       (ULift.moduleEquiv : ULift.{max z₁ t₁} M ≃ₗ[R] M).symm)
 
 @[simp]
-theorem uliftFlattenEquiv_apply (R : Type u) [Ring R]
-    (M : Type v) [AddCommGroup M] [Module R M]
+theorem uliftFlattenEquiv_apply (R : Type u) [Semiring R]
+    (M : Type v) [AddCommMonoid M] [Module R M]
     (x : ULift.{t} (ULift.{z} M)) :
     uliftFlattenEquiv R M x = ULift.up x.down.down := rfl
 
 @[simp]
-theorem uliftFlattenEquiv_symm_apply (R : Type u) [Ring R]
-    (M : Type v) [AddCommGroup M] [Module R M]
+theorem uliftFlattenEquiv_symm_apply (R : Type u) [Semiring R]
+    (M : Type v) [AddCommMonoid M] [Module R M]
     (x : ULift.{max z t} M) :
     (uliftFlattenEquiv.{z, t} R M).symm x = ULift.up (ULift.up x.down) := rfl
 

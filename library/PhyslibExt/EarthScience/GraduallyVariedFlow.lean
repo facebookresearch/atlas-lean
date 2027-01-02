@@ -315,6 +315,20 @@ theorem gvfSlope_normalDepth {n S0 b Q g yn : ℝ} (hb : 0 < b)
   unfold gvfSlope
   rw [hSf, sub_self, zero_div]
 
+/-- For a positive normal depth `yn` (rectangular Manning discharge `Q` at bed slope `S0`, with
+`b`, `n`, `S0` and `g` positive) and a depth `y > 0` with `(y - yn) * (y - yc) ≠ 0`, where
+`yc = rectangularCriticalDepth (Q / b) g`, the sign of the declared slope is the sign of
+`(y - yn) * (y - yc)`. -/
+private lemma sign_gvfSlope_eq_sign_mul {n S0 b Q g yn y : ℝ} (hb : 0 < b) (hn : 0 < n)
+    (hS0 : 0 < S0) (hg : 0 < g) (hyn0 : 0 < yn)
+    (hyn : rectangularDischarge (Real.sqrt S0 / n) b yn = Q) (hy : 0 < y)
+    (hprod : (y - yn) * (y - rectangularCriticalDepth (Q / b) g) ≠ 0) :
+    SignType.sign (gvfSlope n S0 b Q g y)
+      = SignType.sign ((y - yn) * (y - rectangularCriticalDepth (Q / b) g)) := by
+  have hyc : y ≠ rectangularCriticalDepth (Q / b) g :=
+    sub_ne_zero.mp (right_ne_zero_of_mul hprod)
+  simpa only [sign_mul] using sign_gvfSlope hb hn hS0 hg hyn0 hyn hy hyc
+
 /-- Mild channel (`yc < yn`): the depth rises downstream above the normal depth (zone 1), falls
 between critical and normal depth (zone 2), and rises below critical depth (zone 3). Here the
 channel width `b`, the roughness `n`, the bed slope `S0` and `g` are positive, and `yn > 0` is a
@@ -331,35 +345,18 @@ theorem gvfSlope_mild {n S0 b Q g yn : ℝ} (hb : 0 < b) (hn : 0 < n)
       0 < gvfSlope n S0 b Q g y) := by
   refine ⟨?_, ?_, ?_⟩
   · intro y hy_gt
-    have hy0 : 0 < y := lt_trans hyn0 hy_gt
-    have hne : y ≠ rectangularCriticalDepth (Q / b) g :=
-      ne_of_gt (lt_trans hmild hy_gt)
-    have h := sign_gvfSlope hb hn hS0 hg hyn0 hyn hy0 hne
-    have e1 : SignType.sign (y - yn) = 1 := sign_pos (sub_pos.mpr hy_gt)
-    have e2 : SignType.sign (y - rectangularCriticalDepth (Q / b) g) = 1 :=
-      sign_pos (sub_pos.mpr (lt_trans hmild hy_gt))
-    rw [e1, e2, mul_one] at h
-    exact sign_eq_one_iff.mp h
+    have hprod := mul_pos (sub_pos.mpr hy_gt) (sub_pos.mpr (lt_trans hmild hy_gt))
+    exact sign_eq_one_iff.mp ((sign_gvfSlope_eq_sign_mul hb hn hS0 hg hyn0 hyn
+      (lt_trans hyn0 hy_gt) hprod.ne').trans (sign_pos hprod))
   · intro y h1 h2
     have hy0 : 0 < y := lt_of_le_of_lt (rectangularCriticalDepth_nonneg hg) h1
-    have hne : y ≠ rectangularCriticalDepth (Q / b) g := ne_of_gt h1
-    have h := sign_gvfSlope hb hn hS0 hg hyn0 hyn hy0 hne
-    have e1 : SignType.sign (y - yn) = -1 := sign_neg (sub_neg.mpr h2)
-    have e2 : SignType.sign (y - rectangularCriticalDepth (Q / b) g) = 1 :=
-      sign_pos (sub_pos.mpr h1)
-    rw [e1, e2, mul_one] at h
-    exact sign_eq_neg_one_iff.mp h
+    have hprod := mul_neg_of_neg_of_pos (sub_neg.mpr h2) (sub_pos.mpr h1)
+    exact sign_eq_neg_one_iff.mp ((sign_gvfSlope_eq_sign_mul hb hn hS0 hg hyn0 hyn
+      hy0 hprod.ne).trans (sign_neg hprod))
   · intro y hy0 hlt
-    have hne : y ≠ rectangularCriticalDepth (Q / b) g := ne_of_lt hlt
-    have h := sign_gvfSlope hb hn hS0 hg hyn0 hyn hy0 hne
-    have e1 : SignType.sign (y - yn) = -1 :=
-      sign_neg (sub_neg.mpr (lt_trans hlt hmild))
-    have e2 : SignType.sign (y - rectangularCriticalDepth (Q / b) g) = -1 :=
-      sign_neg (sub_neg.mpr hlt)
-    rw [e1, e2] at h
-    have h9 : (-1 : SignType) * (-1) = 1 := by simp
-    rw [h9] at h
-    exact sign_eq_one_iff.mp h
+    have hprod := mul_pos_of_neg_of_neg (sub_neg.mpr (lt_trans hlt hmild)) (sub_neg.mpr hlt)
+    exact sign_eq_one_iff.mp ((sign_gvfSlope_eq_sign_mul hb hn hS0 hg hyn0 hyn
+      hy0 hprod.ne').trans (sign_pos hprod))
 
 /-- Steep channel (`yn < yc`): the depth rises downstream above the critical depth (zone 1), falls
 between normal and critical depth (zone 2), and rises below normal depth (zone 3). Here the channel
@@ -377,34 +374,17 @@ theorem gvfSlope_steep {n S0 b Q g yn : ℝ} (hb : 0 < b) (hn : 0 < n)
   refine ⟨?_, ?_, ?_⟩
   · intro y hy_gt
     have hy0 : 0 < y := lt_of_le_of_lt (rectangularCriticalDepth_nonneg hg) hy_gt
-    have hne : y ≠ rectangularCriticalDepth (Q / b) g := ne_of_gt hy_gt
-    have h := sign_gvfSlope hb hn hS0 hg hyn0 hyn hy0 hne
-    have e1 : SignType.sign (y - yn) = 1 :=
-      sign_pos (sub_pos.mpr (lt_trans hsteep hy_gt))
-    have e2 : SignType.sign (y - rectangularCriticalDepth (Q / b) g) = 1 :=
-      sign_pos (sub_pos.mpr hy_gt)
-    rw [e1, e2, mul_one] at h
-    exact sign_eq_one_iff.mp h
+    have hprod := mul_pos (sub_pos.mpr (lt_trans hsteep hy_gt)) (sub_pos.mpr hy_gt)
+    exact sign_eq_one_iff.mp ((sign_gvfSlope_eq_sign_mul hb hn hS0 hg hyn0 hyn
+      hy0 hprod.ne').trans (sign_pos hprod))
   · intro y h1 h2
-    have hy0 : 0 < y := lt_trans hyn0 h1
-    have hne : y ≠ rectangularCriticalDepth (Q / b) g := ne_of_lt h2
-    have h := sign_gvfSlope hb hn hS0 hg hyn0 hyn hy0 hne
-    have e1 : SignType.sign (y - yn) = 1 := sign_pos (sub_pos.mpr h1)
-    have e2 : SignType.sign (y - rectangularCriticalDepth (Q / b) g) = -1 :=
-      sign_neg (sub_neg.mpr h2)
-    rw [e1, e2, one_mul] at h
-    exact sign_eq_neg_one_iff.mp h
+    have hprod := mul_neg_of_pos_of_neg (sub_pos.mpr h1) (sub_neg.mpr h2)
+    exact sign_eq_neg_one_iff.mp ((sign_gvfSlope_eq_sign_mul hb hn hS0 hg hyn0 hyn
+      (lt_trans hyn0 h1) hprod.ne).trans (sign_neg hprod))
   · intro y hy0 hlt
-    have hne : y ≠ rectangularCriticalDepth (Q / b) g :=
-      ne_of_lt (lt_trans hlt hsteep)
-    have h := sign_gvfSlope hb hn hS0 hg hyn0 hyn hy0 hne
-    have e1 : SignType.sign (y - yn) = -1 := sign_neg (sub_neg.mpr hlt)
-    have e2 : SignType.sign (y - rectangularCriticalDepth (Q / b) g) = -1 :=
-      sign_neg (sub_neg.mpr (lt_trans hlt hsteep))
-    rw [e1, e2] at h
-    have h9 : (-1 : SignType) * (-1) = 1 := by simp
-    rw [h9] at h
-    exact sign_eq_one_iff.mp h
+    have hprod := mul_pos_of_neg_of_neg (sub_neg.mpr hlt) (sub_neg.mpr (lt_trans hlt hsteep))
+    exact sign_eq_one_iff.mp ((sign_gvfSlope_eq_sign_mul hb hn hS0 hg hyn0 hyn
+      hy0 hprod.ne').trans (sign_pos hprod))
 
 /-- Derivative reading: if a depth profile `Y` (distance `x` positive downstream) satisfies the
 declared gradually-varied-flow equation at `x`, with `0 < Y x` and `Y x ≠ yc`, then the sign of

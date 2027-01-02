@@ -12,7 +12,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Circuit.MinimumCircuitSize
 public import CSLibExt.Computability.Machines.Turing.MultiTape.RandomTape
 public import Mathlib.Probability.ProbabilityMassFunction.Constructions
-public import WantedExt.TheoryOfComputation.GapMcKtPWanted
+public import CSLibExt.Computability.Kolmogorov.ConditionalLevinKt
 
 /-!
 # Gap problems for circuit size and description length

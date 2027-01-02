@@ -17,7 +17,7 @@ licensed under the Apache License, Version 2.0
 (<https://www.apache.org/licenses/LICENSE-2.0>). Changes: module-system header and imports,
 `Cslib.Complexity.DenseSAT.Verifier` namespace, the local run predicate replaced by
 `MetaMathlibExt.TM2Program.Run`, the source repository's pair encoding replaced by the explicit
-`pairEncode`, and the `InNondeterministicPolynomialTime` corollary dropped (formal-math's `NP`
+`pairEncode`, and the `InNondeterministicPolynomialTime` corollary dropped (the canonical `NP`
 uses a different input encoding; see the module docstring).
 -/
 
@@ -41,7 +41,7 @@ The machine stashes `w` and `y` on two work stacks, restores them in order, and 
 left-to-right pass over the formula bits: per clause it walks the assignment from a second stack,
 records whether some literal is satisfied, and restores the assignment at the clause terminator.
 
-formal-math's `MetaMathlibExt.ComplexityTheory.NP` feeds a verifier the canonical
+`MetaMathlibExt.ComplexityTheory.NP` feeds a verifier the canonical
 `BitstringEncoding` of the pair (a `delimit`-framed formula followed by the certificate, each bit
 written as three bits), not `w # y`; connecting the two needs an encoding-converter machine
 composed in front of this one.
@@ -69,7 +69,9 @@ the right symbols $\mathrm{inr}(o)$, where $b$ is a Boolean and $o$ is either
 $\mathrm{some}\ b$ or $\mathrm{none}$. This is the alphabet of the pair encoding, in which
 $\mathrm{inr}(\mathrm{none})$ is the separator $\#$.
 
-Formula and assignment bits are stored on the work stacks as left symbols $\mathrm{inl}(b)$. -/
+In the input $w \# y$ the assignment bits are right symbols $\mathrm{inr}(\mathrm{some}\ b)$; the
+verifier stores formula and assignment bits on the stacks $F$, $A$ and $B$ as left symbols
+$\mathrm{inl}(b)$. -/
 abbrev G := Bool ⊕ Option Bool
 
 /-- **Pair encoding $w \# y$.** For bit strings $w$ and $y$, the word over the pair alphabet

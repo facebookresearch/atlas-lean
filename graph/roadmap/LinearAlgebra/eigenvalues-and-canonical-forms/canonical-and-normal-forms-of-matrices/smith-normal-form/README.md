@@ -9,6 +9,7 @@ In matrix language, every matrix over a principal ideal domain can be brought by
 ## Statements
 
 - [Smith normal form](smith-normal-form.md)
+- [Computing the Smith normal form of an integer matrix](computing-the-smith-normal-form-of-an-integer-matrix.md)
 - [Smith normal form with a divisibility chain](exists-smith-normal-form-dvd-chain.md): the same statement under its descriptive name; the main statement is derived from it
 - [Submodules of a finite free PID module have finite bases](submodules-of-finite-free-modules-over-a-pid.md)
 - [A submodule basis has at most as many elements as an ambient basis](comparing-basis-sizes-for-a-submodule.md)

@@ -7,3 +7,4 @@ The canonical maps from the factors have the coproduct universal property: a fam
 ## Sources
 
 - Mathlib, [`Monoid.CoprodI`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/CoprodI.lean#L97 "Monoid.CoprodI"), with its canonical maps and universal property.
+- Frédéric Paulin, [*Introduction topologique à la géométrie*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_GeometrieM1Orsay.pdf), Université Paris-Saclay, 2025–2026: [§3.1.1, Example, p. 98](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_GeometrieM1Orsay.pdf#page=98) (universal property for two groups).

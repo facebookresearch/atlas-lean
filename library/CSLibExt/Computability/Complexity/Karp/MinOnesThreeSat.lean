@@ -1051,12 +1051,6 @@ private def switch (k : K) (f : Option Sym → Stmt) : List Sym → Stmt
   | [] => f none
   | s :: ss => .peek k (fun _ o => o == some s) <| .branch id (f (some s)) (switch k f ss)
 
-private def syms : List Sym := [.bit false, .bit true, .lit false, .lit true, .cl,
-  .val false, .val true, .dead]
-
-private theorem mem_syms (s : Sym) : s ∈ syms := by
-  cases s <;> (try rename_i b; cases b) <;> decide
-
 private theorem switch_aux (k : K) (f : Option Sym → Stmt) (ss : List Sym)
     (S : Store) (v : Bool) (valid : ∀ s ∈ (S k).head?, s ∈ ss)
     (h : ∀ o b, TM2.stepAux (f o) b S = TM2.stepAux (f o) false S) :
@@ -1078,7 +1072,7 @@ private theorem switch_aux (k : K) (f : Option Sym → Stmt) (ss : List Sym)
 
 private def Act.compile : Act → Stmt
   | .next l => .load (fun _ => false) (.goto fun _ => l)
-  | .look k f => switch k (fun o => (f o).compile) syms
+  | .look k f => switch k (fun o => (f o).compile) Reduction.syms
   | .drop k a => .pop k (fun v _ => v) a.compile
   | .emit k ss a => pushList k ss a.compile
 
@@ -1093,7 +1087,7 @@ private theorem compile_spec (a : Act) (v : Bool) (S : Store) :
   | look k f ih =>
     rw [Act.compile, switch_aux]
     · exact ih ..
-    · exact fun s _ => mem_syms s
+    · exact fun s _ => Reduction.all_syms s
     · intro o b
       rw [ih, ih]
 

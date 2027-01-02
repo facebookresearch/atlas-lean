@@ -9,18 +9,14 @@ It has a multiple root at $1$. Thus the strict inequality in the even-degree com
 ## Depends on
 
 - [Second quotients of nonzero polynomial coefficients](second-quotients.md)
-- [Finite thresholds for the second quotients](thresholds.md)
+- [Finite thresholds for the second quotients](finite-thresholds.md)
 - [Double root criterion](../../taylor-expansion-and-double-roots/eval-and-derivative-eval-eq-zero-iff.md)
 
 ## Proof depends on
 
-- [Finite thresholds for the second quotients](thresholds.md)
+- [Finite thresholds for the second quotients](finite-thresholds.md)
 - [Second quotients of nonzero polynomial coefficients](second-quotients.md)
 - [Double root criterion](../../taylor-expansion-and-double-roots/eval-and-derivative-eval-eq-zero-iff.md)
-
-## Expansion
-
-The middle coefficient is negative while the others are positive. Their absolute values give the same second quotient modulus at every index. Symmetry under reversal relates the derivative at one to the value there; the finite threshold equation makes that value zero.
 
 ## Sources
 

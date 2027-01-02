@@ -8,7 +8,7 @@ Neither of the maps $g, h$ used in the proof is injective. By contrast, the clas
 
 ## Depends on
 
-- [Post correspondence problem for a group](post-correspondence-problem-for-a-group.md)
+- [Kernel-based Post correspondence problem for a group](post-correspondence-problem.md)
 - [Word-hyperbolic groups](../../../../Geometry/geometric-group-theory/hyperbolic-groups/is-hyperbolic.md)
 - [Group](../../../group-basics/group.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
@@ -16,10 +16,17 @@ Neither of the maps $g, h$ used in the proof is injective. By contrast, the clas
 ## Proof depends on
 
 - [Novikov–Boone theorem (unsolvability of the word problem)](../../word-problem-for-groups/novikov-unsolvable.md)
+- [A two-generated torsion-free hyperbolic group with trivial abelianisation exists](two-generated-torsion-free-hyperbolic-perfect-group.md)
 
 ## Expansion
 
-Take a two-generated torsion-free hyperbolic group $H$ with trivial abelianization and a torsion-free finitely presented group $Q$ with undecidable word problem, which the source takes from Collins and Miller (groups of cohomological dimension 2); the Novikov–Boone theorem alone does not give torsion-freeness. A good expansion adds and links pages for that torsion-free witness and for the Belegradek–Osin Rips construction. The Belegradek–Osin version of the Rips construction gives a torsion-free hyperbolic group $\Gamma$ with a normal subgroup $N$, a quotient of $H$ (so two-generated with trivial abelianization), and $\Gamma / N \cong Q$; membership in $N$ is undecidable. For $y \in \Gamma \setminus \{1\}$ let $g(a) = 1$, $g(b) = y$, and let $h(a), h(b)$ generate $N$. If $y \notin N$ then $\langle y \rangle \cap N = 1$, since $Q$ is torsion-free, and the quotient is trivial; if $y \in N$ then $y h(b)^{-1} \in [N, N]$ gives a word $U$ in the commutator subgroup of $F(a, b)$ with $Ub$ a solution. So deciding the instances decides membership in $N$.
+Take a two-generated torsion-free hyperbolic group $H$ with trivial abelianization and a torsion-free finitely presented group $Q$ with undecidable word problem, which the source takes from Collins and Miller (groups of cohomological dimension 2); the Novikov–Boone theorem alone does not give torsion-freeness. The Belegradek–Osin version of the Rips construction gives a torsion-free hyperbolic group $\Gamma$ with a normal subgroup $N$, a quotient of $H$ (so two-generated with trivial abelianization), and $\Gamma / N \cong Q$; membership in $N$ is undecidable. For $y \in \Gamma \setminus \{1\}$ let $g(a) = 1$, $g(b) = y$, and let $h(a), h(b)$ generate $N$. If $y \notin N$ then $\langle y \rangle \cap N = 1$, since $Q$ is torsion-free, and the quotient is trivial; if $y \in N$ then $y h(b)^{-1} \in [N, N]$ gives a word $U$ in the commutator subgroup of $F(a, b)$ with $Ub$ a solution. So deciding the instances decides membership in $N$.
+
+- Define a [hyperbolic group](../../../../Geometry/geometric-group-theory/hyperbolic-groups/is-hyperbolic.md) to be non-elementary if it is neither finite nor virtually cyclic (used without proof in Ciobanu, Levine and Logan, 2023, arXiv:2211.12158v2, Section 2, paragraph "The verbal PCP", and Section 6, paragraph "Hyperbolic groups").
+- Prove that the group $G$ of [the seed-group lemma](two-generated-torsion-free-hyperbolic-perfect-group.md) is non-elementary (not covered in Ciobanu, Levine and Logan, 2023, arXiv:2211.12158v2, proof of Theorem 3.3).
+- Let $H$ be a non-elementary hyperbolic group and $Q$ a finitely presented group. Find a hyperbolic group $\Gamma$ with two surjective homomorphisms: one from $\Gamma$ to $Q$, with kernel $N$, and one from $H$ to $N$ (Belegradek and Osin, Rips construction and Kazhdan property (T), 2008, Corollary 1.2; used without proof in Ciobanu, Levine and Logan, 2023, arXiv:2211.12158v2, Theorem 3.1).
+- Prove that for every torsion-free non-elementary hyperbolic group $H$ and torsion-free finitely presented group $Q$, the group $\Gamma$ of that construction can be taken torsion-free (used without proof in Ciobanu, Levine and Logan, 2023, arXiv:2211.12158v2, proof of Theorem 3.3, citing Belegradek and Osin, Rips construction and Kazhdan property (T), 2008, Theorem 1.1.d).
+- Prove that there exists a torsion-free finitely presented group $Q$ with undecidable word problem (used without proof in Ciobanu, Levine and Logan, 2023, arXiv:2211.12158v2, proof of Theorem 3.3, citing Collins and Miller, The word problem in groups of cohomological dimension 2, 1999).
 
 ## Sources
 

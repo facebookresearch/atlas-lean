@@ -173,7 +173,7 @@ private theorem shifted_fiber_card (n m i : ℕ) (hm : 2 ≤ m) (α ν : ℝ)
       (if i = 0 then (n : ℝ) else (⌊((n : ℝ) - ν) / (1 + (i : ℝ) * m - α)⌋ : ℝ)) -
         (⌊((n : ℝ) - ν) / (2 + (i : ℝ) * m - α)⌋ : ℝ) := by
   let q : ℕ → ℤ := fun d => ⌊((n : ℝ) - ν) / d + α⌋
-  have ht := shifted_floor_sequence_card_ge n α ν hα₀ hα₁ hν₀ hν₁ hnαν
+  have ht := shifted_floor_sequence_card_ge n α ν hα₁ hν₀ hnαν
   have htail (k : ℕ) (hk : 2 ≤ k) :
       (((Finset.Icc 1 n).filter fun d => (k : ℤ) ≤ q d).card : ℝ) =
         (⌊((n : ℝ) - ν) / ((k : ℝ) - α)⌋ : ℝ) := by
@@ -202,7 +202,7 @@ private theorem truncated_approx (n m K : ℕ) (hm : 2 ≤ m) (hK : 1 ≤ K) (α
       ((n : ℝ) - n / (1 - α) + n * ∑ i ∈ Finset.range K, residueTerm m α i)| ≤ 4 * K := by
   let q : ℕ → ℤ := fun d => ⌊((n : ℝ) - ν) / d + α⌋
   let B : ℕ → ℝ := fun i => (((Finset.Icc 1 n).filter fun d => q d = 1 + (i : ℤ) * m).card : ℝ)
-  have ht := shifted_floor_sequence_card_ge n α ν hα₀ hα₁ hν₀ hν₁ hnαν
+  have ht := shifted_floor_sequence_card_ge n α ν hα₁ hν₀ hnαν
   have hq : ∀ d ∈ Finset.Icc 1 n, 1 ≤ q d := by
     exact (Finset.card_filter_eq_iff (s := Finset.Icc 1 n) (p := fun d => 1 ≤ q d)).mp
       (by simpa only [q, Nat.card_Icc, Nat.add_sub_cancel] using ht.1)
@@ -274,7 +274,7 @@ private theorem count_tail_error (n m K : ℕ) (hm : 2 ≤ m) (hK : 1 ≤ K) (α
       (((Finset.Icc 1 n).filter (fun d => 1 + (K : ℤ) * m ≤ q d)).card : ℝ) := by
     exact_mod_cast hrest
   have hmul : 0 < K * m := Nat.mul_pos (by omega) (by omega)
-  have ht := (shifted_floor_sequence_card_ge n α ν hα₀ hα₁ hν₀ hν₁ hnαν).2
+  have ht := (shifted_floor_sequence_card_ge n α ν hα₁ hν₀ hnαν).2
     (1 + K * m) (by omega)
   have ht' := congrArg (fun z : ℤ => (z : ℝ)) ht
   simp only [Nat.cast_add, Nat.cast_one, Nat.cast_mul, Int.cast_natCast] at ht'

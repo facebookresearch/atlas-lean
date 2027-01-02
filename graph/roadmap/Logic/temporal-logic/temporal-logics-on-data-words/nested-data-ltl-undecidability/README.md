@@ -5,6 +5,7 @@ Satisfiability of [nested data LTL](../nested-data-ltl.md) (ND-LTL) over multi-a
 By contrast, satisfiability of ND-LTL$^+$ over finite and infinite data words and of ND-LTL$^-$ over finite data words is decidable (Section 6.2, Theorem 7, p. 16 of arXiv:1404.6064v1) and Ackermann-hard (Section 5, Theorem 4, p. 12). Extending basic data LTL fragments BD-LTL$^+$ or BD-LTL$^-$ with unrestricted tuple navigation is already undecidable (Section 5, Proposition 2, p. 11; Appendix C, p. 20), and emptiness of prefix-closed nested data automata (pNDA) over infinite data words is undecidable (Section 6.2, Corollary 1, p. 16).
 
 - [Reset multi-counter systems](reset-multi-counter-systems.md)
+- [Operational semantics of reset multi-counter systems](operational-semantics-of-reset-multi-counter-systems.md)
 - [Repeated control-state reachability in reset multi-counter systems is undecidable](rmcs-repeated-control-state-reachability-is-undecidable.md)
 - [Encoding reset multi-counter system runs in ND-LTL⁻](encoding-rmcs-runs-in-nd-ltl-minus.md)
 - [Repeated control-state reachability in rMCS reduces to infinite-word ND-LTL⁻ satisfiability](rmcs-repeated-reachability-reduces-to-nd-ltl-minus.md)

@@ -9,7 +9,9 @@ Thus $v$ is nilpotent and $e$ is idempotent. The choice of sign is made for the 
 ## Depends on
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../commutative-ring-with-identity.md)
-- [Radical of an ideal](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/products-and-powers-of-ideals/radical-of-ideal.md), for nilpotent elements, i.e. the radical of the zero ideal.
+- [Nilpotence for natural number powers](../../../../GroupTheory/semigroups-and-monoids/powers-torsion-and-roots-of-unity/nilpotence-for-natural-powers.md), for the power condition on $v$.
+- [Idempotent element for a multiplication](../../../../RingTheory/ideals-and-constructions/products-of-rings-and-fields/idempotents-and-decompositions/idempotent-element.md), for the equation $e^2=e$.
+- [Nilradical of a commutative ring](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/nilradical.md), for the positive exponent convention in a commutative ring.
 
 ## Proof depends on
 
@@ -17,12 +19,16 @@ Thus $v$ is nilpotent and $e$ is idempotent. The choice of sign is made for the 
 
 ## Expansion
 
-Define the signed decomposition predicate of Danchev–McGovern, Definition 1.8 (p. 412).
+The elementwise predicate takes $x$ as input. Its witnesses are a nilpotent $v$ and an idempotent $e$
+with $x=v+e$ or $x=v-e$. The ring predicate quantifies over $x$ before the witnesses and the choice of sign.
+
+The remaining comparison is the equivalence, for ring powers, between allowing an exponent $n\ge 0$
+and requiring an exponent $s\ge 1$ in the vanishing condition on $v$, including in the zero ring.
 
 ## Related results
 
-- [Clean commutative ring](https://github.com/facebookresearch/atlas-lean/blob/d169c4a71bf4665ccbf4f73743179d9cb733a7dc/graph/roadmap/RingTheory/commutative-rings/clean-commutative-rings/clean-decomposition.md)
+- [Clean commutative ring](../../../../RingTheory/commutative-rings/clean-commutative-rings/clean-decomposition.md)
 
 ## Sources
 
-- P. V. Danchev and W. Wm. McGovern, [*Commutative weakly nil clean unital rings*](https://doi.org/10.1016/j.jalgebra.2014.12.003), *Journal of Algebra* 425 (2015), 410–422, Definition 1.8, p. 412; commutativity and identity are the standing assumptions on p. 410.
+- P. V. Danchev and W. Wm. McGovern, *Commutative weakly nil clean unital rings*, *Journal of Algebra* 425 (2015), 410–422, doi:10.1016/j.jalgebra.2014.12.003, standing assumptions on p. 410 and Definition 1.8 on p. 412 (not read; unverified).

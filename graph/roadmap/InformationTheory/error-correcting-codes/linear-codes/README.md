@@ -35,6 +35,7 @@
 
 - [Syndrome decoding](syndrome-decode.md)
 - [Syndrome table correct up to a radius](is-syndrome-table.md)
+- [Distinct syndromes below half the minimum weight](distinct-syndromes-below-half-the-minimum-weight.md)
 - [Syndrome decoding corrects every error of weight at most $t$](syndrome-decode-add-of-hamming-norm-le.md)
 - [Syndrome decoding up to half the minimum distance](syndrome-decode-add-of-min-dist-eq.md)
 - [Existence of correct syndrome tables](exists-is-syndrome-table.md)

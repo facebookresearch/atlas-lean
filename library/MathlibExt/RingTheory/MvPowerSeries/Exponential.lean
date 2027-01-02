@@ -133,33 +133,6 @@ theorem _root_.Finset.sum_range_sum_antidiagonal_eq_sum_range_sum_range {M : Typ
   simp only [mem_antidiagonal, mem_filter, mem_product, mem_range]
   omega
 
-omit [Algebra ℚ R] in
-private theorem coeff_mul_congr {f f' g g' : MvPowerSeries σ R} {d : σ →₀ ℕ}
-    (hf : ∀ e : σ →₀ ℕ, e.degree ≤ d.degree → coeff e f = coeff e f')
-    (hg : ∀ e : σ →₀ ℕ, e.degree ≤ d.degree → coeff e g = coeff e g') :
-    coeff d (f * g) = coeff d (f' * g') := by
-  classical
-  rw [coeff_mul, coeff_mul]
-  refine sum_congr rfl fun p hp => ?_
-  have h := congrArg Finsupp.degree (mem_antidiagonal.1 hp)
-  rw [map_add] at h
-  rw [hf p.1 (by omega), hg p.2 (by omega)]
-
-omit [Algebra ℚ R] in
-private theorem coeff_pow_mul_pow_eq_zero {a b : MvPowerSeries σ R}
-    (ha : constantCoeff a = 0) (hb : constantCoeff b = 0) {d : σ →₀ ℕ} {i j : ℕ}
-    (h : d.degree < i + j) : coeff d (a ^ i * b ^ j) = 0 := by
-  classical
-  rw [coeff_mul]
-  refine sum_eq_zero fun p hp => ?_
-  have h' := congrArg Finsupp.degree (mem_antidiagonal.1 hp)
-  rw [map_add] at h'
-  by_cases h1 : p.1.degree < i
-  · rw [coeff_eq_zero_of_constantCoeff_nilpotent (m := 1)
-      (by simpa using ha) (by omega), zero_mul]
-  · rw [coeff_eq_zero_of_constantCoeff_nilpotent (f := b) (d := p.2) (n := j) (m := 1)
-      (by simpa using hb) (by omega), mul_zero]
-
 private theorem add_pow_div (a b : MvPowerSeries σ R) (n : ℕ) :
     ((n.factorial : ℚ)⁻¹) • (a + b) ^ n =
       ∑ p ∈ antidiagonal n,
@@ -185,11 +158,17 @@ theorem expOfConstantCoeffZero_add {a b : MvPowerSeries σ R}
     expOfConstantCoeffZero (a + b) (by rw [map_add, ha, hb, add_zero]) =
       expOfConstantCoeffZero a ha * expOfConstantCoeffZero b hb := by
   ext d
-  rw [coeff_mul_congr (f' := expTrunc (d.degree + 1) a)
-    (g' := expTrunc (d.degree + 1) b)
-    (fun e he => coeff_expOfConstantCoeffZero a ha e (by omega))
-    (fun e he => coeff_expOfConstantCoeffZero b hb e (by omega)),
-    coeff_expOfConstantCoeffZero_degree]
+  refine Eq.trans (b := coeff d (expTrunc (d.degree + 1) a * expTrunc (d.degree + 1) b)) ?_ ?trunc
+  case trunc =>
+    classical
+    symm
+    rw [coeff_mul, coeff_mul]
+    exact sum_congr rfl fun _ hp => congrArg₂ (· * ·)
+      (coeff_expOfConstantCoeffZero a ha _
+        (Nat.lt_succ_of_le (Finsupp.degree_mono (HasAntidiagonal.antidiagonal.fst_le hp))))
+      (coeff_expOfConstantCoeffZero b hb _
+        (Nat.lt_succ_of_le (Finsupp.degree_mono (HasAntidiagonal.antidiagonal.snd_le hp))))
+  rw [coeff_expOfConstantCoeffZero_degree]
   unfold expTrunc
   rw [sum_mul_sum, map_sum, map_sum]
   simp only [add_pow_div, map_sum, smul_mul_smul_comm]
@@ -197,6 +176,10 @@ theorem expOfConstantCoeffZero_add {a b : MvPowerSeries σ R}
     (fun i j => coeff d
       (((i.factorial : ℚ)⁻¹ * (j.factorial : ℚ)⁻¹) • (a ^ i * b ^ j))) ?_
   intro i j hij
-  rw [map_rat_smul, coeff_pow_mul_pow_eq_zero ha hb (by omega), smul_zero]
+  have hd : (d.degree : ℕ∞) < (i : ℕ∞) + j := by exact_mod_cast Nat.lt_of_succ_le hij
+  have hi := le_order_pow_of_constantCoeff_eq_zero i ha
+  have hj := le_order_pow_of_constantCoeff_eq_zero j hb
+  have hmul := (add_le_add hi hj).trans le_order_mul
+  rw [map_rat_smul, coeff_of_lt_order (hd.trans_le hmul), smul_zero]
 
 end MvPowerSeries

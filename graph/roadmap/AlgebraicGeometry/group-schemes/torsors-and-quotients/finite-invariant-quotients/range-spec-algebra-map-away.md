@@ -1,3 +1,6 @@
-# Range spec Algebra Map away
+# Image of the spectrum map of a localization away from an element
 
-The image of `Spec A[1/r]ᴳ ⟶ Spec Aᴳ` is the basic open `D(r)`.
+Let $R$ be a commutative semiring, $r \in R$, and $S$ an $R$-algebra that is a localization of $R$
+away from $r$. Then the image of the induced map on prime spectra
+$\operatorname{Spec}(S) \to \operatorname{Spec}(R)$ is the basic open set
+$D(r) = \{\mathfrak{p} \in \operatorname{Spec}(R) \mid r \notin \mathfrak{p}\}$.

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/conjunctive-queries-and-join-processing/join-processing/edge-covers/is-fractional-edge-cover.md"}], "id": "af_7de8c7c6cef753bb976701da", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.JoinHypergraph.IsFractionalEdgeCover"}}]}

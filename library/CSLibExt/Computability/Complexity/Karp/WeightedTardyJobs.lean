@@ -384,9 +384,6 @@ private theorem delimit_eq (xs : List Bool) : delimit xs = liftBits xs ++ [false
   | nil => rfl
   | cons b xs ih => simp [delimit, liftBits, liftBit, ih]
 
-private theorem liftBits_append (xs ys : List Bool) :
-    liftBits (xs ++ ys) = liftBits xs ++ liftBits ys := List.flatMap_append
-
 private def lift₂ (b : Bool) : List Bool := liftBits (liftBit b)
 
 private def lift₃ (b : Bool) : List Bool := liftBits (lift₂ b)

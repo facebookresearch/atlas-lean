@@ -329,7 +329,7 @@ private theorem rev_max (L : List ℕ) (n : ℕ) :
 
 -- A discrepancy between the two maximal words gives a uniform strict upper bound
 -- for the evaluations of all finite prefixes of the smaller word in the larger system.
-private theorem first_weight_lt (hp : IsPeriodicZeckendorfPair L L')
+public theorem first_weight_lt (hp : IsPeriodicZeckendorfPair L L')
     (hQ : IsLStarFundamentalSequence L Q) (hQ' : IsLStarFundamentalSequence L' Q') :
     Q' 0 < Q 0 := by
   have hne : maxLStarBlock L 0 ≠ maxLStarBlock L' 0 := by
@@ -432,11 +432,9 @@ private theorem eval_revBar_le_one (hL : 2 ≤ L.length) (he : L.getD 0 0 ≠ 0)
   · rw [zeckendorfRevBar_of_not_descLexLT L hlt]
     exact hs.tsum_eq.le
 
--- Since the ratio of the two bases is less than one, the defining set is nonempty;
--- once the inequality holds, it propagates to every larger exponent.
-private theorem generic_bound (ha : 0 < Q 0) (hb : 0 < Q' 0) (hba : Q' 0 < Q 0)
-    {m : ℕ} (hm : zeckendorfGenericExponent Q Q' ≤ m + 1) :
-    Real.logb (Q' 0) (Q 0) * Q' 0 ^ m < Q 0 ^ (m + 1) := by
+-- The defining set is nonempty since the ratio of the two bases is less than one.
+private theorem generic_bound (ha : 0 < Q 0) (hb : 0 < Q' 0) (hba : Q' 0 < Q 0) :
+    Real.logb (Q' 0) (Q 0) / Q' 0 < (Q 0 / Q' 0) ^ zeckendorfGenericExponent Q Q' := by
   let g := Real.logb (Q' 0) (Q 0)
   have hex : ∃ p : ℕ, 0 < p ∧ g * Q' 0 ^ (p - 1) < Q 0 ^ p := by
     have ht := (tendsto_pow_atTop_nhds_zero_of_lt_one (div_nonneg hb.le ha.le)
@@ -447,17 +445,10 @@ private theorem generic_bound (ha : 0 < Q 0) (hb : 0 < Q' 0) (hba : Q' 0 < Q 0)
     rw [div_pow, ← mul_div_assoc, div_lt_iff₀ (pow_pos ha n)] at hn
     simpa only [Nat.add_sub_cancel, pow_succ', g] using hn
   obtain ⟨hp, h⟩ := zeckendorfGenericExponent_spec (Q := Q) (Q' := Q') hex
-  generalize zeckendorfGenericExponent Q Q' = p at hp h hm
-  cases p with
-  | zero => omega
-  | succ p =>
-    simp only [Nat.add_sub_cancel] at h
-    replace hm := Nat.le_of_succ_le_succ hm
-    induction m, hm using Nat.le_induction with
-    | base => exact h
-    | succ m _ ih =>
-      rw [pow_succ (Q' 0), ← mul_assoc, pow_succ (Q 0) (m + 1)]
-      exact (mul_lt_mul_of_pos_right ih hb).trans (mul_lt_mul_of_pos_left hba (pow_pos ha _))
+  rw [div_pow, div_lt_div_iff₀ hb (pow_pos hb _)]
+  conv_lhs => rhs; rw [← Nat.sub_add_cancel hp, pow_succ]
+  rw [← mul_assoc]
+  exact mul_lt_mul_of_pos_right h hb
 
 private theorem ratio_increment {x y a b g : ℝ} (hx : 0 < x) (hy : 0 ≤ y) (hy' : y ≤ 1)
     (hb : 0 < b) (hg : 0 < g) (hg' : g < 1) (h : g * (b / x) < a) :
@@ -472,6 +463,48 @@ private theorem ratio_increment {x y a b g : ℝ} (hx : 0 < x) (hy : 0 ≤ y) (h
     show x + b = (1 + b / x) * x by field_simp,
     Real.mul_rpow (by positivity) hx.le, ← mul_assoc]
   exact mul_lt_mul_of_pos_right hyb (Real.rpow_pos_of_pos hx _)
+
+/-- **Monotonicity of the ratio under steep increments.** Let $L$ and $\tilde L$ form a periodic
+Zeckendorf pair, let $Q$ be a fundamental sequence of the collection $E^*$ determined by $L$, and
+let $\tilde Q$ be a fundamental sequence of the collection $\tilde E^*$ determined by $\tilde L$.
+Put $\omega = Q_0$, $\tilde\omega = \tilde Q_0$ and $\gamma = \log_{\tilde\omega} \omega$, and let
+$p$ be the generic exponent of $Q, \tilde Q$. Let $\varepsilon \in \tilde E^*$ with
+$x = \sum_k \varepsilon_k \tilde Q_k \ge \tilde\omega$, and put
+$y = \sum_k \overline{\mathrm{rev}}(\varepsilon)_k Q_k$, with $\overline{\mathrm{rev}}$ taken
+with respect to $L$. If $\Delta x > 0$, $\Delta y > 0$ and
+$(\omega / \tilde\omega)^p \le \Delta y / \Delta x$, then
+$y / x^\gamma < (y + \Delta y) / (x + \Delta x)^\gamma$.
+
+The hypothesis $x \ge \tilde\omega$ follows the reading of Lemma 17. As printed (for all
+$\varepsilon \in \tilde E^*$) the lemma fails for $L = (1, 0)$, $\tilde L = (1, 1)$, $\varepsilon$
+the coefficient function with a single $1$ at index $3$ ($x = 1/16$, $y = \omega^4$,
+$y / x^\gamma = 1$), $\Delta x = 10^{-8}$ and $\Delta y = (\omega / \tilde\omega)^2 \Delta x$: the
+right side is $0.99999999364\ldots$.
+
+Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
+Lemma 18 (`integers-2025-A25-lem-18`). -/
+public theorem div_rpow_lt_add_div_add_rpow_of_genericBound {L L' : List ℕ}
+    (hp : IsPeriodicZeckendorfPair L L') {Q Q' : ℕ → ℝ} (hQ : IsLStarFundamentalSequence L Q)
+    (hQ' : IsLStarFundamentalSequence L' Q') {ε : ℕ → ℕ} (hε : ε ∈ lStarCollection L')
+    (hx : Q' 0 ≤ zeckendorfRealEval Q' ε) {Δx Δy : ℝ} (hΔx : 0 < Δx) (hΔy : 0 < Δy)
+    (hΔ : (Q 0 / Q' 0) ^ zeckendorfGenericExponent Q Q' ≤ Δy / Δx) :
+    zeckendorfRealEval Q (zeckendorfRevBar L ε) /
+        zeckendorfRealEval Q' ε ^ Real.logb (Q' 0) (Q 0) <
+      (zeckendorfRealEval Q (zeckendorfRevBar L ε) + Δy) /
+        (zeckendorfRealEval Q' ε + Δx) ^ Real.logb (Q' 0) (Q 0) := by
+  obtain ⟨ha, ha'⟩ := hQ.mem_Ioo 0
+  obtain ⟨hb, hb'⟩ := hQ'.mem_Ioo 0
+  have hx0 := (hQ'.bijOn.mapsTo hε).1
+  have hba := first_weight_lt hp hQ hQ'
+  have hg := Real.logb_pos_of_base_lt_one hb hb' ha ha'
+  have hg' : Real.logb (Q' 0) (Q 0) < 1 := by
+    rw [Real.logb, div_lt_iff_of_neg (Real.log_neg hb hb'), one_mul]
+    exact Real.log_lt_log hb hba
+  refine ratio_increment hx0 (tsum_nonneg fun i => mul_nonneg (Nat.cast_nonneg _) (hQ.pos i).le)
+    (eval_revBar_le_one hp.two_le_length hp.head_ne_zero hQ ε) hΔx hg hg' ?_
+  rw [← mul_div_assoc, div_lt_iff₀ hx0, ← lt_div_iff₀ hΔx, mul_div_right_comm]
+  exact ((div_lt_iff₀ hb).mp ((generic_bound ha hb hba).trans_le hΔ)).trans_le
+    (mul_le_mul_of_nonneg_left hx (div_pos hΔy hΔx).le)
 
 /-- **Monotonicity of the ratio under fundamental increments (Corollary 3).** Let $L$ and
 $\tilde L$ form a periodic Zeckendorf pair, let $Q$ be a fundamental sequence of the collection
@@ -505,24 +538,111 @@ public theorem zeckendorfDeltaStar_lt_add_fundamental {L L' : List ℕ}
           zeckendorfRealEval Q' ε ^ Real.logb (Q' 0) (Q 0) <
         (zeckendorfRealEval Q (zeckendorfRevBar L ε) + Q m) /
           (zeckendorfRealEval Q' ε + Q' m) ^ Real.logb (Q' 0) (Q 0) := by
-  obtain ⟨ha, ha'⟩ := hQ.mem_Ioo 0
   obtain ⟨hb, hb'⟩ := hQ'.mem_Ioo 0
-  obtain ⟨hx0, hx1⟩ := hQ'.bijOn.mapsTo hε
+  have hx1 := (hQ'.bijOn.mapsTo hε).2
   constructor
   · have h : ∃ η ∈ lStarCollection L', zeckendorfRealEval Q' η = zeckendorfRealEval Q' ε :=
       ⟨ε, hε, rfl⟩
     rw [zeckendorfDeltaStar_of_mem_Ico hb hb' hx hx1, zeckendorfDeltaStarOne, dite_eq_left h,
       hQ'.bijOn.injOn h.choose_spec.1 hε h.choose_spec.2]
-  · have hba := first_weight_lt hp hQ hQ'
-    have hg := Real.logb_pos_of_base_lt_one hb hb' ha ha'
-    have hg' : Real.logb (Q' 0) (Q 0) < 1 := by
-      rw [Real.logb, div_lt_iff_of_neg (Real.log_neg hb hb'), one_mul]
-      exact Real.log_lt_log hb hba
-    refine ratio_increment hx0 (tsum_nonneg fun i => mul_nonneg (Nat.cast_nonneg _) (hQ.pos i).le)
-      (eval_revBar_le_one hp.two_le_length hp.head_ne_zero hQ ε) (hQ'.pos m) hg hg' ?_
+  · refine div_rpow_lt_add_div_add_rpow_of_genericBound hp hQ hQ' hε hx (hQ'.pos m) (hQ.pos m) ?_
     rw [hQ.eq_pow hp.two_le_length hp.head_ne_zero m,
-      hQ'.eq_pow hp.two_le_length' hp.head_ne_zero' m, pow_succ (Q' 0)]
-    refine lt_of_le_of_lt (mul_le_mul_of_nonneg_left ?_ hg.le) (generic_bound ha hb hba hm)
-    exact (div_le_iff₀ hx0).mpr (mul_le_mul_of_nonneg_left hx (pow_pos hb _).le)
+      hQ'.eq_pow hp.two_le_length' hp.head_ne_zero' m, ← div_pow]
+    exact pow_le_pow_right₀ ((one_lt_div hb).mpr (first_weight_lt hp hQ hQ')).le hm
+
+private theorem rev_blocks {L : List ℕ} {x : ℕ → ℕ}
+    (h : ∀ b, ∃ k, b ≤ k ∧ x k < maxLStarBlock L b k ∧
+      ∀ i, b ≤ i → i < k → x i = maxLStarBlock L b i) (m b : ℕ) :
+    ∃ blocks : List ((ℕ →₀ ℕ) × ℕ × ℕ),
+      (∀ t ∈ blocks, IsLBlock L t.1 t.2.1 t.2.2 ∧ t.2.2 ≤ m) ∧
+      blocks.Pairwise (fun a c => a.2.2 ≤ c.2.1 ∨ c.2.2 ≤ a.2.1) ∧
+      zeckendorfRev m (fun i => x (b + i)) = (blocks.map Prod.fst).sum := by
+  induction m using Nat.strong_induction_on generalizing b with
+  | ind m ih =>
+    by_cases hm : m = 0
+    · exact ⟨[], by simp [hm, zeckendorfRev]⟩
+    obtain ⟨k, hbk, hk, hp⟩ := h b
+    have he (j : ℕ) (hj : j < m) (hj' : b + (m - 1 - j) < k) :
+        x (b + (m - 1 - j)) = periodicTheta L m j := by
+      rw [hp _ (by omega) hj', maxLStarBlock_of_le (by omega), Nat.add_sub_cancel_left,
+        periodicTheta_apply, ite_eq_left hj]
+    by_cases hkm : b + m ≤ k
+    · refine ⟨[(periodicTheta L m, 0, m)], ?_, by simp, ?_⟩
+      · simp only [List.mem_singleton, forall_eq]
+        exact ⟨⟨by omega, by omega, Or.inl ⟨rfl, rfl⟩⟩, le_rfl⟩
+      · simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero]
+        ext j
+        rw [zeckendorfRev_apply]
+        split
+        · exact he j ‹j < m› (by omega)
+        · rw [periodicTheta_apply, ite_eq_right ‹¬j < m›]
+    -- Reflect the first complete block and recurse on the shorter prefix after it.
+    let a := b + m - 1 - k
+    have ha : a < m := by dsimp [a]; omega
+    let μ := zeckendorfRev m (fun i => x (b + i))
+    let z := μ.filter (a ≤ ·)
+    have hz : IsLBlock L z a m := by
+      refine ⟨by omega, ha, Or.inr ⟨?_, ?_, ?_⟩⟩
+      · ext j
+        simp only [z, μ, Finsupp.filter_apply, zeckendorfRev_apply]
+        by_cases haj : a < j
+        · rw [ite_eq_left haj, ite_eq_left haj, ite_eq_left haj.le]
+          split
+          · exact he j ‹j < m› (by dsimp [a] at haj; omega)
+          · rw [periodicTheta_apply, ite_eq_right ‹¬j < m›]
+        · simp [haj]
+      · rw [maxLStarBlock_of_le hbk] at hk
+        simp only [z, μ, Finsupp.filter_apply, le_refl, ite_true, zeckendorfRev_apply,
+          periodicTheta_apply, ha, show m - 1 - a = k - b by dsimp [a]; omega,
+          Nat.add_sub_of_le hbk]
+        exact hk
+      · ext j
+        simp only [z, Finsupp.filter_apply, Finsupp.zero_apply]
+        split_ifs <;> first | rfl | omega
+    obtain ⟨ts, ht, hd, hs⟩ := ih a ha (k + 1)
+    refine ⟨(z, a, m) :: ts, ?_, List.pairwise_cons.mpr ⟨fun t hmem =>
+      Or.inr (ht t hmem).2, hd⟩, ?_⟩
+    · intro t hmem
+      rcases List.mem_cons.mp hmem with rfl | ht'
+      · exact ⟨hz, le_rfl⟩
+      · exact ⟨(ht t ht').1, (ht t ht').2.trans ha.le⟩
+    · rw [List.map_cons, List.sum_cons, ← hs]
+      ext j
+      simp only [z, μ, Finsupp.add_apply, Finsupp.filter_apply, zeckendorfRev_apply]
+      by_cases hj : j < a
+      · simp [hj, hj.trans ha, not_le.mpr hj,
+          show k + 1 + (a - 1 - j) = b + (m - 1 - j) by dsimp [a] at *; omega]
+      · simp [hj, le_of_not_gt hj]
+
+/-- If the first digit is positive and every tail first differs from its maximal block by a
+smaller digit, the reversal-and-bar map fixes the sequence. -/
+public theorem zeckendorfRevBar_eq_of_forall_tail {L : List ℕ} {x : ℕ → ℕ} (hx : 0 < x 0)
+    (h : ∀ b, ∃ k, b ≤ k ∧ x k < maxLStarBlock L b k ∧
+      ∀ i, b ≤ i → i < k → x i = maxLStarBlock L b i) : zeckendorfRevBar L x = x := by
+  classical
+  obtain ⟨k, _, hk, hp⟩ := h 0
+  have hlt : DescLexLT x (maxLStarBlock L 0) := ⟨k, hk, fun i hi => hp i (Nat.zero_le _) hi⟩
+  rw [zeckendorfRevBar, ite_eq_left hlt]
+  funext i
+  have hev : ∀ᶠ n in Filter.atTop,
+      zeckendorfRev n (zeckendorfBar (periodicZeckendorfCollection L) (zeckendorfRev n x)) i =
+        x i := by
+    filter_upwards [Filter.eventually_gt_atTop i] with n hn
+    obtain ⟨ts, ht, hd, hs⟩ := rev_blocks h n 0
+    have hm : zeckendorfRev n x ∈ periodicZeckendorfCollection L :=
+      ⟨ts, fun t hmem => (ht t hmem).1, hd, by simpa using hs⟩
+    have hne : zeckendorfRev n x ≠ 0 := by
+      intro heq
+      have := DFunLike.congr_fun heq (n - 1)
+      simp [zeckendorfRev_apply, show n - 1 < n by omega, hx.ne'] at this
+    rw [zeckendorfBar_eq_of_mem_periodic hm hne,
+      zeckendorfRev_apply, ite_eq_left hn, zeckendorfRev_apply, ite_eq_left (by omega),
+      show n - 1 - (n - 1 - i) = i by omega]
+  split
+  · rename_i hex
+    obtain ⟨n, h₁, h₂⟩ := (hex.choose_spec.and hev).exists
+    exact h₁.symm.trans h₂
+  · rename_i hnot
+    exact (hnot ⟨x i, hev⟩).elim
 
 end MetaMathlibExt

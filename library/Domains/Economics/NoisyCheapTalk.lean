@@ -36,7 +36,8 @@ it is the Crawford–Sobel model.
 ## Main definitions
 
 * `unif`: the uniform distribution on `[0, 1]`.
-* `law ε σ`: the joint distribution of the type and the received message.
+* `law ε σ`: the joint distribution of the type and the received message, for `0 ≤ ε ≤ 1` and a
+  Markov kernel `σ`.
 * `payoffR`, `payoffS`: the receiver's and the sender's ex ante expected payoffs.
 * `IsEquilibrium`: sender optimality almost surely for each type, and a conditional-mean condition
   for the receiver.
@@ -47,6 +48,8 @@ it is the Crawford–Sobel model.
   minus $b^2$ in every equilibrium at noise levels $0 \leq \varepsilon < 1$. If $0 < b < 1/2$
   and $b \ne 1/(2N^2)$ for every integer $N > 1$, every sufficiently small positive noise level
   admits an equilibrium strictly better for both players than every noiseless equilibrium.
+* `cs_payoff`: for positive bias, every equilibrium without noise gives the receiver the payoff
+  `-1/(12K²) - b²(K² - 1)/3` for some `K ≥ 1` with `2bK(K - 1) < 1`.
 
 ## Implementation notes
 
@@ -59,7 +62,8 @@ it is the Crawford–Sobel model.
   every type sends a message whose action is closest to `θ + b`; Bayes' rule on the event that the
   action lies within `2b` below another available action shows that event to be null, so the
   actions induced with positive probability are finitely many and at least $2b$ apart. They cut
-  `[0, 1]` into cells with midpoint actions and lengths growing by `4b` (`cs_payoff`).
+  `[0, 1]` into cells with midpoint actions and lengths growing by `4b`, hence the payoff formula
+  `cs_payoff`.
 * The noise side is the source's `N`-step front-loading profile for
   `1/(2N²) < b < 1/(2(N - 1)²)` (`sender`, `receiver`): it is an equilibrium (`Valid`) and its
   receiver payoff is `noiseValue`. Its noise level is `epsOf b N θ₁`, the source's (12), and the
@@ -82,35 +86,68 @@ namespace Domains.Economics.NoisyCheapTalk
 
 open MeasureTheory ProbabilityTheory Set Topology
 
--- The uniform distribution on `[0, 1]`: the distribution of the sender's type and the error
--- distribution of the noise model.
+/-- **The uniform distribution on $[0, 1]$.** It is the prior distribution of the sender's type.
+
+Source: the noise model of A. Blume, O. J. Board and K. Kawamura, “Noisy talk”, *Theoretical
+Economics* 2(4) (2007), 395–440. -/
 noncomputable def unif : Measure ℝ := volume.restrict (Icc 0 1)
 
 instance : IsProbabilityMeasure unif := ⟨by simp [unif, Real.volume_Icc]⟩
 
--- The joint distribution of the sender's type and the received message in the noise model with
--- error probability `ε`, when the sender's behavior strategy is the kernel `σ` from types to
--- messages: with probability `1 - ε` the receiver observes the sent message, and otherwise an
--- independent uniform draw from `[0, 1]`. For `ε = 0` it is the Crawford–Sobel model.
+/-- **The joint distribution of the type and the received message, for $0 \le \varepsilon \le 1$ and
+a Markov kernel $\sigma$.** The type $\theta$ is uniform on $[0, 1]$ and the sender's behavior
+strategy $\sigma$ gives the law of the message sent by each type. With probability $1 - \varepsilon$
+the receiver gets the message that was sent, and with probability $\varepsilon$ an independent
+uniform draw from $[0, 1]$. For every real $\varepsilon$ and every kernel $\sigma$ the value is the
+measure $\max(1 - \varepsilon, 0)$ times the composition-product of the uniform law on $[0, 1]$ and
+$\sigma$, plus $\max(\varepsilon, 0)$ times the product of two uniform laws on $[0, 1]$; when
+$\sigma$ is a Markov kernel, the composition-product is the joint law of the type and the message
+sent.
+
+Source: the noise model of A. Blume, O. J. Board and K. Kawamura, “Noisy talk”, *Theoretical
+Economics* 2(4) (2007), 395–440. -/
 noncomputable def law (ε : ℝ) (σ : Kernel ℝ ℝ) : Measure (ℝ × ℝ) :=
   ENNReal.ofReal (1 - ε) • (unif ⊗ₘ σ) + ENNReal.ofReal ε • unif.prod unif
 
--- The receiver's ex ante expected payoff `E[-(θ - ρ(m))²]` when he takes the action `ρ m` after
--- receiving `m`.
+/-- **The receiver's ex ante expected payoff, for $0 \le \varepsilon \le 1$ and a Markov kernel
+$\sigma$.** It is $\mathbb{E}[-(\theta - \rho(m))^2]$, where $\theta$ is the type, $m$ the received
+message and $\rho(m)$ the action taken after it. For every real $\varepsilon$ and every kernel
+$\sigma$ the value is the Bochner integral of $-(\theta - \rho(m))^2$ over the pairs $(\theta, m)$
+with respect to the measure of the pairs of a type and a received message, which is a joint
+probability distribution when $0 \le \varepsilon \le 1$ and $\sigma$ is a Markov kernel. The integral
+is $0$ when the integrand is not integrable.
+
+Source: the noise model of A. Blume, O. J. Board and K. Kawamura, “Noisy talk”, *Theoretical
+Economics* 2(4) (2007), 395–440. -/
 noncomputable def payoffR (ε : ℝ) (σ : Kernel ℝ ℝ) (ρ : ℝ → ℝ) : ℝ :=
   ∫ p, -(p.1 - ρ p.2) ^ 2 ∂law ε σ
 
--- The sender's ex ante expected payoff `E[-(θ + b - ρ(m))²]`.
+/-- **The sender's ex ante expected payoff, for $0 \le \varepsilon \le 1$ and a Markov kernel
+$\sigma$.** It is $\mathbb{E}[-(\theta + b - \rho(m))^2]$, where $\theta$ is the type, $b$ the bias,
+$m$ the received message and $\rho(m)$ the action taken after it. For every real $\varepsilon$ and
+every kernel $\sigma$ the value is the Bochner integral of $-(\theta + b - \rho(m))^2$ over the
+pairs $(\theta, m)$ with respect to the measure of the pairs of a type and a received message, which
+is a joint probability distribution when $0 \le \varepsilon \le 1$ and $\sigma$ is a Markov kernel.
+The integral is $0$ when the integrand is not integrable.
+
+Source: the noise model of A. Blume, O. J. Board and K. Kawamura, “Noisy talk”, *Theoretical
+Economics* 2(4) (2007), 395–440. -/
 noncomputable def payoffS (b ε : ℝ) (σ : Kernel ℝ ℝ) (ρ : ℝ → ℝ) : ℝ :=
   ∫ p, -(p.1 + b - ρ p.2) ^ 2 ∂law ε σ
 
--- Equilibrium in the uniform–quadratic noise model with bias `b` and error probability `ε`, using
--- the following conditions: a behavior strategy `σ` of the sender, a Markov kernel sending each
--- type to a distribution of messages in `[0, 1]`, and a measurable pure strategy `ρ` of the
--- receiver with actions in `[0, 1]`, such that almost every message a type sends maximizes
--- `-(θ + b - ρ m')²` over the messages `m'`, and `ρ m` is the receiver's posterior mean of the type
--- after receiving `m`: `∫ (θ - ρ m) = 0` over the event that the received message lies in `B`, for
--- every measurable `B`.
+/-- **Equilibria of the uniform–quadratic noise model.** For a bias $b$ and an error probability
+$\varepsilon$, let $\sigma$ be a behavior strategy of the sender, that is, a Markov kernel sending
+each type to a distribution of messages in $[0, 1]$, and $\rho$ a measurable pure strategy of the
+receiver with actions in $[0, 1]$. They form an equilibrium when:
+
+1. for every type $\theta \in [0, 1]$, almost every message $m$ that the type sends maximizes
+   $-(\theta + b - \rho(m'))^2$ over the messages $m' \in [0, 1]$;
+2. $\rho(m)$ is the receiver's posterior mean of the type after receiving $m$: the integral of
+   $\theta - \rho(m)$ over the event that the received message lies in $B$ is $0$ for every
+   measurable $B$.
+
+Source: the noise model of A. Blume, O. J. Board and K. Kawamura, “Noisy talk”, *Theoretical
+Economics* 2(4) (2007), 395–440. -/
 structure IsEquilibrium (b ε : ℝ) (σ : Kernel ℝ ℝ) (ρ : ℝ → ℝ) : Prop where
   isMarkovKernel : IsMarkovKernel σ
   messages : ∀ θ, σ θ (Icc 0 1)ᶜ = 0
@@ -476,9 +513,15 @@ private theorem integral_sq_mid (l u : ℝ) :
     integral_pow]
   ring
 
--- Every equilibrium of the Crawford–Sobel model is a partition equilibrium: for some `K ≥ 1` with
--- `2bK(K - 1) < 1`, the receiver's payoff is `-1/(12K²) - b²(K² - 1)/3`.
-private theorem cs_payoff (hb : 0 < b) (h : IsEquilibrium b 0 σ ρ) :
+/-- **For positive bias, every equilibrium of the Crawford–Sobel model gives the receiver
+$-1/(12K^2) - b^2(K^2 - 1)/3$ for an integer $K \ge 1$ with $2bK(K - 1) < 1$.**
+For a bias $b > 0$ and every equilibrium $(\sigma, \rho)$ without noise ($\varepsilon = 0$), there
+is an integer $K \ge 1$ with $2bK(K - 1) < 1$ such that the receiver's payoff is
+$-1/(12K^2) - b^2(K^2 - 1)/3$.
+
+Source: in substance, the partition equilibria and this payoff are in V. P. Crawford and J. Sobel,
+*Strategic information transmission*, Econometrica 50 (1982). -/
+theorem cs_payoff (hb : 0 < b) (h : IsEquilibrium b 0 σ ρ) :
     ∃ K : ℕ, 1 ≤ K ∧ 2 * b * K * (K - 1) < 1 ∧
       payoffR 0 σ ρ = -1 / (12 * K ^ 2) - b ^ 2 * (K ^ 2 - 1) / 3 := by
   classical

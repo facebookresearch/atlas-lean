@@ -19,3 +19,4 @@ Bridge the substring predicate to the native word model and show the unbounded s
 ## Sources
 
 - OpenAI, [Superstring.lean, definitions and `main`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/Superstring.lean#L7-L39).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

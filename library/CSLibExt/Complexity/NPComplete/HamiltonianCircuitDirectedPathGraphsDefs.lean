@@ -17,9 +17,8 @@ public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
 /-!
 # HAMILTONIAN CIRCUIT ON DIRECTED PATH GRAPHS: definitions
 
-These are the definitions that the statements of
-`WantedExt.Complexity.NPComplete.HamiltonianCircuitDirectedPathGraphsWanted` use, moved here from
-that module so that their proofs can import them from `CSLibExt`.
+These are the definitions that the proofs of membership in NP and of NP-hardness share.
+
 
 INSTANCE: a directed path graph `G = (V, E)`: the vertex intersection graph of a family of directed
 paths in a tree with oriented edges (ISGCI class `gc_175`; the tree may or may not have a root, i.e.

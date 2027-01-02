@@ -4,4 +4,3 @@ The steps of [Completion of the maximal unramified extension](../completion-of-t
 
 - [The valuation of the maximal unramified extension](valuation-of-the-maximal-unramified-extension.md)
 - [The residue field of the maximal unramified extension](residue-field-of-the-maximal-unramified-extension.md)
-- [The completion of a discretely valued field](completion-of-a-discretely-valued-field.md)

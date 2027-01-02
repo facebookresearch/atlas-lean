@@ -26,6 +26,8 @@ $$
 ## Depends on
 
 - [Xi-derivative window explicit formula](xi-derivative-window-explicit-formula.md)
+- [The density series for windows on the zeros of the xi derivative](density-series-for-xi-derivative-windows.md), for $D_1$
+- [The window functional for the xi derivative and its value for the flat window](window-functional-for-the-xi-derivative.md), for $A_v$ and $\kappa_1$
 
 ## Proof depends on
 
@@ -34,7 +36,7 @@ $$
 
 ## Expansion
 
-Prove summability of $D_1$ and the prime coefficients' diagonal mean, weighted square estimates and off-diagonal estimates. Use the correlation of the particular squared envelope and the derivative Riemann–von Mangoldt count to obtain the fixed-coefficient moments; the flat and quartic window integrals differ. Control the original entry errors in trace and Frobenius norm and apply the reexpansion with its uniform bounds to estimate the difference from freezing all entries at the same complex base point. Combine rather than treating the varying coefficients as fixed without an error estimate.
+The summability of $D_1$ and the finiteness of $\kappa_1$ have pages of their own, listed above. Prove the prime coefficients' diagonal mean, weighted square estimates and off-diagonal estimates. Use the correlation of the particular squared envelope and the derivative Riemann–von Mangoldt count to obtain the fixed-coefficient moments; the flat and quartic window integrals differ. Control the original entry errors in trace and Frobenius norm and apply the reexpansion with its uniform bounds to estimate the difference from freezing all entries at the same complex base point. Combine rather than treating the varying coefficients as fixed without an error estimate.
 
 ## Sources
 

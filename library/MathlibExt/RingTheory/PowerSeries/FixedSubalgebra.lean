@@ -61,61 +61,32 @@ section general
 
 variable {W : Type*} [CommRing W]
 
-private theorem algHom_coe_polynomial (φ : W⟦X⟧ →ₐ[W] W⟦X⟧) (p : Polynomial W) :
-    φ (p : W⟦X⟧) = Polynomial.aeval (φ X) p := by
-  have key : (φ : W⟦X⟧ →+* W⟦X⟧).comp (Polynomial.coeToPowerSeries.ringHom (R := W)) =
-      (Polynomial.aeval (R := W) (φ X) : Polynomial W →ₐ[W] W⟦X⟧) := by
-    refine Polynomial.ringHom_ext (fun a => ?_) ?_
-    · simp only [RingHom.comp_apply, Polynomial.coeToPowerSeries.ringHom_apply, Polynomial.coe_C,
-        C_eq_algebraMap, RingHom.coe_coe, AlgHom.commutes, Polynomial.aeval_C]
-    · simp only [RingHom.comp_apply, Polynomial.coeToPowerSeries.ringHom_apply, Polynomial.coe_X,
-        RingHom.coe_coe, Polynomial.aeval_X]
-  have := congrArg (fun f : Polynomial W →+* W⟦X⟧ => f p) key
-  simpa only [RingHom.comp_apply, Polynomial.coeToPowerSeries.ringHom_apply,
-    RingHom.coe_coe] using this
-
 private theorem algHom_ext_of_map_X_eq [IsNoetherianRing W] [IsLocalRing W]
     (φ ψ : W⟦X⟧ →ₐ[W] W⟦X⟧) (h : φ X = ψ X)
     (hm : φ X ∈ IsLocalRing.maximalIdeal W⟦X⟧) : φ = ψ := by
+  have hpoly (p : Polynomial W) : φ (p : W⟦X⟧) = ψ (p : W⟦X⟧) := by
+    rw [← X_subst (p : W⟦X⟧), subst_coe HasSubst.X', ← Polynomial.aeval_algHom_apply,
+      ← Polynomial.aeval_algHom_apply, h]
   apply AlgHom.ext
   intro f
-
   have key : ∀ N : ℕ, φ f - ψ f ∈ IsLocalRing.maximalIdeal W⟦X⟧ ^ N := by
     intro N
-    set p : Polynomial W := trunc N f with hp
-    obtain ⟨g, hg⟩ : (X : W⟦X⟧) ^ N ∣ f - (p : W⟦X⟧) := by
-      rw [X_pow_dvd_iff]
-      intro m hm'
-      rw [map_sub, hp, Polynomial.coeff_coe, coeff_trunc, ite_eq_left hm', sub_self]
-    have hf : f = (p : W⟦X⟧) + X ^ N * g := by rw [← hg]; ring
-    have e : φ f - ψ f = φ X ^ N * (φ g - ψ g) := by
-      rw [hf, map_add, map_add, algHom_coe_polynomial, algHom_coe_polynomial, h, map_mul, map_mul,
-        map_pow,
-        map_pow, h]
-      ring
-    rw [e]
+    rw [eq_X_pow_mul_shift_add_trunc N f, map_add, map_add, hpoly, add_sub_add_right_eq_sub,
+      map_mul, map_mul, map_pow, map_pow, ← h, ← mul_sub]
     exact Ideal.mul_mem_right _ _ (Ideal.pow_mem_pow hm N)
   have hmem : φ f - ψ f ∈ ⨅ N : ℕ, IsLocalRing.maximalIdeal W⟦X⟧ ^ N := Ideal.mem_iInf.mpr key
   rw [Ideal.iInf_pow_eq_bot_of_isLocalRing _
     (IsLocalRing.maximalIdeal.isMaximal W⟦X⟧).ne_top] at hmem
   exact sub_eq_zero.mp hmem
 
-private theorem mem_maximalIdeal_iff [IsLocalRing W] (f : W⟦X⟧) :
-    f ∈ IsLocalRing.maximalIdeal W⟦X⟧ ↔ constantCoeff f ∈ IsLocalRing.maximalIdeal W := by
-  rw [IsLocalRing.mem_maximalIdeal, IsLocalRing.mem_maximalIdeal, mem_nonunits_iff,
-    mem_nonunits_iff,
-    isUnit_iff_constantCoeff]
-
 private theorem constantCoeff_mem_and_coeff_one_notMem [IsLocalRing W] (τ : W⟦X⟧ ≃ₐ[W] W⟦X⟧) :
     constantCoeff (τ X) ∈ IsLocalRing.maximalIdeal W ∧ coeff 1
       (τ X) ∉ IsLocalRing.maximalIdeal W := by
   have hXm : ∀ ρ : W⟦X⟧ ≃ₐ[W] W⟦X⟧, constantCoeff (ρ X) ∈ IsLocalRing.maximalIdeal W := by
     intro ρ
-    rw [← mem_maximalIdeal_iff, IsLocalRing.mem_maximalIdeal, mem_nonunits_iff]
-    intro hu
-    have : IsUnit (X : W⟦X⟧) := by simpa using hu.map ρ.symm
-    rw [isUnit_iff_constantCoeff, constantCoeff_X] at this
-    exact not_isUnit_zero this
+    rw [IsLocalRing.mem_maximalIdeal, mem_nonunits_iff, ← isUnit_iff_constantCoeff,
+      isUnit_map_iff, isUnit_iff_constantCoeff, constantCoeff_X]
+    exact not_isUnit_zero
   refine ⟨hXm τ, fun ha => ?_⟩
 
   have hC : ∀ a : W, τ (C a) = C a := fun a => by rw [C_eq_algebraMap, AlgEquiv.commutes]
@@ -471,7 +442,7 @@ theorem PowerSeries.nonempty_algEquiv_of_forall_mem_iff_forall_apply_eq
   have hΦ : ∀ c : W⟦X⟧, Φ c = c.subst u := fun c => congrFun (coe_substAlgHom ha) c
   have hΦX : Φ X = u := substAlgHom_X ha
   have hum : u ∈ IsLocalRing.maximalIdeal W⟦X⟧ :=
-    (PowerSeriesFixedAux.mem_maximalIdeal_iff u).mpr (by rw [hu0]; exact zero_mem _)
+    mt isUnit_iff_constantCoeff.mp (by rw [hu0]; exact not_isUnit_zero)
 
   have hΦS : ∀ c : W⟦X⟧, Φ c ∈ S := by
     intro c
@@ -487,7 +458,7 @@ theorem PowerSeries.nonempty_algEquiv_of_forall_mem_iff_forall_apply_eq
     intro τ₁ τ₂ h12
     have e := PowerSeriesFixedAux.algHom_ext_of_map_X_eq ((τ₁ : W⟦X⟧ ≃ₐ[W] W⟦X⟧) : W⟦X⟧ →ₐ[W] W⟦X⟧)
       ((τ₂ : W⟦X⟧ ≃ₐ[W] W⟦X⟧) : W⟦X⟧ →ₐ[W] W⟦X⟧) h12
-      ((PowerSeriesFixedAux.mem_maximalIdeal_iff _).mpr (hLOC τ₁).1)
+      (mt isUnit_iff_constantCoeff.mp (hLOC τ₁).1)
     exact Subtype.ext (AlgEquiv.ext fun f => AlgHom.congr_fun e f)
 
   have hsurj : ∀ s ∈ S, ∃ c : W⟦X⟧, Φ c = s := by

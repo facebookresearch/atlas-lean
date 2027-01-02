@@ -25,7 +25,8 @@ Conditions 1–5 are equivalent for every $\mathrm{II}_1$ factor $N$. If $N$ has
 
 - [Tracial defect criterion for finite-set McDuffness](finite-set-mcduff-sentence-criterion.md)
 - [Transfer of McDuff matrix copies across tracial ultrapowers](mcduff-matrix-copies-across-ultrapowers.md)
-- [Central-sequence criterion for hyperfinite tensor absorption](separable-mcduff-central-sequence-absorption.md)
+- [Independent central corners exhaust the unit](independent-central-corners-exhaust-the-unit.md): for separable predual, condition 7 implies condition 6.
+- [Central matrix units and absorption of the hyperfinite factor](central-matrix-units-and-absorption-of-the-hyperfinite-factor.md): for separable predual, conditions 6 and 8 are equivalent, and condition 8 implies condition 7.
 
 ## Sources
 

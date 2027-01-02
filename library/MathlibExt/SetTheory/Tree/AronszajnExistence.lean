@@ -13,6 +13,7 @@ public import Mathlib.Data.Set.Countable
 import Mathlib.Data.Set.Finite.Range
 import Mathlib.Data.Fintype.Sum
 import Mathlib.Logic.Equiv.Fintype
+import Mathlib.Order.Filter.AtTopBot.CountablyGenerated
 
 @[expose] public section
 
@@ -234,13 +235,6 @@ theorem countable_finite_changes (a : α) (ha : (Iio a).Countable) (f : α → �
 
 open Cardinal Ordinal
 
-private theorem countable_omega_one_initial_segment
-    (a : (ℵ₁ : Cardinal.{u}).ord.ToType) : (Iio a).Countable := by
-  have hm : #(Iio a) < (ℵ₁ : Cardinal.{u}) :=
-    (Cardinal.mk_Iio_lt a (by rw [Cardinal.mk_ord_toType, Ordinal.type_toType])).trans_eq
-      (Cardinal.mk_ord_toType _)
-  exact Cardinal.mk_le_aleph0_iff.mp (Cardinal.lt_aleph_one_iff.mp hm)
-
 /-- A restriction-closed family of injection prefixes on `ω₁` is Aronszajn if the family
 has a nonempty countable level at each cutoff. The countable-level construction is a separate
 existence problem; the chain bound does not need any size hypothesis on the family. -/
@@ -317,8 +311,9 @@ theorem exists_aronszajn_tree_of_coherent_prefixes
         change {x | (seed a).value x ≠ (seed (seed a).cutoff).value x}.Finite
         simp [hcutoff]
       exact ⟨⟨seed a, ha⟩, hcutoff a⟩
-    · have hcnt := countable_finite_changes a (countable_omega_one_initial_segment a)
-        (seed a).value
+    · have ha : (Iio a).Countable := mk_le_aleph0_iff.mp (lt_aleph_one_iff.mp
+        ((mk_Iio_lt a (by simp [Ω])).trans_eq (mk_ord_toType _)))
+      have hcnt := countable_finite_changes a ha (seed a).value
       let val : T → NatInjectionPrefix Ω := Subtype.val
       refine (hcnt.preimage (f := val) Subtype.val_injective).mono ?_
       intro t ht
@@ -588,22 +583,6 @@ private theorem fuse (a : α) (g : ℕ → NatInjectionPrefix α)
     have hx' : x < (f n).cutoff := (w n).property.1.symm ▸ hx
     exact fun he => hn (he.symm.trans ((hft n).2 hx'))
 
-private theorem cofinal_sequence (a : α) (hc : (Iio a).Countable)
-    (hne : (Iio a).Nonempty) (hstep : ∀ x < a, ∃ y < a, x < y) :
-    ∃ f : ℕ → Iio a, Monotone f ∧ ∀ x < a, ∃ n, x < (f n).val := by
-  obtain ⟨e, he⟩ := hc.exists_surjective hne
-  let f : ℕ → Iio a := Nat.rec (e 0) (fun n z => max z (e (n + 1)))
-  have hf (n : ℕ) : e n ≤ f n := by
-    cases n with
-    | zero => exact le_rfl
-    | succ n => exact le_max_right (f n) (e (n + 1))
-  refine ⟨f, monotone_nat_of_le_succ (fun n => le_max_left (f n) (e (n + 1))), ?_⟩
-  intro x hx
-  obtain ⟨y, hy, hxy⟩ := hstep x hx
-  obtain ⟨n, hn⟩ := he ⟨y, hy⟩
-  have h' : x < (e n).val := (congrArg Subtype.val hn).symm ▸ hxy
-  exact ⟨n, h'.trans_le (show (e n).val ≤ (f n).val from hf n)⟩
-
 private theorem chooseNext (a : α) (hcount : (Iio a).Countable)
     (p : Iio a → NatInjectionPrefix α) (hp : ∀ b, (p b).cutoff = b.val)
     (hi : ∀ b, (usedValues (p b))ᶜ.Infinite)
@@ -625,7 +604,13 @@ private theorem chooseNext (a : α) (hcount : (Iio a).Countable)
         by_contra hn
         refine hlast ⟨⟨x, hx⟩, fun y hy => ?_⟩
         exact le_of_not_gt (fun hxy => hn ⟨y, hy, hxy⟩)
-      obtain ⟨f, hf, hcover⟩ := cofinal_sequence a hcount hne hstep
+      have := hcount.to_subtype
+      have := hne.to_subtype
+      obtain ⟨f, hf, ht⟩ := Filter.exists_seq_monotone_tendsto_atTop_atTop (Iio a)
+      have hcover (x : α) (hx : x < a) : ∃ n, x < (f n).val := by
+        obtain ⟨y, hy, hxy⟩ := hstep x hx
+        obtain ⟨n, hn⟩ := hf.tendsto_atTop_atTop_iff.mp ht ⟨y, hy⟩
+        exact ⟨n, hxy.trans_le hn⟩
       let g := p ∘ f
       have hg (n : ℕ) : (g n).cutoff = (f n).val := hp _
       have hgm : Monotone (cutoff ∘ g) := by
@@ -709,7 +694,8 @@ theorem exists_aronszajn_tree :
     ∃ (T : Type u) (po : PartialOrder T) (wf : @WellFoundedLT T po.toLT),
       @IsAronszajnTree T po wf := by
   obtain ⟨seed, hs, hcoh⟩ := NatInjectionPrefix.exists_coherent_prefixes
-    NatInjectionPrefix.countable_omega_one_initial_segment
+    fun a : (ℵ₁ : Cardinal.{u}).ord.ToType => mk_le_aleph0_iff.mp (lt_aleph_one_iff.mp
+      ((mk_Iio_lt a (by simp)).trans_eq (mk_ord_toType _)))
   exact NatInjectionPrefix.exists_aronszajn_tree_of_coherent_prefixes seed hs hcoh
 
 end MetaMathlibExt

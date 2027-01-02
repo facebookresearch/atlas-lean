@@ -36,6 +36,10 @@ split a block across boundaries in the target word.
 A clock job reserves one machine in each slot of that word. A chain of unit jobs on the first
 machine forces the clock to run without delay and gives all rows a deadline. The encoder builds
 the resulting lists of unit operations using polynomially bounded iteration.
+
+Before adding the clock job, `satClock` and `satRows` give a binary placement problem.
+`satDec_iff_placement` characterizes its solutions, and `satWords_size` and `satWords_balanced`
+apply even to rejected inputs.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.MultiPurposeUnitJobShopChainsCompletionTime
@@ -225,7 +229,9 @@ private theorem shop_iff (ws : List Word) (arcs : List (ℕ × ℕ)) (K : ℕ) :
       exact hsum
 
 
-private def Placement {α : Type} (rows : List (List α)) (w : List α) : Prop :=
+/-- A placement assigns distinct positions in `w` to all row entries, matching their letters
+and preserving the order within each row. It need not use all positions of `w`. -/
+@[expose] public def Placement {α : Type} (rows : List (List α)) (w : List α) : Prop :=
   ∃ f : ((j : Fin rows.length) × Fin (rows.get j).length) → Fin w.length,
     Function.Injective f ∧
     (∀ j, StrictMono fun k => f ⟨j, k⟩) ∧
@@ -867,6 +873,18 @@ private theorem binary_prefix (D : ℕ) (v : List ℕ) (t : ℕ) (ht : t ≤ (bi
       conv_rhs => rw [← he]
       exact Nat.dvd_add_iff_right (Nat.dvd_refl (width D))
 
+private theorem binary_balanced (D : ℕ) (v : List ℕ) :
+    (binary D v).count true = (binary D v).count false := by
+  have count (w : Word) : balance w = (w.count true : ℤ) - w.count false := by
+    induction w with
+    | nil => simp [balance]
+    | cons b w ih =>
+      change charge b + balance w = _
+      cases b <;> simp [ih, charge] <;> omega
+  have h := (binary_prefix D v _ le_rfl).2.mpr (by rw [binary_length]; exact dvd_mul_right _ _)
+  rw [List.take_length, count] at h
+  omega
+
 private theorem balance_take_sum (v : Word) (t : ℕ) :
     balance (v.take t) = ∑ k : Fin v.length, if k.val < t then charge (v.get k) else 0 := by
   classical
@@ -918,7 +936,8 @@ private abbrev Letter (rs : List (List ℕ)) := (j : Fin rs.length) × Fin (rs.g
 private def symbolAt {rs : List (List ℕ)} (t : Letter rs) : ℕ :=
   (rs.get t.1).get t.2
 
-private theorem row_card {α : Type} (rows : List (List α)) :
+/-- The number of positions in a family of rows is the sum of its row lengths. -/
+public theorem row_card {α : Type} (rows : List (List α)) :
     Fintype.card ((j : Fin rows.length) × Fin (rows.get j).length) =
       (rows.map List.length).sum := by
   rw [Fintype.card_sigma]
@@ -1071,6 +1090,14 @@ private theorem binary_forward (D : ℕ) {rs : List (List ℕ)} {v : List ℕ}
     rw [h, hb a]
     rfl
 
+private theorem binary_size (D : ℕ) {rs : List (List ℕ)} {v : List ℕ}
+    (hsize : (rs.map List.length).sum = v.length) :
+    ((binRows D rs).map List.length).sum = (binary D v).length := by
+  rw [binary_length, ← hsize, ← List.sum_map_mul_left]
+  simp only [binRows, List.map_map]
+  congr 1
+  exact List.map_congr_left fun _ _ => binary_length D _
+
 private theorem binary_backward (D : ℕ) {rs : List (List ℕ)} {v : List ℕ}
     (hsize : (rs.map List.length).sum = v.length)
     (hrows : ∀ a ∈ rs.flatten, a ≤ D) (hword : ∀ a ∈ v, a ≤ D)
@@ -1080,10 +1107,7 @@ private theorem binary_backward (D : ℕ) {rs : List (List ℕ)} {v : List ℕ}
   let d := width D
   have hd : 0 < d := width_pos D
   have hcard : Fintype.card (Cell (binRows D rs)) = Fintype.card (Fin (binary D v).length) := by
-    rw [row_card, Fintype.card_fin, binary_length, ← hsize, ← List.sum_map_mul_left]
-    simp only [binRows, List.map_map]
-    congr 1
-    exact List.map_congr_left fun _ _ => binary_length D _
+    rw [row_card, Fintype.card_fin, binary_size D hsize]
   let e := Equiv.ofBijective f ⟨hf, surj_of_size hcard hf⟩
   have cut (n : ℕ) (hn : n ≤ v.length) :
       ∃ c : JobId (binRows D rs) → ℕ,
@@ -1636,10 +1660,15 @@ private def graphShop (n : ℕ) (es : List (ℕ × ℕ)) :
   clockShop (binary D (choiceWord D))
     (binRows D (choiceRows (graphCandidate (n + 1) (Nat.succ_pos _) es)))
 
-private theorem graphShop_correct (n : ℕ) (es : List (ℕ × ℕ))
+private theorem graphWords_correct (n : ℕ) (es : List (ℕ × ℕ))
     (hv : ∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2) :
-    col3Dec (encodeE n es) = multiPurposeUnitJobShopChainsCompletionTimeDec
-      (bitEncode (graphShop n es)) := by
+    let D := 3 * es.length + (n + 1)
+    let w := binary D (choiceWord D)
+    let rows := binRows D (choiceRows (graphCandidate (n + 1) (Nat.succ_pos n) es))
+    (w ≠ [] ∧ (∀ r ∈ rows, r ≠ []) ∧ (rows.map List.length).sum = w.length) ∧
+    (col3Dec (encodeE n es) = true ↔ Placement rows w) ∧
+    ∀ j : JobId rows, ∃ k : Pos rows j,
+      k.val + 1 = (rows.get j).length ∧ bitAt ⟨j, k⟩ = false := by
   let D := 3 * es.length + (n + 1)
   let cand := graphCandidate (n + 1) (Nat.succ_pos n) es
   let rs := choiceRows cand
@@ -1656,7 +1685,6 @@ private theorem graphShop_correct (n : ℕ) (es : List (ℕ × ℕ))
     intro r hr
     obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hr
     exact binary_nonempty (hn q hq)
-  have form : WellFormed (graphShop n es) := clockShop_formed (binary_nonempty hw) hbin
   have hsize := choice_size cand (candidate_inj (Nat.succ_pos n) hv')
   have hrange (a : ℕ) (ha : a ∈ rs.flatten) : a ≤ D := by
     obtain ⟨r, hr, ha⟩ := List.mem_flatten.mp ha
@@ -1672,18 +1700,24 @@ private theorem graphShop_correct (n : ℕ) (es : List (ℕ × ℕ))
     have hi := i.isLt
     simp only [v, choiceWord, List.length_ofFn] at hi
     split <;> omega
-  apply Bool.eq_iff_iff.mpr
+  refine ⟨⟨binary_nonempty hw, hbin, binary_size D hsize⟩, ?_, binRows_last hn⟩
   rw [col3Dec_encodeE_eq_true, colorable_iff_exists_colProper hv]
+  constructor
+  · exact fun h => binary_forward D ((graph_placement (Nat.succ_pos n) hv').mpr h.2)
+  · exact fun h => ⟨fun e he => ⟨(hv e he).1, (hv e he).2.1⟩,
+      (graph_placement (Nat.succ_pos n) hv').mp (binary_backward D hsize hrange hwrange h)⟩
+
+private theorem graphShop_correct (n : ℕ) (es : List (ℕ × ℕ))
+    (hv : ∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2) :
+    WellFormed (graphShop n es) ∧
+      col3Dec (encodeE n es) = multiPurposeUnitJobShopChainsCompletionTimeDec
+        (bitEncode (graphShop n es)) := by
+  obtain ⟨⟨hw, hn, -⟩, hp, hl⟩ := graphWords_correct n es hv
+  have form : WellFormed (graphShop n es) := clockShop_formed hw hn
+  refine ⟨form, Bool.eq_iff_iff.mpr ?_⟩
   simp only [multiPurposeUnitJobShopChainsCompletionTimeDec, bitDecode_bitEncode,
     decide_eq_true_eq, form, true_and]
-  constructor
-  · intro h
-    exact clockShop_complete (binary_nonempty hw) hbin
-      (binary_forward D ((graph_placement (Nat.succ_pos n) hv').mpr h.2))
-  · intro h
-    have hp := clockShop_sound (binary_nonempty hw) (binRows_last hn) h
-    exact ⟨fun e he => ⟨(hv e he).1, (hv e he).2.1⟩,
-      (graph_placement (Nat.succ_pos n) hv').mp (binary_backward D hsize hrange hwrange hp)⟩
+  exact hp.trans ⟨clockShop_complete hw hn, clockShop_sound hw hl⟩
 
 
 /-! ### Polynomial-time generation of the explicit operations -/
@@ -2249,20 +2283,12 @@ private theorem encodeJob_eq (b : Bool) (w : Word) : encodeJob b w =
   cases b <;> simp [encodeJob, Cslib.Complexity.DenseSAT.Converter.bitEncode_eq_flatMap,
     List.flatMap_map, Function.comp_def]
 
-private def writeRow (x : Word) (i : ℕ) :=
-  delimit (encodeJob false (tabulate putRowLabel (delimit x ++ List.replicate i false)
-    (labelCount x)))
+private def rowBits (x : Word) (i : ℕ) :=
+  tabulate putRowLabel (delimit x ++ List.replicate i false) (labelCount x)
 
-private theorem writeRow_poly :
-    IsPolyTime (fun s => writeRow (firstFrame s) (afterFrame s).length) :=
-  ((tabulate_pack putRowLabel_poly
-    (polyPack polyFirstFrame unary_index) (polyLabels.comp polyFirstFrame)).comp
-      (encodeJob_poly false)).comp polyDelimit
+private def rowWords (x : Word) := List.ofFn fun i : Fin (rowCount x) => rowBits x i.val
 
-private def writeRows (x : Word) := tabulate writeRow x (rowCount x)
-
-private theorem writeRows_poly : IsPolyTime writeRows :=
-  tabulate_pack writeRow_poly polyId polyRows
+private def writeRows (x : Word) := bitEncode ((rowWords x).map (List.map unitOp))
 
 private theorem tabulate_ofFn (f : Word → ℕ → Word) (x : Word) (n : ℕ) :
     tabulate f x n = (List.ofFn (fun i : Fin n => f x i.val)).flatten := by
@@ -2270,6 +2296,24 @@ private theorem tabulate_ofFn (f : Word → ℕ → Word) (x : Word) (n : ℕ) :
     apply List.ext_getElem <;> simp
   rw [tabulate, ← hr, List.flatMap_def, List.map_ofFn]
   rfl
+
+-- Use the same tabulation both for the words and for the lists of unit operations.
+private theorem rowWords_map_poly {α : Type} [BitstringEncoding α] (f : Word → α)
+    (hf : IsPolyTime (fun w => bitEncode (f w))) :
+    IsPolyTime (fun x => bitEncode ((rowWords x).map f)) := by
+  have hrow : IsPolyTime (fun s => rowBits (firstFrame s) (afterFrame s).length) :=
+    tabulate_pack putRowLabel_poly (polyPack polyFirstFrame unary_index)
+      (polyLabels.comp polyFirstFrame)
+  have h := tabulate_pack (f := fun x i => delimit (bitEncode (f (rowBits x i))))
+    ((hrow.comp hf).comp polyDelimit) polyId polyRows
+  simpa only [id_eq, tabulate_ofFn, rowWords,
+    Cslib.Complexity.DenseSAT.Converter.bitEncode_eq_flatMap, List.flatMap_def, List.map_ofFn,
+    Function.comp_def] using h
+
+private theorem writeRows_poly : IsPolyTime writeRows := by
+  apply rowWords_map_poly (List.map unitOp)
+  simpa only [funext (encodeJob_eq false), Bool.false_eq_true, ↓reduceIte] using
+    encodeJob_poly false
 
 private theorem compilerParams (n : ℕ) (es : List (ℕ × ℕ)) :
     inputVertices (encodeE n es) = n + 1 ∧ inputEdges (encodeE n es) = es.length := by
@@ -2331,29 +2375,21 @@ private theorem appears_encodeE {n : ℕ} {es : List (ℕ × ℕ)}
       · exact .inr (.inr (by
           simpa [edgeRow, edgeLabel, Nat.add_assoc] using (congrArg Fin.val hc).symm))
 
-private theorem writeRows_encodeE (n : ℕ) (es : List (ℕ × ℕ))
+private theorem rowWords_encodeE (n : ℕ) (es : List (ℕ × ℕ))
     (hv : ∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2) :
-    writeRows (encodeE n es) = bitEncode
-      ((binRows (3 * es.length + (n + 1))
-        (choiceRows (graphCandidate (n + 1) (Nat.succ_pos n) es))).map (List.map unitOp)) := by
+    rowWords (encodeE n es) = binRows (3 * es.length + (n + 1))
+      (choiceRows (graphCandidate (n + 1) (Nat.succ_pos n) es)) := by
   let D := 3 * es.length + (n + 1)
   let R := 3 * (n + 1 + es.length)
   have hp := compilerParams n es
   have hr : rowCount (encodeE n es) = R := by simp [rowCount, hp.1, hp.2, R]
   have hn : labelCount (encodeE n es) = D := by simp [labelCount, hp.1, hp.2, D]
-  unfold writeRows
-  rw [hr, tabulate_ofFn, Cslib.Complexity.DenseSAT.Converter.bitEncode_eq_flatMap]
-  simp only [binRows, choiceRows, List.flatMap_def, List.map_ofFn, Function.comp_def]
-  apply congrArg List.flatten
+  unfold rowWords
+  rw [hr]
+  simp only [binRows, choiceRows, List.map_ofFn, Function.comp_def]
   apply congrArg List.ofFn
   funext i
-  unfold writeRow
-  rw [encodeJob_eq]
-  simp only [Bool.false_eq_true, ↓reduceIte]
-  apply congrArg delimit
-  apply congrArg bitEncode
-  apply congrArg (List.map unitOp)
-  rw [hn, tabulate_ofFn]
+  rw [rowBits, hn, tabulate_ofFn]
   simp only [putRowLabel, firstFrame_delimit, afterFrame_delimit, List.length_replicate, hn,
     binary, List.flatMap_def, List.map_map, Function.comp_def]
   have fold (xs : List (Fin D)) :
@@ -2371,6 +2407,54 @@ private theorem writeRows_encodeE (n : ℕ) (es : List (ℕ × ℕ))
   funext a
   exact Bool.eq_iff_iff.mpr (by simpa only [decide_eq_true_eq] using appears_encodeE hv a i)
 
+
+/-! ### Binary placement before adding the clock job -/
+
+/-- The binary target word for the graph produced by the SAT reduction on `x`. -/
+public def satClock (x : List Bool) : List Bool := clockBits (reduceCol x)
+
+/-- The binary rows to place in `satClock x`. The construction adds one isolated vertex to the
+SAT reduction's graph, then generates three rows per vertex and three per edge-list entry. -/
+public def satRows (x : List Bool) : List (List Bool) := rowWords (reduceCol x)
+
+/-- The binary target word is computable in polynomial time. -/
+public theorem satClock_poly : IsPolyTime satClock := isPolyTime_reduceCol.comp clockBits_poly
+
+/-- The list of binary rows, with its canonical list encoding, is computable in polynomial time. -/
+public theorem satRows_poly : IsPolyTime satRows := by
+  apply isPolyTime_reduceCol.comp (g := rowWords)
+  apply MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyDecode
+  simpa only [List.map_id] using rowWords_map_poly id
+    MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyEncode
+
+/-- The clock and each row are nonempty. The rows together have as many bits as the clock. -/
+public theorem satWords_size (x : List Bool) :
+    satClock x ≠ [] ∧ (∀ r ∈ satRows x, r ≠ []) ∧
+      ((satRows x).map List.length).sum = (satClock x).length := by
+  obtain ⟨n, es, he, hv⟩ := GraphColoring.Hardness.reduceCol_range x
+  rw [satRows, satClock, he, rowWords_encodeE n es hv, clockBits_encodeE]
+  exact (graphWords_correct n es hv).1
+
+/-- The clock and each row have equally many true and false bits, independently of SAT. -/
+public theorem satWords_balanced (x : List Bool) :
+    (satClock x).count true = (satClock x).count false ∧
+      ∀ r ∈ satRows x, r.count true = r.count false := by
+  obtain ⟨n, es, he, hv⟩ := GraphColoring.Hardness.reduceCol_range x
+  rw [satRows, satClock, he, rowWords_encodeE n es hv, clockBits_encodeE]
+  refine ⟨binary_balanced _ _, ?_⟩
+  intro r hr
+  obtain ⟨v, _, rfl⟩ := List.mem_map.mp hr
+  exact binary_balanced _ _
+
+/-- SAT accepts a bit string exactly when its binary rows can be placed into its clock. -/
+public theorem satDec_iff_placement (x : List Bool) :
+    Cslib.CookLevin.satDec x = true ↔ Placement (satRows x) (satClock x) := by
+  obtain ⟨n, es, he, hv⟩ := GraphColoring.Hardness.reduceCol_range x
+  rw [satDec_eq_col3Dec_reduceCol, satRows, satClock, he, rowWords_encodeE n es hv,
+    clockBits_encodeE]
+  exact (graphWords_correct n es hv).2.1
+
+/-! ### Encoding the clock job and its chain -/
 
 private def clockLength (s : Word) := (clockBits s).length
 private def slackCount (s : Word) := clockLength s * rowCount s
@@ -2459,11 +2543,32 @@ private theorem emitShop_encodeE (n : ℕ) (es : List (ℕ × ℕ))
   have hb : (sumWord (encodeE n es)).length + slackCount (encodeE n es) = budget w rs := by
     rw [sumWord_length, hm, hs, budget, hw]
   have hclock : clockBits (encodeE n es) = w := clockBits_encodeE _ _
-  have hrows : writeRows (encodeE n es) = bitEncode (rs.map (List.map unitOp)) :=
-    writeRows_encodeE n es hv
+  have hrows : writeRows (encodeE n es) = bitEncode (rs.map (List.map unitOp)) := by
+    rw [writeRows, rowWords_encodeE n es hv]
   rw [hb, hm, hclock, encodeJob_eq, hrows, harc, hpad]
   simp only [clockWords, List.map_append, List.map_cons, List.map_nil, List.map_replicate,
     hadd, bitEncode_cons, ↓reduceIte, List.append_assoc]
+
+/-- **SAT reduction with singleton eligibility.** A polynomial-time reduction sends every bit
+string to the encoding of a well-formed two-machine unit job shop with chains, a bound on total
+completion time and just one eligible machine per operation. -/
+public theorem exists_satDec_reduction_singleton :
+    ∃ f : List Bool → List Bool, IsPolyTime f ∧ ∀ x,
+      Cslib.CookLevin.satDec x = multiPurposeUnitJobShopChainsCompletionTimeDec (f x) ∧
+      ∃ i : MultiPurposeUnitJobShopChainsCompletionTimeInstance, f x = bitEncode i ∧
+        WellFormed i ∧ ∀ t, ∃ M, eligible i.1 t = [M] := by
+  refine ⟨emitShop ∘ reduceCol, isPolyTime_reduceCol.comp emitShop_poly, fun x => ?_⟩
+  rw [satDec_eq_col3Dec_reduceCol, Function.comp_apply]
+  obtain ⟨n, es, he, hv⟩ :=
+    MetaMathlibExt.Complexity.NPComplete.GraphColoring.Hardness.reduceCol_range x
+  rw [he, emitShop_encodeE n es hv]
+  obtain ⟨hf, hd⟩ := graphShop_correct n es hv
+  refine ⟨hd, graphShop n es, rfl, hf, ?_⟩
+  suffices ∀ ws arcs K, ∀ t, ∃ M, eligible (shop ws arcs K).1 t = [M] from
+    this _ _ _
+  intro ws arcs K t
+  obtain ⟨u, rfl⟩ := (cellEquiv ws arcs K).surjective t
+  exact ⟨_, (cellFields ws arcs K u).2⟩
 
 /-- **SAT reduces to MULTIPURPOSE-MACHINE JOB SHOP `JMPM2|chains;p_ij=1|ΣC_i`.** The reduction is
 polynomial-time and preserves the decision on every bit string.
@@ -2473,10 +2578,7 @@ classification, class `mpm_shop`. -/
 public theorem satDec_polyManyOneRed_multiPurposeUnitJobShopChainsCompletionTime :
     Cslib.Complexity.PolyManyOneRed
       Cslib.CookLevin.satDec multiPurposeUnitJobShopChainsCompletionTimeDec := by
-  refine ⟨emitShop ∘ reduceCol, isPolyTime_reduceCol.comp emitShop_poly, fun x => ?_⟩
-  rw [satDec_eq_col3Dec_reduceCol, Function.comp_apply]
-  obtain ⟨n, es, he, hv⟩ :=
-    MetaMathlibExt.Complexity.NPComplete.GraphColoring.Hardness.reduceCol_range x
-  rw [he, emitShop_encodeE n es hv, graphShop_correct n es hv]
+  obtain ⟨f, hp, hf⟩ := exists_satDec_reduction_singleton
+  exact ⟨f, hp, fun x => (hf x).1⟩
 
 end MetaMathlibExt.Complexity.NPComplete.MultiPurposeUnitJobShopChainsCompletionTime

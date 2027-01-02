@@ -5,9 +5,10 @@ games are solvable in quasipolynomial time, by play summaries (reachability game
 opponent's statistics, a strong separating safety automaton of quasipolynomial size), by
 progress measures over quasipolynomial universal trees, and by a quasipolynomial variant of the recursive attractor
 algorithm; every strong separating safety automaton contains a universal tree, which bounds that use of separating automata from
-below. Whether parity games can be solved in polynomial time is open. The games themselves, attractors and
+below. Whether parity games can be solved in polynomial time is [open](deciding-parity-games-in-polynomial-time.md). The games themselves, attractors and
 positional determinacy are in [parity games](../parity-games/README.md).
 
+- [Solving parity games is in NP ∩ coNP](solving-parity-games-is-in-np-and-conp.md)
 - [Separating automata for parity games](separating-automata-for-parity-games.md)
 - [Solving parity games with a separating automaton](solving-parity-games-with-a-separating-automaton.md)
 - [i-sequences and records](i-sequences-and-records.md)
@@ -20,9 +21,9 @@ positional determinacy are in [parity games](../parity-games/README.md).
 - [Progress measures](progress-measures/README.md)
 - [Separating automata and universal trees have the same size](separating-automata-and-universal-trees-have-the-same.md)
 - [Quasipolynomial lower bound on separating safety automata](quasipolynomial-lower-bound-on-separating-safety-automata.md)
-- [A quasipolynomial attractor decomposition algorithm](a-quasipolynomial-attractor-decomposition-algorithm.md)
+- [Quasipolynomial attractor decomposition](attractor-decomposition/README.md)
 - [Strategy improvement for parity games](strategy-improvement-for-parity-games.md)
-- [Polynomial-time solvability of parity games](polynomial-time-solvability-of-parity-games.md)
+- [Deciding parity games in polynomial time](deciding-parity-games-in-polynomial-time.md)
 
 ## Zielonka's recursive solver
 
@@ -41,7 +42,3 @@ positional determinacy are in [parity games](../parity-games/README.md).
 
 - [Satisfies Parity From iff all Reachable Closed Walks Even](satisfies-parity-from-iff-all-reachable.md)
 - [Safety automaton acceptance](accepts-iff.md)
-
-## Ordered trees and progress measures
-
-- [Progress measures are the pre-fixed points of the progress operator](is-tree-progress-measure-iff-le-and-mono.md)

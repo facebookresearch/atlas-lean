@@ -32,36 +32,70 @@ namespace CStarMatrix
 
 universe u
 
-/-- Let `A` be a possibly nonunital ring. `A` has a complex module structure. `A` has an additive star
-involution. For natural numbers `n` and `m`. Assume `n ≤ m`. Top-left finite padding, with the
-existing matrix zero-extension value, bundled as a nonunital complex star-algebra homomorphism.
+/-- Let `A` be a possibly nonunital, not necessarily associative semiring with a distributive
+complex scalar action and an additive star involution; a possibly nonunital ring with a complex
+module structure is a special case. For natural numbers `n` and `m`. Assume `n ≤ m`. Top-left finite
+padding, with the existing matrix zero-extension value, bundled as a nonunital complex star-algebra
+homomorphism.
 -/
 def zeroExtendStarAlgHom
-    {A : Type u} [NonUnitalRing A] [Module ℂ A] [StarAddMonoid A]
+    {A : Type u} [NonUnitalNonAssocSemiring A] [DistribMulAction ℂ A] [StarAddMonoid A]
     {n m : ℕ} (h : n ≤ m) :
     CStarMatrix (Fin n) (Fin n) A →⋆ₙₐ[ℂ] CStarMatrix (Fin m) (Fin m) A where
   toFun X := ofMatrix (Matrix.zeroExtend h (ofMatrix.symm X))
   map_zero' := by
-    change ofMatrix ((Matrix.zeroExtendAlgHom (k := ℂ) (A := A) h) 0) = 0
-    rw [map_zero, of_zero]
+    apply CStarMatrix.ext
+    intro i j
+    change Matrix.zeroExtend h (ofMatrix.symm (0 : CStarMatrix (Fin n) (Fin n) A)) i j = 0
+    rw [Matrix.zeroExtend_apply]
+    split_ifs <;> rfl
   map_add' X Y := by
-    change ofMatrix ((Matrix.zeroExtendAlgHom (k := ℂ) (A := A) h)
-      (ofMatrix.symm X + ofMatrix.symm Y)) =
-      ofMatrix ((Matrix.zeroExtendAlgHom (k := ℂ) (A := A) h) (ofMatrix.symm X)) +
-        ofMatrix ((Matrix.zeroExtendAlgHom (k := ℂ) (A := A) h) (ofMatrix.symm Y))
-    rw [map_add]
-    rfl
+    apply CStarMatrix.ext
+    intro i j
+    change Matrix.zeroExtend h (ofMatrix.symm (X + Y)) i j =
+      Matrix.zeroExtend h (ofMatrix.symm X) i j + Matrix.zeroExtend h (ofMatrix.symm Y) i j
+    simp only [Matrix.zeroExtend_apply]
+    split_ifs
+    · rfl
+    · exact (add_zero 0).symm
+    · exact (add_zero 0).symm
   map_smul' z X := by
-    change ofMatrix ((Matrix.zeroExtendAlgHom (k := ℂ) (A := A) h)
-      (z • ofMatrix.symm X)) =
-      z • ofMatrix ((Matrix.zeroExtendAlgHom (k := ℂ) (A := A) h) (ofMatrix.symm X))
-    rw [map_smul]
-    rfl
+    apply CStarMatrix.ext
+    intro i j
+    change Matrix.zeroExtend h (ofMatrix.symm (z • X)) i j =
+      z • Matrix.zeroExtend h (ofMatrix.symm X) i j
+    simp only [Matrix.zeroExtend_apply]
+    split_ifs
+    · rfl
+    · exact (smul_zero z).symm
+    · exact (smul_zero z).symm
   map_mul' X Y := by
-    change ofMatrix (Matrix.zeroExtend h (ofMatrix.symm (X * Y))) =
-      ofMatrix (Matrix.zeroExtend h (ofMatrix.symm X)) *
-        ofMatrix (Matrix.zeroExtend h (ofMatrix.symm Y))
-    rw [ofMatrix_symm_mul, Matrix.zeroExtend_mul, of_mul_of]
+    apply CStarMatrix.ext
+    intro i j
+    change Matrix.zeroExtend h (ofMatrix.symm (X * Y)) i j =
+      ∑ k : Fin m, Matrix.zeroExtend h (ofMatrix.symm X) i k *
+        Matrix.zeroExtend h (ofMatrix.symm Y) k j
+    by_cases hi : i.val < n
+    · by_cases hj : j.val < n
+      · rw [Matrix.zeroExtend_apply, dite_eq_left hi, dite_eq_left hj]
+        change ∑ l : Fin n, X ⟨i.val, hi⟩ l * Y l ⟨j.val, hj⟩ = _
+        refine Fintype.sum_of_injective (Fin.castLE h) (Fin.castLE_injective h) _ _ ?_ ?_
+        · intro k hk
+          have hkn : ¬ k.val < n := fun hkn => hk ⟨⟨k.val, hkn⟩, Fin.ext rfl⟩
+          simp only [Matrix.zeroExtend_apply, hkn, hi, ↓reduceDIte, zero_mul]
+        · intro l
+          simp only [Matrix.zeroExtend_apply, hi, hj, Fin.val_castLE, l.is_lt, ↓reduceDIte]
+          rfl
+      · rw [Matrix.zeroExtend_apply, dite_eq_left hi, dite_eq_right hj]
+        symm
+        apply Finset.sum_eq_zero
+        intro k _
+        simp only [Matrix.zeroExtend_apply, hj, ↓reduceDIte, dite_eq_ite, ite_self, mul_zero]
+    · rw [Matrix.zeroExtend_apply, dite_eq_right hi]
+      symm
+      apply Finset.sum_eq_zero
+      intro k _
+      simp only [Matrix.zeroExtend_apply, hi, ↓reduceDIte, zero_mul]
   map_star' X := by
     apply CStarMatrix.ext
     intro i j
@@ -71,23 +105,27 @@ def zeroExtendStarAlgHom
       simp only [Matrix.zeroExtend_apply, hi, hj, ↓reduceDIte,
         ofMatrix_symm_apply, CStarMatrix.star_apply, star_zero]
 
-/-- Let `A` be a possibly nonunital ring. `A` has a complex module structure. `A` has an additive star
-involution. For natural numbers `n` and `m` and `X : CStarMatrix (Fin n) (Fin n) A`. Assume `n ≤ m`.
-The bundled padding map has exactly the existing matrix zero-extension value.
+/-- Let `A` be a possibly nonunital, not necessarily associative semiring with a distributive
+complex scalar action and an additive star involution; a possibly nonunital ring with a complex
+module structure is a special case. For natural numbers `n` and `m` and
+`X : CStarMatrix (Fin n) (Fin n) A`. Assume `n ≤ m`. The bundled padding map has exactly the
+existing matrix zero-extension value.
 -/
 @[simp]
 theorem zeroExtendStarAlgHom_apply
-    {A : Type u} [NonUnitalRing A] [Module ℂ A] [StarAddMonoid A]
+    {A : Type u} [NonUnitalNonAssocSemiring A] [DistribMulAction ℂ A] [StarAddMonoid A]
     {n m : ℕ} (h : n ≤ m) (X : CStarMatrix (Fin n) (Fin n) A) :
     zeroExtendStarAlgHom h X = ofMatrix (Matrix.zeroExtend h (ofMatrix.symm X)) :=
   rfl
 
-/-- Let `A` be a possibly nonunital ring. `A` has a complex module structure. `A` has an additive star
-involution. For natural numbers `n` and `m`, `X : CStarMatrix (Fin n) (Fin n) A` and `i` and `j :
-Fin m`. Assume `n ≤ m`. Padding retains every entry and makes the added rows and columns zero.
+/-- Let `A` be a possibly nonunital, not necessarily associative semiring with a distributive
+complex scalar action and an additive star involution; a possibly nonunital ring with a complex
+module structure is a special case. For natural numbers `n` and `m`,
+`X : CStarMatrix (Fin n) (Fin n) A` and `i` and `j : Fin m`. Assume `n ≤ m`. Padding retains every
+entry and makes the added rows and columns zero.
 -/
 theorem zeroExtendStarAlgHom_apply_entry
-    {A : Type u} [NonUnitalRing A] [Module ℂ A] [StarAddMonoid A]
+    {A : Type u} [NonUnitalNonAssocSemiring A] [DistribMulAction ℂ A] [StarAddMonoid A]
     {n m : ℕ} (h : n ≤ m) (X : CStarMatrix (Fin n) (Fin n) A) (i j : Fin m) :
     zeroExtendStarAlgHom h X i j =
       if hi : i.val < n then
@@ -95,12 +133,13 @@ theorem zeroExtendStarAlgHom_apply_entry
       else 0 :=
   rfl
 
-/-- Let `A` be a possibly nonunital ring. `A` has a complex module structure. `A` has an additive star
-involution. For natural numbers `n` and `m`. Assume `n ≤ m`. Finite zero padding is injective
-through the retained entries, with no norm or nonzero-coefficient hypothesis.
+/-- Let `A` be a possibly nonunital, not necessarily associative semiring with a distributive
+complex scalar action and an additive star involution; a possibly nonunital ring with a complex
+module structure is a special case. For natural numbers `n` and `m`. Assume `n ≤ m`. Finite zero
+padding is injective through the retained entries, with no norm or nonzero-coefficient hypothesis.
 -/
 theorem zeroExtendStarAlgHom_injective
-    {A : Type u} [NonUnitalRing A] [Module ℂ A] [StarAddMonoid A]
+    {A : Type u} [NonUnitalNonAssocSemiring A] [DistribMulAction ℂ A] [StarAddMonoid A]
     {n m : ℕ} (h : n ≤ m) :
     Function.Injective (zeroExtendStarAlgHom (A := A) h) := by
   intro X Y hXY

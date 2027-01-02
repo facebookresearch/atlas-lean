@@ -14,13 +14,13 @@ $$
 \bigl\| |\mathcal{A} f_+| - |\mathcal{A} f_-| \bigr\|_{L^2(\Omega, \mu)} \le 2\,\bigl\| \min(|\mathcal{A} f_1|, |\mathcal{A} f_2|) \bigr\|_{L^2(\Omega, \mu)}.
 $$
 
-2. **Cheeger stability theorem for Gaussian Gabor phase retrieval (Grohs–Rathmair).** Let $\varphi(t) = e^{-\pi t^2}$, let $p \in [1, 2)$, and let $q \in (2p / (2 - p), \infty]$. Define the $p$-Cheeger constant of $f \in M^{p,p}(\mathbb{R})$ by
+2. **Cheeger stability theorem for Gaussian Gabor phase retrieval (Grohs–Rathmair).** Let $\varphi(t) = e^{-\pi t^2}$, let $p \in [1, 2)$, and let $q \in (2p / (2 - p), \infty]$. Define the $p$-Cheeger constant of $f \in M^{p,p}(\mathbb{R})$, $f \ne 0$, by
 
 $$
-h_p(f) = \inf \left\{ \frac{\|V_\varphi f\|_{L^p(\partial C)}^p}{\|V_\varphi f\|_{L^p(C)}^p} : C \subset \mathbb{R}^2 \text{ open with smooth } \partial C,\ \int_C |V_\varphi f|^p \le \frac{1}{2} \int_{\mathbb{R}^2} |V_\varphi f|^p \right\},
+h_p(f) = \inf \left\{ \frac{\|V_\varphi f\|_{L^p(\partial C)}^p}{\|V_\varphi f\|_{L^p(C)}^p} : C \subset \mathbb{R}^2 \text{ open and nonempty with smooth } \partial C,\ \int_C |V_\varphi f|^p \le \frac{1}{2} \int_{\mathbb{R}^2} |V_\varphi f|^p \right\},
 $$
 
-and for $F \in \mathcal{S}'(\mathbb{R}^2)$ define the weighted Sobolev measurement norm $\|F\|_{\mathcal{D}_{p,q}^{1,6}} = \|F\|_{L^p} + \|F\|_{L^q} + \|\nabla F\|_{L^p} + \|(|x| + |\omega|)^6 F\|_{L^q}$. If $f \in M^{p,p}(\mathbb{R}) \cap M^{\infty,\infty}(\mathbb{R})$ is centered (meaning $|V_\varphi f|$ attains its maximum at $(0, 0)$), then there exists a constant $c > 0$, depending only on $p$, $q$, and $\|f\|_{M^{p,p}} / \|f\|_{M^{\infty,\infty}}$, such that for every $g \in M^{p,p}(\mathbb{R})$,
+and for $F \in \mathcal{S}'(\mathbb{R}^2)$ define the weighted Sobolev measurement norm $\|F\|_{\mathcal{D}_{p,q}^{1,6}} = \|F\|_{L^p} + \|F\|_{L^q} + \|\nabla F\|_{L^p} + \|(|x| + |\omega|)^6 F\|_{L^q}$. If $f \in M^{p,p}(\mathbb{R}) \cap M^{\infty,\infty}(\mathbb{R})$ is not $0$ and is centered (meaning $|V_\varphi f|$ attains its maximum at $(0, 0)$), then there exists a constant $c > 0$, depending only on $p$, $q$, and $\|f\|_{M^{p,p}} / \|f\|_{M^{\infty,\infty}}$, such that for every $g \in M^{p,p}(\mathbb{R})$,
 
 $$
 \inf_{\theta \in \mathbb{R}} \|f - e^{i\theta} g\|_{M^{p,p}(\mathbb{R})} \le c\,\bigl(1 + h_p(f)^{-1}\bigr)\,\bigl\| |V_\varphi f| - |V_\varphi g| \bigr\|_{\mathcal{D}_{p,q}^{1,6}}.
@@ -38,6 +38,7 @@ Decomposing Grohs and Rathmair's Cheeger stability bound into elementary steps r
 
 ## Proof depends on
 
+- [Exact phase separation and equality in the two-component overlap bound](exact-phase-separation-and-equality-in-the-two-component-overlap-bound.md), for clause 1
 - [Phase retrieval problem and quotient metric](phase-retrieval-problem-and-quotient-metric.md)
 - [Short-Time Fourier Transform](../time-frequency-representations/short-time-fourier-transform.md)
 - [Bargmann transform and Gaussian Short-Time Fourier Transform](../time-frequency-representations/bargmann-transform-and-gaussian-stft.md)

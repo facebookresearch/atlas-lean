@@ -453,51 +453,28 @@ theorem queue2U_enq (x : β) (ss : List (List β × List β)) : queue2U (.enq x)
 
 theorem queue2U_deq (ss : List (List β × List β)) : queue2U .deq ss = 0 := by simp [queue2U]
 
+/-- Adjusting a two-list queue with back `xs` and front `ys` moves the whole
+back to the front exactly when `ys` is empty. The number of elements moved
+plus the back length after the adjustment is the back length before it. -/
+private theorem queue2Adjust_cost_add_phi (xs ys : List β) :
+    ((if ys = [] then xs.length else 0 : ℕ) : ℝ) + queuePhi (queue2Adjust (xs, ys)) =
+      queuePhi (xs, ys) := by
+  by_cases h : ys = [] <;> simp [queue2Adjust, queuePhi, h]
+
 theorem queue2Enq_sum (x : β) (xs ys : List β) :
     (queue2Cost (.enq x) [(xs, ys)] : ℝ) + queuePhi (queue2Exec (.enq x) [(xs, ys)]) =
       queuePhi (xs, ys) + 2 := by
+  have h := queue2Adjust_cost_add_phi (x :: xs) ys
   rw [queue2Cost_enq, queue2Exec_enq]
-  by_cases h : ys = []
-  · rw [ite_eq_left h]
-    have hadj : queue2Adjust (x :: xs, ys) = ([], (x :: xs).reverse) := by
-      rw [queue2Adjust_eq]
-      simp [h]
-    have h0 : queuePhi ([], (x :: xs).reverse) = 0 := by simp [queuePhi]
-    have h1 : queuePhi (xs, ys) = (xs.length : ℝ) := rfl
-    rw [hadj, h0, h1]
-    push_cast
-    ring
-  · rw [ite_eq_right h]
-    have hadj : queue2Adjust (x :: xs, ys) = (x :: xs, ys) := by
-      rw [queue2Adjust_eq]
-      simp [h]
-    have h1 : queuePhi (x :: xs, ys) = queuePhi (xs, ys) + 1 := by
-      simp only [queuePhi, List.length_cons]
-      push_cast
-      ring
-    rw [hadj, h1]
-    push_cast
-    ring
+  simp only [queuePhi, List.length_cons] at h ⊢
+  push_cast at h ⊢
+  linarith
 
 theorem queue2Deq_sum (xs ys : List β) :
     (queue2Cost .deq [(xs, ys)] : ℝ) + queuePhi (queue2Exec .deq [(xs, ys)]) =
       queuePhi (xs, ys) := by
   rw [queue2Cost_deq, queue2Exec_deq]
-  by_cases h : ys.tail = []
-  · rw [ite_eq_left h]
-    have hadj : queue2Adjust (xs, ys.tail) = ([], xs.reverse) := by
-      rw [queue2Adjust_eq]
-      simp [h]
-    have h0 : queuePhi ([], xs.reverse) = 0 := by simp [queuePhi]
-    have h1 : queuePhi (xs, ys) = (xs.length : ℝ) := rfl
-    rw [hadj, h0, h1]
-    ring
-  · rw [ite_eq_right h]
-    have hadj : queue2Adjust (xs, ys.tail) = (xs, ys.tail) := by
-      rw [queue2Adjust_eq]
-      simp [h]
-    rw [hadj]
-    simp [queuePhi]
+  exact queue2Adjust_cost_add_phi xs ys.tail
 
 /-- The rose-tree amortized two-list queue with adjustment after each
 unary operation. `empty` has arity `0`; enqueue and dequeue have
@@ -652,72 +629,34 @@ theorem queue3U_enq (x : β) (ss : List (List β × List β)) : queue3U (.enq x)
 
 theorem queue3U_deq (ss : List (List β × List β)) : queue3U .deq ss = 0 := by simp [queue3U]
 
+/-- Balancing a two-list queue with back `xs` and front `ys` costs `0` if the
+back is no longer than the front, and otherwise the total length of both
+lists. This cost plus twice the back length after balancing is at most twice
+the back length before it. -/
+private theorem queue3Balance_cost_add_phi (xs ys : List β) :
+    ((if xs.length ≤ ys.length then 0 else xs.length + ys.length : ℕ) : ℝ) +
+      queue3Phi (queue3Balance (xs, ys)) ≤ queue3Phi (xs, ys) := by
+  by_cases h : xs.length ≤ ys.length
+  · simp [queue3Balance, h]
+  · have hle : (ys.length : ℝ) ≤ xs.length := by exact_mod_cast Nat.le_of_not_le h
+    simp only [queue3Balance, queue3Phi, ite_eq_right h, List.length_nil]
+    push_cast
+    linarith
+
 theorem queue3Enq_bound (x : β) (xs ys : List β) :
     (queue3Cost (.enq x) [(xs, ys)] : ℝ) + queue3Phi (queue3Exec (.enq x) [(xs, ys)]) ≤
       queue3Phi (xs, ys) + 3 := by
+  have h := queue3Balance_cost_add_phi (x :: xs) ys
   rw [queue3Cost_enq, queue3Exec_enq]
-  by_cases h : (x :: xs).length ≤ ys.length
-  · have h' : xs.length + 1 ≤ ys.length := by simpa using h
-    rw [ite_eq_left h', queue3Balance_eq, ite_eq_left h]
-    have hPhi : queue3Phi (x :: xs, ys) = queue3Phi (xs, ys) + 2 := by
-      simp only [queue3Phi, List.length_cons]
-      push_cast
-      ring
-    rw [hPhi]
-    push_cast
-    linarith
-  · have h' : ¬ xs.length + 1 ≤ ys.length := by simpa using h
-    rw [ite_eq_right h', queue3Balance_eq, ite_eq_right h]
-    have hPhi0 : queue3Phi ([], ys ++ (x :: xs).reverse) = 0 := by simp [queue3Phi]
-    have hPhi : queue3Phi (xs, ys) = 2 * (xs.length : ℝ) := rfl
-    have hle : ys.length ≤ xs.length := by omega
-    have hleR : (ys.length : ℝ) ≤ (xs.length : ℝ) := by exact_mod_cast hle
-    rw [hPhi0, hPhi]
-    push_cast
-    linarith
+  simp only [queue3Phi, List.length_cons] at h ⊢
+  push_cast at h ⊢
+  linarith
 
 theorem queue3Deq_bound (xs ys : List β) :
     (queue3Cost .deq [(xs, ys)] : ℝ) + queue3Phi (queue3Exec .deq [(xs, ys)]) ≤
       queue3Phi (xs, ys) := by
-  rw [queue3Cost_deq, queue3Exec_deq]
-  by_cases h : xs.length ≤ ys.length - 1
-  · rw [ite_eq_left h]
-    have htail : (ys.tail).length = ys.length - 1 := List.length_tail
-    have h' : xs.length ≤ (ys.tail).length := by rw [htail]; exact h
-    rw [queue3Balance_eq, ite_eq_left h']
-    have hPhi : queue3Phi (xs, ys.tail) = queue3Phi (xs, ys) := rfl
-    rw [hPhi]
-    push_cast
-    linarith
-  · rw [ite_eq_right h]
-    have htail : (ys.tail).length = ys.length - 1 := List.length_tail
-    by_cases h2 : xs.length ≤ (ys.tail).length
-    · exfalso
-      exact h (by rw [htail] at h2; exact h2)
-    · rw [queue3Balance_eq, ite_eq_right h2]
-      have hPhi0 : queue3Phi ([], ys.tail ++ xs.reverse) = 0 := by simp [queue3Phi]
-      have hPhi : queue3Phi (xs, ys) = 2 * (xs.length : ℝ) := rfl
-      have hle : ys.length ≤ xs.length + 1 := by omega
-      have hleR : (ys.length : ℝ) ≤ (xs.length : ℝ) + 1 := by exact_mod_cast hle
-      rw [hPhi0, hPhi]
-      by_cases hyse : ys = []
-      · subst hyse
-        have hcost : xs.length + (List.length ([] : List β) - 1) = xs.length := by simp
-        rw [hcost]
-        linarith
-      · have h1 : 1 ≤ ys.length := by
-          cases ys with
-          | nil => contradiction
-          | cons _ _ => exact Nat.le_add_left 1 _
-        have hcast : ((xs.length + (ys.length - 1) : ℕ) : ℝ) =
-            (xs.length : ℝ) + (ys.length : ℝ) - 1 := by
-          rw [Nat.cast_add, Nat.cast_sub h1]
-          push_cast
-          ring
-        have hle2 : ys.length ≤ xs.length + 1 := by omega
-        have hleR2 : (ys.length : ℝ) ≤ (xs.length : ℝ) + 1 := by exact_mod_cast hle2
-        rw [hcast]
-        linarith [hleR2]
+  rw [queue3Cost_deq, queue3Exec_deq, ← List.length_tail]
+  exact queue3Balance_cost_add_phi xs ys.tail
 
 /-- The rose-tree amortized balanced two-list queue. `empty` has
 arity `0`; enqueue and dequeue have arity `1`; the invariant is

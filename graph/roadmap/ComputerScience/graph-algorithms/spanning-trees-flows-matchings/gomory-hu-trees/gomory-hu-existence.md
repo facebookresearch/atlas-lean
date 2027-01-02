@@ -9,6 +9,8 @@ Gomory and Hu's recursion: pick $s, t$ in a current super-node, take a minimum $
 ## Depends on
 
 - [Gomory-Hu trees](gomory-hu-tree.md)
+- [Is Symmetric Set Function iff](is-symmetric-set-function-iff.md), for symmetric set functions
+- [Submodular set function](../../../approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
 
 ## Proof depends on
 

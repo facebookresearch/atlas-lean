@@ -28,6 +28,8 @@ well-ordering proof of the harder direction.
 - [Effective Borel and S-one hyperarithmetical codes are equivalent](effective-borel-s-one-code-equivalence.md)
 - [Bounded computable well-order indices have S-one hyperarithmetical codes](bounded-well-order-indices-are-hyperarithmetical.md)
 - [Transferring S-one hyperarithmetical sets to the O jump hierarchy](s-one-to-o-hyperarithmetical-transfer.md)
+- [Kleene notations map to S-one notations of the same ordinal](o-notations-map-to-s-one-notations.md)
+- [Comparing Davis's L-b with H-a along the notation map](davis-l-b-compared-with-h-a.md)
 - [Lightface $\Delta^1_1$ sets are hyperarithmetical](delta-one-one-sets-are-hyperarithmetical.md)
 
 ## Related topics
@@ -39,3 +41,5 @@ well-ordering proof of the harder direction.
 
 - W. Dean and A. Naibo, *Recursive Functions*, Stanford Encyclopedia of Philosophy, [Spring 2025 archive, §3.6.2](https://plato.stanford.edu/archives/spr2025/entries/recursive-functions/#AnalHier), Theorem 3.15.
 - Y. N. Moschovakis, *Hyperarithmetical Sets*, in E. G. Omodeo and A. Policriti (eds.), *Martin Davis on Computability, Computational Logic, and Mathematical Foundations*, Springer, 2017, pp. 187–208. [Author's 9 November 2016 version](https://www.math.ucla.edu/~ynm/papers/hyp.pdf), §§3D–3E.
+
+- [Mem O](mem-o.md)

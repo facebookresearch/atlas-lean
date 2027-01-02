@@ -11,12 +11,18 @@ module
 public import Mathlib.NumberTheory.Real.GoldenRatio
 public import MathlibExt.Combinatorics.InfiniteWord.PureMorphicWord
 import Mathlib.Data.List.Chain
+import Mathlib.Tactic.LinearCombination
 
 /-!
 # Wythoff's game with terminal positions
 
 The theorem `wythoffTerminal_one_fibRep` characterizes the P-positions at terminal level one
 by their greedy Fibonacci representations.
+
+The pair of Fibonacci values `fibValuePair w` of a digit word `w`, its value and its value with
+the place values shifted by one, is read digit by digit with `fibValuePairStep`. Automata on
+greedy representations use it through `fibValuePair_fibRep_fst` and the golden-ratio bound
+`fibValuePair_snd_sub_goldenRatio_mul_fst_mem_Ioo`.
 -/
 
 namespace MetaMathlibExt
@@ -276,6 +282,21 @@ Source: Antoine Renard and Michel Rigo, Journal of Integer Sequences 29 (2026),
 Article 26.1.6, Section 2 (Fibonacci-automatic sequences). -/
 theorem isFibonacciAutomatic_const (c : ℕ) : IsFibonacciAutomatic fun _ => c :=
   ⟨Unit, inferInstance, fun _ _ => (), (), fun _ => c, fun _ => rfl⟩
+
+/-- **One step of reading a Fibonacci digit.** For a pair $(m, s)$ of natural numbers and a digit
+$b \in \{0, 1\}$, encoded as a boolean with true for $1$, the step gives the pair
+$(s + b, m + s + 2b)$. -/
+def fibValuePairStep (p : ℕ × ℕ) (b : Bool) : ℕ × ℕ :=
+  (p.2 + if b then 1 else 0, p.1 + p.2 + if b then 2 else 0)
+
+/-- **Pair of Fibonacci values of a word.** Let $F_0 = 1$, $F_1 = 2$ and
+$F_{i+2} = F_{i+1} + F_i$. For a word $w = d_{k-1} \cdots d_0$ over $\{0, 1\}$, most significant
+digit first, with the digits $1$ and $0$ encoded as the booleans true and false, the pair of
+Fibonacci values of $w$ is obtained from $(0, 0)$ by reading $d_{k-1}, \dots, d_0$ in turn, a
+digit $d$ taking $(m, s)$ to $(s + d, m + s + 2d)$. It equals
+$\left(\sum_{j<k} d_j F_j, \sum_{j<k} d_j F_{j+1}\right)$, the value of $w$ and the value of $w$
+with every place value shifted up by one. -/
+def fibValuePair (w : List Bool) : ℕ × ℕ := w.foldl fibValuePairStep (0, 0)
 
 /-- **A prefix of the fourth iterate of $f_1$.** Let $f_1$ be the map on the alphabet
 $\{0, 1, 2, 3, 4\}$ given by $0 \mapsto 01$, $1 \mapsto 2$, $2 \mapsto 34$, $3 \mapsto 31$ and
@@ -734,6 +755,55 @@ public theorem wythoffTerminal_one_fibRep :
   · intro x hx
     obtain ⟨y, hm, hy⟩ := absorbing x (fun h => hx ((mem_iff x).mpr h))
     exact ⟨y, hm, (mem_iff y).mpr hy⟩
+
+/-- **Appending a digit to a word.** For every word $w$ over $\{0, 1\}$ with pair of Fibonacci
+values $(m, s)$ and every digit $b$, the word $w b$ has pair of Fibonacci values
+$(s + b, m + s + 2b)$. -/
+theorem fibValuePair_append_singleton (w : List Bool) (b : Bool) :
+    fibValuePair (w ++ [b]) = fibValuePairStep (fibValuePair w) b := by
+  simp [fibValuePair, List.foldl_append]
+
+private theorem fibValuePair_eq_value (w : List Bool) :
+    fibValuePair w = (value 0 w, value 1 w) := by
+  induction w using List.reverseRecOn with
+  | nil => rfl
+  | append_singleton w b ih =>
+    have h2 : value 2 w = value 0 w + value 1 w := value_add_two 0 w
+    rw [fibValuePair_append_singleton, ih, value_append, value_append]
+    cases b <;> simp [fibValuePairStep, value, h2, Nat.fib_add_two]
+
+/-- **The value of a greedy Fibonacci representation.** For every natural number $n$, the first
+component of the pair of Fibonacci values of the greedy Fibonacci representation
+$\mathrm{rep}_F(n)$ is $n$. -/
+theorem fibValuePair_fibRep_fst (n : ℕ) : (fibValuePair (fibRep n)).1 = n := by
+  rw [fibValuePair_eq_value, rep_value]
+
+private theorem fibValuePairStep_error (p : ℕ × ℕ) (b : Bool) :
+    ((fibValuePairStep p b).2 : ℝ) - Real.goldenRatio * (fibValuePairStep p b).1 =
+      (1 - Real.goldenRatio) * ((p.2 : ℝ) - Real.goldenRatio * p.1) +
+        if b then 2 - Real.goldenRatio else 0 := by
+  cases b <;> simp only [fibValuePairStep, Bool.false_eq_true, ite_false, ite_true,
+    Nat.cast_add, Nat.cast_one, Nat.cast_ofNat, add_zero]
+  all_goals linear_combination -(p.1 : ℝ) * Real.goldenRatio_sq
+
+/-- **Fibonacci values of a word and the golden ratio.** Let $\varphi$ be the golden ratio. For
+every word $w$ over $\{0, 1\}$ with pair of Fibonacci values $(m, s)$, we have
+$\varphi - 2 < s - \varphi m < \varphi - 1$. -/
+theorem fibValuePair_snd_sub_goldenRatio_mul_fst_mem_Ioo (w : List Bool) :
+    ((fibValuePair w).2 : ℝ) - Real.goldenRatio * (fibValuePair w).1 ∈
+      Set.Ioo (Real.goldenRatio - 2) (Real.goldenRatio - 1) := by
+  induction w using List.reverseRecOn with
+  | nil =>
+    simp only [fibValuePair, List.foldl_nil, CharP.cast_eq_zero, mul_zero, sub_zero, Set.mem_Ioo]
+    constructor <;> linarith [Real.goldenRatio_lt_two, Real.one_lt_goldenRatio]
+  | append_singleton w b ih =>
+    rw [fibValuePair_append_singleton, Set.mem_Ioo, fibValuePairStep_error]
+    have hd : 1 - Real.goldenRatio < 0 := by linarith [Real.one_lt_goldenRatio]
+    have hl := mul_lt_mul_of_neg_left ih.2 hd
+    have hu := mul_lt_mul_of_neg_left ih.1 hd
+    cases b <;> simp only [Bool.false_eq_true, ite_false, ite_true, add_zero] <;>
+      constructor <;> nlinarith [Real.goldenRatio_sq, Real.one_lt_goldenRatio,
+        Real.goldenRatio_lt_two]
 
 end
 

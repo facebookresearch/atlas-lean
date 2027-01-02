@@ -50,29 +50,6 @@ namespace MathlibExt.NumberTheory.DuffinSchaefferConjectureWanted.DuffinSchaeffe
 open NNReal ENNReal MeasureTheory Set
 open scoped Nat
 
-/-- **$\mathcal{K}(\psi)$ is a Borel set.** For every function $\psi$ from the positive integers
-to the nonnegative reals, the set $\mathcal{K}(\psi)$ of real numbers $\alpha \in [0, 1]$ for
-which $|\alpha - a/q| \le \psi(q)/q$ has infinitely many solutions $(a, q)$ with $a$ a natural
-number, $q$ a positive integer and $a \le q$ is measurable. -/
-theorem measurableSet_𝒦 (ψ : ℕ+ → ℝ≥0) : MeasurableSet (𝒦 ψ) := by
-  classical
-  let ball (p : ℕ × ℕ+) := Metric.closedBall (p.1 / (p.2 : ℝ)) (ψ p.2 / (p.2 : ℝ))
-  have h : 𝒦 ψ = Icc 0 1 ∩ ⋂ F : Finset (ℕ × ℕ+),
-      ⋃ p : {p : ℕ × ℕ+ // p ∉ F ∧ p.1 ≤ p.2}, ball p := by
-    ext x
-    simp only [𝒦, mem_ofPred, mem_inter_iff, mem_iInter, mem_iUnion, and_congr_right_iff]
-    intro _
-    constructor
-    · intro hx F
-      obtain ⟨⟨a, q⟩, ⟨ha, hax⟩, hF⟩ := hx.exists_notMem_finset F
-      exact ⟨⟨(a, q), hF, ha⟩, hax⟩
-    · intro hx hfin
-      obtain ⟨p, hp⟩ := hx hfin.toFinset
-      exact p.2.1 (hfin.mem_toFinset.mpr ⟨p.2.2, hp⟩)
-  rw [h]
-  exact measurableSet_Icc.inter <| .iInter fun _ ↦
-    .iUnion fun _ ↦ Metric.isClosed_closedBall.measurableSet
-
 -- If `ψ q ≥ 1/2` infinitely often, every point of `[0, 1]` is within `1/(2q)` of some `a/q`.
 private theorem Icc_subset_𝒦 {ψ : ℕ+ → ℝ≥0} (hA : {q : ℕ+ | 1 / 2 ≤ ψ q}.Infinite) :
     Icc 0 1 ⊆ 𝒦 ψ := by

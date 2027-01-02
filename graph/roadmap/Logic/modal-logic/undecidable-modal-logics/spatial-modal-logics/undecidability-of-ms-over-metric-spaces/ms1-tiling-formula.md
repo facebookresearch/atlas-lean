@@ -1,6 +1,6 @@
 # The MS₁ tiling formula of a set of tile types
 
-Let $T = \{T_1, \dots, T_l\}$ be a finite set of tile types, given with a listing $T_1, \dots, T_l$ of its distinct elements, where each tile type $T_k$ is a [Wang tile](../../../../../TheoryOfComputation/undecidable-problems/wang-tiles/wang-tiles-and-valid-tilings.md) with colors $\mathrm{left}(T_k)$, $\mathrm{right}(T_k)$, $\mathrm{up}(T_k)$ and $\mathrm{down}(T_k)$ on its west, east, north and south edges. The page takes the variables $X_i = p_{i+1}$ and $Y_i = p_{i+6}$ for $0 \leq i \leq 4$, and $Z_k = p_{10+k}$ for $1 \leq k \leq l$, of the [fragment MS₁ with natural-number parameters](ms1-fragment.md), $\mathcal{MS}_1[\mathbb{N}]$, with its operators $\sqcup$ and $\exists^{\le b}_{> 0}$, and writes, for $\mathcal{MS}_1[\mathbb{N}]$ terms $s$ and natural numbers $b \geq 1$,
+Let $T = \{T_1, \dots, T_l\}$ be a finite set of tile types, given with a listing $T_1, \dots, T_l$ of its distinct elements, where each tile type $T_k$ is a [Wang tile](../../../../../TheoryOfComputation/undecidable-problems/wang-tiles/wang-tiles-and-valid-tilings.md) with colors $\mathrm{left}(T_k)$, $\mathrm{right}(T_k)$, $\mathrm{up}(T_k)$ and $\mathrm{down}(T_k)$ on its west, east, north and south edges. The page takes the variables $X_i = p_{i+1}$ and $Y_i = p_{i+6}$ for $0 \leq i \leq 4$, and $Z_k = p_{10+k}$ for $1 \leq k \leq l$, of the [fragment MS₁ with natural-number parameters](ms1-terms.md), $\mathcal{MS}_1[\mathbb{N}]$, with its operators $\sqcup$ and $\exists^{\le b}_{> 0}$, and writes, for $\mathcal{MS}_1[\mathbb{N}]$ terms $s$ and natural numbers $b \geq 1$,
 
 $$
 \begin{aligned}
@@ -28,7 +28,8 @@ The source takes a finite set $T = \{T_1, \dots, T_l\}$ of tile types, squares $
 
 ## Depends on
 
-- [The fragment MS₁ of MS with natural-number parameters](ms1-fragment.md)
+- [Terms of the fragment MS₁ of MS with natural-number parameters](ms1-terms.md)
+- [Formulas of the fragment MS₁ of MS with natural-number parameters](ms1-formulas.md)
 - [Wang tiles and valid tilings](../../../../../TheoryOfComputation/undecidable-problems/wang-tiles/wang-tiles-and-valid-tilings.md)
 
 ## Sources

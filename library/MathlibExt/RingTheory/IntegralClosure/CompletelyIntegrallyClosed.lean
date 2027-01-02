@@ -39,7 +39,7 @@ setting of the notion, although its condition does not use it.
 ## References
 
 * [R. Gilmer, *On complete integral closure and Archimedean valuation domains*
-  (pp. 377–378)][gilmer1996complete] (not read; unverified)
+  (pp. 377–378) (not read; unverified)][gilmer1996complete]
 -/
 
 @[expose] public section
@@ -54,7 +54,7 @@ if some nonzero $d \in R$ has $d x^n \in R$ for all $n \ge 0$, then $x \in R$. T
 for integral domains; its condition does not itself use that $R$ is a domain.
 
 Source: [R. Gilmer, *On complete integral closure and Archimedean valuation domains*
-(pp. 377–378)][gilmer1996complete] (not read; unverified). -/
+(pp. 377–378) (not read; unverified)][gilmer1996complete]. -/
 def IsCompletelyIntegrallyClosed (R : Type*) [CommRing R] [_hR : IsDomain R] : Prop :=
   ∀ x : FractionRing R, IsAlmostIntegral R x → x ∈ (algebraMap R (FractionRing R)).range
 

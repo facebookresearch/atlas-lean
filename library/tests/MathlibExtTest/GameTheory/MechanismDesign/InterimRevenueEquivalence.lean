@@ -293,8 +293,7 @@ private theorem lowest_utility (c : ℝ) :
 private theorem revenue_own_eq_tilt : ∫ t, ∑ i, xOwn t i ∂μU = ∫ t, ∑ i, xTilt t i ∂μU :=
   integral_sum_payment_eq_of_interimAlloc_eqOn unif (fun _ => 0) (fun _ => 1)
     (fun _ => zero_lt_one) (fun _ => continuousOn_const) (fun _ _ _ => zero_lt_one) unif_total
-    measurable_pOwn pOwn_mem measurable_pTilt pTilt_mem integrable_xOwn integrable_xTilt
-    (fun i s _ => integrable_slice_xOwn i s) (fun i s _ => integrable_slice_xTilt i s)
+    (p₁ := pOwn) measurable_pTilt pTilt_mem integrable_xOwn integrable_xTilt
     ic_pOwn_xOwn ic_pTilt_xTilt
     (fun i s _ => by rw [interimAlloc_pOwn, interimAlloc_pTilt])
     (fun i => by
@@ -330,10 +329,6 @@ example {ι : Type*} [Fintype ι] [DecidableEq ι] (f : ι → ℝ → ℝ) (a b
     (hp : ∀ t i, p t i ∈ Icc (0 : ℝ) 1)
     (hx₁ : ∀ i, Integrable (fun t => x₁ t i) (Measure.pi (valueLaw f a b)))
     (hx₂ : ∀ i, Integrable (fun t => x₂ t i) (Measure.pi (valueLaw f a b)))
-    (hxs₁ : ∀ i, ∀ s ∈ Icc (a i) (b i), Integrable (fun t => x₁ (Function.update t i s) i)
-      (Measure.pi (valueLaw f a b)))
-    (hxs₂ : ∀ i, ∀ s ∈ Icc (a i) (b i), Integrable (fun t => x₂ (Function.update t i s) i)
-      (Measure.pi (valueLaw f a b)))
     (hIC₁ : ∀ i, IsIncentiveCompatibleOn (interimAlloc (Measure.pi (valueLaw f a b)) p i)
       (interimPayment (Measure.pi (valueLaw f a b)) x₁ i) (a i) (b i))
     (hIC₂ : ∀ i, IsIncentiveCompatibleOn (interimAlloc (Measure.pi (valueLaw f a b)) p i)
@@ -344,8 +339,8 @@ example {ι : Type*} [Fintype ι] [DecidableEq ι] (f : ι → ℝ → ℝ) (a b
         (interimPayment (Measure.pi (valueLaw f a b)) x₂ i) (a i)) :
     ∫ t, ∑ i, x₁ t i ∂(Measure.pi (valueLaw f a b)) =
       ∫ t, ∑ i, x₂ t i ∂(Measure.pi (valueLaw f a b)) :=
-  integral_sum_payment_eq_of_interimAlloc_eqOn f a b hab hfc hfpos hf1 hpm hp hpm hp hx₁ hx₂
-    hxs₁ hxs₂ hIC₁ hIC₂ (fun _ _ _ => rfl) hU
+  integral_sum_payment_eq_of_interimAlloc_eqOn f a b hab hfc hfpos hf1 (p₁ := p) hpm hp hx₁ hx₂
+    hIC₁ hIC₂ (fun _ _ _ => rfl) hU
 
 /-! ### Boundary: equal interim assignment without a common lowest-type utility -/
 
@@ -374,7 +369,6 @@ example :
   have h := integral_sum_payment_sub_eq_of_interimAlloc_eqOn unif (fun _ => 0) (fun _ => 1)
     (fun _ => zero_lt_one) (fun _ => continuousOn_const) (fun _ _ _ => zero_lt_one) unif_total
     (p₁ := pOwn) measurable_pTilt (fun t i => pTilt_mem t i) integrable_xOwn integrable_xSub
-    (fun i s _ => integrable_slice_xOwn i s) (fun i s _ => integrable_slice_xSub i s)
     ic_pOwn_xOwn ic_pTilt_xSub (fun i s _ => by rw [interimAlloc_pOwn, interimAlloc_pTilt])
   simp only [hU₁, hU₂, Finset.sum_const, Finset.card_univ, Fintype.card_fin] at h
   intro hEq

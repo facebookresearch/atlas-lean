@@ -1,20 +1,36 @@
 # Exact cherry distribution of unrooted PDA trees
 
-Let $B_n$ be the number of cherries (pairs of leaves adjacent to a common vertex) and $A_n$ the number of pitchforks (subtrees with exactly three leaves) of a random unrooted binary phylogenetic tree with $n$ leaves. Under the **PDA model** the tree is uniform over all $(2n-5)!!$ unrooted trees. The Yule–Harding–Kingman model, in which the tree is grown by attaching each new leaf to a uniformly chosen pendant edge, has [its own page](cherry-distribution-of-unrooted-yhk-trees.md).
+Under the **PDA model**, each of the $(2n-5)!!$ [unrooted binary tree classes](../../tree-shape-and-balance/cherries-and-pitchforks-in-random-trees/cherry-distribution/tree-class.md)
+on $n\ge 4$ labelled leaves has the same probability. Write $B_n$ for the
+[number of cherries](../../tree-shape-and-balance/cherries-and-pitchforks-in-random-trees/cherry-distribution/cherry-count.md),
+pairs of leaves with a common neighbour, and $\sigma_n(k)$ for the
+[probability](../../tree-shape-and-balance/cherries-and-pitchforks-in-random-trees/cherry-distribution/uniform-prob.md)
+that $B_n=k$.
 
-**Theorem (PDA).** For $n\ge4$ and $1<k<n$,
+The [PDA recursion](../../tree-shape-and-random-phylogenies/unrooted-cherry-distribution/uniform-prob-cherry-count-succ.md)
+relates $\sigma_{n+1}(k)$ to $\sigma_n(k)$ and $\sigma_n(k-1)$ for $1<k<n$.
+The distinction is where the new leaf attaches. Subdividing a pendant edge of a
+leaf outside a cherry creates a cherry. On a cherry's pendant edge the new cherry
+replaces the old one, and on an interior edge the cherries do not change.
+PDA gives all $2n-3$ edges equal weight, whereas the
+[Yule–Harding–Kingman model](cherry-distribution-of-unrooted-yhk-trees.md) uses only pendant edges.
 
-$$\mathbb{P}(B_{n+1}=k)=\frac{n+2k-3}{2n-3}\,\mathbb{P}(B_n=k)+\frac{n-2k+2}{2n-3}\,\mathbb{P}(B_n=k-1),$$
+For a fixed $n$, the [closed form](../../tree-shape-and-balance/cherries-and-pitchforks-in-random-trees/cherry-distribution/uniform-prob-cherry-count-eq.md)
+gives the masses for $2\le k\le n/2$. The
+[strict log-concavity result](../../tree-shape-and-random-phylogenies/unrooted-cherry-distribution/uniform-prob-cherry-count-strict-log-con.md)
+compares each such mass with its neighbours. For $n>8$ the
+[mode result](../../tree-shape-and-random-phylogenies/unrooted-cherry-distribution/uniform-prob-cherry-count-mode.md)
+describes the increase for $2\le k\le\nabla(n)$ and the decrease for
+$\nabla(n)\le k\le n/2$, comparing $k$ with $k-1$ on the way up and with
+$k+1$ on the way down, where $\nabla(n)=\lceil n/4\rceil$
+(Theorem 7; the source prints the first range as $2\le k<\nabla(n)$, but its ratio $\sigma_n(t-1)/\sigma_n(t)$ is increasing and equals $1$ only at the non-integer $t=(n+1)(n+2)/(2(2n-1))$, whose integer part is $\nabla(n)$).
 
-and the [closed form](../../tree-shape-and-balance/cherries-and-pitchforks-in-random-trees/cherry-distribution/uniform-prob-cherry-count-eq.md), the
-[mean](../../tree-shape-and-balance/cherries-and-pitchforks-in-random-trees/cherry-distribution/cherry-mean-eq.md) and the [variance](../../tree-shape-and-balance/cherries-and-pitchforks-in-random-trees/cherry-distribution/cherry-variance-eq.md) of $B_n$ have
-pages of their own. For the pitchforks, $\mathbb{E}_{\mathrm{PDA}}(A_n)=\dfrac{n(n-1)(n-2)}{2(2n-5)(2n-7)}$ for $n\ge6$.
-
-**Theorem (log-concavity).** For $n\ge4$ and $2\le k\le n/2$ the unrooted PDA cherry probability mass function $\sigma_n(k)=\mathbb{P}_{\mathrm{PDA}}(B_n=k)$ is strictly log-concave: $\sigma_n(k)^2>\sigma_n(k-1)\sigma_n(k+1)$. For $n>8$, with $\nabla(n)=\lceil n/4\rceil$, $\sigma_n(k-1)<\sigma_n(k)$ for $2\le k\le\nabla(n)$ and $\sigma_n(k)>\sigma_n(k+1)$ for $\nabla(n)\le k\le n/2$, so $\nabla(n)$ is the unique mode (Theorem 7; the source prints the first range as $2\le k<\nabla(n)$, but its ratio $\sigma_n(t-1)/\sigma_n(t)$ is increasing and equals $1$ only at the non-integer $t=(n+1)(n+2)/(2(2n-1))$, whose integer part is $\nabla(n)$).
-
-## Expansion
-
-An unrooted tree on $n+1$ leaves arises from one on $n$ leaves by subdividing one of its $2n-3$ edges and attaching the new leaf. Attaching to a pendant edge of a cherry leaf keeps the cherry count; attaching to a pendant edge of a non-cherry leaf creates a cherry; attaching to an interior edge keeps it. Counting edges of each kind ($2k$ cherry pendant edges, $n-2k$ other pendant edges, $n-3$ interior edges) gives the PDA recursion, where all $2n-3$ edges are equally likely. The closed form solves that recursion, and log-concavity follows from it by induction; the joint recursions for $(A_n,B_n)$ give the pitchfork moments.
+The [mean](../../tree-shape-and-balance/cherries-and-pitchforks-in-random-trees/cherry-distribution/cherry-mean-eq.md)
+and [variance](../../tree-shape-and-balance/cherries-and-pitchforks-in-random-trees/cherry-distribution/cherry-variance-eq.md)
+summarise the distribution of $B_n$. A [pitchfork](../../tree-shape-and-random-phylogenies/unrooted-cherry-distribution/pitchfork-count.md)
+consists of a cherry and a third leaf attached to the neighbouring vertex.
+For $n\ge 6$ the [pitchfork mean](../../tree-shape-and-random-phylogenies/unrooted-cherry-distribution/pitchfork-mean-eq.md)
+gives the expected number of these three-leaf subtrees under the same uniform law.
 
 ## Sources
 

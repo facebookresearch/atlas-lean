@@ -11,6 +11,7 @@ module
 
 public import MathlibExt.Algebra.Homology.HomologicalComplex.SplitHomology
 public import Mathlib.CategoryTheory.Preadditive.Biproducts
+import MathlibExt.Algebra.Homology.HomologicalComplex.SplittingProjection
 
 /-!
 # Degree decompositions of split complexes
@@ -61,37 +62,15 @@ a right inverse to the quotient: tᵢ ≫ πᵢ = 1_{Hᵢ}.
 @[reassoc]
 theorem Splitting.homologyCycleSection_homologyπ (s : Splitting K) (i : ι)
     [K.HasHomology i] : s.homologyCycleSection i ≫ K.homologyπ i = 𝟙 (K.homology i) := by
-  have hd : K.d (c.prev i) i ≫ s.cyclesRetraction i ≫ K.homologyπ i = 0 := by
-    calc
-      _ = (K.toCycles (c.prev i) i ≫ K.iCycles i) ≫ s.cyclesRetraction i ≫ K.homologyπ i := by
-        exact congrArg (fun f : K.X (c.prev i) ⟶ K.X i =>
-          f ≫ s.cyclesRetraction i ≫ K.homologyπ i) (K.toCycles_i (c.prev i) i).symm
-      _ = K.toCycles (c.prev i) i ≫ (K.iCycles i ≫ s.cyclesRetraction i) ≫ K.homologyπ i := by
-        simp only [Category.assoc]
-      _ = K.toCycles (c.prev i) i ≫ K.homologyπ i := by
-        rw [s.iCycles_cyclesRetraction i, Category.id_comp]
-      _ = 0 := K.toCycles_comp_homologyπ (c.prev i) i
   have hb : prevD i s.normalize.hom ≫ s.cyclesRetraction i ≫ K.homologyπ i = 0 := by
     change (s.normalize.hom i (c.prev i) ≫ K.d (c.prev i) i) ≫
       s.cyclesRetraction i ≫ K.homologyπ i = 0
-    simp only [Category.assoc, hd, comp_zero]
+    rw [Category.assoc, ← K.toCycles_i (c.prev i) i, Category.assoc,
+      s.iCycles_cyclesRetraction_assoc, K.toCycles_comp_homologyπ, comp_zero]
   apply (cancel_epi (K.homologyπ i)).1
-  calc
-    K.homologyπ i ≫ (s.homologyCycleSection i ≫ K.homologyπ i) =
-        (K.homologyπ i ≫ s.homologyInclusionComponent i) ≫
-          s.cyclesRetraction i ≫ K.homologyπ i := by
-      simp only [homologyCycleSection, Category.assoc]
-    _ = (K.iCycles i ≫ (𝟙 (K.X i) - prevD i s.normalize.hom)) ≫
-          s.cyclesRetraction i ≫ K.homologyπ i := by
-      rw [s.homologyπ_homologyInclusionComponent i]
-    _ = K.iCycles i ≫ s.cyclesRetraction i ≫ K.homologyπ i -
-          K.iCycles i ≫ (prevD i s.normalize.hom ≫ s.cyclesRetraction i ≫ K.homologyπ i) := by
-      simp only [Category.assoc, Preadditive.comp_sub, Preadditive.sub_comp,
-        Category.id_comp]
-    _ = K.homologyπ i := by
-      rw [hb, comp_zero, sub_zero, ← Category.assoc,
-        s.iCycles_cyclesRetraction i, Category.id_comp]
-    _ = K.homologyπ i ≫ 𝟙 (K.homology i) := (Category.comp_id _).symm
+  rw [homologyCycleSection, Category.assoc, s.homologyπ_homologyInclusionComponent_assoc,
+    Preadditive.sub_comp, Category.id_comp, hb, sub_zero, s.iCycles_cyclesRetraction_assoc,
+    Category.comp_id]
 
 /--
 Let K be a complex of shape c in a preadditive category C, let s be a splitting of K, and
@@ -124,27 +103,9 @@ theorem Splitting.cyclesRetraction_homologyπ_homologyInclusionComponent (s : Sp
     [K.HasHomology i] :
     s.cyclesRetraction i ≫ K.homologyπ i ≫ s.homologyInclusionComponent i =
       𝟙 (K.X i) - (dNext i s.normalize.hom + prevD i s.normalize.hom) := by
-  let a : K.X i ⟶ K.X i := dNext i s.normalize.hom
-  let b : K.X i ⟶ K.X i := prevD i s.normalize.hom
-  have hab : a ≫ b = 0 := by
-    change (K.d i (c.next i) ≫ s.normalize.hom (c.next i) i) ≫
-      (s.normalize.hom i (c.prev i) ≫ K.d (c.prev i) i) = 0
-    calc
-      _ = K.d i (c.next i) ≫
-          (s.normalize.hom (c.next i) i ≫ s.normalize.hom i (c.prev i)) ≫
-            K.d (c.prev i) i := by simp only [Category.assoc]
-      _ = 0 := by
-        rw [s.normalize_hom_comp_hom (c.next i) i (c.prev i)]
-        simp only [zero_comp, comp_zero]
-  calc
-    _ = s.cyclesRetraction i ≫ (K.iCycles i ≫ (𝟙 (K.X i) - b)) := by
-      rw [s.homologyπ_homologyInclusionComponent i]
-    _ = (𝟙 (K.X i) - a) ≫ (𝟙 (K.X i) - b) := by
-      rw [← Category.assoc, s.cyclesRetraction_iCycles i]
-    _ = 𝟙 (K.X i) - (a + b) := by
-      simp only [Preadditive.sub_comp, Preadditive.comp_sub,
-        Category.id_comp, Category.comp_id, hab]
-      abel
+  rw [s.homologyπ_homologyInclusionComponent, s.cyclesRetraction_iCycles_assoc,
+    Preadditive.comp_sub, Category.comp_id, Preadditive.sub_comp, Category.id_comp,
+    s.normalize_dNext_comp_prevD, sub_zero, sub_add_eq_sub_sub]
 
 section KernelCycles
 
@@ -218,18 +179,10 @@ incoming-boundary projector.
 theorem Splitting.boundaryKernelProjection_term :
     s.cyclesRetraction i ≫ s.boundaryKernelProjection i ≫
       kernel.ι (K.homologyπ i) ≫ K.iCycles i = prevD i s.normalize.hom := by
-  calc
-    _ = s.cyclesRetraction i ≫
-        (𝟙 (K.cycles i) - K.homologyπ i ≫ s.homologyCycleSection i) ≫ K.iCycles i := by
-      rw [s.boundaryKernelProjection_ι_assoc i]
-    _ = s.cyclesRetraction i ≫ K.iCycles i -
-          s.cyclesRetraction i ≫ K.homologyπ i ≫ s.homologyInclusionComponent i := by
-      simp only [Preadditive.comp_sub, Preadditive.sub_comp, Category.id_comp,
-        Category.assoc, s.homologyCycleSection_iCycles i]
-    _ = (𝟙 (K.X i) - dNext i s.normalize.hom) -
-          (𝟙 (K.X i) - (dNext i s.normalize.hom + prevD i s.normalize.hom)) := by
-      rw [s.cyclesRetraction_iCycles i, s.cyclesRetraction_homologyπ_homologyInclusionComponent i]
-    _ = prevD i s.normalize.hom := by abel
+  rw [s.boundaryKernelProjection_ι_assoc, Preadditive.sub_comp, Category.id_comp,
+    Category.assoc, s.homologyCycleSection_iCycles, Preadditive.comp_sub,
+    s.cyclesRetraction_iCycles, s.cyclesRetraction_homologyπ_homologyInclusionComponent,
+    sub_add_eq_sub_sub, sub_sub_cancel]
 
 /--
 Let K be a complex of shape c in a preadditive category C, let s be a splitting, and assume
@@ -305,8 +258,7 @@ theorem Splitting.cyclesBoundaryHomologyIso_hom_fst :
     letI := s.hasBoundaryHomologyBiproduct i
     (s.cyclesBoundaryHomologyIso i).hom ≫ biprod.fst = s.boundaryKernelProjection i := by
   let := s.hasBoundaryHomologyBiproduct i
-  dsimp only [cyclesBoundaryHomologyIso, biprod.uniqueUpToIso, cyclesBoundaryHomologyBicone]
-  simp only [biprod.lift_fst]
+  exact biprod.lift_fst _ _
 
 /--
 Let K be a complex of shape c in a preadditive category C, let s be a splitting of K, and
@@ -320,8 +272,7 @@ theorem Splitting.cyclesBoundaryHomologyIso_hom_snd :
     letI := s.hasBoundaryHomologyBiproduct i
     (s.cyclesBoundaryHomologyIso i).hom ≫ biprod.snd = K.homologyπ i := by
   let := s.hasBoundaryHomologyBiproduct i
-  dsimp only [cyclesBoundaryHomologyIso, biprod.uniqueUpToIso, cyclesBoundaryHomologyBicone]
-  simp only [biprod.lift_snd]
+  exact biprod.lift_snd _ _
 
 /--
 Let K be a complex of shape c in a preadditive category C, let s be a splitting of K, and
@@ -335,8 +286,7 @@ theorem Splitting.cyclesBoundaryHomologyIso_inl_inv :
     letI := s.hasBoundaryHomologyBiproduct i
     biprod.inl ≫ (s.cyclesBoundaryHomologyIso i).inv = kernel.ι (K.homologyπ i) := by
   let := s.hasBoundaryHomologyBiproduct i
-  dsimp only [cyclesBoundaryHomologyIso, biprod.uniqueUpToIso, cyclesBoundaryHomologyBicone]
-  simp only [biprod.inl_desc]
+  exact biprod.inl_desc _ _
 
 /--
 Let K be a complex of shape c in a preadditive category C, let s be a splitting of K, and
@@ -351,8 +301,7 @@ theorem Splitting.cyclesBoundaryHomologyIso_inr_inv :
     letI := s.hasBoundaryHomologyBiproduct i
     biprod.inr ≫ (s.cyclesBoundaryHomologyIso i).inv = s.homologyCycleSection i := by
   let := s.hasBoundaryHomologyBiproduct i
-  dsimp only [cyclesBoundaryHomologyIso, biprod.uniqueUpToIso, cyclesBoundaryHomologyBicone]
-  simp only [biprod.inr_desc]
+  exact biprod.inr_desc _ _
 
 end KernelCycles
 
@@ -504,8 +453,7 @@ theorem Splitting.termCyclesOutgoingIso_hom_fst :
     letI := s.hasCyclesOutgoingBiproduct i
     (s.termCyclesOutgoingIso i).hom ≫ biprod.fst = s.cyclesRetraction i := by
   let := s.hasCyclesOutgoingBiproduct i
-  dsimp only [termCyclesOutgoingIso, biprod.uniqueUpToIso, termCyclesOutgoingBicone]
-  simp only [biprod.lift_fst]
+  exact biprod.lift_fst _ _
 
 /--
 Let K be a complex of shape c in a preadditive category C, let s be a splitting of K, and
@@ -519,8 +467,7 @@ theorem Splitting.termCyclesOutgoingIso_hom_snd :
     letI := s.hasCyclesOutgoingBiproduct i
     (s.termCyclesOutgoingIso i).hom ≫ biprod.snd = cokernel.π (K.iCycles i) := by
   let := s.hasCyclesOutgoingBiproduct i
-  dsimp only [termCyclesOutgoingIso, biprod.uniqueUpToIso, termCyclesOutgoingBicone]
-  simp only [biprod.lift_snd]
+  exact biprod.lift_snd _ _
 
 /--
 Let K be a complex of shape c in a preadditive category C, let s be a splitting of K, and
@@ -534,8 +481,7 @@ theorem Splitting.termCyclesOutgoingIso_inl_inv :
     letI := s.hasCyclesOutgoingBiproduct i
     biprod.inl ≫ (s.termCyclesOutgoingIso i).inv = K.iCycles i := by
   let := s.hasCyclesOutgoingBiproduct i
-  dsimp only [termCyclesOutgoingIso, biprod.uniqueUpToIso, termCyclesOutgoingBicone]
-  simp only [biprod.inl_desc]
+  exact biprod.inl_desc _ _
 
 /--
 Let K be a complex of shape c in a preadditive category C, let s be a splitting of K, and
@@ -550,8 +496,7 @@ theorem Splitting.termCyclesOutgoingIso_inr_inv :
     letI := s.hasCyclesOutgoingBiproduct i
     biprod.inr ≫ (s.termCyclesOutgoingIso i).inv = s.outgoingCokernelSection i := by
   let := s.hasCyclesOutgoingBiproduct i
-  dsimp only [termCyclesOutgoingIso, biprod.uniqueUpToIso, termCyclesOutgoingBicone]
-  simp only [biprod.inr_desc]
+  exact biprod.inr_desc _ _
 
 end CokernelTerm
 
@@ -612,9 +557,6 @@ theorem Splitting.degreeDecompositionIso_hom_boundary :
     letI := s.hasDegreeDecompositionBiproduct i
     (s.degreeDecompositionIso i).hom ≫ biprod.fst ≫ biprod.fst =
       s.cyclesRetraction i ≫ s.boundaryKernelProjection i := by
-  let := s.hasBoundaryHomologyBiproduct i
-  let := s.hasCyclesOutgoingBiproduct i
-  let := s.hasDegreeDecompositionBiproduct i
   simp only [degreeDecompositionIso, Iso.trans_hom, biprod.mapIso_hom,
     Category.assoc, biprod.map_fst_assoc, cyclesBoundaryHomologyIso_hom_fst,
     termCyclesOutgoingIso_hom_fst_assoc]
@@ -633,9 +575,6 @@ theorem Splitting.degreeDecompositionIso_hom_homology :
     letI := s.hasDegreeDecompositionBiproduct i
     (s.degreeDecompositionIso i).hom ≫ biprod.fst ≫ biprod.snd =
       s.cyclesRetraction i ≫ K.homologyπ i := by
-  let := s.hasBoundaryHomologyBiproduct i
-  let := s.hasCyclesOutgoingBiproduct i
-  let := s.hasDegreeDecompositionBiproduct i
   simp only [degreeDecompositionIso, Iso.trans_hom, biprod.mapIso_hom,
     Category.assoc, biprod.map_fst_assoc, cyclesBoundaryHomologyIso_hom_snd,
     termCyclesOutgoingIso_hom_fst_assoc]
@@ -652,9 +591,6 @@ theorem Splitting.degreeDecompositionIso_hom_outgoing :
     letI := s.hasBoundaryHomologyBiproduct i
     letI := s.hasDegreeDecompositionBiproduct i
     (s.degreeDecompositionIso i).hom ≫ biprod.snd = cokernel.π (K.iCycles i) := by
-  let := s.hasBoundaryHomologyBiproduct i
-  let := s.hasCyclesOutgoingBiproduct i
-  let := s.hasDegreeDecompositionBiproduct i
   simp only [degreeDecompositionIso, Iso.trans_hom, biprod.mapIso_hom,
     Category.assoc, biprod.map_snd, Iso.refl_hom, Category.comp_id,
     termCyclesOutgoingIso_hom_snd]
@@ -673,9 +609,6 @@ theorem Splitting.degreeDecompositionIso_boundary_inv :
     letI := s.hasDegreeDecompositionBiproduct i
     biprod.inl ≫ biprod.inl ≫ (s.degreeDecompositionIso i).inv =
       kernel.ι (K.homologyπ i) ≫ K.iCycles i := by
-  let := s.hasBoundaryHomologyBiproduct i
-  let := s.hasCyclesOutgoingBiproduct i
-  let := s.hasDegreeDecompositionBiproduct i
   simp only [degreeDecompositionIso, Iso.trans_inv, biprod.mapIso_inv,
     biprod.inl_map_assoc, cyclesBoundaryHomologyIso_inl_inv_assoc,
     termCyclesOutgoingIso_inl_inv]
@@ -695,9 +628,6 @@ theorem Splitting.degreeDecompositionIso_homology_inv :
     letI := s.hasDegreeDecompositionBiproduct i
     biprod.inr ≫ biprod.inl ≫ (s.degreeDecompositionIso i).inv =
       s.homologyInclusionComponent i := by
-  let := s.hasBoundaryHomologyBiproduct i
-  let := s.hasCyclesOutgoingBiproduct i
-  let := s.hasDegreeDecompositionBiproduct i
   simp only [degreeDecompositionIso, Iso.trans_inv, biprod.mapIso_inv,
     biprod.inl_map_assoc, cyclesBoundaryHomologyIso_inr_inv_assoc,
     termCyclesOutgoingIso_inl_inv, homologyCycleSection_iCycles]
@@ -716,9 +646,6 @@ theorem Splitting.degreeDecompositionIso_outgoing_inv :
     letI := s.hasBoundaryHomologyBiproduct i
     letI := s.hasDegreeDecompositionBiproduct i
     biprod.inr ≫ (s.degreeDecompositionIso i).inv = s.outgoingCokernelSection i := by
-  let := s.hasBoundaryHomologyBiproduct i
-  let := s.hasCyclesOutgoingBiproduct i
-  let := s.hasDegreeDecompositionBiproduct i
   simp only [degreeDecompositionIso, Iso.trans_inv, biprod.mapIso_inv,
     biprod.inr_map_assoc, Iso.refl_inv, Category.id_comp,
     termCyclesOutgoingIso_inr_inv]

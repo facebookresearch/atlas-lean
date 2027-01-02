@@ -27,18 +27,24 @@ $$
 - [Characteristic polynomial of an operator](../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-traces-and-newton-identities/characteristic-polynomials-and-the-cayley-hamilt/characteristic-polynomial/characteristic-polynomial.md): algebraic multiplicity counts a root of this polynomial.
 - [Geometric multiplicities of matrix products AB and BA agree](../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-of-the-products-ab-and-ba/nonzero-eigenvalues-of-ab-and-ba/finrank-eigenspace-mul-eq-3.md): geometric multiplicity as an eigenspace dimension.
 - [The operator norm is submultiplicative](../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/operator-norm-submultiplicative.md): the induced operator norm in the perturbation hypothesis.
+- [Lebesgue integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md): integrability of $t \mapsto \|B(t)\|$ on $[0,\infty)$.
 
 ## Proof depends on
 
+- [Shift invariance of the principal matrix solution of a periodic linear system](principal-matrix-solution-of-a-periodic-system-is-shift-invariant.md): the identity $\Pi(t+T,s+T)=\Pi(t,s)$.
 - [Floquet's theorem](floquet-s-theorem.md): the principal matrix solution is a periodic factor times $\exp((t - t_0) Q(t_0))$.
+- [Floquet transformation to a constant-coefficient system](floquet-transformation-to-a-constant-coefficient-system.md): invertibility of the periodic factor $P(t,t_0)$.
 - [Variation of constants for time-varying linear systems](../linear-systems-and-fundamental-matrices/variation-of-parameters-time-varying.md): the perturbation $B(t) x(t)$ treated as a forcing term.
 - [Gronwall inequality in integral form](../existence-and-uniqueness-of-solutions/gronwall-inequality/gronwall-inequality-integral-form.md)
+- [Generalized Gronwall inequality](../existence-and-uniqueness-of-solutions/picard-iteration/generalized-gronwall-inequality.md): Gronwall's inequality with a variable integrable coefficient.
 - [Uniform bound for a stable matrix exponential](uniform-bound-for-stable-matrix-exponential.md)
 - [Boundedness of linear systems under integrable perturbations](boundedness-under-integrable-perturbations.md)
 
 ## Expansion
 
 Attach Teschl's constant-coefficient boundedness estimate (3.43) and the integrable-perturbation estimate of Theorem 3.23 used for Corollary 3.25.
+
+- A bound on $\|\Pi(t,s)\|$ uniform in both times $t \ge s \ge 0$.
 
 ## Sources
 

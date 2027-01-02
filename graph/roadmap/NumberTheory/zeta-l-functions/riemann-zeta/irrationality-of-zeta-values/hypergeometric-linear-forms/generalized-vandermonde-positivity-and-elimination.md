@@ -25,6 +25,7 @@ eliminates $\zeta(i_1), \dots, \zeta(i_{\delta - 1})$ while satisfying $\lim_{n 
 - [The zeta series at integers $k \ge 2$](../zeta-series-at-integers.md)
 - [Fischler–Sprang–Zudilin shifted Hurwitz-zeta linear forms and denominators](fsz-shifted-hurwitz-linear-forms.md)
 - [Uniform asymptotics for Fischler–Sprang–Zudilin shifted linear forms](fsz-uniform-asymptotics.md)
+- [Distribution of Hurwitz zeta values at integer arguments](../hurwitz-zeta-distribution.md)
 - [Prime-number-theorem asymptotic for $\operatorname{lcm}(1, \dots, n)$](../../../../diophantine-approximation/transcendence-irrationality/irrationality-criteria-and-denominators/log-lcm-upto-asymptotic.md)
 
 ## Proof route

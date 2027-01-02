@@ -15,17 +15,20 @@ Both sums are indexed by integers. Only the numerator for $x_{n+3}$ has the sepa
 - [Initial cluster of the ambient field](../../seed-mutation-and-the-laurent-phenomenon/initial-cluster.md)
 - [Rank-two exchange recurrence](../rank-two-seq.md), for the exchange relation in the initial variables.
 - [Laurent polynomials in the initial cluster](../../seed-mutation-and-the-laurent-phenomenon/laurent-subalgebra.md)
-- [Pascal's rule for binomial coefficients](../../../../NumberTheory/linear-recurrences/fibonacci-lucas-numbers/binomial-sums-of-fibonacci-and-lucas-numbers/choose-succ-int.md), for the ordinary binomial coefficients.
+- [The auxiliary sequence in affine rank two](the-auxiliary-sequence-in-affine-rank-two.md) for the sequence $s_n$.
+- [Number of fixed-cardinality subsets](../../../../SetTheory/finite-sets/card-powerset-card.md) for the ordinary binomial coefficients.
 
 ## Proof depends on
 
-- [Laurent expansions indexed by nonconsecutive subsets](nonconsecutive-subsets.md), for the coupled recurrences (11)–(12) in the proof of the subset formula. They express $x_1x_{n+3}$ using $s_n,x_{n+2}$ and $x_2s_n$ using $x_{n+2},s_{n-1}$.
-- [Pascal's rule for binomial coefficients](../../../../NumberTheory/linear-recurrences/fibonacci-lucas-numbers/binomial-sums-of-fibonacci-and-lucas-numbers/choose-succ-int.md), in §4, pp. 3–4: shifting $r$ by one gives the adjacent binomials in the cluster-variable numerator; shifting $q$ by one gives the adjacent binomials in the $s_n$ numerator.
-- [Well-founded induction](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/well-founded-induction.md), for the induction in §4, starting from $s_0=1$ and $x_3=(1+x_2^2)/x_1$.
+- [Coupled recurrences in affine rank two](coupled-recurrences-in-affine-rank-two.md)
+- [Pascal's rule for binomial coefficients](../../../../NumberTheory/linear-recurrences/fibonacci-lucas-numbers/binomial-sums-of-fibonacci-and-lucas-numbers/choose-succ-int.md), for the identity relating adjacent binomial coefficients.
+- [Well-founded induction](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/well-founded-induction.md), for induction on $n$.
 
 ## Expansion
 
-Formalize (7) and (8) with natural-number indices. Retain the separate top power of $x_2$ in (7), including when $n=0$.
+Prove the coupled recurrences for $n\ge1$, with initial values $s_0=1$ and $x_3=(1+x_2^2)/x_1$:
+
+$$x_1x_{n+3}=s_n+x_2x_{n+2},\qquad x_2s_n=x_{n+2}+x_1s_{n-1}.$$
 
 ## Related results
 

@@ -123,75 +123,18 @@ Source: defined here for the transposition decomposition. -/
   transpositions f - siblings f
 
 private lemma loop_set {V} (f : V → V) (s : Finset V) :
-    (∀ x ∈ s, loopAt f x) ↔ outside f s ∧ ∀ x ∈ s, f x = x := by
-  constructor
-  · intro h
-    refine ⟨?_, fun x hx ↦ (h x hx).1⟩
-    intro z hz e
-    exact hz (((h _ e).2 z rfl).symm ▸ e)
-  · rintro ⟨h, F⟩ x hx
-    refine ⟨F x hx, fun z e ↦ ?_⟩
-    by_cases hz : z ∈ s
-    · exact (F z hz).symm.trans e
-    · exact (h z hz (e ▸ hx)).elim
+    (∀ x ∈ s, loopAt f x) ↔ outside f s ∧ ∀ x ∈ s, f x = x := by grind
 
 private lemma commute_pair {V} [DecidableEq V] (f : V → V) {a b : V} (ne : a ≠ b) :
     commutes f {a, b} ↔ outside f {a, b} ∧ f b = swap a b (f a) := by
-  have eq : commutes f {a, b} ↔ ∀ z, f (swap a b z) = swap a b (f z) := by
-    constructor
-    · intro h
-      exact h a (by simp) b (by simp)
-    · intro h x hx y hy
-      change ∀ z, f (swap a b z) = swap a b (f z) at h
-      simp only [mem_insert, mem_singleton] at hx hy
-      rcases hx with rfl | rfl <;> rcases hy with rfl | rfl <;>
-          first | simp | exact h | simpa only [swap_comm y x] using h
+  have eq : commutes f {a, b} ↔ ∀ z, f (swap a b z) = swap a b (f z) := by grind
   rw [eq]
-  constructor
-  · intro h
-    refine ⟨?_, by simpa only [swap_apply_left] using h a⟩
-    intro z hz bad
-    simp only [mem_insert, mem_singleton, not_or] at hz bad
-    have e := h z
-    rw [swap_apply_of_ne_of_ne hz.1 hz.2] at e
-    rcases bad with ha | hb <;> simp_all [swap_apply_left, swap_apply_right]
-  · rintro ⟨o, h⟩ z
-    by_cases za : z = a
-    · subst z
-      simpa only [swap_apply_left] using h
-    · by_cases zb : z = b
-      · subst z
-        rw [swap_apply_right, h, swap_apply_self]
-      · have v := o z (by simp [za, zb])
-        simp only [mem_insert, mem_singleton, not_or] at v
-        rw [swap_apply_of_ne_of_ne za zb, swap_apply_of_ne_of_ne v.1 v.2]
+  grind
 
 private lemma types {V} [DecidableEq V] (f : V → V) {s : Finset V} (hs : s.card = 2) :
     commutes f s ↔ sibling f s ∨ (∀ x ∈ s, loopAt f x) ∨ twoAt f s := by
   obtain ⟨a, b, ne, rfl⟩ := card_eq_two.mp hs
-  rw [commute_pair f ne, loop_set]
-  let s : Finset V := {a, b}
-  have sb : sibling f s ↔ outside f s ∧ f a ∉ s ∧ f b = f a := by
-    constructor
-    · rintro ⟨h, c⟩
-      exact ⟨fun z _ ↦ h z, h a, c b (by simp [s]) a (by simp [s])⟩
-    · rintro ⟨o, ha, hb⟩
-      constructor
-      · intro z
-        by_cases hz : z ∈ s
-        · rcases mem_insert.mp hz with rfl | hh
-          · exact ha
-          · obtain rfl := mem_singleton.mp hh
-            simpa [hb] using ha
-        · exact o z hz
-      · intro x hx y hy
-        simp only [s, mem_insert, mem_singleton] at hx hy
-        rcases hx with rfl | rfl <;> rcases hy with rfl | rfl <;> simp [hb]
-  change _ ↔ sibling f s ∨ _
-  rw [sb]
-  simp only [s, mem_insert, mem_singleton, twoAt] at *
-  by_cases A : f a = a <;> by_cases B :
-      f a = b <;> simp_all [swap_apply_of_ne_of_ne, swap_apply_left, swap_apply_right]
+  rw [commute_pair f ne]
   grind
 
 private lemma exclusive {V} (f : V → V) {s : Finset V} (hs : s.card = 2) :
@@ -222,25 +165,10 @@ public theorem swap_iff {V : Type*} [DecidableEq V] (f : V → V) {a b : V} (ne 
       (∀ z, z ≠ a → z ≠ b → f z ≠ a ∧ f z ≠ b) ∧
       ((f a = f b ∧ f a ≠ a ∧ f a ≠ b) ∨ (f a = a ∧ f b = b) ∨ (f a = b ∧ f b = a)) := by
   have e : commutes f {a, b} ↔ Function.Commute f (Equiv.swap a b) := by
-    constructor
-    · intro h
-      exact h a (by simp) b (by simp)
-    · intro h x hx y hy
-      change ∀ z, f (swap a b z) = swap a b (f z) at h
-      simp only [mem_insert, mem_singleton] at hx hy
-      rcases hx with rfl | rfl <;> rcases hy with rfl | rfl
-      all_goals first | simp | exact h | simpa only [swap_comm y x] using h
+    change _ ↔ ∀ z, f (swap a b z) = swap a b (f z)
+    grind
   rw [← e, commute_pair f ne]
-  have o : outside f {a, b} ↔ ∀ z, z ≠ a → z ≠ b → f z ≠ a ∧ f z ≠ b := by
-    simp only [outside, mem_insert, mem_singleton, not_or, and_imp]
-  rw [o]
-  apply and_congr_right
-  intro _
-  by_cases x : f a = a
-  · simp [x, ne, eq_comm]
-  by_cases y : f a = b
-  · simp [y, Ne.symm ne, eq_comm]
-  · simp [x, y, swap_apply_of_ne_of_ne x y, eq_comm]
+  by_cases x : f a = a <;> by_cases y : f a = b <;> grind
 
 -- Every commuting transposition either exchanges sibling leaves, exchanges two isolated fixed
 -- points, or acts within a single bare two-cycle component.
@@ -253,10 +181,7 @@ public theorem decomposition {V} [Fintype V] [DecidableEq V] (f : V → V) :
     transpositions f = siblings f + (bareLoops f).choose 2 + bareTwos f := by
   classical
   let L := univ.filter (loopAt f)
-  have eq : (pairs V).filter (fun s ↦ ∀ x ∈ s, loopAt f x) = L.powersetCard 2 := by
-    ext s
-    simp [pairs, L, Finset.subset_iff]
-    tauto
+  have eq : (pairs V).filter (fun s ↦ ∀ x ∈ s, loopAt f x) = L.powersetCard 2 := by grind
   have e (s) (h : s ∈ pairs V) : (if commutes f s then 1 else (0 : ℕ)) =
       (if sibling f s then 1 else 0) + (if ∀ x ∈ s, loopAt f x then 1 else 0) +
       (if twoAt f s then 1 else 0) := by
@@ -361,16 +286,7 @@ private lemma count_leaf {V M} [Fintype V] [DecidableEq V] [Fintype M]
       let i (k : M) : out s := ⟨f (onto k).choose, av _⟩
       exact ⟨i, fun z _ ↦ av z, fun x ↦ co x (onto (c x)).choose (onto _).choose_spec.symm⟩
     · rintro ⟨i, o, h⟩
-      constructor
-      · intro z
-        by_cases hz : z ∈ s
-        · rw [show f z = g i ⟨z, hz⟩ from h ⟨z, hz⟩]
-          exact (i _).2
-        · exact o z hz
-      · intro x y eq
-        rw [h x, h y]
-        dsimp [g]
-        rw [eq]
+      exact ⟨fun z ↦ if hz : z ∈ s then h ⟨z, hz⟩ ▸ (i _).2 else o z hz, by aesop⟩
   rw [sum_marks s g inj P ok (fun _ ↦ 1)]
   simp only [sum_const, card_univ, nsmul_eq_mul, mul_one, Fintype.card_fun, out_card, Nat.cast_id]
   rw [pow_add, mul_comm]
@@ -397,46 +313,21 @@ private lemma leaf_two {V} [Fintype V] [DecidableEq V] {s t : Finset V} (hs : s.
     · exact ⟨⟨a, mem_union_left _ ha⟩, by simp [c, ha]⟩
   have eq (f : V → V) : sibling f s ∧ sibling f t ↔ (∀ z, f z ∉ s ∪ t) ∧ ∀ x y :
       ↥(s ∪ t), c x = c y → f x = f y := by
-    constructor
-    · rintro ⟨⟨ls, cs⟩, lt, ct⟩
-      refine ⟨fun z ↦ by simp [ls z, lt z], ?_⟩
-      intro x y h
-      have e : x.val ∈ s ↔ y.val ∈ s := by
-        simpa [c] using h
-      by_cases a : x.val ∈ s
-      · exact cs x a y (e.mp a)
-      · exact ct x ((mem_union.mp x.2).resolve_left a) y ((mem_union.mp y.2).resolve_left
-            (mt e.mpr a))
-    · rintro ⟨h, H⟩
-      refine ⟨⟨fun z m ↦ h z (mem_union_left _ m), fun x hx y hy ↦ H ⟨x, mem_union_left _ hx⟩ ⟨y,
-          mem_union_left _ hy⟩ (by simp [c, hx, hy])⟩, fun z m ↦ h z (mem_union_right _ m), ?_⟩
-      intro x hx y hy
-      exact H ⟨x, mem_union_right _ hx⟩ ⟨y, mem_union_right _ hy⟩ (by simp [c, show x ∉ s from
-          fun g ↦ disjoint_left.mp dis g hx, show y ∉ s from fun g ↦ disjoint_left.mp dis g hy])
+    have := disjoint_left.mp dis
+    simp only [Subtype.forall]
+    grind
   simpa using count_leaf (s ∪ t) c onto _ eq
 
 private lemma leaf_overlap {V} [Fintype V] [DecidableEq V] {s t : Finset V} (x : V) (hx : x ∈ s)
     (hy : x ∈ t) : (∑ f, if sibling f s ∧ sibling f t then 1 else (0 : ℕ)) =
     (Fintype.card V - (s ∪ t).card) ^ (Fintype.card V - (s ∪ t).card + 1) := by
-  have e (f : V → V) : sibling f s ∧ sibling f t ↔ sibling f (s ∪ t) := by
-    constructor
-    · rintro ⟨⟨hs, cs⟩, ht, ct⟩
-      refine ⟨fun z ↦ by simp [hs z, ht z], ?_⟩
-      have same (v) (hv : v ∈ s ∪ t) : f v = f x :=
-          (mem_union.mp hv).elim (fun h ↦ cs v h x hx) (fun h ↦ ct v h x hy)
-      exact fun a ha b hb ↦ (same a ha).trans (same b hb).symm
-    · rintro ⟨h, c⟩
-      exact ⟨⟨fun z hs ↦ h z (mem_union_left _ hs), fun a ha b hb ↦ c a (mem_union_left _ ha) b
-          (mem_union_left _ hb)⟩, fun z ht ↦ h z (mem_union_right _ ht), fun a ha b hb ↦
-          c a (mem_union_right _ ha) b (mem_union_right _ hb)⟩
+  have e (f : V → V) : sibling f s ∧ sibling f t ↔ sibling f (s ∪ t) := by grind
   simp_rw [e]
   exact leaf_one _ ⟨x, mem_union_left _ hx⟩
 
 private abbrev nV (V : Type*) [Fintype V] := Fintype.card V
 
 private abbrev Lset {V} [Fintype V] [DecidableEq V] (f : V → V) := univ.filter (loopAt f)
-
-private abbrev Tset {V} [Fintype V] [DecidableEq V] (f : V → V) := (pairs V).filter (twoAt f)
 /-! ## Deletion of isolated components -/
 
 private lemma pair_sum {V : Type*} [Fintype V] [DecidableEq V] (P : Finset V →
@@ -498,29 +389,7 @@ private lemma two_order {V} [Fintype V] [DecidableEq V] (f : V → V) :
   intro y _
   by_cases e : x = y
   · simp [e]
-  have iff : twoAt f {x, y} ↔ singleArrow f x y ∧ singleArrow f y x := by
-    constructor
-    · rintro ⟨o, inside⟩
-      have X := inside x (by simp)
-      have Y := inside y (by simp)
-      simp only [mem_insert, mem_singleton] at X Y
-      have a := X.1.resolve_left X.2
-      have b := Y.1.resolve_right Y.2
-      refine ⟨⟨a, ?_⟩, b, ?_⟩ <;> intro z h <;> by_contra bad
-      · have nz : z ≠ y := fun g ↦ e (b.symm.trans ((g ▸ h) : f y = y))
-        exact o z (by simp [bad, nz]) (by simp [h])
-      · have nz : z ≠ x := fun g ↦ e (((g ▸ h) : f x = x).symm.trans a)
-        exact o z (by simp [bad, nz]) (by simp [h])
-    · rintro ⟨⟨a, aa⟩, b, bb⟩
-      constructor
-      · intro z hz w
-        simp only [mem_insert, mem_singleton, not_or] at hz w
-        exact w.elim (fun v ↦ hz.2 (bb z v)) (fun v ↦ hz.1 (aa z v))
-      · intro z hz
-        rcases mem_insert.mp hz with rfl | v
-        · simp [a, Ne.symm e]
-        · obtain rfl := mem_singleton.mp v
-          simp [b, e]
+  have iff : twoAt f {x, y} ↔ singleArrow f x y ∧ singleArrow f y x := by grind
   simp only [iff]
 
 private lemma split_stats {U V X : Type*} [Fintype U] [Fintype V] [Fintype X] [DecidableEq U]
@@ -603,20 +472,9 @@ private lemma collapse_two {V} [Fintype V] [DecidableEq V] (s : Finset V) (hs : 
     (∑ f, if twoAt f s then F (bareLoops f) (bareTwos f) (siblings f) else 0) = ∑ q :
         out s → out s, F (bareLoops q) (1 + bareTwos q) (siblings q) := by
   obtain ⟨a, b, ne, es⟩ := card_eq_two.mp hs
-  have ma : a ∈ s := es ▸ mem_insert_self ..
-  have mb : b ∈ s := es ▸ mem_insert_of_mem (mem_singleton_self _)
-  let p (x : s) : s := ⟨if x.val = a then b else a, by split_ifs <;> assumption⟩
-  have alt (x : s) : x.val = a ∨ x.val = b := by
-    have v := x.2
-    simpa [es] using v
-  have nf (x : s) : p x ≠ x := by
-    intro h
-    have e := congrArg Subtype.val h
-    change (if x.val = a then b else a) = x.val at e
-    split_ifs at e <;> grind
-  have invol (x : s) : p (p x) = x := by
-    apply Subtype.ext
-    rcases alt x with h | h <;> simp [p, h, Ne.symm ne]
+  let p (x : s) : s := ⟨if x.val = a then b else a, by grind⟩
+  have nf (x : s) : p x ≠ x := by grind
+  have invol (x : s) : p (p x) = x := by grind
   have ff : bareLoops p = 0 ∧ bareTwos p = 1 ∧ siblings p = 0 := by
     refine ⟨by simp [bareLoops, nf], ?_, ?_⟩
     · have un : (univ : Finset s).card = 2 := by
@@ -632,23 +490,7 @@ private lemma collapse_two {V} [Fintype V] [DecidableEq V] (s : Finset V) (hs : 
       have no (x : s) : ¬ leaf p x := fun h ↦ h (p x) (invol x)
       simp only [no, false_and, and_false, ite_false, sum_const_zero] at e
       omega
-  have M (f : V → V) : twoAt f s ↔ mark s (fun z ↦ (p z).val) f := by
-    constructor
-    · rintro ⟨o, g⟩
-      refine ⟨o, ?_⟩
-      intro x
-      obtain ⟨m, n⟩ := g x x.2
-      have ff := alt ⟨f x, m⟩
-      change f x = a ∨ f x = b at ff
-      change f x = if x.val = a then b else a
-      rcases alt x with h | h <;> simp_all [Ne.symm ne]
-    · rintro ⟨o, g⟩
-      refine ⟨o, ?_⟩
-      intro x hx
-      let y : s := ⟨x, hx⟩
-      change f y ∈ s ∧ f y ≠ y.val
-      rw [g y]
-      exact ⟨(p y).2, fun e ↦ nf y (Subtype.ext e)⟩
+  have M (f : V → V) : twoAt f s ↔ mark s (fun z ↦ (p z).val) f := by aesop
   rw [one_mark s _ _ M]
   apply sum_congr rfl
   intro q _
@@ -694,10 +536,7 @@ private lemma peelD {V} [Fintype V] [DecidableEq V] (F : ℕ → ℕ) :
   classical
   have row (f : V → V) : residual f * F (siblings f) = ∑ s ∈ pairs V, ((if ∀ x ∈ s,
       loopAt f x then F (siblings f) else 0) + (if twoAt f s then F (siblings f) else 0)) := by
-    have E : (pairs V).filter (fun s ↦ ∀ x ∈ s, loopAt f x) = (Lset f).powersetCard 2 := by
-      ext s
-      simp [pairs, Finset.subset_iff]
-      tauto
+    have E : (pairs V).filter (fun s ↦ ∀ x ∈ s, loopAt f x) = (Lset f).powersetCard 2 := by grind
     rw [sum_add_distrib, ← sum_filter, ← sum_filter, sum_const, sum_const, nsmul_eq_mul,
       nsmul_eq_mul, E, card_powersetCard]
     unfold residual
@@ -809,9 +648,7 @@ private lemma fac_count (a b : ℕ) (V : Type*) [Fintype V] [DecidableEq V] :
     | succ b ih =>
       rw [facB, pow_succ, mul_comm (2 ^ b) 2, Nat.mul_assoc, mul_sum]
       have row (s) (hs : s ∈ pairs V) : 2 ^ b * facSum (V := out s) 0 b = G (nV V - 2) 0 b := by
-        rw [ih]
-        unfold nV
-        rw [out_card, (mem_powersetCard.mp hs).2]
+        simp_all
       rw [sum_congr rfl row, sum_const, nsmul_eq_mul, nPairs, Nat.cast_id, ← Nat.mul_assoc,
         double_choose]
       unfold G
@@ -822,10 +659,7 @@ private lemma fac_count (a b : ℕ) (V : Type*) [Fintype V] [DecidableEq V] :
       ring
   | succ a ih =>
     rw [facA, mul_sum]
-    have row (x : V) : 2 ^ b * facSum (V := out {x}) a b = G (nV V - 1) a b := by
-      rw [ih]
-      unfold nV
-      rw [out_card, card_singleton]
+    have row (x : V) : 2 ^ b * facSum (V := out {x}) a b = G (nV V - 1) a b := by simp_all
     simp_rw [row]
     rw [sum_const, card_univ, nsmul_eq_mul]
     unfold G
@@ -897,17 +731,7 @@ private lemma c_square (V : Type*) [Fintype V] [DecidableEq V] :
         if Disjoint s t then w else v := ite_eq_right (mem_erase.mp ht).1
     rw [sum_congr rfl drop, ← sum_filter_add_sum_filter_not E (Disjoint s)]
     have disjoint_part : E.filter (Disjoint s) = sᶜ.powersetCard 2 := by
-      ext t
-      simp only [E, K, pairs, mem_filter, mem_erase, mem_powersetCard, subset_univ, true_and,
-        subset_compl_comm, subset_compl_iff_disjoint_right]
-      constructor
-      · tauto
-      · rintro ⟨d, c⟩
-        refine ⟨⟨fun eq ↦ ?_, c⟩, d⟩
-        subst t
-        have := disjoint_self.mp d
-        subst s
-        simp at ss
+      grind [subset_compl_iff_disjoint_left]
     have dcard : (E.filter (Disjoint s)).card = (n - 2).choose 2 := by
       rw [disjoint_part, card_powersetCard, card_compl, ss]
     have total := card_filter_add_card_filter_not (s := E) (Disjoint s)
@@ -958,10 +782,7 @@ private lemma avgCD (n) : average n (fun f ↦ (siblings f : ℝ) * residual f) 
   simp_rw [mul_comm (siblings _ : ℝ), ← Nat.cast_mul]
   rw [← Nat.cast_sum, cd_sum, dTotal]
   simp only [nV, Fintype.card_fin, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_pow]
-  have nz : ((n - 2 : ℕ) : ℝ) ^ (n - 2) ≠ 0 := by
-    by_cases h : n - 2 = 0
-    · simp [h]
-    · positivity
+  have nz : ((n - 2 : ℕ) : ℝ) ^ (n - 2) ≠ 0 := by simp
   field_simp
 /-! ## First-order expansions of the overlap terms -/
 

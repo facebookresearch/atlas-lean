@@ -88,19 +88,27 @@ abbrev class₂ (w : ZMod m → ZMod m) : HTwo m := QuotientAddGroup.mk w
 
 private def rim : OneCocycles m →+ ZMod m := (Pi.evalAddMonoidHom _ none).comp (d₁ m).ker.subtype
 
-variable [NeZero m]
-
 private lemma radial (w : OneCocycles m) (i : ZMod m) :
     w.val (some i) = w.val (some 0) + i * w.val none := by
   have step (j : ZMod m) : w.val (some (j + 1)) = w.val (some j) + w.val none := by
     have h := congrFun w.property j
     change w.val none - w.val (some (j + 1)) + w.val (some j) = 0 at h
     linear_combination -h
-  have h (k : ℕ) : w.val (some (k : ZMod m)) = w.val (some 0) + (k : ZMod m) * w.val none := by
-    induction k with
-    | zero => simp
-    | succ k ih => rw [Nat.cast_succ, step, ih]; ring
-  simpa using h i.val
+  have h (k : ℤ) : w.val (some (k : ZMod m)) = w.val (some 0) + (k : ZMod m) * w.val none := by
+    refine Int.induction_on k ?_ ?_ ?_
+    · simp
+    · intro i ih
+      rw [Int.cast_add, Int.cast_one, step, ih]; ring
+    · intro i ih
+      have hj : (((-(i : ℤ) - 1 : ℤ)) : ZMod m) + 1 = ((-(i : ℤ) : ℤ) : ZMod m) := by
+        push_cast; ring
+      have hc : (((-(i : ℤ) - 1 : ℤ)) : ZMod m) = ((-(i : ℤ) : ℤ) : ZMod m) - 1 := by
+        push_cast; ring
+      have := step (((-(i : ℤ) - 1 : ℤ)) : ZMod m)
+      rw [hj, ih] at this
+      linear_combination -this - w.val none * hc
+  obtain ⟨k, rfl⟩ := ZMod.intCast_surjective i
+  exact h k
 
 @[expose] def standard (t : ZMod m) : OneCocycles m :=
   ⟨fun e => e.elim t (fun i => i * t), by
@@ -122,19 +130,64 @@ private lemma rim_kernel : (toCycles m).range = (rim m).ker := by
       change (w.val (some 0) - 0) = w.val (some i)
       rw [radial m w i, h, mul_zero, add_zero, sub_zero]
 
-/-- **First cohomology of the polygonal attachment.** In the polygon model with $m>0$ sides,
-all the outer edges are identified and the $m$ radial edges remain distinct. With coefficients
-in $\mathbb Z/m$, evaluation of a degree-one cocycle on the outer edge identifies the first
-cohomology group with $\mathbb Z/m$.
+/-- **First cohomology of the polygonal attachment.** In the polygon model all the outer edges
+are identified and the radial edges, one for each element of $\mathbb Z/m$, remain distinct.
+With coefficients in $\mathbb Z/m$, evaluation of a degree-one cocycle on the outer edge
+identifies the first cohomology group with $\mathbb Z/m$. No assumption $m>0$ is needed: for
+$m=0$ the same formulas describe the infinite diagram of `model 0`, with coefficients in
+$\mathbb Z/0=\mathbb Z$. The $m$-gon with $m>0$ sides is the special case treated by Hatcher.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.2, Example 3.9, pp. 208–209. -/
+online edition, §3.2, Example 3.9, pp. 208–209, for the case $m>0$. -/
 def firstCoordinate : HOne m ≃+ ZMod m :=
   (QuotientAddGroup.quotientAddEquivOfEq (rim_kernel m)).trans
     (QuotientAddGroup.quotientKerEquivOfSurjective (rim m) (fun t => ⟨standard m t, rfl⟩))
 
 lemma firstCoordinate_class (w : OneCocycles m) :
     firstCoordinate m (class₁ m w) = w.val none := by rfl
+
+-- The Alexander–Whitney front and back edges of the i-th triangle are its second
+-- and zeroth faces, respectively.
+@[expose] def triangleCup (u v : Edge m → ZMod m) (i : ZMod m) : ZMod m :=
+  u (face m i 2) * v (face m i 0)
+
+/-- **Cup product of two degree-one classes in the polygon model.**
+The ordered triangles of the cyclically identified $m$-gon give a product from two first
+cohomology classes with $\mathbb Z/m$ coefficients to second cohomology. On each triangle
+it multiplies the first cocycle's value on the front radial edge by the second cocycle's value
+on the back outer edge, and takes the class of the resulting two-cochain. No assumption $m>0$
+is needed for the class to depend only on the two degree-one classes; for $m=0$ the same formula
+is the product on the infinite diagram of `model 0`. The $m$-gon with $m>0$ sides is the special
+case treated by Hatcher.
+
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+online edition, §3.2, pp. 206 and 209 (Example 3.9), for the case $m>0$. -/
+def cup (a b : HOne m) : HTwo m :=
+  Quotient.liftOn₂' a b (fun u v : OneCocycles m => class₂ m (triangleCup m u.val v.val)) (by
+    intro u v u' v' hu hv
+    have key : ∀ w w' : OneCocycles m, -w + w' ∈ (toCycles m).range →
+        w'.val none = w.val none := by
+      intro w w' h
+      rw [rim_kernel] at h
+      change -w.val none + w'.val none = 0 at h
+      linear_combination h
+    have eu := key u u' ((QuotientAddGroup.eq (s := (toCycles m).range)).mp (Quotient.sound' hu))
+    have ev := key v v' ((QuotientAddGroup.eq (s := (toCycles m).range)).mp (Quotient.sound' hv))
+    apply (QuotientAddGroup.eq (s := (d₁ m).range)).mpr
+    refine ⟨fun e => e.elim ((u'.val (some 0) - u.val (some 0)) * v.val none) (fun _ => 0),
+      funext fun i => ?_⟩
+    change (u'.val (some 0) - u.val (some 0)) * v.val none - 0 + 0 =
+      -(u.val (some i) * v.val none) + u'.val (some i) * v'.val none
+    rw [radial m u i, radial m u' i, eu, ev]
+    ring)
+
+lemma cup_class (u v : OneCocycles m) :
+    cup m (class₁ m u) (class₁ m v) = class₂ m (triangleCup m u.val v.val) := by rfl
+
+abbrev alpha := class₁ m (standard m 1)
+@[simp] lemma firstCoordinate_alpha : firstCoordinate m (alpha m) = 1 := by rfl
+
+variable [NeZero m]
 
 private def total : (ZMod m → ZMod m) →+ ZMod m :=
   ∑ i : ZMod m, Pi.evalAddMonoidHom _ i
@@ -199,11 +252,6 @@ def secondCoordinate : HTwo m ≃+ ZMod m :=
 lemma secondCoordinate_class (w : ZMod m → ZMod m) : secondCoordinate m (class₂ m w) = ∑ i, w i :=
   total_apply m w
 
--- The Alexander–Whitney front and back edges of the i-th triangle are its second
--- and zeroth faces, respectively.
-@[expose] def triangleCup (u v : Edge m → ZMod m) (i : ZMod m) : ZMod m :=
-  u (face m i 2) * v (face m i 0)
-
 private lemma total_cup (u v : OneCocycles m) :
     (∑ i, triangleCup m u.val v.val i) = (∑ i : ZMod m, i) * u.val none * v.val none := by
   change (∑ i : ZMod m, u.val (some i) * v.val none) = _
@@ -213,26 +261,6 @@ private lemma total_cup (u v : OneCocycles m) :
   simp_rw [add_mul]
   rw [Finset.sum_add_distrib, ← Finset.sum_mul, ← Finset.sum_mul]
   simp [ZMod.card, nsmul_eq_mul, Finset.sum_mul]
-
-/-- **Cup product of two degree-one classes in the polygon model.**
-The ordered triangles of the cyclically identified $m$-gon give a product from two first
-cohomology classes with $\mathbb Z/m$ coefficients to second cohomology. On each triangle
-it multiplies the first cocycle's value on the front radial edge by the second cocycle's value
-on the back outer edge, and takes the class of the resulting two-cochain.
-
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.2, pp. 206 and 209 (Example 3.9). -/
-def cup (a b : HOne m) : HTwo m :=
-  Quotient.liftOn₂' a b (fun u v : OneCocycles m => class₂ m (triangleCup m u.val v.val)) (by
-    intro u v u' v' hu hv
-    have eu := congrArg (firstCoordinate m) (show class₁ m u = class₁ m u' from Quotient.sound' hu)
-    have ev := congrArg (firstCoordinate m) (show class₁ m v = class₁ m v' from Quotient.sound' hv)
-    rw [firstCoordinate_class, firstCoordinate_class] at eu ev
-    apply (secondCoordinate m).injective
-    rw [secondCoordinate_class, secondCoordinate_class, total_cup, total_cup, eu, ev])
-
-lemma cup_class (u v : OneCocycles m) :
-    cup m (class₁ m u) (class₁ m v) = class₂ m (triangleCup m u.val v.val) := by rfl
 
 lemma cup_coordinate (a b : HOne m) : secondCoordinate m (cup m a b) =
     (∑ i : ZMod m, i) * firstCoordinate m a * firstCoordinate m b := by
@@ -261,7 +289,6 @@ private lemma residue_sum : (∑ i : ZMod m, i) =
       rw [show m - 1 = m / 2 * 2 by omega]; ring
     rw [he, Nat.mul_div_cancel _ (by decide), Nat.cast_mul, ZMod.natCast_self, zero_mul]
 
-abbrev alpha := class₁ m (standard m 1)
 abbrev beta := (secondCoordinate m).symm 1
 
 /-- **Cup square in the polygonal model of the degree-m attachment.**
@@ -279,8 +306,6 @@ theorem cup_square : cup m (alpha m) (alpha m) = if Even m then (m / 2) • beta
   change (∑ i : ZMod m, i) * 1 * 1 = _
   rw [mul_one, mul_one, residue_sum]
   split_ifs <;> simp [beta, nsmul_eq_mul]
-
-@[simp] lemma firstCoordinate_alpha : firstCoordinate m (alpha m) = 1 := by rfl
 
 @[simp] lemma secondCoordinate_beta : secondCoordinate m (beta m) = 1 :=
   (secondCoordinate m).apply_symm_apply 1

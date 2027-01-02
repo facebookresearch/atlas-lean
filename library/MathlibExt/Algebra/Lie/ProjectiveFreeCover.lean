@@ -27,6 +27,11 @@ The kernel of p is central, since [u,v]_F = 0 when p(u) = 0.
 Thus L is a Lie retract of an algebra whose underlying module is free.
 Its module basis is δ_x, x ∈ L, and its carrier lies in max(u,v)
 for the independent worlds of R and L.
+
+The carrier, its module structure, freeness and basis need only a
+(not necessarily commutative) ring R and a type L, and the linear
+projection p and its section s need only an R-module L (projective
+for s); the Lie setting above is the special case used for the bracket.
 -/
 
 @[expose] public section
@@ -37,12 +42,13 @@ universe u v
 
 namespace LieAlgebra
 
-variable (R : Type u) [CommRing R]
-  (L : Type v) [LieRing L] [LieAlgebra R L]
+section Carrier
 
-/-- For a commutative ring R and an R-Lie algebra L, the free
-cover carrier is F = L →₀ R, the finitely supported R-valued
-functions on L. Its world is max(u,v), where R and L have
+variable (R : Type u) [Ring R] (L : Type v)
+
+/-- For a ring R and a type L (for instance a commutative ring R
+and an R-Lie algebra L), the free cover carrier is F = L →₀ R,
+the finitely supported R-valued functions on L. Its world is max(u,v), where R and L have
 independent carrier worlds u and v. Its module basis is indexed
 by the elements of L. -/
 def ProjectiveFreeCover : Type (max u v) := L →₀ R
@@ -53,19 +59,18 @@ instance projectiveFreeCoverAddCommGroup : AddCommGroup (ProjectiveFreeCover R L
 instance projectiveFreeCoverModule : Module R (ProjectiveFreeCover R L) :=
   inferInstanceAs (Module R (L →₀ R))
 
-/-- For a commutative ring R and an R-Lie algebra L, the
-underlying cover module F is R-linearly equivalent to L →₀ R
-by the identity on finitely supported coefficient functions. -/
+/-- For a ring R and a type L (for instance a commutative ring R
+and an R-Lie algebra L), the underlying cover module F is
+R-linearly equivalent to L →₀ R by the identity on finitely
+supported coefficient functions. -/
 def projectiveFreeCoverEquiv : ProjectiveFreeCover R L ≃ₗ[R] (L →₀ R) :=
   LinearEquiv.refl R (L →₀ R)
 
-omit [LieRing L] [LieAlgebra R L] in
 /-- The canonical cover equivalence retains every coefficient of the finitely supported vector. -/
 @[simp]
 theorem projectiveFreeCoverEquiv_apply (x : ProjectiveFreeCover R L) :
     projectiveFreeCoverEquiv R L x = (x : L →₀ R) := rfl
 
-omit [LieRing L] [LieAlgebra R L] in
 /-- The inverse cover equivalence retains every coefficient of the finitely supported vector. -/
 @[simp]
 theorem projectiveFreeCoverEquiv_symm_apply (x : L →₀ R) :
@@ -74,16 +79,24 @@ theorem projectiveFreeCoverEquiv_symm_apply (x : L →₀ R) :
 instance projectiveFreeCoverFree : Module.Free R (ProjectiveFreeCover R L) :=
   Module.Free.of_equiv (projectiveFreeCoverEquiv R L).symm
 
-/-- For a commutative ring R and an R-Lie algebra L, the
-R-linear projection p : (L →₀ R) → L sends a finitely supported
-family c to ∑_x c(x) • x. In particular p(δ_x) = x. -/
+end Carrier
+
+section Linear
+
+variable (R : Type u) [Ring R] (L : Type v) [AddCommGroup L] [Module R L]
+
+/-- For a ring R and an R-module L (for instance a commutative
+ring R and an R-Lie algebra L), the R-linear projection
+p : (L →₀ R) → L sends a finitely supported family c to
+∑_x c(x) • x. In particular p(δ_x) = x. -/
 def projectiveCoverLinearProjection : ProjectiveFreeCover R L →ₗ[R] L :=
   Finsupp.linearCombination R (id : L → L)
 
 variable [hL : Module.Projective R L]
 
-/-- For a commutative ring R and an R-Lie algebra L whose
-underlying R-module is projective, the canonical projection
+/-- For a ring R and a projective R-module L (for instance a
+commutative ring R and an R-Lie algebra L whose underlying
+R-module is projective), the canonical projection
 p : (L →₀ R) → L has an R-linear section s : L → (L →₀ R)
 satisfying p(s(x)) = x for every x ∈ L. -/
 def projectiveCoverLinearInclusion : L →ₗ[R] ProjectiveFreeCover R L :=
@@ -100,6 +113,13 @@ theorem projectiveCoverLinearProjection_comp_inclusion :
       LinearMap.id := by
   apply LinearMap.ext
   exact projectiveCoverLinearProjection_inclusion_apply R L
+
+end Linear
+
+section Lie
+
+variable (R : Type u) [CommRing R]
+  (L : Type v) [LieRing L] [LieAlgebra R L] [Module.Projective R L]
 
 /-- For a projective R-Lie algebra L over a commutative ring R,
 let p : F → L and s : L → F be the canonical free-cover projection
@@ -204,11 +224,20 @@ theorem projectiveFreeCover_lie_eq_zero_of_projection_eq_zero
   have hx' : projectiveCoverLinearProjection R L x = 0 := hx
   rw [hx', zero_lie, map_zero]
 
-/-- For a commutative ring R and an R-Lie algebra L, the
-underlying free-cover module F = L →₀ R has basis indexed by L,
-with vector δ_x the function equal to 1 at x and zero elsewhere.
-The index type L may have arbitrary cardinality. -/
+end Lie
+
+section Basis
+
+variable (R : Type u) [Ring R] (L : Type v)
+
+/-- For a ring R and a type L (for instance a commutative ring R
+and an R-Lie algebra L), the underlying free-cover module
+F = L →₀ R has basis indexed by L, with vector δ_x the function
+equal to 1 at x and zero elsewhere. The index type L may have
+arbitrary cardinality. -/
 def projectiveFreeCoverBasis : Module.Basis L R (ProjectiveFreeCover R L) :=
   Finsupp.basisSingleOne
+
+end Basis
 
 end LieAlgebra

@@ -95,7 +95,10 @@
 - [The five-taxon pseudocaterpillar species tree has an anomaly zone](five-taxon-anomaly-zone-for-the-pseudocaterpilla.md)
 - [The five-taxon balanced species tree has an anomaly zone](five-taxon-anomaly-zone-for-the-balanced-shape.md)
 - [An anomalous root subtree makes the whole species tree anomalous](extension-lemma-anomaly-persists-when-adding-a-t.md)
-- [Every species tree with at least five species has an anomaly zone](every-species-tree-with-5-species-has-an-anomaly.md)
+- [Maximally probable labelled topology under the Yule model](n-maximally-probable-labelled-topology.md)
+- [A species tree that is not maximally probable has an anomaly zone](non-maximally-probable-species-trees-have-an-anomaly-zone.md)
+- [Maximally probable species trees on five to eight species have an anomaly zone](maximally-probable-small-species-trees-have-an-anomaly-zone.md)
+- [Every species tree with at least five species has an anomaly zone](every-species-tree-with-five-species-has-an-anomaly-zone.md)
 
 ## Unrooted quartets
 
@@ -115,13 +118,28 @@
 - [Clade probability under random joining for at most five genes](random-joining-is-clade-of-le-five.md)
 
 - [The multispecies coalescent as a constructed process](msc-realization-gene-tree-probability-equals-the.md)
-- [Identifiability of networks under the network multispecies coalescent](network-coalescent-identifiability-questions-spe.md)
 - [Network multispecies coalescent on a fixed network](fixed-network-coalescent/README.md)
 - [One species-tree branch: exit law and merge order of the realized coalescent](one-species-tree-branch-exit-law-and-merge-order.md)
+- [Branch counts and merger orders](branch-counts-and-merger-orders/README.md)
 - [Gene tree density under the multispecies coalescent with branch population functions](gene-tree-density-under-the-multispecies-coalescent-with-branch-population-functions.md)
 - [Hierarchical Bayesian posterior for species trees from multilocus data](hierarchical-bayesian-posterior-for-species-trees-from-multilocus-data.md)
 - [Hard and soft anomalous networks under the network multispecies coalescent](anomalous-networks-under-correlated-inheritance.md)
 - [Concordance-factor signatures of cycles in level-1 quartet networks](big-cycle-property-detects-4-cycles.md)
+
+## Network identifiability under the multispecies coalescent
+
+Which features of the network topology and which inheritance probabilities can be recovered?
+The questions below fix the network class, the sampling scheme and the data: either the distribution
+of rooted gene-tree topologies or the probabilities of unrooted quartet splits.
+
+For background on modelling hybridization together with incomplete lineage sorting, see C. Meng and
+L. S. Kubatko, [*Detecting hybrid speciation in the presence of incomplete lineage sorting using gene tree incongruence: a model*](https://europepmc.org/article/MED/19038278),
+*Theoretical Population Biology* 75 (2009), 35–45, abstract.
+
+- [A second allele distinguishes two networks with the same displayed trees](gene-tree-distinguishability-with-a-second-allele.md)
+- [Quartet concordance factors for a five-taxon tree and its central triangles](five-taxon-triangle-concordance-factors.md)
+- [Detecting a five-taxon triangle and testing its hybrid location](five-taxon-triangle-sign-test.md)
+- [Recovering an inheritance probability on a five-taxon triangle with one known stem](five-taxon-triangle-inheritance-probability.md)
 - [Identifiability of level-1 networks from orderings of quartet concordance factors](level-1-network-identifiability-from-quartet-concordance-factor-orderings.md)
 - [Numerical parameter identifiability on a level-1 network from quartet CFs](level-1-numerical-parameter-identifiability.md)
 - [Topological identifiability of a level-1 species network from quartet CFs](level-1-topological-identifiability-from-quartet-cfs.md)

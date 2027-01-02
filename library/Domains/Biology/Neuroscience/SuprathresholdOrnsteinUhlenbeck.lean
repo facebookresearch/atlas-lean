@@ -73,12 +73,6 @@ private lemma ouTime_brownianClock {β : ℝ} (hβ : 0 < β) (t : ℝ≥0) :
     1 + (exp (2 * β * t) - 1) = exp (2 * β * t) by ring, Real.log_exp,
     mul_div_cancel_left₀ _ (by positivity : 2 * β ≠ 0)]
 
-private lemma brownianClock_ouTime {β : ℝ} (hβ : 0 < β) (s : ℝ≥0) :
-    brownianClock β (ouTime β s) = s := by
-  apply NNReal.eq
-  rw [brownianClock_coe hβ, exp_ouTime hβ]
-  ring
-
 private lemma brownianClock_monotone (β : ℝ) (hβ : 0 < β) : Monotone (brownianClock β) := by
   intro s t hst
   change (brownianClock β s : ℝ) ≤ brownianClock β t

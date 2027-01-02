@@ -6,6 +6,8 @@ Actions of finite groups on finite sets: Burnside-type counting, stabilizers, mu
 - [Actions on subsets of a given size](actions-on-subsets-of-a-given-size/README.md)
 - [Bases of permutation groups](bases-of-permutation-groups/README.md)
 - [Burnside's lemma](burnside-s-lemma/README.md)
+- [Cyclic point stabilizers are smaller than the degree](cyclic-point-stabilizers-are-smaller-than-the-degree.md)
+- [Bound for a core-free cyclic subgroup $V$ of $G$ by $|E:V\cap E|$ for an abelian minimal normal subgroup $E$](cyclic-supplement-of-a-minimal-normal-subgroup.md)
 - [Derangements in transitive groups](derangements-in-transitive-groups/README.md)
 - [Frobenius groups](frobenius-groups/README.md)
 - [Guralnick–Thompson conjecture](guralnick-thompson-conjecture/README.md)
@@ -21,6 +23,7 @@ Actions of finite groups on finite sets: Burnside-type counting, stabilizers, mu
 - [Wreath products and primitive actions](wreath-products-primitive-actions/README.md)
 - [A subgroup stabilizing a subset has order dividing its size](card-stabilizer-dvd-card.md)
 - [Burnside's lemma with a uniform fixed-point count](card-add-mul-card-sub-one-eq-card-orbits.md)
+- [Centralizer of a transitive permutation group](centralizer-of-a-transitive-group.md)
 - [Frobenius's theorem on the Frobenius kernel](frobenius-kernel-is-normal.md)
 - [Orders of finite $5$-transitive permutation groups](five-transitive-card-classification.md)
 

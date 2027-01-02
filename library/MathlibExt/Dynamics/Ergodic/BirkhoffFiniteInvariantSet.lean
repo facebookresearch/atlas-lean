@@ -35,7 +35,8 @@ ergodic theorem for finite measures in `BirkhoffPointwise.lean` then applies to 
 * [Y. Benoist and F. Paulin, *Systèmes dynamiques élémentaires* (§4.2, Théorème 4.3,
   p. 29)][benoist2010systemes]
 * [F. Paulin, *Introduction à la théorie ergodique et aux systèmes dynamiques topologiques et
-  différentiables* (§0.2, p. 15; §2.2, Théorème 2.2, pp. 40–41)][paulin2026ergodic]
+  différentiables* (p. 10; §0.2, p. 15; §2.2, Théorème 2.2, pp. 40–41)][paulin2026ergodic]
+  (not read; unverified)
 -/
 
 @[expose] public section

@@ -10,12 +10,12 @@ module
 
 public import Mathlib.RingTheory.PowerSeries.Exp
 public import MathlibExt.Combinatorics.AssociatedStirlingEulerian
-import Mathlib.Algebra.Module.Rat
 import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianRMinusAssociatedPermEGFEqExp
 import MathlibExt.Combinatorics.Enumerative.GeneralizedEulerianGamma
 
 
@@ -56,12 +56,8 @@ private theorem map_derivative {R S : Type*} [CommRing R] [CommRing S]
 
 private theorem derivative_rescale_exp (x : ℚ) :
     derivative (rescale x (exp ℚ)) = C x * rescale x (exp ℚ) := by
-  ext n
-  have h := congrArg (coeff n) (derivative_exp ℚ)
-  simp only [coeff_derivative] at h
-  simp only [coeff_derivative, coeff_rescale, coeff_C_mul, pow_succ]
-  rw [mul_assoc, h]
-  ring
+  rw [rescale_eq_subst, derivative_subst (HasSubst.smul_X' x), derivative_exp,
+    smul_eq_C_mul, derivative_C_mul_X, mul_comm]
 
 private theorem eulerian_eq_generalized (x : ℚ) (hx : x ≠ 1) (hx' : x + 1 ≠ 0) :
     permExcedanceCycleEGF (fun _ _ => True) x 1 =
@@ -114,13 +110,8 @@ private theorem eulerian_derivative_rat (x : ℚ) (hx : x ≠ 1) (hx' : x + 1 �
       apply HasSubst.of_constantCoeff_zero'
       simp [D, hL0, hH0, sub_ne_zero.mpr hx]
     have hscale : (x + 1) * 1 * (x + 1)⁻¹ = 1 := by field_simp
-    have h1 : subst (C (x - 1) * D⁻¹ - 1) (1 : PowerSeries ℚ) = 1 := by
-      rw [← coe_substAlgHom hh, map_one]
-    have hX : subst (C (x - 1) * D⁻¹ - 1) (X : PowerSeries ℚ) =
-        C (x - 1) * D⁻¹ - 1 := PowerSeries.subst_X hh
-    simp only [hscale, rescale_one, RingHom.id_apply, subst_add hh, h1, hX]
-    have hsum : 1 + (C (x - 1) * D⁻¹ - 1) = C (x - 1) * D⁻¹ := by ring
-    rw [hsum]
+    rw [hscale, rescale_one, RingHom.id_apply, ← coe_substAlgHom hh, map_add, map_one,
+      substAlgHom_X, add_sub_cancel]
     change (C (x - 1) * D⁻¹) * L * D = C (x - 1) * L
     calc
       _ = C (x - 1) * L * (D⁻¹ * D) := by ring
@@ -195,45 +186,7 @@ private theorem exp_subst_eq_of_derivative {R : Type*} [CommRing R] [Algebra ℚ
     (hA0 : PowerSeries.constantCoeff A = 1)
     (hA : PowerSeries.derivative A = A * PowerSeries.derivative F) :
     PowerSeries.subst F (PowerSeries.exp R) = A := by
-  let := HasUniqueDiv.of_module_rat R
-  let B := PowerSeries.subst F (PowerSeries.exp R)
-  let E := PowerSeries.subst (-F) (PowerSeries.exp R)
-  have hneg : PowerSeries.constantCoeff (-F) = 0 := by simp [hF0]
-  have hB : PowerSeries.derivative B = B * PowerSeries.derivative F := by
-    dsimp [B]
-    rw [PowerSeries.derivative_subst (PowerSeries.HasSubst.of_constantCoeff_zero' hF0),
-      PowerSeries.derivative_exp]
-  have hE : PowerSeries.derivative E = - (E * PowerSeries.derivative F) := by
-    dsimp [E]
-    rw [PowerSeries.derivative_subst (PowerSeries.HasSubst.of_constantCoeff_zero' hneg),
-      PowerSeries.derivative_exp, map_neg, mul_neg]
-  have hB0 : PowerSeries.constantCoeff B = 1 := by
-    dsimp only [B]
-    rw [PowerSeries.constantCoeff_eq,
-      PowerSeries.constantCoeff_subst_of_constantCoeff_zero hF0,
-      PowerSeries.constantCoeff_exp, map_one]
-  have hE0 : PowerSeries.constantCoeff E = 1 := by
-    dsimp only [E]
-    rw [PowerSeries.constantCoeff_eq,
-      PowerSeries.constantCoeff_subst_of_constantCoeff_zero hneg,
-      PowerSeries.constantCoeff_exp, map_one]
-  have hAE : A * E = 1 := by
-    apply PowerSeries.derivative.ext
-    · rw [Derivation.leibniz, hA, hE, PowerSeries.derivative_one]
-      simp only [smul_eq_mul]
-      ring
-    · simp [hA0, hE0]
-  have hBE : B * E = 1 := by
-    apply PowerSeries.derivative.ext
-    · rw [Derivation.leibniz, hB, hE, PowerSeries.derivative_one]
-      simp only [smul_eq_mul]
-      ring
-    · simp [hB0, hE0]
-  change B = A
-  calc
-    B = B * (A * E) := by rw [hAE, mul_one]
-    _ = A * (B * E) := by ring
-    _ = A := by rw [hBE, mul_one]
+  exact (eq_subst_exp_of_derivative_eq_derivative_mul F A hF0 hA0 (hA.trans (mul_comm _ _))).symm
 
 /-- **Primitive of the Eulerian generating function.** Let $R$ be a commutative
 $\mathbb{Q}$-algebra and $x \in R$, and work with formal power series in $u$ over $R$. For a

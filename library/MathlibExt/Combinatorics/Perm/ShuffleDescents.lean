@@ -62,95 +62,46 @@ theorem isShuffle_iff_descents_at_cut {p q : ℕ} (σ : Perm (Fin (p + q))) :
         σ j > σ ⟨j.val + 1, h⟩ → j.val + 1 = p := by
   constructor
   · intro hs j h hd
-    by_cases hl : j.val + 1 < p
-    · let i₀ : Fin p := ⟨j.val, by omega⟩
-      let i₁ : Fin p := ⟨j.val + 1, hl⟩
-      have hh := hs.1 (show i₀ < i₁ by change j.val < j.val + 1; omega)
-      change σ (Fin.castAdd q i₀) < σ (Fin.castAdd q i₁) at hh
-      have h₀ : Fin.castAdd q i₀ = j := by apply Fin.ext; rfl
-      have h₁ : Fin.castAdd q i₁ = (⟨j.val + 1, h⟩ : Fin (p + q)) := by apply Fin.ext; rfl
-      rw [h₀, h₁] at hh
-      exact False.elim (lt_asymm (a := σ j) (b := σ ⟨j.val + 1, h⟩) hh hd)
-    by_cases hr : p ≤ j.val
-    · let i₀ : Fin q := ⟨j.val - p, by have hj := j.isLt; omega⟩
-      let i₁ : Fin q := ⟨j.val + 1 - p, by omega⟩
-      have hh := hs.2 (show i₀ < i₁ by change j.val - p < j.val + 1 - p; omega)
-      change σ (Fin.natAdd p i₀) < σ (Fin.natAdd p i₁) at hh
-      have h₀ : Fin.natAdd p i₀ = j := by apply Fin.ext; dsimp [i₀]; omega
-      have h₁ : Fin.natAdd p i₁ = (⟨j.val + 1, h⟩ : Fin (p + q)) := by
-        apply Fin.ext; dsimp [i₁]; omega
-      rw [h₀, h₁] at hh
-      exact False.elim (lt_asymm (a := σ j) (b := σ ⟨j.val + 1, h⟩) hh hd)
-    omega
+    cases j using Fin.addCases with
+    | left i =>
+      by_contra hne
+      have hi : i.val + 1 < p := Nat.lt_of_le_of_ne i.isLt hne
+      have hlt : i < (⟨i.val + 1, hi⟩ : Fin p) := Nat.lt_succ_self _
+      exact (hs.1 hlt).not_gt hd
+    | right i =>
+      have hi : i.val + 1 < q := Nat.add_lt_add_iff_left.mp h
+      have hlt : i < (⟨i.val + 1, hi⟩ : Fin q) := Nat.lt_succ_self _
+      exact ((hs.2 hlt).not_gt hd).elim
   · intro hs
     have hstep (j : Fin (p + q)) (h : j.val + 1 < p + q) (hc : j.val + 1 ≠ p) :
         σ j < σ ⟨j.val + 1, h⟩ := by
-      have hnot : ¬σ j > σ ⟨j.val + 1, h⟩ := fun hd => hc (hs j h hd)
-      have hj : j < (⟨j.val + 1, h⟩ : Fin (p + q)) := Fin.lt_def.mpr (Nat.lt_succ_self j.val)
-      exact lt_of_le_of_ne (le_of_not_gt hnot) (σ.injective.ne hj.ne)
+      have hj : j < (⟨j.val + 1, h⟩ : Fin (p + q)) := Nat.lt_succ_self _
+      exact lt_of_le_of_ne (le_of_not_gt fun hd => hc (hs j h hd)) (σ.injective.ne hj.ne)
     constructor
     · cases p with
-      | zero =>
-        intro i
-        exact Fin.elim0 i
+      | zero => exact Subsingleton.strictMono _
       | succ p =>
-        apply Fin.strictMono_iff_lt_succ.mpr
-        intro i
-        let j := Fin.castAdd q i.castSucc
-        have hj : j.val + 1 < p + 1 + q := by dsimp [j]; have hi := i.isLt; omega
-        have hc : j.val + 1 ≠ p + 1 := by dsimp [j]; have hi := i.isLt; omega
-        have hh := hstep j hj hc
-        have hn : (⟨j.val + 1, hj⟩ : Fin (p + 1 + q)) = Fin.castAdd q i.succ := by
-          apply Fin.ext; rfl
-        rw [hn] at hh
-        exact hh
+        exact Fin.strictMono_iff_lt_succ.mpr fun i =>
+          hstep (Fin.castAdd q i.castSucc) (Fin.castAdd q i.succ).isLt i.succ.isLt.ne
     · cases q with
-      | zero =>
-        intro i
-        exact Fin.elim0 i
+      | zero => exact Subsingleton.strictMono _
       | succ q =>
-        apply Fin.strictMono_iff_lt_succ.mpr
-        intro i
-        let j := Fin.natAdd p i.castSucc
-        have hj : j.val + 1 < p + (q + 1) := by dsimp [j]; have hi := i.isLt; omega
-        have hc : j.val + 1 ≠ p := by dsimp [j]; omega
-        have hh := hstep j hj hc
-        have hn : (⟨j.val + 1, hj⟩ : Fin (p + (q + 1))) = Fin.natAdd p i.succ := by
-          apply Fin.ext; dsimp [j]; omega
-        rw [hn] at hh
-        exact hh
+        exact Fin.strictMono_iff_lt_succ.mpr fun i =>
+          hstep (Fin.natAdd p i.castSucc) (Fin.natAdd p i.succ).isLt
+            (Nat.lt_add_of_pos_right (Nat.succ_pos i.val)).ne'
 
 /-- Let `n : ℕ` and `σ : Equiv.Perm (Fin n)`. `descentPositions σ = ∅` if and only if `σ = 1`. -/
 theorem descentPositions_eq_empty_iff {n : ℕ} (σ : Perm (Fin n)) :
     descentPositions σ = ∅ ↔ σ = 1 := by
-  classical
+  rw [descentPositions, Finset.filter_eq_empty_iff, ← Equiv.Perm.monotone_iff σ]
   constructor
-  · intro hzero
-    cases n with
-    | zero => exact Subsingleton.elim _ _
-    | succ n =>
-      apply (Equiv.Perm.monotone_iff σ).1
-      apply Fin.monotone_iff_le_succ.mpr
-      intro i
-      have hnot : ¬σ i.castSucc > σ i.succ := by
-        intro hd
-        have hmem : i.castSucc ∈ descentPositions σ := by
-          apply Finset.mem_filter.mpr
-          exact ⟨Finset.mem_univ _, ⟨by
-            change i.val + 1 < n + 1
-            exact i.succ.isLt, hd⟩⟩
-        rw [hzero] at hmem
-        simp at hmem
-      exact le_of_not_gt hnot
-  · rintro rfl
-    apply Finset.ext
-    intro j
-    constructor
-    · intro hj
-      obtain ⟨h, hd⟩ := (Finset.mem_filter.mp hj).2
-      change j.val + 1 < j.val at hd
-      omega
-    · simp
+  · intro h
+    -- With an empty second block, the first block is the whole permutation.
+    have hs := (isShuffle_iff_descents_at_cut (p := n) (q := 0) σ).2 fun j hj hd =>
+      (h (Finset.mem_univ j) ⟨hj, hd⟩).elim
+    exact hs.1.monotone
+  · rintro hm j _ ⟨hj, hd⟩
+    exact (hm (Fin.le_def.mpr (Nat.le_succ j.val))).not_gt hd
 
 /-- Let `n : ℕ` and `σ : Equiv.Perm (Fin n)`. `descentNumber σ = 0` if and only if `σ = 1`,
 including `n=0`. -/
@@ -160,22 +111,12 @@ theorem descentNumber_eq_zero_iff {n : ℕ} (σ : Perm (Fin n)) : descentNumber 
 /-- Let `n : ℕ` and `σ : Equiv.Perm (Fin n)`. If `0<n`, then `descentNumber σ < n`, since at most
 the `n-1` successor positions can be descents. -/
 theorem descentNumber_lt {n : ℕ} (σ : Perm (Fin n)) (hn : 0 < n) : descentNumber σ < n := by
-  classical
-  cases n with
-  | zero => omega
-  | succ n =>
-    have hlast : Fin.last n ∉ descentPositions σ := by
-      intro hmem
-      obtain ⟨h, _⟩ := (Finset.mem_filter.mp hmem).2
-      simp only [Fin.val_last] at h
-      omega
-    have hss : descentPositions σ ⊂ Finset.univ := by
-      refine Finset.ssubset_iff_subset_ne.mpr ⟨Finset.subset_univ _, ?_⟩
-      intro heq
-      apply hlast
-      rw [heq]
-      exact Finset.mem_univ _
-    simpa only [descentNumber, Finset.card_univ, Fintype.card_fin] using Finset.card_lt_card hss
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
+  have hss : descentPositions σ ⊂ Finset.univ := by
+    refine Finset.filter_ssubset.mpr ⟨Fin.last m, Finset.mem_univ _, ?_⟩
+    rintro ⟨h, _⟩
+    exact Nat.lt_irrefl _ h
+  simpa only [descentNumber, Finset.card_univ, Fintype.card_fin] using Finset.card_lt_card hss
 
 /-- For `p,q : ℕ` and `σ ∈ S_(p+q)` satisfying the `(p,q)`-shuffle condition, `descentNumber σ ≤
 1`. Any descent must lie at the single cut `j+1=p`. -/

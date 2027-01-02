@@ -143,7 +143,7 @@ lemma hcov_reindexed_crossTree_mass
     {edge : I -> Sym2 (Site d)} (hinj : Function.Injective edge)
     {endU endV : I -> Site d} (hcoh : forall i, edge i = s(endU i, endV i))
     (hadj : forall i, (hypercubicLattice d).Adj (endU i) (endV i))
-    (o : Site d) (l : List I) (_hl : forall i, i ∈ l)
+    (o : Site d) (l : List I)
     (disc0 : Nat -> Finset (Site d))
     (hdisc0sub : ∀ k x, x ∈ disc0 k → x ∈ vertexBoundary d k)
     (n : Nat) (hn : 1 <= n)

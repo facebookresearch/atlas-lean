@@ -8,18 +8,6 @@ On $\Omega=\mathbb R^n$, the following are equivalent:
 2. $\int_{B(0,R)} |f|^p\,dx<\infty$ for each $0<R<\infty$.
 3. $\int_A |f|^p\,dx<\infty$ for each bounded Lebesgue-measurable $A\subseteq\mathbb R^n$.
 
-## Depends on
-
-- [The space $L^p$ of a measure](../normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
-- [Euclidean Volume](../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md): use Lebesgue volume in the standard coordinates on $\mathbb R^n$.
-- [Open ball in a pseudometric space](../../../Topology/metric-spaces/metric-open-ball.md): $B(0,R)$ is the open Euclidean ball.
-- [Compact space](../../../Topology/topological-spaces/compact-space.md)
-
-## Proof depends on
-
-- [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../Topology/metric-spaces/heine-borel.md): each open ball in the whole space has compact closure; every bounded set lies in some origin-centered open ball. Conversely compact sets are bounded and Lebesgue measurable.
-- [Monotonicity of the integral](../../integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-mono.md): restricting the nonnegative integrand to a smaller set cannot increase its integral.
-
 ## Remarks
 
 The source's claims beyond the statement above. Remark 1.64(4), p. 32, distinguishes finiteness on each test set from uniform control across all such sets. Example 1.63(4), p. 31, shows that $f(x)=|x|^{-n/p}$ on $B(0,1)\setminus\{0\}$ is in $L^p_{\rm loc}$ but not in $L^p$ there when $1<p<\infty$.

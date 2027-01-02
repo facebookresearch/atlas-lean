@@ -70,56 +70,6 @@ theorem one_le_of_holderConjugate : 1 ≤ q := by
     exact le_add_of_nonneg_left zero_le
   exact ENNReal.inv_le_one.mp hq
 
--- If `1 < p` then its Hölder conjugate is finite.
-omit [Fact (1 ≤ p)] in
-private theorem q_ne_top_of_one_lt (hp1 : 1 < p) : q ≠ ⊤ := by
-  intro hq
-  have h := holderConjugate_inv_add_inv (p := p) (q := q)
-  rw [hq, ENNReal.inv_top, add_zero] at h
-  have hp : p = 1 := ENNReal.inv_eq_one.mp h
-  exact absurd hp (ne_of_gt hp1)
-
-/-- The real-valued form of the Hölder relation and its consequences. -/
-private theorem holderConjugate_real (hp_top : p ≠ ⊤) (hq_top : q ≠ ⊤) (hp1 : 1 < p) :
-    (p.toReal)⁻¹ + (q.toReal)⁻¹ = 1 ∧ 1 < p.toReal ∧ 1 < q.toReal ∧
-      p.toReal * q.toReal = p.toReal + q.toReal := by
-  have hp0 : p ≠ 0 := (zero_lt_one.trans_le (Fact.out : 1 ≤ p)).ne'
-  have hq0 : q ≠ 0 :=
-    (zero_lt_one.trans_le (one_le_of_holderConjugate (p := p))).ne'
-  have hreal : (p.toReal)⁻¹ + (q.toReal)⁻¹ = 1 := by
-    have h2 := congrArg ENNReal.toReal (holderConjugate_inv_add_inv (p := p) (q := q))
-    rw [ENNReal.toReal_add (ENNReal.inv_ne_top.mpr hp0) (ENNReal.inv_ne_top.mpr hq0),
-      ENNReal.toReal_inv, ENNReal.toReal_inv, ENNReal.toReal_one] at h2
-    exact h2
-  have hp_real : 1 < p.toReal := by
-    have h := (ENNReal.toReal_lt_toReal (by simp) hp_top).mpr hp1
-    simpa using h
-  have hqpos : 0 < q.toReal := ENNReal.toReal_pos hq0 hq_top
-  have hq_real : 1 < q.toReal := by
-    have hpinv : (p.toReal)⁻¹ < 1 := inv_lt_one_of_one_lt₀ hp_real
-    have hpinv_pos : 0 < (p.toReal)⁻¹ := inv_pos.mpr (zero_lt_one.trans hp_real)
-    have hqinv : (q.toReal)⁻¹ < 1 := by linarith [hreal, hpinv_pos]
-    calc (1 : ℝ) = q.toReal * (q.toReal)⁻¹ :=
-          (mul_inv_cancel₀ hqpos.ne').symm
-      _ < q.toReal * 1 := mul_lt_mul_of_pos_left hqinv hqpos
-      _ = q.toReal := mul_one _
-  have hp_real_ne : p.toReal ≠ 0 := (zero_lt_one.trans hp_real).ne'
-  have hq_real_ne : q.toReal ≠ 0 := (zero_lt_one.trans hq_real).ne'
-  have hprod : p.toReal * q.toReal = p.toReal + q.toReal := by
-    have hmul : (p.toReal * q.toReal) * ((p.toReal)⁻¹ + (q.toReal)⁻¹)
-        = p.toReal * q.toReal := by
-      rw [hreal, mul_one]
-    have e : (p.toReal * q.toReal) * ((p.toReal)⁻¹ + (q.toReal)⁻¹)
-        = q.toReal + p.toReal := by
-      rw [mul_add]
-      have e1 : p.toReal * q.toReal * (p.toReal)⁻¹ = q.toReal := by
-        rw [mul_comm p.toReal q.toReal, mul_assoc, mul_inv_cancel₀ hp_real_ne, mul_one]
-      have e2 : p.toReal * q.toReal * (q.toReal)⁻¹ = p.toReal := by
-        rw [mul_assoc, mul_inv_cancel₀ hq_real_ne, mul_one]
-      rw [e1, e2]
-    linarith [hmul, e]
-  exact ⟨hreal, hp_real, hq_real, hprod⟩
-
 /-- A coordinate of a dual functional is bounded by the functional's norm. -/
 private theorem coeff_bound [DecidableEq ι] (Φ : StrongDual 𝕜 (lp (fun _ : ι => 𝕜) p)) (i : ι) :
     ‖Φ (lp.single p i (1 : 𝕜))‖ ≤ ‖Φ‖ := by
@@ -159,13 +109,13 @@ private theorem coeff_sum_le [DecidableEq ι] (hp1 : 1 < p) (hp_top : p ≠ ⊤)
     (Φ : StrongDual 𝕜 (lp (fun _ : ι => 𝕜) p)) (s : Finset ι) :
     ∑ i ∈ s, ‖Φ (lp.single p i (1 : 𝕜))‖ ^ q.toReal ≤ ‖Φ‖ ^ q.toReal := by
   classical
-  have hq_top : q ≠ ⊤ := q_ne_top_of_one_lt hp1
-  obtain ⟨hreal, hp_real, hq_real, hprod⟩ := holderConjugate_real hp_top hq_top hp1
-  have hp_real_pos : 0 < p.toReal := zero_lt_one.trans hp_real
-  have hq_real_pos : 0 < q.toReal := zero_lt_one.trans hq_real
+  have hq_top : q ≠ ⊤ := (ENNReal.HolderConjugate.ne_top_iff_ne_one q p).mpr hp1.ne'
+  have hpq := ENNReal.HolderConjugate.toReal_of_ne_top hp_top hq_top
+  have hp_real_pos : 0 < p.toReal := zero_lt_one.trans hpq.lt
+  have hq_real_pos : 0 < q.toReal := zero_lt_one.trans hpq.symm.lt
   have hexp : p.toReal + (q.toReal - 2) * p.toReal = q.toReal := by
     have e1 : (q.toReal - 2) * p.toReal = p.toReal * q.toReal - 2 * p.toReal := by ring
-    linarith [hprod, e1]
+    linarith [hpq.mul_eq_add, e1]
   set S : ℝ := ∑ i ∈ s, ‖Φ (lp.single p i (1 : 𝕜))‖ ^ q.toReal with hSdef
   have hS_nonneg : 0 ≤ S := Finset.sum_nonneg fun i _ => by positivity
   set c : ι → 𝕜 := fun i =>
@@ -216,7 +166,7 @@ private theorem coeff_sum_le [DecidableEq ι] (hp1 : 1 < p) (hp_top : p ≠ ⊤)
   · rw [← hS0]
     positivity
   · have hS1 : S = S ^ (q.toReal)⁻¹ * S ^ (p.toReal)⁻¹ := by
-      rw [← Real.rpow_add hSpos, add_comm, hreal, Real.rpow_one]
+      rw [← Real.rpow_add hSpos, add_comm, hpq.inv_add_inv_eq_one, Real.rpow_one]
     have hpos : 0 < S ^ (p.toReal)⁻¹ := Real.rpow_pos_of_pos hSpos _
     have hdiv : S ^ (q.toReal)⁻¹ ≤ ‖Φ‖ := by
       by_contra hcon
@@ -251,9 +201,9 @@ private theorem exists_coeff [DecidableEq ι] (hp_top : p ≠ ⊤)
       memℓp_gen' fun s => coeff_sum_le h1 hp_top Φ s
     refine ⟨⟨_, hmem⟩, fun i => rfl, ?_⟩
     have hq_real_pos : 0 < q.toReal := by
-      have hq_top : q ≠ ⊤ := q_ne_top_of_one_lt h1
-      have h := (holderConjugate_real hp_top hq_top h1).2.2.1
-      exact zero_lt_one.trans h
+      have hq_top : q ≠ ⊤ := (ENNReal.HolderConjugate.ne_top_iff_ne_one q p).mpr h1.ne'
+      have hpq := ENNReal.HolderConjugate.toReal_of_ne_top hp_top hq_top
+      exact zero_lt_one.trans hpq.symm.lt
     exact lp.norm_le_of_forall_sum_le hq_real_pos (norm_nonneg _) fun s =>
       coeff_sum_le h1 hp_top Φ s
 

@@ -39,13 +39,14 @@ $\gamma \in \operatorname{Sp}_{2g}(\mathbb{Z})$ and $\Omega \in \mathfrak{F}_g$.
 - [The Gram determinant as a sum of squared minors](../../../LinearAlgebra/determinants-and-matrix-identities/compound/gram-det-eq-sum-minors.md)
 - [The Cauchy–Binet formula](../../../LinearAlgebra/determinants-and-matrix-identities/compound/det-mul-eq-sum-minors.md)
 - [Finiteness of the integral vectors of bounded quadratic form](../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/finite-set-of-le.md)
+- [A highest point of a Siegel orbit](highest-point-of-a-siegel-orbit.md)
+- [Minkowski reduction with adjacent signs](minkowski-reduction-with-adjacent-signs.md)
+- For $U\in\operatorname{GL}_g(\mathbb Z)$ the block diagonal matrix with blocks $U^{\mathsf T},U^{-1}$ is symplectic. For integral symmetric $N$ the upper block triangular matrix with identity diagonal blocks and upper right block $N$ is symplectic.
+- Each real number differs from an integer by at most $1/2$.
 
 ## Expansion
 
-- State and link the highest point step: attainment of the maximum of
-  $\det\operatorname{Im}(\gamma \cdot \tau)$ over $\gamma \in \operatorname{Sp}_{2g}(\mathbb{Z})$.
-- State and link Minkowski reduction for positive definite real symmetric matrices by integral
-  changes of basis, including the sign condition on adjacent entries.
+Start at a highest point. Apply the block diagonal action $\Omega\mapsto U^{\mathsf T}\Omega U$ to reduce the imaginary part, then subtract a symmetric integral matrix by rounding the real part on and above the diagonal and reflecting. The first action multiplies the determinant of the imaginary part by $(\det U)^2=1$ and the second leaves the imaginary part unchanged. Thus the point still has maximal height in the same orbit. Invert the composite action to obtain the stated direction of the orbit identity.
 
 ## Sources
 

@@ -30,10 +30,12 @@ Thus each of the other exponent intervals $[\beta_i,\beta_i+\gamma_i]$ lies stri
 - [Multiplying by $X + 1$ does not increase the number of sign changes](../sign-variations-x-add-one-mul-le.md) is Lemma 2.1 in the paper; Lemma 2.2 bounds the increase when a polynomial with a prescribed number of terms is added.
 - Avendaño's bound, reproduced and proved by Bihan–El Hilany as Proposition 2.4 (p. 3), gives $V(f(x,x+1))\le 2t-2$ by grouping terms with the same exponent of $y$.
 - Lemma 2.3 (pp. 2–3) requires strict containment of the added polynomial's exponent interval for equality in Lemma 2.2; the proof of Proposition 2.5 applies this at the successive groups (pp. 3–4).
+- [Two new sign changes at one exponent](two-new-sign-changes-at-one-exponent.md)
+- [The sign changes of $(X + 1)^n P$ are non-increasing in $n$](../antitone-sign-variations-x-add-one-pow-m.md)
 
 ## Expansion
 
-Formalize the implication of Proposition 2.5 for the ordered exponent pairs and the indicated coefficient-sign count.
+Check the source for the exponent ordering and the equality case. For a direct induction start with $P_t=b_t X^{\beta_t}$ and take $P_i=(X+1)^{\gamma_{i+1}-\gamma_i}P_{i+1}+b_i X^{\beta_i}$ down to $i=1$. Show that a total of $2t-2$ changes requires a gain of two at each addition. Track the least and greatest surviving exponents before each addition, including when consecutive $\gamma_i$ coincide.
 
 ## Sources
 

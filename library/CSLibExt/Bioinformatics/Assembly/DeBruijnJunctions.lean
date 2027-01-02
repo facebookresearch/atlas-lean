@@ -423,18 +423,6 @@ theorem bounds_of_not_isSentinel {v : List α} (hv : ¬IsSentinel S k v) {s : Li
   by_contra hc
   exact hv (isSentinel_iff.mpr ⟨s, hs, i, hi, by omega, h⟩)
 
--- The `k`-mer that follows `u` in a string of `S` is the only out-neighbour of `u`.
-theorem window_succ_eq {u w : List α} (hu : outDeg S k u ≤ 1) (huw : (u, w) ∈ edges S k)
-    {s : List α} (hs : s ∈ S) {i : ℕ} (hi : i + k + 1 ≤ s.length) (h : (s.drop i).take k = u) :
-    (s.drop (i + 1)).take k = w :=
-  eq_of_outDeg_le_one hu (mem_edges.mpr ⟨s, hs, i, hi, h, rfl⟩) huw
-
--- The `k`-mer that precedes `v` in a string of `S` is the only in-neighbour of `v`.
-theorem window_pred_eq {v w : List α} (hv : inDeg S k v ≤ 1) (hwv : (w, v) ∈ edges S k)
-    {s : List α} (hs : s ∈ S) {i : ℕ} (hi : i + k + 1 ≤ s.length)
-    (h : (s.drop (i + 1)).take k = v) : (s.drop i).take k = w :=
-  eq_of_inDeg_le_one hv (mem_edges.mpr ⟨s, hs, i, hi, rfl, h⟩) hwv
-
 -- No nonempty set of vertices that are not junctions contains an in-neighbour of each of its
 -- elements: following in-neighbours backwards along a string reaches its first `k`-mer, a
 -- sentinel.
@@ -451,7 +439,8 @@ theorem false_of_inNeighbour_closed {c : List (List α)} (hne : c ≠ [])
     | succ i ih =>
       intro s hs hi hmem
       obtain ⟨hnj, u, hu, huv⟩ := hc _ hmem
-      have hu' := window_pred_eq (degrees_of_not_isJunction hnj).1 huv hs (by omega) rfl
+      have hu' := eq_of_inDeg_le_one (degrees_of_not_isJunction hnj).1
+        (mem_edges.mpr ⟨s, hs, i, by omega, rfl, rfl⟩) huv
       exact ih s hs (by omega) (hu' ▸ hu)
   obtain ⟨v, hv⟩ := List.exists_mem_of_ne_nil c hne
   obtain ⟨s, hs, i, hi, rfl⟩ := mem_vertices.mp (hvert v hv)
@@ -608,36 +597,45 @@ variable [DecidableEq α] {S : Finset (List α)} {k : ℕ}
 theorem IsMaximalNonBranchingPath.isPath {p : List (List α)}
     (hp : IsMaximalNonBranchingPath S k p) : IsPath S k p := hp.1.1
 
+private theorem IsNonBranchingPath.not_isJunction_dropLast {p : List (List α)}
+    (hp : IsNonBranchingPath S k p) (h : ¬IsJunction S k (p[0]'(by have := hp.1.two_le; omega))) :
+    ∀ v ∈ p.dropLast, ¬IsJunction S k v := by
+  have hne : p.dropLast ≠ [] := List.ne_nil_of_length_pos (by
+    rw [List.length_dropLast]; have := hp.1.two_le; omega)
+  rw [← List.cons_head_tail hne, List.forall_mem_cons, List.head_dropLast, List.head_eq_getElem,
+    List.tail_dropLast]
+  exact ⟨h, hp.2⟩
+
+private theorem IsNonBranchingPath.not_isJunction_tail {p : List (List α)}
+    (hp : IsNonBranchingPath S k p)
+    (h : ¬IsJunction S k (p[p.length - 1]'(by have := hp.1.two_le; omega))) :
+    ∀ v ∈ p.tail, ¬IsJunction S k v := by
+  have hne : p.tail ≠ [] := List.ne_nil_of_length_pos (by
+    rw [List.length_tail]; have := hp.1.two_le; omega)
+  rw [← List.dropLast_append_getLast hne, List.forall_mem_append, List.forall_mem_singleton,
+    List.getLast_tail, List.getLast_eq_getElem]
+  exact ⟨hp.2, h⟩
+
 -- The first and the last vertex of a maximal non-branching path are junctions.
 theorem IsMaximalNonBranchingPath.isJunction_ends {p : List (List α)}
     (hp : IsMaximalNonBranchingPath S k p) :
     IsJunction S k (p[0]'(by have := hp.isPath.two_le; omega)) ∧
       IsJunction S k (p[p.length - 1]'(by have := hp.isPath.two_le; omega)) := by
-  obtain ⟨⟨hpath, hnb⟩, hmax⟩ := hp
+  have hpath := hp.isPath
   have h2 := hpath.two_le
-  have hne : p ≠ [] := by
-    intro h
-    simp [h] at h2
-  have hinner := IsNonBranchingPath.inner (S := S) (k := k) (p := p) ⟨hpath, hnb⟩
+  have hne : p ≠ [] := List.ne_nil_of_length_pos (by omega)
   -- A path whose first and last vertex coincide and are no junction is a cycle of vertices
   -- that are no junctions, which complete strings cannot traverse.
   have hcycle : p[0] = p[p.length - 1] → ¬IsJunction S k p[p.length - 1] → False := by
     intro hcyc hJ
     refine false_of_inNeighbour_closed hne (fun v hv => hpath.mem_vertices hv) fun v hv => ?_
     obtain ⟨l, hl, rfl⟩ := List.mem_iff_getElem.mp hv
-    refine ⟨?_, ?_⟩
-    · rcases Nat.eq_zero_or_pos l with rfl | hl0
-      · rw [hcyc]
-        exact hJ
-      · rcases Nat.lt_or_ge (l + 1) p.length with hl1 | hl1
-        · exact hinner l hl0 hl1
-        · rw [getElem_congr_idx (show l = p.length - 1 by omega)]
-          exact hJ
-    · rcases Nat.eq_zero_or_pos l with rfl | hl0
-      · refine ⟨p[p.length - 2], List.getElem_mem _, ?_⟩
-        rw [hcyc]
-        exact hpath.edge (p.length - 2) (p.length - 1) (by omega) (by omega)
-      · exact ⟨p[l - 1], List.getElem_mem _, hpath.edge (l - 1) l (by omega) hl⟩
+    rcases Nat.eq_zero_or_pos l with rfl | hl0
+    · rw [hcyc]
+      exact ⟨hJ, p[p.length - 2], List.getElem_mem _,
+        hpath.edge (p.length - 2) (p.length - 1) (by omega) (by omega)⟩
+    · exact ⟨hp.1.not_isJunction_tail hJ _ (List.getElem_mem_tail p hl0.ne' hl),
+        p[l - 1], List.getElem_mem _, hpath.edge (l - 1) l (by omega) hl⟩
   have hnodup : p[0] ≠ p[p.length - 1] → p.Nodup := by
     intro hcyc
     rw [List.Nodup, List.pairwise_iff_getElem]
@@ -656,36 +654,22 @@ theorem IsMaximalNonBranchingPath.isJunction_ends {p : List (List α)}
       obtain ⟨hi0, -⟩ := bounds_of_not_isSentinel (degrees_of_not_isJunction hJ).2.2 hs hi hv
       have hwe : ((s.drop (i - 1)).take k, p[0]) ∈ edges S k :=
         mem_edges.mpr ⟨s, hs, i - 1, by omega, rfl, by rw [Nat.sub_add_cancel hi0]; exact hv⟩
-      apply ((hmax ((s.drop (i - 1)).take k)).1)
-      refine ⟨⟨by simp only [List.length_cons]; omega, ?_, ?_, ?_⟩, ?_⟩
-      · rw [List.isChain_iff_getElem]
-        intro l hl
-        rcases l with _ | l
-        · simpa using hwe
-        · simp only [List.getElem_cons_succ]
-          exact hpath.edge l (l + 1) rfl (by simp only [List.length_cons] at hl; omega)
+      have hnon := hp.1.not_isJunction_dropLast hJ
+      apply (hp.2 ((s.drop (i - 1)).take k)).1
+      refine ⟨⟨by simp only [List.length_cons]; omega, ?_, ?_, hnd⟩, hnon⟩
+      · rw [List.isChain_cons, List.head?_eq_getElem?, List.getElem?_eq_getElem (by omega)]
+        exact ⟨by simpa using hwe, hpath.2.1⟩
       · rw [List.dropLast_cons_of_ne_nil hne, List.nodup_cons]
         refine ⟨fun hmem => ?_, hpath.2.2.1⟩
+        have hnj := hnon _ hmem
         obtain ⟨l, hl, heq⟩ := List.mem_iff_getElem.mp hmem
         simp only [List.length_dropLast] at hl
         rw [List.getElem_dropLast] at heq
-        have hnj : ¬IsJunction S k p[l] := by
-          rcases Nat.eq_zero_or_pos l with rfl | hl0
-          · exact hJ
-          · exact hinner l hl0 (by omega)
+        rw [← heq] at hnj
         have := eq_of_outDeg_le_one (degrees_of_not_isJunction hnj).2.1
           (hpath.edge l (l + 1) rfl (by omega)) (heq ▸ hwe)
         have := (hnd.getElem_inj_iff).mp this
         omega
-      · simpa only [List.tail_cons] using hnd
-      · intro v hv
-        rw [List.tail_cons] at hv
-        obtain ⟨l, hl, rfl⟩ := List.mem_iff_getElem.mp hv
-        simp only [List.length_dropLast] at hl
-        rw [List.getElem_dropLast]
-        rcases Nat.eq_zero_or_pos l with rfl | hl0
-        · exact hJ
-        · exact hinner l hl0 (by omega)
   · by_contra hJ
     by_cases hcyc : p[0] = p[p.length - 1]
     · exact hcycle hcyc hJ
@@ -695,42 +679,27 @@ theorem IsMaximalNonBranchingPath.isJunction_ends {p : List (List α)}
       obtain ⟨-, hik⟩ := bounds_of_not_isSentinel (degrees_of_not_isJunction hJ).2.2 hs hi hv
       have hwe : (p[p.length - 1], (s.drop (i + 1)).take k) ∈ edges S k :=
         mem_edges.mpr ⟨s, hs, i, by omega, hv, rfl⟩
-      apply ((hmax ((s.drop (i + 1)).take k)).2)
+      have hnon := hp.1.not_isJunction_tail hJ
+      apply (hp.2 ((s.drop (i + 1)).take k)).2
       refine ⟨⟨by simp only [List.length_append, List.length_singleton]; omega, ?_, ?_, ?_⟩, ?_⟩
-      · rw [List.isChain_append]
-        refine ⟨hpath.2.1, List.IsChain.singleton _, fun x hx y hy => ?_⟩
-        rw [List.getLast?_eq_getElem?, List.getElem?_eq_getElem (by omega), Option.mem_def,
-          Option.some_inj] at hx
-        simp only [List.head?_cons, Option.mem_def, Option.some_inj] at hy
-        rw [← hx, ← hy]
-        exact hwe
+      · rw [List.isChain_append, List.getLast?_eq_getElem?, List.getElem?_eq_getElem (by omega)]
+        exact ⟨hpath.2.1, List.IsChain.singleton _, by simpa using hwe⟩
       · rw [List.dropLast_concat]
         exact hnd
       · rw [List.tail_append_of_ne_nil hne, List.nodup_append]
         refine ⟨hpath.2.2.2, List.nodup_singleton _, fun a ha b hb heq => ?_⟩
         rw [List.mem_singleton] at hb
         subst hb
+        have hnj := hnon _ ha
         obtain ⟨l, hl, rfl⟩ := List.mem_iff_getElem.mp ha
         simp only [List.length_tail] at hl
-        rw [List.getElem_tail] at heq
-        have hnj : ¬IsJunction S k p[l + 1] := by
-          rcases Nat.lt_or_ge (l + 2) p.length with hl1 | hl1
-          · exact hinner (l + 1) (by omega) hl1
-          · rw [getElem_congr_idx (show l + 1 = p.length - 1 by omega)]
-            exact hJ
+        rw [List.getElem_tail] at heq hnj
         have := eq_of_inDeg_le_one (degrees_of_not_isJunction hnj).1
           (hpath.edge l (l + 1) rfl (by omega)) (heq ▸ hwe)
         have := (hnd.getElem_inj_iff).mp this
         omega
-      · intro v hv
-        rw [List.tail_append_of_ne_nil hne, List.dropLast_concat] at hv
-        obtain ⟨l, hl, rfl⟩ := List.mem_iff_getElem.mp hv
-        simp only [List.length_tail] at hl
-        rw [List.getElem_tail]
-        rcases Nat.lt_or_ge (l + 2) p.length with hl1 | hl1
-        · exact hinner (l + 1) (by omega) hl1
-        · rw [getElem_congr_idx (show l + 1 = p.length - 1 by omega)]
-          exact hJ
+      · rw [List.tail_append_of_ne_nil hne, List.dropLast_concat]
+        exact hnon
 
 -- A non-branching path is maximal exactly when its first and its last vertex are junctions.
 theorem isMaximalNonBranchingPath_iff {p : List (List α)} :
@@ -773,8 +742,9 @@ theorem IsMaximalNonBranchingPath.exists_window {p : List (List α)}
       have hnj := hinner (l + 1) (by omega) (by omega)
       obtain ⟨-, hlt⟩ := bounds_of_not_isSentinel (degrees_of_not_isJunction hnj).2.2 hs hb he
       refine ⟨by omega, ?_⟩
-      have := window_succ_eq (degrees_of_not_isJunction hnj).2.1
-        (hp.isPath.edge (l + 1) (l + 2) rfl (by omega)) hs (by omega) he
+      have := eq_of_outDeg_le_one (degrees_of_not_isJunction hnj).2.1
+        (mem_edges.mpr ⟨s, hs, i + l + 1, by omega, he, rfl⟩)
+        (hp.isPath.edge (l + 1) (l + 2) rfl (by omega))
       rw [← this]
       congr 2
   refine ⟨s, hs, i, by have := (key (p.length - 2) (by omega)).1; omega, fun l hl => ?_⟩
@@ -1044,66 +1014,45 @@ theorem mem_positions {s : List α} {i : ℕ} :
   · rintro ⟨hs, hi⟩
     exact ⟨s, hs, i, by omega, rfl, rfl⟩
 
+-- If `extend` enumerates the words with endpoint `v` and distinct letters give distinct edges,
+-- count the edges at `v` by the letters whose extensions occur in `edgeWords S k`.
+private theorem card_edges_at [Fintype α] (endpoint : List α × List α → List α) (v : List α)
+    (extend : α → List α) (hinj : Function.Injective fun c => kmerEdge (extend c))
+    (hext : ∀ w, endpoint (kmerEdge w) = v ↔ ∃ c, w = extend c) :
+    ((edges S k).filter fun e => endpoint e = v).card =
+      (Finset.univ.filter fun c => extend c ∈ edgeWords S k).card := by
+  symm
+  refine Finset.card_nbij (fun c => kmerEdge (extend c)) ?_ hinj.injOn ?_
+  · intro c hc
+    exact Finset.mem_filter.mpr ⟨mem_edges_iff_edgeWords.mpr
+      ⟨extend c, (Finset.mem_filter.mp hc).2, rfl, rfl⟩, (hext _).mpr ⟨c, rfl⟩⟩
+  · rintro ⟨u, v'⟩ he
+    obtain ⟨he, hv⟩ := Finset.mem_filter.mp he
+    obtain ⟨w, hw, rfl, rfl⟩ := mem_edges_iff_edgeWords.mp he
+    obtain ⟨c, rfl⟩ := (hext w).mp hv
+    exact ⟨c, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hw⟩, rfl⟩
+
 -- For a vertex `v`, the incoming edges correspond to the letters `c` such that `c :: v` is a
 -- `(k + 1)`-mer of `S`.
 theorem inDeg_eq_card [Fintype α] (hk : 1 ≤ k) {v : List α} (hv : v.length = k) :
     inDeg S k v = (Finset.univ.filter fun c => c :: v ∈ edgeWords S k).card := by
-  have hne : v ≠ [] := by
-    intro h
-    simp [h] at hv
-    omega
-  unfold inDeg
-  rw [← Finset.card_image_of_injective _ (f := fun c => (c :: v.dropLast, v))
-    (by intro c c' h; simpa using h)]
-  congr 1
-  ext ⟨u, v'⟩
-  simp only [Finset.mem_filter, Finset.mem_image, Finset.mem_univ, true_and, Prod.mk.injEq]
-  constructor
-  · rintro ⟨he, rfl⟩
-    obtain ⟨w, hw, hwu, hwv⟩ := mem_edges_iff_edgeWords.mp he
-    cases w with
-    | nil =>
-      simp only [List.tail_nil] at hwv
-      exact absurd hwv.symm hne
-    | cons c w =>
-      simp only [List.tail_cons] at hwv
-      subst hwv
-      refine ⟨c, hw, ?_, rfl⟩
-      rw [← hwu, List.dropLast_cons_of_ne_nil hne]
-  · rintro ⟨c, hc, rfl, rfl⟩
-    refine ⟨mem_edges_iff_edgeWords.mpr ⟨c :: v, hc, ?_, rfl⟩, rfl⟩
-    rw [List.dropLast_cons_of_ne_nil hne]
+  have hne : v ≠ [] := List.ne_nil_of_length_pos (by omega)
+  refine card_edges_at Prod.snd v (fun c => c :: v) ?_ ?_
+  · intro c c' h
+    simpa [kmerEdge, List.dropLast_cons_of_ne_nil hne] using h
+  · intro w
+    cases w <;> simp [kmerEdge, Ne.symm hne]
 
 -- For a vertex `v`, the outgoing edges correspond to the letters `c` such that `v ++ [c]` is a
 -- `(k + 1)`-mer of `S`.
 theorem outDeg_eq_card [Fintype α] (hk : 1 ≤ k) {v : List α} (hv : v.length = k) :
     outDeg S k v = (Finset.univ.filter fun c => v ++ [c] ∈ edgeWords S k).card := by
-  have hne : v ≠ [] := by
-    intro h
-    simp [h] at hv
-    omega
-  unfold outDeg
-  rw [← Finset.card_image_of_injective _ (f := fun c : α => (v, v.tail ++ [c]))
-    (by intro c c' h; simpa using List.append_cancel_left (Prod.mk.inj h).2)]
-  congr 1
-  ext ⟨u', w'⟩
-  simp only [Finset.mem_filter, Finset.mem_image, Finset.mem_univ, true_and, Prod.mk.injEq]
-  constructor
-  · rintro ⟨he, rfl⟩
-    obtain ⟨w, hw, hwu, hwv⟩ := mem_edges_iff_edgeWords.mp he
-    have hw0 : w ≠ [] := by
-      intro h
-      rw [h] at hwu
-      exact hne hwu.symm
-    obtain ⟨c, hc⟩ : ∃ c, w = w.dropLast ++ [c] :=
-      ⟨w.getLast hw0, (List.dropLast_append_getLast hw0).symm⟩
-    rw [hwu] at hc
-    subst hc
-    refine ⟨c, hw, rfl, ?_⟩
-    rw [← hwv, List.tail_append_of_ne_nil hne]
-  · rintro ⟨c, hc, rfl, rfl⟩
-    refine ⟨mem_edges_iff_edgeWords.mpr ⟨v ++ [c], hc, List.dropLast_concat, ?_⟩, rfl⟩
-    rw [List.tail_append_of_ne_nil hne]
+  have hne : v ≠ [] := List.ne_nil_of_length_pos (by omega)
+  refine card_edges_at Prod.fst v (fun c => v ++ [c]) ?_ ?_
+  · intro c c' h
+    simpa [kmerEdge, List.tail_append_of_ne_nil hne] using h
+  · intro w
+    cases w using List.reverseRecOn <;> simp [kmerEdge, Ne.symm hne]
 
 -- A vertex that is no sentinel has an incoming and an outgoing edge.
 theorem one_le_degrees {v : List α} (hv : v ∈ vertices S k) (hs : ¬IsSentinel S k v) :
@@ -1151,33 +1100,23 @@ theorem staysMarked_exactAnswers_iff (hk : 1 ≤ k) {v : List α} (hv : v ∈ ve
     simp only [hs, false_or, or_false]
     omega
 
+private theorem storedQueries_subset {a : α ⊕ α → Bool} {v : List α}
+    (ha : ∀ x, queryWord v x ∈ edgeWords S k → a x = true) (side : α → α ⊕ α) :
+    (Finset.univ.filter fun c => queryWord v (side c) ∈ edgeWords S k) ⊆
+      Finset.univ.filter fun c => a (side c) = true :=
+  Finset.monotone_filter_right _ fun c _ => ha (side c)
+
 -- With answers that have no false negatives, every junction stays marked.
 theorem staysMarked_of_isJunction (hk : 1 ≤ k) {a : α ⊕ α → Bool} {v : List α}
     (hv : v ∈ vertices S k) (ha : ∀ x, queryWord v x ∈ edgeWords S k → a x = true)
     (hJ : IsJunction S k v) : StaysMarked S k a v := by
   have hlen := length_of_mem_vertices hv
-  rcases hJ with h | h | h
-  · right
-    left
-    rw [inDeg_eq_card hk hlen] at h
-    have : (Finset.univ.filter fun c => c :: v ∈ edgeWords S k) ⊆
-        Finset.univ.filter fun c => a (.inl c) = true := by
-      intro c hc
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hc ⊢
-      exact ha (.inl c) hc
-    have := Finset.card_le_card this
-    omega
-  · right
-    right
-    rw [outDeg_eq_card hk hlen] at h
-    have : (Finset.univ.filter fun c => v ++ [c] ∈ edgeWords S k) ⊆
-        Finset.univ.filter fun c => a (.inr c) = true := by
-      intro c hc
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hc ⊢
-      exact ha (.inr c) hc
-    have := Finset.card_le_card this
-    omega
-  · exact Or.inl h
+  rw [IsJunction, inDeg_eq_card hk hlen, outDeg_eq_card hk hlen] at hJ
+  have hle := fun side => Finset.card_le_card (storedQueries_subset ha side)
+  rcases hJ with hin | hout | hs
+  · exact Or.inr (Or.inl (lt_of_lt_of_le hin (hle Sum.inl)).ne')
+  · exact Or.inr (Or.inr (lt_of_lt_of_le hout (hle Sum.inr)).ne')
+  · exact Or.inl hs
 
 omit [Fintype α] in
 theorem window_mem_vertices {s : List α} {i : ℕ} (hx : (s, i) ∈ positions S k) :
@@ -1276,6 +1215,18 @@ theorem card_absent (hk : 1 ≤ k) (hα : Fintype.card α = 4) {v : List α} (hv
     rfl
   omega
 
+-- With no false negatives and one stored query on a side, a count of one rules out false positives.
+private theorem card_answers_eq_one_iff {a : α ⊕ α → Bool} {v : List α}
+    (ha : ∀ x, queryWord v x ∈ edgeWords S k → a x = true) (side : α → α ⊕ α)
+    (hone : (Finset.univ.filter fun c => queryWord v (side c) ∈ edgeWords S k).card = 1) :
+    (Finset.univ.filter fun c => a (side c) = true).card = 1 ↔
+      ∀ c, queryWord v (side c) ∉ edgeWords S k → a (side c) = false := by
+  have hsub := storedQueries_subset ha side
+  rw [← hone, eq_comm, ← (Finset.card_le_card hsub).ge_iff_eq,
+    Finset.eq_iff_card_le_of_subset hsub, Finset.filter_inj']
+  simp only [Finset.mem_univ, forall_const, Bool.eq_false_iff, not_imp_not]
+  exact forall_congr' fun c => ⟨Iff.mpr, fun h => ⟨ha (side c), h⟩⟩
+
 -- With answers that have no false negatives, a link stays marked unless every query for a
 -- `(k + 1)`-mer that is not stored is answered `false`.
 theorem not_staysMarked_iff (hk : 1 ≤ k) {a : α ⊕ α → Bool} {v : List α} (hv : v ∈ links S k)
@@ -1287,42 +1238,8 @@ theorem not_staysMarked_iff (hk : 1 ≤ k) {a : α ⊕ α → Bool} {v : List α
   have hlen := length_of_mem_vertices hvV
   rw [inDeg_eq_card hk hlen] at hin
   rw [outDeg_eq_card hk hlen] at hout
-  have key : ∀ (P Y : Finset α), P.card = 1 → P ⊆ Y → (Y.card = 1 ↔ Y ⊆ P) := by
-    intro P Y hP hPY
-    constructor
-    · intro hY
-      rw [Finset.eq_of_subset_of_card_le hPY (by omega)]
-    · intro hYP
-      rw [Finset.Subset.antisymm hYP hPY, hP]
-  unfold StaysMarked
-  simp only [hs, false_or, not_or, not_not]
-  rw [key _ _ hin (fun c hc => by
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hc ⊢
-      exact ha (.inl c) hc),
-    key _ _ hout (fun c hc => by
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hc ⊢
-      exact ha (.inr c) hc)]
-  constructor
-  · rintro ⟨h1, h2⟩ x hx
-    cases x with
-    | inl c =>
-      by_contra hc
-      have := h1 (Finset.mem_filter.mpr ⟨Finset.mem_univ c, by simpa using hc⟩)
-      exact hx (Finset.mem_filter.mp this).2
-    | inr c =>
-      by_contra hc
-      have := h2 (Finset.mem_filter.mpr ⟨Finset.mem_univ c, by simpa using hc⟩)
-      exact hx (Finset.mem_filter.mp this).2
-  · intro h
-    refine ⟨fun c hc => ?_, fun c hc => ?_⟩
-    · simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hc ⊢
-      by_contra hn
-      have := h (.inl c) hn
-      simp [hc] at this
-    · simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hc ⊢
-      by_contra hn
-      have := h (.inr c) hn
-      simp [hc] at this
+  simp only [StaysMarked, hs, false_or, not_or, not_not, Sum.forall]
+  exact and_congr (card_answers_eq_one_iff ha Sum.inl hin) (card_answers_eq_one_iff ha Sum.inr hout)
 
 -- Under the independence model, a link stays marked with probability `1 - (1 - q) ^ 6`.
 theorem measureReal_staysMarked (hk : 1 ≤ k) (hα : Fintype.card α = 4) {q : ℝ} (hq0 : 0 ≤ q)

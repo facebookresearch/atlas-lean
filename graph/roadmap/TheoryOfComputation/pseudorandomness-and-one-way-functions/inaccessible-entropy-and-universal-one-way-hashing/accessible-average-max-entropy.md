@@ -16,4 +16,4 @@ $F$ has *inaccessible entropy* $\Delta(n)$ if its accessible average max-entropy
 
 ## Sources
 
-- I. Haitner, T. Holenstein, O. Reingold, S. Vadhan and H. Wee, "Inaccessible Entropy II: IE Functions and Universal One-Way Hashing", Theory of Computing 16(8), 2020: Definition 3.3 (collision finders) and Definition 3.9 (accessible average max-entropy).
+- I. Haitner, T. Holenstein, O. Reingold, S. Vadhan and H. Wee, "Inaccessible Entropy II: IE Functions and Universal One-Way Hashing", Theory of Computing 16(8), 2020: Definition 3.3 (collision finders), Definition 3.9 (accessible average max-entropy) and the opening paragraph of Section 3 (inaccessible entropy as the gap between real and accessible entropy; Theorem 4.5 and Section 5 use the gap between real Shannon entropy and accessible average max-entropy).

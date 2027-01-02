@@ -20,3 +20,4 @@ Prove the two algebraic reductions at the level of formal polynomials and separa
 ## Sources
 
 - OpenAI, [Corollary 1.2](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Computability/VPVNP/Separation.lean#L31-L36), [Directed cycle polynomial](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Computability/VPVNP/Hamiltonian.lean#L108-L111), and [Permanent](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Computability/VPVNP/PermanentPadding.lean#L19-L27).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

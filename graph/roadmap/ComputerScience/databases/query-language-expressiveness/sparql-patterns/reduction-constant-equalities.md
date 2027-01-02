@@ -12,27 +12,19 @@ the finite witness relation for $e$.
 - [Active-domain restrictions on Downward Algebra satisfiability](active-domain-restrictions.md)
 - [SPARQL patterns and filter fragments](pattern-syntax.md)
 - [Satisfiability of a SPARQL pattern](pattern-satisfiability.md)
-- [Effective inputs for the Downward Algebra and SPARQL](effective-inputs.md)
+- [Input codes for the Downward Algebra and SPARQL](input-codes.md)
 
 ## Proof depends on
 
+- [Decoding expressions and patterns](syntax-operations/decoding.md)
+- [Syntax constructors and case analysis](syntax-operations/constructors-and-cases.md)
+- [Fresh variables for SPARQL patterns](syntax-operations/fresh-variables.md)
+- [Renaming SPARQL variables](syntax-operations/variable-renaming.md)
 - [Translation with constant equalities](translation-constant-equalities.md)
+- [Two-variable representation of a Downward Algebra expression](two-variable-representation.md)
+- [Removing compatible matches with constant equalities](minus-constant-equalities.md)
 - [Testing for two prescribed endpoints](prescribed-endpoint-test.md)
 - [Mapping reductions are computed by multi-stack machines](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
-
-## Expansion
-
-Give a uniform procedure to construct a pattern $P_e$ in this fragment from
-$e$, including variable renaming. Verify the [two-variable representation](two-variable-representation.md)
-for its output: both variables must be bound in every solution on every graph
-$G$, and their pairs of values must form exactly $e(J_G)$ whenever both $a$ and
-$b$ occur as endpoints of the subject–object relation $J_G$.
-
-Include the construction of $Q_e=P_e\ \mathrm{AND}\ T_e$, where $T_e$ tests
-for the prescribed endpoints $a,b$ using six fresh variables. For the
-[input encodings](effective-inputs.md), exhibit one multi-stack machine computing
-a total function $F:\mathbb N\to\mathbb N$ on binary numerals with
-$F(E_{\mathrm{DA}}(e))=E_{\mathrm{SPARQL}}(Q_e)$ for every $e$.
 
 ## Sources
 

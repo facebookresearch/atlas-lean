@@ -20,19 +20,18 @@ public section
 
 namespace Cslib.CodingTheory.GMMDS
 
-/-- **Maximal minors of the generic matrix of a GM-MDS pattern.** Let $0 < k \le n$ and let $F$
-be a field. Prescribe zero sets $Z_i$ in the rows of a $k\times n$ matrix, with
+/-- **Maximal minors of the generic matrix of a GM-MDS pattern.** Let $k, n \in \mathbb{N}$ and
+let $F$ be a field. Prescribe zero sets $Z_i$ in the rows of a $k\times n$ matrix, with
 $|I|+|\bigcap_{i\in I} Z_i|\le k$ for every nonempty row set $I$. Put an independent variable
-over $F$ in each remaining position. Every minor on $k$ distinct columns is a nonzero polynomial.
-The size assumptions retain the usual MDS setting: selecting the columns already forces $k\le n$,
-and the determinant of the empty minor is $1$.
+over $F$ in each remaining position. Every minor on $k$ distinct columns is a nonzero polynomial
+(selecting $k$ distinct columns already forces $k \le n$, and the empty minor has determinant $1$).
 
 Source: S. Lovett, [*MDS matrices over small fields: A proof of the GM-MDS
 conjecture*](https://arxiv.org/pdf/1803.02523v2), arXiv:1803.02523v2 (March 2018), §1, p. 2,
 condition $(\star)$ and the following paragraph (states it over the large finite field of its
 probabilistic argument); the source does not state it over an arbitrary field. -/
 theorem det_generic_submatrix_ne_zero (F : Type*) [Field F] {k n : ℕ}
-    (_hk : 0 < k) (_hkn : k ≤ n) (Z : Fin k → Finset (Fin n)) (hZ : IsAdmissible Z)
+    (Z : Fin k → Finset (Fin n)) (hZ : IsAdmissible Z)
     (cols : Fin k ↪ Fin n) :
     let G : Matrix (Fin k) (Fin n) (MvPolynomial (Fin k × Fin n) F) :=
       Matrix.of fun i j ↦ if j ∈ Z i then 0 else MvPolynomial.X (i, j)

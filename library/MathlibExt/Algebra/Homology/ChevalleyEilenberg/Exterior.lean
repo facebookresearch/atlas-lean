@@ -92,21 +92,13 @@ theorem adjointAction_mem_exteriorPower (x : L) (n : ℕ)
     adjointAction R L x a ∈ ⋀[R]^n L :=
   ExteriorAlgebra.derivation_mem_exteriorPower R L (LieAlgebra.ad R L x) n a ha
 
-/-- Let R be a commutative ring and L an R-Lie algebra, with E = ExteriorAlgebra R L. For x, y :
-L, adjointAction R L ⁅x,y⁆ = ad_x ∘ ad_y − ad_y ∘ ad_x as R-linear endomorphisms of E. -/
-theorem adjointAction_commutator (x y : L) :
-    adjointAction R L ⁅x, y⁆ =
-      (adjointAction R L x).comp (adjointAction R L y) -
-        (adjointAction R L y).comp (adjointAction R L x) :=
-  LieHom.map_lie (adjointAction R L) x y
-
 /-- Let R be a commutative ring and L an R-Lie algebra, with E = ExteriorAlgebra R L. For x, y : L
 and a : E, ad_[x,y](a) = ad_x(ad_y(a)) − ad_y(ad_x(a)). -/
 theorem adjointAction_commutator_apply (x y : L) (a : ExteriorAlgebra R L) :
     adjointAction R L ⁅x, y⁆ a =
       adjointAction R L x (adjointAction R L y a) -
         adjointAction R L y (adjointAction R L x a) :=
-  LinearMap.congr_fun (adjointAction_commutator R L x y) a
+  LinearMap.congr_fun (LieHom.map_lie (adjointAction R L) x y) a
 
 private def boundaryStep :
     L →ₗ[R] (ExteriorAlgebra R L × ExteriorAlgebra R L) →ₗ[R]

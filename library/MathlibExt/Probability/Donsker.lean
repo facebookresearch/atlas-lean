@@ -1095,21 +1095,6 @@ private lemma processValueVec_eq_prefix_add_error
   · field_simp
     simp
 
-private lemma processValueVec_measurable
-    {d : ℕ} {Ω : Type*} [MeasurableSpace Ω]
-    (X : ℕ → Ω → ℝ) (hMeas : ∀ i, Measurable (X i))
-    (t : Fin d → Set.Icc (0 : ℝ) 1) (n : ℕ) :
-    Measurable (processValueVec t n X) := by
-  unfold processValueVec
-  apply (WithLp.measurable_toLp 2 _).comp
-  apply Measurable.of_eval
-  intro j
-  by_cases hn : n = 0
-  · simp [donskerProcess, hn]
-  · simp only [donskerProcess, hn, ↓reduceIte, ContinuousMap.smul_apply,
-      ContinuousMap.sum_apply]
-    fun_prop
-
 private lemma processValueVec_tendstoInDistribution
     {d : ℕ} {Ω Ω' : Type*} [MeasurableSpace Ω] [MeasurableSpace Ω']
     {P : Measure Ω} {P' : Measure Ω'} [IsProbabilityMeasure P] [IsProbabilityMeasure P']

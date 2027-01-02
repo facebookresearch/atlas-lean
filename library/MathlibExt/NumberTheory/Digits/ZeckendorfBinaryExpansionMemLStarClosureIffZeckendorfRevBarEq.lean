@@ -257,24 +257,6 @@ private theorem rev_at (x : ℕ → ℕ) (hi : i < n) :
 
 private abbrev IntegerBlock := (ℕ →₀ ℕ) × ℕ × ℕ
 
-private theorem IsLBlock.digit_eq_aux {L : List ℕ} {δ : ℕ →₀ ℕ} {lo u j : ℕ}
-    (h : IsLBlock L δ lo u) (hj : lo < j) : δ j = periodicTheta L u j := by
-  rcases h.2.2 with ⟨_, rfl⟩ | ⟨hfilter, _, _⟩
-  · rfl
-  · simpa only [Finsupp.filter_apply, ite_eq_left hj] using DFunLike.congr_fun hfilter j
-
-private theorem IsLBlock.first_digit_le_aux {L : List ℕ} {δ : ℕ →₀ ℕ} {lo u : ℕ}
-    (h : IsLBlock L δ lo u) : δ lo ≤ periodicTheta L u lo := by
-  rcases h.2.2 with ⟨_, rfl⟩ | ⟨_, hlt, _⟩
-  · exact le_rfl
-  · exact hlt.le
-
-private theorem IsLBlock.first_digit_lt_aux {L : List ℕ} {δ : ℕ →₀ ℕ} {lo u : ℕ}
-    (h : IsLBlock L δ lo u) (hlo : 0 < lo) : δ lo < periodicTheta L u lo := by
-  rcases h.2.2 with ⟨rfl, _⟩ | ⟨_, hlt, _⟩
-  · omega
-  · exact hlt
-
 private theorem exists_finset_integerBlocks {L : List ℕ} {μ : ℕ →₀ ℕ}
     (hμ : μ ∈ periodicZeckendorfCollection L) :
     ∃ S : Finset IntegerBlock,
@@ -311,7 +293,7 @@ private theorem rev_valid (he : L.getD 0 0 ≠ 0) (h : zeckendorfRev n x ∈
     by_contra! hu
     have hlt : t.2.1 < t.2.2 - 1 := by omega
     have e := digit t ht (j := t.2.2 - 1) ⟨hlt.le, by omega⟩
-    rw [rev_apply, ite_eq_right (by omega), (hS t ht).digit_eq_aux hlt, periodicTheta_apply,
+    rw [rev_apply, ite_eq_right (by omega), (hS t ht).digit_eq hlt, periodicTheta_apply,
       ite_eq_left (by omega), Nat.sub_self, Nat.zero_mod] at e
     exact he e.symm
   let r (t : IntegerBlock) := (n - t.2.2, n - 1 - t.2.1)
@@ -342,10 +324,10 @@ private theorem rev_valid (he : L.getD 0 0 ≠ 0) (h : zeckendorfRev n x ∈
     dsimp only [r]
     constructor
     · intro j hj hj'
-      rw [(eq j hj hj'.le).1, (eq j hj hj'.le).2, (hS t ht).digit_eq_aux (by omega)]
+      rw [(eq j hj hj'.le).1, (eq j hj hj'.le).2, (hS t ht).digit_eq (by omega)]
     have e := eq (n - 1 - t.2.1) (by omega) le_rfl
     rw [e.1, e.2, show n - 1 - (n - 1 - t.2.1) = t.2.1 by omega]
-    exact ⟨(hS t ht).first_digit_le_aux, fun _ => (hS t ht).first_digit_lt_aux (by omega)⟩
+    exact ⟨(hS t ht).first_digit_le, fun _ => (hS t ht).first_digit_lt (by omega)⟩
   have zero (j : ℕ) (hj : j < n) (ho : ∀ p ∈ I, j ∉ Set.Icc p.1 p.2) : x j = 0 := by
     rw [← rev_at x hj, hsum]
     refine Finset.sum_eq_zero fun t ht => (hS t ht).digit_zero fun hmem => ?_

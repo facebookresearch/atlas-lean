@@ -138,46 +138,11 @@ private theorem integrable_predictablePart (n : ℕ) :
   exact integrable_finsetSum _ (fun i _ => integrable_condExp)
 
 /-- The predictable part of a submartingale is itself a submartingale:
-its increments are the conditional expectations of the increments of
-`f`, which are a.e. nonnegative, and the tower property turns
-`μ[∑_{k ∈ [i,j)} μ[Δf_k | ℱ_k] | ℱ_i]` back into a sum of
-`μ[Δf_k | ℱ_i] ≥ 0`. -/
+it is `f` minus its martingale part. -/
 private theorem submartingale_predictablePart (hsub : Submartingale f ℱ μ) :
     Submartingale (predictablePart f ℱ μ) ℱ μ := by
-  apply submartingale_of_condExp_sub_nonneg stronglyAdapted_predictablePart'
-    (integrable_predictablePart (f := f) (ℱ := ℱ) (μ := μ))
-  intro i j hij
-  have hdiff : (predictablePart f ℱ μ j - predictablePart f ℱ μ i) =
-      ∑ k ∈ Finset.Ico i j, μ[f (k + 1) - f k | ℱ k] := by
-    simp only [predictablePart]
-    rw [Finset.sum_Ico_eq_sub (fun k => μ[f (k + 1) - f k | ℱ k]) hij]
-  rw [hdiff]
-  have hcond : μ[∑ k ∈ Finset.Ico i j, μ[f (k + 1) - f k | ℱ k] | ℱ i] =ᵐ[μ]
-      ∑ k ∈ Finset.Ico i j, μ[f (k + 1) - f k | ℱ i] :=
-    condExp_finsetSum (s := Finset.Ico i j) (f := fun k => μ[f (k + 1) - f k | ℱ k])
-      (fun k _ => integrable_condExp) (ℱ i) |>.trans
-        (eventuallyEq_sum fun k hk => condExp_condExp_of_le
-          (ℱ.mono (Finset.mem_Ico.mp hk).1) (ℱ.le k))
-  have hnonneg : ∀ᵐ ω ∂μ, ∀ k, k ∈ Finset.Ico i j →
-      0 ≤ μ[f (k + 1) - f k | ℱ i] ω := by
-    rw [ae_all_iff]
-    intro k
-    by_cases hk : k ∈ Finset.Ico i j
-    · have h1 : (0 : Ω → ℝ) ≤ᵐ[μ] μ[f (k + 1) - f k | ℱ k] :=
-        hsub.condExp_sub_nonneg (Nat.le_succ k)
-      have h2 : μ[(0 : Ω → ℝ) | ℱ i] ≤ᵐ[μ] μ[μ[f (k + 1) - f k | ℱ k] | ℱ i] :=
-        condExp_mono (integrable_const (0 : ℝ)) integrable_condExp h1
-      rw [condExp_zero] at h2
-      have h3 := h2.trans (condExp_condExp_of_le
-        (ℱ.mono (Finset.mem_Ico.mp hk).1) (ℱ.le k)).le
-      filter_upwards [h3] with ω hω hkmem
-      exact hω
-    · filter_upwards with ω
-      intro hkmem
-      exact absurd hkmem hk
-  filter_upwards [hcond, hnonneg] with ω hω hωnonneg
-  rw [hω, Finset.sum_apply]
-  exact Finset.sum_nonneg (fun k hk => hωnonneg k hk)
+  rw [← sub_sub_cancel f (predictablePart f ℱ μ)]
+  exact hsub.sub_martingale (martingale_martingalePart hsub.stronglyAdapted hsub.integrable)
 
 /-- The integral of the predictable part telescopes:
 `∫ A n = ∫ f n - ∫ f 0`, since the martingale part has constant

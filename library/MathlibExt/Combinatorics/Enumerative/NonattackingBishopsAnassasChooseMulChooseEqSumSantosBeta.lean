@@ -11,8 +11,6 @@ module
 public import MathlibExt.Combinatorics.Enumerative.NonattackingBishopsAnassas
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Algebra.BigOperators.NatAntidiagonal
-import Mathlib.Algebra.Polynomial.Roots
-import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
@@ -104,21 +102,8 @@ private lemma shifted_product (p b : ℕ) (t v : ℂ) :
   linear_combination Ring.choose ((p + b : ℕ) - v) j * hc
 private lemma reindex_support (p q : ℕ) (f : ℕ → ℕ → ℂ) :
     (∑ b ∈ range (q + 1), ∑ i ∈ range (p + b + 1), f i b) =
-      ∑ i ∈ range (p + q + 1), ∑ b ∈ Icc (i - p) q, f i b := by
-  rw [sum_sigma', sum_sigma']
-  refine sum_nbij' (fun x => ⟨x.2, x.1⟩) (fun x => ⟨x.2, x.1⟩) ?_ ?_ ?_ ?_ ?_
-  · rintro ⟨b, i⟩ h
-    simp only [mem_sigma, mem_range, mem_Icc] at h ⊢
-    omega
-  · rintro ⟨i, b⟩ h
-    simp only [mem_sigma, mem_range, mem_Icc] at h ⊢
-    omega
-  · intro x hx
-    rfl
-  · intro x hx
-    rfl
-  · intro x hx
-    rfl
+      ∑ i ∈ range (p + q + 1), ∑ b ∈ Icc (i - p) q, f i b :=
+  sum_comm' fun b i => by simp only [mem_range, mem_Icc]; omega
 private lemma basis_product (p b q : ℕ) (x z : ℂ) :
     Ring.choose (2 * x + z - q) p * Ring.choose (2 * x - 2 * q + b) b =
       ∑ i ∈ range (p + b + 1),
@@ -143,175 +128,49 @@ private lemma basis_product (p b q : ℕ) (x z : ℂ) :
   rw [show ((p + b : ℕ) : ℂ) - ((q : ℂ) + z) = (p : ℂ) + b - q - z by push_cast; ring]
   ring
 
-private noncomputable def binomial_sum (m : ℕ) (w : ℕ → ℂ) (s : ℂ) : ℂ :=
-  ∑ b ∈ range (m + 1), w b * Ring.choose (s + b) b
-private lemma binomial_sum_shift (m : ℕ) (w : ℕ → ℂ) (s : ℂ) :
-    binomial_sum m w (s + 1) - binomial_sum m w s =
-      ∑ b ∈ range m, w (b + 1) * Ring.choose (s + b + 1) b := by
-  unfold binomial_sum
-  rw [sum_range_succ', sum_range_succ']
-  simp only [Nat.cast_zero, add_zero, Ring.choose_zero_right, mul_one]
-  rw [show (∑ b ∈ range m, w (b + 1) * Ring.choose (s + 1 + ↑(b + 1)) (b + 1)) + w 0 -
-      ((∑ b ∈ range m, w (b + 1) * Ring.choose (s + ↑(b + 1)) (b + 1)) + w 0) =
-      (∑ b ∈ range m, w (b + 1) * Ring.choose (s + 1 + ↑(b + 1)) (b + 1)) -
-      (∑ b ∈ range m, w (b + 1) * Ring.choose (s + ↑(b + 1)) (b + 1)) by ring,
-    ← sum_sub_distrib]
-  apply sum_congr rfl
-  intro b hb
-  rw [show s + 1 + ↑(b + 1) = (s + b + 1) + 1 by push_cast; ring,
-    show s + ↑(b + 1) = s + b + 1 by push_cast; ring, Ring.choose_succ_succ]
-  ring
-private lemma binomial_sum_two_shift (m : ℕ) (w : ℕ → ℂ) (s : ℂ) (hm : 0 < m)
-    (hw : w (m + 1) = 0) :
-    binomial_sum m w (s + 2) - binomial_sum m w s =
-      ∑ b ∈ range m, (2 * w (b + 1) - w (b + 2)) * Ring.choose (s + b + 2) b := by
-  have h₁ := binomial_sum_shift m w (s + 1)
-  have h₂ := binomial_sum_shift m w s
-  have h₃ := binomial_sum_shift (m - 1) (fun b => w (b + 1)) (s + 1)
-  simp only [binomial_sum, show m - 1 + 1 = m by omega] at h₃
-  have hc₁ (b : ℕ) : s + 1 + b + 1 = s + b + 2 := by ring
-  have hc₂ (b : ℕ) : s + 1 + 1 + b = s + b + 2 := by ring
-  have hc₃ (b : ℕ) : s + 1 + b = s + b + 1 := by ring
-  simp_rw [hc₁, hc₂, hc₃] at h₁ h₃
-  rw [show s + 1 + 1 = s + 2 by ring] at h₁
-  have he : (∑ b ∈ range (m - 1), w (b + 1 + 1) * Ring.choose (s + b + 2) b) =
-      ∑ b ∈ range m, w (b + 2) * Ring.choose (s + b + 2) b := by
-    rw [show m = m - 1 + 1 by omega, sum_range_succ, show m - 1 + 2 = m + 1 by omega, hw,
-      zero_mul, add_zero, Nat.add_sub_cancel]
-  rw [he] at h₃
-  simp_rw [sub_mul, mul_assoc]
-  rw [sum_sub_distrib, ← mul_sum]
-  linear_combination h₁ + h₂ - h₃
-private noncomputable def doubled_choose_sum (q : ℕ) (x : ℂ) : ℂ :=
-  binomial_sum q (fun b => 2 ^ b * ((2 * q - b).choose q : ℂ)) (2 * x - 2 * q)
-private lemma doubled_choose_sum_step (q : ℕ) (x : ℂ) :
-    doubled_choose_sum (q + 1) (x + 1) - doubled_choose_sum (q + 1) x =
-      4 * doubled_choose_sum q x := by
-  unfold doubled_choose_sum
-  rw [show 2 * (x + 1) - 2 * ((q + 1 : ℕ) : ℂ) =
-      (2 * x - 2 * ((q + 1 : ℕ) : ℂ)) + 2 by push_cast; ring]
-  rw [binomial_sum_two_shift _ _ _ (by omega) (by
-    rw [show 2 * (q + 1) - (q + 1 + 1) = q by omega]
-    simp)]
-  unfold binomial_sum
-  rw [mul_sum]
-  apply sum_congr rfl
-  intro b hb
-  have hb' := mem_range.mp hb
-  rw [show 2 * (q + 1) - (b + 1) = (2 * q - b) + 1 by omega,
-    show 2 * (q + 1) - (b + 2) = 2 * q - b by omega,
-    Nat.choose_succ_succ]
-  push_cast
-  rw [show 2 * x - 2 * ((q : ℂ) + 1) + b + 2 = 2 * x - 2 * q + b by ring]
-  simp only [pow_succ]
-  ring
-private lemma doubled_choose_sum_zero (q : ℕ) : doubled_choose_sum (q + 1) 0 = 0 := by
-  unfold doubled_choose_sum binomial_sum
-  have he (b : ℕ) (hb : b ≤ q + 1) :
-      2 ^ b * ((2 * (q + 1) - b).choose (q + 1) : ℂ) *
-        Ring.choose (2 * 0 - 2 * ((q + 1 : ℕ) : ℂ) + b) b =
-      (-2 : ℂ) ^ b * (((2 * q + 1).choose q : ℂ) * (q + 1).choose b +
-        ((2 * q + 1).choose (q + 1) : ℂ) * q.choose b) := by
-    rw [show 2 * 0 - 2 * ((q + 1 : ℕ) : ℂ) + b = -(2 * ((q + 1 : ℕ) : ℂ) - b) by ring,
-      Ring.choose_neg]
-    rw [show (2 * ((q + 1 : ℕ) : ℂ) - b) + b - 1 = ((2 * q + 1 : ℕ) : ℂ) by push_cast; ring,
-      Ring.choose_natCast]
-    simp only [Units.smul_def, zsmul_eq_mul, Int.coe_negOnePow_natCast]
-    push_cast
-    rw [show 2 * (q + 1) - b = (2 * q + 1 - b) + 1 by omega, Nat.choose_succ_succ]
-    have h₁ := Nat.choose_mul (n := 2 * q + 1) (k := 2 * q + 1 - b) (s := q) (by omega)
-    rw [Nat.choose_symm (by omega : b ≤ 2 * q + 1),
-      show 2 * q + 1 - q = q + 1 by omega,
-      show 2 * q + 1 - b - q = q + 1 - b by omega,
-      Nat.choose_symm hb] at h₁
-    have h₂ : (2 * q + 1).choose b * (2 * q + 1 - b).choose (q + 1) =
-        (2 * q + 1).choose (q + 1) * q.choose b := by
-      by_cases hbq : b ≤ q
-      · have h := Nat.choose_mul (n := 2 * q + 1) (k := 2 * q + 1 - b) (s := q + 1) (by omega)
-        rw [Nat.choose_symm (by omega : b ≤ 2 * q + 1),
-          show 2 * q + 1 - (q + 1) = q by omega,
-          show 2 * q + 1 - b - (q + 1) = q - b by omega,
-          Nat.choose_symm hbq] at h
-        exact h
-      · rw [Nat.choose_eq_zero_of_lt (by omega : q < b),
-          Nat.choose_eq_zero_of_lt (by omega : 2 * q + 1 - b < q + 1)]
-        simp
-    have hc₁ := congrArg (fun n : ℕ => (n : ℂ)) h₁
-    have hc₂ := congrArg (fun n : ℕ => (n : ℂ)) h₂
-    push_cast at hc₁ hc₂ ⊢
-    rw [show (-2 : ℂ) ^ b = 2 ^ b * (-1 : ℂ) ^ b by rw [← mul_pow]; congr 1; ring]
-    linear_combination (2 : ℂ) ^ b * (-1 : ℂ) ^ b * (hc₁ + hc₂)
-  have hs : (∑ b ∈ range (q + 1 + 1), 2 ^ b * ((2 * (q + 1) - b).choose (q + 1) : ℂ) *
-      Ring.choose (2 * 0 - 2 * ((q + 1 : ℕ) : ℂ) + b) b) =
-      ∑ b ∈ range (q + 1 + 1), (-2 : ℂ) ^ b *
-        (((2 * q + 1).choose q : ℂ) * (q + 1).choose b +
-          ((2 * q + 1).choose (q + 1) : ℂ) * q.choose b) := by
-    apply sum_congr rfl
-    intro b hb
-    exact he b (Nat.le_of_lt_succ (mem_range.mp hb))
-  rw [hs]
-  have hneg (n : ℕ) : (∑ b ∈ range (n + 1), (-2 : ℂ) ^ b * (n.choose b : ℂ)) = (-1 : ℂ) ^ n := by
-    simpa [show (-2 : ℂ) + 1 = -1 by ring] using (add_pow (-2 : ℂ) 1 n).symm
-  have h₂ : (∑ b ∈ range (q + 1 + 1), (-2 : ℂ) ^ b * (q.choose b : ℂ)) =
-      (-1 : ℂ) ^ q := by
-    rw [sum_range_succ]
-    simp only [Nat.choose_eq_zero_of_lt (by omega : q < q + 1), Nat.cast_zero, mul_zero,
-      add_zero]
-    exact hneg q
-  have hsum : (∑ b ∈ range (q + 1 + 1), (-2 : ℂ) ^ b *
-      (((2 * q + 1).choose q : ℂ) * (q + 1).choose b +
-        ((2 * q + 1).choose (q + 1) : ℂ) * q.choose b)) =
-      ((2 * q + 1).choose q : ℂ) *
-        (∑ b ∈ range (q + 1 + 1), (-2 : ℂ) ^ b * ((q + 1).choose b : ℂ)) +
-      ((2 * q + 1).choose (q + 1) : ℂ) *
-        (∑ b ∈ range (q + 1 + 1), (-2 : ℂ) ^ b * (q.choose b : ℂ)) := by
-    rw [mul_sum, mul_sum, ← sum_add_distrib]
-    apply sum_congr rfl
-    intro b hb
-    ring
-  rw [hsum, hneg (q + 1), h₂,
-    ← Nat.choose_symm (by omega : q ≤ 2 * q + 1),
-    show 2 * q + 1 - q = q + 1 by omega, pow_succ]
-  ring
-private lemma doubled_choose_sum_nat (q n : ℕ) :
-    doubled_choose_sum q (n : ℂ) = (4 : ℂ) ^ q * (n.choose q : ℂ) := by
-  induction n generalizing q with
-  | zero =>
-    cases q with
-    | zero => simp [doubled_choose_sum, binomial_sum]
-    | succ q => simp [doubled_choose_sum_zero]
-  | succ n ih =>
-    cases q with
-    | zero => simp [doubled_choose_sum, binomial_sum]
-    | succ q =>
-      have h := doubled_choose_sum_step q (n : ℂ)
-      rw [ih (q + 1), ih q] at h
-      rw [Nat.choose_succ_succ]
-      push_cast
-      simp only [pow_succ]
-      linear_combination h
+/-- For natural `q` and complex `x`, `4 ^ q * Ring.choose x q` is the sum over `b ≤ q` of
+`2 ^ b * (2 * q - b).choose q * Ring.choose (2 * x - 2 * q + b) b`. Both sides satisfy
+`(q + 1) * f (q + 1) x = 4 * x * f q (x - 1)`; for the sum, the difference telescopes (`G` below).
+The proof of `bishopsWhite_eq_quasi` uses the same recursion. -/
 private lemma doubled_choose_expansion (q : ℕ) (x : ℂ) :
     (∑ b ∈ range (q + 1), 2 ^ b * ((2 * q - b).choose q : ℂ) *
       Ring.choose (2 * x - 2 * q + b) b) = (4 : ℂ) ^ q * Ring.choose x q := by
-  let P : Polynomial ℂ := ∑ b ∈ range (q + 1), Polynomial.C (2 ^ b * ((2 * q - b).choose q : ℂ)) *
-    Ring.choose (2 * Polynomial.X - 2 * (q : Polynomial ℂ) + (b : Polynomial ℂ)) b
-  let Q : Polynomial ℂ := Polynomial.C ((4 : ℂ) ^ q) * Ring.choose Polynomial.X q
-  have hm (y : ℂ) (a : Polynomial ℂ) (n : ℕ) :
-      Polynomial.eval y (Ring.choose a n) = Ring.choose (Polynomial.eval y a) n :=
-    Ring.map_choose (Polynomial.evalRingHom y) a n
-  have heP (y : ℂ) : Polynomial.eval y P = doubled_choose_sum q y := by
-    change (Polynomial.evalRingHom y) P = doubled_choose_sum q y
-    simp [P, doubled_choose_sum, binomial_sum, map_sum, Polynomial.coe_evalRingHom, hm]
-  have heQ (y : ℂ) : Polynomial.eval y Q = (4 : ℂ) ^ q * Ring.choose y q := by
-    simp [Q, hm]
-  have hPQ : P = Q := by
-    apply Polynomial.eq_of_infinite_eval_eq
-    apply (Set.infinite_range_of_injective (Nat.cast_injective (R := ℂ))).mono
-    rintro y ⟨n, rfl⟩
-    change Polynomial.eval (n : ℂ) P = Polynomial.eval (n : ℂ) Q
-    rw [heP, heQ, Ring.choose_natCast, doubled_choose_sum_nat]
-  have h := congrArg (Polynomial.eval x) hPQ
-  simpa only [heP, heQ, doubled_choose_sum, binomial_sum] using h
+  induction q generalizing x with
+  | zero => simp
+  | succ q ih =>
+    let h (b : ℕ) : ℂ := Ring.choose (2 * x - 2 * (q + 1 : ℕ) + b) b
+    let G (b : ℕ) : ℂ := b * 2 ^ b * ((2 * q + 1 - b).choose q : ℂ) * h b
+    have hstep (b : ℕ) (hb : b ∈ range (q + 1)) :
+        (q + 1 : ℂ) * (2 ^ b * ((2 * (q + 1) - b).choose (q + 1) : ℂ) * h b) =
+          4 * x * (2 ^ b * ((2 * q - b).choose q : ℂ) * h b) + (G b - G (b + 1)) := by
+      have hb' := mem_range.mp hb
+      obtain ⟨n, hn⟩ := Nat.exists_eq_add_of_le' (by omega : b ≤ 2 * q)
+      have h₀ := congrArg (Nat.cast (R := ℂ)) hn
+      have h₁ := congrArg (Nat.cast (R := ℂ)) (Nat.add_one_mul_choose_eq (n + 1) q)
+      have h₂ := congrArg (Nat.cast (R := ℂ)) (Nat.choose_mul_succ_eq n q)
+      have h₃ := Ring.choose_add_smul_choose (2 * x - 2 * (q + 1 : ℕ) + b) b 1
+      simp only [Nat.choose_one_right, nsmul_eq_mul, Ring.choose_one_right] at h₃
+      push_cast [Nat.cast_sub (by omega : q ≤ n + 1)] at h₀ h₁ h₂ h₃
+      simp only [G, h, show 2 * (q + 1) - b = n + 2 by omega, show 2 * q - b = n by omega,
+        show 2 * q + 1 - b = n + 1 by omega, show 2 * q + 1 - (b + 1) = n by omega]
+      push_cast
+      rw [← add_assoc]
+      set H := Ring.choose (2 * x - 2 * ((q : ℂ) + 1) + b) b
+      linear_combination 2 ^ b * H * ((n + 1).choose q - 2 * n.choose q) * h₀ -
+        2 ^ b * H * h₁ - 2 * 2 ^ b * H * h₂ + 2 ^ (b + 1) * n.choose q * h₃
+    have hq := ih (x - 1)
+    simp_rw [show ∀ b : ℕ, 2 * (x - 1) - 2 * q + b = 2 * x - 2 * (q + 1 : ℕ) + b by
+      intro b; push_cast; ring] at hq
+    have hc := Ring.choose_smul_choose x (n := q + 1) (k := 1) (by omega)
+    simp only [Nat.choose_one_right, nsmul_eq_mul, Ring.choose_one_right, Nat.cast_one,
+      Nat.add_sub_cancel] at hc
+    apply mul_left_cancel₀ (Nat.cast_add_one_ne_zero (R := ℂ) q)
+    rw [sum_range_succ, mul_add, mul_sum, sum_congr rfl hstep, sum_add_distrib, ← mul_sum,
+      sum_range_sub', hq]
+    simp only [G, h, show 2 * q + 1 - (q + 1) = q by omega,
+      show 2 * (q + 1) - (q + 1) = q + 1 by omega, Nat.choose_self]
+    push_cast at hc ⊢
+    linear_combination -4 ^ (q + 1) * hc
 
 /-- **Santos's expansion of a product of binomial coefficients.** For natural numbers $p$, $q$
 and complex numbers $x$, $z$,

@@ -8,8 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import Mathlib.Algebra.Order.Ring.Int
 import Mathlib.Order.WellFounded
-import Mathlib.Tactic.LinearCombination
+import MathlibExt.Combinatorics.Additive.YangChenFour
 public import Mathlib.Algebra.Group.Pointwise.Finset.Scalar
 public import MathlibExt.Combinatorics.Additive.BoundedSubsequenceSumsMixedSign
 
@@ -87,36 +88,6 @@ private lemma card_eq_iff_centered {k h : ℕ} (hk : 3 ≤ k) {a : Fin k → ℤ
     intro s t _ _ hs ht he
     simp only [mul_assoc, sub_mul, Finset.sum_sub_distrib, ← Finset.mul_sum, ← Nat.cast_sum,
       hs, ht, he]
-
--- With unit middle capacities the index sum differs from three times the number of
--- entries in the upper half by at most one, so it determines that number.
-private lemma card_eq_iff_outer_gaps {h : ℕ} {a : Fin 4 → ℤ} {r : Fin 4 → ℕ}
-    (ha : StrictMono a) (hr : ∀ i, 0 < r i) (hh : 2 ≤ h) (hcap : h + 2 ≤ ∑ i, r i)
-    (h₁ : r 1 = 1) (h₂ : r 2 = 1) :
-    ((generalizedHFoldSumset a r h).card : ℤ) = yangChenBound r h ↔ a 1 - a 0 = a 3 - a 2 := by
-  constructor
-  · intro heq
-    exact YangChen.gap_eq_of_card_eq ha hr hh hcap heq rfl rfl (by decide)
-      (fun he => absurd he (by decide))
-  · intro eg
-    apply (YangChen.card_eq_iff_weight_eq ha hr (by omega) (by omega)).mpr
-    intro s t hs ht es et ei
-    have hs₁ : s 1 ≤ 1 := (hs 1).trans_eq h₁
-    have hs₂ : s 2 ≤ 1 := (hs 2).trans_eq h₂
-    have ht₁ : t 1 ≤ 1 := (ht 1).trans_eq h₁
-    have ht₂ : t 2 ≤ 1 := (ht 2).trans_eq h₂
-    simp only [Fin.sum_univ_succ] at es et ei ⊢
-    change s 0 + (s 1 + (s 2 + (s 3 + 0))) = h at es
-    change t 0 + (t 1 + (t 2 + (t 3 + 0))) = h at et
-    change 0 * (s 0 : ℤ) + (1 * s 1 + (2 * s 2 + (3 * s 3 + 0))) =
-      0 * (t 0 : ℤ) + (1 * t 1 + (2 * t 2 + (3 * t 3 + 0))) at ei
-    have high : (s 2 : ℤ) + s 3 = t 2 + t 3 := by omega
-    have odd : (s 1 : ℤ) + s 3 = t 1 + t 3 := by omega
-    have total : (s 0 : ℤ) + s 1 + s 2 + s 3 = t 0 + t 1 + t 2 + t 3 := by omega
-    change a 0 * s 0 + (a 1 * s 1 + (a 2 * s 2 + (a 3 * s 3 + 0))) =
-      a 0 * t 0 + (a 1 * t 1 + (a 2 * t 2 + (a 3 * t 3 + 0)))
-    linear_combination a 0 * total + (a 1 - a 0) * odd + (a 2 - a 0) * high -
-      ((s 3 : ℤ) - t 3) * eg
 
 -- Strict monotonicity lets us recover the padded tuple from its unordered, nonzero values.
 private lemma centered_image {n p : ℕ} {c : Fin n → ℤ} {d : Fin p → ℤ}
@@ -236,7 +207,7 @@ public theorem boundedSubsequenceSums_inverse_mixedSign {n p : ℕ} (hn : 1 ≤ 
           yangChenBound (Fin.append tn (Fin.cons (h - α - β) tp)) (h - β) ↔
         ∃ e : ℤ, 0 < e ∧
           Finset.univ.image c ∪ Finset.univ.image d = e • (Finset.Icc (-(n : ℤ)) p).erase 0)) := by
-  obtain ⟨ha, hpad⟩ := mixedSign_padding hc hcneg hd hdpos htn htp hh hα hαβ
+  obtain ⟨ha, hpad⟩ := mixedSign_padding hc hcneg hd hdpos hh hα hαβ
   simp only [hpad]
   let r := Fin.append tn (Fin.cons (h - α - β) tp)
   have hr : ∀ i, 0 < r i := by
@@ -257,7 +228,9 @@ public theorem boundedSubsequenceSums_inverse_mixedSign {n p : ℕ} (hn : 1 ≤ 
     obtain rfl : p = 2 := by omega
     have h₁ : r 1 = 1 := by change h - α - β = 1; omega
     have h₂ : r 2 = 1 := ht
-    exact (card_eq_iff_outer_gaps ha hr hlen hcap h₁ h₂).trans (outer_gaps_image hcneg hd hdpos)
+    have gaps := (yangChen_card_generalizedHFoldSumset_eq_four _ ha r hr _ hlen
+      (hcap.trans_eq (Fin.sum_univ_four r))).1 h₁ h₂
+    exact gaps.trans (outer_gaps_image hcneg hd hdpos)
   · intro hfour hthree
     have hreg : 2 ≤ r ⟨1, by omega⟩ ∨ 4 < n + (p + 1) ∨
         (3 < n + (p + 1) ∧ 2 ≤ r ⟨2, by omega⟩) := by

@@ -75,10 +75,7 @@ def jsi_cell (k r : ℤ) : Site 2 := ![k, r]
 @[simp] theorem jsi_cell_1 (k r : ℤ) : jsi_cell k r 1 = r := rfl
 
 theorem jsi_cell_eq (k r k' r' : ℤ) : jsi_cell k r = jsi_cell k' r' ↔ k = k' ∧ r = r' := by
-  constructor
-  · intro h
-    exact ⟨by have := congrFun h 0; simpa using this, by have := congrFun h 1; simpa using this⟩
-  · rintro ⟨h1, h2⟩; rw [h1, h2]
+  exact ⟨fun h => ⟨congrFun h 0, congrFun h 1⟩, by rintro ⟨rfl, rfl⟩; rfl⟩
 
 @[simp] theorem jsi_cell_mem_rect (k r α β c d : ℤ) :
     jsi_cell k r ∈ rect α β c d ↔ α ≤ k ∧ k ≤ β ∧ c ≤ r ∧ r ≤ d := by
@@ -160,81 +157,48 @@ private theorem JsiRowArc.mem_of_col_eq {P : Set (Site 2)} {α β m m' c d : ℤ
   exact A.on_arc z hzrow.2.2.1 hzrow.2.2.2 h (h ▸ A.band_lo (z 1) hzrow.2.2.1 hzrow.2.2.2)
     (h ▸ A.band_hi (z 1) hzrow.2.2.1 hzrow.2.2.2)
 
+/-- Suppose the integer offsets `x - a` and `y - b` differ by at most one. If exactly one is
+nonpositive or exactly one is negative, then one of the offsets is zero. -/
+private theorem jsi_col_eq_of_crossing {x y a b : ℤ}
+    (hstep : -1 ≤ (x - a) - (y - b) ∧ (x - a) - (y - b) ≤ 1)
+    (hbd : (x ≤ a ↔ ¬ y ≤ b) ∨ (x < a ↔ ¬ y < b)) : x = a ∨ y = b := by
+  omega
+
 /-- A row arc of `P` in the columns `[m, m']`, with `α ≤ m` and `m' < β`, gives an arc-separating
 set for `P` in `[α, β] × [c, d]`: the sites weakly left of the arc. -/
 theorem jsi_arcSeparatingSet {P : Set (Site 2)} {α β m m' c d : ℤ}
     (hαm : α ≤ m) (hm'β : m' < β) (A : JsiRowArc P m m' c d) :
     ArcSeparatingSet P α β c d := by
-  classical
   refine ⟨jsi_leftRegion A.col α β c d, ?_, ?_, ?_⟩
   · intro z hz hzα
-    refine ⟨hz, ?_⟩
-    rw [hzα]
-    have hzrow := mem_rect.mp hz
-    exact le_trans hαm (A.band_lo (z 1) hzrow.2.2.1 hzrow.2.2.2)
-  · intro z hz hzβ
-    rw [jsi_mem_leftRegion]
-    push Not
-    intro _
-    rw [hzβ]
-    have hzrow := mem_rect.mp hz
-    have hb : A.col (z 1) ≤ m' := A.band_hi (z 1) hzrow.2.2.1 hzrow.2.2.2
-    omega
+    have hr := (mem_rect.mp hz).2.2
+    exact ⟨hz, hzα.trans_le (hαm.trans (A.band_lo _ hr.1 hr.2))⟩
+  · intro z hz hzβ hzS
+    have hr := (mem_rect.mp hz).2.2
+    have hβ := (A.band_hi _ hr.1 hr.2).trans_lt hm'β
+    exact (lt_of_le_of_lt hzS.2 hβ).ne hzβ
   · intro u v hu hv hadj hbd
-    rw [bdEdge_mk] at hbd
-    have hstep := jsi_offset_adj A hu hv hadj
-    by_cases huS : u ∈ jsi_leftRegion A.col α β c d
-    · have hvS : v ∉ jsi_leftRegion A.col α β c d := hbd.mp huS
-      have hu_le : u 0 ≤ A.col (u 1) := huS.2
-      have hv_gt : A.col (v 1) < v 0 := by
-        by_contra h; push Not at h; exact hvS ⟨hv, h⟩
-      left
-      exact A.mem_of_col_eq hu (by omega)
-    · have hvS : v ∈ jsi_leftRegion A.col α β c d := by
-        by_contra h; exact huS (hbd.mpr h)
-      have hv_le : v 0 ≤ A.col (v 1) := hvS.2
-      have hu_gt : A.col (u 1) < u 0 := by
-        by_contra h; push Not at h; exact huS ⟨hu, h⟩
-      right
-      exact A.mem_of_col_eq hv (by omega)
+    simp only [bdEdge_mk, jsi_mem_leftRegion, hu, hv, true_and] at hbd
+    exact Or.imp (A.mem_of_col_eq hu) (A.mem_of_col_eq hv)
+      (jsi_col_eq_of_crossing (jsi_offset_adj A hu hv hadj) (.inl hbd))
 
 /-- A row arc of `P` in the columns `[m, m']`, with `α < m` and `m' ≤ β`, gives an arc-separating
 set for `P` in `[α, β] × [c, d]`: the sites strictly left of the arc. -/
 theorem jsi_arcSeparatingSetLt {P : Set (Site 2)} {α β m m' c d : ℤ}
     (hαm : α < m) (hm'β : m' ≤ β) (A : JsiRowArc P m m' c d) :
     ArcSeparatingSet P α β c d := by
-  classical
   refine ⟨jsi_leftRegionLt A.col α β c d, ?_, ?_, ?_⟩
   · intro z hz hzα
-    refine ⟨hz, ?_⟩
-    rw [hzα]
-    have hzrow := mem_rect.mp hz
-    exact lt_of_lt_of_le hαm (A.band_lo (z 1) hzrow.2.2.1 hzrow.2.2.2)
-  · intro z hz hzβ
-    rw [jsi_mem_leftRegionLt]
-    push Not
-    intro _
-    rw [hzβ]
-    have hzrow := mem_rect.mp hz
-    have hb : A.col (z 1) ≤ m' := A.band_hi (z 1) hzrow.2.2.1 hzrow.2.2.2
-    omega
+    have hr := (mem_rect.mp hz).2.2
+    exact ⟨hz, hzα.trans_lt (hαm.trans_le (A.band_lo _ hr.1 hr.2))⟩
+  · intro z hz hzβ hzS
+    have hr := (mem_rect.mp hz).2.2
+    have hβ := (A.band_hi _ hr.1 hr.2).trans hm'β
+    exact (lt_of_lt_of_le hzS.2 hβ).ne hzβ
   · intro u v hu hv hadj hbd
-    rw [bdEdge_mk] at hbd
-    have hstep := jsi_offset_adj A hu hv hadj
-    by_cases huS : u ∈ jsi_leftRegionLt A.col α β c d
-    · have hvS : v ∉ jsi_leftRegionLt A.col α β c d := hbd.mp huS
-      have hu_lt : u 0 < A.col (u 1) := huS.2
-      have hv_ge : A.col (v 1) ≤ v 0 := by
-        by_contra h; push Not at h; exact hvS ⟨hv, h⟩
-      right
-      exact A.mem_of_col_eq hv (by omega)
-    · have hvS : v ∈ jsi_leftRegionLt A.col α β c d := by
-        by_contra h; exact huS (hbd.mpr h)
-      have hv_lt : v 0 < A.col (v 1) := hvS.2
-      have hu_ge : A.col (u 1) ≤ u 0 := by
-        by_contra h; push Not at h; exact huS ⟨hu, h⟩
-      left
-      exact A.mem_of_col_eq hu (by omega)
+    simp only [bdEdge_mk, jsi_mem_leftRegionLt, hu, hv, true_and] at hbd
+    exact Or.imp (A.mem_of_col_eq hu) (A.mem_of_col_eq hv)
+      (jsi_col_eq_of_crossing (jsi_offset_adj A hu hv hadj) (.inr hbd))
 
 /-- The path of length at most one from `(k, r)` to `(k', r)`, for `|k - k'| ≤ 1`. -/
 noncomputable def jsi_hconn (k k' r : ℤ) (h : k - k' = 1 ∨ k - k' = 0 ∨ k - k' = -1) :

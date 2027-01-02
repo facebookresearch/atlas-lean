@@ -10,7 +10,6 @@ module
 
 public import MathlibExt.NumberTheory.JacobiAgreementCoprimeLift
 import MathlibExt.NumberTheory.JacobiKernelLift
-import MathlibExt.NumberTheory.UnitWeightedZeroSumPrimePower
 import MathlibExt.NumberTheory.WeightedZeroSumCoprimeLift
 import MathlibExt.NumberTheory.QuadraticResidueWeightedZeroSumConstants
 import MathlibExt.NumberTheory.UnitSquareThreeSumset
@@ -49,17 +48,7 @@ private theorem unit_row (p k : ℕ) (hp : p.Prime) (hp2 : p ≠ 2)
       exact Finset.notMem_empty i ((Finset.card_eq_zero.mp hz) ▸
         Finset.mem_filter.mpr ⟨Finset.mem_univ i, h⟩)
     exact ⟨fun _ => 1, fun _ => isUnit_one, by simp [hzero]⟩
-  · let e := ZMod.ringEquivCongr (pow_one p)
-    have hc (i : Fin k) : (e.symm (x i)).val.Coprime p ↔ x i ≠ 0 := by
-      dsimp only [e]
-      rw [ZMod.ringEquivCongr_symm, ZMod.ringEquivCongr_val,
-        ← ZMod.isUnit_iff_coprime, ZMod.natCast_zmod_val, isUnit_iff_ne_zero]
-    obtain ⟨a, ha, hs⟩ := unit_weighted_zero_sum_prime_power p 1 k hp hp2
-      (fun i => e.symm (x i)) (by
-        simp only [hc]
-        omega)
-    refine ⟨fun i => e (a i), fun i => (ha i).map e, ?_⟩
-    simpa only [map_sum, map_mul, RingEquiv.apply_symm_apply, map_zero] using congrArg e hs
+  · exact unit_weighted_zero_sum_prime_of_two_nonzero hp2 x (by omega)
 
 private noncomputable def squarefreeCrt (n : ℕ) (hsf : Squarefree n) :
     ZMod n ≃+* ∀ p : n.primeFactors, ZMod (p : ℕ) :=
@@ -96,83 +85,12 @@ private theorem squarefreeCrt_apply (n : ℕ) (hsf : Squarefree n)
     (Subsingleton.elim ((Pi.evalRingHom (fun p : n.primeFactors => ZMod (p : ℕ)) p).comp
       (squarefreeCrt n hsf).toRingHom) (ZMod.castHom (Nat.dvd_of_mem_primeFactors p.2) (ZMod p)))
 
-private theorem unit_square_mem_jacobiOne (n : ℕ) [NeZero n] (y : ZMod n) (hu : IsUnit y) :
-    y ^ 2 ∈ jacobiOneSet n := by
-  refine ⟨hu.pow 2, ?_⟩
-  have hc : (y.val : ℤ).gcd n = 1 := by
-    simpa only [Int.gcd_natCast_natCast, IsUnit.unit_spec] using ZMod.val_coe_unit_coprime hu.unit
-  have hm : ((y ^ 2).val : ℤ) % n = (y.val : ℤ) ^ 2 % n :=
-    (ZMod.intCast_eq_intCast_iff ..).mp (by simp)
-  exact (jacobiSym.mod_left' hm).trans (jacobiSym.sq_one' hc)
-
 private theorem jacobiOne_mul (n : ℕ) [NeZero n] (a b : ZMod n)
     (ha : a ∈ jacobiOneSet n) (hb : b ∈ jacobiOneSet n) : a * b ∈ jacobiOneSet n := by
   refine ⟨ha.1.mul hb.1, ?_⟩
   have hm : ((a * b).val : ℤ) % n = (a.val : ℤ) * b.val % n :=
     (ZMod.intCast_eq_intCast_iff ..).mp (by simp)
   rw [jacobiSym.mod_left' hm, jacobiSym.mul_left, ha.2, hb.2, one_mul]
-
-private theorem fix_nonunit_weight (n : ℕ) (hn : Odd n) (hsf : Squarefree n)
-    (x a : ZMod n) (hx : ¬ IsUnit x) (ha : IsUnit a) :
-    ∃ b ∈ jacobiOneSet n, b * x = a * x := by
-  classical
-  let : NeZero n := ⟨hn.pos.ne'⟩
-  have hcop : ¬ Nat.Coprime x.val n := by
-    intro h
-    apply hx
-    simpa only [ZMod.natCast_zmod_val] using (ZMod.isUnit_iff_coprime x.val n).mpr h
-  change x.val.gcd n ≠ 1 at hcop
-  obtain ⟨p, hp, hpd⟩ := Nat.exists_prime_and_dvd hcop
-  have hpx : p ∣ x.val := hpd.trans (Nat.gcd_dvd_left _ _)
-  have hpn : p ∣ n := hpd.trans (Nat.gcd_dvd_right _ _)
-  let m := n / p
-  have hnm : n = p * m := (Nat.mul_div_cancel' hpn).symm
-  clear_value m
-  subst n
-  have hpm : Nat.Coprime p m := Nat.coprime_of_squarefree_mul hsf
-  let f := ZMod.castHom (dvd_mul_right p m) (ZMod p)
-  let g := ZMod.castHom (dvd_mul_left m p) (ZMod m)
-  obtain ⟨b, hb, hbg⟩ := units_subset_image_jacobi_kernel p m hn hp.prime.not_isSquare
-    hpm (g a) (ha.map g)
-  change g b = g a at hbg
-  refine ⟨b, hb, (ZMod.chineseRemainder hpm).injective ?_⟩
-  have he : (ZMod.chineseRemainder hpm).toRingHom = f.prod g := Subsingleton.elim _ _
-  change (ZMod.chineseRemainder hpm).toRingHom (b * x) =
-    (ZMod.chineseRemainder hpm).toRingHom (a * x)
-  rw [he]
-  apply Prod.ext
-  · have hfx : f x = 0 := by
-      rw [← ZMod.natCast_zmod_val x, map_natCast]
-      exact (ZMod.natCast_eq_zero_iff x.val p).mpr hpx
-    change f (b * x) = f (a * x)
-    simp only [map_mul, hfx, mul_zero]
-  · change g (b * x) = g (a * x)
-    simp only [map_mul, hbg]
-
-private theorem jacobi_full_few_units (n k : ℕ) (hn : Odd n) (hsf : Squarefree n)
-    (x : Fin k → ZMod n) (h : HasWeightedZeroSum {a : ZMod n | IsUnit a} x)
-    (hx : ∀ i j, IsUnit (x i) → IsUnit (x j) → i = j) :
-    HasWeightedZeroSum (jacobiOneSet n) x := by
-  classical
-  let : NeZero n := ⟨hn.pos.ne'⟩
-  obtain ⟨a, ha, hs⟩ := h
-  obtain ⟨c, hcu, hc⟩ : ∃ c : ZMod n, IsUnit c ∧ ∀ i, IsUnit (x i) → c * a i = 1 := by
-    by_cases hu : ∃ i, IsUnit (x i)
-    · obtain ⟨i, hi⟩ := hu
-      refine ⟨↑((ha i).unit⁻¹), Units.isUnit _, fun j hj => ?_⟩
-      have hji := hx j i hj hi
-      subst j
-      simpa only [IsUnit.unit_spec] using Units.inv_mul (ha i).unit
-    · exact ⟨1, isUnit_one, fun i hi => (hu ⟨i, hi⟩).elim⟩
-  have h1 : (1 : ZMod n) ∈ jacobiOneSet n := by
-    simpa only [one_pow] using unit_square_mem_jacobiOne n 1 isUnit_one
-  have hfix (i : Fin k) : ∃ b ∈ jacobiOneSet n, b * x i = (c * a i) * x i := by
-    by_cases hui : IsUnit (x i)
-    · exact ⟨1, h1, by rw [hc i hui]⟩
-    · exact fix_nonunit_weight n hn hsf (x i) (c * a i) hui (hcu.mul (ha i))
-  choose b hb hbx using hfix
-  refine ⟨b, hb, ?_⟩
-  simp only [hbx, mul_assoc, ← Finset.mul_sum, hs, mul_zero]
 
 private theorem jacobi_full_product_three (p m k : ℕ) (hp : p.Prime) (h7 : 7 ≤ p)
     (hn : Odd (p * m)) (hcop : Nat.Coprime p m) (x : Fin k → ZMod (p * m))
@@ -217,7 +135,7 @@ private theorem jacobi_full_product_three (p m k : ℕ) (hp : p.Prime) (h7 : 7 �
     exact congrArg Prod.snd hd
   refine ⟨fun i => a i * d i ^ 2,
     fun i => jacobiOne_mul (p * m) (a i) (d i ^ 2) (ha i)
-      (unit_square_mem_jacobiOne (p * m) (d i) (hd i)), E.injective ?_⟩
+      (unit_square_mem_jacobiOneSet (p * m) (d i) (hd i)), E.injective ?_⟩
   change E.toRingHom (∑ i, (a i * d i ^ 2) * x i) = E.toRingHom 0
   rw [hE]
   apply Prod.ext
@@ -323,7 +241,7 @@ private theorem jacobi_forcing (n : ℕ) (hn : Odd n) (hsf : Squarefree n)
   let : NeZero n := ⟨hn.pos.ne'⟩
   refine ⟨by omega, fun x => ?_⟩
   have h1 : (1 : ZMod n) ∈ jacobiOneSet n := by
-    simpa only [one_pow] using unit_square_mem_jacobiOne n 1 isUnit_one
+    simpa only [one_pow] using unit_square_mem_jacobiOneSet n 1 isUnit_one
   by_cases hz : ∃ i, x i = 0
   · obtain ⟨i, hi⟩ := hz
     exact ⟨{i}, Finset.singleton_nonempty i, fun _ => 1, fun _ _ => h1, by simp [hi]⟩
@@ -373,7 +291,7 @@ private theorem jacobi_forcing (n : ℕ) (hn : Odd n) (hsf : Squarefree n)
         simpa only [hyx] using hy q
       rw [hyx]
       by_cases hunit : ∀ i j, IsUnit (x i) → IsUnit (x j) → i = j
-      · exact jacobi_full_few_units n (Ω n + 1) hn hsf x
+      · exact jacobi_weighted_zero_sum_of_unit_weights n (Ω n + 1) hn hsf x
           (unit_full n (Ω n + 1) hn hsf x (fun q => by
             simpa only [squarefreeCrt_apply] using hxc q)) hunit
       · push Not at hunit
@@ -453,7 +371,7 @@ private theorem jacobiOneSet_prime (p : ℕ) (hp : p.Prime) :
       exact hu.ne_zero (by simpa [h] using hy)
     · simpa only [pow_two] using hy.symm
   · rintro ⟨y, hu, rfl⟩
-    exact unit_square_mem_jacobiOne p y hu
+    exact unit_square_mem_jacobiOneSet p y hu
 
 private theorem jacobi_davenport_lower_bound (n : ℕ) (hsf : Squarefree n)
     (k : ℕ) (hk : 0 < k ∧ ∀ x : Fin k → ZMod n,

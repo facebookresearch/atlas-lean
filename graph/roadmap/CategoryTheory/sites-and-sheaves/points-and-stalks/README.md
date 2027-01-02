@@ -2,6 +2,8 @@
 
 Points of sites and their functoriality, conservative families of points, stalk functors and exactness of sheaf morphisms, skyscraper sheaves and their adjunction, monoidal structure on sheaves and fiber functors, and local sites.
 
+On the site of open sets of a topological space, the [stalks](../../../Topology/sheaves-on-spaces/stalks-and-points-of-a-topological-site/README.md) at the points of the space detect isomorphisms of sheaves of sets. A general site need not have enough points for this; a [conservative family of points](conservative-families-of-site-points/README.md) is one that detects them.
+
 - [Exact sheaf morphisms and stalk functors](exact-sheaf-morphisms-and-stalk-functors/README.md)
 - [Germ coordinates of the skyscraper adjunction unit](skyscraper-sheaf-adjunction-unit-app.md)
 - [Conservative families of site points](conservative-families-of-site-points/README.md)

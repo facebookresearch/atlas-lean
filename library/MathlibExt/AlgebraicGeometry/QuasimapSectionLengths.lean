@@ -107,9 +107,15 @@ theorem BasepointLength.nonneg {T : Over S} {P : QuotientObject G W T}
   rw [h]
   exact div_nonneg (Nat.cast_nonneg a) (Nat.cast_nonneg m)
 
-/-- The invariant regular-function coefficient ring. -/
-def invariantRing : Subring Γ(W.left, ⊤) :=
-  RingHom.eqLocus (action G W).appTop.hom (projection G W).appTop.hom
+open CategoryTheory.MonoidalCategory CategoryTheory.CartesianMonoidalCategory
+  CategoryTheory.MonObj in
+/-- The invariant regular-function coefficient ring: the functions on `W` whose pullbacks
+along the action and the projection `G × W → W` agree. Only the monoid action of `G` on `W`
+is needed; the reductive-group setting of Ciocan-Fontanine–Kim–Maulik, §2.2, is a special
+case. -/
+def invariantRing {S : Scheme.{u}} (G W : Over S) [MonObj G] [ModObj G W] :
+    Subring Γ(W.left, ⊤) :=
+  RingHom.eqLocus (γ[G,W]).left.appTop.hom (snd G W).left.appTop.hom
 
 /-- Homogeneous products of exactly m degree-one invariant coefficients. -/
 def degreeOneProducts (L : CharacterPolarization G W) (m : ℕ) : Set Γ(W.left, ⊤) :=

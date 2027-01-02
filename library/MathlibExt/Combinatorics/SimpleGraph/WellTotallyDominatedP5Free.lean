@@ -107,44 +107,6 @@ noncomputable def largestInducedPathSize (G : SimpleGraph α) [DecidableRel G.Ad
               ∀ v : (s : Set α), (G.induce (s : Set α)).degree v ≤ 2 }
 
 
-private lemma pathGraph_five_isTree : (pathGraph 5).IsTree := by
-  classical
-  rw [isTree_iff_connected_and_card]
-  refine ⟨connected_pathGraph_add_one 4, ?_⟩
-  let f : Fin 4 → (pathGraph 5).edgeSet := fun i =>
-    ⟨s(i.castSucc, i.succ), by
-      rw [mem_edgeSet]
-      simp [pathGraph_adj]⟩
-  have hf : Function.Bijective f := by
-    constructor
-    · intro i j hij
-      simp only [f, Subtype.mk.injEq, Sym2.eq_iff] at hij
-      rcases hij with h | h
-      · apply Fin.ext
-        exact congrArg (fun x : Fin 5 => x.val) h.1
-      · have h1 := congrArg Fin.val h.1
-        have h2 := congrArg Fin.val h.2
-        simp at h1 h2
-        omega
-    · rintro ⟨e, he⟩
-      induction e using Sym2.inductionOn with | _ u v =>
-        rw [mem_edgeSet, pathGraph_adj] at he
-        rcases he with huv | hvu
-        · let i : Fin 4 := ⟨u.val, by omega⟩
-          refine ⟨i, ?_⟩
-          apply Subtype.ext
-          rw [Sym2.eq_iff]
-          left
-          constructor <;> apply Fin.ext <;> simp [f, i, huv]
-        · let i : Fin 4 := ⟨v.val, by omega⟩
-          refine ⟨i, ?_⟩
-          apply Subtype.ext
-          rw [Sym2.eq_iff]
-          right
-          constructor <;> apply Fin.ext <;> simp [f, i, hvu]
-  rw [← Nat.card_congr (Equiv.ofBijective f hf)]
-  simp [Nat.card_eq_fintype_card]
-
 private lemma pathGraph_five_degree (i : Fin 5)
     [Fintype ↑((pathGraph 5).neighborSet i)] : (pathGraph 5).degree i ≤ 2 := by
   have hs : (pathGraph 5).neighborFinset i ⊆ (cycleGraph 5).neighborFinset i := by
@@ -203,7 +165,7 @@ private lemma inducedP5_witness (G : SimpleGraph α) [DecidableRel G.Adj]
         intro i j
         simpa [ef, f] using
           (five_tuple_path_adj G a b c d e hab hbc hcd hde hac had hae hbd hbe hce i j).symm }
-  refine ⟨s, hcard, gi.isTree_iff.mp pathGraph_five_isTree, ?_⟩
+  refine ⟨s, hcard, gi.isTree_iff.mp (isTree_pathGraph_add_one 4), ?_⟩
   intro v
   letI (i : Fin 5) : Fintype ↑((pathGraph 5).neighborSet i) := Fintype.ofFinite _
   calc
@@ -211,29 +173,6 @@ private lemma inducedP5_witness (G : SimpleGraph α) [DecidableRel G.Adj]
         (G.induce (s : Set α)).degree (gi (gi.symm v)) := by simp
     _ = (pathGraph 5).degree (gi.symm v) := gi.degree_eq _
     _ ≤ 2 := pathGraph_five_degree _
-
-private lemma no_inducedP5 (G : SimpleGraph α) [DecidableRel G.Adj]
-    (hPath : largestInducedPathSize G ≤ 4)
-    (a b c d e : α)
-    (habn : a ≠ b) (hacn : a ≠ c) (hadn : a ≠ d) (haen : a ≠ e)
-    (hbcn : b ≠ c) (hbdn : b ≠ d) (hben : b ≠ e)
-    (hcdn : c ≠ d) (hcen : c ≠ e) (hden : d ≠ e)
-    (hab : G.Adj a b) (hbc : G.Adj b c) (hcd : G.Adj c d) (hde : G.Adj d e)
-    (hac : ¬ G.Adj a c) (had : ¬ G.Adj a d) (hae : ¬ G.Adj a e)
-    (hbd : ¬ G.Adj b d) (hbe : ¬ G.Adj b e) (hce : ¬ G.Adj c e) : False := by
-  obtain ⟨s, hs, htree, hdeg⟩ := inducedP5_witness G a b c d e
-    habn hacn hadn haen hbcn hbdn hben hcdn hcen hden
-    hab hbc hcd hde hac had hae hbd hbe hce
-  have hbdd : BddAbove {n : ℕ | ∃ s : Finset α, s.card = n ∧
-      (G.induce (s : Set α)).IsTree ∧
-      ∀ v : (s : Set α), (G.induce (s : Set α)).degree v ≤ 2} := by
-    refine ⟨Fintype.card α, ?_⟩
-    rintro n ⟨t, rfl, -, -⟩
-    exact Finset.card_le_univ t
-  have hfive : 5 ≤ largestInducedPathSize G := by
-    apply le_csSup hbdd
-    exact ⟨s, hs, htree, hdeg⟩
-  omega
 
 omit [Fintype α] [DecidableEq α] in
 /-- If `a b`, `b c`, `c d` are edges of `G` and `a c`, `a d` are not, then `a`, `b`, `c`,
@@ -248,7 +187,7 @@ private lemma inducedP4_pairwise_ne (G : SimpleGraph α) {a b c d : α}
 /-- Let `G` be a simple graph on a finite vertex type with decidable equality, with
 decidable adjacency. If the largest induced path of `G` has at most four vertices, then `G`
 has no induced path `a - b - c - d - e`: consecutive vertices adjacent and all other pairs
-non-adjacent. Unlike `no_inducedP5`, distinctness of the five vertices is not assumed. -/
+non-adjacent. Distinctness of the five vertices is not assumed. -/
 private lemma no_inducedP5_of_adj (G : SimpleGraph α) [DecidableRel G.Adj]
     (hPath : largestInducedPathSize G ≤ 4)
     (a b c d e : α)
@@ -258,8 +197,19 @@ private lemma no_inducedP5_of_adj (G : SimpleGraph α) [DecidableRel G.Adj]
   obtain ⟨habn, hacn, hadn, hbcn, hbdn, hcdn⟩ := inducedP4_pairwise_ne G hab hbc hcd hac had
   obtain ⟨-, -, hben, -, hcen, hden⟩ := inducedP4_pairwise_ne G hbc hcd hde hbd hbe
   have haen : a ≠ e := G.ne_of_adj_of_not_adj hab (fun h => hbe h.symm)
-  exact no_inducedP5 G hPath a b c d e habn hacn hadn haen hbcn hbdn hben hcdn hcen hden
+  obtain ⟨s, hs, htree, hdeg⟩ := inducedP5_witness G a b c d e
+    habn hacn hadn haen hbcn hbdn hben hcdn hcen hden
     hab hbc hcd hde hac had hae hbd hbe hce
+  have hbdd : BddAbove {n : ℕ | ∃ s : Finset α, s.card = n ∧
+      (G.induce (s : Set α)).IsTree ∧
+      ∀ v : (s : Set α), (G.induce (s : Set α)).degree v ≤ 2} := by
+    refine ⟨Fintype.card α, ?_⟩
+    rintro n ⟨t, rfl, -, -⟩
+    exact Finset.card_le_univ t
+  have hfive : 5 ≤ largestInducedPathSize G := by
+    apply le_csSup hbdd
+    exact ⟨s, hs, htree, hdeg⟩
+  omega
 
 omit [Fintype α] in
 private lemma exists_private_neighbor (G : SimpleGraph α) [DecidableRel G.Adj]
@@ -320,18 +270,12 @@ private lemma no_inducedP4_in_minimal (G : SimpleGraph α) [DecidableRel G.Adj]
     (hPath : largestInducedPathSize G ≤ 4)
     (S : Finset α) (hS : IsMinimalTotalDominatingSet G S)
     {a b c d : α} (ha : a ∈ S) (hb : b ∈ S) (hc : c ∈ S) (hd : d ∈ S)
-    (habn : a ≠ b) (hacn : a ≠ c) (hadn : a ≠ d)
-    (hbcn : b ≠ c) (hbdn : b ≠ d) (hcdn : c ≠ d)
     (hab : G.Adj a b) (hbc : G.Adj b c) (hcd : G.Adj c d)
     (hac : ¬ G.Adj a c) (had : ¬ G.Adj a d) (hbd : ¬ G.Adj b d) : False := by
+  obtain ⟨habn, hacn, hadn, -⟩ := inducedP4_pairwise_ne G hab hbc hcd hac had
   obtain ⟨p, hpa, hp⟩ := exists_private_neighbor G S hS ha
-  have hpb : ¬ G.Adj p b := hp b hb habn.symm
-  have hpc : ¬ G.Adj p c := hp c hc hacn.symm
-  have hpd : ¬ G.Adj p d := hp d hd hadn.symm
-  obtain ⟨hpa_ne, hpb_ne, hpc_ne, -, -, -⟩ := inducedP4_pairwise_ne G hpa hab hbc hpb hpc
-  have hpd_ne : p ≠ d := (G.ne_of_adj_of_not_adj hcd.symm hpc).symm
-  exact no_inducedP5 G hPath p a b c d hpa_ne hpb_ne hpc_ne hpd_ne
-    habn hacn hadn hbcn hbdn hcdn hpa hab hbc hcd hpb hpc hpd hac had hbd
+  exact no_inducedP5_of_adj G hPath p a b c d hpa hab hbc hcd
+    (hp b hb habn.symm) (hp c hc hacn.symm) (hp d hd hadn.symm) hac had hbd
 
 private lemma forced_private_edge (G : SimpleGraph α) [DecidableRel G.Adj]
     (hTriFree : ∀ a b c : α, G.Adj a b → G.Adj b c → G.Adj c a → False)
@@ -483,17 +427,13 @@ private lemma edge_neighborhood_covers_minimal
     · have hubn : ¬ G.Adj (u : α) b := by
         intro h
         exact hTriFree (u : α) a b hua hab h.symm
-      obtain ⟨hvu, hva, hvb, hua_ne, hub_ne, hab_ne⟩ :=
-        inducedP4_pairwise_ne G huv'.symm hua hab hv.1 hv.2
       exact no_inducedP4_in_minimal G hPath S hS v.property u.property a.property b.property
-        hvu hva hvb hua_ne hub_ne hab_ne huv'.symm hua hab hv.1 hv.2 hubn
+        huv'.symm hua hab hv.1 hv.2 hubn
     · have huan : ¬ G.Adj (u : α) a := by
         intro h
         exact hTriFree (u : α) b a hub hab.symm h.symm
-      obtain ⟨hvu, hvb, hva, hub_ne, hua_ne, hba_ne⟩ :=
-        inducedP4_pairwise_ne G huv'.symm hub hab.symm hv.2 hv.1
       exact no_inducedP4_in_minimal G hPath S hS v.property u.property b.property a.property
-        hvu hvb hva hub_ne hua_ne hba_ne huv'.symm hub hab.symm hv.2 hv.1 huan
+        huv'.symm hub hab.symm hv.2 hv.1 huan
   have hwalk {u v : (S : Set α)} (w : H.Walk u v) (hu : D u) : D v := by
     induction w with
     | nil => exact hu
@@ -555,10 +495,8 @@ private lemma opposite_side_adjacent
   have has : ¬ G.Adj (a : α) s := by
     intro h
     exact hTriFree (s : α) b a hsb hab.symm h
-  obtain ⟨hne1, hne2, hne3, hne4, hne5, hne6⟩ :=
-    inducedP4_pairwise_ne G hra hab hsb.symm hrb hrs
   exact no_inducedP4_in_minimal G hPath S hS r.property a.property b.property s.property
-    hne1 hne2 hne3 hne4 hne5 hne6 hra hab hsb.symm hrb hrs has
+    hra hab hsb.symm hrb hrs has
 
 private lemma common_neighbor_side_card_le_two
     (G : SimpleGraph α) [DecidableRel G.Adj]
@@ -686,41 +624,16 @@ private lemma card_two_cover_forbids_three_path
   obtain ⟨pc, hpc, hpcp⟩ := exists_private_neighbor G T hT hc
   have hpac : G.Adj pa pc := forced_private_edge G hTriFree hPath T hT
     ha hc hb hac hab hbc.symm hpa hpap hpc hpcp
+  -- Triangle-freeness: adjacent vertices are covered by opposite ends `x`, `y`.
+  have hflip_x {u v : α} (huv : G.Adj u v) (hux : G.Adj u x) : G.Adj v y :=
+    (hcover v).resolve_left fun hvx => hTriFree u v x huv hvx hux.symm
+  have hflip_y {u v : α} (huv : G.Adj u v) (huy : G.Adj u y) : G.Adj v x :=
+    (hcover v).resolve_right fun hvy => hTriFree u v y huv hvy huy.symm
   rcases hcover a with hax | hay
-  · have hby : G.Adj b y := by
-      rcases hcover b with hbx | hby
-      · exact (hTriFree a b x hab hbx hax.symm).elim
-      · exact hby
-    have hcx : G.Adj c x := by
-      rcases hcover c with hcx | hcy
-      · exact hcx
-      · exact (hTriFree b c y hbc hcy hby.symm).elim
-    have hpay : G.Adj pa y := by
-      rcases hcover pa with hpax | hpay
-      · exact (hTriFree pa a x hpa hax hpax.symm).elim
-      · exact hpay
-    have hpcy : G.Adj pc y := by
-      rcases hcover pc with hpcx | hpcy
-      · exact (hTriFree pc c x hpc hcx hpcx.symm).elim
-      · exact hpcy
-    exact hTriFree pa pc y hpac hpcy hpay.symm
-  · have hbx : G.Adj b x := by
-      rcases hcover b with hbx | hby
-      · exact hbx
-      · exact (hTriFree a b y hab hby hay.symm).elim
-    have hcy : G.Adj c y := by
-      rcases hcover c with hcx | hcy
-      · exact (hTriFree b c x hbc hcx hbx.symm).elim
-      · exact hcy
-    have hpax : G.Adj pa x := by
-      rcases hcover pa with hpax | hpay
-      · exact hpax
-      · exact (hTriFree pa a y hpa hay hpay.symm).elim
-    have hpcx : G.Adj pc x := by
-      rcases hcover pc with hpcx | hpcy
-      · exact hpcx
-      · exact (hTriFree pc c y hpc hcy hpcy.symm).elim
-    exact hTriFree pa pc x hpac hpcx hpax.symm
+  · have hcx : G.Adj c x := hflip_y hbc (hflip_x hab hax)
+    exact hTriFree pa pc y hpac (hflip_x hpc.symm hcx) (hflip_x hpa.symm hax).symm
+  · have hcy : G.Adj c y := hflip_x hbc (hflip_y hab hay)
+    exact hTriFree pa pc x hpac (hflip_y hpc.symm hcy) (hflip_y hpa.symm hay).symm
 
 private lemma no_minimal_total_dominating_sets_of_card_two_and_three
     (G : SimpleGraph α) [DecidableRel G.Adj]

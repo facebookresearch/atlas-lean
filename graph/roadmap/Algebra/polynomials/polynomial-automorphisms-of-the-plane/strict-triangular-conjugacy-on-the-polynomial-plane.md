@@ -26,10 +26,14 @@ The second family has no monicity requirement. Distinct listed representatives a
 - Maubach, Example 1.2 (v1, p. 3): every strictly triangular polynomial automorphism is unipotent, so Lemma 2.2 applies to the maps in this group.
 - Maubach, Lemmas 2.2 and 2.6 and Theorem 2.7(2) (v1, pp. 4–5): the exponential description, the elementary conjugation formula and the image identity for the associated locally nilpotent derivation are used in the proof on p. 7.
 - Proposition 2.9 (v1, p. 6) gives the pure translation representative when the translation in the last coordinate is by a unit; Theorem 2.11 handles the remaining case and uniqueness (p. 7).
+- [Conjugation by a first-coordinate shear in the polynomial plane](first-coordinate-shear-conjugation.md)
+- [Image of the polynomial finite difference under translation](polynomial-translation-finite-difference-image.md)
+- [The next-to-leading coefficient under polynomial translation](next-to-leading-coefficient-under-translation.md)
 
 ## Expansion
 
-Formalize the two families of representatives and their uniqueness in Maubach's field case, using only strictly triangular conjugators.
+
+Use the shear conjugation formula and the finite-difference image to eliminate the first-coordinate polynomial when the second-coordinate increment is nonzero. When the increment is zero, use the coefficient translation formula to center a nonconstant polynomial. Complete the classification by proving invariance of the second-coordinate increment, checking uniqueness under arbitrary strictly triangular conjugators, and treating constants and the identity separately.
 
 ## Sources
 

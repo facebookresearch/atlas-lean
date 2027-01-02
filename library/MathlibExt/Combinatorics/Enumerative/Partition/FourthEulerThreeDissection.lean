@@ -23,7 +23,7 @@ Clear its nonzero Euler factors, then identify the two integer power series by t
 
 namespace MetaMathlibExt
 
-open PowerSeries QPochhammer one_div_f1_pow_four_eight_twelve_two_dissection
+open PowerSeries QPochhammer ReciprocalEulerDissection QSeriesTransfer
 
 local notation "𝔣" => qEulerProduct
 

@@ -131,64 +131,39 @@ private lemma Walk.mono {R R' : Fin 2 × Bool → ℕ → ℕ → Prop} {σ v a 
 private lemma Walk.shift {R σ v a b} (h : Walk R σ v a b) {q : ℤ} (hq : Function.Periodic σ q) :
     Walk R σ (fun k => v (k - q)) (a + q) (b + q) := by
   intro k h1 h2
-  have := h (k - q) (by omega) (by omega)
-  rw [show k - q + 1 = k + 1 - q by ring] at this
-  have e : σ k = σ (k - q) := by rw [← hq (k - q)]; congr 1; ring
-  rw [e]; exact this
+  simpa only [hq.sub_eq, show k - q + 1 = k + 1 - q by ring] using
+    h (k - q) (by omega) (by omega)
 
 private lemma Walk.rev {R : Fin 2 × Bool → ℕ → ℕ → Prop} {σ v a b}
     (hs : ∀ c u w, R c u w → R (linv c) w u) (h : Walk R σ v a b) :
     Walk R (fun k => linv (σ (-1 - k))) (fun k => v (-k)) (-b) (-a) := by
   intro k h1 h2
-  have := hs _ _ _ (h (-1 - k) (by omega) (by omega))
-  rw [show -1 - k + 1 = -k by ring, show -1 - k = -(k + 1) by ring] at this
-  dsimp only
-  rw [show -1 - k = -(k + 1) by ring]
-  exact this
+  simpa only [show -1 - k + 1 = -k by ring, show -(k + 1) = -1 - k by ring] using
+    hs _ _ _ (h (-1 - k) (by omega) (by omega))
 
 private lemma fwd_det {R : Fin 2 × Bool → ℕ → ℕ → Prop} {σ v₁ v₂ a b₁ b₂}
     (hf : ∀ c u w w', R c u w → R c u w' → w = w')
     (h₁ : Walk R σ v₁ a b₁) (h₂ : Walk R σ v₂ a b₂) (h0 : v₁ a = v₂ a) :
     ∀ k, a ≤ k → k ≤ b₁ → k ≤ b₂ → v₁ k = v₂ k := by
-  have key : ∀ d : ℕ, a + d ≤ b₁ → a + d ≤ b₂ → v₁ (a + d) = v₂ (a + d) := by
-    intro d
-    induction d with
-    | zero => intros; simpa using h0
-    | succ d ih =>
-      intro h1 h2
-      have e := ih (by omega) (by omega)
-      have a1 := h₁ (a + d) (by omega) (by omega)
-      have a2 := h₂ (a + d) (by omega) (by omega)
-      rw [e] at a1
-      have := hf _ _ _ _ a1 a2
-      rw [show a + ((d + 1 : ℕ) : ℤ) = a + d + 1 by push_cast; ring]
-      exact this
-  intro k hk h1 h2
-  have := key (k - a).toNat (by omega) (by omega)
-  rwa [show a + ((k - a).toNat : ℤ) = k by omega] at this
+  intro k hk
+  induction k, hk using Int.leInduction with
+  | base => exact fun _ _ => h0
+  | succ j hj ih =>
+    intro h1 h2
+    have hj₁ := Int.lt_of_add_one_le h1
+    have hj₂ := Int.lt_of_add_one_le h2
+    have e := h₁ j hj hj₁
+    rw [ih hj₁.le hj₂.le] at e
+    exact hf _ _ _ _ e (h₂ j hj hj₂)
 
 private lemma bwd_det {R : Fin 2 × Bool → ℕ → ℕ → Prop} {σ v₁ v₂ a₁ a₂ b}
     (hs : ∀ c u w, R c u w → R (linv c) w u)
     (hf : ∀ c u w w', R c u w → R c u w' → w = w')
     (h₁ : Walk R σ v₁ a₁ b) (h₂ : Walk R σ v₂ a₂ b) (h0 : v₁ b = v₂ b) :
     ∀ k, k ≤ b → a₁ ≤ k → a₂ ≤ k → v₁ k = v₂ k := by
-  have key : ∀ d : ℕ, a₁ ≤ b - d → a₂ ≤ b - d → v₁ (b - d) = v₂ (b - d) := by
-    intro d
-    induction d with
-    | zero => intros; simpa using h0
-    | succ d ih =>
-      intro h1 h2
-      have e := ih (by omega) (by omega)
-      have a1 := hs _ _ _ (h₁ (b - d - 1) (by omega) (by omega))
-      have a2 := hs _ _ _ (h₂ (b - d - 1) (by omega) (by omega))
-      rw [show b - d - 1 + 1 = b - d by ring] at a1 a2
-      rw [e] at a1
-      have := hf _ _ _ _ a1 a2
-      rw [show b - ((d + 1 : ℕ) : ℤ) = b - d - 1 by push_cast; ring]
-      exact this
   intro k hk h1 h2
-  have := key (b - k).toNat (by omega) (by omega)
-  rwa [show b - ((b - k).toNat : ℤ) = k by omega] at this
+  have h := fwd_det hf (h₁.rev hs) (h₂.rev hs) (by simpa using h0)
+  simpa using h (-k) (Int.neg_le_neg hk) (Int.neg_le_neg h1) (Int.neg_le_neg h2)
 
 /-- `v` is a closed walk reading the letters of `σ`: a periodic bi-infinite walk. -/
 private def ClosedW (R : Fin 2 × Bool → ℕ → ℕ → Prop) (σ : ℤ → Fin 2 × Bool) (v : ℤ → ℕ) :
@@ -235,28 +210,14 @@ private lemma closed_of_repeat {R : Fin 2 × Bool → ℕ → ℕ → Prop} {σ 
   set D := k₂ - k₁ with hDdef
   have hD : Function.Periodic σ D := by
     obtain ⟨e, he⟩ := hd; rw [he, mul_comm]; exact hp.int_mul e
-  have back : ∀ r : ℕ, (r : ℤ) ≤ k₁ → v (k₁ - r) = v (k₂ - r) := by
-    intro r
-    induction r with
-    | zero => intro; simpa using he
-    | succ r ih =>
-      intro hr
-      have e := ih (by omega)
-      have a1 := hs _ _ _ (hv (k₁ - r - 1) (by omega) (by omega))
-      have a2 := hs _ _ _ (hv (k₂ - r - 1) (by omega) (by omega))
-      rw [show k₁ - r - 1 + 1 = k₁ - r by ring] at a1
-      rw [show k₂ - r - 1 + 1 = k₂ - r by ring] at a2
-      have eσ : σ (k₁ - r - 1) = σ (k₂ - r - 1) := by
-        rw [← hD (k₁ - r - 1)]; congr 1; omega
-      rw [e, eσ] at a1
-      have := hf _ _ _ _ a1 a2
-      rw [show k₁ - ((r + 1 : ℕ) : ℤ) = k₁ - r - 1 by push_cast; ring,
-        show k₂ - ((r + 1 : ℕ) : ℤ) = k₂ - r - 1 by push_cast; ring]
-      exact this
-  have h0D : v 0 = v D := by
-    have := back k₁.toNat (by omega)
-    rwa [show k₁ - (k₁.toNat : ℤ) = 0 by omega, show k₂ - (k₁.toNat : ℤ) = D by omega] at this
   have hD0 : 0 < D := by omega
+  have h0D : v 0 = v D := by
+    have h₁ : Walk R σ v 0 k₁ := fun k hk hk' => hv k hk (by omega)
+    have h₂ : Walk R σ v 0 k₂ := fun k hk hk' => hv k hk (hk'.trans_le h2)
+    have hshift : Walk R σ (fun k => v (k - D)) D k₂ := by
+      simpa only [zero_add, show k₁ + D = k₂ by omega] using h₁.shift hD
+    have hend : v (k₂ - D) = v k₂ := by rwa [show k₂ - D = k₁ by omega]
+    simpa only [sub_self] using bwd_det hs hf hshift h₂ hend D (by omega) le_rfl hD0.le
   refine ⟨fun k => v (k % D), ⟨⟨D, hD0, fun k => by simp⟩, fun k => ?_⟩,
     by simp⟩
   have hr0 := Int.emod_nonneg k hD0.ne'
@@ -331,11 +292,7 @@ private lemma bwd_dich {R : Fin 2 × Bool → ℕ → ℕ → Prop} {σ : ℤ �
     (hb : ∀ c u w, R c u w → u < B) (x : ℕ) :
     (∃ j : ℤ, j ≤ 0 ∧ ∃ v, Walk R σ v j 0 ∧ v 0 = x ∧ ∀ u, ¬ R (σ (j - 1)) u (v j)) ∨
     (∃ v, ClosedW R σ v ∧ v 0 = x) := by
-  have hp' : Function.Periodic (fun k => linv (σ (-1 - k))) n := by
-    intro k
-    simp only
-    rw [show -1 - (k + n) = -1 - k - n by ring, ← hp (-1 - k - n),
-      show -1 - k - n + n = -1 - k by ring]
+  have hp' : Function.Periodic (fun k => linv (σ (-1 - k))) n := (hp.const_sub (-1)).comp linv
   rcases fwd_dich hn hp' hs hf hb x with ⟨i, hi, v, hv, h0, hst⟩ | ⟨v, ⟨⟨N, hN, hper⟩, hv⟩, h0⟩
   · refine Or.inl ⟨-i, by omega, fun k => v (-k), fun k h1 h2 => ?_, by simpa using h0,
       fun u hu => hst u ?_⟩
@@ -344,10 +301,9 @@ private lemma bwd_dich {R : Fin 2 × Bool → ℕ → ℕ → Prop} {σ : ℤ �
     · have := hs _ _ _ hu
       simp only [neg_neg] at this
       rwa [show -i - 1 = -1 - i by ring] at this
-  · refine Or.inr ⟨fun k => v (-k), ⟨⟨N, hN, fun k => ?_⟩, fun k => ?_⟩, by simpa using h0⟩
-    · have := hper (-k - N)
-      simp only
-      rw [show -(k + N) = -k - N by ring, ← this]; congr 1; ring
+  · change Function.Periodic v N at hper
+    refine Or.inr ⟨fun k => v (-k), ⟨⟨N, hN, ?_⟩, fun k => ?_⟩, by simpa using h0⟩
+    · simpa only [Function.Periodic, zero_sub] using hper.const_sub 0
     · have := hs _ _ _ (hv (-k - 1))
       simp only [linv_linv, show -1 - (-k - 1) = k by ring, show -k - 1 + 1 = -k by ring] at this
       simp only
@@ -522,29 +478,19 @@ private lemma trav_fwd {R : Fin 2 × Bool → ℕ → ℕ → Prop} {B : ℕ} {�
       rw [← this] at e1
       refine (hr (t + r - 1) ?_).elim
       rw [show t + r - 1 + 1 = t + r by ring, e1, linv_linv, q3]
-  have hup : ∀ d : ℕ, s + d < L → Q (s + d) := by
-    intro d
-    induction d with
-    | zero => intro; simpa using hQs
-    | succ d ih =>
-      intro h
-      have := up _ (by omega) (by push_cast at h; omega) (ih (by push_cast at h; omega))
-      rwa [show s + ((d + 1 : ℕ) : ℤ) = s + d + 1 by push_cast; ring]
-  have hdown : ∀ d : ℕ, 0 ≤ s - d → Q (s - d) := by
-    intro d
-    induction d with
-    | zero => intro; simpa using hQs
-    | succ d ih =>
-      intro h
-      have := down _ (by push_cast at h; omega) (by omega) (ih (by push_cast at h; omega))
-      rwa [show s - ((d + 1 : ℕ) : ℤ) = s - d - 1 by push_cast; ring]
   have hall : ∀ r, 0 ≤ r → r < L → Q r := by
-    intro r h0 h1
-    rcases le_or_gt s r with h | h
-    · have := hup (r - s).toNat (by omega)
-      rwa [show s + ((r - s).toNat : ℤ) = r by omega] at this
-    · have := hdown (s - r).toNat (by omega)
-      rwa [show s - ((s - r).toNat : ℤ) = r by omega] at this
+    intro r
+    induction r using Int.inductionOn' (b := s) with
+    | zero => exact fun _ _ => hQs
+    | succ r hr ih =>
+      intro _ h
+      have h0 := hs0.trans hr
+      exact up r h0 h (ih h0 (by omega))
+    | pred r hr ih =>
+      intro h _
+      have h0 := Int.lt_of_le_sub_one h
+      have hL := hr.trans_lt hsL
+      exact down r h0 hL (ih h0.le hL)
   refine ⟨fun r h0 h1 => ?_, fun r h0 h1 => (hall r h0 h1).2.2⟩
   rcases lt_or_eq_of_le h1 with h | rfl
   · exact (hall r h0 h).1
@@ -571,14 +517,8 @@ private lemma trav_bwd {R : Fin 2 × Bool → ℕ → ℕ → Prop} {B : ℕ} {�
   have hw' : ∀ k, R (linv (σ' (-1 - k))) (w (-k)) (w (-(k + 1))) ∨
       PE σ p i L (linv (σ' (-1 - k))) (w (-k)) (w (-(k + 1))) := by
     intro k
-    have e1 : -1 - k + 1 = -k := by ring
-    have e2 : -(k + 1) = -1 - k := by ring
-    rw [e2]
-    rcases hw (-1 - k) with h | h
-    · left; have := hsR _ _ _ h
-      rw [e1] at this; exact this
-    · right; have := h.symm
-      rw [e1] at this; exact this
+    simpa only [show -1 - k + 1 = -k by ring, show -(k + 1) = -1 - k by ring] using
+      (hw (-1 - k)).imp (hsR _ _ _) PE.symm
   obtain ⟨A, Bσ⟩ := trav_fwd (σ' := fun k => linv (σ' (-1 - k))) (w := fun k => w (-k)) hbnd pa pb
     hr' hw' (k := -k - 1) hs0 hsL
     (by rw [show -(-k - 1) = k + 1 by ring]; exact h2)
@@ -671,19 +611,14 @@ private lemma stepC {C : Cond} (hC : Good C) {σ : ℤ → Fin 2 × Bool} {n : �
   have pa : ∀ s, 0 < s → s < L → C.B ≤ pathFn y z F L s := fun s h0 h1 => by
     rw [pathFn_int y z F h0 h1]; omega
   have pb := pathFn_pb (L := L) hyF hzF
-  have hperm : ∀ d : ℕ, ∀ k, w (k + N * d) = w k := by
-    intro d
-    induction d with
-    | zero => simp
-    | succ d ih => intro k; rw [show k + N * ((d + 1 : ℕ) : ℤ) = k + N * d + N by push_cast; ring,
-        hper, ih]
+  change Function.Periodic w N at hper
   have hNL : L ≤ N * L := by nlinarith
   have hex : ∃ d : ℕ, ¬ C.R (σ (i + L + d)) (w (i + L + d)) (w (i + L + d + 1)) := by
     refine ⟨(N * L - L).toNat, fun h => ?_⟩
-    have e : i + L + ((N * L - L).toNat : ℤ) = i + N * L.toNat := by
-      rw [Int.toNat_of_nonneg (by omega), Int.toNat_of_nonneg (by omega)]; ring
-    rw [e, show i + N * (L.toNat : ℤ) + 1 = (i + 1) + N * L.toNat by ring, hperm L.toNat (i + 1),
-      hwp 1 (by omega) (by omega)] at h
+    have e : i + L + ((N * L - L).toNat : ℤ) + 1 = i + 1 + L * N := by
+      rw [Int.toNat_of_nonneg (by omega)]; ring
+    have hrepeat : Function.Periodic w (L * N) := hper.int_mul L
+    rw [e, hrepeat, hwp 1 (by omega) (by omega)] at h
     have := (hold _ _ _ h).2
     have := pa 1 (by omega) (by omega)
     omega
@@ -751,9 +686,8 @@ private lemma stepC {C : Cond} (hC : Good C) {σ : ℤ → Fin 2 × Bool} {n : �
     have hs : s + 1 = L := by
       by_contra hne; exact hwt (s + 1) (by omega) (by omega) e2
     have hrev := (trav_bwd hC.symm hold pa pb hr hstep' (k := t) hs0 hsL e2 e3 e1).2
-    have hp' : Function.Periodic (fun k => linv (σ (i + L - 1 - k))) n := fun k => by
-      simp only
-      rw [show i + L - 1 - (k + n) = i + L - 1 - k + -n by ring, hp.neg]
+    have hp' : Function.Periodic (fun k => linv (σ (i + L - 1 - k))) n :=
+      (hp.const_sub (i + L - 1)).comp linv
     have hwin := window hn hn hp' hp hLn (t₁ := 0) (t₂ := t)
       (fun r h1 h2 => by
         have := hrev r h1 h2
@@ -774,6 +708,7 @@ private lemma join_noclosed {C : Cond} (hC : Good C) {σ : ℤ → Fin 2 × Bool
     (hLn' : n * n' ≤ L) {w : ℤ → ℕ} (hw : ClosedW (joinCond C σ y z F i L).R σ' w)
     {k : ℤ} (hk : ¬ C.R (σ' k) (w k) (w (k + 1))) : False := by
   obtain ⟨⟨N, hN, hper⟩, hstep⟩ := hw
+  change Function.Periodic w N at hper
   have hstep' : ∀ k, C.R (σ' k) (w k) (w (k + 1)) ∨
       PE σ (pathFn y z F L) i L (σ' k) (w k) (w (k + 1)) := hstep
   have hold : ∀ c u w, C.R c u w → u < C.B ∧ w < C.B := fun c u w h => hC.bnd' h
@@ -786,9 +721,7 @@ private lemma join_noclosed {C : Cond} (hC : Good C) {σ : ℤ → Fin 2 × Bool
   · obtain ⟨hA, hB⟩ := trav_fwd hold pa pb hr' hstep' hs0 hsL e2 e3 e1
     have hwin := window hn hn' hp hp' hLn' (t₁ := i) (t₂ := k - s) (fun r h1 h2 => hB r h1 h2)
     refine stepC hC hn hp hr hL2 hLn hyF hzF hBF hiL D (w := fun q => w (q - i + (k - s)))
-      ⟨⟨N, hN, fun q => ?_⟩, fun q => ?_⟩ (fun r h1 h2 => ?_)
-    · beta_reduce
-      rw [show q + N - i + (k - s) = q - i + (k - s) + N by ring, hper]
+      ⟨⟨N, hN, (hper.add_const (k - s)).sub_const i⟩, fun q => ?_⟩ (fun r h1 h2 => ?_)
     · have := hstep (q - i + (k - s))
       have e : σ' (q - i + (k - s)) = σ q := by
         rw [show q - i + (k - s) = (k - s) + (q - i) by ring, hwin]; congr 1; ring
@@ -798,17 +731,12 @@ private lemma join_noclosed {C : Cond} (hC : Good C) {σ : ℤ → Fin 2 × Bool
     · rw [show i + r - i + (k - s) = k - s + r by ring]; exact hA r h1 h2
   · obtain ⟨hA, hB⟩ := trav_bwd hC.symm hold pa pb hr' hstep' hs0 hsL e2 e3 e1
     set t := k + 1 + s - L with htdef
-    have hpr : Function.Periodic (fun q => linv (σ (i + L - 1 - q))) n := fun q => by
-      simp only
-      rw [show i + L - 1 - (q + n) = i + L - 1 - q + -n by ring, hp.neg]
+    have hpr : Function.Periodic (fun q => linv (σ (i + L - 1 - q))) n :=
+      (hp.const_sub (i + L - 1)).comp linv
     have hwin := window hn hn' hpr hp' hLn' (t₁ := 0) (t₂ := t)
       (fun r h1 h2 => by simpa using hB r h1 h2)
     refine stepC hC hn hp hr hL2 hLn hyF hzF hBF hiL D (w := fun q => w (t + L + i - q))
-      ⟨⟨N, hN, fun q => ?_⟩, fun q => ?_⟩ (fun r h1 h2 => ?_)
-    · beta_reduce
-      have := hper (t + L + i - (q + N))
-      rw [show t + L + i - (q + N) + N = t + L + i - q by ring] at this
-      exact this.symm
+      ⟨⟨N, hN, hper.const_sub (t + L + i)⟩, fun q => ?_⟩ (fun r h1 h2 => ?_)
     · have := hJs _ _ _ (hstep (t + L + i - q - 1))
       have e : linv (σ' (t + L + i - q - 1)) = σ q := by
         rw [show t + L + i - q - 1 = t + (L + i - q - 1) by ring, hwin]
@@ -944,13 +872,8 @@ private lemma join {C : Cond} (hC : Good C) {l : List (Fin 2 × Bool)} (hl : Adm
     · rw [v2 k hk hk'.le, v2 (k + 1) (by omega) (by omega)]
       refine Or.inr ⟨k - i, by omega, by omega, Or.inl ⟨by congr 1; ring, rfl, by congr 1; ring⟩⟩
     · rw [v3 k hk', v3 (k + 1) (by omega)]
-      have := D.hvx (k - n * K) (by omega) (by omega)
-      rw [show k - n * K + 1 = k + 1 - n * K by ring] at this
-      have e : σ k = σ (k - n * K) := by
-        rw [← (mul_comm K n ▸ hp.int_mul K : Function.Periodic σ (n * K)) (k - n * K),
-          show k - n * K + n * K = k by ring]
-      rw [e]
-      exact Or.inl this
+      have hvx := D.hvx.shift (mul_comm K n ▸ hp.int_mul K)
+      exact Or.inl (hvx k (by omega) (by omega))
   · rw [v1 0 hi, D.hm]
   · rw [v3 (n * K) (by omega), sub_self, D.hx]
 
@@ -1263,21 +1186,14 @@ private lemma Qz_zpow {P : ℤ → Equiv.Perm ℕ} {q : ℤ} (hq : Function.Peri
 private lemma walk_inv {σ : ℤ → Fin 2 × Bool} {v : ℤ → ℕ} {a b : ℤ} (h : Walk Rlim σ v a b) :
     ∀ k, a ≤ k → k ≤ b →
       (Qz (fun k => lp (σ k)) k)⁻¹ (v k) = (Qz (fun k => lp (σ k)) a)⁻¹ (v a) := by
-  have key : ∀ d : ℕ, a + d ≤ b → (Qz (fun k => lp (σ k)) (a + d))⁻¹ (v (a + d)) =
-      (Qz (fun k => lp (σ k)) a)⁻¹ (v a) := by
-    intro d
-    induction d with
-    | zero => intro; simp
-    | succ d ih =>
-      intro hd
-      rw [show a + ((d + 1 : ℕ) : ℤ) = a + d + 1 by push_cast; ring, Qz_succ,
-        ← lp_spec (h (a + d) (by omega) (by push_cast at hd; omega)), mul_inv_rev,
-        Equiv.Perm.mul_apply, show (lp (σ (a + d)))⁻¹ (lp (σ (a + d)) (v (a + d))) = v (a + d)
-          from Equiv.Perm.inv_eq_iff_eq.mpr rfl]
-      exact ih (by push_cast at hd; omega)
-  intro k h1 h2
-  have := key (k - a).toNat (by omega)
-  rwa [show a + ((k - a).toNat : ℤ) = k by omega] at this
+  intro k hk
+  induction k, hk using Int.leInduction with
+  | base => exact fun _ => rfl
+  | succ j hj ih =>
+    intro hle
+    have hjb := Int.lt_of_add_one_le hle
+    rw [Qz_succ, ← lp_spec (h j hj hjb), mul_inv_rev, Equiv.Perm.mul_apply]
+    simpa using ih hjb.le
 
 /-- Every point is in the orbit, under the `Qz`-image of a period, of one of finitely many
 points. -/

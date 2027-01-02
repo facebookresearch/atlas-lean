@@ -3,6 +3,7 @@
 - [Schwartz inv Norm integrable](schwartz-inv-norm-integrable.md)
 - [Schwartz coulomb Kernel integrable](schwartz-coulomb-kernel-integrable.md)
 - [The Gaussian is a Schwartz function](gaussian-mem-schwartz.md)
+- [Polynomial decay of Schwartz maps and their derivatives](polynomial-decay-of-schwartz-maps-and-their-derivatives.md)
 - [Linear maps on Schwartz space commuting with $x$ and $d/dx$ are scalars](exists-eq-smul-of-comp-mul-eq-of-comp-de.md)
 - [Oscillation and delta limits on Schwartz tests](oscillation-and-delta-limits-on-schwartz-tests/README.md)
 

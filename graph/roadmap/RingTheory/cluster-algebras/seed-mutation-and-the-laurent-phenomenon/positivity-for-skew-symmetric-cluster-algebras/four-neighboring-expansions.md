@@ -22,7 +22,7 @@ Here brackets over $R$ allow finite sums of products with coefficients in $R$ an
 ## Depends on
 
 - [Coefficient semifields and geometric type](coefficient-semifields.md)
-- [Seed patterns with a coefficient tuple](seed-patterns-with-coefficients.md)
+- [Patterns and the coefficient subalgebra of cluster variables](patterns-and-the-coefficient-subalgebra-of-cluster-variables.md)
 - [Laurent polynomials in the initial cluster](../laurent-subalgebra.md), for the powers allowed in directions other than $d,e$.
 
 ## Proof depends on

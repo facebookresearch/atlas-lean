@@ -26,13 +26,16 @@ body $K \subseteq \mathbb{R}^n$ there is a least natural number $q$ such that so
 $v_1, \dots, v_q$ illuminate $K$: every boundary point $x$ of $K$ has an $i$ and a $t > 0$ with
 $x + t v_i$ in the interior of $K$.
 
+Arman, Kaire, and Prymak take $n \ge 1$; the statement for every $n \in \mathbb{N}$ (at $n = 0$
+the frontier is empty and $0$ directions suffice) is derived here.
+
 Source: Arman, Kaire and Prymak, arXiv:2510.25968v3, introduction's illumination-number
 definition; finite existence is the standard compact-convex-body qualification. -/
 theorem illuminationFiniteMinimum :
-    ∀ n : ℕ, 0 < n → ∀ K : Set (EuclideanSpace ℝ (Fin n)), IsConvexBody K →
+    ∀ n : ℕ, ∀ K : Set (EuclideanSpace ℝ (Fin n)), IsConvexBody K →
       ∃ q : ℕ, IsLeast {q : ℕ | IlluminatedByDirections K q} q := by
   classical
-  intro n _ K hK
+  intro n K hK
   obtain ⟨c, hc⟩ := hK.2.2
   have hfront : IsCompact (frontier K) := hK.1.closure.diff isOpen_interior
   -- Translating a boundary point to c also takes a neighborhood of it into the interior.

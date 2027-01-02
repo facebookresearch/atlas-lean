@@ -32,7 +32,8 @@ private theorem value_mono {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
   simpa only [splitObjective_dotProduct_splitLift] using
     rowObjective_le_value hm hn (isRowLPFeasible_splitLift B p hrow)
 
-private theorem value_bound {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
+-- The value of a matrix game moves by at most `d` when every entry moves by at most `d`.
+theorem abs_matrixGameValue_sub_le {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
     (A B : Matrix (Fin m) (Fin n) ℝ) (d : ℝ) (h : ∀ i j, |A i j - B i j| ≤ d) :
     |matrixGameValue A - matrixGameValue B| ≤ d := by
   have calc' (C D : Matrix (Fin m) (Fin n) ℝ) (hc : ∀ i j, C i j ≤ D i j + d) :
@@ -77,7 +78,7 @@ theorem exists_unique_value (hm : ∀ s, 0 < m s) (hn : ∀ s, 0 < n s)
   have con : ContractingWith q (update g P) := by
     refine ⟨hq, LipschitzWith.of_dist_le_mul fun v w => ?_⟩
     apply (dist_pi_le_iff (mul_nonneg q.2 dist_nonneg)).2
-    intro s; rw [Real.dist_eq]; apply value_bound (hm s) (hn s); intro i j
+    intro s; rw [Real.dist_eq]; apply abs_matrixGameValue_sub_le (hm s) (hn s); intro i j
     change |(g s i j + ∑ t, P s i j t * v t) - (g s i j + ∑ t, P s i j t * w t)| ≤ _
     rw [add_sub_add_left_eq_sub, ← sum_sub_distrib]
     simp_rw [← mul_sub]
@@ -137,6 +138,39 @@ private theorem avg_swap {k l : ℕ} (p : StdSimplex ℝ (Fin k)) (u : StdSimple
   simp only [mul_sum]; rw [sum_comm]; apply sum_congr rfl; intro j _
   exact sum_congr rfl fun i _ => mul_left_comm ..
 
+-- A stationary row lottery whose one-stage guarantee against the continuation values `v` is at
+-- least `v` in every state keeps at least `v(s) - q^k ‖v‖` over `k` more stages, against every
+-- column player who sees the whole history.
+theorem truncated_ge_of_le_stage (g : (s : S) → Fin (m s) → Fin (n s) → ℝ)
+    (P : (s : S) → Fin (m s) → Fin (n s) → S → ℝ) {q : ℝ≥0} (hnn : ∀ s i j t, 0 ≤ P s i j t)
+    (hP : ∀ s i j, ∑ t, P s i j t ≤ q) (v : S → ℝ) (x : (s : S) → StdSimplex ℝ (Fin (m s)))
+    (hx : ∀ s j, v s ≤ ∑ i, (x s).weights i * (g s i j + ∑ t, P s i j t * v t)) :
+    ∀ Y k h s, v s - (q : ℝ)^k * ‖v‖ ≤ truncated g P (fun _ => x) Y k h s := by
+  intro Y k; induction k with
+  | zero => intro h s; simp only [pow_zero, one_mul, truncated];
+            linarith [(abs_le.mp (show |v s| ≤ ‖v‖ from norm_le_pi_norm v s)).2]
+  | succ k ih =>
+    intro h s
+    let d := (q : ℝ)^k * ‖v‖
+    have hd : 0 ≤ d := mul_nonneg (pow_nonneg q.2 _) (norm_nonneg _)
+    have lo i j : (g s i j + ∑ t, P s i j t * v t) + -((q : ℝ)*d) ≤ g s i j + ∑ t, P s i j t *
+        truncated g P (fun _ => x) Y k (⟨s,i,j⟩::h) t := by
+      have e := sum_le_sum (s := univ) (fun t _ =>
+        mul_le_mul_of_nonneg_left (ih (⟨s,i,j⟩::h) t) (hnn s i j t))
+      simp only [mul_sub, sum_sub_distrib, ← sum_mul] at e
+      have b := mul_le_mul_of_nonneg_right (hP s i j) hd
+      dsimp [d] at b ⊢; linarith
+    have base : v s ≤ ∑ i, (x s).weights i * ∑ j, (Y h s).weights j *
+        (g s i j + ∑ t, P s i j t * v t) := by
+      calc v s = ∑ j, (Y h s).weights j * v s := (avg_const ..).symm
+           _ ≤ ∑ j, (Y h s).weights j * ∑ i, (x s).weights i *
+               (g s i j + ∑ t, P s i j t * v t) := avg_mono _ (hx s)
+           _ = _ := (avg_swap (x s) (Y h s) (fun i j => g s i j + ∑ t, P s i j t * v t)).symm
+    have step := avg_mono (x s) (fun i => avg_mono (Y h s) (lo i))
+    simp only [avg_shift] at step
+    change _ ≤ ∑ i, _
+    rw [pow_succ]; dsimp [d] at step; linarith
+
 /-- **Stationary security under a positive stopping chance.** Consider a finite zero-sum game
 with real stage rewards $g$, at least one move per player and state, and nonnegative transition
 masses whose sum for each state and move pair is at most $q<1$. There are state-dependent
@@ -171,30 +205,7 @@ theorem stationary_security (hm : ∀ s, 0 < m s) (hn : ∀ s, 0 < n s)
     · simpa only [vecMul, dotProduct] using hx j
     · simpa only [mulVec, dotProduct, mul_comm] using hy i
   choose x y hx hy using cert
-  refine ⟨v,x,y,fixv,?_,?_⟩
-  · intro Y k; induction k with
-    | zero => intro h s; simp only [pow_zero, one_mul, truncated];
-              linarith [(abs_le.mp (show |v s| ≤ ‖v‖ from norm_le_pi_norm v s)).2]
-    | succ k ih =>
-      intro h s
-      let d := (q : ℝ)^k * ‖v‖
-      have hd : 0 ≤ d := mul_nonneg (pow_nonneg q.2 _) (norm_nonneg _)
-      have lo i j : A s i j + -((q : ℝ)*d) ≤ g s i j + ∑ t, P s i j t *
-          truncated g P (fun _ => x) Y k (⟨s,i,j⟩::h) t := by
-        have e := sum_le_sum (s := univ) (fun t _ =>
-          mul_le_mul_of_nonneg_left (ih (⟨s,i,j⟩::h) t) (hnn s i j t))
-        simp only [mul_sub, sum_sub_distrib, ← sum_mul] at e
-        have b := mul_le_mul_of_nonneg_right (hP s i j) hd
-        change (g s i j + ∑ t, P s i j t * v t) + _ ≤ _
-        dsimp [d] at b ⊢; linarith
-      have base : v s ≤ ∑ i, (x s).weights i * ∑ j, (Y h s).weights j * A s i j := by
-        calc v s = ∑ j, (Y h s).weights j * v s := (avg_const ..).symm
-             _ ≤ ∑ j, (Y h s).weights j * ∑ i, (x s).weights i * A s i j := avg_mono _ (hx s)
-             _ = _ := (avg_swap (x s) (Y h s) (fun i j => A s i j)).symm
-      have step := avg_mono (x s) (fun i => avg_mono (Y h s) (lo i))
-      simp only [avg_shift] at step
-      change _ ≤ ∑ i, _
-      rw [pow_succ]; dsimp [d] at step; linarith
+  refine ⟨v,x,y,fixv,truncated_ge_of_le_stage g P hnn hP v x hx,?_⟩
   · intro X k; induction k with
     | zero => intro h s; simp only [pow_zero, one_mul, truncated];
               linarith [(abs_le.mp (show |v s| ≤ ‖v‖ from norm_le_pi_norm v s)).1]
@@ -226,7 +237,8 @@ private theorem avg_dist {k : ℕ} (p : StdSimplex ℝ (Fin k)) (a b : Fin k →
          simp only [abs_mul, abs_of_nonneg (p.weights_nonneg _)]; exact avg_mono p hc
        _ = _ := avg_const ..
 
-private theorem truncated_converges (g : (s : S) → Fin (m s) → Fin (n s) → ℝ)
+-- Under behavioral play, the truncated expected rewards converge as the horizon grows.
+theorem truncated_converges (g : (s : S) → Fin (m s) → Fin (n s) → ℝ)
     (P : (s : S) → Fin (m s) → Fin (n s) → S → ℝ) {q : ℝ≥0} (hq : q < 1)
     (hnn : ∀ s i j t, 0 ≤ P s i j t) (hP : ∀ s i j, ∑ t, P s i j t ≤ q)
     (X : History m n → (s : S) → StdSimplex ℝ (Fin (m s)))

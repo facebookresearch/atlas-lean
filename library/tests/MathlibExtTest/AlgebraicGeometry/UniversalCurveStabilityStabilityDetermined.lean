@@ -70,23 +70,23 @@ example (d : ℚ) (φ ψ : UniversalStability 2 1 d)
     (agree : ∀ G : StableGraph 2 1, IsDeterminingGraph G → ∀ v, φ.weight G v = ψ.weight G v) :
     φ.weight thetaGraph (0 : Fin 2) = ψ.weight thetaGraph (0 : Fin 2) ∧
       φ.weight thetaGraph (1 : Fin 2) = ψ.weight thetaGraph (1 : Fin 2) :=
-  ⟨stability_determined 2 1 le_rfl le_rfl d φ ψ agree _ _,
-    stability_determined 2 1 le_rfl le_rfl d φ ψ agree _ _⟩
+  ⟨stability_determined 2 1 d φ ψ agree _ _,
+    stability_determined 2 1 d φ ψ agree _ _⟩
 
 -- The conclusion also covers graphs with a single vertex.
 example (d : ℚ) (φ ψ : UniversalStability 2 1 d)
     (agree : ∀ G : StableGraph 2 1, IsDeterminingGraph G → ∀ v, φ.weight G v = ψ.weight G v) :
     φ.weight pointGraph (0 : Fin 1) = ψ.weight pointGraph (0 : Fin 1) :=
-  stability_determined 2 1 le_rfl le_rfl d φ ψ agree _ _
+  stability_determined 2 1 d φ ψ agree _ _
 
 -- A degree-zero parameter that vanishes on determining graphs is the zero parameter.
-example {g n : ℕ} (hg : 2 ≤ g) (hn : 1 ≤ n) (φ : UniversalStability g n 0)
+example {g n : ℕ} (φ : UniversalStability g n 0)
     (h : ∀ G : StableGraph g n, IsDeterminingGraph G → ∀ v, φ.weight G v = 0) :
     ∀ G : StableGraph g n, ∀ v, φ.weight G v = 0 :=
-  stability_determined g n hg hn 0 φ (zeroStability g n) h
+  stability_determined g n 0 φ (zeroStability g n) h
 
 -- Two parameters with the same values on determining graphs have equal weight functions.
-example {g n : ℕ} (hg : 2 ≤ g) (hn : 1 ≤ n) (d : ℚ) (φ ψ : UniversalStability g n d)
+example {g n : ℕ} (d : ℚ) (φ ψ : UniversalStability g n d)
     (agree : ∀ G : StableGraph g n, IsDeterminingGraph G → ∀ v, φ.weight G v = ψ.weight G v) :
     φ.weight = ψ.weight :=
-  funext fun G => funext fun v => stability_determined g n hg hn d φ ψ agree G v
+  funext fun G => funext fun v => stability_determined g n d φ ψ agree G v

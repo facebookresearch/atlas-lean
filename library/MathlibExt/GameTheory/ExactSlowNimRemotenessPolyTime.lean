@@ -438,21 +438,6 @@ private theorem odd_threshold {k : ℕ} (x : Fin (k + 1) → ℕ) (b : ℕ) (hb 
     z.card ≤ 1 ∧ _ + p.card ≤ h + (if z.card = 0 ∧ 0 < p.card then 1 else 0)
   omega
 
-private theorem supported_even_iff {k : ℕ} (hk : 0 < k) (x : Fin (k + 1) → ℕ) (b : ℕ)
-    (hb : Even b) : Supported x b ↔ (∑ i, debt b (x i)) ≤
-      b / 2 + (if ∀ i, belowOdd b (x i) then 1 else 0) := by
-  rw [← accepts_iff, ← scalarTest_spec]
-  exact even_threshold hk x b hb
-
-private theorem supported_odd_iff {k : ℕ} (x : Fin (k + 1) → ℕ) (b : ℕ) (hb : ¬ Even b) :
-    let Z := (Finset.univ.filter fun i => x i = 0).card
-    let P := (Finset.univ.filter fun i => exceptional b (x i)).card
-    Supported x b ↔ Z ≤ 1 ∧ (∑ i, debt b (x i)) + P ≤
-      b / 2 + (if Z = 0 ∧ 0 < P then 1 else 0) := by
-  dsimp only
-  rw [← accepts_iff, ← scalarTest_spec]
-  exact odd_threshold x b hb
-
 private structure Tally where
   spent : ℕ
   zeros : ℕ
@@ -562,119 +547,7 @@ private theorem fastRemoteness_eq (l : List ℕ) :
         (supported_iff hk x j)) _ 0 (Nat.zero_le _) (by simpa using hv)]
       exact exactSlowNimBasicValue_eq_smithRemoteness hk x
 
--- The input pass reads either a terminator or a complete (tag, bit) pair per TM2 step.
--- It unframes the piles and saves one unit of search fuel per input bit.
 private abbrev Tape := Option Bool
-
-private abbrev Symbol : Tape → Type
-  | none => Bool
-  | some false => Option Bool
-  | some true => Unit
-
-private def tapes (w : List Bool) (p : List (Option Bool)) (t : List Unit) :
-    (i : Tape) → List (Symbol i)
-  | none => w
-  | some false => p
-  | some true => t
-
-private theorem topWire (w : List Bool) (p : List (Option Bool)) (t : List Unit) :
-    tapes w p t none = w := rfl
-
-private theorem topPiles (w : List Bool) (p : List (Option Bool)) (t : List Unit) :
-    tapes w p t (some false) = p := rfl
-
-private theorem topTick (w : List Bool) (p : List (Option Bool)) (t : List Unit) :
-    tapes w p t (some true) = t := rfl
-
-private theorem putWire (w w' : List Bool) (p : List (Option Bool)) (t : List Unit) :
-    Function.update (tapes w p t) none w' = tapes w' p t := by
-  funext k
-  rcases k with _ | (_ | _) <;> rfl
-
-private theorem putPiles (w : List Bool) (p p' : List (Option Bool)) (t : List Unit) :
-    Function.update (tapes w p t) (some false) p' = tapes w p' t := by
-  funext k
-  rcases k with _ | (_ | _) <;> rfl
-
-private theorem putTick (w : List Bool) (p : List (Option Bool)) (t t' : List Unit) :
-    Function.update (tapes w p t) (some true) t' = tapes w p t' := by
-  funext k
-  rcases k with _ | (_ | _) <;> rfl
-
-private def inputStep {Λ : Type} (loop next : Λ) : Turing.TM2.Stmt Symbol Λ (Option Bool) :=
-  let again : Turing.TM2.Stmt Symbol Λ (Option Bool) :=
-    .load (fun _ => none) (.goto fun _ => loop)
-  .pop none (fun _ b => b) (.branch Option.isSome
-    (.push (some true) (fun _ => ()) (.branch (fun b => b.getD false)
-      (.pop none (fun _ b => b) (.push (some false) id (.push (some true) (fun _ => ()) again)))
-      (.push (some false) (fun _ => none) again))) (.goto fun _ => next))
-
-private def pack : List (Option Bool) → List Bool
-  | [] => []
-  | none :: ts => false :: pack ts
-  | some b :: ts => true :: b :: pack ts
-
-private theorem pack_block (w : List Bool) (rest : List (Option Bool)) :
-    pack (w.map some ++ none :: rest) = BitstringEncoding.delimit w ++ pack rest := by
-  induction w with
-  | nil => rfl
-  | cons a w ih => simpa only [List.map_cons, List.cons_append, pack, BitstringEncoding.delimit,
-      List.cons.injEq, true_and] using ih
-
-private def tokens : List ℕ → List (Option Bool)
-  | [] => []
-  | a :: l => (Computability.encodeNat a).map some ++ none :: tokens l
-
-private theorem pack_tokens (l : List ℕ) : pack (tokens l) = wireBits l := by
-  induction l with
-  | nil => rfl
-  | cons a l ih => rw [tokens, pack_block, ih, wireBits_cons]
-
-private theorem tokens_le_wire (ts : List (Option Bool)) : ts.length ≤ (pack ts).length := by
-  induction ts with
-  | nil => rfl
-  | cons t ts ih => cases t <;> simp [pack] <;> omega
-
-private theorem input_run {Λ : Type} (M : Λ → Turing.TM2.Stmt Symbol Λ (Option Bool))
-    {loop next : Λ} (hm : M loop = inputStep loop next) (ts p : List (Option Bool)) (n : ℕ) :
-    TM2Program.Run M (ts.length + 1)
-      ⟨some loop, none, tapes (pack ts) p (List.replicate n ())⟩
-      ⟨some next, none, tapes [] (ts.reverse ++ p) (List.replicate (n + (pack ts).length) ())⟩ := by
-  induction ts generalizing p n with
-  | nil =>
-    apply TM2Program.Run.single
-    simp [hm, inputStep, Turing.TM2.stepAux, pack, topWire, putWire]
-  | cons t ts ih =>
-    cases t with
-    | none =>
-      have h := ih (none :: p) (n + 1)
-      apply TM2Program.Run.head (d := ⟨some loop, none,
-        tapes (pack ts) (none :: p) (List.replicate (n + 1) ())⟩)
-      · simp only [Turing.TM2.step, hm, inputStep, Turing.TM2.stepAux, pack,
-          putWire, putPiles, putTick, topWire, topPiles, topTick, List.head?, List.tail,
-          Option.isSome, Option.getD, Bool.cond_true, Bool.cond_false, List.replicate_succ]
-      · simpa [pack, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using h
-    | some b =>
-      have h := ih (some b :: p) (n + 2)
-      apply TM2Program.Run.head (d := ⟨some loop, none,
-        tapes (pack ts) (some b :: p) (List.replicate (n + 2) ())⟩)
-      · simp only [Turing.TM2.step, hm, inputStep, Turing.TM2.stepAux, pack,
-          putWire, putPiles, putTick, topWire, topPiles, topTick, List.head?, List.tail,
-          Option.isSome, Option.getD, Bool.cond_true, id_eq, List.replicate_succ]
-      · have hz : n + 2 + (pack ts).length = n + ((pack ts).length + 1 + 1) := by omega
-        simpa only [pack, List.length_cons, Nat.succ_eq_add_one, List.reverse_cons,
-          List.append_assoc, List.singleton_append, hz] using h
-
-private theorem input_correct {Λ : Type} (M : Λ → Turing.TM2.Stmt Symbol Λ (Option Bool))
-    {loop next : Λ} (hm : M loop = inputStep loop next) (l : List ℕ) :
-    ∃ steps ≤ wireLength l + 1, TM2Program.Run M steps
-      ⟨some loop, none, tapes (wireBits l) [] []⟩
-      ⟨some next, none, tapes [] (tokens l).reverse (List.replicate (wireLength l) ())⟩ := by
-  have h := input_run M hm (tokens l) [] 0
-  have hl : (pack (tokens l)).length = wireLength l := congrArg List.length (pack_tokens l)
-  refine ⟨_, Nat.add_le_add_right ((tokens_le_wire _).trans_eq hl) 1, ?_⟩
-  rw [hl, pack_tokens] at h
-  simpa only [List.append_nil, Nat.zero_add, List.replicate_zero] using h
 
 -- Two linear passes implement the adapters on either side of the timed iteration.
 -- The first gathers one optional image on a scratch stack and one on the output stack;
@@ -711,7 +584,6 @@ private theorem so {A B : Type} (x : List A) (s o : List B) :
 -- On two equally wide words a single finite-control scan implements either a full adder
 -- or a full subtractor. The final borrow compares the words without converting them to unary.
 private abbrev Gate := Bool → Bool → Bool → Bool × Bool
-private abbrev CarryState := Bool × Option Bool × Bool
 
 private def bitValue : List Bool → ℕ
   | [] => 0
@@ -744,34 +616,6 @@ private def scan (g : Gate) (c : Bool) : List (Bool × Bool) → Bool × List Bo
     let d := g c a b
     let r := scan g d.1 w
     (r.1, d.2 :: r.2)
-
-private def bitLoop {Λ : Type} (g : Gate) (loop next : Λ) :
-    TM2.Stmt (StreamΓ Bool Bool) Λ CarryState :=
-  let gate (v : CarryState) := g v.1 (v.2.1.getD false) v.2.2
-  .pop none (fun v a => (v.1, a, false)) <| .branch (·.2.1.isSome)
-    (.pop (some false) (fun v b => (v.1, v.2.1, b.getD false)) <|
-      .push (some true) (fun v => (gate v).2) <|
-      .load (fun v => ((gate v).1, none, false)) (.goto fun _ => loop))
-    (.goto fun _ => next)
-
-private theorem bitLoop_run {Λ : Type} (g : Gate)
-    (M : Λ → TM2.Stmt (StreamΓ Bool Bool) Λ CarryState) {loop next : Λ}
-    (hM : M loop = bitLoop g loop next) (w : List (Bool × Bool)) (c : Bool) (out : List Bool) :
-    Run M (w.length + 1)
-      ⟨some loop, (c, none, false), streamStk (w.map Prod.fst) (w.map Prod.snd) out⟩
-      ⟨some next, ((scan g c w).1, none, false),
-        streamStk [] [] ((scan g c w).2.reverse ++ out)⟩ := by
-  induction w generalizing c out with
-  | nil =>
-    apply Run.single
-    simp [hM, bitLoop, TM2.stepAux, scan, streamStk_in, sw]
-  | cons t w ih =>
-    rcases t with ⟨a, b⟩
-    apply Run.head (d := ⟨some loop, ((g c a b).1, none, false),
-      streamStk (w.map Prod.fst) (w.map Prod.snd) ((g c a b).2 :: out)⟩)
-    · simp [TM2.step, hM, bitLoop, TM2.stepAux, streamStk_in, streamStk_aux, streamStk_out,
-        sw, sa, so]
-    · simpa [scan, List.append_assoc] using ih (g c a b).1 ((g c a b).2 :: out)
 
 private def plusGate (c a b : Bool) : Bool × Bool :=
   ((a && b) || (c && (a || b)), (c ^^ a) ^^ b)
@@ -1649,16 +1493,6 @@ private theorem micro_layout (w : List Column) :
     exact raw.trans hw
   · exact todo.trans h₂
 
-private theorem pending_after (w : List Column) (n : ℕ) :
-    pending (micro.run^[n] w) = (pending w).drop n := by
-  induction n generalizing w with
-  | zero => simp
-  | succ n ih =>
-    rw [Function.iterate_succ_apply, ih, (micro_layout w).2]
-    cases pending w with
-    | nil => simp
-    | cons _ _ => rfl
-
 private def verdictFlow : Digit Column :=
   let b := point cand
   let d := point spent
@@ -1707,13 +1541,6 @@ private theorem sweep_original (w : List Column) :
     | zero => rfl
     | succ n ih => rw [Function.iterate_succ_apply, ih, (micro_layout u).1]
   exact keep _ _
-
-private theorem sweep_exhausted (w : List Column) : pending (sweepActions w) = [] := by
-  change pending (micro.run^[w.length + 1] w) = []
-  apply List.eq_nil_of_length_eq_zero
-  rw [pending_after, List.length_drop]
-  have h : (pending w).length ≤ w.length := List.length_filterMap_le _ _
-  omega
 
 private noncomputable def actionLoopTM : TM2ComputableInPolyTime id id sweepActions :=
   repeatFlowTM micro
@@ -1889,14 +1716,6 @@ private theorem remoteness_of_rawAdvance
     letI : BitstringEncoding ℕ := exactSlowNimBinaryNatEncoding
     ComplexityTheory.IsPolyTime exactSlowNimRemotenessOfList :=
   remoteness_of_advance (interpretWords rawAdvanceTM stateWord stateWord advance h)
-
-private theorem remoteness_of_machine
-    (h : Nonempty (Turing.TM2ComputableInPolyTime wireBits Computability.encodeNat
-      fastRemoteness)) :
-    letI : BitstringEncoding ℕ := exactSlowNimBinaryNatEncoding
-    ComplexityTheory.IsPolyTime exactSlowNimRemotenessOfList := by
-  rw [← funext fastRemoteness_eq]
-  exact h
 
 -- A word represents three little-endian registers and one broadcast control state.
 private structure Registers where

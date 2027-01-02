@@ -15,10 +15,9 @@ In a commutative ring $R$ with $1\ne0$, let $I$ be a two-absorbing ideal. Suppos
 - [The two radical shapes and their product containments](radical-and-prime-products.md)
 - [The two-absorbing condition on an ideal](element-test.md)
 - [Prime ideal of a commutative ring](../../prime-ideals-and-radicals/prime-ideal.md)
-
-## Expansion
-
-From $PQ\subseteq I$ and $x\in P\cap Q$, show that $xP$ and $xQ$ both lie in $I$. The remaining argument needs primality of each colon and the comparison by a sum of two radical elements; it does not assume the intersection $P\cap Q$ is prime.
+- [Multiplying a radical element by either minimal prime lands in the ideal](radical-elements-times-minimal-primes.md)
+- [A product in a radical colon with both factors outside the minimal primes](radical-colon-factors-outside-minimal-primes.md)
+- [The sum step transfers colon membership outside the minimal primes](radical-colon-sum-transfer.md)
 
 ## Sources
 

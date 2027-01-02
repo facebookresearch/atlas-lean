@@ -39,10 +39,6 @@ Unlike the minimal three-dimensional HPA model, uniqueness is not claimed: the p
 
 Positivity follows from $\dot x_i\ge -w_ix_i$, since every production term is nonnegative. The upper bounds come from a comparison lemma: if $g'\le m_1-m_2g$ and $g(0)\le m_1/m_2$ then $g\le m_1/m_2$, because $e^{m_2t}(g-m_1/m_2)$ is nonincreasing. Using $f_1,f_2\le1$, $f_3<1$ and unit kernel mass, the bounds cascade: $x_1\le L_1$, then $x_2\le k_2L_1/w_2=L_2$, then $x_3\le L_3$, and $x_4\le(\xi+1)L_4$. At equilibrium the delays drop out, $x_1$ and $x_2$ are determined by $x_3$, and $(x_3,x_4)$ is a fixed point of $F(u,v)=\big(L_3f_1(u)f_2(uv),\,L_4(\xi+f_3(uv))\big)$, which maps the convex compact set $[0,L_3]\times[0,(\xi+1)L_4]$ into itself; Brouwer's theorem gives existence.
 
-## Proof depends on
-
-- [Brouwer's fixed-point theorem for products of simplices](../../../../../Topology/algebraic-topology/fixed-points-antipodal-maps/brouwer-fixed-point-theorem/exists-fixed-point-pi.md)
-
 ## Sources
 
 - E. Kaslik, M. Neamţu, "Stability and Hopf bifurcation analysis of a four-dimensional hypothalamic-pituitary-adrenal axis model with distributed delays", arXiv:1709.08936 (2017), Section 2 (model and kernel assumptions) and Section 3 (Positively invariant sets and equilibrium states: comparison lemma, invariance and equilibrium propositions), <https://doi.org/10.48550/arXiv.1709.08936>.

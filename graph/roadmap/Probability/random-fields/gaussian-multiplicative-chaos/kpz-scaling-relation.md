@@ -2,7 +2,7 @@
 
 For $\gamma$-Liouville quantum gravity with $0 \le \gamma < 2$, the Euclidean and quantum scaling exponents of a fractal independent of the GFF satisfy the KPZ relation.
 
-Fix $\gamma \in [0, 2)$, let $h$ be the continuum zero-boundary GFF on a bounded planar domain $D$ with $\gamma$-LQG measure $\mu_h$, and fix a compact subset $\tilde{D}$ of $D$. If $X$ is a random subset of $D$ independent of $h$ and $X \cap \tilde{D}$ has Euclidean scaling exponent $x \ge 0$, then $X \cap \tilde{D}$ has quantum scaling exponent $\Delta$, where $\Delta$ is the non-negative solution of
+Fix $\gamma \in [0, 2)$, let $h$ be the continuum zero-boundary GFF on a bounded simply connected planar domain $D$ with $\gamma$-LQG measure $\mu_h$, and fix a compact subset $\tilde{D}$ of $D$. If $X$ is a random subset of $D$ independent of $h$ and $X \cap \tilde{D}$ has [Euclidean scaling exponent](euclidean-and-quantum-scaling-exponents.md) $x \ge 0$, then $X \cap \tilde{D}$ has [quantum scaling exponent](euclidean-and-quantum-scaling-exponents.md) $\Delta$, where $\Delta$ is the non-negative solution of
 
 $$
 x = \frac{\gamma^2}{4}\Delta^2 + \left(1 - \frac{\gamma^2}{4}\right)\Delta.
@@ -10,6 +10,7 @@ $$
 
 ## Depends on
 
+- [Euclidean and quantum scaling exponents of a random set](euclidean-and-quantum-scaling-exponents.md)
 - [Continuum zero-boundary Gaussian free field](../gaussian-free-field/continuum-gaussian-free-field.md)
 - [Kahane's theorem on subcritical Gaussian multiplicative chaos](kahane-gaussian-multiplicative-chaos-existence.md)
 - [Conformal coordinate change for $\gamma$-Liouville quantum gravity measures](liouville-quantum-gravity-coordinate-change.md)
@@ -19,6 +20,15 @@ $$
 - [Continuum zero-boundary Gaussian free field](../gaussian-free-field/continuum-gaussian-free-field.md)
 - [Kahane's theorem on subcritical Gaussian multiplicative chaos](kahane-gaussian-multiplicative-chaos-existence.md)
 - [Circle averages of the planar GFF](circle-average-process-of-the-gff.md)
+
+## Expansion
+
+- First compare the statement, narrowed here to simply connected domains, and the planned steps below with Duplantier and Sheffield, Theorem 1.4, Rhodes and Vargas, Theorem 5.8, and Berestycki and Powell, Section 3.13.
+- The case $\gamma=0$, in which $\mu_h$ is Lebesgue measure and $\Delta=x$.
+- The reduction of the expected quantum volume to centres in a compact neighbourhood of $\tilde D$.
+- The comparison of the radius of a quantum ball with a hitting time of the circle-average process.
+- The change of measure that samples the centre from $\mu_h$, under which the circle-average process becomes a Brownian motion with drift $\gamma$.
+- The moment of $\varepsilon^2$ at the hitting time of a Brownian motion with drift, which gives the quadratic relation.
 
 ## Sources
 

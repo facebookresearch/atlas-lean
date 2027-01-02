@@ -416,25 +416,25 @@ public theorem existsUnique_zeckendorf_fundamentalSequence {E : Set (ℕ →₀ 
   exact digitRank_eq_succ hE (hθ m hm)
 
 open subcollectionLT_eval_eq_eval_bar in
-set_option linter.unusedVariables false in
-/-- **Reduction lemma for counting a subcollection.** Let $E \subseteq \tilde E$ be Zeckendorf
-collections, and let $\tilde H$ be a strictly increasing sequence of positive integers such that
-$\varepsilon \mapsto \sum_k \varepsilon_k \tilde H_k$ is a bijection from $\tilde E$ onto
-$\mathbb{N}$. For a natural number $x$ let $R(x)$ be the set of natural numbers $n < x$ of the
-form $n = \sum_k \varepsilon_k \tilde H_k$ with $\varepsilon \in E$. Let $\mu \in \tilde E$ be
-nonzero, suppose that $\mu$ has an immediate predecessor $\check\mu$ in $E$ (the largest element
-of $E$ that is $<_a \mu$ in the ascending lexicographic order), and suppose that $\check\mu$ has
-an immediate successor $\bar\mu$ in $E$ (the smallest element of $E$ that is $>_a \check\mu$).
+/-- **Reduction lemma for counting a subcollection.** Let $\tilde E$ be a Zeckendorf collection,
+let $E \subseteq \tilde E$, and let $\tilde H$ be a strictly increasing sequence of positive
+integers such that $\varepsilon \mapsto \sum_k \varepsilon_k \tilde H_k$ is a bijection from
+$\tilde E$ onto $\mathbb{N}$. For a natural number $x$ let $R(x)$ be the set of natural numbers
+$n < x$ of the form $n = \sum_k \varepsilon_k \tilde H_k$ with $\varepsilon \in E$. Let
+$\mu \in \tilde E$, suppose that $\mu$ has an immediate predecessor $\check\mu$ in $E$ (the largest
+element of $E$ that is $<_a \mu$ in the ascending lexicographic order), and suppose that
+$\check\mu$ has an immediate successor $\bar\mu$ in $E$ (the smallest element of $E$ that is
+$>_a \check\mu$).
 Then $R(\sum_k \mu_k \tilde H_k) = R(\sum_k \bar\mu_k \tilde H_k)$.
 
 Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
 Lemma 7 (`integers-2025-A25-lem-7`; arXiv:2308.12872v1, Section 3.2, with the paper's
 definition of `μ̌` and `μ̄` there). -/
 public theorem subcollectionLT_eval_eq_eval_bar {E E' : Set (ℕ →₀ ℕ)}
-    (hE : IsZeckendorfCollection E) (hE' : IsZeckendorfCollection E') (hsub : E ⊆ E')
+    (hE' : IsZeckendorfCollection E') (hsub : E ⊆ E')
     {H' : ℕ → ℕ} (hmono' : StrictMono H') (hpos' : ∀ k, 0 < H' k)
     (hbij' : Set.BijOn (zeckendorfEval H') E' Set.univ) {μ μc μb : ℕ →₀ ℕ} (hμ : μ ∈ E')
-    (hμ0 : μ ≠ 0) (hc : IsImmediatePredecessor E μ μc) (hb : IsImmediateSuccessor E μc μb) :
+    (hc : IsImmediatePredecessor E μ μc) (hb : IsImmediateSuccessor E μc μb) :
     {n : ℕ | n < zeckendorfEval H' μ ∧ ∃ ε ∈ E, zeckendorfEval H' ε = n} =
       {n : ℕ | n < zeckendorfEval H' μb ∧ ∃ ε ∈ E, zeckendorfEval H' ε = n} := by
   have hcut (z) (hz : z ∈ E) :
@@ -465,7 +465,7 @@ $\tilde H$ be strictly increasing sequences of positive integers such that
 $\mu \mapsto \sum_k \mu_k H_k$ is a bijection from $E$ onto $\mathbb N$ and
 $\mu \mapsto \sum_k \mu_k \tilde H_k$ is a bijection from $\tilde E$ onto $\mathbb N$. For real
 $x$, let $z(x)$ be the number of natural numbers $n < x$ of the form $n = \sum_k \nu_k \tilde H_k$
-with $\nu \in E$. Let $\mu \in \tilde E$ be nonzero, let $\check\mu$ be the immediate predecessor
+with $\nu \in E$. Let $\mu \in \tilde E$, let $\check\mu$ be the immediate predecessor
 of $\mu$ in $E$ (the largest element of $E$ below $\mu$ in the ascending lexicographic order), and
 let $\bar\mu$ be the immediate successor of $\check\mu$ in $E$. Then
 $z\left(\sum_k \mu_k \tilde H_k\right) = \sum_k \bar\mu_k H_k$.
@@ -477,12 +477,12 @@ public theorem subcollectionCount_eval_eq_eval_bar {E E' : Set (ℕ →₀ ℕ)}
     {H H' : ℕ → ℕ} (hmono : StrictMono H) (hpos : ∀ k, 0 < H k)
     (hbij : Set.BijOn (zeckendorfEval H) E Set.univ) (hmono' : StrictMono H')
     (hpos' : ∀ k, 0 < H' k) (hbij' : Set.BijOn (zeckendorfEval H') E' Set.univ)
-    {μ μc μb : ℕ →₀ ℕ} (hμ : μ ∈ E') (hμ0 : μ ≠ 0) (hc : IsImmediatePredecessor E μ μc)
+    {μ μc μb : ℕ →₀ ℕ} (hμ : μ ∈ E') (hc : IsImmediatePredecessor E μ μc)
     (hb : IsImmediateSuccessor E μc μb) :
     subcollectionCount E H' (zeckendorfEval H' μ) = zeckendorfEval H μb := by
   unfold subcollectionCount
   simp only [Nat.cast_lt]
-  rw [subcollectionLT_eval_eq_eval_bar hE hE' hsub hmono' hpos' hbij' hμ hμ0 hc hb]
+  rw [subcollectionLT_eval_eq_eval_bar hE' hsub hmono' hpos' hbij' hμ hc hb]
   let S : Set (ℕ →₀ ℕ) := {z | z ∈ E ∧ toColex z < toColex μb}
   have hH' (z : ℕ →₀ ℕ) (hz : z ∈ E) :=
     eval_order hE' hmono' hpos' hbij' μb (hsub hb.1) z (hsub hz)

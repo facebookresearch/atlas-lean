@@ -11,21 +11,18 @@ module
 public import CSLibExt.Complexity.NPComplete.ThreeColorabilitySegmentIntersectionDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Algorithms.Lean.Geometry.SegmentIntersection
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Analysis.Convex.Basic
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.BanksWinnerMemNP
-import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 
 /-!
 # GRAPH 3-COLORABILITY of segment intersection graphs belongs to NP
 
 This module proves `threeColorabilitySegmentIntersection_mem_NP`: a certificate is a colouring, and
-the check decides meetings with `Cslib.Algorithms.Lean.Geometry.segmentsIntersect`.
+the check decides meetings with `Cslib.Algorithms.Lean.Geometry.segmentsIntersect`. The shared
+theorem `Cslib.Complexity.PolynomialEncoding.mem_NP_of_polyRaw` derives membership from the check on
+the decoded instance and certificate.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.ThreeColorabilitySegmentIntersection
@@ -167,401 +164,88 @@ private theorem endsB_iff (σ : Seg) : endsB σ = true ↔ toPoint σ.1 ≠ toPo
 
 /-! ### Certificates -/
 
--- A certificate: a `(label, colour)` pair for each segment, in the order of the instance.
-private abbrev Cert : Type := List (ℕ × ℕ)
+-- A certificate: the colours of the segments, in the order of the instance.
+private abbrev Cert : Type := List ℕ
 
--- The decoded check. Distinct pairs with a label determining the colour have distinct labels, so
--- equal labels mean the same position.
-private def Valid (i : ThreeColorabilitySegmentIntersectionInstance) (q : Cert) : Prop :=
-  q.Nodup ∧ (∀ e ∈ q, ∀ f ∈ q, e.1 = f.1 → e.2 = f.2) ∧ (∀ e ∈ q, e.2 < 3) ∧
-    (∀ σ ∈ i, endsB σ = true) ∧ i.length = q.length ∧
-    ∀ p ∈ i.zip q, i.length = q.length ∧ ∀ p' ∈ i.zip q, p.2.1 = p'.2.1 ∨
-      (sameB p.1 p'.1 = false ∧ (meetsB p.1 p'.1 = true → p.2.2 ≠ p'.2.2))
+-- The decoded check: every segment has distinct endpoints, no two segments are the same point set,
+-- the certificate has as many colours as there are segments, the colours are below `3`, and no two
+-- segments that meet have the same colour.
+private def check (i : ThreeColorabilitySegmentIntersectionInstance) (q : Cert) : Bool :=
+  i.all endsB && decide (i.Pairwise fun σ τ => (!sameB σ τ) = true) &&
+    decide (i.length = q.length) && q.all (fun c => decide (c < 3)) &&
+    decide ((i.zip q).Pairwise fun p p' => (!(meetsB p.1 p'.1 && decide (p.2 = p'.2))) = true)
 
-private theorem mem_zip_get {i : ThreeColorabilitySegmentIntersectionInstance} {q : Cert}
-    (hlen : i.length = q.length) (a : Fin i.length) :
-    (i[a.val], q[a.val]'(hlen ▸ a.isLt)) ∈ i.zip q := by
-  rw [List.mem_iff_getElem]
-  exact ⟨a.val, by rw [List.length_zip, ← hlen, min_self]; exact a.isLt, List.getElem_zip⟩
-
-private theorem sound_of_valid {i : ThreeColorabilitySegmentIntersectionInstance} {q : Cert}
-    (h : Valid i q) : WellFormed i ∧ ThreeColorabilitySegmentIntersectionFeasible i := by
-  obtain ⟨hnd, hfun, hcol, hends, hlen, hpair⟩ := h
-  have hsep (a b : Fin i.length) (hab : a ≠ b) : sameB i[a.val] i[b.val] = false ∧
-      (meetsB i[a.val] i[b.val] = true →
-        (q[a.val]'(hlen ▸ a.isLt)).2 ≠ (q[b.val]'(hlen ▸ b.isLt)).2) := by
-    refine ((hpair _ (mem_zip_get hlen a)).2 _ (mem_zip_get hlen b)).resolve_left fun hl => hab ?_
-    have hc := hfun _ (List.getElem_mem _) _ (List.getElem_mem _) hl
-    exact Fin.ext ((List.Nodup.getElem_inj_iff hnd).mp (Prod.ext hl hc))
-  refine ⟨⟨fun σ hσ => (endsB_iff σ).mp (hends σ hσ), ?_⟩, ?_⟩
-  · rw [List.nodup_iff_injective_get]
-    rintro ⟨a, ha⟩ ⟨b, hb⟩ hab
-    rw [List.length_map] at ha hb
-    simp only [List.get_eq_getElem, List.getElem_map] at hab
-    by_contra hne
-    have hne' : (⟨a, ha⟩ : Fin i.length) ≠ ⟨b, hb⟩ := fun h' =>
-      hne (Fin.ext (show a = b from congrArg Fin.val h'))
-    have h₁ := (hsep _ _ hne').1
-    rw [← Bool.not_eq_true, sameB_iff] at h₁
-    exact h₁ hab
-  · refine ⟨SimpleGraph.Coloring.mk
-      (fun a => ⟨(q[a.val]'(hlen ▸ a.isLt)).2, hcol _ (List.getElem_mem _)⟩) fun {a b} hadj => ?_⟩
-    intro hc
-    have hc' := congrArg Fin.val hc
-    obtain ⟨hab, hr | hr⟩ := (SimpleGraph.fromRel_adj _ _ _).mp hadj
-    · exact (hsep a b hab).2 ((meetsB_iff _ _).mpr hr) hc'
-    · exact (hsep b a (Ne.symm hab)).2 ((meetsB_iff _ _).mpr hr) hc'.symm
-
-private theorem valid_of_feasible {i : ThreeColorabilitySegmentIntersectionInstance}
-    (hw : WellFormed i) (hf : ThreeColorabilitySegmentIntersectionFeasible i) :
-    ∃ q, Valid i q ∧ ∀ e ∈ q, e.1 < i.length ∧ e.2 < 3 := by
-  obtain ⟨hends, hnd⟩ := hw
-  obtain ⟨C⟩ := hf
-  let q : Cert := List.ofFn fun a : Fin i.length => (a.val, (C a).val)
-  have hlen : i.length = q.length := by simp [q]
-  have hq (k : ℕ) (hk : k < q.length) : q[k] = (k, (C ⟨k, hlen ▸ hk⟩).val) := by
-    simp [q]
-  have hzip (p : Seg × (ℕ × ℕ)) (hp : p ∈ i.zip q) :
-      ∃ a : Fin i.length, p = (i[a.val], (a.val, (C a).val)) := by
-    obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp hp
-    have hki : k < i.length := by simpa [hlen] using hk
-    refine ⟨⟨k, hki⟩, ?_⟩
-    rw [List.getElem_zip, hq k (by simpa [hlen] using hk)]
-  refine ⟨q, ⟨?_, ?_, ?_, fun σ hσ => (endsB_iff σ).mpr (hends σ hσ), hlen,
-    fun p hp => ⟨hlen, fun p' hp' => ?_⟩⟩, ?_⟩
-  · exact List.nodup_ofFn_ofInjective fun a b h => Fin.ext (congrArg Prod.fst h)
-  · intro e he f hf' hef
-    obtain ⟨a, rfl⟩ := List.mem_ofFn.mp he
-    obtain ⟨b, rfl⟩ := List.mem_ofFn.mp hf'
-    obtain rfl : a = b := Fin.ext hef
-    rfl
-  · intro e he
-    obtain ⟨a, rfl⟩ := List.mem_ofFn.mp he
-    exact (C a).isLt
-  · obtain ⟨a, rfl⟩ := hzip p hp
-    obtain ⟨b, rfl⟩ := hzip p' hp'
-    by_cases hab : a.val = b.val
-    · exact Or.inl hab
-    · right
-      have hne : a ≠ b := fun h' => hab (congrArg Fin.val h')
-      refine ⟨?_, fun hm hc => ?_⟩
-      · rw [← Bool.not_eq_true, sameB_iff]
-        intro hs
-        have := (List.Nodup.getElem_inj_iff hnd (i := a.val) (j := b.val)
-          (hi := by simp) (hj := by simp)).mp (by simpa using hs)
-        exact hab this
-      · have hadj : (Graph i).Adj a b :=
-          (SimpleGraph.fromRel_adj _ _ _).mpr ⟨hne, Or.inl ((meetsB_iff _ _).mp hm)⟩
-        exact C.valid hadj (Fin.ext hc)
-  · intro e he
-    obtain ⟨a, rfl⟩ := List.mem_ofFn.mp he
-    exact ⟨a.isLt, (C a).isLt⟩
-
-/-! ### The check on raw bit strings -/
-
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open BanksWinner (natEqRaw nodupRaw nodupRaw_pair polyNodupRaw)
-
--- The point and the segment read from raw bits, field by field.
-private def rawPt (p : List Bool) : IntPoint :=
-  let x := firstFrame p
-  let y := afterFrame p
-  ((decodeNat (firstFrame x), decodeNat (afterFrame x)),
-    (decodeNat (firstFrame y), decodeNat (afterFrame y)))
-
-private def rawSeg (s : List Bool) : Seg := (rawPt (firstFrame s), rawPt (afterFrame s))
-
--- In the context `δ(σ) e` of a segment and its pair, the segment `t` with the pair `f`: the same
--- label, or a different point set, and different colours if the segments meet.
-private def pairRaw (d t f : List Bool) : Bool :=
-  natEqRaw (firstFrame (afterFrame d)) (firstFrame f) ||
-    (!sameB (rawSeg (firstFrame d)) (rawSeg t) &&
-      (!meetsB (rawSeg (firstFrame d)) (rawSeg t) ||
-        !natEqRaw (afterFrame (afterFrame d)) (afterFrame f)))
-
--- The raw instance `x` (the segments) against the raw certificate `w` (the pairs).
-private def checkRaw (x w : List Bool) : Bool :=
-  nodupRaw false w &&
-    allF (fun C e => allF (fun e f => !natEqRaw (firstFrame e) (firstFrame f) ||
-      natEqRaw (afterFrame e) (afterFrame f)) e C) w w &&
-    allF (fun _ e => decide (decodeNat (afterFrame e) < 3)) [] w &&
-    allF (fun _ s => endsB (rawSeg s)) [] x &&
-    all2 (fun c s e => all2 pairRaw (delimit s ++ e) (firstFrame c) (afterFrame c))
-      (delimit x ++ w) x w
-
-private theorem rawPt_of {p : List Bool} {P : IntPoint} (h : bitDecode p = some P) :
-    rawPt p = P := by
-  obtain ⟨h₁, h₂⟩ := decode_pair_fields h
-  obtain ⟨h₃, h₄⟩ := decode_pair_fields h₁
-  obtain ⟨h₅, h₆⟩ := decode_pair_fields h₂
-  simp only [rawPt, Option.some.inj h₃, Option.some.inj h₄, Option.some.inj h₅,
-    Option.some.inj h₆]
-
-private theorem rawSeg_of {s : List Bool} {σ : Seg} (h : bitDecode s = some σ) :
-    rawSeg s = σ := by
-  obtain ⟨h₁, h₂⟩ := decode_pair_fields h
-  rw [rawSeg, rawPt_of h₁, rawPt_of h₂]
-
-private theorem checkRaw_eq {x w : List Bool} {i : ThreeColorabilitySegmentIntersectionInstance}
-    {q : Cert} (hx : bitDecode x = some i) (hw : bitDecode w = some q) :
-    checkRaw x w = true ↔ Valid i q := by
-  classical
-  have dn {p : List Bool} {k : ℕ} (h : bitDecode p = some k) : decodeNat p = k :=
-    Option.some.inj h
-  have d1 {p : List Bool} {a : ℕ × ℕ} (h : bitDecode p = some a) :
-      decodeNat (firstFrame p) = a.1 := dn (decode_pair_fields h).1
-  have d2 {p : List Bool} {a : ℕ × ℕ} (h : bitDecode p = some a) :
-      decodeNat (afterFrame p) = a.2 := dn (decode_pair_fields h).2
-  have hfun : allF (fun C e => allF (fun e f => !natEqRaw (firstFrame e) (firstFrame f) ||
-      natEqRaw (afterFrame e) (afterFrame f)) e C) w w =
-      q.all fun e => q.all fun f => decide (e.1 = f.1 → e.2 = f.2) := by
-    refine allF_decode hw fun b e hb => allF_decode hw fun b' f hb' => ?_
-    rw [natEqRaw, natEqRaw, d1 hb, d2 hb, d1 hb', d2 hb', Bool.eq_iff_iff]
-    simp only [Bool.or_eq_true, Bool.not_eq_true', decide_eq_false_iff_not, decide_eq_true_eq]
-    exact ⟨fun h h' => (h.resolve_left (not_not.mpr h'.symm)).symm,
-      fun h => (em (f.1 = e.1)).elim (fun h' => Or.inr (h h'.symm).symm) Or.inl⟩
-  have hcol : allF (fun _ e => decide (decodeNat (afterFrame e) < 3)) [] w =
-      q.all fun e => decide (e.2 < 3) :=
-    allF_decode hw fun b e hb => by rw [d2 hb]
-  have hends : allF (fun _ s => endsB (rawSeg s)) [] x = i.all fun σ => endsB σ :=
-    allF_decode hx fun b σ hb => by rw [rawSeg_of hb]
-  have hpairs : all2 (fun c s e => all2 pairRaw (delimit s ++ e) (firstFrame c) (afterFrame c))
-      (delimit x ++ w) x w = (decide (i.length = q.length) && (i.zip q).all fun p =>
-        decide (i.length = q.length) && (i.zip q).all fun p' => decide (p.2.1 = p'.2.1 ∨
-          (sameB p.1 p'.1 = false ∧ (meetsB p.1 p'.1 = true → p.2.2 ≠ p'.2.2)))) := by
-    refine all2_decode (Q := fun σ c => decide (i.length = q.length) && (i.zip q).all fun p' =>
-      decide (c.1 = p'.2.1 ∨ (sameB σ p'.1 = false ∧ (meetsB σ p'.1 = true → c.2 ≠ p'.2.2))))
-      hx hw fun s e σ c hs he => ?_
-    simp only [firstFrame_delimit, afterFrame_delimit]
-    refine all2_decode (Q := fun τ c' => decide (c.1 = c'.1 ∨
-      (sameB σ τ = false ∧ (meetsB σ τ = true → c.2 ≠ c'.2)))) hx hw fun t f τ c' ht hf => ?_
-    simp only [pairRaw, firstFrame_delimit, afterFrame_delimit, rawSeg_of hs, rawSeg_of ht,
-      natEqRaw, d1 he, d2 he, d1 hf, d2 hf]
-    rw [Bool.eq_iff_iff]
-    simp only [Bool.or_eq_true, Bool.and_eq_true, Bool.not_eq_true', decide_eq_true_eq,
-      decide_eq_false_iff_not]
-    constructor
-    · rintro (h | ⟨h, h'⟩)
-      · exact Or.inl h.symm
-      · exact Or.inr ⟨h, fun hm hc => h'.elim (fun h'' => by simp [h''] at hm)
-          fun h'' => h'' hc.symm⟩
-    · rintro (h | ⟨h, h'⟩)
-      · exact Or.inl h.symm
-      · refine Or.inr ⟨h, ?_⟩
-        cases hm : meetsB σ τ
-        · exact Or.inl rfl
-        · exact Or.inr fun hc => h' hm hc.symm
-  simp only [checkRaw]
-  rw [nodupRaw_pair hw, hfun, hcol, hends, hpairs]
-  simp only [Valid, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, and_assoc]
-
-/-! ### The raw check takes polynomial time -/
-
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
-
--- `direction` on three raw points, as its two halves.
-private theorem pDir {A B C : List Bool → List Bool} (hA : IsPolyTime A) (hB : IsPolyTime B)
-    (hC : IsPolyTime C) :
-    (IsPolyTime fun s => encodeNat (dirP (rawPt (A s)) (rawPt (B s)) (rawPt (C s)))) ∧
-      IsPolyTime fun s => encodeNat (dirN (rawPt (A s)) (rawPt (B s)) (rawPt (C s))) := by
-  have a₁ := (hA.comp polyFirstFrame).comp polyFirstFrame
-  have a₂ := (hA.comp polyFirstFrame).comp polyAfterFrame
-  have a₃ := (hA.comp polyAfterFrame).comp polyFirstFrame
-  have a₄ := (hA.comp polyAfterFrame).comp polyAfterFrame
-  have b₁ := (hB.comp polyFirstFrame).comp polyFirstFrame
-  have b₂ := (hB.comp polyFirstFrame).comp polyAfterFrame
-  have b₃ := (hB.comp polyAfterFrame).comp polyFirstFrame
-  have b₄ := (hB.comp polyAfterFrame).comp polyAfterFrame
-  have c₁ := (hC.comp polyFirstFrame).comp polyFirstFrame
-  have c₂ := (hC.comp polyFirstFrame).comp polyAfterFrame
-  have c₃ := (hC.comp polyAfterFrame).comp polyFirstFrame
-  have c₄ := (hC.comp polyAfterFrame).comp polyAfterFrame
-  have hp := polyEncodeAdd
-    (polyEncodeAdd (polyEncodeMul (polyEncodeAdd c₁ a₂) (polyEncodeAdd b₃ a₄))
-      (polyEncodeMul (polyEncodeAdd c₂ a₁) (polyEncodeAdd b₄ a₃)))
-    (polyEncodeAdd (polyEncodeMul (polyEncodeAdd b₁ a₂) (polyEncodeAdd c₄ a₃))
-      (polyEncodeMul (polyEncodeAdd b₂ a₁) (polyEncodeAdd c₃ a₄)))
-  have hn := polyEncodeAdd
-    (polyEncodeAdd (polyEncodeMul (polyEncodeAdd c₁ a₂) (polyEncodeAdd b₄ a₃))
-      (polyEncodeMul (polyEncodeAdd c₂ a₁) (polyEncodeAdd b₃ a₄)))
-    (polyEncodeAdd (polyEncodeMul (polyEncodeAdd b₁ a₂) (polyEncodeAdd c₃ a₄))
-      (polyEncodeMul (polyEncodeAdd b₂ a₁) (polyEncodeAdd c₄ a₃)))
-  simp only [decode_encodeNat, Function.comp_apply] at hp hn
-  exact ⟨hp, hn⟩
-
--- `onSegment` on three raw points.
-private theorem pBox {A B C : List Bool → List Bool} (hA : IsPolyTime A) (hB : IsPolyTime B)
-    (hC : IsPolyTime C) : IsPolyTime fun s => boxB (rawPt (A s)) (rawPt (B s)) (rawPt (C s)) := by
-  have a₁ := (hA.comp polyFirstFrame).comp polyFirstFrame
-  have a₂ := (hA.comp polyFirstFrame).comp polyAfterFrame
-  have a₃ := (hA.comp polyAfterFrame).comp polyFirstFrame
-  have a₄ := (hA.comp polyAfterFrame).comp polyAfterFrame
-  have b₁ := (hB.comp polyFirstFrame).comp polyFirstFrame
-  have b₂ := (hB.comp polyFirstFrame).comp polyAfterFrame
-  have b₃ := (hB.comp polyAfterFrame).comp polyFirstFrame
-  have b₄ := (hB.comp polyAfterFrame).comp polyAfterFrame
-  have c₁ := (hC.comp polyFirstFrame).comp polyFirstFrame
-  have c₂ := (hC.comp polyFirstFrame).comp polyAfterFrame
-  have c₃ := (hC.comp polyAfterFrame).comp polyFirstFrame
-  have c₄ := (hC.comp polyAfterFrame).comp polyAfterFrame
-  have h := combine Bool.and (combine Bool.and
-      (combine Bool.or (polyNotB (polyNatLt (polyEncodeAdd c₁ a₂) (polyEncodeAdd a₁ c₂)))
-        (polyNotB (polyNatLt (polyEncodeAdd c₁ b₂) (polyEncodeAdd b₁ c₂))))
-      (combine Bool.or (polyNotB (polyNatLt (polyEncodeAdd a₁ c₂) (polyEncodeAdd c₁ a₂)))
-        (polyNotB (polyNatLt (polyEncodeAdd b₁ c₂) (polyEncodeAdd c₁ b₂)))))
-    (combine Bool.and
-      (combine Bool.or (polyNotB (polyNatLt (polyEncodeAdd c₃ a₄) (polyEncodeAdd a₃ c₄)))
-        (polyNotB (polyNatLt (polyEncodeAdd c₃ b₄) (polyEncodeAdd b₃ c₄))))
-      (combine Bool.or (polyNotB (polyNatLt (polyEncodeAdd a₃ c₄) (polyEncodeAdd c₃ a₄)))
-        (polyNotB (polyNatLt (polyEncodeAdd b₃ c₄) (polyEncodeAdd c₃ b₄)))))
-  simp only [decode_encodeNat, Function.comp_apply] at h
-  exact h
-
-private theorem pMeets {S T : List Bool → List Bool} (hS : IsPolyTime S) (hT : IsPolyTime T) :
-    IsPolyTime fun s => meetsB (rawSeg (S s)) (rawSeg (T s)) := by
-  have s₁ := hS.comp polyFirstFrame
-  have s₂ := hS.comp polyAfterFrame
-  have t₁ := hT.comp polyFirstFrame
-  have t₂ := hT.comp polyAfterFrame
-  obtain ⟨d₁, e₁⟩ := pDir t₁ t₂ s₁
-  obtain ⟨d₂, e₂⟩ := pDir t₁ t₂ s₂
-  obtain ⟨d₃, e₃⟩ := pDir s₁ s₂ t₁
-  obtain ⟨d₄, e₄⟩ := pDir s₁ s₂ t₂
-  have h := combine Bool.or (combine Bool.or (combine Bool.or (combine Bool.or
-    (combine Bool.and
-      (combine Bool.or (combine Bool.and (polyNatLt e₁ d₁) (polyNatLt d₂ e₂))
-        (combine Bool.and (polyNatLt d₁ e₁) (polyNatLt e₂ d₂)))
-      (combine Bool.or (combine Bool.and (polyNatLt e₃ d₃) (polyNatLt d₄ e₄))
-        (combine Bool.and (polyNatLt d₃ e₃) (polyNatLt e₄ d₄))))
-    (combine Bool.and (polyNatEq d₁ e₁) (pBox t₁ t₂ s₁)))
-    (combine Bool.and (polyNatEq d₂ e₂) (pBox t₁ t₂ s₂)))
-    (combine Bool.and (polyNatEq d₃ e₃) (pBox s₁ s₂ t₁)))
-    (combine Bool.and (polyNatEq d₄ e₄) (pBox s₁ s₂ t₂))
-  simp only [decode_encodeNat, Function.comp_apply] at h
-  exact h
-
-private theorem pIn {A B C : List Bool → List Bool} (hA : IsPolyTime A) (hB : IsPolyTime B)
-    (hC : IsPolyTime C) :
-    IsPolyTime fun s => inB (rawPt (A s), rawPt (B s)) (rawPt (C s)) := by
-  simpa only [decode_encodeNat, inB] using
-    combine Bool.and (polyNatEq (pDir hA hB hC).1 (pDir hA hB hC).2) (pBox hA hB hC)
-
-private theorem pSame {S T : List Bool → List Bool} (hS : IsPolyTime S) (hT : IsPolyTime T) :
-    IsPolyTime fun s => sameB (rawSeg (S s)) (rawSeg (T s)) := by
-  have s₁ := hS.comp polyFirstFrame
-  have s₂ := hS.comp polyAfterFrame
-  have t₁ := hT.comp polyFirstFrame
-  have t₂ := hT.comp polyAfterFrame
-  exact combine Bool.and (combine Bool.and (pIn s₁ s₂ t₁) (pIn s₁ s₂ t₂))
-    (combine Bool.and (pIn t₁ t₂ s₁) (pIn t₁ t₂ s₂))
-
-private theorem polyCheckRaw : IsPolyTime fun s => checkRaw (firstFrame s) (afterFrame s) := by
-  have pF {a : List Bool → List Bool} (ha : IsPolyTime a) : IsPolyTime fun s => firstFrame (a s) :=
-    ha.comp polyFirstFrame
-  have pA {a : List Bool → List Bool} (ha : IsPolyTime a) : IsPolyTime fun s => afterFrame (a s) :=
-    ha.comp polyAfterFrame
-  have f1 : IsPolyTime fun s => firstFrame s := polyFirstFrame
-  have a1 : IsPolyTime fun s => afterFrame s := polyAfterFrame
-  have pNE {a b : List Bool → List Bool} (ha : IsPolyTime a) (hb : IsPolyTime b) :
-      IsPolyTime fun s => natEqRaw (a s) (b s) :=
-    polyNatEq hb ha
-  have pEnds : IsPolyTime fun s => endsB (rawSeg (afterFrame s)) := by
-    have h := polyNotB (combine Bool.and
-      (polyNatEq (polyEncodeAdd (pF (pF (pF a1))) (pA (pF (pA a1))))
-        (polyEncodeAdd (pF (pF (pA a1))) (pA (pF (pF a1)))))
-      (polyNatEq (polyEncodeAdd (pF (pA (pF a1))) (pA (pA (pA a1))))
-        (polyEncodeAdd (pF (pA (pA a1))) (pA (pA (pF a1))))))
-    simp only [decode_encodeNat] at h
-    exact h
-  have pCol : IsPolyTime fun s => decide (decodeNat (afterFrame (afterFrame s)) < 3) := by
-    simpa only [decode_encodeNat] using polyNatLt (pA a1) (polyConst (encodeNat 3))
-  have pPair : IsPolyTime fun s =>
-      pairRaw (firstFrame s) (firstFrame (afterFrame s)) (afterFrame (afterFrame s)) :=
-    combine Bool.or (pNE (pF (pA f1)) (pF (pA a1)))
-      (combine Bool.and (polyNotB (pSame (pF f1) (pF a1)))
-        (combine Bool.or (polyNotB (pMeets (pF f1) (pF a1)))
-          (polyNotB (pNE (pA (pA f1)) (pA (pA a1))))))
-  simp only [checkRaw]
-  exact combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-    (polyNodupRaw false a1)
-    (polyAllF (P := fun C e => allF (fun e f => !natEqRaw (firstFrame e) (firstFrame f) ||
-      natEqRaw (afterFrame e) (afterFrame f)) e C)
-      (polyAllF (P := fun e f => !natEqRaw (firstFrame e) (firstFrame f) ||
-        natEqRaw (afterFrame e) (afterFrame f))
-        (combine Bool.or (polyNotB (pNE (pF f1) (pF a1))) (pNE (pA f1) (pA a1))) a1 f1) a1 a1))
-    (polyAllF (P := fun _ e => decide (decodeNat (afterFrame e) < 3)) pCol (polyConst []) a1))
-    (polyAllF (P := fun _ s => endsB (rawSeg s)) pEnds (polyConst []) f1))
-    (polyAll2 (P := fun c s e => all2 pairRaw (delimit s ++ e) (firstFrame c) (afterFrame c))
-      (polyAll2 (P := pairRaw) pPair (polyPack (pF a1) (pA a1)) (pF f1) (pA f1))
-      (polyPack f1 a1) f1 a1)
+private theorem exists_check_iff (i : ThreeColorabilitySegmentIntersectionInstance) :
+    (∃ q, check i q = true) ↔ WellFormed i ∧ ThreeColorabilitySegmentIntersectionFeasible i := by
+  have hw : WellFormed i ↔
+      (∀ σ ∈ i, endsB σ = true) ∧ i.Pairwise fun σ τ => (!sameB σ τ) = true := by
+    simp only [WellFormed, endsB_iff, List.Nodup, List.pairwise_map, Bool.not_eq_true',
+      ← Bool.not_eq_true, sameB_iff, ne_eq]
+  have hmeet (p p' : Seg × ℕ) : (!(meetsB p.1 p'.1 && decide (p.2 = p'.2))) = true ↔
+      ((segPoints p.1 ∩ segPoints p'.1).Nonempty → p.2 ≠ p'.2) := by
+    simp [← meetsB_iff, imp_iff_not_or]
+  simp only [check, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq, ← hw, and_assoc, hmeet,
+    List.pairwise_iff_getElem (l := i.zip _), List.getElem_zip]
+  constructor
+  · rintro ⟨q, hi, hlen, hcol, hpair⟩
+    refine ⟨hi, ⟨SimpleGraph.Coloring.mk
+      (fun a => ⟨q[a.val]'(hlen ▸ a.isLt), hcol _ (List.getElem_mem _)⟩) fun {a b} hadj hc => ?_⟩⟩
+    have hsep (a b : Fin i.length) (hab : a < b) := hpair a b
+      (by simp [← hlen]) (by simp [← hlen]) hab
+    obtain ⟨hab, hr⟩ := (SimpleGraph.fromRel_adj _ _ _).mp hadj
+    have hc := congrArg Fin.val hc
+    rw [Set.inter_comm (segPoints (List.get _ b)), or_self] at hr
+    rcases lt_or_gt_of_ne hab with h | h
+    · exact hsep a b h hr hc
+    · exact hsep b a h (Set.inter_comm _ _ ▸ hr) hc.symm
+  · rintro ⟨hi, ⟨C⟩⟩
+    refine ⟨List.ofFn fun a => (C a).val, hi, List.length_ofFn.symm, ?_, ?_⟩
+    · intro c hc
+      obtain ⟨a, rfl⟩ := List.mem_ofFn.mp hc
+      exact (C a).isLt
+    · intro a b ha hb hab hm hc
+      simp only [List.length_zip, List.length_ofFn, min_self] at ha hb
+      rw [List.getElem_ofFn, List.getElem_ofFn] at hc
+      exact C.valid (v := ⟨a, ha⟩) (w := ⟨b, hb⟩) ((SimpleGraph.fromRel_adj _ _ _).mpr
+        ⟨fun h => hab.ne (congrArg Fin.val h), Or.inl hm⟩) (Fin.ext hc)
 
 /-! ### Membership -/
 
--- A certificate with labels below `n` and colours below `3` has an encoding quadratic in the
--- length of the encoded instance, which has at least `n` entries.
-private theorem length_cert_le {x : List Bool} {i : ThreeColorabilitySegmentIntersectionInstance}
-    {q : Cert} (hx : bitDecode x = some i) (hlen : i.length = q.length)
-    (hq : ∀ e ∈ q, e.1 < i.length ∧ e.2 < 3) :
-    (bitEncode q).length ≤ 20 * (x.length + 1) ^ 2 := by
-  have hn : i.length ≤ x.length := Cslib.Complexity.PolynomialEncoding.decoded_list_length_le hx
-  have hsz (a : ℕ) : a.size ≤ a := Nat.size_le.mpr Nat.lt_two_pow_self
-  have hpt (e : ℕ × ℕ) (he : e ∈ q) : (bitEncode e).length ≤ 2 * x.length + 3 := by
-    rw [BinaryNatEncoding.bitEncode_pair_nat_length]
-    have h₁ := hsz e.1
-    have h₂ := hsz e.2
-    have h₃ := hq e he
-    omega
-  have h := MinimumEquivalentDigraph.length_encode_list_le q _ hpt
-  rw [← hlen] at h
-  have h₂ : i.length * (2 * (2 * x.length + 3) + 1) ≤ (x.length + 1) * (7 * (x.length + 1)) :=
-    Nat.mul_le_mul (by omega) (by omega)
-  nlinarith
+open MetaMathlibExt BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding FrameLoop
+
+attribute [local fun_prop] PolyRaw.zip PolyRaw.listPairwise
 
 /-- **GRAPH 3-COLORABILITY of segment intersection graphs belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem threeColorabilitySegmentIntersection_mem_NP :
     threeColorabilitySegmentIntersectionDec ∈ Cslib.Complexity.NP := by
-  -- The check: the instance and the certificate decode, and the raw check passes.
-  let check : List Bool × List Bool → Bool := fun q =>
-    (bitDecode (α := ThreeColorabilitySegmentIntersectionInstance) q.1).isSome &&
-      (bitDecode (α := Cert) q.2).isSome && checkRaw q.1 q.2
-  have hcheck : IsPolyTime check := by
-    have hu : IsPolyTime Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits :=
-      Cslib.Complexity.PolynomialEncoding.StreamScan.polyBlocks _ _ _
-    have hp := polyDecodable_prod polyDecodable_nat polyDecodable_nat
-    have hpt := polyDecodable_prod hp hp
-    have hI : PolyDecodable ThreeColorabilitySegmentIntersectionInstance :=
-      polyDecodable_list (polyDecodable_prod hpt hpt)
-    have hQ : PolyDecodable Cert := polyDecodable_list hp
-    have hx := polyFirstFrame.comp hu
-    have hw := polyAfterFrame.comp hu
-    have hc : IsPolyTime fun s =>
-        checkRaw (Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits (firstFrame s))
-          (Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits (afterFrame s)) := by
-      simpa [Function.comp_def] using (polyPack hx hw).comp polyCheckRaw
-    refine polyFromRaw (combine Bool.and (combine Bool.and (hI _ hx) (hQ _ hw)) hc) fun q => ?_
-    obtain ⟨x, w⟩ := q
-    have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-    simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-      Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits_encode, check]
-  refine ⟨Polynomial.C 20 * (Polynomial.X + 1) ^ 2, check, hcheck, fun x => ?_⟩
-  cases hx : bitDecode (α := ThreeColorabilitySegmentIntersectionInstance) x with
-  | none => simp [threeColorabilitySegmentIntersectionDec, hx, check]
-  | some i =>
-    simp only [threeColorabilitySegmentIntersectionDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨q, hv, hs⟩ := valid_of_feasible hw hf
-      refine ⟨bitEncode q, by simpa using length_cert_le hx hv.2.2.2.2.1 hs, ?_⟩
-      simp only [check, hx, bitDecode_bitEncode, Option.isSome_some, Bool.true_and]
-      exact (checkRaw_eq hx (bitDecode_bitEncode q)).mpr hv
-    · rintro ⟨w, -, hv⟩
-      cases hq : bitDecode (α := Cert) w with
-      | none => simp [check, hq] at hv
-      | some q =>
-        simp only [check, hx, hq, Option.isSome_some, Bool.true_and] at hv
-        exact sound_of_valid ((checkRaw_eq hx hq).mp hv)
+  have hV : PolyRaw fun z : ThreeColorabilitySegmentIntersectionInstance × Cert =>
+      check z.1 z.2 := by
+    unfold check endsB sameB inB meetsB boxB straddleB dirP dirN leI eqI
+    fun_prop
+  have cp := polyCanonical_prod polyCanonical_nat polyCanonical_nat
+  have dp := polyDecodable_prod polyDecodable_nat polyDecodable_nat
+  have cs := polyCanonical_prod cp cp
+  have ds := polyDecodable_prod dp dp
+  refine mem_NP_of_polyRaw (polyCanonical_list (polyCanonical_prod cs cs))
+    (polyDecodable_list (polyDecodable_prod ds ds)) (polyCanonical_list polyCanonical_nat)
+    (polyDecodable_list polyDecodable_nat)
+    (P := fun i => WellFormed i ∧ ThreeColorabilitySegmentIntersectionFeasible i) (fun x => ?_) hV
+    (fun i q h => (exists_check_iff i).mp ⟨q, h⟩) (5 * Polynomial.X) ?_
+  · cases h : bitDecode (α := ThreeColorabilitySegmentIntersectionInstance) x <;>
+      simp [threeColorabilitySegmentIntersectionDec, h]
+  · intro i hi
+    obtain ⟨q, hq⟩ := (exists_check_iff i).mpr hi
+    refine ⟨q, hq, ?_⟩
+    -- This certificate has one colour, of encoded length at most `2`, for each segment.
+    simp only [check, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at hq
+    have h := PolyRaw.length_encode_list_le q 2 fun c hc => by
+      rw [BinaryNatEncoding.length_bitEncode]
+      exact Nat.size_le.mpr ((hq.1.2 c hc).trans (by decide))
+    rw [← hq.1.1.2] at h
+    have := PolyRaw.length_le_encode_list i
+    simp only [Polynomial.eval_mul, Polynomial.eval_ofNat, Polynomial.eval_X]
+    omega
 
 end MetaMathlibExt.Complexity.NPComplete.ThreeColorabilitySegmentIntersection

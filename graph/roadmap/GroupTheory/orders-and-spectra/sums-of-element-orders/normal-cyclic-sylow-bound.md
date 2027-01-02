@@ -12,18 +12,20 @@ with equality if and only if $P\leq Z(G)$. Normality and cyclicity of the Sylow 
 
 - [Sum of element orders](sum-of-element-orders.md)
 - [Normal subgroup](../../group-basics/normal-subgroup.md)
+- [Cyclic group](../../group-basics/cyclic-groups/cyclic-group.md)
 - [Cyclic subgroups](../../group-basics/cyclic-subgroup.md)
 - [Quotient group](../../group-basics/quotient-group.md)
 - [Center of a group](../../group-basics/group-center.md)
+- [Sylow subgroup](../../sylow-and-hall-subgroups/sylow-theorems/sylow-subgroup.md)
 - [Sylow existence](../../sylow-and-hall-subgroups/sylow-existence.md)
 
 ## Proof depends on
 
-The prerequisite results still to be separated are described under Expansion.
-
-## Expansion
-
-Expand the coset-by-coset element-order estimate for a normal cyclic Sylow subgroup and the equality criterion. In particular, account for the action on the cyclic Sylow subgroup; a direct-product calculation alone does not prove this result.
+- [The order of a Sylow subgroup is coprime to its index](../../sylow-and-hall-subgroups/sylow-theorems/order-coprime-to-index.md)
+- [Lagrange's theorem](../../group-basics/lagrange-theorem.md)
+- [Element orders in a coset modulo an abelian normal subgroup](../element-orders/orders-in-a-coset-modulo-an-abelian-subgroup.md)
+- [A left coset is in bijection with its subgroup](../../group-basics/coset-spaces-and-quotient-groups/the-inversion-bijection-for-left-and-right-coset/a-left-coset-is-in-bijection-with-its-subgroup.md)
+- [The order of a homomorphic image divides the original element order](../element-orders/order-of-the-image-of-an-element-divides-its-order.md)
 
 ## Sources
 

@@ -272,8 +272,10 @@ private theorem windows_closed_eq {m : ℕ} {c w : List α} (hw : w ≠ []) (hc 
     congr 2
     omega
 
-private theorem map_range_add_perm {β : Type*} (N K : ℕ) (g : ℕ → β) (hg : ∀ x, g (x % N) = g x) :
-    ((List.range N).map fun i => g (i + K)).Perm ((List.range N).map g) := by
+-- Shifting the start of a periodic sequence rotates the list of its values.
+private theorem isRotated_map_range_add {β : Type*} (N K : ℕ) (g : ℕ → β)
+    (hg : ∀ x, g (x % N) = g x) :
+    ((List.range N).map fun i => g (i + K)) ~r ((List.range N).map g) := by
   rcases Nat.eq_zero_or_pos N with rfl | hN
   · simp
   have : ((List.range N).map fun i => g (i + K)) = ((List.range N).map g).rotate (K % N) := by
@@ -286,7 +288,8 @@ private theorem map_range_add_perm {β : Type*} (N K : ℕ) (g : ℕ → β) (hg
       congr 1
       rw [Nat.add_mod i (K % N), Nat.mod_mod, ← Nat.add_mod]
   rw [this]
-  exact List.rotate_perm _ _
+  exact List.IsRotated.symm (⟨K % N, rfl⟩ :
+    ((List.range N).map g) ~r ((List.range N).map g).rotate (K % N))
 
 public theorem isDeBruijn_iff_nodup [Fintype α] {n : ℕ} {w : List α} (hw : w ≠ []) :
     IsDeBruijn n w ↔ w.length = Fintype.card α ^ n ∧
@@ -319,8 +322,8 @@ private theorem isDeBruijn_iff_windows [Fintype α] {m : ℕ} {c w : List α} (h
   have hp : (windows (m + 1) (c ++ w)).Perm
       ((List.range w.length).map fun i => cyclicWindow w i (m + 1)) := by
     rw [windows_closed_eq hw hc hcl]
-    exact map_range_add_perm w.length _ (fun i => cyclicWindow w i (m + 1))
-      (fun x => cyclicWindow_mod w x (m + 1))
+    exact (isRotated_map_range_add w.length _ (fun i => cyclicWindow w i (m + 1))
+      (fun x => cyclicWindow_mod w x (m + 1))).perm
   rw [isDeBruijn_iff_nodup hw, hp.nodup_iff]
   simp only [hp.mem_iff]
 
@@ -407,8 +410,8 @@ public theorem isDeBruijn_rotate_iff [Fintype α] {n : ℕ} {w : List α} (hw : 
   have hp : ((List.range w.length).map fun i => cyclicWindow (w.rotate r) i n).Perm
       ((List.range w.length).map fun i => cyclicWindow w i n) := by
     simp only [cyclicWindow_rotate]
-    exact map_range_add_perm w.length r (fun i => cyclicWindow w i n)
-      (fun x => cyclicWindow_mod w x n)
+    exact (isRotated_map_range_add w.length r (fun i => cyclicWindow w i n)
+      (fun x => cyclicWindow_mod w x n)).perm
   rw [isDeBruijn_iff_nodup hw', isDeBruijn_iff_nodup hw, List.length_rotate, hp.nodup_iff]
   simp only [hp.mem_iff]
 
@@ -1309,25 +1312,6 @@ private theorem windows_cyclicWindow {w : List α} (hw : w ≠ []) (i m L : ℕ)
     congr 2
     omega
 
--- Shifting the start of a periodic sequence rotates the list of its values.
-private theorem isRotated_map_range_add {β : Type*} (N K : ℕ) (g : ℕ → β)
-    (hg : ∀ x, g (x % N) = g x) :
-    ((List.range N).map fun i => g (i + K)) ~r ((List.range N).map g) := by
-  rcases Nat.eq_zero_or_pos N with rfl | hN
-  · simp
-  have : ((List.range N).map fun i => g (i + K)) = ((List.range N).map g).rotate (K % N) := by
-    apply List.ext_getElem
-    · simp
-    · intro i h1 h2
-      simp only [List.getElem_map, List.getElem_range, List.getElem_rotate, List.length_map,
-        List.length_range]
-      rw [← hg (i + K)]
-      congr 1
-      rw [Nat.add_mod i (K % N), Nat.mod_mod, ← Nat.add_mod]
-  rw [this]
-  exact List.IsRotated.symm (⟨K % N, rfl⟩ :
-    ((List.range N).map g) ~r ((List.range N).map g).rotate (K % N))
-
 -- Rotating a list of lists rotates its concatenation.
 private theorem IsRotated.flatten' {β : Type*} {L L' : List (List β)} (h : L ~r L') :
     L.flatten ~r L'.flatten := by
@@ -1473,6 +1457,26 @@ private theorem flatten_ofFn_ite_nil {β : Type*} {S : ℕ} (p : Fin S → Prop)
 
 variable [Fintype α] [DecidableEq α]
 
+-- An extension of a rotation of `v` has a rotation that extends `v`.
+omit [DecidableEq α] in
+private theorem exists_extension_of_rotate {n M r : ℕ} {v : List α} {w : List (Option α)}
+    (hw : w ≠ []) (hdb : IsDeBruijn n w) (hsub : ((v.rotate r).map some).Sublist w)
+    (hspread : ∀ i, none ∈ cyclicWindow w i M) :
+    ∃ w' : List (Option α), IsDeBruijn n w' ∧ (v.map some).Sublist w' ∧
+      (∀ i, none ∈ cyclicWindow w' i M) ∧
+      ((List.range w'.length).map fun i => cyclicWindow w' i n) ~r
+        ((List.range w.length).map fun i => cyclicWindow w i n) := by
+  have h : Relation.Comp List.IsRotated List.Sublist (v.map some) w :=
+    ⟨_, ⟨r, (List.map_rotate ..).symm⟩, hsub⟩
+  rw [List.comp_isRotated_sublist] at h
+  obtain ⟨_, hsub', hrot⟩ := h
+  obtain ⟨t, rfl⟩ := hrot.symm
+  refine ⟨_, (isDeBruijn_rotate_iff hw t).2 hdb, hsub', fun i => ?_, ?_⟩
+  · rw [cyclicWindow_rotate]
+    exact hspread _
+  · simp only [List.length_rotate, cyclicWindow_rotate]
+    exact isRotated_map_range_add _ t (fun i => cyclicWindow w i n) fun x => cyclicWindow_mod w x n
+
 private theorem petal_spread {m : ℕ} {P : List.Vector α m → List (Option α)} (hP : PetalInv m P)
     (u : List.Vector α m) (i : ℕ) (hi : i + m < (P u).length) :
     ∃ d ≤ m, (P u)[i + d]? = some none := by
@@ -1570,15 +1574,16 @@ private theorem exists_extension_of_matching {m : ℕ} [Nonempty α] {v : List �
   have hvlen : v.length = Fintype.card α ^ m * Fintype.card α := by rw [hv.1, pow_succ]
   have hNpos : 0 < v.length := by rw [hvlen]; exact Nat.mul_pos hS hk
   have hvne : v ≠ [] := List.length_pos_iff.1 hNpos
-  have hq₀k : q ⟨0, hS⟩ < Fintype.card α := by have := hq2 ⟨0, hS⟩; simpa using this
-  have hqge : ∀ j, q ⟨0, hS⟩ ≤ q j := by
-    intro j
-    rcases Nat.eq_zero_or_pos (j : ℕ) with h0 | hpos
-    · have : j = ⟨0, hS⟩ := Fin.ext h0
-      rw [this]
-    · have := hq1 j
-      have : Fintype.card α ≤ (j : ℕ) * Fintype.card α := Nat.le_mul_of_pos_left _ hpos
-      omega
+  have hqmono : StrictMono q := fun i j hij => by
+    have := Nat.mul_le_mul_right (Fintype.card α) (Nat.succ_le_of_lt (Fin.lt_def.1 hij))
+    rw [Nat.succ_mul] at this
+    exact (hq2 i).trans_le (this.trans (hq1 j))
+  have hqge : ∀ j, q ⟨0, hS⟩ ≤ q j := fun j => hqmono.monotone (Fin.le_def.2 (Nat.zero_le _))
+  have hqlt : ∀ j, q j < v.length := fun j => by
+    rw [hvlen]
+    refine (hq2 j).trans_le ?_
+    rw [← Nat.succ_mul]
+    exact Nat.mul_le_mul_right _ j.2
   have hVne : v.rotate (q ⟨0, hS⟩ + m) ≠ [] := fun h => hvne (List.rotate_eq_nil_iff.1 h)
   have hVlen : (v.rotate (q ⟨0, hS⟩ + m)).length = v.length := List.length_rotate _ _
   have hVdb : IsDeBruijn (m + 1) (v.rotate (q ⟨0, hS⟩ + m)) :=
@@ -1595,15 +1600,12 @@ private theorem exists_extension_of_matching {m : ℕ} [Nonempty α] {v : List �
   have hdj : ∀ j (hj : j < Fintype.card α ^ m), d j = q ⟨j, hj⟩ - q ⟨0, hS⟩ := by
     intro j hj
     simp [d, hj]
-  have hdlt : ∀ j < Fintype.card α ^ m, d j < v.length := by
+  have hdle : ∀ j ≤ Fintype.card α ^ m, d j ≤ v.length := by
     intro j hj
-    rw [hdj j hj]
-    have h2 := hq2 ⟨j, hj⟩
-    have : j * Fintype.card α + Fintype.card α ≤ v.length := by
-      rw [hvlen, ← Nat.succ_mul]
-      exact Nat.mul_le_mul_right _ hj
-    simp only at h2
-    omega
+    rcases hj.lt_or_eq with hj | rfl
+    · rw [hdj j hj]
+      exact (Nat.sub_le _ _).trans (hqlt _).le
+    · exact hdS.le
   have hdstep : ∀ j < Fintype.card α ^ m,
       d j ≤ d (j + 1) ∧ d (j + 1) - d j ≤ 2 * Fintype.card α - 1 := by
     intro j hj
@@ -1621,6 +1623,8 @@ private theorem exists_extension_of_matching {m : ℕ} [Nonempty α] {v : List �
       rw [Nat.add_mul, Nat.one_mul] at h3 h4
       omega
     · have hjS : j + 1 = Fintype.card α ^ m := by omega
+      have h0 := hq2 ⟨0, hS⟩
+      simp only [Nat.zero_mul, Nat.zero_add] at h0
       rw [hjS, hdS]
       have : v.length = j * Fintype.card α + Fintype.card α := by
         rw [hvlen, ← hjS, Nat.succ_mul]
@@ -1646,7 +1650,7 @@ private theorem exists_extension_of_matching {m : ℕ} [Nonempty α] {v : List �
   have hvert : ∀ j (hj : j < Fintype.card α ^ m),
       (c ++ V.take (d j)).rtake m = (g ⟨j, hj⟩).toList := by
     intro j hj
-    rw [rtake_closed_take hVne hclen hcl (by rw [hVlen]; exact (hdlt j hj).le), hVlen, ← hVdef,
+    rw [rtake_closed_take hVne hclen hcl (by rw [hVlen]; exact hdle j hj.le), hVlen, ← hVdef,
       cyclicWindow_rotate, ← hq3 ⟨j, hj⟩]
     have hge := hqge ⟨j, hj⟩
     have hNm : m ≤ v.length * m := Nat.le_mul_of_pos_left m hNpos
@@ -1792,10 +1796,7 @@ private theorem exists_extension_of_matching {m : ℕ} [Nonempty α] {v : List �
       (List.range (d (j + 1) - d j)).map fun x =>
         cyclicWindow (v.map some) (q ⟨j, hj⟩ + x) (m + 1) := by
     intro j hj
-    have hdj1 : d (j + 1) ≤ v.length := by
-      by_cases h : j + 1 < Fintype.card α ^ m
-      · exact (hdlt _ h).le
-      · rw [show j + 1 = Fintype.card α ^ m by omega, hdS]
+    have hdj1 := hdle (j + 1) hj
     have hst := (hdstep j hj).1
     have hY : Y j = cyclicWindow v (q ⟨j, hj⟩ + m) (d (j + 1) - d j) := by
       simp only [Y]
@@ -1812,30 +1813,6 @@ private theorem exists_extension_of_matching {m : ℕ} [Nonempty α] {v : List �
     rw [← hwdef]
     exact hord
   -- the starts of the old pieces, and the petals inserted before the edges
-  have hqlt : ∀ j : Fin (Fintype.card α ^ m), q j < v.length := by
-    intro j
-    have h2 := hq2 j
-    have : (j : ℕ) * Fintype.card α + Fintype.card α ≤ v.length := by
-      rw [hvlen, ← Nat.succ_mul]
-      exact Nat.mul_le_mul_right _ j.2
-    omega
-  have hqinj : ∀ i j : Fin (Fintype.card α ^ m), q i = q j → i = j := by
-    intro i j hij
-    have h1 := hq1 i
-    have h2 := hq2 i
-    have h3 := hq1 j
-    have h4 := hq2 j
-    apply Fin.ext
-    by_contra hne
-    rcases Nat.lt_or_gt_of_ne hne with hlt | hlt
-    · have : ((i : ℕ) + 1) * Fintype.card α ≤ (j : ℕ) * Fintype.card α :=
-        Nat.mul_le_mul_right _ hlt
-      rw [Nat.add_mul, Nat.one_mul] at this
-      omega
-    · have : ((j : ℕ) + 1) * Fintype.card α ≤ (i : ℕ) * Fintype.card α :=
-        Nat.mul_le_mul_right _ hlt
-      rw [Nat.add_mul, Nat.one_mul] at this
-      omega
   let D : Fin (Fintype.card α ^ m) → List (List (Option α)) := fun j =>
     windows (m + 1) (emb (g j) ++ P (g j))
   let ins : ℕ → List (List (Option α)) := fun y =>
@@ -1847,16 +1824,13 @@ private theorem exists_extension_of_matching {m : ℕ} [Nonempty α] {v : List �
     rw [hdj j hj]
     have := hqge ⟨j, hj⟩
     omega
+  have hs0 : s 0 = q ⟨0, hS⟩ := hsq 0 hS
   have hs : ∀ j < Fintype.card α ^ m, s j < s (j + 1) := by
     intro j hj
     rw [hsq j hj]
     by_cases hj1 : j + 1 < Fintype.card α ^ m
     · rw [hsq (j + 1) hj1]
-      have h2 := hq2 ⟨j, hj⟩
-      have h3 := hq1 ⟨j + 1, hj1⟩
-      simp only at h2 h3
-      rw [Nat.add_mul, Nat.one_mul] at h3
-      omega
+      exact hqmono (Fin.lt_def.2 j.lt_succ_self)
     · simp only [s]
       rw [show j + 1 = Fintype.card α ^ m by omega, hdS]
       have := hqlt ⟨j, hj⟩
@@ -1866,61 +1840,30 @@ private theorem exists_extension_of_matching {m : ℕ} [Nonempty α] {v : List �
     rw [hsq j hj]
     simp only [ins]
     rw [Nat.mod_eq_of_lt (hqlt _), flatten_ofFn_ite_eq _ _ ⟨j, hj⟩ fun i =>
-      ⟨fun h => (hqinj _ _ h).symm, fun h => by rw [h]⟩, hblk j hj]
+      eq_comm.trans hqmono.injective.eq_iff, hblk j hj]
   have hnil : ∀ j < Fintype.card α ^ m, ∀ y, s j < y → y < s (j + 1) → ins y = [] := by
     intro j hj y hy1 hy2
     simp only [ins]
     apply flatten_ofFn_ite_nil
     intro i hi
-    have hs0 : s 0 = q ⟨0, hS⟩ := by simp only [s, hd0, Nat.add_zero]
-    have hsS : s (j + 1) ≤ q ⟨0, hS⟩ + v.length := by
-      by_cases hj1 : j + 1 < Fintype.card α ^ m
-      · rw [hsq (j + 1) hj1]
-        have := hqlt ⟨j + 1, hj1⟩
-        omega
-      · simp only [s]
-        rw [show j + 1 = Fintype.card α ^ m by omega, hdS]
+    have hsS : s (j + 1) ≤ q ⟨0, hS⟩ + v.length := Nat.add_le_add_left (hdle _ hj) _
     have hqi := hqge i
     by_cases hyN : y < v.length
     · rw [Nat.mod_eq_of_lt hyN] at hi
       rw [hsq j hj] at hy1
       -- `q i` would lie strictly between two consecutive starts
       by_cases hij : (i : ℕ) ≤ j
-      · have hle : q i ≤ q ⟨j, hj⟩ := by
-          rcases Nat.lt_or_eq_of_le hij with hlt | heq
-          · have h2 := hq2 i
-            have h3 := hq1 ⟨j, hj⟩
-            have : ((i : ℕ) + 1) * Fintype.card α ≤ j * Fintype.card α :=
-              Nat.mul_le_mul_right _ hlt
-            rw [Nat.add_mul, Nat.one_mul] at this
-            simp only at h3
-            omega
-          · have : i = ⟨j, hj⟩ := Fin.ext heq
-            rw [this]
+      · have := hqmono.monotone (show i ≤ ⟨j, hj⟩ from hij)
         omega
       · have hj1 : j + 1 < Fintype.card α ^ m := by omega
         rw [hsq (j + 1) hj1] at hy2
-        have hge : q ⟨j + 1, hj1⟩ ≤ q i := by
-          rcases Nat.lt_or_eq_of_le (show j + 1 ≤ (i : ℕ) by omega) with hlt | heq
-          · have h2 := hq2 ⟨j + 1, hj1⟩
-            have h3 := hq1 i
-            have : ((j + 1 : ℕ) + 1) * Fintype.card α ≤ i * Fintype.card α :=
-              Nat.mul_le_mul_right _ hlt
-            rw [Nat.add_mul, Nat.one_mul] at this
-            simp only at h2
-            omega
-          · have : (⟨j + 1, hj1⟩ : Fin _) = i := Fin.ext heq
-            rw [this]
+        have := hqmono.monotone (show ⟨j + 1, hj1⟩ ≤ i from Nat.lt_of_not_le hij)
         omega
-    · have hkN : Fintype.card α ≤ v.length := by
-        rw [hvlen]
-        exact Nat.le_mul_of_pos_left _ hS
-      have hq0 := hq₀k
+    · have := hqlt ⟨0, hS⟩
       rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)] at hi
       omega
   have hreidx := flatMap_units_eq (Fintype.card α ^ m) s (fun j => windows (m + 1) (z j ++ B j))
     (fun y => cyclicWindow (v.map some) y (m + 1)) ins hs hins hnil _ le_rfl
-  have hs0 : s 0 = q ⟨0, hS⟩ := by simp only [s, hd0, Nat.add_zero]
   have hsS : s (Fintype.card α ^ m) - s 0 = v.length := by
     rw [hs0]
     simp only [s, hdS]
@@ -1968,25 +1911,9 @@ private theorem exists_extension_of_matching {m : ℕ} [Nonempty α] {v : List �
     rw [hmain']
     exact hrot1.trans hshift
   -- back to the given representative of the old circular word
-  rw [← hVdef, List.map_rotate, ← List.rotate_mod, List.length_map,
-    List.rotate_eq_drop_append_take (by rw [List.length_map]; exact (Nat.mod_lt _ hNpos).le),
-    List.append_sublist_iff] at hsub
-  obtain ⟨W1, W2, rfl, h1, h2⟩ := hsub
-  refine ⟨W2 ++ W1, P, hP, ?_, ?_, ?_, ?_⟩
-  · rw [← List.rotate_append_length_eq]
-    exact (isDeBruijn_rotate_iff hwne _).2 hwdb
-  · rw [← List.take_append_drop ((q ⟨0, hS⟩ + m) % v.length) (v.map some)]
-    exact h2.append h1
-  · intro i
-    rw [← List.rotate_append_length_eq, cyclicWindow_rotate]
-    exact hspread _
-  · have hr : ((List.range (W2 ++ W1).length).map fun i => cyclicWindow (W2 ++ W1) i (m + 1)) ~r
-        ((List.range (W1 ++ W2).length).map fun i => cyclicWindow (W1 ++ W2) i (m + 1)) := by
-      rw [← List.rotate_append_length_eq W1 W2, List.length_rotate]
-      simp only [cyclicWindow_rotate]
-      exact isRotated_map_range_add _ _ (fun i => cyclicWindow (W1 ++ W2) i (m + 1))
-        (fun x => cyclicWindow_mod _ x _)
-    exact hr.trans hedges
+  rw [← hVdef] at hsub
+  obtain ⟨w', h1, h2, h3, h4⟩ := exists_extension_of_rotate hwne hwdb hsub hspread
+  exact ⟨w', P, hP, h1, h2, h3, h4.trans hedges⟩
 
 -- The theorem for `n = m + 1`, with the spacing stated at every position.
 omit [DecidableEq α] in
@@ -2099,33 +2026,15 @@ public theorem IsDeBruijn.exists_option_extension_of_heads [Fintype α] [Nonempt
   have hv' : IsDeBruijn (m + 1) (v.rotate 1) := (isDeBruijn_rotate_iff hvne 1).2 hv
   have hq3 : ∀ j, cyclicWindow (v.rotate 1) (p j) m = (g j).toList := fun j => by
     rw [cyclicWindow_rotate, hpg j]
-  obtain ⟨w', P, hP, hdb, hsub, hspread, hedges⟩ :=
+  obtain ⟨w', P, hP, hdb', hsub', hspread', hedges⟩ :=
     exists_extension_of_matching hv' g hg p (fun j => (hp j).1) (fun j => (hp j).2) hq3
   let D : Fin (Fintype.card α ^ m) → List (List (Option α)) := fun j =>
     windows (m + 1) (emb (g j) ++ P (g j))
   have hw'ne : w' ≠ [] := by
-    rw [← List.length_pos_iff, hdb.1]
+    rw [← List.length_pos_iff, hdb'.1]
     exact Nat.pow_pos Fintype.card_pos
-  -- the old word is a subsequence of a rotation of the new one
-  have hrot1 : (v.rotate 1).map some = (v.map some).drop 1 ++ (v.map some).take 1 := by
-    rw [List.map_rotate, List.rotate_eq_drop_append_take]
-    rw [List.length_map]
-    exact List.length_pos_iff.2 hvne
-  rw [hrot1, List.append_sublist_iff] at hsub
-  obtain ⟨W1, W2, rfl, h1, h2⟩ := hsub
-  have hw : W2 ++ W1 = (W1 ++ W2).rotate W1.length := (List.rotate_append_length_eq W1 W2).symm
-  have hwne : W2 ++ W1 ≠ [] := by
-    rw [hw]
-    exact fun h => hw'ne (List.rotate_eq_nil_iff.1 h)
-  have hN : 0 < v.length := List.length_pos_iff.2 hvne
-  refine ⟨W2 ++ W1, D, ?_, ?_, ?_, fun j => ?_, ?_⟩
-  · rw [hw]
-    exact (isDeBruijn_rotate_iff hw'ne _).2 hdb
-  · rw [← List.take_append_drop 1 (v.map some)]
-    exact h2.append h1
-  · intro i
-    rw [hw, cyclicWindow_rotate]
-    exact hspread _
+  obtain ⟨w, hdb, hsub, hspread, hr⟩ := exists_extension_of_rotate hw'ne hdb' hsub' hspread'
+  refine ⟨w, D, hdb, hsub, hspread, fun j => ?_, ?_⟩
   · -- the petal of `g j` is a closed walk at `g j` through the words with the new symbol
     have hlen : (emb (g j) ++ P (g j)).length = m + (P (g j)).length := by
       rw [List.length_append, length_emb]
@@ -2158,12 +2067,6 @@ public theorem IsDeBruijn.exists_option_extension_of_heads [Fintype α] [Nonempt
       rw [List.rtake, hlen, show m + (P (g j)).length - m = (P (g j)).length by omega] at this
       exact this
   · -- the edges, in their circular order
-    have hr : ((List.range (W2 ++ W1).length).map fun i => cyclicWindow (W2 ++ W1) i (m + 1)) ~r
-        ((List.range (W1 ++ W2).length).map fun i => cyclicWindow (W1 ++ W2) i (m + 1)) := by
-      rw [hw, List.length_rotate]
-      simp only [cyclicWindow_rotate]
-      exact isRotated_map_range_add _ _ (fun i => cyclicWindow (W1 ++ W2) i (m + 1))
-        (fun x => cyclicWindow_mod _ x _)
     refine hr.trans (hedges.trans ?_)
     let Hh : ℕ → List (List (Option α)) := fun y => cyclicWindow (v.map some) y (m + 1) ::
       (List.ofFn fun j : Fin (Fintype.card α ^ m) =>

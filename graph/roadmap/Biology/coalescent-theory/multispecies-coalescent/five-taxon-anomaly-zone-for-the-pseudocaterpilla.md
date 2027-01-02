@@ -14,10 +14,15 @@ has probability less than $\varepsilon + 1/90$ and the balanced topology $(((A, 
 ## Proof depends on
 
 - [Random-joining probability as a fraction of ranked histories](random-joining-real.md)
+- [Five-taxon Yule probabilities after forgetting merger ranks](ranked-gene-tree-probabilities/five-taxon-yule-probabilities-after-forgetting-ranks.md)
 
 ## Related topics
 
 - [No anomalous gene trees on the balanced four-species tree](balanced-no-anomaly.md)
+
+## Expansion
+
+The ranked-history comparison supplies the two labelled Yule probabilities used when all five lineages reach the root population. It remains to bound the probability of no coalescence below the root for short positive internal branches and to transfer the conditional comparison to a strict inequality between the unconditional gene-tree probabilities.
 
 ## Sources
 

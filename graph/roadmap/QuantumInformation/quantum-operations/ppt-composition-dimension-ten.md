@@ -17,11 +17,14 @@ Define $F(X)=\sum_{ij}X_{ij}B_i^\mathsf T B_j$. Let $S$ and $A$ be the usual sym
 Use the declared exact matrices and basis order, not arbitrary witnesses of dimension ten.
 
 ## Proof depends on
-Exact positivity certificates for the maps and their output transposes, and exclusion of product vectors from the composite Choi range.
+- [Range criterion for separability](../quantum-states-distances-and-entropy/range-criterion-for-separability.md), for the step from the range of the Choi matrix to the failure of entanglement breaking.
+
+The argument also needs exact positivity certificates for the maps and their output transposes, and exclusion of product vectors from the composite Choi range.
 
 ## Expansion
-Verify the matrices and isometries and the adjoint formula first. Then give the rank/product-vector certificate and the step from nonzero Choi with product-free range to failure of the positive-tensor decomposition. These maps are not required to preserve trace.
+Verify the matrices and isometries and the adjoint formula first. Then give the rank/product-vector certificate. The step from nonzero Choi with product-free range to failure of the positive-tensor decomposition is item 3 of the [range criterion](../quantum-states-distances-and-entropy/range-criterion-for-separability.md). These maps are not required to preserve trace.
 
 ## Sources
 
 - OpenAI, [comparator statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/DimensionTenPair.lean#L112-L121) and [formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/272.md).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

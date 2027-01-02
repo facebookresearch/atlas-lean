@@ -87,7 +87,7 @@ example : (∃ y, IsSolution 0 1 (2 / 9) 0 y ∧ y 0 = 1 / 2) ∧
     (∀ y, IsSolution 0 1 (2 / 9) 0 y → y 0 = 2 / 3 → Tendsto y atTop (𝓝 (2 / 3))) ∧
     (∀ y, IsSolution 0 1 (2 / 9) 0 y → y 0 = 5 / 6 → Tendsto y atTop (𝓝 1)) := by
   obtain ⟨hwell, -, -, -, -, -, -, -, hcor, -⟩ :=
-    equilibria_and_convergence (s := 0) (γ := 1) (u := 2 / 9) le_rfl zero_le_one (by norm_num)
+    equilibria_and_convergence (s := 0) (γ := 1) (u := 2 / 9) le_rfl (by norm_num)
   obtain ⟨-, -, -, h3⟩ := hcor one_pos
   have hΘ : ThetaTwoB 0 1 (2 / 9) ∨ ThetaThree 0 1 (2 / 9) :=
     Or.inr ⟨by norm_num, by norm_num [criticalRate], by norm_num⟩
@@ -102,7 +102,7 @@ example : (∃ y, IsSolution 0 1 (2 / 9) 0 y ∧ y 0 = 1 / 2) ∧
 -- In the genic case `γ = 0`, `s = 1/2`, `u = 1/4`, the equilibria are `1` and `1/2`.
 example (y : ℝ) : field (1 / 2) 0 (1 / 4) 0 y = 0 ↔ y = 1 ∨ y = 1 / 2 := by
   obtain ⟨-, -, -, -, -, h, -⟩ :=
-    equilibria_and_convergence (s := 1 / 2) (γ := 0) (u := 1 / 4) (by norm_num) le_rfl
+    equilibria_and_convergence (s := 1 / 2) (γ := 0) (u := 1 / 4) (by norm_num)
       (by norm_num)
   have := (h rfl (by norm_num)).1 y
   rwa [show (1 / 4 : ℝ) / (1 / 2) = 1 / 2 by norm_num] at this
@@ -111,14 +111,14 @@ example (y : ℝ) : field (1 / 2) 0 (1 / 4) 0 y = 0 ↔ y = 1 ∨ y = 1 / 2 := b
 -- equilibrium `1`.
 example (y : ℝ → ℝ) (hy : IsSolution (1 / 2) 0 (1 / 2) 0 y) : y 0 ≤ 1 := by
   obtain ⟨-, -, -, -, -, h, -⟩ :=
-    equilibria_and_convergence (s := 1 / 2) (γ := 0) (u := 1 / 2) (by norm_num) le_rfl
+    equilibria_and_convergence (s := 1 / 2) (γ := 0) (u := 1 / 2) (by norm_num)
       (by norm_num)
   exact (h rfl (by norm_num)).2.2.2 rfl y hy
 
 -- For `γ = s = 0`, a solution on `[0, ∞)` exists from `5`, outside `[0, 1]`.
 example : ∃ y, IsSolution 0 0 1 0 y ∧ y 0 = 5 := by
   obtain ⟨-, -, -, -, h, -⟩ :=
-    equilibria_and_convergence (s := 0) (γ := 0) (u := 1) le_rfl le_rfl one_pos
+    equilibria_and_convergence (s := 0) (γ := 0) (u := 1) le_rfl one_pos
   exact (h rfl rfl).2.1 5
 
 end DomainsTest.Biology.PopulationGenetics.MutationSelectionInteraction

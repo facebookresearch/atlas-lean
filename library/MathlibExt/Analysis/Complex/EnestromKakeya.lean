@@ -114,95 +114,54 @@ private theorem norm_le_one_of_sum_eq_zero_of_monotone {n : ℕ} (c : ℕ → �
   have h3 : ‖z‖ ^ n < ‖z‖ ^ (n + 1) := pow_lt_pow_right₀ hlt (Nat.lt_succ_self n)
   linarith
 
-private theorem upper_of_mono {n : ℕ} (hn : 1 ≤ n) (c : ℕ → ℝ)
-    (hpos : ∀ k, k ≤ n → 0 < c k)
+private theorem upper_of_mono {n : ℕ} (c : ℕ → ℝ)
+    (h0 : 0 ≤ c 0) (hne : c n ≠ 0)
     (hmono : ∀ k, k < n → c k ≤ c (k + 1))
     (z : ℂ)
     (hsum : ∑ k ∈ Finset.range (n + 1), ((c k : ℝ) : ℂ) * z ^ k = 0) :
     ‖z‖ ≤ 1 :=
-  norm_le_one_of_sum_eq_zero_of_monotone c (hpos 0 (by omega)).le (hpos n le_rfl).ne' hmono z hsum
+  norm_le_one_of_sum_eq_zero_of_monotone c h0 hne hmono z hsum
 
-private theorem lower_of_anti {n : ℕ} (hn : 1 ≤ n) (c : ℕ → ℝ)
-    (hpos : ∀ k, k ≤ n → 0 < c k)
+private theorem lower_of_anti {n : ℕ} (c : ℕ → ℝ)
+    (h0 : 0 < c 0) (hcn : 0 ≤ c n)
     (hanti : ∀ k, k < n → c (k + 1) ≤ c k)
     (z : ℂ)
     (hsum : ∑ k ∈ Finset.range (n + 1), ((c k : ℝ) : ℂ) * z ^ k = 0) :
     1 ≤ ‖z‖ := by
   by_contra hnge
-  have hlt : ‖z‖ < (1 : ℝ) := lt_of_not_ge hnge
+  have hlt : ‖z‖ < 1 := lt_of_not_ge hnge
   have hznn : (0 : ℝ) ≤ ‖z‖ := norm_nonneg _
-  have hpos0 : 0 < c 0 := hpos 0 (by omega)
-  have hposn : 0 < c n := hpos n le_rfl
-  have htele_aux : ∀ m : ℕ, ∑ k ∈ Finset.range m, (c k - c (k + 1)) = c 0 - c m := by
-    intro m
-    induction m with
-    | zero => simp
-    | succ m ih => rw [Finset.sum_range_succ, ih]; ring
-  have htele : ∑ k ∈ Finset.range n, (c k - c (k + 1)) = c 0 - c n := htele_aux n
   have key := mul_pow_succ_eq_of_sum_eq_zero c z n hsum
   have key2 : ((c 0 : ℝ) : ℂ)
       = ((c n : ℝ) : ℂ) * z ^ (n + 1)
         - ∑ k ∈ Finset.range n, (((c (k + 1) - c k : ℝ)) : ℂ) * z ^ (k + 1) := by
     linear_combination -key
-  have hnorm0 : ‖((c 0 : ℝ) : ℂ)‖
-      ≤ ‖((c n : ℝ) : ℂ) * z ^ (n + 1)‖
-        + ∑ k ∈ Finset.range n, ‖(((c (k + 1) - c k : ℝ)) : ℂ) * z ^ (k + 1)‖ := by
-    rw [key2]
-    calc ‖((c n : ℝ) : ℂ) * z ^ (n + 1)
-          - ∑ k ∈ Finset.range n, (((c (k + 1) - c k : ℝ)) : ℂ) * z ^ (k + 1)‖
-        ≤ ‖((c n : ℝ) : ℂ) * z ^ (n + 1)‖
-          + ‖∑ k ∈ Finset.range n, (((c (k + 1) - c k : ℝ)) : ℂ) * z ^ (k + 1)‖ :=
-          norm_sub_le _ _
+  have hd : ∀ k ∈ Finset.range n, 0 ≤ c k - c (k + 1) := fun k hk =>
+    sub_nonneg.2 (hanti k (Finset.mem_range.1 hk))
+  have htele : ∑ k ∈ Finset.range n, (c k - c (k + 1)) = c 0 - c n :=
+    Finset.sum_range_sub' c n
+  have hb : c 0 ≤ c n * ‖z‖ + ∑ k ∈ Finset.range n, (c k - c (k + 1)) * ‖z‖ := by
+    calc c 0 = ‖((c 0 : ℝ) : ℂ)‖ := by rw [Complex.norm_of_nonneg h0.le]
+      _ = ‖((c n : ℝ) : ℂ) * z ^ (n + 1)
+            - ∑ k ∈ Finset.range n, (((c (k + 1) - c k : ℝ)) : ℂ) * z ^ (k + 1)‖ :=
+          congrArg norm key2
       _ ≤ ‖((c n : ℝ) : ℂ) * z ^ (n + 1)‖
-          + ∑ k ∈ Finset.range n, ‖(((c (k + 1) - c k : ℝ)) : ℂ) * z ^ (k + 1)‖ := by
-          gcongr
-          exact norm_sum_le _ _
-  have e0 : ‖((c 0 : ℝ) : ℂ)‖ = c 0 := by
-    rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos hpos0]
-  have eN : ‖((c n : ℝ) : ℂ) * z ^ (n + 1)‖ = c n * ‖z‖ ^ (n + 1) := by
-    rw [norm_mul, norm_pow, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hposn]
-  have eDiff : ∀ k ∈ Finset.range n, ‖(((c (k + 1) - c k : ℝ)) : ℂ) * z ^ (k + 1)‖
-      = (c k - c (k + 1)) * ‖z‖ ^ (k + 1) := by
-    intro k hk
-    rw [norm_mul, norm_pow]
-    have hle : c (k + 1) ≤ c k := hanti k (Finset.mem_range.mp hk)
-    have hnn : (0 : ℝ) ≤ c k - c (k + 1) := sub_nonneg.mpr hle
-    have hnorm : ‖(((c (k + 1) - c k : ℝ)) : ℂ)‖ = c k - c (k + 1) := by
-      rw [Complex.norm_real, Real.norm_eq_abs]
-      rw [abs_of_nonpos (sub_nonpos.mpr hle)]
-      ring
-    rw [hnorm]
-  have hnorm2 : c 0 ≤ c n * ‖z‖ ^ (n + 1)
-      + ∑ k ∈ Finset.range n, (c k - c (k + 1)) * ‖z‖ ^ (k + 1) := by
-    have h := hnorm0
-    rw [e0, eN, Finset.sum_congr rfl eDiff] at h
-    exact h
-  have hpow_one : ∀ k ∈ Finset.range n, (c k - c (k + 1)) * ‖z‖ ^ (k + 1)
-      ≤ (c k - c (k + 1)) * 1 := by
-    intro k hk
-    have hle : c (k + 1) ≤ c k := hanti k (Finset.mem_range.mp hk)
-    have hnn : (0 : ℝ) ≤ c k - c (k + 1) := sub_nonneg.mpr hle
-    apply mul_le_mul_of_nonneg_left _ hnn
-    exact pow_le_one₀ hznn (le_of_lt hlt)
-  have hsum_le : ∑ k ∈ Finset.range n, (c k - c (k + 1)) * ‖z‖ ^ (k + 1)
-      ≤ ∑ k ∈ Finset.range n, (c k - c (k + 1)) := by
-    have h1 : ∑ k ∈ Finset.range n, (c k - c (k + 1)) * ‖z‖ ^ (k + 1)
-        ≤ ∑ k ∈ Finset.range n, ((c k - c (k + 1)) * 1) := Finset.sum_le_sum hpow_one
-    simpa using h1
-  have hfactor : ∑ k ∈ Finset.range n, (c k - c (k + 1)) = c 0 - c n := htele
-  have hstrict : c n * ‖z‖ ^ (n + 1) < c n := by
-    have hpow : ‖z‖ ^ (n + 1) < (1 : ℝ) :=
-      pow_lt_one₀ hznn hlt (by omega : n + 1 ≠ 0)
-    calc c n * ‖z‖ ^ (n + 1) < c n * 1 :=
-          mul_lt_mul_of_pos_left hpow hposn
-      _ = c n := by ring
-  have hfinal : c 0 < c n + (c 0 - c n) := by
-    calc c 0 ≤ c n * ‖z‖ ^ (n + 1)
-            + ∑ k ∈ Finset.range n, (c k - c (k + 1)) * ‖z‖ ^ (k + 1) := hnorm2
-      _ < c n + ∑ k ∈ Finset.range n, (c k - c (k + 1)) := by
-          apply add_lt_add_of_lt_of_le hstrict hsum_le
-      _ = c n + (c 0 - c n) := by rw [hfactor]
-  linarith
+            + ∑ k ∈ Finset.range n, ‖(((c (k + 1) - c k : ℝ)) : ℂ) * z ^ (k + 1)‖ :=
+          (norm_sub_le _ _).trans (add_le_add le_rfl (norm_sum_le _ _))
+      _ = c n * ‖z‖ ^ (n + 1) + ∑ k ∈ Finset.range n, (c k - c (k + 1)) * ‖z‖ ^ (k + 1) := by
+          rw [norm_mul, norm_pow, Complex.norm_of_nonneg hcn]
+          congr 1
+          refine Finset.sum_congr rfl fun k hk => ?_
+          rw [norm_mul, norm_pow, Complex.norm_real, Real.norm_eq_abs,
+            abs_of_nonpos (by linarith [hd k hk])]
+          ring
+      _ ≤ c n * ‖z‖ + ∑ k ∈ Finset.range n, (c k - c (k + 1)) * ‖z‖ :=
+          add_le_add (mul_le_mul_of_nonneg_left (pow_le_of_le_one hznn hlt.le (by omega)) hcn)
+            (Finset.sum_le_sum fun k hk =>
+              mul_le_mul_of_nonneg_left (pow_le_of_le_one hznn hlt.le (by omega)) (hd k hk))
+  rw [← Finset.sum_mul, htele] at hb
+  have := mul_lt_mul_of_pos_left hlt h0
+  nlinarith
 
 set_option backward.proofsInPublic true in
 /-- **Eneström–Kakeya theorem.** Let $n \ge 1$ and let $a_0, a_1, \dots, a_n$ be positive real
@@ -346,7 +305,7 @@ theorem enestrom_kakeya_zero_localization
       rw [Finset.sum_congr rfl hpoint]
       exact hsumA
     have hle : ‖z / ((R : ℝ) : ℂ)‖ ≤ 1 :=
-      upper_of_mono hn cU hposU hmonoU _ hsumU
+      upper_of_mono cU (hposU 0 (Nat.zero_le _)).le (hposU n le_rfl).ne' hmonoU _ hsumU
     rw [norm_div] at hle
     have hRnorm : ‖((R : ℝ) : ℂ)‖ = R := by
       rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos hRpos]
@@ -386,7 +345,7 @@ theorem enestrom_kakeya_zero_localization
       rw [Finset.sum_congr rfl hpoint]
       exact hsumA
     have hge : 1 ≤ ‖z / ((m : ℝ) : ℂ)‖ :=
-      lower_of_anti hn cL hposL hantiL _ hsumL
+      lower_of_anti cL (hposL 0 (Nat.zero_le _)) (hposL n le_rfl).le hantiL _ hsumL
     rw [norm_div] at hge
     have hmnorm : ‖((m : ℝ) : ℂ)‖ = m := by
       rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos hmpos]

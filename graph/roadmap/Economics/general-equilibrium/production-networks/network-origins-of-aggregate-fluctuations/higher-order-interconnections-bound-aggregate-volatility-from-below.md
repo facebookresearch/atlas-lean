@@ -1,6 +1,6 @@
 # Higher-order interconnections bound aggregate volatility from below
 
-For a [Cobb–Douglas input–output economy](cobb-douglas-input-output-economy-and-influence-vector.md) with input–output matrix $W = (w_{ij})$ and degrees $d_i$, and an integer $m \ge 1$, the *$(m+1)$th-order interconnectivity coefficient* is
+For a [Cobb–Douglas input–output economy](cobb-douglas-input-output-economy.md) with input–output matrix $W = (w_{ij})$ and degrees $d_i$, and an integer $m \ge 1$, the *$(m+1)$th-order interconnectivity coefficient* is
 
 $$\tau_{m+1}(W) = \sum_{i=1}^n \sum_{\substack{j_1, \dots, j_m,\ k_1, \dots, k_m \\ \text{all distinct}}} d_{j_1} d_{k_1}\, w_{j_m i}\, w_{k_m i} \prod_{s=1}^{m-1} w_{j_s j_{s+1}} \prod_{r=1}^{m-1} w_{k_r k_{r+1}}.$$
 
@@ -12,7 +12,10 @@ $$(\operatorname{var} y_n)^{1/2} = \Omega\Bigl(\frac{1}{\sqrt n} + \frac{CV_n}{\
 ## Depends on
 
 - [Aggregate output is an influence-weighted sum of sectoral shocks](aggregate-output-is-influence-weighted-sum-of-sectoral-shocks.md)
-- [Cobb–Douglas input–output economy and its influence vector](cobb-douglas-input-output-economy-and-influence-vector.md)
+- [Cobb–Douglas input–output economy](cobb-douglas-input-output-economy.md)
+- [Degree of a sector](degree.md)
+- [Coefficient of variation of the degrees](coefficient-of-variation.md)
+- [Influence vector](influence-vector.md)
 - [Second-order interconnectivity coefficient](second-order-interconnectivity-coefficient.md)
 
 ## Proof depends on

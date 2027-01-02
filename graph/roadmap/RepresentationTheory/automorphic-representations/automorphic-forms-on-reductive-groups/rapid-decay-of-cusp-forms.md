@@ -61,7 +61,7 @@ on $\mathfrak{S}^1$.
   numbers.
 - J. W. Cogdell, "Lectures on L-functions, converse theorems, and functoriality for GL_n", in
   *Lectures on Automorphic L-functions*, Fields Institute Monographs 20, American Mathematical Society,
-  2004; author's version <https://people.math.osu.edu/cogdell.1/fields-www.pdf>: Lecture 2, §3 ("By a
+  2004; author's version: Lecture 2, §3 ("By a
   theorem of Harish-Chandra we know that $K_\infty$-finiteness implies uniform moderate growth"), §5,
   Theorem 2.2 (Gelfand and Piatetski-Shapiro) and the paragraph after it ($\mathcal{A}_0(\omega) \subset \mathcal{A}^\infty_0(\omega) \subset L^2_0(\omega)$
   for unitary $\omega$; the integer exponent in the printed statement of Theorem 2.2 cannot hold for every

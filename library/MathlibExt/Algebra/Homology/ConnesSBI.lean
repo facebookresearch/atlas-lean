@@ -130,65 +130,30 @@ theorem B_comp_I (D : ConnesSBIPresentation (A := A)) (n : ℕ) :
 @[reassoc (attr := simp)]
 theorem I_comp_S (D : ConnesSBIPresentation (A := A)) (n : ℕ) :
     D.I (n + 2) ≫ D.S n = 0 := by
-  have hfg : HomologicalComplex.homologyMap D.shortComplex.f (n + 2) ≫
-      HomologicalComplex.homologyMap D.shortComplex.g (n + 2) = 0 := by
-    rw [← HomologicalComplex.homologyMap_comp, D.shortComplex.zero,
-      HomologicalComplex.homologyMap_zero]
   simp only [I, S, Category.assoc]
-  rw [← Category.assoc
-    (HomologicalComplex.homologyMap D.shortComplex.f (n + 2))
-    (HomologicalComplex.homologyMap D.shortComplex.g (n + 2))
-    (D.tailHomologyIso n).hom]
-  rw [hfg, zero_comp, comp_zero]
+  rw [← HomologicalComplex.homologyMap_comp_assoc, D.shortComplex.zero,
+    HomologicalComplex.homologyMap_zero, zero_comp, comp_zero]
 
 /-- Exactness at the `HC n` term. -/
 theorem exact_SB (D : ConnesSBIPresentation (A := A)) (n : ℕ) :
     (ShortComplex.mk (D.S n) (D.B n) (D.S_comp_B n)).Exact := by
-  let N : ShortComplex A :=
-    ShortComplex.mk
-      (HomologicalComplex.homologyMap D.shortComplex.g (n + 2))
-      (D.shortExact.δ (n + 2) (n + 1) (by simp))
-      (D.shortExact.comp_δ (n + 2) (n + 1) (by simp))
-  let R : ShortComplex A :=
-    ShortComplex.mk (D.S n) (D.B n) (D.S_comp_B n)
-  let e : N ≅ R := ShortComplex.isoMk (Iso.refl _)
-    (D.tailHomologyIso n) (D.hIso (n + 1)).symm
-    (by simp [N, R, S]) (by simp [N, R, B])
-  exact ShortComplex.exact_of_iso e
-    (D.shortExact.homology_exact₃ (n + 2) (n + 1) (by simp))
+  refine ShortComplex.exact_of_iso ?_ (D.shortExact.homology_exact₃ (n + 2) (n + 1) (by simp))
+  exact ShortComplex.isoMk (Iso.refl _) (D.tailHomologyIso n) (D.hIso (n + 1)).symm
+    (by simp [S]) (by simp [B])
 
 /-- Exactness at the `H (n + 1)` term. -/
 theorem exact_BI (D : ConnesSBIPresentation (A := A)) (n : ℕ) :
     (ShortComplex.mk (D.B n) (D.I (n + 1)) (D.B_comp_I n)).Exact := by
-  let N : ShortComplex A :=
-    ShortComplex.mk
-      (D.shortExact.δ (n + 2) (n + 1) (by simp))
-      (HomologicalComplex.homologyMap D.shortComplex.f (n + 1))
-      (D.shortExact.δ_comp (n + 2) (n + 1) (by simp))
-  let R : ShortComplex A :=
-    ShortComplex.mk (D.B n) (D.I (n + 1)) (D.B_comp_I n)
-  let e : N ≅ R := ShortComplex.isoMk (D.tailHomologyIso n)
-    (D.hIso (n + 1)).symm (Iso.refl _)
-    (by simp [N, R, B]) (by simp [N, R, I])
-  exact ShortComplex.exact_of_iso e
-    (D.shortExact.homology_exact₁ (n + 2) (n + 1) (by simp))
+  refine ShortComplex.exact_of_iso ?_ (D.shortExact.homology_exact₁ (n + 2) (n + 1) (by simp))
+  exact ShortComplex.isoMk (D.tailHomologyIso n) (D.hIso (n + 1)).symm (Iso.refl _)
+    (by simp [B]) (by simp [I])
 
 /-- Exactness at the `HC (n + 2)` term. -/
 theorem exact_IS (D : ConnesSBIPresentation (A := A)) (n : ℕ) :
     (ShortComplex.mk (D.I (n + 2)) (D.S n) (D.I_comp_S n)).Exact := by
-  let N : ShortComplex A :=
-    ShortComplex.mk
-      (HomologicalComplex.homologyMap D.shortComplex.f (n + 2))
-      (HomologicalComplex.homologyMap D.shortComplex.g (n + 2))
-      (by
-        rw [← HomologicalComplex.homologyMap_comp, D.shortComplex.zero]
-        simp)
-  let R : ShortComplex A :=
-    ShortComplex.mk (D.I (n + 2)) (D.S n) (D.I_comp_S n)
-  let e : N ≅ R := ShortComplex.isoMk (D.hIso (n + 2)).symm
-    (Iso.refl _) (D.tailHomologyIso n)
-    (by simp [N, R, I]) (by simp [N, R, S])
-  exact ShortComplex.exact_of_iso e (D.shortExact.homology_exact₂ (n + 2))
+  refine ShortComplex.exact_of_iso ?_ (D.shortExact.homology_exact₂ (n + 2))
+  exact ShortComplex.isoMk (D.hIso (n + 2)).symm (Iso.refl _) (D.tailHomologyIso n)
+    (by simp [I]) (by simp [S])
 
 /-- The homology-level SBI diagram derived from chain-level data. -/
 noncomputable abbrev sbiDiagram (D : ConnesSBIPresentation (A := A)) :
@@ -212,51 +177,31 @@ theorem sbiDiagram_exact (D : ConnesSBIPresentation (A := A)) :
 /-- Homology of the third term vanishes in degrees zero and one. -/
 theorem isZero_tailHomology_of_lt_two (D : ConnesSBIPresentation (A := A))
     (n : ℕ) (hn : n < 2) : IsZero (D.shortComplex.X₃.homology n) := by
-  let Q := D.shortComplex.X₃
-  let T := D.shortComplex.X₂
-  let Qz := Q.extend (ComplexShape.embeddingDownNatToIntShift 0)
-  let Tz := T.extend (ComplexShape.embeddingDownNatToIntShift 2)
-  have hTz : IsZero (Tz.homology (n : ℤ)) := by
-    dsimp only [Tz]
-    exact HomologicalComplex.isZero_homology_extendDownNatToIntShift_lt
-      T 2 (n : ℤ) (by omega)
-  have hQz : IsZero (Qz.homology (n : ℤ)) :=
-    IsZero.of_iso hTz
-      (HomologicalComplex.homologyMapIso D.tailIso (n : ℤ))
-  have hQz' : IsZero (Qz.homology ((0 : ℤ) + (n : ℤ))) := by
-    simpa only [zero_add] using hQz
-  exact IsZero.of_iso hQz'
-    (HomologicalComplex.homologyIsoExtendDownNatToIntShift Q 0 n).symm
+  refine IsZero.of_iso ?_
+    (HomologicalComplex.homologyIsoExtendDownNatToIntShift D.shortComplex.X₃ 0 n).symm
+  refine IsZero.of_iso ?_ (HomologicalComplex.homologyMapIso D.tailIso (0 + (n : ℤ)))
+  exact HomologicalComplex.isZero_homology_extendDownNatToIntShift_lt
+    D.shortComplex.X₂ 2 _ (by omega)
+
+/-- For a connective SBI presentation in an abelian category and a natural degree $n < 2$,
+the first arrow of its short exact sequence induces an epimorphism on degree-$n$ homology. -/
+private theorem epi_homologyMap_f_of_lt_two (D : ConnesSBIPresentation (A := A))
+    (n : ℕ) (hn : n < 2) : Epi (HomologicalComplex.homologyMap D.shortComplex.f n) :=
+  (D.shortExact.homology_exact₂ n).epi_f ((D.isZero_tailHomology_of_lt_two n hn).eq_of_tgt _ _)
 
 /-- The degree-zero inclusion of the derived SBI diagram is an isomorphism. -/
 theorem isIso_I_zero (D : ConnesSBIPresentation (A := A)) : IsIso (D.I 0) := by
-  let f := D.shortComplex.f
-  let g := D.shortComplex.g
-  let hf := HomologicalComplex.homologyMap f 0
-  have hQ0 : IsZero (D.shortComplex.X₃.homology 0) :=
-    D.isZero_tailHomology_of_lt_two 0 (by omega)
-  have hQ1 : IsZero (D.shortComplex.X₃.homology 1) :=
-    D.isZero_tailHomology_of_lt_two 1 (by omega)
-  have hExact₂ := D.shortExact.homology_exact₂ 0
-  have hg0 : HomologicalComplex.homologyMap g 0 = 0 := hQ0.eq_of_tgt _ _
-  let _ : Epi hf := (hExact₂.epi_f_iff).2 hg0
-  have hExact₁ := D.shortExact.homology_exact₁ 1 0 (by simp)
-  have hδ0 : D.shortExact.δ 1 0 (by simp) = 0 := hQ1.eq_of_src _ _
-  let _ : Mono hf := (hExact₁.mono_g_iff).2 hδ0
-  let _ : IsIso hf := isIso_of_mono_of_epi hf
+  have := D.epi_homologyMap_f_of_lt_two 0 (by omega)
+  have : Mono (HomologicalComplex.homologyMap D.shortComplex.f 0) :=
+    (D.shortExact.homology_exact₁ 1 0 (by simp)).mono_g
+      ((D.isZero_tailHomology_of_lt_two 1 (by omega)).eq_of_src _ _)
+  have := isIso_of_mono_of_epi (HomologicalComplex.homologyMap D.shortComplex.f 0)
   dsimp only [I]
   infer_instance
 
 /-- The degree-one inclusion of the derived SBI diagram is an epimorphism. -/
 theorem epi_I_one (D : ConnesSBIPresentation (A := A)) : Epi (D.I 1) := by
-  let f := D.shortComplex.f
-  let g := D.shortComplex.g
-  let hf := HomologicalComplex.homologyMap f 1
-  have hQ1 : IsZero (D.shortComplex.X₃.homology 1) :=
-    D.isZero_tailHomology_of_lt_two 1 (by omega)
-  have hExact₂ := D.shortExact.homology_exact₂ 1
-  have hg1 : HomologicalComplex.homologyMap g 1 = 0 := hQ1.eq_of_tgt _ _
-  let _ : Epi hf := (hExact₂.epi_f_iff).2 hg1
+  have := D.epi_homologyMap_f_of_lt_two 1 (by omega)
   dsimp only [I]
   infer_instance
 
@@ -439,12 +384,7 @@ theorem hIso_hom_naturality
     (F : D ⟶ D') (n : ℕ) :
     F.hMap n ≫ (D'.hIso n).hom =
       (D.hIso n).hom ≫ HomologicalComplex.homologyMap F.shortMap.τ₁ n := by
-  let _ : QuasiIso D.ordinaryComparison := D.ordinaryComparisonQuasiIso
-  let _ : QuasiIso D'.ordinaryComparison := D'.ordinaryComparisonQuasiIso
-  simpa only [hMap, hIso] using
-    HomologicalComplex.isoOfQuasiIsoAt_naturality
-      D.ordinaryComparison D'.ordinaryComparison F.ordinaryMap F.shortMap.τ₁ n
-        F.ordinaryComparison_naturality
+  exact HomologicalComplex.homologyMap_square F.ordinaryComparison_naturality n
 
 @[reassoc]
 theorem tailHomologyIso_hom_naturality
@@ -453,68 +393,12 @@ theorem tailHomologyIso_hom_naturality
     HomologicalComplex.homologyMap F.shortMap.τ₃ (n + 2) ≫
         (D'.tailHomologyIso n).hom =
       (D.tailHomologyIso n).hom ≫ F.hcMap n := by
-  let Q := D.shortComplex.X₃
-  let Q' := D'.shortComplex.X₃
-  let T := D.shortComplex.X₂
-  let T' := D'.shortComplex.X₂
-  let Qz := Q.extend (ComplexShape.embeddingDownNatToIntShift 0)
-  let Qz' := Q'.extend (ComplexShape.embeddingDownNatToIntShift 0)
-  let Tz := T.extend (ComplexShape.embeddingDownNatToIntShift 2)
-  let Tz' := T'.extend (ComplexShape.embeddingDownNatToIntShift 2)
-  let d₁ : ℤ := 0 + ((n + 2 : ℕ) : ℤ)
-  let d₂ : ℤ := 2 + (n : ℤ)
-  let eQ :=
-    (HomologicalComplex.homologyIsoExtendDownNatToIntShift Q 0 (n + 2)).symm
-  let eQ' :=
-    (HomologicalComplex.homologyIsoExtendDownNatToIntShift Q' 0 (n + 2)).symm
-  let eT : Tz.homology d₂ ≅ T.homology n :=
-    HomologicalComplex.homologyIsoExtendDownNatToIntShift T 2 n
-  let eT' : Tz'.homology d₂ ≅ T'.homology n :=
-    HomologicalComplex.homologyIsoExtendDownNatToIntShift T' 2 n
-  have hd : d₁ = d₂ := by
-    dsimp only [d₁, d₂]
-    omega
-  let eDeg : Tz.homology d₁ ≅ Tz.homology d₂ :=
-    HomologicalComplex.homologyIsoOfEq Tz hd
-  let eDeg' : Tz'.homology d₁ ≅ Tz'.homology d₂ :=
-    HomologicalComplex.homologyIsoOfEq Tz' hd
-  have hQ :
-      HomologicalComplex.homologyMap F.shortMap.τ₃ (n + 2) ≫ eQ'.hom =
-        eQ.hom ≫ HomologicalComplex.homologyMap
-          (HomologicalComplex.extendMap F.shortMap.τ₃
-            (ComplexShape.embeddingDownNatToIntShift 0)) d₁ := by
-    simpa only [Q, Q', Qz, Qz', d₁, eQ, eQ', Iso.symm_hom] using
-      (HomologicalComplex.homologyIso_extendDownNatToIntShift_inv_naturality
-        F.shortMap.τ₃ 0 (n + 2)).symm
-  have hTail :
-      HomologicalComplex.homologyMap
-          (HomologicalComplex.extendMap F.shortMap.τ₃
-            (ComplexShape.embeddingDownNatToIntShift 0)) d₁ ≫
-          HomologicalComplex.homologyMap D'.tailIso.hom d₁ =
-        HomologicalComplex.homologyMap D.tailIso.hom d₁ ≫
-          HomologicalComplex.homologyMap
-            (HomologicalComplex.extendMap F.shortMap.τ₂
-              (ComplexShape.embeddingDownNatToIntShift 2)) d₁ := by
-    rw [← HomologicalComplex.homologyMap_comp,
-      F.tailIso_naturality, HomologicalComplex.homologyMap_comp]
-  have hDeg :
-      HomologicalComplex.homologyMap
-          (HomologicalComplex.extendMap F.shortMap.τ₂
-            (ComplexShape.embeddingDownNatToIntShift 2)) d₁ ≫ eDeg'.hom =
-        eDeg.hom ≫ HomologicalComplex.homologyMap
-          (HomologicalComplex.extendMap F.shortMap.τ₂
-            (ComplexShape.embeddingDownNatToIntShift 2)) d₂ := by
-    simpa only [eDeg, eDeg'] using
-      HomologicalComplex.homologyIsoOfEq_hom_naturality
-        (HomologicalComplex.extendMap F.shortMap.τ₂
-          (ComplexShape.embeddingDownNatToIntShift 2)) hd
-  have hT := HomologicalComplex.homologyIso_extendDownNatToIntShift_naturality
-    F.shortMap.τ₂ 2 n
-  dsimp only [tailHomologyIso, hcMap]
-  simp only [Iso.trans_hom, HomologicalComplex.homologyMapIso_hom,
-    Category.assoc]
-  dsimp only [d₂] at hDeg hT ⊢
-  rw [reassoc_of% hQ, reassoc_of% hTail, reassoc_of% hDeg, hT]
+  simp only [tailHomologyIso, hcMap, Iso.trans_hom, Iso.symm_hom,
+    HomologicalComplex.homologyMapIso_hom, Category.assoc]
+  rw [← HomologicalComplex.homologyIso_extendDownNatToIntShift_inv_naturality_assoc,
+    HomologicalComplex.homologyMap_square_assoc F.tailIso_naturality,
+    HomologicalComplex.homologyIsoOfEq_hom_naturality_assoc,
+    HomologicalComplex.homologyIso_extendDownNatToIntShift_naturality]
 
 private theorem first_naturality
     {D : ConnesSBIPresentation (A := A)} {D' : ConnesSBIPresentation (A := A)}
@@ -523,8 +407,7 @@ private theorem first_naturality
         HomologicalComplex.homologyMap D'.shortComplex.f n =
       HomologicalComplex.homologyMap D.shortComplex.f n ≫
         HomologicalComplex.homologyMap F.shortMap.τ₂ n := by
-  rw [← HomologicalComplex.homologyMap_comp,
-    F.shortMap.comm₁₂, HomologicalComplex.homologyMap_comp]
+  exact HomologicalComplex.homologyMap_square F.shortMap.comm₁₂ n
 
 private theorem third_naturality
     {D : ConnesSBIPresentation (A := A)} {D' : ConnesSBIPresentation (A := A)}
@@ -533,8 +416,7 @@ private theorem third_naturality
         HomologicalComplex.homologyMap D'.shortComplex.g n =
       HomologicalComplex.homologyMap D.shortComplex.g n ≫
         HomologicalComplex.homologyMap F.shortMap.τ₃ n := by
-  rw [← HomologicalComplex.homologyMap_comp,
-    F.shortMap.comm₂₃, HomologicalComplex.homologyMap_comp]
+  exact HomologicalComplex.homologyMap_square F.shortMap.comm₂₃ n
 
 @[reassoc]
 theorem hIso_inv_naturality
@@ -542,12 +424,7 @@ theorem hIso_inv_naturality
     (F : D ⟶ D') (n : ℕ) :
     (D.hIso n).inv ≫ F.hMap n =
       HomologicalComplex.homologyMap F.shortMap.τ₁ n ≫ (D'.hIso n).inv := by
-  let _ : QuasiIso D.ordinaryComparison := D.ordinaryComparisonQuasiIso
-  let _ : QuasiIso D'.ordinaryComparison := D'.ordinaryComparisonQuasiIso
-  simpa only [hMap, hIso] using
-    HomologicalComplex.isoOfQuasiIsoAt_inv_naturality
-      D.ordinaryComparison D'.ordinaryComparison F.ordinaryMap F.shortMap.τ₁ n
-        F.ordinaryComparison_naturality
+  exact (CommSq.vert_inv ⟨F.hIso_hom_naturality n⟩).w.symm
 
 @[reassoc]
 theorem tailHomologyIso_inv_naturality
@@ -556,20 +433,7 @@ theorem tailHomologyIso_inv_naturality
     (D.tailHomologyIso n).inv ≫
         HomologicalComplex.homologyMap F.shortMap.τ₃ (n + 2) =
       F.hcMap n ≫ (D'.tailHomologyIso n).inv := by
-  apply (cancel_mono (D'.tailHomologyIso n).hom).1
-  calc
-    ((D.tailHomologyIso n).inv ≫
-        HomologicalComplex.homologyMap F.shortMap.τ₃ (n + 2)) ≫
-          (D'.tailHomologyIso n).hom =
-      (D.tailHomologyIso n).inv ≫
-        (HomologicalComplex.homologyMap F.shortMap.τ₃ (n + 2) ≫
-          (D'.tailHomologyIso n).hom) := Category.assoc _ _ _
-    _ = (D.tailHomologyIso n).inv ≫
-        ((D.tailHomologyIso n).hom ≫ F.hcMap n) := by
-          rw [F.tailHomologyIso_hom_naturality]
-    _ = F.hcMap n := by simp
-    _ = (F.hcMap n ≫ (D'.tailHomologyIso n).inv) ≫
-        (D'.tailHomologyIso n).hom := by simp
+  exact (CommSq.vert_inv ⟨F.tailHomologyIso_hom_naturality n⟩).w.symm
 
 /-- The chain-level morphism induces a morphism of homology-level SBI
 diagrams. -/
@@ -644,13 +508,8 @@ theorem isIso_hcMap_of_isIso_hMap_le
     (F : D ⟶ D') (n : ℕ)
     (h : ∀ m : ℕ, m ≤ n → IsIso (F.hMap m)) :
     IsIso (F.hcMap n) := by
-  have h' : ∀ m : ℕ, m ≤ n → IsIso (F.toSBIHom.hMap m) := by
-    intro m hm
-    simpa only [toSBIHom, hMap] using h m hm
-  have hresult := F.toSBIHom.isIso_hcMap_of_isIso_hMap_le
-    D.sbiDiagram_exact D'.sbiDiagram_exact
-      D.sbiDiagram_connectiveBoundary D'.sbiDiagram_connectiveBoundary n h'
-  simpa only [toSBIHom, hcMap] using hresult
+  exact F.toSBIHom.isIso_hcMap_of_isIso_hMap_le D.sbiDiagram_exact D'.sbiDiagram_exact
+    D.sbiDiagram_connectiveBoundary D'.sbiDiagram_connectiveBoundary n h
 
 /-- The general SBI comparison theorem. -/
 theorem isIso_hcMap_of_isIso_hMap
@@ -686,13 +545,8 @@ through degree n+1 are invertible. -/
 theorem isIso_hMap_of_isIso_hcMap_le
     {D D' : ConnesSBIPresentation (A := A)} (F : D ⟶ D') (n : ℕ)
     (h : ∀ m : ℕ, m ≤ n + 1 → IsIso (F.hcMap m)) : IsIso (F.hMap n) := by
-  have h' : ∀ m : ℕ, m ≤ n + 1 → IsIso (F.toSBIHom.hcMap m) := by
-    intro m hm
-    simpa only [toSBIHom, hcMap] using h m hm
-  have hresult := F.toSBIHom.isIso_hMap_of_isIso_hcMap_le
-    D.sbiDiagram_exact D'.sbiDiagram_exact
-      D.sbiDiagram_connectiveBoundary D'.sbiDiagram_connectiveBoundary n h'
-  simpa only [toSBIHom, hMap] using hresult
+  exact F.toSBIHom.isIso_hMap_of_isIso_hcMap_le D.sbiDiagram_exact D'.sbiDiagram_exact
+    D.sbiDiagram_connectiveBoundary D'.sbiDiagram_connectiveBoundary n h
 
 /-- Isomorphisms on the cyclic maps in every nonnegative degree imply
 isomorphisms on the preferred ordinary maps. -/
@@ -717,13 +571,7 @@ quasi-isomorphisms on ordinary and middle complexes. -/
 theorem quasiIso_ordinaryMap_iff_shortMap_τ₂
     {D D' : ConnesSBIPresentation (A := A)} (F : D ⟶ D') :
     QuasiIso F.ordinaryMap ↔ QuasiIso F.shortMap.τ₂ := by
-  constructor
-  · intro h
-    letI : QuasiIso F.ordinaryMap := h
-    exact F.quasiIso_shortMap_τ₂
-  · intro h
-    letI : QuasiIso F.shortMap.τ₂ := h
-    exact F.quasiIso_ordinaryMap
+  exact ⟨fun _ => F.quasiIso_shortMap_τ₂, fun _ => F.quasiIso_ordinaryMap⟩
 
 end CategoryTheory.ConnesSBIPresentation.Hom
 
@@ -760,53 +608,10 @@ theorem tailCyclesComparison_iCycles (D : ConnesSBIPresentation (A := A)) (n : �
             ((D.shortComplex.X₂.extend (ComplexShape.embeddingDownNatToIntShift 2)).XIsoOfEq
               (by omega : (0 : ℤ) + ((n + 2 : ℕ) : ℤ) = 2 + (n : ℤ))).hom ≫
                 (extendDownNatToIntShiftXIso D.shortComplex.X₂ 2 n).hom := by
-  let Q : ChainComplex A ℕ := D.shortComplex.X₃
-  let T : ChainComplex A ℕ := D.shortComplex.X₂
-  let Qz : ChainComplex A ℤ := Q.extend (ComplexShape.embeddingDownNatToIntShift 0)
-  let Tz : ChainComplex A ℤ := T.extend (ComplexShape.embeddingDownNatToIntShift 2)
-  let d₁ : ℤ := 0 + ((n + 2 : ℕ) : ℤ)
-  let d₂ : ℤ := 2 + (n : ℤ)
-  let h : d₁ = d₂ := by dsimp only [d₁, d₂]; omega
-  let cQ : Qz.cycles d₁ ≅ Q.cycles (n + 2) :=
-    cyclesIsoExtendDownNatToIntShift Q 0 (n + 2)
-  let cD : Tz.cycles d₁ ≅ Tz.cycles d₂ := cyclesIsoOfEq Tz h
-  let cT : Tz.cycles d₂ ≅ T.cycles n := cyclesIsoExtendDownNatToIntShift T 2 n
-  let eQ : Qz.X d₁ ≅ Q.X (n + 2) :=
-    Q.extendXIso (ComplexShape.embeddingDownNatToIntShift 0)
-      (rfl : (ComplexShape.embeddingDownNatToIntShift 0).f (n + 2) = d₁)
-  let eD : Tz.X d₁ ≅ Tz.X d₂ := Tz.XIsoOfEq h
-  let eT : Tz.X d₂ ≅ T.X n := extendDownNatToIntShiftXIso T 2 n
-  let f : Qz ⟶ Tz := D.tailIso.hom
-  have hQ : cQ.inv ≫ Qz.iCycles d₁ = Q.iCycles (n + 2) ≫ eQ.inv := by
-    change (Q.extendCyclesIso (ComplexShape.embeddingDownNatToIntShift 0) rfl).inv ≫
-      Qz.iCycles d₁ = Q.iCycles (n + 2) ≫
-        (Q.extendXIso (ComplexShape.embeddingDownNatToIntShift 0) rfl).inv
-    exact Q.extendCyclesIso_inv_iCycles (ComplexShape.embeddingDownNatToIntShift 0) rfl
-  have hT : cT.hom ≫ T.iCycles n = Tz.iCycles d₂ ≫ eT.hom := by
-    change (T.extendCyclesIso (ComplexShape.embeddingDownNatToIntShift 2) rfl).hom ≫
-      T.iCycles n = Tz.iCycles d₂ ≫
-        (T.extendXIso (ComplexShape.embeddingDownNatToIntShift 2) rfl).hom
-    exact T.extendCyclesIso_hom_iCycles (ComplexShape.embeddingDownNatToIntShift 2) rfl
-  have hD : cD.hom ≫ Tz.iCycles d₂ = Tz.iCycles d₁ ≫ eD.hom :=
-    cyclesIsoOfEq_hom_iCycles Tz h
-  have hMap : cyclesMap f d₁ ≫ Tz.iCycles d₁ = Qz.iCycles d₁ ≫ f.f d₁ :=
-    cyclesMap_i f d₁
-  change (cQ.inv ≫ cyclesMap f d₁ ≫ cD.hom ≫ cT.hom) ≫ T.iCycles n =
-    Q.iCycles (n + 2) ≫ eQ.inv ≫ f.f d₁ ≫ eD.hom ≫ eT.hom
-  calc
-    _ = cQ.inv ≫ cyclesMap f d₁ ≫ cD.hom ≫ (cT.hom ≫ T.iCycles n) := by
-      simp only [Category.assoc]
-    _ = cQ.inv ≫ cyclesMap f d₁ ≫ cD.hom ≫ (Tz.iCycles d₂ ≫ eT.hom) := by rw [hT]
-    _ = cQ.inv ≫ cyclesMap f d₁ ≫ (cD.hom ≫ Tz.iCycles d₂) ≫ eT.hom := by
-      simp only [Category.assoc]
-    _ = cQ.inv ≫ cyclesMap f d₁ ≫ (Tz.iCycles d₁ ≫ eD.hom) ≫ eT.hom := by rw [hD]
-    _ = cQ.inv ≫ (cyclesMap f d₁ ≫ Tz.iCycles d₁) ≫ eD.hom ≫ eT.hom := by
-      simp only [Category.assoc]
-    _ = cQ.inv ≫ (Qz.iCycles d₁ ≫ f.f d₁) ≫ eD.hom ≫ eT.hom := by rw [hMap]
-    _ = (cQ.inv ≫ Qz.iCycles d₁) ≫ f.f d₁ ≫ eD.hom ≫ eT.hom := by
-      simp only [Category.assoc]
-    _ = (Q.iCycles (n + 2) ≫ eQ.inv) ≫ f.f d₁ ≫ eD.hom ≫ eT.hom := by rw [hQ]
-    _ = _ := by simp only [Category.assoc]
+  simp only [tailCyclesComparison, Category.assoc]
+  erw [extendCyclesIso_hom_iCycles, cyclesIsoOfEq_hom_iCycles_assoc, cyclesMap_i_assoc,
+    extendCyclesIso_inv_iCycles_assoc]
+  rfl
 
 /-- The homology map of the original tail Iso retains the same actual cycle
 comparison, rather than supplying a separate desired homology result. -/
@@ -814,37 +619,10 @@ comparison, rather than supplying a separate desired homology result. -/
 theorem homologyπ_tailHomologyIso_hom (D : ConnesSBIPresentation (A := A)) (n : ℕ) :
     D.shortComplex.X₃.homologyπ (n + 2) ≫ (D.tailHomologyIso n).hom =
       D.tailCyclesComparison n ≫ D.shortComplex.X₂.homologyπ n := by
-  let Q : ChainComplex A ℕ := D.shortComplex.X₃
-  let T : ChainComplex A ℕ := D.shortComplex.X₂
-  let Qz : ChainComplex A ℤ := Q.extend (ComplexShape.embeddingDownNatToIntShift 0)
-  let Tz : ChainComplex A ℤ := T.extend (ComplexShape.embeddingDownNatToIntShift 2)
-  let d₁ : ℤ := 0 + ((n + 2 : ℕ) : ℤ)
-  let d₂ : ℤ := 2 + (n : ℤ)
-  let h : d₁ = d₂ := by dsimp only [d₁, d₂]; omega
-  have hQ : Q.homologyπ (n + 2) ≫ (homologyIsoExtendDownNatToIntShift Q 0 (n + 2)).inv =
-      (cyclesIsoExtendDownNatToIntShift Q 0 (n + 2)).inv ≫ Qz.homologyπ d₁ := by
-    change Q.homologyπ (n + 2) ≫
-      (Q.extendHomologyIso (ComplexShape.embeddingDownNatToIntShift 0) rfl).inv =
-        (Q.extendCyclesIso (ComplexShape.embeddingDownNatToIntShift 0) rfl).inv ≫ Qz.homologyπ d₁
-    exact Q.homologyπ_extendHomologyIso_inv (ComplexShape.embeddingDownNatToIntShift 0) rfl
-  have hT : Tz.homologyπ d₂ ≫ (homologyIsoExtendDownNatToIntShift T 2 n).hom =
-      (cyclesIsoExtendDownNatToIntShift T 2 n).hom ≫ T.homologyπ n := by
-    change Tz.homologyπ d₂ ≫
-      (T.extendHomologyIso (ComplexShape.embeddingDownNatToIntShift 2) rfl).hom =
-        (T.extendCyclesIso (ComplexShape.embeddingDownNatToIntShift 2) rfl).hom ≫ T.homologyπ n
-    exact T.homologyπ_extendHomologyIso_hom (ComplexShape.embeddingDownNatToIntShift 2) rfl
-  have hD : Tz.homologyπ d₁ ≫ (homologyIsoOfEq Tz h).hom =
-      (cyclesIsoOfEq Tz h).hom ≫ Tz.homologyπ d₂ := homologyπ_comp_homologyIsoOfEq_hom Tz h
-  have hMap : Qz.homologyπ d₁ ≫ homologyMap D.tailIso.hom d₁ =
-      cyclesMap D.tailIso.hom d₁ ≫ Tz.homologyπ d₁ := homologyπ_naturality D.tailIso.hom d₁
-  simp only [tailCyclesComparison, Category.assoc]
-  change Q.homologyπ (n + 2) ≫
-      (homologyIsoExtendDownNatToIntShift Q 0 (n + 2)).inv ≫
-        homologyMap D.tailIso.hom d₁ ≫ (homologyIsoOfEq Tz h).hom ≫
-          (homologyIsoExtendDownNatToIntShift T 2 n).hom =
-    (cyclesIsoExtendDownNatToIntShift Q 0 (n + 2)).inv ≫
-      cyclesMap D.tailIso.hom d₁ ≫ (cyclesIsoOfEq Tz h).hom ≫
-        (cyclesIsoExtendDownNatToIntShift T 2 n).hom ≫ T.homologyπ n
-  rw [reassoc_of% hQ, reassoc_of% hMap, reassoc_of% hD, hT]
+  simp only [tailHomologyIso, tailCyclesComparison, Iso.trans_hom, Iso.symm_hom,
+    homologyMapIso_hom, Category.assoc]
+  erw [homologyπ_extendHomologyIso_inv_assoc, homologyπ_naturality_assoc,
+    homologyπ_comp_homologyIsoOfEq_hom_assoc, homologyπ_extendHomologyIso_hom]
+  rfl
 
 end CategoryTheory.ConnesSBIPresentation

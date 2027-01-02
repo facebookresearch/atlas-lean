@@ -13,8 +13,6 @@ public import Mathlib.Analysis.InnerProductSpace.Defs
 public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import Mathlib.SetTheory.Cardinal.Order
 
-import MathlibExt.Topology.Sphere.ChordHomotopy
-import Mathlib.Algebra.Module.Submodule.Union
 import Mathlib.Analysis.Normed.Module.Connected
 import Mathlib.Geometry.Manifold.Instances.Sphere
 import Mathlib.Topology.Subpath
@@ -26,12 +24,12 @@ In a real inner product space `E` of dimension at least three, finite or not, th
 simply connected (`simplyConnectedSpace_sphere`, stated with `Module.rank`, and
 `simplyConnectedSpace_sphere_of_three_le_finrank` for finite dimension). The sphere is path
 connected by Mathlib's `isPathConnected_sphere`. To contract a loop, cut it into finitely many
-pieces that each stay at distance less than one from their starting point, and replace each piece
-by the normalised straight segment between its endpoints; this does not change the homotopy
-class, because both paths avoid the antipode of the starting point, and the sphere minus a point
-is homeomorphic by stereographic projection to a vector space. The new loop lies in finitely many
-planes through the origin, so when `E` has dimension at least three it misses some point of the
-sphere, and it can be contracted in the sphere minus that point.
+pieces that each miss some point of the sphere, and choose a point `v` that is not an endpoint of
+any piece. By stereographic projection, the sphere minus a point is homeomorphic to a vector
+space, and when `E` has dimension at least three it stays path connected if `v` is removed as
+well. So a piece that misses `u` can be replaced by a path with the same endpoints that misses
+both `u` and `v`; this does not change the homotopy class, because the sphere minus `u` is simply
+connected. The new loop misses `v`, and it can be contracted in the sphere minus that point.
 
 ## References
 
@@ -46,397 +44,85 @@ open Metric Topology unitInterval
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-/-- The normalized chord path, obtained from the shared relative sphere homotopy. -/
-private noncomputable def chordPath {p q : Metric.sphere (0 : E) 1}
-    (h : (q : E) ≠ -(p : E)) : Path p q :=
-  (AlgebraicTopology.SphereCoincidence.chordHomotopyRel (ContinuousMap.const PUnit.{1} p)
-    (ContinuousMap.const PUnit.{1} q) (fun _ he ↦ h (congrArg Subtype.val he))).toHomotopy.evalAt
-      PUnit.unit
-
-private lemma chordPath_val {p q : Metric.sphere (0 : E) 1} (h : (q : E) ≠ -(p : E)) (t : I) :
-    (chordPath h t : E) = NormedSpace.normalize ((1 - (t : ℝ)) • (p : E) + (t : ℝ) • (q : E)) :=
-  AlgebraicTopology.SphereCoincidence.chordHomotopyRel_apply (ContinuousMap.const PUnit.{1} p)
-    (ContinuousMap.const PUnit.{1} q) (fun _ he ↦ h (congrArg Subtype.val he)) t PUnit.unit
-
-/-- The unit sphere with one point removed is simply connected, being homeomorphic by stereographic
-projection to a real vector space. -/
-private theorem simplyConnectedSpace_stereographic_source (v : Metric.sphere (0 : E) 1) :
-    SimplyConnectedSpace (stereographic (norm_eq_of_mem_sphere v)).source := by
-  let e := (stereographic (norm_eq_of_mem_sphere v)).toHomeomorphSourceTarget.trans
-    (Homeomorph.Set.univ (ℝ ∙ (v : E))ᗮ)
-  have : ContractibleSpace (stereographic (norm_eq_of_mem_sphere v)).source :=
-    e.contractibleSpace
-  exact SimplyConnectedSpace.ofContractible _
-
-/-- Two vectors cannot span a space of dimension greater than two. -/
-private theorem span_pair_ne_top (hE : 2 < Module.rank ℝ E) (a b : E) :
-    Submodule.span ℝ ({a, b} : Set E) ≠ ⊤ := by
-  intro htop
-  have h : Module.rank ℝ (Submodule.span ℝ ({a, b} : Set E)) ≤ 2 := by
-    refine (rank_span_le _).trans ?_
-    calc Cardinal.mk ({a, b} : Set E) ≤ Cardinal.mk ({b} : Set E) + 1 := Cardinal.mk_insert_le
-      _ = 2 := by rw [Cardinal.mk_singleton, one_add_one_eq_two]
-  rw [htop, rank_top] at h
-  exact (not_lt.2 h) hE
-
-/-- If two points `p` and `q` of the unit sphere are at distance less than one, every point of the
-chord path from `p` to `q` has positive inner product with `p`. -/
-private theorem inner_chordPath_pos {p q : Metric.sphere (0 : E) 1}
-    (h : (q : E) ≠ -(p : E)) (hd : dist (q : E) (p : E) < 1) (s : I) :
-    0 < inner ℝ (chordPath h s : E) (p : E) := by
-  have hp : ‖(p : E)‖ = 1 := (norm_eq_of_mem_sphere _)
-  have hq : ‖(q : E)‖ = 1 := (norm_eq_of_mem_sphere _)
-  have hqp : (1 : ℝ) / 2 < inner ℝ (q : E) (p : E) := by
-    have hdist : dist (q : E) (p : E) = ‖(q : E) - (p : E)‖ := dist_eq_norm _ _
-    have hsq : ‖(q : E) - (p : E)‖ ^ 2 = 2 - 2 * inner ℝ (q : E) (p : E) := by
-      rw [norm_sub_sq_real, hp, hq]
-      ring
-    have hlt : ‖(q : E) - (p : E)‖ ^ 2 < 1 := by
-      rw [hdist] at hd
-      have hnn : (0:ℝ) ≤ ‖(q : E) - (p : E)‖ := norm_nonneg _
-      nlinarith [hd, hnn]
-    rw [hsq] at hlt
-    linarith
-  have hs0 : (0:ℝ) ≤ (s : ℝ) := s.2.1
-  have hs1 : (s : ℝ) ≤ 1 := s.2.2
-  have hinv : (0:ℝ) < ‖(1 - (s : ℝ)) • (p : E) + (s : ℝ) • (q : E)‖⁻¹ :=
-    inv_pos.mpr (norm_pos_iff.mpr (AlgebraicTopology.SphereCoincidence.segment_ne_zero h s))
-  have hseg : (0:ℝ) < inner ℝ ((1 - (s : ℝ)) • (p : E) + (s : ℝ) • (q : E)) (p : E) := by
-    rw [inner_add_left, real_inner_smul_left, real_inner_smul_left,
-      real_inner_self_eq_norm_sq, hp]
-    nlinarith [hqp, hs0, hs1]
-  rw [chordPath_val]
-  change 0 < inner ℝ (‖(1 - (s : ℝ)) • (p : E) + (s : ℝ) • (q : E)‖⁻¹ •
-      ((1 - (s : ℝ)) • (p : E) + (s : ℝ) • (q : E))) (p : E)
-  rw [real_inner_smul_left]
-  exact mul_pos hinv hseg
-
-/-- A path in the unit sphere that avoids the projection point, seen as a path in the source of
-the stereographic projection. -/
-private noncomputable def pathToSource {v : Metric.sphere (0 : E) 1} {x y : Metric.sphere (0 : E) 1}
-    (γ : Path x y)
-    (h : ∀ s, γ s ∈ (stereographic (norm_eq_of_mem_sphere v)).source) :
-    Path (⟨x, by have hs := h 0; rwa [γ.source] at hs⟩ :
-        (stereographic (norm_eq_of_mem_sphere v)).source)
-      (⟨y, by have hs := h 1; rwa [γ.target] at hs⟩ :
-        (stereographic (norm_eq_of_mem_sphere v)).source) where
-  toFun s := ⟨γ s, h s⟩
-  continuous_toFun := Continuous.subtype_mk γ.continuous _
-  source' := Subtype.ext γ.source
-  target' := Subtype.ext γ.target
-
-/-- Composing `pathToSource` with the inclusion of the source into the sphere returns the path
-it started from. -/
-private theorem pathToSource_map_val {v : Metric.sphere (0 : E) 1} {x y : Metric.sphere (0 : E) 1}
-    (γ : Path x y)
-    (h : ∀ s, γ s ∈ (stereographic (norm_eq_of_mem_sphere v)).source) :
-    (pathToSource γ h).map (f := Subtype.val) continuous_subtype_val = γ := by
-  ext s
-  rfl
-
 /-- Two paths in the unit sphere with the same endpoints are homotopic if neither of them passes
-through the point `v`: the sphere with `v` removed is simply connected. -/
-private theorem homotopic_of_forall_ne {x y : Metric.sphere (0 : E) 1}
-    (v : Metric.sphere (0 : E) 1) (γ₁ γ₂ : Path x y) (h₁ : ∀ s, γ₁ s ≠ v)
-    (h₂ : ∀ s, γ₂ s ≠ v) : γ₁.Homotopic γ₂ := by
-  have : SimplyConnectedSpace (stereographic (norm_eq_of_mem_sphere v)).source :=
-    simplyConnectedSpace_stereographic_source v
-  have hmem : ∀ z : Metric.sphere (0 : E) 1, z ≠ v →
-      z ∈ (stereographic (norm_eq_of_mem_sphere v)).source := by
-    intro z hz
-    rw [stereographic_source]
-    exact Set.mem_compl_singleton_iff.mpr hz
-  have hom := SimplyConnectedSpace.paths_homotopic
-    (pathToSource γ₁ fun s => hmem _ (h₁ s)) (pathToSource γ₂ fun s => hmem _ (h₂ s))
-  have hmapped := hom.map ⟨Subtype.val, continuous_subtype_val⟩
-  rwa [pathToSource_map_val, pathToSource_map_val] at hmapped
+through the point `v`: the sphere with `v` removed is simply connected, being homeomorphic by
+stereographic projection to a real vector space. -/
+private theorem homotopic_of_forall_ne {x y v : sphere (0 : E) 1} (γ₁ γ₂ : Path x y)
+    (h₁ : ∀ s, γ₁ s ≠ v) (h₂ : ∀ s, γ₂ s ≠ v) : γ₁.Homotopic γ₂ := by
+  have hv := norm_eq_of_mem_sphere v
+  have : SimplyConnectedSpace ({v}ᶜ : Set (sphere (0 : E) 1)) := by
+    have := (convex_univ (𝕜 := ℝ) (E := (ℝ ∙ (v : E))ᗮ)).contractibleSpace Set.univ_nonempty
+    have h := (isOpenEmbedding_stereographic_symm hv).isEmbedding.isSimplyConnected_image.2
+      (SimplyConnectedSpace.ofContractible Set.univ)
+    rwa [Set.image_univ, range_stereographic_symm hv v.2] at h
+  let lift (γ : Path x y) (h : ∀ s, γ s ≠ v) :
+      Path (⟨x, γ.source ▸ h 0⟩ : ({v}ᶜ : Set (sphere (0 : E) 1))) ⟨y, γ.target ▸ h 1⟩ :=
+    { toFun s := ⟨γ s, h s⟩
+      source' := Subtype.ext γ.source
+      target' := Subtype.ext γ.target }
+  exact (SimplyConnectedSpace.paths_homotopic (lift γ₁ h₁) (lift γ₂ h₂)).map
+    ⟨Subtype.val, continuous_subtype_val⟩
 
-/-- If `x` has norm one, then a point `y` at distance less than one from `x` is not `-x`. -/
-private theorem ne_neg_of_dist_lt_one {x y : E} (hx : ‖x‖ = 1) (h : dist y x < 1) : y ≠ -x := by
-  rintro rfl
-  have hdist2 : dist (-x) x = 2 := by
-    have e : -x - x = (-2 : ℝ) • x := by module
-    rw [dist_eq_norm, e, norm_smul, hx, Real.norm_eq_abs]
-    norm_num
-  rw [hdist2] at h
-  linarith
-
-/-- A piece of a path in the unit sphere that stays at distance less than one from its starting
-point is homotopic, relative to its endpoints, to the chord path between its endpoints: both
-paths avoid the antipode of the starting point. -/
-private theorem subpath_homotopic_chordPath {x y : Metric.sphere (0 : E) 1} (γ : Path x y)
-    (s0 s1 : I) (hle : s0 ≤ s1)
-    (hdiam : ∀ u : I, s0 ≤ u → u ≤ s1 →
-      dist ((γ u : E)) ((γ s0 : E)) < 1)
-    (hanti : ((γ s1 : E)) ≠ -((γ s0 : E)))
-    (hd : dist ((γ s1 : E)) ((γ s0 : E)) < 1) :
-    (γ.subpath s0 s1).Homotopic (chordPath hanti) := by
-  have hp0 : ‖(γ s0 : E)‖ = 1 := (norm_eq_of_mem_sphere _)
-  set pv : Metric.sphere (0 : E) 1 := ⟨-((γ s0 : E)), by
-    rw [Metric.mem_sphere, dist_eq_norm, sub_zero, norm_neg]
-    exact (norm_eq_of_mem_sphere _)⟩ with hpvdef
-  have hne : ∀ z : Metric.sphere (0 : E) 1, (z : E) ≠ -((γ s0 : E)) → z ≠ pv :=
-    fun z hz hzeq => hz (congrArg Subtype.val hzeq)
-  refine homotopic_of_forall_ne pv (γ.subpath s0 s1) (chordPath hanti)
-    (fun s => hne _ ?_) (fun s => hne _ ?_)
-  · have hpt : γ.subpath s0 s1 s ∈ Set.range (γ.subpath s0 s1) := ⟨s, rfl⟩
-    rw [Path.range_subpath] at hpt
-    obtain ⟨u, hu, hval⟩ := hpt
-    rw [Set.uIcc_of_le hle] at hu
-    rw [← hval]
-    exact ne_neg_of_dist_lt_one hp0 (hdiam u hu.1 hu.2)
-  · intro hcontra
-    have hpos := inner_chordPath_pos hanti hd s
-    rw [hcontra, inner_neg_left, real_inner_self_eq_norm_sq, (norm_eq_of_mem_sphere _)] at hpos
-    norm_num at hpos
-
-omit [InnerProductSpace ℝ E] in
-/-- Every point visited by `Path.concat p F` is the start point `p 0` or is visited by one of the
-paths `F k`. -/
-private theorem range_concat_subset {n : ℕ} (p : Fin (n + 1) → Metric.sphere (0 : E) 1)
-    (F : (k : Fin n) → Path (p k.castSucc) (p k.succ)) :
-    Set.range (Path.concat p F) ⊆ (⋃ k, Set.range (F k)) ∪ {p 0} := by
-  induction n with
-  | zero =>
-    rw [Path.concat_zero, Path.refl_range]
-    exact Set.subset_union_right
-  | succ n ih =>
-    intro z hz
-    obtain ⟨s, rfl⟩ := hz
-    have hs : (Path.concat p F) s =
-        ((Path.concat (p ∘ Fin.castSucc) (fun k => F k.castSucc)).trans
-          (F (Fin.last n))) s :=
-      congrFun (congrArg DFunLike.coe (Path.concat_succ p F)) s
-    rw [hs]
-    by_cases hs2 : (s : ℝ) ≤ 1 / 2
-    · have hval : ((Path.concat (p ∘ Fin.castSucc) (fun k => F k.castSucc)).trans
-            (F (Fin.last n))) s =
-          (Path.concat (p ∘ Fin.castSucc) (fun k => F k.castSucc))
-            ⟨2 * (s : ℝ), (unitInterval.mul_pos_mem_iff zero_lt_two).2 ⟨s.2.1, hs2⟩⟩ := by
-        simp only [Path.trans_apply, hs2, ↓reduceDIte]
-      rw [hval]
-      have h2 := ih (p ∘ Fin.castSucc) (fun k => F k.castSucc)
-        (Set.mem_range_self ⟨2 * (s : ℝ),
-          (unitInterval.mul_pos_mem_iff zero_lt_two).2 ⟨s.2.1, hs2⟩⟩)
-      rcases h2 with h2 | h2
-      · obtain ⟨k, hk⟩ := Set.mem_iUnion.mp h2
-        exact Or.inl (Set.mem_iUnion.mpr ⟨k.castSucc, hk⟩)
-      · exact Or.inr h2
-    · have hval : ((Path.concat (p ∘ Fin.castSucc) (fun k => F k.castSucc)).trans
-            (F (Fin.last n))) s =
-          (F (Fin.last n))
-            ⟨2 * (s : ℝ) - 1,
-              unitInterval.two_mul_sub_one_mem_iff.2 ⟨(not_le.mp hs2).le, s.2.2⟩⟩ := by
-        simp only [Path.trans_apply, hs2, ↓reduceDIte]
-      rw [hval]
-      exact Or.inl (Set.mem_iUnion.mpr ⟨Fin.last n, Set.mem_range_self _⟩)
+/-- When `E` has rank greater than two, the unit sphere of `E` stays path connected after a point
+`u` and a countable set `s` are removed: stereographic projection from `u` maps what is left onto
+the complement of a countable set in a real vector space of rank greater than one. -/
+private theorem isPathConnected_compl_inter_compl_singleton (hE : 2 < Module.rank ℝ E)
+    (u : sphere (0 : E) 1) {s : Set (sphere (0 : E) 1)} (hs : s.Countable) :
+    IsPathConnected (sᶜ ∩ {u}ᶜ) := by
+  have hu := norm_eq_of_mem_sphere u
+  have hrank : 1 < Module.rank ℝ (ℝ ∙ (u : E))ᗮ := by
+    by_contra! h
+    have h2 := (Submodule.rank_add_le_rank_add_rank (ℝ ∙ (u : E)) (ℝ ∙ (u : E))ᗮ).trans
+      (add_le_add (rank_span_le _) h)
+    rw [Submodule.sup_orthogonal_of_hasOrthogonalProjection, rank_top, Cardinal.mk_singleton,
+      one_add_one_eq_two] at h2
+    exact h2.not_gt hE
+  have hφ := isOpenEmbedding_stereographic_symm hu
+  have h := ((hs.preimage hφ.injective).isPathConnected_compl_of_one_lt_rank hrank).image
+    hφ.continuous
+  rwa [← Set.preimage_compl, Set.image_preimage_eq_inter_range,
+    range_stereographic_symm hu u.2] at h
 
 /-- When `E` has rank greater than two, a loop in the unit sphere of `E` can be deformed to the
 constant loop with its base point kept fixed. -/
 private theorem loop_homotopic_refl (hE : 2 < Module.rank ℝ E)
-    {b : Metric.sphere (0 : E) 1} (γ : Path b b) :
-    γ.Homotopic (Path.refl b) := by
-  classical
-  -- Cut the unit interval into `N` equal pieces on which `γ` moves by less than one.
-  have hcont : Continuous fun s : I => ((γ s : Metric.sphere (0 : E) 1) : E) :=
-    continuous_subtype_val.comp γ.continuous
-  have hUC : UniformContinuous fun s : I => ((γ s : Metric.sphere (0 : E) 1) : E) :=
-    CompactSpace.uniformContinuous_of_continuous hcont
-  obtain ⟨δ, hδpos, hδprop⟩ :=
-    (Metric.uniformContinuous_iff.mp hUC) 1 (by norm_num)
-  obtain ⟨N0, hN0⟩ := exists_nat_gt (1 / δ)
-  set N : ℕ := N0 + 1 with hNdef
-  have hNpos : 0 < N := by rw [hNdef]; exact Nat.succ_pos _
-  have hNreal : (0:ℝ) < (N : ℝ) := by exact_mod_cast hNpos
-  have hNδ : (1:ℝ) / (N : ℝ) < δ := by
-    have h1 : (1:ℝ) / δ < (N : ℝ) := by
-      refine lt_of_lt_of_le hN0 ?_
-      rw [hNdef]
-      exact_mod_cast Nat.le_succ N0
-    have h2 := one_div_lt_one_div_of_lt (one_div_pos.mpr hδpos) h1
-    rwa [one_div_one_div] at h2
-  set t : Fin (N + 1) → I := fun k => ⟨(k : ℝ) / (N : ℝ), ⟨
-    div_nonneg (by exact_mod_cast Nat.zero_le _) (le_of_lt hNreal),
-    by
-      have hk : (k : ℝ) ≤ (N : ℝ) := by
-        have hk2 : k.val ≤ N := Nat.lt_succ_iff.mp k.2
-        exact_mod_cast hk2
-      exact (div_le_one hNreal).mpr hk⟩⟩ with htdef
-  have htval : ∀ k : Fin (N + 1), ((t k : I) : ℝ) = (k : ℝ) / (N : ℝ) :=
-    fun k => rfl
-  have ht0 : t 0 = 0 := by
-    apply Subtype.ext
-    change ((t 0 : I) : ℝ) = 0
-    rw [htval]
-    simp
-  have htlast : t (Fin.last N) = 1 := by
-    apply Subtype.ext
-    change ((t (Fin.last N) : I) : ℝ) = 1
-    rw [htval]
-    have hlast : ((Fin.last N : Fin (N + 1)) : ℝ) = (N : ℝ) := by
-      simp
-    rw [hlast]
-    exact div_self (ne_of_gt hNreal)
-  have htle : ∀ k : Fin N, t k.castSucc ≤ t k.succ := by
-    intro k
-    change ((t k.castSucc : I) : ℝ) ≤ ((t k.succ : I) : ℝ)
-    rw [htval, htval]
-    have hnum : ((k.castSucc : Fin (N + 1)) : ℝ) ≤ ((k.succ : Fin (N + 1)) : ℝ) := by
-      have h1 : (k.castSucc).val ≤ (k.succ).val := by
-        simp only [Fin.val_castSucc, Fin.val_succ]
-        exact Nat.le_succ _
-      exact_mod_cast h1
-    gcongr
-  have hdiam : ∀ k : Fin N, ∀ u : I, t k.castSucc ≤ u → u ≤ t k.succ →
-      dist ((γ u : E)) ((γ (t k.castSucc) : E)) < 1 := by
-    intro k u hu1 hu2
-    have hr1 : ((t k.castSucc : I) : ℝ) ≤ (u : ℝ) := hu1
-    have hr2 : (u : ℝ) ≤ ((t k.succ : I) : ℝ) := hu2
-    have hdistI : dist u (t k.castSucc) < δ := by
-      have hd1 : dist u (t k.castSucc) = (u : ℝ) - ((t k.castSucc : I) : ℝ) := by
-        change dist (u : ℝ) ((t k.castSucc : I) : ℝ) = _
-        rw [Real.dist_eq, abs_of_nonneg (sub_nonneg.mpr hr1)]
-      rw [hd1]
-      have hdiff : (u : ℝ) - ((t k.castSucc : I) : ℝ) ≤ (1 : ℝ) / (N : ℝ) := by
-        have hcs : ((k.castSucc : Fin (N + 1)) : ℝ) = (k : ℝ) := by simp
-        have hsc : ((k.succ : Fin (N + 1)) : ℝ) = (k : ℝ) + 1 := by
-          have hv : (k.succ).val = k.val + 1 := Fin.val_succ k
-          change ((k.succ.val : ℕ) : ℝ) = (k : ℝ) + 1
-          rw [hv]
-          push_cast
-          ring
-        have hr2' : (u : ℝ) ≤ ((k : ℝ) + 1) / (N : ℝ) := by
-          have htmp := hr2
-          rw [htval, hsc] at htmp
-          exact htmp
-        have hgoal : (u : ℝ) - ((t k.castSucc : I) : ℝ) =
-            (u : ℝ) - (k : ℝ) / (N : ℝ) := by
-          rw [htval, hcs]
-        have hstep : ((k : ℝ) + 1) / (N : ℝ) - (k : ℝ) / (N : ℝ) =
-            (1 : ℝ) / (N : ℝ) := by
-          rw [div_sub_div_same]
-          congr 1
-          ring
-        rw [hgoal]
-        linarith [hr2', hstep]
-      exact lt_of_le_of_lt hdiff hNδ
-    exact hδprop hdistI
-  -- On each piece the endpoints are not antipodal, and the piece is homotopic to a chord.
-  have hdlast : ∀ k : Fin N,
-      dist ((γ (t k.succ) : E)) ((γ (t k.castSucc) : E)) < 1 :=
-    fun k => hdiam k (t k.succ) (htle k) le_rfl
-  have hanti : ∀ k : Fin N, ((γ (t k.succ) : E)) ≠ -((γ (t k.castSucc) : E)) :=
-    fun k => ne_neg_of_dist_lt_one (norm_eq_of_mem_sphere _) (hdlast k)
-  have hseg : ∀ k : Fin N,
-      (γ.subpath (t k.castSucc) (t k.succ)).Homotopic
-        (chordPath (hanti k)) :=
-    fun k => subpath_homotopic_chordPath γ (t k.castSucc) (t k.succ) (htle k)
-      (fun u hu1 hu2 => hdiam k u hu1 hu2) (hanti k) (hdlast k)
-  have hb0 : b = γ (t 0) := by
-    rw [ht0]
-    exact γ.source.symm
-  have hb1 : b = γ (t (Fin.last N)) := by
-    rw [htlast]
-    exact γ.target.symm
-  set Γc : Path (γ (t 0)) (γ (t (Fin.last N))) :=
-    Path.concat (γ ∘ t) (fun k => chordPath (hanti k)) with hΓcdef
-  set Γb : Path b b := Γc.cast hb0 hb1 with hΓbdef
-  have hγΓb : γ.Homotopic Γb := by
-    have hsub : (Path.concat (γ ∘ t) (fun k =>
-        γ.subpath (t k.castSucc) (t k.succ))).Homotopic
-          (γ.subpath (t 0) (t (Fin.last N))) :=
-      Path.Homotopic.concat_subpath γ t
-    have hcc : (Path.concat (γ ∘ t) (fun k =>
-        γ.subpath (t k.castSucc) (t k.succ))).Homotopic Γc :=
-      Path.Homotopic.concat_hcomp (γ ∘ t)
-        (fun k => γ.subpath (t k.castSucc) (t k.succ))
-        (fun k => chordPath (hanti k)) hseg
-    have hΓsub : Γc.Homotopic (γ.subpath (t 0) (t (Fin.last N))) :=
-      hcc.symm.trans hsub
-    have hcast : Γb.Homotopic
-        ((γ.subpath (t 0) (t (Fin.last N))).cast hb0 hb1) :=
-      ⟨hΓsub.some.pathCast hb0 hb1⟩
-    have hsubcast_eq : (γ.subpath (t 0) (t (Fin.last N))).cast hb0 hb1 = γ := by
-      ext s
-      have hcoe : ((γ.subpath (t 0) (t (Fin.last N))).cast hb0 hb1) s =
-          γ (Set.Icc.convexComb (t 0) (t (Fin.last N)) s) := rfl
-      rw [hcoe]
-      have harg : Set.Icc.convexComb (t 0) (t (Fin.last N)) s = s := by
-        apply Subtype.ext
-        change ((Set.Icc.convexComb (t 0) (t (Fin.last N)) s : I) : ℝ) = (s : ℝ)
-        rw [ht0, htlast]
-        simp [Set.Icc.convexComb]
-      rw [harg]
-    rw [hsubcast_eq] at hcast
-    exact hcast.symm
-  -- The chord loop lies in finitely many planes through the origin, so it misses a point `v`.
-  set W : Fin N → Submodule ℝ E := fun k =>
-    Submodule.span ℝ ({((γ (t k.castSucc) : E)), ((γ (t k.succ) : E))} : Set E) with hWdef
-  have hWne : ∀ k : Fin N, W k ≠ ⊤ := fun k => span_pair_ne_top hE _ _
-  obtain ⟨w, hw⟩ := Submodule.exists_forall_notMem_of_forall_ne_top W hWne
-  have hw0 : w ≠ 0 := by
-    intro hwz
-    apply hw ⟨0, hNpos⟩
-    rw [hwz]
-    exact Submodule.zero_mem _
-  set v : Metric.sphere (0 : E) 1 := ⟨‖w‖⁻¹ • w, by
-    rw [Metric.mem_sphere, dist_eq_norm, sub_zero, norm_smul, norm_inv, norm_norm]
-    exact inv_mul_cancel₀ (norm_ne_zero_iff.mpr hw0)⟩ with hvdef
-  have hvE : (v : E) = ‖w‖⁻¹ • w := rfl
-  have hvW : ∀ k : Fin N, (v : E) ∉ W k := by
-    intro k hvk
-    apply hw k
-    have hweq : w = ‖w‖ • (v : E) := by
-      rw [hvE]
-      exact (smul_inv_smul₀ (norm_ne_zero_iff.mpr hw0) w).symm
-    rw [hweq]
-    exact Submodule.smul_mem _ _ hvk
-  have hmiss : ∀ s : I, Γb s ≠ v := by
-    intro s hs
-    have hval : Γb s = Γc s := rfl
-    rw [hval] at hs
-    have hrange := range_concat_subset (γ ∘ t)
-      (fun k => chordPath (hanti k)) (Set.mem_range_self s)
-    rcases hrange with hrange | hrange
-    · obtain ⟨k, hk⟩ := Set.mem_iUnion.mp hrange
-      obtain ⟨u, hu⟩ := hk
-      have hchordW : ((chordPath (hanti k) u : Metric.sphere (0 : E) 1) : E) ∈
-          W k := by
-        have hchordEq : ((chordPath (hanti k) u : Metric.sphere (0 : E) 1) : E) =
-            ‖(1 - (u : ℝ)) • ((γ (t k.castSucc) : E)) +
-              (u : ℝ) • ((γ (t k.succ) : E))‖⁻¹ •
-              ((1 - (u : ℝ)) • ((γ (t k.castSucc) : E)) +
-                (u : ℝ) • ((γ (t k.succ) : E))) := chordPath_val _ _
-        rw [hchordEq]
-        apply Submodule.smul_mem
-        apply Submodule.add_mem
-        · apply Submodule.smul_mem
-          exact Submodule.subset_span (Set.mem_insert _ _)
-        · apply Submodule.smul_mem
-          exact Submodule.subset_span (by simp)
-      apply hvW k
-      have hvEq : (v : E) =
-          ((chordPath (hanti k) u : Metric.sphere (0 : E) 1) : E) := by
-        rw [← hs, ← hu]
-      rw [hvEq]
-      exact hchordW
-    · have hs0 : Γc s = γ (t 0) := Set.mem_singleton_iff.mp hrange
-      apply hvW ⟨0, hNpos⟩
-      have hvEq : (v : E) = ((γ (t 0) : Metric.sphere (0 : E) 1) : E) := by
-        rw [← hs, hs0]
-      rw [hvEq]
-      exact Submodule.subset_span (Set.mem_insert _ _)
-  have hbv : b ≠ v := by
-    intro hbeq
-    apply hvW ⟨0, hNpos⟩
-    have hvEq : (v : E) = ((γ (t 0) : Metric.sphere (0 : E) 1) : E) := by
-      have h1 : (v : E) = (b : E) := by rw [← hbeq]
-      rw [h1]
-      exact congrArg Subtype.val hb0
-    rw [hvEq]
-    exact Submodule.subset_span (Set.mem_insert _ _)
-  -- In the sphere with `v` removed, which is simply connected, the chord loop is trivial.
-  exact hγΓb.trans (homotopic_of_forall_ne v Γb (Path.refl b) hmiss fun _ => hbv)
+    {b : sphere (0 : E) 1} (γ : Path b b) : γ.Homotopic (Path.refl b) := by
+  -- Cut the unit interval into finitely many pieces on each of which `γ` misses some point.
+  obtain ⟨t, ht0, htm, ⟨N, hN⟩, ht⟩ := exists_monotone_Icc_subset_open_cover_unitInterval
+    (c := fun u ↦ γ ⁻¹' {u}ᶜ) (fun _ ↦ isOpen_compl_singleton.preimage γ.continuous)
+    fun s _ ↦ Set.mem_iUnion.2 ⟨-γ s, ne_neg_of_mem_unit_sphere ℝ (γ s)⟩
+  -- Choose a point `v` that is not an endpoint of any piece.
+  obtain ⟨v, hv, -⟩ := (isPathConnected_compl_inter_compl_singleton hE b
+    (Set.countable_range (γ ∘ t))).nonempty
+  replace hv n : γ (t n) ≠ v := fun h ↦ hv ⟨n, h⟩
+  -- Replace the pieces one after the other by paths that miss `v`.
+  have key n : ∃ δ : Path (γ (t 0)) (γ (t n)),
+      (∀ s, δ s ≠ v) ∧ (γ.subpath (t 0) (t n)).Homotopic δ := by
+    induction n with
+    | zero => exact ⟨.refl _, fun _ ↦ hv 0, by rw [Path.subpath_self]⟩
+    | succ n ih =>
+      obtain ⟨δ, hδ, hγδ⟩ := ih
+      obtain ⟨u, hu⟩ := ht n
+      have hle := htm n.le_succ
+      have hγu s : γ.subpath (t n) (t (n + 1)) s ≠ u := by
+        obtain ⟨r, hr, hrs⟩ := (γ.range_subpath_of_le _ _ hle).subset (Set.mem_range_self s)
+        exact hrs ▸ hu hr
+      obtain ⟨ε, hε⟩ := (isPathConnected_compl_inter_compl_singleton hE u
+        (Set.countable_singleton v)).joinedIn _ ⟨hv n, hu ⟨le_rfl, hle⟩⟩
+          _ ⟨hv (n + 1), hu ⟨hle, le_rfl⟩⟩
+      refine ⟨δ.trans ε, fun s hs ↦ ?_, .trans
+        (.symm ⟨Path.Homotopy.subpathTransSubpath γ _ _ _⟩)
+        (hγδ.hcomp (homotopic_of_forall_ne _ _ hγu fun s ↦ (hε s).2))⟩
+      obtain ⟨r, hr⟩ | ⟨r, hr⟩ := (δ.trans_range ε).subset ⟨s, hs⟩
+      exacts [hδ r hr, (hε r).1 hr]
+  -- The new loop misses `v`, and the sphere with `v` removed is simply connected.
+  have hbv := hv 0
+  have h := key N
+  rw [ht0, hN N le_rfl, Path.subpath_zero_one] at h
+  rw [ht0, γ.source] at hbv
+  obtain ⟨δ, hδ, hγδ⟩ := h
+  exact (hγδ.pathCast γ.source.symm γ.target.symm).trans
+    (homotopic_of_forall_ne _ _ hδ fun _ ↦ hbv)
 
 /-- Let `E` be a real inner product space whose dimension `Module.rank ℝ E` is greater than two,
 possibly infinite. Then the unit sphere of `E` is simply connected. -/

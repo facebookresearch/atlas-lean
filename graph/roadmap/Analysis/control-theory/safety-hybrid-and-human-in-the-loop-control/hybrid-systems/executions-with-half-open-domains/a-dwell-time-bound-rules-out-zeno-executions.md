@@ -17,7 +17,9 @@ Without a uniform $\delta$ the conclusion fails: positive lengths $\tau'_i - \ta
 
 ## Background
 
-- [Zeno executions and finite-jump hypotheses](../remaining-clauses-of-zeno-executions-and-finite-jump-hypothe.md): the remaining clauses on Zeno executions, apart from this positive-dwell case
+- [Infinite and Zeno executions of a hybrid automaton](../infinite-and-zeno-executions.md): the same notion for automata with location invariants on closed intervals
+- [An execution is not Zeno exactly if it jumps finitely often in bounded time](../finitely-many-jumps-in-bounded-time.md)
+- [Safety over a finite horizon follows from the finite executions](../safety-over-a-finite-horizon.md)
 
 ## Sources
 

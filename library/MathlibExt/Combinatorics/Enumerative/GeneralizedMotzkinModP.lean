@@ -47,7 +47,7 @@ Iterating gives the product over all digits, including for the central trinomial
 * Joel A. Henningsen and Armin Straub, *Generalized Lucas congruences and linear p-schemes*,
   Advances in Applied Mathematics 141 (2022), Article 102409, 20 pp., Corollary 3.1,
   cited by Kohen for the digit-product congruence. https://doi.org/10.1016/j.aam.2022.102409
-* The block append laws generalize `res_mul_pow_add` and `res_pow_sub_one` from
+* The block append laws generalize the single-digit append law used in
   `MathlibExt.Combinatorics.Enumerative.A005717ZeroDensity`.
 -/
 

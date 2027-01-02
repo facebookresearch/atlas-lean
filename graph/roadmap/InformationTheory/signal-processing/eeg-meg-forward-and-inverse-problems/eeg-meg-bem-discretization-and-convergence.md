@@ -12,17 +12,44 @@ with a mesh-independent constant $C > 0$, implying convergence of the interface 
 
 ## Depends on
 
-- [Geselowitz boundary integral equations for piecewise-homogeneous conductors](geselowitz-boundary-integral-equations.md)
+- [Potential of a nested piecewise-homogeneous volume conductor](nested-piecewise-homogeneous-conductor-potential.md)
+- [Geselowitz boundary integral equation for the EEG potential](geselowitz-electric-boundary-integral-equation.md)
+- [Geselowitz formula for the magnetic field outside a piecewise-homogeneous conductor](geselowitz-magnetic-field-formula.md)
 - [Discrete EEG/MEG lead-field gain matrix and linear observation model](discrete-lead-field-operator-and-gain-matrix.md)
+
+- [Single and double layers of harmonic boundary data](../../../Analysis/potential-theory/green-s-identities-and-green-s-functions/single-and-double-layers-of-harmonic-data.md)
+- [Inf-sup condition](../../../Analysis/numerical-analysis/discretization-of-differential-equations/finite-element-methods/banach-ne-as-babu-ka-theorem/is-inf-sup.md)
+- [Solution of a coercive variational problem](../../../Analysis/numerical-analysis/discretization-of-differential-equations/finite-element-methods/c-a-s-lemma/variational-solution.md)
+- [Galerkin solution](../../../Analysis/numerical-analysis/discretization-of-differential-equations/finite-element-methods/c-a-s-lemma/galerkin-solution.md)
 
 ## Proof depends on
 
-- [Geselowitz boundary integral equations for piecewise-homogeneous conductors](geselowitz-boundary-integral-equations.md)
+- [Representation of a piecewise-harmonic function by its jumps across nested surfaces](piecewise-harmonic-representation-by-interface-jumps.md)
+- [Potential of a nested piecewise-homogeneous volume conductor](nested-piecewise-homogeneous-conductor-potential.md)
+- [Geselowitz formula for the magnetic field outside a piecewise-homogeneous conductor](geselowitz-magnetic-field-formula.md)
 - [Discrete EEG/MEG lead-field gain matrix and linear observation model](discrete-lead-field-operator-and-gain-matrix.md)
+- [Continuity of the single-layer potential and the jump of its normal derivative](single-layer-potential-continuity-and-normal-jump.md): the jump of the normal derivative of the single layer, used for the normal-current equations.
+- The representation of the normal derivative of a piecewise-harmonic function by its jumps (Kybic et al. 2005, Section II, Theorem 1, and Appendix A, Theorem 3), which has no page of its own.
+
+- [Existence and uniqueness of the quasistatic EEG potential up to reference](eeg-poisson-uniqueness-up-to-reference.md)
+- [Sobolev trace theorem on bounded C¹ domains](../../../Analysis/function-spaces/sobolev-spaces-and-variational-foundations/sobolev-trace-theorem.md)
+- [Divergence theorem on a bounded domain in ℝ³ with C¹ boundary](../../../Analysis/real-functions/multivariable-calculus/integration-in-several-variables/divergence-theorem-on-a-bounded-domain-with-c1-boundary.md)
+- [Variational solution satisfies the variational equation](../../../Analysis/numerical-analysis/discretization-of-differential-equations/finite-element-methods/c-a-s-lemma/variational-solution-spec.md)
+- [Variational solution is the unique solution](../../../Analysis/numerical-analysis/discretization-of-differential-equations/finite-element-methods/c-a-s-lemma/variational-solution-eq-of-forall.md)
+- [Stability bound for the variational solution](../../../Analysis/numerical-analysis/discretization-of-differential-equations/finite-element-methods/c-a-s-lemma/norm-variational-solution-le.md)
+- [Finite-dimensional subspaces are complete](../../../Topology/topological-modules/complete-of-finite-dimensional.md)
+- [Galerkin solution satisfies the Galerkin equations](../../../Analysis/numerical-analysis/discretization-of-differential-equations/finite-element-methods/c-a-s-lemma/galerkin-solution-spec.md)
+- [Galerkin solution is the unique solution of the Galerkin equations](../../../Analysis/numerical-analysis/discretization-of-differential-equations/finite-element-methods/c-a-s-lemma/galerkin-solution-eq-of-forall.md)
+- [Céa's lemma, infimum form](../../../Analysis/numerical-analysis/discretization-of-differential-equations/finite-element-methods/c-a-s-lemma/norm-sub-galerkin-solution-le-i-inf.md)
 
 ## Expansion
 
-Decompose into four sub-results: (1) Fredholm compactness and spectral-radius bound for the multi-compartment double-layer operator showing its $1$-eigenspace is spanned by constant functions; (2) coercivity / inf–sup stability of the symmetric single-, double-, and hypersingular-layer BEM bilinear form on $\dot{H}^{1/2}(\Gamma) \times H^{-1/2}(\Gamma)$ (Steinbach 2008, Chapters 10–12; Kybic et al. 2005, Section III); (3) Céa's lemma quasi-optimality on exact interfaces, and separately a Strang-type variational crime estimate when smooth interfaces are approximated by flat triangles; (4) conditioning behavior under high brain-to-skull conductivity ratios and isolated-skull-approach (ISA) preconditioning (Hämäläinen–Sarvas 1989).
+- The surface trace and dual spaces, the zero outer normal current condition and equivalence of the coupled boundary equations with the volume problem.
+- The normalized multi-compartment double-layer operator: compactness for the [Fredholm alternative](../../../Analysis/operator-theory/compact-and-fredholm/riesz-schauder-theory/fredholm-alternative.md), a spectral-radius bound and identification of the $1$-eigenspace with the constants.
+- Boundedness of the load and of the single-, double- and hypersingular-layer form, and coercivity after deflation (Steinbach 2008, Chapters 10–12; Kybic et al. 2005, Section III).
+- Vanishing best-approximation error in both trace norms on the exact interfaces, including the mesh regularity requirements, and continuity of the exterior magnetic lead fields in the potential trace.
+
+Separate extensions: a variational crime estimate for flat triangles, including a lift to the exact interfaces and the coercivity and consistency bounds for [Strang's first lemma](../../../Analysis/numerical-analysis/discretization-of-differential-equations/finite-element-methods/strang-s-lemma/strang-first-lemma-i-inf.md); conditioning at high brain-to-skull conductivity ratios with and without isolated-skull-approach (ISA) preconditioning (Hämäläinen–Sarvas 1989).
 
 ## Sources
 

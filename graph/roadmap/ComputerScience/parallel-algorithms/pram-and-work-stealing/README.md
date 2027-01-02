@@ -1,6 +1,7 @@
 # PRAM and work stealing
 
-- [The structural lemma for work-stealing deques](the-structural-lemma-for-work-stealing-deques.md)
+- [Linearized execution of the non-blocking work stealer](linearized-execution-of-the-non-blocking-work-stealer.md)
+- [Structural lemma of the non-blocking work stealer](structural-lemma-of-the-non-blocking-work-stealer.md)
 
 - [Time bound for randomized work stealing](time-bound-for-randomized-work-stealing.md)
 - [Parallel time on a common CRCW PRAM](common-crcw-parallel-time.md)
@@ -25,3 +26,4 @@
 - [Space bound for work-stealing schedules of fully strict computations](space-bound-for-work-stealing.md)
 - [Cache-miss upper bound for work stealing on nested-parallel computations](cache-complexity-of-randomized-work-stealing.md)
 - [Expected cache misses of randomized work stealing](expected-cache-misses-of-randomized-work-stealing.md)
+- [Upfal–Wigderson: simulating shared memory on a bounded-degree network](upfal-wigderson-shared-memory-simulation.md)

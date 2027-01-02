@@ -5,6 +5,7 @@ Logics for proving programs correct: Hoare logic for partial and total correctne
 - [Hoare-style program logics and verification conditions](hoare-style-program-logics-and-verification-conditions/README.md)
 - [Successful array-read credits](successful-array-read-credits/README.md)
 - [Interactive device state machines](interactive-device-state-machines.md)
+- [Interactive devices and their displays](interactive-devices/README.md)
 - [Interface correctness](interface-correctness.md)
 - [Decidable interface correctness criterion](decidable-interface-correctness-criterion.md)
 - [Mode confusion as mental-model divergence](mode-confusion-as-mental-model-divergence.md)
@@ -27,3 +28,5 @@ Logics for proving programs correct: Hoare logic for partial and total correctne
 - [Fault-domain membership on an enumerated state space](in-fault-domain-iff-card-le.md)
 - [LTLModel Checking Wanted](ltl-model-checking-wanted.md)
 - [Expected runtimes of probabilistic programs](probabilistic-program-runtime/README.md)
+- [State-to-state reachability by action matrices](deterministic-interface-reachability.md)
+- [Action-matrix products compute deterministic run endpoints](action-products-compute-run-endpoints.md)

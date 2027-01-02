@@ -156,22 +156,6 @@ private theorem search_iff {n : ℕ} {E T : Edges} (hw : WellFormed (n, E))
     rw [← hp] at hd
     exact within_walk p t (ENat.natCast_le_natCast.mp hd)
 
-private theorem stretch {V : Type} {G T : SimpleGraph V} {t : ℕ} (ht : 0 < t)
-    (h : ∀ u v, G.Adj u v → T.edist u v ≤ t) (u v : V) :
-    T.edist u v ≤ (t : ℕ∞) * G.edist u v := by
-  by_cases ht' : G.edist u v = ⊤
-  · rw [ht', ENat.mul_top (by exact_mod_cast ht.ne')]
-    exact le_top
-  obtain ⟨p, hp⟩ := exists_walk_of_edist_ne_top ht'
-  rw [← hp]
-  clear ht' hp
-  induction p with
-  | nil => simp
-  | @cons a b c ha p ih =>
-    refine (SimpleGraph.edist_triangle (v := b)).trans ?_
-    rw [Walk.length_cons, Nat.cast_add, Nat.cast_one, mul_add, mul_one, add_comm (_ * _)]
-    exact add_le_add (h a b ha) ih
-
 /-! ### Searching directly on framed bit strings -/
 
 /-- For one edge, try both orientations and invoke the shorter search `f` on the remaining
@@ -330,7 +314,7 @@ private theorem sound {t : ℕ} (ht : 0 < t) {p : Polynomial ℕ} {R : Verifier}
   rw [search_eq hy he, search_iff hw hT] at hdist
   simp only [treeTSpannerDec, hx, decide_eq_true_eq]
   refine ⟨hw, edgeGraph n T, ?_, isTree_iff_connected_and_card.mpr ⟨hconn, ?_⟩,
-    stretch ht hdist⟩
+    edist_le_mul_of_adj_le ht hdist⟩
   · intro u v ha
     have hle := hsub u v ha
     rw [Nat.cast_one, edist_le_one_iff_adj_or_eq] at hle

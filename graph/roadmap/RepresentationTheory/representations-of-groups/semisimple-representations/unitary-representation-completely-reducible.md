@@ -18,7 +18,7 @@ Kowalski proves this by taking orthogonal complements of subrepresentations, and
 theorem together with
 [Complex representations of a finite group admit a unitary structure](finite-group-unitary-structure.md)
 gives a second proof of Maschke's theorem over $\mathbb{C}$; see
-[Maschke's theorem](../../finite-group-representations/maschke-decomposition.md).
+[Maschke's theorem](../../finite-group-representations/maschke-s-theorem/maschke-decomposition.md).
 
 ## Sources
 

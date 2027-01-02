@@ -37,3 +37,4 @@ locally uniformly on $\Omega$ as $q\to\infty$.
 
 - Formal development at openai/math commit `3344da59`: [`ConstructionCap`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/ContinuumTransition/ConstructionCap.lean#L11-L30) and [`physical_kac_locally_uniform`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/ContinuumTransition/KacUniform.lean#L11-L35).
 - OpenAI, *A continuum temperature singularity for a radial pair potential* (24 September 2026), Section 3, Propositions 3.1–3.3, [paper](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-continuum-temperature-singularity-for-a-radial-pair-potential-September-24-2026/paper.pdf).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

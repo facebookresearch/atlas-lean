@@ -49,4 +49,4 @@ Tchetgen 2023, published edition: Theorem 2 with Equations 7–12, Assumption 7,
 
 ## Sources
 
-- O. Dukes, I. Shpitser, and E. J. Tchetgen Tchetgen, "Proximal mediation analysis", Biometrika (2023), <https://doi.org/10.1093/biomet/asad015>; accepted version in the journal's format <https://par.nsf.gov/servlets/purl/10428415>. Numbering of the published edition: Assumptions 1–7, Theorem 2 (alternative identification formulas, Equations 7–12, with Supplementary Assumptions A.1.1–A.1.2), Theorem 3 (influence function and efficiency bound) and Section 3.2 (multiply robust estimation). The arXiv preprint (2109.11904) numbers these differently.
+- O. Dukes, I. Shpitser, and E. J. Tchetgen Tchetgen, "Proximal mediation analysis", Biometrika (2023), <https://doi.org/10.1093/biomet/asad015>; accepted version in the journal's format. Numbering of the published edition: Assumptions 1–7, Theorem 2 (alternative identification formulas, Equations 7–12, with Supplementary Assumptions A.1.1–A.1.2), Theorem 3 (influence function and efficiency bound) and Section 3.2 (multiply robust estimation). The arXiv preprint (2109.11904) numbers these differently.

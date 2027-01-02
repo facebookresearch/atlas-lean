@@ -49,9 +49,9 @@ follows from Grey's theorem on the limit of the share $Z_n/(Z_n+Z_n')$ of
 one of two independent Galton–Watson processes with the same offspring law
 (Exercises 5.29 and 5.31, p. 170, and the comments on them, pp. 612–613).
 
-Other pages state these related results. The [Kesten–Stigum theorem](../galton-watson-process/kesten-stigum-theorem.md)
+Other pages state these related results. The [Kesten–Stigum theorem](../galton-watson-process/kesten-stigum-l-log-l-criterion.md)
 treats the normalisation $m^n$, and
-[Seneta–Heyde constants compared with the mean](seneta-heyde-constants-compared-with-the-mean.md)
+[Seneta–Heyde constants compared with the mean](limit-of-the-seneta-heyde-constants-relative-to-the-mean.md)
 records how $c_n$ compares with $m^n$.
 
 ## Sources

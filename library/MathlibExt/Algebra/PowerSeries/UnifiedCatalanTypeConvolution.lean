@@ -36,7 +36,7 @@ open PowerSeries
 
 @[expose] public section
 
-private lemma kampeDeFerietHermite_two_eq_sum_ite {A : Type*} [CommRing A] [Algebra ℝ A]
+private lemma kampeDeFerietHermite_two_eq_sum_ite {A : Type*} [Semiring A] [Algebra ℝ A]
     (n N : ℕ) (hN : n / 2 + 1 ≤ N) (x y : A) :
     kampeDeFerietHermite 2 n x y =
       ∑ r ∈ Finset.range N,
@@ -51,11 +51,11 @@ private lemma kampeDeFerietHermite_two_eq_sum_ite {A : Type*} [CommRing A] [Alge
   simp only [Finset.mem_filter, Finset.mem_range]
   omega
 
-private lemma kampeDeFerietHermite_two_one {A : Type*} [CommRing A] [Algebra ℝ A] (x y : A) :
+private lemma kampeDeFerietHermite_two_one {A : Type*} [Semiring A] [Algebra ℝ A] (x y : A) :
     kampeDeFerietHermite 2 1 x y = x := by
   simp [kampeDeFerietHermite]
 
-private lemma kampeDeFerietHermite_two_add_two {A : Type*} [CommRing A] [Algebra ℝ A]
+private lemma kampeDeFerietHermite_two_add_two {A : Type*} [CommSemiring A] [Algebra ℝ A]
     (n : ℕ) (x y : A) :
     kampeDeFerietHermite 2 (n + 2) x y =
       x * kampeDeFerietHermite 2 (n + 1) x y +

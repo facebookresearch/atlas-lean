@@ -69,28 +69,6 @@ private theorem wanted_S_sq_smul (p : ℕ) [Fact (Nat.Prime p)] :
       Fin.mk_zero, Fin.mk_one, Matrix.smul_apply, smul_eq_mul] <;>
     ring
 
--- Helper: diagonal power.
-private theorem wanted_diag_pow (p : ℕ) [Fact (Nat.Prime p)] (m : ℕ) :
-    (!![5, 0; 0, 5] : Matrix (Fin 2) (Fin 2) (ZMod p)) ^ m =
-    !![((5 : ZMod p) ^ m), 0; 0, ((5 : ZMod p) ^ m)] := by
-  induction m with
-  | zero =>
-    simp only [pow_zero]
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp only [Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-        Fin.mk_zero, Fin.mk_one, Matrix.one_apply_eq, Matrix.one_apply_ne,
-        pow_zero] <;>
-      rfl
-  | succ m ih =>
-    rw [pow_succ, ih]
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.of_apply,
-        Matrix.cons_val_zero, Matrix.cons_val_one, Fin.mk_zero, Fin.mk_one,
-        mul_one, mul_zero, add_zero, zero_add, pow_succ] <;>
-      ring
-
 -- Helper: S^(2m+1) explicit.
 private theorem wanted_S_odd_pow (p : ℕ) [Fact (Nat.Prime p)] (m : ℕ) :
     (!![0, 5; 1, 0] : Matrix (Fin 2) (Fin 2) (ZMod p)) ^ (2 * m + 1) =

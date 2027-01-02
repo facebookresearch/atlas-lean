@@ -48,20 +48,20 @@ public theorem shortIntervalDivisorCount_le_card_divisors (n : ℕ) (X Y : ℝ) 
     shortIntervalDivisorCount n X Y ≤ n.divisors.card :=
   Finset.card_filter_le _ _
 
--- Preserve the hypotheses of Proposition 4; the construction only needs ε ≤ θ.
-set_option linter.unusedVariables false in
 /-- **Arbitrarily large integers with a divisor in a short window.** Let $\theta$ and $\varepsilon$
-be real numbers with $0 < \theta < 1$ and $0 < \varepsilon < \theta$. Then for every natural
-number $N$ there is a natural number $n \ge N$ with at least one divisor $d$ satisfying
+be real numbers with $0 < \theta < 1$ and $\varepsilon < \theta$. Then for every natural number $N$
+there is a natural number $n \ge N$ with at least one divisor $d$ satisfying
 $n^\theta \le d \le n^\theta + n^{\theta - \varepsilon}$.
 
 This is the nontrivial form of the statement that a constant bounding the number of such divisors
 for all $n \ge 1$ is at least $1$; that weaker statement already follows from $n = 1$.
 
 Source: Patrick Letendre, *Divisors of an Integer in a Short Interval*, INTEGERS 26 (2026),
-Article A115, Proposition 4 (`integers-2026-A115-prop-4`). -/
+Article A115, Proposition 4 (`integers-2026-A115-prop-4`).
+The source assumes $\varepsilon > 0$; the case $\varepsilon \le 0$ (wider window) is derived
+here. -/
 public theorem exists_large_shortIntervalDivisorCount_pos {θ ε : ℝ} (hθ₀ : 0 < θ)
-    (hθ₁ : θ < 1) (hε₀ : 0 < ε) (hε : ε < θ) :
+    (hθ₁ : θ < 1) (hε : ε < θ) :
     ∀ N : ℕ, ∃ n ≥ N, 1 ≤ shortIntervalDivisorCount n ((n : ℝ) ^ θ) ((n : ℝ) ^ (θ - ε)) := by
   intro N
   let m := max 1 N

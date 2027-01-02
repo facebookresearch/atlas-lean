@@ -19,9 +19,9 @@ public import MathlibExt.NumberTheory.HurwitzQuaternionGreedy
 public import MathlibExt.NumberTheory.HurwitzGeometricProgressionFreeQuaternionGreedyNeNormPreimage
 public import MathlibExt.NumberTheory.HurwitzGeometricProgressionFreeCardHurwitzNormEq
 public import MathlibExt.NumberTheory.HurwitzNormCountAsymptotic
-public import MathlibExt.NumberTheory.HurwitzNormSqNotUnitMulSq
 public import MathlibExt.NumberTheory.HurwitzDisjointProgressions
 public import MathlibExt.NumberTheory.HurwitzGeometricProgressionFreeSSupUpperDensityHurwitzGpFreeBounds
+public import MathlibExt.NumberTheory.HurwitzNormSqNotUnitMulSq
 
 /-!
 # Avoiding 3-term geometric progressions in Hurwitz quaternions: wishlist
@@ -31,24 +31,9 @@ Gwyneth Moreland, Ajmain Yamin, and Sindy Xin Zhang, *Avoiding 3-Term Geometric 
 in Hurwitz Quaternions*, Journal of Integer Sequences 27 (2024), Article 24.7.7
 (arXiv:1807.07605).
 
-No new definition is introduced; the paper's notions are written inline (local notation),
-following Section 1, Section 2 and Section 5 of the paper:
-
-* `Q_Hur` is the set of quaternions in `ℍ[ℚ]` whose four coordinates are all in `ℤ` or all
-  in `ℤ + 1/2`; the norm `Nm` is `Quaternion.normSq`.
-* `S(N)` is the set of nonzero Hurwitz quaternions of norm at most `N`, and `S(G)` for
-  `G ⊆ ℕ` is the set of Hurwitz quaternions whose norm lies in `G`. The (upper, lower) density
-  of `A ⊆ Q_Hur` is the (lim sup, lim inf) limit of `|A ∩ S(N)| / |S(N)|`.
-* A 3-term geometric progression is a triple `(a, ar, ar²)` with `a, r ∈ Q_Hur ∖ {0}` and `r`
-  a non-unit, i.e. `Nm r ≠ 1`.
-* Rankin's greedy set `G₃*(ℕ₊)` is the set of positive integers all of whose `p`-adic
-  valuations have no digit `2` in base `3` (the paper's description via Brown and Gordon).
-* The quaternion greedy set `G₃*(Q_Hur ∖ {0})` adds Hurwitz quaternions by increasing norm
-  unless they complete a progression with smaller-norm members. Since `Nm r ≥ 2`, the new
-  element must be the third term; the set is therefore the unique `Gq` with
-  `q ∈ Gq ↔ q ∈ Q_Hur, q ≠ 0, and q ≠ a r²` for all `a, ar ∈ Gq` and non-unit `r ≠ 0`
-  (unique by strong induction on the norm). Statements about it take such a `Gq` as a
-  hypothesis.
+The remaining statement concerns the upper density of a union of norm intervals.
+Here `S(N)` consists of nonzero Hurwitz quaternions of norm at most `N`; the upper density
+uses the limsup of the proportions in `S(N)`.
 -/
 
 namespace MetaMathlibExt
@@ -80,45 +65,10 @@ set_option quotPrecheck false in
 local notation "GPFree" A:max => A ⊆ 𝐇 ∧ ∀ a ∈ 𝐇, ∀ r ∈ 𝐇, a ≠ 0 → r ≠ 0 →
   Quaternion.normSq r ≠ 1 → ¬ (a ∈ A ∧ a * r ∈ A ∧ a * r ^ 2 ∈ A)
 set_option quotPrecheck false in
-/-- Rankin's greedy set `G₃*(ℕ₊)`: positive integers whose prime valuations have no
-ternary digit `2`. -/
-local notation "𝐆ʳ" => Set.ofPred fun n : ℕ =>
-  0 < n ∧ ∀ p : ℕ, p.Prime → 2 ∉ Nat.digits 3 (n.factorization p)
-set_option quotPrecheck false in
 /-- `Gq` is the quaternion greedy set `G₃*(Q_Hur ∖ {0})`, pinned by its defining recursion. -/
 local notation "IsQuaternionGreedy" Gq:max => ∀ q : Quaternion ℚ, q ∈ Gq ↔
   (q ∈ 𝐇 ∧ q ≠ 0 ∧ ¬ ∃ a ∈ Gq, ∃ r ∈ 𝐇, r ≠ 0 ∧ Quaternion.normSq r ≠ 1 ∧
     a * r ∈ Gq ∧ q = a * r ^ 2)
-set_option quotPrecheck false in
-/-- `Q = U R²` for a unit `U ∈ Q_Hur` and some `R ∈ Q_Hur` of norm `r`. -/
-local notation "IsUnitMulSq" Q:max r:max => ∃ U ∈ 𝐇, Quaternion.normSq U = 1 ∧
-  ∃ R ∈ 𝐇, Quaternion.normSq R = ((r : ℕ) : ℚ) ∧ Q = U * R ^ 2
-
-/-- **Density of Hurwitz quaternions with norm in Rankin's greedy set.** A Hurwitz quaternion is a
-quaternion whose four rational coordinates are either all integers or all halves of odd integers;
-its norm is the sum of the squares of its coordinates. For a natural number $N$ let $S(N)$ be the
-set of nonzero Hurwitz quaternions of norm at most $N$. Let $G$ be the set of positive integers
-$n$ such that, for every prime $p$, the base-$3$ digits of the exponent $\nu_p(n)$ of $p$ in $n$
-include no $2$ (this is Rankin's greedy set of positive integers avoiding 3-term geometric
-progressions), and let $H_G$ be the set of Hurwitz quaternions whose norm lies in $G$. With
-$f(x) = \prod_{i \ge 0} \bigl(1 + x^{-3^i}\bigr)$, the ratio $|H_G \cap S(N)| / |S(N)|$ tends,
-as $N \to \infty$, to
-$$\frac{6}{\pi^2} \, f(4) \prod_{p > 2} \Bigl( f(p) - \frac{f(p^2)}{p} \Bigr),$$
-the product running over the odd primes $p$.
-
-The paper writes this constant as $(f(2^2)/\zeta(2)) \prod_{p > 2} (f(p) - f(p^2)/p)$, using
-$1/\zeta(2) = 6/\pi^2$, and gives its value as approximately $0.782643$.
-
-Source: Asada, Fang, Fourakis, Manski, McNew, Miller, Moreland, Yamin, and Zhang, *Avoiding
-3-Term Geometric Progressions in Hurwitz Quaternions*, J. Integer Seq. 27 (2024), Article
-24.7.7, Theorem 7 (restated as the unnumbered theorem of the introduction). -/
-public theorem_wanted density_hurwitz_norm_in_rankin_greedy :
-    Filter.Tendsto (fun N : ℕ => ρ (𝐒ᴳ 𝐆ʳ) N) Filter.atTop
-      (nhds ((∏' i : ℕ, (1 + 1 / (4 : ℝ) ^ (3 ^ i))) * (6 / Real.pi ^ 2) *
-        ∏' p : {p : ℕ // p.Prime ∧ 2 < p},
-          ((∏' i : ℕ, (1 + 1 / ((p : ℕ) : ℝ) ^ (3 ^ i))) -
-            (∏' i : ℕ, (1 + 1 / (((p : ℕ) : ℝ) ^ 2) ^ (3 ^ i))) / ((p : ℕ) : ℝ))))
-
 /-- **Upper density of Hurwitz quaternions with norms in a lacunary union of intervals.** Let
 $Q_{\mathrm{Hur}}$ be the set of Hurwitz quaternions, the rational quaternions whose four
 coordinates are all integers or all lie in $\mathbb{Z} + \tfrac12$, and let $\mathrm{Nm}(q)$ be

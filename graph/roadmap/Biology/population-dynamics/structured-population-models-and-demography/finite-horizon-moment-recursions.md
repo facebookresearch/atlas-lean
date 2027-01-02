@@ -1,7 +1,7 @@
 # Finite-horizon moment recursions for reproductive output
 
 An individual moves among
-$\tau \ge 1$ living and $\alpha \ge 1$ dead states, with transition matrix
+$\tau \in \mathbb{N}$ living and $\alpha \in \mathbb{N}$ dead states, with transition matrix
 
 $$P = \begin{pmatrix} U & 0 \\ M & I_\alpha \end{pmatrix},$$
 
@@ -57,4 +57,4 @@ integrable against each $\mu_j$ for $k \ge 1$, and $I_\tau - U$ is invertible.
 
 ## Sources
 
-- H. Caswell, "Beyond R0: demographic models for variability of lifetime reproductive output", PLoS ONE 6(6) (2011), e20809, section "Analysis", Proposition 1 and Eqs. (9)–(13), which are stated there for a life cycle with one absorbing state (death) and $t = 0, \dots, T - 1$ steps remaining before a terminal time $T$; the paper notes after Eq. (9) that the mean converges, and in the section "Discussion" that all the moments converge, as $t \to \infty$, to those of lifetime reward. S. F. van Daalen and H. Caswell, "Lifetime reproductive output: individual stochasticity, variance, and sensitivity analysis", Theoretical Ecology 10 (2017), 355–374, Theorem 1, the closed form, which is stated there for $\tau$ transient and $\alpha$ absorbing states. The recursions for $\alpha \ge 1$ dead states and for $k = 0$ are derived here.
+- H. Caswell, "Beyond R0: demographic models for variability of lifetime reproductive output", PLoS ONE 6(6) (2011), e20809, section "Analysis", Proposition 1 and Eqs. (9)–(13), which are stated there for a life cycle with one absorbing state (death) and $t = 0, \dots, T - 1$ steps remaining before a terminal time $T$; the paper notes after Eq. (9) that the mean converges, and in the section "Discussion" that all the moments converge, as $t \to \infty$, to those of lifetime reward. S. F. van Daalen and H. Caswell, "Lifetime reproductive output: individual stochasticity, variance, and sensitivity analysis", Theoretical Ecology 10 (2017), 355–374, Theorem 1, the closed form, which is stated there for $\tau$ transient and $\alpha$ absorbing states (not read; unverified). The recursions for arbitrary $\tau, \alpha \in \mathbb{N}$ (including $\tau = 0$ or $\alpha = 0$) and for $k = 0$ are derived here.

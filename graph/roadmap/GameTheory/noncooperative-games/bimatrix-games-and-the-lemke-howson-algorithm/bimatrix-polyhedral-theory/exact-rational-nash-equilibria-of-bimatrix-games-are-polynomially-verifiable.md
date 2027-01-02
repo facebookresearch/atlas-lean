@@ -10,7 +10,9 @@ Existence of a short equilibrium follows from vertex enumeration: equilibria of 
 
 - [Nash equilibrium of a bimatrix game](../is-bimatrix-nash.md)
 - [The class TFNP](../../../../TheoryOfComputation/complexity-classes/total-search-problems/tfnp.md)
-- [Explicit encoding and size of finite games](../../explicit-and-succinct-game-representations/explicit-encoding-and-size-of-finite-games.md)
+- [Explicit bimatrix game with rational payoffs](../../explicit-bimatrix.md)
+- [Size of an explicit bimatrix game](../../size-2.md)
+- [Binary size of a rational number](../../rat-bit-length.md)
 
 ## Proof depends on
 

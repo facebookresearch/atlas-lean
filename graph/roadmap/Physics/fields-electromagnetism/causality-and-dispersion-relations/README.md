@@ -6,7 +6,14 @@ Upper-half-plane analyticity of causal linear susceptibilities, Kramers–Kronig
 - [Kramers–Kronig dispersion relations](kramers-kronig-dispersion-relations.md)
 - [Optical theorem for time-harmonic wave scattering](optical-theorem-for-wave-scattering.md)
 - [Rayleigh scattering cross section of a small dielectric sphere](rayleigh-scattering-by-a-small-dielectric-sphere.md)
-- [Mie multipole scattering theory for a homogeneous dielectric sphere](mie-scattering-multipole-expansion-for-a-sphere.md)
+- [Order-one vector spherical waves](order-one-vector-spherical-waves.md)
+- [Angular orthogonality in the Mie expansion](angular-orthogonality-in-the-mie-expansion.md)
+- [Multipoles of a linearly polarized plane wave](multipoles-of-a-linearly-polarized-plane-wave.md)
+- [Mie coefficients from nonsingular matching](mie-coefficients-from-nonsingular-matching.md)
+- [Wronskian of the regular and singular Riccati–Bessel factors](riccati-bessel-wronskian.md)
+- [Nonvanishing of the Mie denominators for a passive sphere](passive-sphere-matching-denominators.md)
+- [Maxwell fields for a homogeneous sphere](maxwell-fields-for-a-homogeneous-sphere.md)
+- [Mie cross sections and the Rayleigh limit](mie-cross-sections-and-the-rayleigh-limit.md)
 
 ## Related topics
 

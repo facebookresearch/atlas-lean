@@ -21,10 +21,10 @@ The polynomials and $m$ are fixed for $A$. The pair $(b,c)$ is common to all the
 ## Proof depends on
 
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
-
-## Expansion
-
-The Diophantine representation alone does not supply intervals with the required widths. The remaining pages should isolate the signed-digit test for a zero coefficient (§3, Lemma 1), the conditions for a valid bounded tuple code (§4, Lemma 2), and the interval and width conditions for that code (§7, formula (32)).
+- [Multi-stack recognizable predicates are exactly the r.e. predicates](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable-iff-re-pred.md)
+- [Sparse witness polynomials for Diophantine representations](sparse-witness-polynomials.md)
+- [An interval test for sparse base expansions](sparse-base-digits-interval-test.md)
+- [A signed-digit test for a Diophantine zero](signed-digit-test-for-a-diophantine-zero.md)
 
 ## Sources
 

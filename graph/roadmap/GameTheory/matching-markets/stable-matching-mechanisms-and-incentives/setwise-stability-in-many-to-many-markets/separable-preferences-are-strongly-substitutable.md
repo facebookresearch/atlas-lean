@@ -1,6 +1,6 @@
 # Separable preferences are strongly substitutable
 
-Let an agent $a$ in a [many-to-many matching](../../many-to-many-stability/many-to-many-matching-pairwise-and-setwise-stability.md) market have a *separable* preference: for every set $S$ of potential partners and every $b$, $S \cup \{b\} \mathrel{P(a)} S \setminus \{b\}$ if and only if $\{b\} \mathrel{P(a)} \emptyset$, that is, $b$ is acceptable. Then $P(a)$ is [strongly substitutable](strongly-substitutable-preferences.md).
+Let an agent $a$ in a [finite many-to-many matching market](../../many-to-many-stability/many-to-many-matching/definitions/market.md) have a *separable* preference: for every set $S$ of potential partners and every $b$, $S \cup \{b\} \mathrel{P(a)} S \setminus \{b\}$ if and only if $\{b\} \mathrel{P(a)} \emptyset$, that is, $b$ is acceptable. Then $P(a)$ is [strongly substitutable](strongly-substitutable-preferences.md).
 
 ## Depends on
 

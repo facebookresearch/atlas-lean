@@ -18,15 +18,11 @@ $$E\int_0^{t_p} x^{\mathsf T}x\, dt \le \rho\, E\int_0^{t_p} v^{\mathsf T}v\, dt
 
 the worst-case energy ratio from environmental stimuli to phenotype deviation up to the present time $t_p$; $1/\rho$ measures environmental robustness of the phenotype.
 
-**Proposition 3 (joint criterion).** If there is $P \succ 0$ with
+**Proposition 3 (joint criterion).** The certificate uses $\rho>0$, and only the minimum claim assumes feasibility and $B\ne 0$. If there is $P \succ 0$ with
 
 $$A^{\mathsf T}P + PA + \sum_{l=1}^L A_l^{\mathsf T}PA_l + I + \tfrac1\rho PBB^{\mathsf T}P \preceq 0,$$
 
 then the network tolerates the genetic fluctuations and attenuates environmental stimuli to level $\rho$. The best certified level is $\rho_0 = \min \rho$ subject to this inequality, which by a Schur complement is a linear matrix inequality in $(P, \rho)$.
-
-## Proof depends on
-
-- [Itô's formula](../../../../../Probability/stochastic-calculus/it-s-formula/ito-formula.md)
 
 ## Expansion
 

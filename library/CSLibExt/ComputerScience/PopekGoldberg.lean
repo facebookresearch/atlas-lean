@@ -2796,9 +2796,6 @@ private theorem pgb_sens4_gap_supexec (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
     (encodePSW : PSW q → Fin w) (decodePSW : Fin w → PSW q)
     (entryPSW : PSW q)
     (cA cR cFlag cWin : Fin q)
-    (hDistinct : cFlag.val ≠ 0 ∧ cFlag.val ≠ 1 ∧ cWin.val ≠ 0 ∧
-      cWin.val ≠ 1 ∧ cFlag ≠ cWin ∧ cFlag ≠ cA ∧ cFlag ≠ cR ∧
-      cWin ≠ cA ∧ cWin ≠ cR)
     (allocator : List Instr) (encodeReloc : RelocBounds q → Fin w)
     (hAllocSpec : allocator ≠ [] ∧ cA.val ≠ 0 ∧ cA.val ≠ 1 ∧
       (∀ (s : MachineState q w),
@@ -2827,11 +2824,6 @@ private theorem pgb_sens4_gap_supexec (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
           ⟨Function.update s.store cR (encodePSW p), s.psw⟩).store =
           Function.update s.store cR (encodePSW p))
     (hEntryMode : entryPSW.mode = .supervisor)
-    (hEntryLand : (∀ p, decodePSW (encodePSW p) = p) →
-      ∀ (i : Instr) (s : MachineState q w),
-        s.store ⟨1, by omega⟩ = encodePSW entryPSW →
-        TrapsAt q w hq Instr step encodePSW decodePSW i s →
-        (step i s).psw = entryPSW)
     (cS : Fin q)
     (sWin wWin wR wFlag wA copyBefore copyAfter : Instr → List Instr)
     (hCompR : (cA = cR → ∀ (i : Instr),
@@ -2905,141 +2897,24 @@ private theorem pgb_sens4_gap_supexec (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
         (RunSeq Instr step (wA i) s).psw.mode = .supervisor ∧
         ProperPrefixesSupervisor Instr step (wA i) s)
     (classify : Instr → Bool)
-    (dA dWin dR dFlag copyDispBefore copyDispAfter : List Instr)
-    (hCompD : copyDispBefore = dA ++ dWin ∧ copyDispAfter = dR ++ dFlag)
-    (hDA : dA ≠ [] ∧
-      ∀ (s : MachineState q w),
-        s.psw.mode = .supervisor →
-        s.psw.rel = entryPSW.rel →
-        (RunSeq Instr step dA s).store cA =
-          (fun _ : List (Fin w) => encodeReloc entryPSW.rel)
-            ([cFlag, cWin].map s.store) ∧
-        (∀ (c : Fin q), c ≠ cA →
-          (RunSeq Instr step dA s).store c = s.store c) ∧
-        (RunSeq Instr step dA s).psw.rel = s.psw.rel ∧
-        (RunSeq Instr step dA s).psw.mode = .supervisor ∧
-        ProperPrefixesSupervisor Instr step dA s)
-    (hDWin : dWin ≠ [] ∧
-      ∀ (s : MachineState q w),
-        s.psw.mode = .supervisor →
-        s.psw.rel = entryPSW.rel →
-        (RunSeq Instr step dWin s).store cWin =
-          (fun words : List (Fin w) => (emuTrap q w hq encodePSW decodePSW
-            (rebuildGuest q w hw hq decodePSW words)).store ⟨0, by omega⟩)
-            ([cFlag, cWin].map s.store) ∧
-        (∀ (c : Fin q), c ≠ cWin →
-          (RunSeq Instr step dWin s).store c = s.store c) ∧
-        (RunSeq Instr step dWin s).psw.rel = s.psw.rel ∧
-        (RunSeq Instr step dWin s).psw.mode = .supervisor ∧
-        ProperPrefixesSupervisor Instr step dWin s)
-    (hDR : dR ≠ [] ∧
-      ∀ (s : MachineState q w),
-        s.psw.mode = .supervisor →
-        s.psw.rel = entryPSW.rel →
-        (RunSeq Instr step dR s).store cR =
-          (fun words : List (Fin w) =>
-            let g := emuTrap q w hq encodePSW decodePSW (rebuildGuest q w hw hq decodePSW words)
-            encodePSW ⟨.user, g.psw.pc, ⟨cWin, g.psw.rel.bound⟩⟩)
-            ([cFlag, cWin].map s.store) ∧
-        (∀ (c : Fin q), c ≠ cR →
-          (RunSeq Instr step dR s).store c = s.store c) ∧
-        (RunSeq Instr step dR s).psw.rel = s.psw.rel ∧
-        (RunSeq Instr step dR s).psw.mode = .supervisor ∧
-        ProperPrefixesSupervisor Instr step dR s)
-    (hDFlag : dFlag ≠ [] ∧
-      ∀ (s : MachineState q w),
-        s.psw.mode = .supervisor →
-        s.psw.rel = entryPSW.rel →
-        (RunSeq Instr step dFlag s).store cFlag =
-          (fun words : List (Fin w) => encodePSW (emuTrap q w hq encodePSW
-            decodePSW (rebuildGuest q w hw hq decodePSW words)).psw)
-            ([cFlag, cWin].map s.store) ∧
-        (∀ (c : Fin q), c ≠ cFlag →
-          (RunSeq Instr step dFlag s).store c = s.store c) ∧
-        (RunSeq Instr step dFlag s).psw.rel = s.psw.rel ∧
-        (RunSeq Instr step dFlag s).psw.mode = .supervisor ∧
-        ProperPrefixesSupervisor Instr step dFlag s)
-    (hCodec : ∀ p, decodePSW (encodePSW p) = p)
+    (copyDispBefore copyDispAfter : List Instr)
+    (hDispEntry : DispatcherTrapEntry q w hq Instr step encodePSW decodePSW entryPSW
+      (mkControl Instr classify copyBefore copyAfter copyDispBefore
+        copyDispAfter allocator retSeq))
     : SupervisorExecution q w hq Instr step encodePSW decodePSW entryPSW
         (mkControl Instr classify copyBefore copyAfter copyDispBefore
           copyDispAfter allocator retSeq) := by
-  have hAppend := runSeq_append (q := q) Instr step
   have hAllProp := properPrefixesSupervisor_of_all (q := q) Instr step
   have hComp := properPrefixesSupervisor_append (q := q) Instr step
   unfold SupervisorExecution
-  intro _ i s h1 hTrapS
-  have hLand : (step i s).psw = entryPSW := hEntryLand hCodec i s h1 hTrapS
+  intro hCodec i s h1 hTrapS
+  obtain ⟨_, _, hEntry⟩ := hDispEntry hCodec
+  obtain ⟨hLand, _, hDispProp, _⟩ := hEntry i s h1 hTrapS
   set s1 : MachineState q w := step i s
-  set s2 : MachineState q w := RunSeq Instr step dA s1
-  set s3 : MachineState q w := RunSeq Instr step dWin s2
-  set s4 : MachineState q w := RunSeq Instr step allocator s3
-  set s5 : MachineState q w := RunSeq Instr step dR s4
-  set s6 : MachineState q w := RunSeq Instr step dFlag s5
   have hS1Mode : s1.psw.mode = .supervisor := by
     rw [hLand]
     exact hEntryMode
   have hS1Rel : s1.psw.rel = entryPSW.rel := by rw [hLand]
-  have hWinA : cWin ≠ cA := hDistinct.2.2.2.2.2.2.2.1
-  have hAWin : cA ≠ cWin := Ne.symm hWinA
-  obtain ⟨hDAout, _, hDArel, hDAmode, hDAprop⟩ :=
-    hDA.2 s1 hS1Mode hS1Rel
-  have hS2Mode : s2.psw.mode = .supervisor := hDAmode
-  have hS2Rel : s2.psw.rel = entryPSW.rel := hDArel.trans hS1Rel
-  have hS2A : s2.store cA = encodeReloc entryPSW.rel := hDAout
-  obtain ⟨_, hDWinFrame, _, hDWinMode, hDWinProp⟩ :=
-    hDWin.2 s2 hS2Mode hS2Rel
-  have hS3Mode : s3.psw.mode = .supervisor := hDWinMode
-  have hS3A : s3.store cA = encodeReloc entryPSW.rel :=
-    (hDWinFrame cA hAWin).trans hS2A
-  have hU3 : Function.update s3.store cA (encodeReloc entryPSW.rel) =
-      s3.store := by
-    rw [← hS3A]
-    exact Function.update_eq_self cA s3.store
-  have hS3fold : ⟨Function.update s3.store cA (encodeReloc entryPSW.rel),
-      s3.psw⟩ = s3 := by
-    calc ⟨Function.update s3.store cA (encodeReloc entryPSW.rel), s3.psw⟩
-        = ⟨s3.store, s3.psw⟩ := by rw [hU3]
-      _ = s3 := rfl
-  have hAlloc := hAllocSpec.2.2.2.2 entryPSW.rel s3 hS3Mode
-  rw [hS3fold] at hAlloc
-  obtain ⟨hS4Rel, hS4Mode, _⟩ := hAlloc
-  obtain ⟨_, _, hDRrel, hDRmode, hDRprop⟩ :=
-    hDR.2 s4 hS4Mode hS4Rel
-  have hS5Mode : s5.psw.mode = .supervisor := hDRmode
-  have hS5Rel : s5.psw.rel = entryPSW.rel := hDRrel.trans hS4Rel
-  obtain ⟨_, _, _, hDFlagMode, hDFlagProp⟩ :=
-    hDFlag.2 s5 hS5Mode hS5Rel
-  have hS6Mode : s6.psw.mode = .supervisor := hDFlagMode
-  have hDisp : mkDispatcher Instr copyDispBefore copyDispAfter allocator
-      retSeq = dA ++ (dWin ++ (allocator ++ (dR ++ (dFlag ++ retSeq)))) := by
-    unfold mkDispatcher
-    rw [hCompD.1, hCompD.2]
-    simp only [List.append_assoc]
-  have hAllocProp : ProperPrefixesSupervisor Instr step allocator s3 :=
-    hAllProp allocator s3 (hAllocSpec.2.2.2.1 s3 hS3Mode)
-  have hRetProp : ProperPrefixesSupervisor Instr step retSeq s6 :=
-    hRetSpec.2.2.2.1 s6 hS6Mode
-  have hProp5 : ProperPrefixesSupervisor Instr step (dFlag ++ retSeq) s5 :=
-    hComp dFlag retSeq s5 hDFlagProp hS6Mode hRetProp
-  have hProp4 : ProperPrefixesSupervisor Instr step (dR ++ (dFlag ++ retSeq)) s4 :=
-    hComp dR (dFlag ++ retSeq) s4 hDRprop hS5Mode hProp5
-  have hProp3 : ProperPrefixesSupervisor Instr step
-      (allocator ++ (dR ++ (dFlag ++ retSeq))) s3 :=
-    hComp allocator (dR ++ (dFlag ++ retSeq)) s3 hAllocProp hS4Mode hProp4
-  have hProp2 : ProperPrefixesSupervisor Instr step
-      (dWin ++ (allocator ++ (dR ++ (dFlag ++ retSeq)))) s2 :=
-    hComp dWin (allocator ++ (dR ++ (dFlag ++ retSeq))) s2 hDWinProp hS3Mode hProp3
-  have hProp1 : ProperPrefixesSupervisor Instr step
-      (dA ++ (dWin ++ (allocator ++ (dR ++ (dFlag ++ retSeq))))) s1 :=
-    hComp dA (dWin ++ (allocator ++ (dR ++ (dFlag ++ retSeq)))) s1 hDAprop hS2Mode
-      hProp2
-  have hDispProp : ProperPrefixesSupervisor Instr step
-      (mkControl Instr classify copyBefore copyAfter copyDispBefore
-        copyDispAfter allocator retSeq).dispatcher s1 := by
-    show ProperPrefixesSupervisor Instr step
-      (mkDispatcher Instr copyDispBefore copyDispAfter allocator retSeq) s1
-    rw [hDisp]
-    exact hProp1
   have hAllocAll : AllPrefixesSupervisor Instr step
       (mkControl Instr classify copyBefore copyAfter copyDispBefore
         copyDispAfter allocator retSeq).allocator s1 :=
@@ -3269,11 +3144,6 @@ private theorem gapSensitive (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
           ⟨Function.update s.store cR (encodePSW p), s.psw⟩).store =
           Function.update s.store cR (encodePSW p))
     (hEntryMode : entryPSW.mode = .supervisor)
-    (hEntryLand : (∀ p, decodePSW (encodePSW p) = p) →
-      ∀ (i : Instr) (s : MachineState q w),
-        s.store ⟨1, by omega⟩ = encodePSW entryPSW →
-        TrapsAt q w hq Instr step encodePSW decodePSW i s →
-        (step i s).psw = entryPSW)
     (cS : Fin q)
     (hScratchDistinct : cS.val ≠ 0 ∧ cS.val ≠ 1 ∧ cS ≠ cFlag ∧
       cS ≠ cWin ∧ cS ≠ cR)
@@ -3351,60 +3221,10 @@ private theorem gapSensitive (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
     (classify : Instr → Bool)
     (hClassifySens : ∀ (i : Instr),
       ¬Innocuous q w hq hw Instr step MemTrap i → classify i = true)
-    (dA dWin dR dFlag copyDispBefore copyDispAfter : List Instr)
-    (hCompD : copyDispBefore = dA ++ dWin ∧ copyDispAfter = dR ++ dFlag)
-    (hDA : dA ≠ [] ∧
-      ∀ (s : MachineState q w),
-        s.psw.mode = .supervisor →
-        s.psw.rel = entryPSW.rel →
-        (RunSeq Instr step dA s).store cA =
-          (fun _ : List (Fin w) => encodeReloc entryPSW.rel)
-            ([cFlag, cWin].map s.store) ∧
-        (∀ (c : Fin q), c ≠ cA →
-          (RunSeq Instr step dA s).store c = s.store c) ∧
-        (RunSeq Instr step dA s).psw.rel = s.psw.rel ∧
-        (RunSeq Instr step dA s).psw.mode = .supervisor ∧
-        ProperPrefixesSupervisor Instr step dA s)
-    (hDWin : dWin ≠ [] ∧
-      ∀ (s : MachineState q w),
-        s.psw.mode = .supervisor →
-        s.psw.rel = entryPSW.rel →
-        (RunSeq Instr step dWin s).store cWin =
-          (fun words : List (Fin w) => (emuTrap q w hq encodePSW decodePSW
-            (rebuildGuest q w hw hq decodePSW words)).store ⟨0, by omega⟩)
-            ([cFlag, cWin].map s.store) ∧
-        (∀ (c : Fin q), c ≠ cWin →
-          (RunSeq Instr step dWin s).store c = s.store c) ∧
-        (RunSeq Instr step dWin s).psw.rel = s.psw.rel ∧
-        (RunSeq Instr step dWin s).psw.mode = .supervisor ∧
-        ProperPrefixesSupervisor Instr step dWin s)
-    (hDR : dR ≠ [] ∧
-      ∀ (s : MachineState q w),
-        s.psw.mode = .supervisor →
-        s.psw.rel = entryPSW.rel →
-        (RunSeq Instr step dR s).store cR =
-          (fun words : List (Fin w) =>
-            let g := emuTrap q w hq encodePSW decodePSW (rebuildGuest q w hw hq decodePSW words)
-            encodePSW ⟨.user, g.psw.pc, ⟨cWin, g.psw.rel.bound⟩⟩)
-            ([cFlag, cWin].map s.store) ∧
-        (∀ (c : Fin q), c ≠ cR →
-          (RunSeq Instr step dR s).store c = s.store c) ∧
-        (RunSeq Instr step dR s).psw.rel = s.psw.rel ∧
-        (RunSeq Instr step dR s).psw.mode = .supervisor ∧
-        ProperPrefixesSupervisor Instr step dR s)
-    (hDFlag : dFlag ≠ [] ∧
-      ∀ (s : MachineState q w),
-        s.psw.mode = .supervisor →
-        s.psw.rel = entryPSW.rel →
-        (RunSeq Instr step dFlag s).store cFlag =
-          (fun words : List (Fin w) => encodePSW (emuTrap q w hq encodePSW
-            decodePSW (rebuildGuest q w hw hq decodePSW words)).psw)
-            ([cFlag, cWin].map s.store) ∧
-        (∀ (c : Fin q), c ≠ cFlag →
-          (RunSeq Instr step dFlag s).store c = s.store c) ∧
-        (RunSeq Instr step dFlag s).psw.rel = s.psw.rel ∧
-        (RunSeq Instr step dFlag s).psw.mode = .supervisor ∧
-        ProperPrefixesSupervisor Instr step dFlag s)
+    (copyDispBefore copyDispAfter : List Instr)
+    (hDispEntry : DispatcherTrapEntry q w hq Instr step encodePSW decodePSW entryPSW
+      (mkControl Instr classify copyBefore copyAfter copyDispBefore
+        copyDispAfter allocator retSeq))
     (hCodec : ∀ p, decodePSW (encodePSW p) = p)
     (hTrap : TrapCellDiscipline q w hq hw Instr step MemTrap encodePSW decodePSW)
     (hSensSubsetPriv : ∀ (i : Instr),
@@ -3436,11 +3256,14 @@ private theorem gapSensitive (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
         (mkControl Instr classify copyBefore copyAfter copyDispBefore
           copyDispAfter allocator retSeq) := by
   refine ⟨?_, ?_, ?_⟩
-  · exact pgb_sens4_gap_commute q w hq hw hRoom Instr step MemTrap encodePSW decodePSW entryPSW cA
+  · refine pgb_sens4_gap_commute q w hq hw hRoom Instr step MemTrap encodePSW decodePSW entryPSW cA
       cR cFlag cWin hCells hDistinct allocator encodeReloc hAllocSpec retSeq hRetSpec hEntryMode
-      hEntryLand cS hScratchDistinct sWin wWin wR wFlag wA
+      ?_ cS hScratchDistinct sWin wWin wR wFlag wA
       copyBefore copyAfter hCompR hSWin hWWin hWR hWFlag hWA classify hClassifySens
       hCodec hTrap hSensSubsetPriv
+    intro hc i s h1 ht
+    obtain ⟨_, _, hEntry⟩ := hDispEntry hc
+    exact (hEntry i s h1 ht).1
   · refine ⟨hAllocSpec.1, fun i hSens s hMode => ?_⟩
     have hNotInn : ¬Innocuous q w hq hw Instr step MemTrap i :=
       fun h => h (Or.inl hSens)
@@ -3462,10 +3285,9 @@ private theorem gapSensitive (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
         rfl rfl hMemSup hMem
       exact ⟨hTrapU, [i] ++ copyBefore i, copyAfter i ++ retSeq, hRout⟩
   · exact pgb_sens4_gap_supexec q w hq hw Instr step encodePSW decodePSW entryPSW cA
-      cR cFlag cWin hDistinct allocator encodeReloc hAllocSpec retSeq hRetSpec hEntryMode
-      hEntryLand cS sWin wWin wR wFlag wA
-      copyBefore copyAfter hCompR hSWin hWWin hWR hWFlag hWA classify dA dWin dR
-      dFlag copyDispBefore copyDispAfter hCompD hDA hDWin hDR hDFlag hCodec
+      cR cFlag cWin allocator encodeReloc hAllocSpec retSeq hRetSpec hEntryMode
+      cS sWin wWin wR wFlag wA copyBefore copyAfter hCompR hSWin hWWin hWR hWFlag hWA
+      classify copyDispBefore copyDispAfter hDispEntry
 
 /-- Restricted sufficiency construction: when sensitive instructions are
 privileged, the PSW codec is lawful (`hCodec`), every memory trap has the
@@ -3656,10 +3478,10 @@ theorem popek_goldberg_window_construction (q w : Nat) (hq : 2 ≤ q) (hw : 0 < 
   obtain ⟨hCommSens, hResCtrl, hSupExec⟩ :=
     gapSensitive q w hq hw hRoom Instr step MemTrap encodePSW decodePSW entryPSW cA cR cFlag cWin
       hCells hDistinct allocator encodeReloc ⟨hAllocNe, hcA0, hcA1, hAllocPre, hAllocBody⟩ retSeq
-      ⟨hRetNe, hcR0, hcR1, hRetPre, hRetBody⟩ hEntryMode hEntryLand cS
+      ⟨hRetNe, hcR0, hcR1, hRetPre, hRetBody⟩ hEntryMode cS
       hScratchDistinct sWin wWin wR wFlag wA copyBefore copyAfter hCompR hSWin hWWin hWR
-      hWFlag hWA classify hClassifySens dA dWin dR dFlag copyDispBefore copyDispAfter hCompD hDA
-      hDWin hDR hDFlag hCodec hTrap hSensSubsetPriv
+      hWFlag hWA classify hClassifySens copyDispBefore copyDispAfter hDispEntry
+      hCodec hTrap hSensSubsetPriv
   have h1F : (⟨1, by omega⟩ : Fin q) ≠ cFlag :=
     Fin.ne_of_val_ne (Ne.symm hFlag1)
   have h1W : (⟨1, by omega⟩ : Fin q) ≠ cWin :=

@@ -10,8 +10,9 @@ module
 
 public import Mathlib.RingTheory.PowerSeries.Exp
 public import MathlibExt.Combinatorics.AssociatedStirlingEulerian
+public import Mathlib.GroupTheory.Perm.ViaEmbedding
+import Mathlib.Data.Nat.Choose.Cast
 import Mathlib.RingTheory.PowerSeries.Log
-import Mathlib.GroupTheory.Perm.ViaEmbedding
 
 /-!
 # Excedance generating functions with a prescribed number of cycles
@@ -43,8 +44,10 @@ private noncomputable def cycleEGF {R : Type*} [CommRing R] [Algebra ℚ R] (x :
     PowerSeries R :=
   permExcedanceCycleEGF (fun n σ => 0 < n ∧ ∀ i j, σ.SameCycle i j) x 1
 
-/-- Total excedance weight of the circular permutations of `n` points. -/
-private noncomputable def cycWeightSum {R : Type*} [CommRing R] (x : R) (n : ℕ) : R :=
+/-- For $x$ in a semiring and $n$ a natural number, the sum of $x^{e(σ)}$ over permutations
+of $\{0,\ldots,n-1\}$ consisting of a single cycle, where $e(σ)$ counts points $i$ with
+$σ(i)>i$. The sum is empty if $n=0$. -/
+@[expose] public noncomputable def cycWeightSum {R : Type*} [Semiring R] (x : R) (n : ℕ) : R :=
   ∑ σ ∈ Finset.univ.filter
     (fun σ : Equiv.Perm (Fin n) => 0 < n ∧ ∀ i j, σ.SameCycle i j),
     x ^ excedanceCount n σ
@@ -110,226 +113,15 @@ private theorem permEGF_zeroCycles {R : Type*} [CommRing R] [Algebra ℚ R]
     rw [Finset.card_eq_zero.mp hcard]
     simp
 
--- Working with the orbit rather than the support also accounts for fixed points.
-/-- The cycle of `x` under `p`, including `x` even when it is fixed. -/
-public noncomputable def orbitFinset {α : Type*} [Fintype α] (p : Equiv.Perm α) (x : α) :
-    Finset α := by
-  classical
-  exact Finset.univ.filter (p.SameCycle x)
-
-/-- An element belongs to the orbit finset exactly when it is in the same cycle. -/
-public theorem mem_orbitFinset {α : Type*} [Fintype α] {p : Equiv.Perm α} {x y : α} :
-    y ∈ orbitFinset p x ↔ p.SameCycle x y := by
-  classical
-  simp [orbitFinset]
-
-private theorem orbitFinset_map {α β : Type*} [Fintype α] [Fintype β]
-    (e : α ↪ β) (p : Equiv.Perm α) (q : Equiv.Perm β) (he : ∀ x, e (p x) = q (e x))
-    (x : α) :
-    (orbitFinset p x).map e = orbitFinset q (e x) := by
-  have hpow (k : ℕ) (y : α) : e ((p ^ k) y) = (q ^ k) (e y) := by
-    induction k with
-    | zero => simp
-    | succ k ih => simp only [pow_succ', Equiv.Perm.mul_apply, he, ih]
-  ext y
-  simp only [Finset.mem_map, mem_orbitFinset]
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    obtain ⟨k, hk⟩ := hz.exists_nat_pow_eq
-    exact ⟨(k : ℤ), by rw [zpow_natCast, ← hpow, hk]⟩
-  · intro hy
-    obtain ⟨k, hk⟩ := hy.exists_nat_pow_eq
-    exact ⟨(p ^ k) x, ⟨(k : ℤ), by rw [zpow_natCast]⟩, (hpow k x).trans hk⟩
-
-private noncomputable def blockLabel {n : ℕ} (p : Equiv.Perm (Fin (n + 1))) :
-    Finset (Fin n) := by
-  classical
-  exact Finset.univ.filter fun x => p.SameCycle (Fin.last n) x.castSucc
-
 private theorem markedBlock_label {n : ℕ} (p : Equiv.Perm (Fin (n + 1))) :
-    insert (Fin.last n) ((blockLabel p).map Fin.castSuccEmb) =
+    insert (Fin.last n) ((lastCycleLabel p).map Fin.castSuccEmb) =
       orbitFinset p (Fin.last n) := by
   ext x
   refine Fin.lastCases ?_ (fun y => ?_) x
   · exact iff_of_true (Finset.mem_insert_self _ _)
       (mem_orbitFinset.mpr (Equiv.Perm.SameCycle.refl _ _))
   · classical
-    simp [blockLabel, mem_orbitFinset, Fin.castSucc_ne_last]
-
--- Increasing relabeling preserves comparisons, and each block acts trivially on the other.
-/-- Combine permutations on a set and its complement by relabelling each in increasing order. -/
-public noncomputable def spliceBlocks {N a b : ℕ} (s : Finset (Fin N))
-    (ha : s.card = a) (hb : sᶜ.card = b) (p : Equiv.Perm (Fin a))
-    (q : Equiv.Perm (Fin b)) : Equiv.Perm (Fin N) :=
-  p.viaEmbedding (s.orderEmbOfFin ha).toEmbedding *
-    q.viaEmbedding (sᶜ.orderEmbOfFin hb).toEmbedding
-
-private theorem spliceBlocks_left {N a b : ℕ} (s : Finset (Fin N))
-    (ha : s.card = a) (hb : sᶜ.card = b) (p : Equiv.Perm (Fin a))
-    (q : Equiv.Perm (Fin b)) (x : Fin a) :
-    spliceBlocks s ha hb p q (s.orderEmbOfFin ha x) = s.orderEmbOfFin ha (p x) := by
-  have hx : s.orderEmbOfFin ha x ∉
-      Set.range (sᶜ.orderEmbOfFin hb).toEmbedding := by
-    change s.orderEmbOfFin ha x ∉ Set.range (sᶜ.orderEmbOfFin hb)
-    simp [Finset.orderEmbOfFin_mem]
-  rw [spliceBlocks, Equiv.Perm.mul_apply, Equiv.Perm.viaEmbedding_apply_of_notMem _ _ _ hx]
-  exact Equiv.Perm.viaEmbedding_apply _ _ _
-
-private theorem spliceBlocks_right {N a b : ℕ} (s : Finset (Fin N))
-    (ha : s.card = a) (hb : sᶜ.card = b) (p : Equiv.Perm (Fin a))
-    (q : Equiv.Perm (Fin b)) (x : Fin b) :
-    spliceBlocks s ha hb p q (sᶜ.orderEmbOfFin hb x) = sᶜ.orderEmbOfFin hb (q x) := by
-  have hx : sᶜ.orderEmbOfFin hb (q x) ∉
-      Set.range (s.orderEmbOfFin ha).toEmbedding := by
-    change sᶜ.orderEmbOfFin hb (q x) ∉ Set.range (s.orderEmbOfFin ha)
-    simpa using (Finset.mem_compl.mp (Finset.orderEmbOfFin_mem sᶜ hb (q x)))
-  rw [spliceBlocks, Equiv.Perm.mul_apply]
-  have he := Equiv.Perm.viaEmbedding_apply q (sᶜ.orderEmbOfFin hb).toEmbedding x
-  rw [show q.viaEmbedding (sᶜ.orderEmbOfFin hb).toEmbedding (sᶜ.orderEmbOfFin hb x) =
-    sᶜ.orderEmbOfFin hb (q x) from he]
-  exact Equiv.Perm.viaEmbedding_apply_of_notMem _ _ _ hx
-
-/-- The number of excedances is additive under splicing in increasing order. -/
-public theorem spliceBlocks_excedances {N a b : ℕ} (s : Finset (Fin N))
-    (ha : s.card = a) (hb : sᶜ.card = b) (p : Equiv.Perm (Fin a))
-    (q : Equiv.Perm (Fin b)) :
-    excedanceCount N (spliceBlocks s ha hb p q) =
-      excedanceCount a p + excedanceCount b q := by
-  classical
-  let e := s.orderEmbOfFin ha
-  let f := sᶜ.orderEmbOfFin hb
-  let ep := (Finset.univ.filter fun x : Fin a => x < p x).map e.toEmbedding
-  let eq := (Finset.univ.filter fun x : Fin b => x < q x).map f.toEmbedding
-  have he (y : Fin a) : e y ∈ ep ↔ y < p y := by simp [ep]
-  have hf (y : Fin b) : f y ∈ eq ↔ y < q y := by simp [eq]
-  have hp {x : Fin N} : x ∈ ep → x ∈ s := by
-    intro hx
-    obtain ⟨y, _, rfl⟩ := Finset.mem_map.mp hx
-    exact s.orderEmbOfFin_mem ha y
-  have hq {x : Fin N} : x ∈ eq → x ∉ s := by
-    intro hx
-    obtain ⟨y, _, rfl⟩ := Finset.mem_map.mp hx
-    exact Finset.mem_compl.mp (Finset.orderEmbOfFin_mem sᶜ hb y)
-  have hex : (Finset.univ.filter fun x => x < spliceBlocks s ha hb p q x) = ep ∪ eq := by
-    ext x
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union]
-    by_cases hx : x ∈ s
-    · obtain ⟨y, rfl⟩ : x ∈ Set.range e := by simpa [e] using hx
-      rw [or_iff_left (fun h => hq h hx), he]
-      change e y < spliceBlocks s ha hb p q (s.orderEmbOfFin ha y) ↔ _
-      rw [spliceBlocks_left]
-      exact e.lt_iff_lt
-    · obtain ⟨y, rfl⟩ : x ∈ Set.range f := by simpa [f] using hx
-      rw [or_iff_right (fun h => hx (hp h)), hf]
-      change f y < spliceBlocks s ha hb p q (sᶜ.orderEmbOfFin hb y) ↔ _
-      rw [spliceBlocks_right]
-      exact f.lt_iff_lt
-  symm
-  simp only [excedanceCount, hex]
-  have hd : Disjoint ep eq := Finset.disjoint_left.2 (fun _ hp' hq' => hq hq' (hp hp'))
-  rw [Finset.card_union_of_disjoint hd]
-  simp [ep, eq]
-
-private theorem spliceBlocks_orbit_left {N a b : ℕ} (s : Finset (Fin N))
-    (ha : s.card = a) (hb : sᶜ.card = b) (p : Equiv.Perm (Fin a))
-    (q : Equiv.Perm (Fin b)) (x : Fin a) :
-    (orbitFinset p x).map (s.orderEmbOfFin ha).toEmbedding =
-      orbitFinset (spliceBlocks s ha hb p q) (s.orderEmbOfFin ha x) :=
-  orbitFinset_map _ p _ (fun y => (spliceBlocks_left s ha hb p q y).symm) x
-
-/-- The increasing embedding into the complement sends each orbit of the second permutation
-to the corresponding orbit of the splice. -/
-public theorem spliceBlocks_orbit_right {N a b : ℕ} (s : Finset (Fin N))
-    (ha : s.card = a) (hb : sᶜ.card = b) (p : Equiv.Perm (Fin a))
-    (q : Equiv.Perm (Fin b)) (x : Fin b) :
-    (orbitFinset q x).map (sᶜ.orderEmbOfFin hb).toEmbedding =
-      orbitFinset (spliceBlocks s ha hb p q) (sᶜ.orderEmbOfFin hb x) :=
-  orbitFinset_map _ q _ (fun y => (spliceBlocks_right s ha hb p q y).symm) x
-
-/-- The orbit of a point in the first block is that entire block exactly when all points
-of the first permutation lie in one cycle. -/
-public theorem spliceBlocks_orbit_eq_iff {N a b : ℕ} (s : Finset (Fin N))
-    (ha : s.card = a) (hb : sᶜ.card = b) (p : Equiv.Perm (Fin a))
-    (q : Equiv.Perm (Fin b)) {x : Fin N} (hx : x ∈ s) :
-    orbitFinset (spliceBlocks s ha hb p q) x = s ↔ ∀ y z, p.SameCycle y z := by
-  obtain ⟨u, rfl⟩ : x ∈ Set.range (s.orderEmbOfFin ha) := by simpa using hx
-  rw [← spliceBlocks_orbit_left s ha hb p q u]
-  constructor
-  · intro h y z
-    have hall (w : Fin a) : p.SameCycle u w := by
-      have hw : s.orderEmbOfFin ha w ∈
-          (orbitFinset p u).map (s.orderEmbOfFin ha).toEmbedding := by
-        rw [h]
-        exact s.orderEmbOfFin_mem ha w
-      obtain ⟨v, hv, hvw⟩ := Finset.mem_map.mp hw
-      have hvw' : v = w := (s.orderEmbOfFin ha).injective hvw
-      simpa [hvw', mem_orbitFinset] using hv
-    exact (hall y).symm.trans (hall z)
-  · intro h
-    have huniv : orbitFinset p u = Finset.univ :=
-      Finset.eq_univ_of_forall fun y => mem_orbitFinset.mpr (h u y)
-    rw [huniv, Finset.map_orderEmbOfFin_univ]
-
-/-- Restrict a permutation to an invariant block and relabel it in increasing order. -/
-public noncomputable def restrictBlock {N a : ℕ} (s : Finset (Fin N)) (ha : s.card = a)
-    (σ : Equiv.Perm (Fin N)) (hσ : ∀ x, σ x ∈ s ↔ x ∈ s) : Equiv.Perm (Fin a) :=
-  (s.orderIsoOfFin ha).symm.toEquiv.permCongr (σ.subtypePerm hσ)
-
-private theorem restrictBlock_apply {N a : ℕ} (s : Finset (Fin N)) (ha : s.card = a)
-    (σ : Equiv.Perm (Fin N)) (hσ : ∀ x, σ x ∈ s ↔ x ∈ s) (x : Fin a) :
-    s.orderEmbOfFin ha (restrictBlock s ha σ hσ x) = σ (s.orderEmbOfFin ha x) := by
-  change (↑((s.orderIsoOfFin ha) ((s.orderIsoOfFin ha).symm
-    ((σ.subtypePerm hσ) ((s.orderIsoOfFin ha) x)))) : Fin N) = _
-  simp
-
-/-- For fixed blocks, the splice determines both permutations. -/
-public theorem spliceBlocks_injective {N a b : ℕ} (s : Finset (Fin N))
-    (ha : s.card = a) (hb : sᶜ.card = b) :
-    Function.Injective fun pq : Equiv.Perm (Fin a) × Equiv.Perm (Fin b) =>
-      spliceBlocks s ha hb pq.1 pq.2 := by
-  rintro ⟨p, q⟩ ⟨p', q'⟩ h
-  change spliceBlocks s ha hb p q = spliceBlocks s ha hb p' q' at h
-  apply Prod.ext
-  · apply Equiv.ext
-    intro x
-    apply (s.orderEmbOfFin ha).injective
-    rw [← spliceBlocks_left s ha hb p q, ← spliceBlocks_left s ha hb p' q', h]
-  · apply Equiv.ext
-    intro x
-    apply (sᶜ.orderEmbOfFin hb).injective
-    rw [← spliceBlocks_right s ha hb p q, ← spliceBlocks_right s ha hb p' q', h]
-
-/-- Splicing the restrictions to an invariant set and its complement recovers the permutation. -/
-public theorem spliceBlocks_restrictBlock {N a b : ℕ} (s : Finset (Fin N))
-    (ha : s.card = a) (hb : sᶜ.card = b) (σ : Equiv.Perm (Fin N))
-    (hσ : ∀ x, σ x ∈ s ↔ x ∈ s) :
-    spliceBlocks s ha hb (restrictBlock s ha σ hσ)
-      (restrictBlock sᶜ hb σ (fun x => by
-        simpa only [Finset.mem_compl] using not_congr (hσ x))) =
-      σ := by
-  ext x
-  by_cases hx : x ∈ s
-  · obtain ⟨y, rfl⟩ : x ∈ Set.range (s.orderEmbOfFin ha) := by simpa using hx
-    rw [spliceBlocks_left, restrictBlock_apply]
-  · obtain ⟨y, rfl⟩ : x ∈ Set.range (sᶜ.orderEmbOfFin hb) := by simpa using hx
-    rw [spliceBlocks_right, restrictBlock_apply]
-
-private theorem orderEmbOfFin_orderIsoOfFin_symm {N a : ℕ} (s : Finset (Fin N))
-    (ha : s.card = a) (x : Fin N) (hx : x ∈ s) :
-    s.orderEmbOfFin ha ((s.orderIsoOfFin ha).symm ⟨x, hx⟩) = x := by
-  rw [← Finset.coe_orderIsoOfFin_apply]
-  simp
-
-private theorem orderIsoOfFin_symm_orderEmbOfFin {N a : ℕ} (s : Finset (Fin N))
-    (ha : s.card = a) (u : Fin a) :
-    (s.orderIsoOfFin ha).symm
-        ⟨s.orderEmbOfFin ha u, s.orderEmbOfFin_mem ha u⟩ = u := by
-  have hmem : (⟨s.orderEmbOfFin ha u, s.orderEmbOfFin_mem ha u⟩ : ↥s) =
-      s.orderIsoOfFin ha u := by
-    apply Subtype.ext
-    simp [Finset.coe_orderIsoOfFin_apply]
-  rw [hmem]
-  simp
+    simp [lastCycleLabel, mem_orbitFinset, Fin.castSucc_ne_last]
 
 private theorem splice_sameCycle_left {N a b : ℕ} (s : Finset (Fin N))
     (ha : s.card = a) (hb : sᶜ.card = b) (p : Equiv.Perm (Fin a))
@@ -337,14 +129,8 @@ private theorem splice_sameCycle_left {N a b : ℕ} (s : Finset (Fin N))
     (spliceBlocks s ha hb p q).SameCycle (s.orderEmbOfFin ha u)
         (s.orderEmbOfFin ha v) ↔
       p.SameCycle u v := by
-  simp only [← mem_orbitFinset, ← spliceBlocks_orbit_left s ha hb p q u,
-    Finset.mem_map]
-  constructor
-  · rintro ⟨w, hw, hwu⟩
-    have hwu' : w = v := (s.orderEmbOfFin ha).injective hwu
-    rwa [hwu'] at hw
-  · intro h
-    exact ⟨v, h, rfl⟩
+  rw [← mem_orbitFinset, ← spliceBlocks_orbit_left, ← mem_orbitFinset]
+  exact Finset.mem_map' _
 
 /-- The increasing embedding into the complement preserves and reflects the cycle relation. -/
 public theorem splice_sameCycle_right {N a b : ℕ} (s : Finset (Fin N))
@@ -353,161 +139,39 @@ public theorem splice_sameCycle_right {N a b : ℕ} (s : Finset (Fin N))
     (spliceBlocks s ha hb p q).SameCycle (sᶜ.orderEmbOfFin hb u)
         (sᶜ.orderEmbOfFin hb v) ↔
       q.SameCycle u v := by
-  simp only [← mem_orbitFinset, ← spliceBlocks_orbit_right s ha hb p q u,
-    Finset.mem_map]
-  constructor
-  · rintro ⟨w, hw, hwu⟩
-    have hwu' : w = v := (sᶜ.orderEmbOfFin hb).injective hwu
-    rwa [hwu'] at hw
-  · intro h
-    exact ⟨v, h, rfl⟩
+  rw [← mem_orbitFinset, ← spliceBlocks_orbit_right, ← mem_orbitFinset]
+  exact Finset.mem_map' _
 
-private theorem splice_pow_mem_left {N a b : ℕ} (s : Finset (Fin N))
+private theorem splice_not_sameCycle {N a b : ℕ} (s : Finset (Fin N))
     (ha : s.card = a) (hb : sᶜ.card = b) (p : Equiv.Perm (Fin a))
-    (q : Equiv.Perm (Fin b)) (u : Fin a) (k : ℕ) :
-    ((spliceBlocks s ha hb p q ^ k) (s.orderEmbOfFin ha u)) ∈ s := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ', Equiv.Perm.mul_apply]
-    obtain ⟨w, hw⟩ :
-        ((spliceBlocks s ha hb p q ^ k) (s.orderEmbOfFin ha u)) ∈
-          Set.range (s.orderEmbOfFin ha) := by simpa using ih
-    rw [← hw, spliceBlocks_left s ha hb p q w]
-    exact s.orderEmbOfFin_mem ha (p w)
-
-private theorem splice_pow_mem_right {N a b : ℕ} (s : Finset (Fin N))
-    (ha : s.card = a) (hb : sᶜ.card = b) (p : Equiv.Perm (Fin a))
-    (q : Equiv.Perm (Fin b)) (u : Fin b) (k : ℕ) :
-    ((spliceBlocks s ha hb p q ^ k) (sᶜ.orderEmbOfFin hb u)) ∈ sᶜ := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ', Equiv.Perm.mul_apply]
-    obtain ⟨w, hw⟩ :
-        ((spliceBlocks s ha hb p q ^ k) (sᶜ.orderEmbOfFin hb u)) ∈
-          Set.range (sᶜ.orderEmbOfFin hb) := by simpa using ih
-    rw [← hw, spliceBlocks_right s ha hb p q w]
-    exact sᶜ.orderEmbOfFin_mem hb (q w)
-
-private theorem splice_sameCycle_mem_left {N a b : ℕ} (s : Finset (Fin N))
-    (ha : s.card = a) (hb : sᶜ.card = b) (p : Equiv.Perm (Fin a))
-    (q : Equiv.Perm (Fin b)) (u : Fin a) (y : Fin N)
-    (h : (spliceBlocks s ha hb p q).SameCycle (s.orderEmbOfFin ha u) y) : y ∈ s := by
-  obtain ⟨k, hk⟩ := h.exists_nat_pow_eq
-  rw [← hk]
-  exact splice_pow_mem_left s ha hb p q u k
-
-private theorem splice_sameCycle_mem_right {N a b : ℕ} (s : Finset (Fin N))
-    (ha : s.card = a) (hb : sᶜ.card = b) (p : Equiv.Perm (Fin a))
-    (q : Equiv.Perm (Fin b)) (u : Fin b) (y : Fin N)
-    (h : (spliceBlocks s ha hb p q).SameCycle (sᶜ.orderEmbOfFin hb u) y) :
-    y ∈ sᶜ := by
-  obtain ⟨k, hk⟩ := h.exists_nat_pow_eq
-  rw [← hk]
-  exact splice_pow_mem_right s ha hb p q u k
-
-private noncomputable def spliceQuotientToFun {N a b : ℕ} (s : Finset (Fin N))
-    (ha : s.card = a) (hb : sᶜ.card = b) (p : Equiv.Perm (Fin a))
-    (q : Equiv.Perm (Fin b)) (x : Fin N) :
-    Quotient (Equiv.Perm.SameCycle.setoid p) ⊕
-      Quotient (Equiv.Perm.SameCycle.setoid q) :=
-  if hx : x ∈ s then Sum.inl (Quotient.mk _ ((s.orderIsoOfFin ha).symm ⟨x, hx⟩))
-  else Sum.inr (Quotient.mk _ ((sᶜ.orderIsoOfFin hb).symm ⟨x, Finset.mem_compl.mpr hx⟩))
-
-private theorem spliceQuotientToFun_eq {N a b : ℕ} (s : Finset (Fin N))
-    (ha : s.card = a) (hb : sᶜ.card = b) (p : Equiv.Perm (Fin a))
-    (q : Equiv.Perm (Fin b)) (x y : Fin N)
-    (hxy : (spliceBlocks s ha hb p q).SameCycle x y) :
-    spliceQuotientToFun s ha hb p q x = spliceQuotientToFun s ha hb p q y := by
-  classical
-  by_cases hx : x ∈ s <;> by_cases hy : y ∈ s
-  · simp only [spliceQuotientToFun, dite_eq_left hx, dite_eq_left hy]
-    congr 1
-    apply Quotient.sound
-    change p.SameCycle _ _
-    have hxe := orderEmbOfFin_orderIsoOfFin_symm s ha x hx
-    have hye := orderEmbOfFin_orderIsoOfFin_symm s ha y hy
-    rw [← splice_sameCycle_left s ha hb p q, hxe, hye]
-    exact hxy
-  · exfalso
-    have hxe := orderEmbOfFin_orderIsoOfFin_symm s ha x hx
-    rw [← hxe] at hxy
-    exact hy (splice_sameCycle_mem_left s ha hb p q _ _ hxy)
-  · exfalso
-    have hye := orderEmbOfFin_orderIsoOfFin_symm s ha y hy
-    rw [← hye] at hxy
-    exact hx (splice_sameCycle_mem_left s ha hb p q _ _ hxy.symm)
-  · simp only [spliceQuotientToFun, dite_eq_right hx, dite_eq_right hy]
-    congr 1
-    apply Quotient.sound
-    change q.SameCycle _ _
-    have hxe := orderEmbOfFin_orderIsoOfFin_symm sᶜ hb x (Finset.mem_compl.mpr hx)
-    have hye := orderEmbOfFin_orderIsoOfFin_symm sᶜ hb y (Finset.mem_compl.mpr hy)
-    rw [← splice_sameCycle_right s ha hb p q, hxe, hye]
-    exact hxy
+    (q : Equiv.Perm (Fin b)) (u : Fin a) (v : Fin b) :
+    ¬(spliceBlocks s ha hb p q).SameCycle (s.orderEmbOfFin ha u) (sᶜ.orderEmbOfFin hb v) := by
+  rw [← mem_orbitFinset, ← spliceBlocks_orbit_left, Finset.mem_map]
+  rintro ⟨w, _, hw⟩
+  exact Finset.mem_compl.mp (sᶜ.orderEmbOfFin_mem hb v) (hw ▸ s.orderEmbOfFin_mem ha w)
 
 private noncomputable def spliceQuotientEquiv {N a b : ℕ} (s : Finset (Fin N))
     (ha : s.card = a) (hb : sᶜ.card = b) (p : Equiv.Perm (Fin a))
     (q : Equiv.Perm (Fin b)) :
-    Quotient (Equiv.Perm.SameCycle.setoid (spliceBlocks s ha hb p q)) ≃
-      Quotient (Equiv.Perm.SameCycle.setoid p) ⊕
-        Quotient (Equiv.Perm.SameCycle.setoid q) := by
-  classical
-  refine Equiv.ofBijective (Quotient.lift (spliceQuotientToFun s ha hb p q) ?_) ?_
-  · intro x y hxy
-    exact spliceQuotientToFun_eq s ha hb p q x y hxy
-  · constructor
-    · intro r t hrt
-      refine Quotient.inductionOn₂ r t ?_ hrt
-      intro x y hxy
-      apply Quotient.sound
-      change (spliceBlocks s ha hb p q).SameCycle x y
-      by_cases hx : x ∈ s <;> by_cases hy : y ∈ s
-      · change spliceQuotientToFun s ha hb p q x =
-          spliceQuotientToFun s ha hb p q y at hxy
-        simp only [spliceQuotientToFun, dite_eq_left hx, dite_eq_left hy] at hxy
-        have hxe := orderEmbOfFin_orderIsoOfFin_symm s ha x hx
-        have hye := orderEmbOfFin_orderIsoOfFin_symm s ha y hy
-        rw [← hxe, ← hye]
-        apply (splice_sameCycle_left s ha hb p q _ _).mpr
-        exact Quotient.exact (Sum.inl_injective hxy)
-      · change spliceQuotientToFun s ha hb p q x =
-          spliceQuotientToFun s ha hb p q y at hxy
-        simp only [spliceQuotientToFun, dite_eq_left hx, dite_eq_right hy] at hxy
-        exact (Sum.inl_ne_inr hxy).elim
-      · change spliceQuotientToFun s ha hb p q x =
-          spliceQuotientToFun s ha hb p q y at hxy
-        simp only [spliceQuotientToFun, dite_eq_left hy, dite_eq_right hx] at hxy
-        exact (Sum.inr_ne_inl hxy).elim
-      · change spliceQuotientToFun s ha hb p q x =
-          spliceQuotientToFun s ha hb p q y at hxy
-        simp only [spliceQuotientToFun, dite_eq_right hx, dite_eq_right hy] at hxy
-        have hxe := orderEmbOfFin_orderIsoOfFin_symm sᶜ hb x
-          (Finset.mem_compl.mpr hx)
-        have hye := orderEmbOfFin_orderIsoOfFin_symm sᶜ hb y
-          (Finset.mem_compl.mpr hy)
-        rw [← hxe, ← hye]
-        apply (splice_sameCycle_right s ha hb p q _ _).mpr
-        exact Quotient.exact (Sum.inr_injective hxy)
-    · rintro (r | r)
-      · refine Quotient.inductionOn r ?_
-        intro u
-        refine ⟨Quotient.mk _ (s.orderEmbOfFin ha u), ?_⟩
-        change spliceQuotientToFun s ha hb p q (s.orderEmbOfFin ha u) = _
-        rw [spliceQuotientToFun, dite_eq_left (s.orderEmbOfFin_mem ha u)]
-        congr 1
-        congr 1
-        exact orderIsoOfFin_symm_orderEmbOfFin s ha u
-      · refine Quotient.inductionOn r ?_
-        intro u
-        refine ⟨Quotient.mk _ (sᶜ.orderEmbOfFin hb u), ?_⟩
-        change spliceQuotientToFun s ha hb p q (sᶜ.orderEmbOfFin hb u) = _
-        rw [spliceQuotientToFun,
-          dite_eq_right (Finset.mem_compl.mp (sᶜ.orderEmbOfFin_mem hb u))]
-        congr 1
-        congr 1
-        exact orderIsoOfFin_symm_orderEmbOfFin sᶜ hb u
+    Quotient (Equiv.Perm.SameCycle.setoid p) ⊕ Quotient (Equiv.Perm.SameCycle.setoid q) ≃
+      Quotient (Equiv.Perm.SameCycle.setoid (spliceBlocks s ha hb p q)) := by
+  refine Equiv.ofBijective (Sum.elim
+    (Quotient.map (s.orderEmbOfFin ha) fun u v => (splice_sameCycle_left s ha hb p q u v).mpr)
+    (Quotient.map (sᶜ.orderEmbOfFin hb) fun u v =>
+      (splice_sameCycle_right s ha hb p q u v).mpr)) ⟨?_, ?_⟩
+  · rintro (⟨⟨u⟩⟩ | ⟨⟨u⟩⟩) (⟨⟨v⟩⟩ | ⟨⟨v⟩⟩) h
+    · exact congrArg Sum.inl (Quotient.sound
+        ((splice_sameCycle_left s ha hb p q u v).mp (Quotient.exact h)))
+    · exact (splice_not_sameCycle s ha hb p q u v (Quotient.exact h)).elim
+    · exact (splice_not_sameCycle s ha hb p q v u (Quotient.exact h.symm)).elim
+    · exact congrArg Sum.inr (Quotient.sound
+        ((splice_sameCycle_right s ha hb p q u v).mp (Quotient.exact h)))
+  · rintro ⟨x⟩
+    by_cases hx : x ∈ s
+    · obtain ⟨u, rfl⟩ : x ∈ Set.range (s.orderEmbOfFin ha) := by simpa using hx
+      exact ⟨Sum.inl (Quotient.mk _ u), rfl⟩
+    · obtain ⟨u, rfl⟩ : x ∈ Set.range (sᶜ.orderEmbOfFin hb) := by simpa using hx
+      exact ⟨Sum.inr (Quotient.mk _ u), rfl⟩
 
 /-- Splicing adds the numbers of cycles, including fixed points. -/
 public theorem cycleQuotientCount_splice {N a b : ℕ} (s : Finset (Fin N))
@@ -516,7 +180,7 @@ public theorem cycleQuotientCount_splice {N a b : ℕ} (s : Finset (Fin N))
     cycleQuotientCount (spliceBlocks s ha hb p q) =
       cycleQuotientCount p + cycleQuotientCount q := by
   simp only [cycleQuotientCount]
-  rw [Nat.card_congr (spliceQuotientEquiv s ha hb p q), Nat.card_sum]
+  rw [← Nat.card_congr (spliceQuotientEquiv s ha hb p q), Nat.card_sum]
 
 /-- A permutation of a nonempty finite ordinal with all points in the same cycle has one cycle. -/
 public theorem cycleQuotientCount_circular {m : ℕ} (p : Equiv.Perm (Fin m))
@@ -539,88 +203,50 @@ private abbrev CycleCase (n k : ℕ) :=
     ↥((Finset.univ : Finset (Fin n)).powersetCard j.val) ×
     (CircPerm (j.val + 1) × KCycPerm (n - j.val) k)
 
+private theorem card_insert_last {n j : ℕ}
+    (t : ↥((Finset.univ : Finset (Fin n)).powersetCard j)) :
+    (insert (Fin.last n) (t.val.map Fin.castSuccEmb)).card = j + 1 := by
+  rw [Finset.card_insert_of_notMem (by simp [Fin.castSucc_ne_last]), Finset.card_map,
+    (Finset.mem_powersetCard.mp t.property).2]
+
+private theorem card_compl_insert_last {n j : ℕ}
+    (t : ↥((Finset.univ : Finset (Fin n)).powersetCard j)) :
+    (insert (Fin.last n) (t.val.map Fin.castSuccEmb))ᶜ.card = n - j := by
+  rw [Finset.card_compl, Fintype.card_fin, card_insert_last, Nat.add_sub_add_right]
+
 private noncomputable def joinChoice {n j : ℕ}
     (t : ↥((Finset.univ : Finset (Fin n)).powersetCard j))
     (p : Equiv.Perm (Fin (j + 1))) (q : Equiv.Perm (Fin (n - j))) :
-    Equiv.Perm (Fin (n + 1)) := by
-  have hmem : Fin.last n ∉ t.val.map Fin.castSuccEmb := by
-    simp [Finset.mem_map, Fin.castSucc_ne_last]
-  have hcard : t.val.card = j := (Finset.mem_powersetCard.mp t.property).2
-  have hleft : (insert (Fin.last n) (t.val.map Fin.castSuccEmb)).card = j + 1 := by
-    rw [Finset.card_insert_of_notMem hmem, Finset.card_map, hcard]
-  have hright : (insert (Fin.last n) (t.val.map Fin.castSuccEmb))ᶜ.card = n - j := by
-    rw [Finset.card_compl, Fintype.card_fin, Finset.card_insert_of_notMem hmem,
-      Finset.card_map, hcard]
-    omega
-  exact spliceBlocks (insert (Fin.last n) (t.val.map Fin.castSuccEmb)) hleft hright p q
+    Equiv.Perm (Fin (n + 1)) :=
+  spliceBlocks _ (card_insert_last t) (card_compl_insert_last t) p q
 
 private theorem joinChoice_orbit {n j : ℕ}
     (t : ↥((Finset.univ : Finset (Fin n)).powersetCard j))
     (p : Equiv.Perm (Fin (j + 1))) (q : Equiv.Perm (Fin (n - j)))
     (hp : ∀ x y, p.SameCycle x y) :
     orbitFinset (joinChoice t p q) (Fin.last n) =
-      insert (Fin.last n) (t.val.map Fin.castSuccEmb) := by
-  have hmem : Fin.last n ∉ t.val.map Fin.castSuccEmb := by
-    simp [Finset.mem_map, Fin.castSucc_ne_last]
-  have hcard : t.val.card = j := (Finset.mem_powersetCard.mp t.property).2
-  have hleft : (insert (Fin.last n) (t.val.map Fin.castSuccEmb)).card = j + 1 := by
-    rw [Finset.card_insert_of_notMem hmem, Finset.card_map, hcard]
-  have hright : (insert (Fin.last n) (t.val.map Fin.castSuccEmb))ᶜ.card = n - j := by
-    rw [Finset.card_compl, Fintype.card_fin, Finset.card_insert_of_notMem hmem,
-      Finset.card_map, hcard]
-    omega
-  exact (spliceBlocks_orbit_eq_iff (insert (Fin.last n) (t.val.map Fin.castSuccEmb))
-    hleft hright p q (Finset.mem_insert_self _ _)).mpr hp
+      insert (Fin.last n) (t.val.map Fin.castSuccEmb) :=
+  (spliceBlocks_orbit_eq_iff _ _ _ p q (Finset.mem_insert_self _ _)).mpr hp
 
 private theorem joinChoice_cycles {n j k : ℕ}
     (t : ↥((Finset.univ : Finset (Fin n)).powersetCard j))
     (p : Equiv.Perm (Fin (j + 1))) (q : Equiv.Perm (Fin (n - j)))
     (hp : ∀ x y, p.SameCycle x y) (hq : cycleQuotientCount q = k) :
     cycleQuotientCount (joinChoice t p q) = k + 1 := by
-  have hmem : Fin.last n ∉ t.val.map Fin.castSuccEmb := by
-    simp [Finset.mem_map, Fin.castSucc_ne_last]
-  have hcard : t.val.card = j := (Finset.mem_powersetCard.mp t.property).2
-  have hleft : (insert (Fin.last n) (t.val.map Fin.castSuccEmb)).card = j + 1 := by
-    rw [Finset.card_insert_of_notMem hmem, Finset.card_map, hcard]
-  have hright : (insert (Fin.last n) (t.val.map Fin.castSuccEmb))ᶜ.card = n - j := by
-    rw [Finset.card_compl, Fintype.card_fin, Finset.card_insert_of_notMem hmem,
-      Finset.card_map, hcard]
-    omega
-  have hsplit : cycleQuotientCount (joinChoice t p q) =
-      cycleQuotientCount p + cycleQuotientCount q :=
-    cycleQuotientCount_splice (insert (Fin.last n) (t.val.map Fin.castSuccEmb)) hleft
-      hright p q
-  rw [hsplit, cycleQuotientCount_circular p (Nat.succ_pos j) hp, hq, add_comm]
+  rw [joinChoice, cycleQuotientCount_splice,
+    cycleQuotientCount_circular p (Nat.succ_pos j) hp, hq, add_comm]
 
 private theorem joinChoice_excedances {n j : ℕ}
     (t : ↥((Finset.univ : Finset (Fin n)).powersetCard j))
     (p : Equiv.Perm (Fin (j + 1))) (q : Equiv.Perm (Fin (n - j))) :
     excedanceCount (n + 1) (joinChoice t p q) =
-      excedanceCount (j + 1) p + excedanceCount (n - j) q := by
-  have hmem : Fin.last n ∉ t.val.map Fin.castSuccEmb := by
-    simp [Finset.mem_map, Fin.castSucc_ne_last]
-  have hcard : t.val.card = j := (Finset.mem_powersetCard.mp t.property).2
-  have hleft : (insert (Fin.last n) (t.val.map Fin.castSuccEmb)).card = j + 1 := by
-    rw [Finset.card_insert_of_notMem hmem, Finset.card_map, hcard]
-  have hright : (insert (Fin.last n) (t.val.map Fin.castSuccEmb))ᶜ.card = n - j := by
-    rw [Finset.card_compl, Fintype.card_fin, Finset.card_insert_of_notMem hmem,
-      Finset.card_map, hcard]
-    omega
-  exact spliceBlocks_excedances (insert (Fin.last n) (t.val.map Fin.castSuccEmb)) hleft
-    hright p q
+      excedanceCount (j + 1) p + excedanceCount (n - j) q :=
+  spliceBlocks_excedances _ _ _ p q
 
 private noncomputable def joinCase {n k : ℕ} (c : CycleCase n k) :
-    KCycPerm (n + 1) (k + 1) := by
-  rcases c with ⟨j, t, p, q⟩
-  refine ⟨joinChoice t p.val q.val, ?_⟩
-  exact joinChoice_cycles t p.val q.val p.property.2 q.property
-
-private theorem joinCase_val {n k : ℕ} (j : ↥(Finset.range (n + 1)))
-    (t : ↥((Finset.univ : Finset (Fin n)).powersetCard j.val))
-    (p : CircPerm (j.val + 1))
-    (q : KCycPerm (n - j.val) k) :
-    (joinCase (n := n) (k := k) ⟨j, t, p, q⟩).val = joinChoice t p.val q.val :=
-  rfl
+    KCycPerm (n + 1) (k + 1) :=
+  ⟨joinChoice c.2.1 c.2.2.1.val c.2.2.2.val,
+    joinChoice_cycles _ _ _ c.2.2.1.property.2 c.2.2.2.property⟩
 
 private theorem joinChoice_label_injective {n j l : ℕ}
     (t : ↥((Finset.univ : Finset (Fin n)).powersetCard j))
@@ -630,44 +256,21 @@ private theorem joinChoice_label_injective {n j l : ℕ}
     (q' : Equiv.Perm (Fin (n - l))) (hp : ∀ x y, p.SameCycle x y)
     (hp' : ∀ x y, p'.SameCycle x y)
     (h : joinChoice t p q = joinChoice u p' q') : t.val = u.val := by
-  have hcalc : insert (Fin.last n) (t.val.map Fin.castSuccEmb) =
-      insert (Fin.last n) (u.val.map Fin.castSuccEmb) := calc
-    insert (Fin.last n) (t.val.map Fin.castSuccEmb)
-        = orbitFinset (joinChoice t p q) (Fin.last n) :=
-      (joinChoice_orbit t p q hp).symm
-    _ = orbitFinset (joinChoice u p' q') (Fin.last n) := by rw [h]
-    _ = insert (Fin.last n) (u.val.map Fin.castSuccEmb) :=
-      joinChoice_orbit u p' q' hp'
+  have hblock := joinChoice_orbit t p q hp
+  rw [h, joinChoice_orbit u p' q' hp'] at hblock
   ext i
-  have e1 : i.castSucc ∈ insert (Fin.last n) (t.val.map Fin.castSuccEmb) ↔
-      i ∈ t.val := by
-    simp [Finset.mem_insert, Finset.mem_map, Fin.castSucc_ne_last]
-  have e2 : i.castSucc ∈ insert (Fin.last n) (u.val.map Fin.castSuccEmb) ↔
-      i ∈ u.val := by
-    simp [Finset.mem_insert, Finset.mem_map, Fin.castSucc_ne_last]
-  rw [← e1, hcalc, e2]
+  simpa [Fin.castSucc_ne_last] using (Finset.ext_iff.mp hblock i.castSucc).symm
 
 private theorem joinChoice_injective {n j : ℕ}
     (t : ↥((Finset.univ : Finset (Fin n)).powersetCard j))
     (p p' : Equiv.Perm (Fin (j + 1))) (q q' : Equiv.Perm (Fin (n - j)))
-    (h : joinChoice t p q = joinChoice t p' q') : (p, q) = (p', q') := by
-  have hmem : Fin.last n ∉ t.val.map Fin.castSuccEmb := by
-    simp [Finset.mem_map, Fin.castSucc_ne_last]
-  have hcard : t.val.card = j := (Finset.mem_powersetCard.mp t.property).2
-  have hleft : (insert (Fin.last n) (t.val.map Fin.castSuccEmb)).card = j + 1 := by
-    rw [Finset.card_insert_of_notMem hmem, Finset.card_map, hcard]
-  have hright : (insert (Fin.last n) (t.val.map Fin.castSuccEmb))ᶜ.card = n - j := by
-    rw [Finset.card_compl, Fintype.card_fin, Finset.card_insert_of_notMem hmem,
-      Finset.card_map, hcard]
-    omega
-  exact spliceBlocks_injective (insert (Fin.last n) (t.val.map Fin.castSuccEmb)) hleft
-    hright h
+    (h : joinChoice t p q = joinChoice t p' q') : (p, q) = (p', q') :=
+  spliceBlocks_injective _ _ _ h
 
 private theorem joinCase_injective (n k : ℕ) :
     Function.Injective (joinCase (n := n) (k := k)) := by
   rintro ⟨j, t, p, q⟩ ⟨j', t', p', q'⟩ h
-  have hval := congrArg (fun σ : KCycPerm (n + 1) (k + 1) => σ.val) h
-  rw [joinCase_val, joinCase_val] at hval
+  have hval : joinChoice t p.val q.val = joinChoice t' p'.val q'.val := congrArg Subtype.val h
   clear h
   have ht : t.val = t'.val :=
     joinChoice_label_injective t t' p.val q.val p'.val q'.val p.property.2
@@ -676,141 +279,62 @@ private theorem joinCase_injective (n k : ℕ) :
     ((Finset.mem_powersetCard.mp t.property).2.symm.trans
       ((congrArg Finset.card ht).trans (Finset.mem_powersetCard.mp t'.property).2))
   subst j'
-  have ht' : t = t' := Subtype.ext ht
-  subst t'
-  have hprod := joinChoice_injective t p.val p'.val q.val q'.val hval
+  obtain rfl : t = t' := Subtype.ext ht
+  obtain ⟨hp, hq⟩ := Prod.ext_iff.mp (joinChoice_injective _ _ _ _ _ hval)
   clear hval
-  have hp : p.val = p'.val := congrArg Prod.fst hprod
-  have hq : q.val = q'.val := congrArg Prod.snd hprod
-  have hp' : p = p' := Subtype.ext hp
-  have hq' : q = q' := Subtype.ext hq
-  subst p' q'
+  obtain rfl : p = p' := Subtype.ext hp
+  obtain rfl : q = q' := Subtype.ext hq
   rfl
 
 private theorem joinCase_surjective (n k : ℕ) :
     Function.Surjective (joinCase (n := n) (k := k)) := by
   rintro ⟨σ, hσ⟩
-  let t₀ := blockLabel σ
-  let s := insert (Fin.last n) (t₀.map Fin.castSuccEmb)
-  have hs : s = orbitFinset σ (Fin.last n) := markedBlock_label σ
-  have hjn : t₀.card ≤ n := by simpa using Finset.card_le_univ t₀
-  let j : ↥(Finset.range (n + 1)) := ⟨t₀.card, Finset.mem_range.mpr (by omega)⟩
+  let j : ↥(Finset.range (n + 1)) := ⟨(lastCycleLabel σ).card, Finset.mem_range.mpr
+    (Nat.lt_succ_of_le (by simpa using Finset.card_le_univ (lastCycleLabel σ)))⟩
   let t : ↥((Finset.univ : Finset (Fin n)).powersetCard j.val) :=
-    ⟨t₀, Finset.mem_powersetCard.mpr ⟨Finset.subset_univ _, rfl⟩⟩
-  have hmem : Fin.last n ∉ t₀.map Fin.castSuccEmb := by
-    simp [Finset.mem_map, Fin.castSucc_ne_last]
-  have ha : s.card = j.val + 1 := by
-    have hcard : (insert (Fin.last n) (t₀.map Fin.castSuccEmb)).card =
-        t₀.card + 1 := by
-      rw [Finset.card_insert_of_notMem hmem, Finset.card_map]
-    exact hcard
-  have hb : sᶜ.card = n - j.val := by
-    have hcard : (insert (Fin.last n) (t₀.map Fin.castSuccEmb))ᶜ.card =
-        n - t₀.card := by
-      rw [Finset.card_compl, Fintype.card_fin, Finset.card_insert_of_notMem hmem,
-        Finset.card_map]
-      omega
-    exact hcard
+    ⟨lastCycleLabel σ, Finset.mem_powersetCard.mpr ⟨Finset.subset_univ _, rfl⟩⟩
+  let s := insert (Fin.last n) (t.val.map Fin.castSuccEmb)
+  have hs : s = orbitFinset σ (Fin.last n) := markedBlock_label σ
   have hpres (x : Fin (n + 1)) : σ x ∈ s ↔ x ∈ s := by
     rw [hs, mem_orbitFinset, mem_orbitFinset, Equiv.Perm.sameCycle_apply_right]
-  let p := restrictBlock s ha σ hpres
-  let q := restrictBlock sᶜ hb σ (fun x =>
+  let p := restrictBlock s (card_insert_last t) σ hpres
+  let q := restrictBlock sᶜ (card_compl_insert_last t) σ (fun x =>
     by simpa only [Finset.mem_compl] using not_congr (hpres x))
-  have hjoin : joinChoice t p q = σ := spliceBlocks_restrictBlock s ha hb σ hpres
-  have hp : ∀ x y, p.SameCycle x y := by
-    apply (spliceBlocks_orbit_eq_iff s ha hb p q
-      (Finset.mem_insert_self (Fin.last n) (t₀.map Fin.castSuccEmb))).mp
-    change orbitFinset (joinChoice t p q) (Fin.last n) = s
-    exact hjoin.symm ▸ hs.symm
+  have hjoin : joinChoice t p q = σ := spliceBlocks_restrictBlock s _ _ σ hpres
+  have hp : ∀ x y, p.SameCycle x y :=
+    (spliceBlocks_orbit_eq_iff s _ _ p q (Finset.mem_insert_self _ _)).mp
+      ((congrArg (orbitFinset · (Fin.last n)) hjoin).trans hs.symm)
   have hq : cycleQuotientCount q = k := by
-    have hsplit : cycleQuotientCount (joinChoice t p q) =
-        cycleQuotientCount p + cycleQuotientCount q :=
-      cycleQuotientCount_splice s ha hb p q
-    rw [hjoin, hσ, cycleQuotientCount_circular p (by omega) hp] at hsplit
-    omega
-  refine ⟨⟨j, t, ⟨p, ⟨by omega, hp⟩⟩, ⟨q, hq⟩⟩, ?_⟩
-  exact Subtype.ext hjoin
+    rw [← hjoin, joinChoice_cycles t p q hp rfl] at hσ
+    exact Nat.succ.inj hσ
+  exact ⟨⟨j, t, ⟨p, Nat.succ_pos _, hp⟩, ⟨q, hq⟩⟩, Subtype.ext hjoin⟩
 
 private noncomputable def joinEquiv (n k : ℕ) :
     CycleCase n k ≃ KCycPerm (n + 1) (k + 1) :=
   Equiv.ofBijective joinCase ⟨joinCase_injective n k, joinCase_surjective n k⟩
 
-private theorem pointing_identity {R : Type*} [CommRing R] [Algebra ℚ R] (x : R)
-    (n k : ℕ) :
+private theorem pointing_identity {R : Type*} [CommRing R] (x : R) (n k : ℕ) :
     kCycWeightSum x (n + 1) (k + 1) =
       ∑ j ∈ Finset.range (n + 1),
         (n.choose j : R) * (cycWeightSum x (j + 1) * kCycWeightSum x (n - j) k) := by
-  have hweight : ∀ c : CycleCase n k,
-      x ^ excedanceCount (n + 1) (joinCase c).val =
-        x ^ excedanceCount (c.1.val + 1) c.2.2.1.val *
-          x ^ excedanceCount (n - c.1.val) c.2.2.2.val := by
-    intro c
-    obtain ⟨j, t, p, q⟩ := c
-    change x ^ excedanceCount (n + 1) (joinChoice t p.val q.val) =
-      x ^ excedanceCount (j.val + 1) p.val * x ^ excedanceCount (n - j.val) q.val
-    rw [joinChoice_excedances, pow_add]
-  have hC : ∀ m, (∑ p : CircPerm m, x ^ excedanceCount m p.val) =
-      cycWeightSum x m := by
-    intro m
-    rw [cycWeightSum]
-    exact (Finset.sum_subtype
-      (Finset.univ.filter
-        (fun σ : Equiv.Perm (Fin m) => 0 < m ∧ ∀ i j, σ.SameCycle i j))
-      (fun _ => by simp)
-      (fun σ => x ^ excedanceCount m σ)).symm
-  have hK : ∀ m, (∑ q : KCycPerm m k, x ^ excedanceCount m q.val) =
-      kCycWeightSum x m k := by
-    intro m
-    rw [kCycWeightSum]
-    exact (Finset.sum_subtype
-      (Finset.univ.filter
-        (fun σ : Equiv.Perm (Fin m) => cycleQuotientCount σ = k))
-      (fun _ => by simp)
-      (fun σ => x ^ excedanceCount m σ)).symm
-  rw [kCycWeightSum,
-    Finset.sum_subtype
-      (p := fun σ : Equiv.Perm (Fin (n + 1)) => cycleQuotientCount σ = k + 1)
-      (Finset.univ.filter
-        (fun σ : Equiv.Perm (Fin (n + 1)) => cycleQuotientCount σ = k + 1))
-      (fun _ => by simp)
-      (fun σ => x ^ excedanceCount (n + 1) σ)]
-  calc ∑ _σ : KCycPerm (n + 1) (k + 1), x ^ excedanceCount (n + 1) _σ.val
-      = ∑ c : CycleCase n k, x ^ excedanceCount (n + 1) (joinCase c).val :=
-        ((joinEquiv n k).sum_comp _).symm
-    _ = ∑ c : CycleCase n k, (x ^ excedanceCount (c.1.val + 1) c.2.2.1.val *
-        x ^ excedanceCount (n - c.1.val) c.2.2.2.val) :=
-        Finset.sum_congr rfl fun c _ => hweight c
-    _ = ∑ j : ↥(Finset.range (n + 1)),
-        ∑ _t : ↥((Finset.univ : Finset (Fin n)).powersetCard j.val),
-        ((∑ _p : CircPerm (j.val + 1), x ^ excedanceCount (j.val + 1) _p.val) *
-        (∑ _q : KCycPerm (n - j.val) k,
-          x ^ excedanceCount (n - j.val) _q.val)) := by
-        rw [Fintype.sum_sigma]
-        refine Finset.sum_congr rfl fun j _ => ?_
-        rw [Fintype.sum_prod_type]
-        refine Finset.sum_congr rfl fun t _ => ?_
-        exact (Fintype.sum_prod_type _).trans
-          (Fintype.sum_mul_sum
-            (fun p : CircPerm (j.val + 1) => x ^ excedanceCount (j.val + 1) p.val)
-            (fun q : KCycPerm (n - j.val) k =>
-              x ^ excedanceCount (n - j.val) q.val)).symm
-    _ = ∑ j : ↥(Finset.range (n + 1)),
-        ∑ _t : ↥((Finset.univ : Finset (Fin n)).powersetCard j.val),
-        (cycWeightSum x (j.val + 1) * kCycWeightSum x (n - j.val) k) := by
-        simp only [hC, hK]
-    _ = ∑ j ∈ Finset.range (n + 1),
-        (n.choose j : R) * (cycWeightSum x (j + 1) * kCycWeightSum x (n - j) k) := by
-        have hcard : ∀ v (C : R),
-            (∑ _t : ↥((Finset.univ : Finset (Fin n)).powersetCard v), C) =
-            (n.choose v : R) * C := by
-          intro v C
-          rw [Finset.sum_const, Finset.card_univ, Fintype.card_coe,
-            Finset.card_powersetCard, Finset.card_univ, Fintype.card_fin,
-            nsmul_eq_mul]
-        simp only [hcard]
-        rw [Finset.sum_coe_sort (Finset.range (n + 1))
-          (fun v => (n.choose v : R) *
-            (cycWeightSum x (v + 1) * kCycWeightSum x (n - v) k))]
+  have hC (m : ℕ) : cycWeightSum x m = ∑ p : CircPerm m, x ^ excedanceCount m p.val :=
+    Finset.sum_subtype _ (by simp) _
+  have hK (m l : ℕ) : kCycWeightSum x m l = ∑ q : KCycPerm m l, x ^ excedanceCount m q.val :=
+    Finset.sum_subtype _ (by simp) _
+  rw [hK, ← (joinEquiv n k).sum_comp, Fintype.sum_sigma,
+    ← Finset.sum_coe_sort (Finset.range (n + 1)) fun j =>
+      (n.choose j : R) * (cycWeightSum x (j + 1) * kCycWeightSum x (n - j) k)]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  have hweight (t : ↥((Finset.univ : Finset (Fin n)).powersetCard j.val)) :
+      ∑ pq : CircPerm (j.val + 1) × KCycPerm (n - j.val) k,
+        x ^ excedanceCount (n + 1) (joinEquiv n k ⟨j, t, pq⟩).val =
+      cycWeightSum x (j.val + 1) * kCycWeightSum x (n - j.val) k := by
+    rw [hC, hK, Fintype.sum_mul_sum, ← Fintype.sum_prod_type']
+    refine Finset.sum_congr rfl fun pq _ => ?_
+    rw [← pow_add, ← joinChoice_excedances t]
+    rfl
+  rw [Fintype.sum_prod_type, Finset.sum_congr rfl fun t _ => hweight t]
+  simp
 
 private theorem constantCoeff_cycleEGF {R : Type*} [CommRing R] [Algebra ℚ R]
     (x : R) :
@@ -823,24 +347,20 @@ private theorem constantCoeff_cycleEGF {R : Type*} [CommRing R] [Algebra ℚ R]
   rw [hempty]
   simp
 
-private theorem coeff_zero_kCyc_succ {R : Type*} [CommRing R] [Algebra ℚ R] (x : R)
-    (k : ℕ) :
-    PowerSeries.coeff 0
-        (permExcedanceCycleEGF (fun _ σ => cycleQuotientCount σ = (k + 1)) x 1) =
-      0 := by
-  rw [coeff_kCyc]
-  simp only [kCycWeightSum]
-  have hempty : Finset.univ.filter
-      (fun σ : Equiv.Perm (Fin 0) => cycleQuotientCount σ = k + 1) = ∅ := by
-    ext σ
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.notMem_empty]
-    have h0 : cycleQuotientCount σ = 0 := by
-      have hσ : σ = 1 := Equiv.ext fun i => Fin.elim0 i
-      rw [hσ, cycleQuotientCount_eq]
-      simp
-    rw [h0]
-    exact iff_of_false (by omega) not_false
-  rw [hempty]
+private theorem cycleQuotientCount_le (n : ℕ) (σ : Equiv.Perm (Fin n)) :
+    cycleQuotientCount σ ≤ n := by
+  unfold cycleQuotientCount
+  calc Nat.card (Quotient (Equiv.Perm.SameCycle.setoid σ))
+      ≤ Nat.card (Fin n) :=
+        Nat.card_le_card_of_surjective _ Quotient.mk_surjective
+    _ = n := by rw [Nat.card_eq_fintype_card, Fintype.card_fin]
+
+private theorem coeff_kCyc_of_lt {R : Type*} [CommRing R] [Algebra ℚ R] (x : R)
+    {n k : ℕ} (h : n < k) :
+    PowerSeries.coeff n
+        (permExcedanceCycleEGF (fun _ σ => cycleQuotientCount σ = k) x 1) = 0 := by
+  rw [coeff_kCyc, kCycWeightSum, Finset.filter_false_of_mem
+    fun σ _ => ((cycleQuotientCount_le n σ).trans_lt h).ne]
   simp
 
 private theorem constantCoeff_kCyc_succ {R : Type*} [CommRing R] [Algebra ℚ R]
@@ -848,8 +368,7 @@ private theorem constantCoeff_kCyc_succ {R : Type*} [CommRing R] [Algebra ℚ R]
     PowerSeries.constantCoeff
         (permExcedanceCycleEGF (fun _ σ => cycleQuotientCount σ = (k + 1)) x 1) =
       0 := by
-  rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply]
-  exact coeff_zero_kCyc_succ x k
+  rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply, coeff_kCyc_of_lt x k.succ_pos]
 
 private theorem constantCoeff_pow_cycleEGF_succ {R : Type*} [CommRing R]
     [Algebra ℚ R] (x : R) (k : ℕ) :
@@ -873,46 +392,9 @@ private theorem derivative_kCyc {R : Type*} [CommRing R] [Algebra ℚ R] (x : R)
         (((j + 1).factorial : ℚ)⁻¹ * ((j + 1 : ℕ) : ℚ) *
         (((n - j).factorial : ℚ))⁻¹) := by
     intro j hj
-    have h1 : (((n + 1).factorial : ℕ) : ℚ) =
-        (((n + 1 : ℕ)) : ℚ) * (((n.factorial : ℕ)) : ℚ) := by
-      exact_mod_cast Nat.factorial_succ n
-    have h2 : (((j + 1).factorial : ℕ) : ℚ) =
-        (((j + 1 : ℕ)) : ℚ) * (((j.factorial : ℕ)) : ℚ) := by
-      exact_mod_cast Nat.factorial_succ j
-    have hchoose : ((n.choose j : ℕ) : ℚ) * (((j.factorial : ℕ)) : ℚ) *
-        (((n - j : ℕ).factorial : ℕ) : ℚ) = (((n.factorial : ℕ)) : ℚ) := by
-      exact_mod_cast Nat.choose_mul_factorial_mul_factorial hj
-    have hn0 : (((n.factorial : ℕ)) : ℚ) ≠ 0 :=
-      Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)
-    have hj0 : (((j.factorial : ℕ)) : ℚ) ≠ 0 :=
-      Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero j)
-    have hnj0 : (((n - j : ℕ).factorial : ℕ) : ℚ) ≠ 0 :=
-      Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-    have hnp1 : (((n + 1 : ℕ)) : ℚ) ≠ 0 :=
-      Nat.cast_ne_zero.mpr (Nat.succ_ne_zero n)
-    have hjp1 : (((j + 1 : ℕ)) : ℚ) ≠ 0 :=
-      Nat.cast_ne_zero.mpr (Nat.succ_ne_zero j)
-    have e1 : ((((n + 1).factorial : ℕ)) : ℚ)⁻¹ * (((n + 1 : ℕ)) : ℚ) =
-        ((((n.factorial : ℕ))) : ℚ)⁻¹ := by
-      rw [h1, mul_inv_rev, mul_assoc, inv_mul_cancel₀ hnp1, mul_one]
-    have e2 : ((((j + 1).factorial : ℕ)) : ℚ)⁻¹ * (((j + 1 : ℕ)) : ℚ) =
-        ((((j.factorial : ℕ))) : ℚ)⁻¹ := by
-      rw [h2, mul_inv_rev, mul_assoc, inv_mul_cancel₀ hjp1, mul_one]
-    have e3 : ((n.choose j : ℕ) : ℚ) * ((((n.factorial : ℕ))) : ℚ)⁻¹ =
-        ((((j.factorial : ℕ))) : ℚ)⁻¹ * ((((n - j : ℕ).factorial : ℕ)) : ℚ)⁻¹ := by
-      field_simp
-      linear_combination hchoose
-    calc ((n + 1).factorial : ℚ)⁻¹ * ((n.choose j : ℕ) : ℚ) * (((n + 1 : ℕ)) : ℚ)
-          = ((n.choose j : ℕ) : ℚ) *
-            (((((n + 1).factorial : ℕ)) : ℚ)⁻¹ * (((n + 1 : ℕ)) : ℚ)) := by
-            ring
-        _ = ((n.choose j : ℕ) : ℚ) * ((((n.factorial : ℕ))) : ℚ)⁻¹ := by
-            rw [e1]
-        _ = ((((j.factorial : ℕ))) : ℚ)⁻¹ *
-            ((((n - j : ℕ).factorial : ℕ)) : ℚ)⁻¹ := e3
-        _ = ((((j + 1).factorial : ℕ)) : ℚ)⁻¹ * (((j + 1 : ℕ)) : ℚ) *
-            ((((n - j : ℕ).factorial : ℕ)) : ℚ)⁻¹ := by
-            rw [← e2]
+    rw [Nat.cast_choose ℚ hj, Nat.factorial_succ, Nat.factorial_succ]
+    push_cast
+    field_simp
   rw [PowerSeries.coeff_derivative, PowerSeries.coeff_mul,
     Finset.Nat.sum_antidiagonal_eq_sum_range_succ
       (fun a b => PowerSeries.coeff a (PowerSeries.derivative (cycleEGF x)) *
@@ -923,22 +405,9 @@ private theorem derivative_kCyc {R : Type*} [CommRing R] [Algebra ℚ R] (x : R)
     Algebra.smul_def]
   rw [pointing_identity x n k, Finset.mul_sum, Finset.sum_mul]
   refine Finset.sum_congr rfl fun j hj => ?_
-  have hj' : j ≤ n := by
-    have hmem := Finset.mem_range.mp hj
-    omega
-  have hC0 : (n.choose j : R) = algebraMap ℚ R (((n.choose j : ℕ)) : ℚ) :=
-    (map_natCast _ _).symm
-  have hM : ((n : R) + 1) = algebraMap ℚ R (((n + 1 : ℕ)) : ℚ) := by
-    have e : (((n + 1 : ℕ)) : ℚ) = ((n : ℚ) + 1) := by
-      rw [Nat.cast_add, Nat.cast_one]
-    rw [e, map_add, map_natCast, map_one]
-  have hM1 : ((j : R) + 1) = algebraMap ℚ R (((j + 1 : ℕ)) : ℚ) := by
-    have e : (((j + 1 : ℕ)) : ℚ) = ((j : ℚ) + 1) := by
-      rw [Nat.cast_add, Nat.cast_one]
-    rw [e, map_add, map_natCast, map_one]
-  rw [hC0, hM, hM1]
-  have hsR := congrArg (algebraMap ℚ R) (hscalar j hj')
-  simp only [map_mul] at hsR
+  have hsR := congrArg (algebraMap ℚ R)
+    (hscalar j (Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)))
+  simp only [map_mul, map_natCast, Nat.cast_add, Nat.cast_one, map_add, map_one] at hsR
   linear_combination
     (cycWeightSum x (j + 1) * kCycWeightSum x (n - j) k) * hsR
 
@@ -954,33 +423,16 @@ private theorem kCyc_eq_pow {R : Type*} [CommRing R] [Algebra ℚ R] (x : R) (k 
     apply PowerSeries.derivative.ext
     · rw [derivative_kCyc, ih, map_rat_smul (PowerSeries.derivative (R := R)),
         PowerSeries.derivative_pow, Nat.add_sub_cancel]
-      have hk0 : (((k.factorial : ℕ)) : ℚ) ≠ 0 :=
-        Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero k)
-      have hkp1 : (((k + 1 : ℕ)) : ℚ) ≠ 0 :=
-        Nat.cast_ne_zero.mpr (Nat.succ_ne_zero k)
-      have hfact : (((k + 1).factorial : ℕ) : ℚ) =
-          (((k + 1 : ℕ)) : ℚ) * (((k.factorial : ℕ)) : ℚ) := by
-        exact_mod_cast Nat.factorial_succ k
-      have hscal : ((((k.factorial : ℕ))) : ℚ)⁻¹ =
-          ((((k + 1).factorial : ℕ)) : ℚ)⁻¹ * (((k + 1 : ℕ)) : ℚ) := by
-        rw [hfact, mul_inv_rev, mul_assoc, inv_mul_cancel₀ hkp1, mul_one]
-      have hcast : ((k + 1 : ℕ) : PowerSeries R) =
-          algebraMap ℚ (PowerSeries R) (((k + 1 : ℕ)) : ℚ) :=
-        (map_natCast _ _).symm
-      rw [Algebra.smul_def, Algebra.smul_def, hcast]
+      have hscal : (k.factorial : ℚ)⁻¹ = ((k + 1).factorial : ℚ)⁻¹ * ((k + 1 : ℕ) : ℚ) := by
+        rw [Nat.factorial_succ]
+        push_cast
+        field_simp
       have hsR := congrArg (algebraMap ℚ (PowerSeries R)) hscal
-      simp only [map_mul] at hsR
+      simp only [map_mul, map_natCast] at hsR
+      rw [Algebra.smul_def, Algebra.smul_def]
       linear_combination
         (PowerSeries.derivative (cycleEGF x) * (cycleEGF x) ^ k) * hsR
     · rw [constantCoeff_kCyc_succ, constantCoeff_pow_cycleEGF_succ]
-
-private theorem cycleQuotientCount_le (n : ℕ) (σ : Equiv.Perm (Fin n)) :
-    cycleQuotientCount σ ≤ n := by
-  unfold cycleQuotientCount
-  calc Nat.card (Quotient (Equiv.Perm.SameCycle.setoid σ))
-      ≤ Nat.card (Fin n) :=
-        Nat.card_le_card_of_surjective _ Quotient.mk_surjective
-    _ = n := by rw [Nat.card_eq_fintype_card, Fintype.card_fin]
 
 private theorem subst_cycleEGF_eq {R : Type*} [CommRing R] [Algebra ℚ R] (x : R) :
     PowerSeries.subst (cycleEGF x) (PowerSeries.exp R) =
@@ -1000,32 +452,8 @@ private theorem subst_cycleEGF_eq {R : Type*} [CommRing R] [Algebra ℚ R] (x : 
   ext n
   rw [PowerSeries.coeff_subst' hsubst, coeff_full]
   simp only [hterm]
-  have hvanish : ∀ d ∉ Finset.range (n + 1), PowerSeries.coeff n
-      (permExcedanceCycleEGF (fun _ σ => cycleQuotientCount σ = d) x 1) = 0 := by
-    intro d hd
-    have hd' : n < d := by
-      rw [Finset.mem_range] at hd
-      omega
-    rw [coeff_kCyc, kCycWeightSum]
-    have hempty : Finset.univ.filter
-        (fun σ : Equiv.Perm (Fin n) => cycleQuotientCount σ = d) = ∅ := by
-      ext σ
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.notMem_empty]
-      have hle := cycleQuotientCount_le n σ
-      exact iff_of_false (by omega) not_false
-    rw [hempty]
-    simp
-  have hsup : Function.support (fun d => PowerSeries.coeff n
-      (permExcedanceCycleEGF (fun _ σ => cycleQuotientCount σ = d) x 1)) ⊆
-      ↑(Finset.range (n + 1)) := by
-    intro d hd
-    have hd' : PowerSeries.coeff n
-        (permExcedanceCycleEGF (fun _ σ => cycleQuotientCount σ = d) x 1) ≠ 0 :=
-      hd
-    rw [Finset.mem_coe]
-    by_contra hcon
-    exact hd' (hvanish d hcon)
-  rw [finsum_eq_sum_of_support_subset _ hsup]
+  rw [finsum_eq_sum_of_support_subset (s := Finset.range (n + 1)) _
+    (Function.support_subset_iff'.mpr fun d hd => coeff_kCyc_of_lt x (by simpa using hd))]
   simp only [coeff_kCyc, Algebra.smul_def]
   rw [← Finset.mul_sum]
   congr 1

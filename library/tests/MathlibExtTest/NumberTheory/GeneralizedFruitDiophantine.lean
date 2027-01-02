@@ -42,11 +42,11 @@ private theorem rational_two_prime : (twoUnramifiedDegreeOnePrimes ℚ).Nonempty
     simpa using (P.1.mem_of_liesOver p (2 : ℤ)).mp (Ideal.mem_span_singleton_self _)
   exact ⟨P.1, (mem_twoUnramifiedDegreeOnePrimes _).mpr ⟨inferInstance, htwo, he, hf⟩⟩
 
--- The smallest allowed odd exponents and the even nonzero coordinate x = 2.
+-- The odd exponents r = d = 3 and the even nonzero coordinate x = 2.
 example (y z : 𝓞 ℚ) :
     1 * (2 : 𝓞 ℚ) ^ 3 - y ^ 2 - z ^ 2 + 2 * y * z - (2 ^ 3 * 1 - 3 ^ 3) ≠ 0 :=
-  generalizedFruit_no_solution_two_dvd ℚ rational_two_prime 1 1 one_ne_zero one_ne_zero
-    3 3 (by decide) (by decide) (by decide) (by decide) 2 y z (dvd_refl _)
+  generalizedFruit_no_solution_two_dvd ℚ rational_two_prime 1 1
+    3 3 (by decide) (by decide) 2 y z (dvd_refl _)
 
 -- With the even exponent r = 2 the documented counterexample does solve the equation.
 example :

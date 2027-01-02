@@ -85,8 +85,11 @@ private theorem ofDigits_alternatingOnes (b k : ℕ) :
       ih, mul_sum, sum_range_succ' (fun i : ℕ => (b ^ 2) ^ i) (k + 1)]
     simp only [pow_zero, pow_succ', add_comm]
 
--- Every positive integer has a positive multiple whose base-`b` digits are zeros and separated
--- ones.
+/-- **Multiples with no two adjacent ones in base $b$.** Let $b > 1$ and $n > 0$ be natural
+numbers. Then some positive multiple $m$ of $n$ has base-$b$ digits that are all $0$ or $1$, with
+no two consecutive digits both equal to $1$.
+
+Source: derived here. -/
 public theorem exists_multiple_no_adjacent_ones (b n : ℕ) (hb : 1 < b) (hn : 0 < n) :
     ∃ m, 0 < m ∧ n ∣ m ∧ (∀ d ∈ Nat.digits b m, d ≤ 1) ∧ ¬ [1, 1] <:+: Nat.digits b m := by
   have : NeZero n := ⟨hn.ne'⟩

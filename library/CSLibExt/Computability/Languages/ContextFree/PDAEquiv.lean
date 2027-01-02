@@ -69,66 +69,25 @@ states, every symbol of their chain form is a nonterminal. -/
 theorem nonterminal_of_mem_chainForm {s : Symbol T (Option (σ × Γ × σ))}
     {γs : List Γ} {ss : List σ} (hs : s ∈ chainForm γs ss) :
     ∃ A, s = Symbol.nonterminal A := by
-  induction γs generalizing ss with
-  | nil => simp [chainForm] at hs
-  | cons γ γs ih =>
-    cases ss with
-    | nil => simp [chainForm] at hs
-    | cons p ss =>
-      cases ss with
-      | nil => simp [chainForm] at hs
-      | cons q ss =>
-        rw [chainForm_cons_cons] at hs
-        cases List.mem_cons.mp hs with
-        | inl h => exact ⟨_, h⟩
-        | inr h => exact ih h
+  fun_induction chainForm γs ss with
+  | case4 γ γs p q ss ih => exact (List.mem_cons.mp hs).elim (⟨_, ·⟩) ih
+  | _ => simp at hs
 
-/-- A chain form over an appended stack splits into two chain forms at
-some intermediate state. -/
-private theorem chainForm_append_split :
-    ∀ (L₁ L₂ : List Γ) (ss : List σ),
-      ss.length = (L₁ ++ L₂).length + 1 →
-      ∀ {p q : σ}, ss.head? = some p → ss.getLast? = some q →
-        ∃ ss₁ ss₂ m, ss₁.length = L₁.length + 1 ∧
-          ss₂.length = L₂.length + 1 ∧ ss₁.head? = some p ∧
-          ss₁.getLast? = some m ∧ ss₂.head? = some m ∧
-          ss₂.getLast? = some q ∧
-          @chainForm T σ Γ (L₁ ++ L₂) ss =
-            @chainForm T σ Γ L₁ ss₁ ++ @chainForm T σ Γ L₂ ss₂ := by
-  intro L₁
-  induction L₁ with
-  | nil =>
-    intro L₂ ss hlen p q hhead hlast
-    exact ⟨[p], ss, p, rfl, hlen, rfl, rfl, hhead, hlast, rfl⟩
-  | cons δ L₁ ih =>
-    intro L₂ ss hlen p q hhead hlast
-    cases ss with
-    | nil =>
-      simp only [List.length_nil, List.length_cons, List.length_append] at hlen
-      omega
-    | cons b ss₀ =>
-      cases ss₀ with
-      | nil =>
-        simp only [List.length_nil, List.length_cons, List.length_append] at hlen
-        omega
-      | cons c ss₀ =>
-        have hb : b = p := Option.some.inj hhead
-        subst hb
-        have hlast' : (c :: ss₀).getLast? = some q := by
-          rwa [List.getLast?_cons_cons] at hlast
-        have hlen' : (c :: ss₀).length = (L₁ ++ L₂).length + 1 := by
-          simp only [List.length_cons, List.length_append] at hlen ⊢
-          omega
-        obtain ⟨ss₁', ss₂, m, h1len, h2len, h1head, h1last, h2head, h2last,
-          hchain⟩ := ih L₂ (c :: ss₀) hlen' rfl hlast'
-        obtain ⟨ss₁'', hss₁'⟩ := List.head?_eq_some_iff.mp h1head
-        refine ⟨b :: ss₁', ss₂, m, by simp [h1len], h2len, rfl, ?_, h2head,
-          h2last, ?_⟩
-        · rw [hss₁'] at h1last ⊢
-          rwa [List.getLast?_cons_cons]
-        · rw [hss₁'] at hchain ⊢
-          rw [List.cons_append, chainForm_cons_cons, chainForm_cons_cons,
-            hchain, List.cons_append]
+/-- Given an initial state `p` and one further state per symbol of `L₁ ++ L₂`, the chain
+splits into chains for `L₁` and `L₂`, each with one further state per symbol. The second
+chain starts at the last state of the first and ends at the original last state. -/
+private theorem chainForm_append_split : ∀ (L₁ L₂ : List Γ) (p : σ) (ss : List σ),
+    ss.length = (L₁ ++ L₂).length → ∃ ss₁ ss₂, ss₁.length = L₁.length ∧ ss₂.length = L₂.length ∧
+      (p :: ss).getLast (List.cons_ne_nil _ _) =
+        ((p :: ss₁).getLast (List.cons_ne_nil _ _) :: ss₂).getLast (List.cons_ne_nil _ _) ∧
+      @chainForm T σ Γ (L₁ ++ L₂) (p :: ss) = @chainForm T σ Γ L₁ (p :: ss₁) ++
+        @chainForm T σ Γ L₂ ((p :: ss₁).getLast (List.cons_ne_nil _ _) :: ss₂)
+  | [], _, _, ss, h => ⟨[], ss, rfl, h, rfl, rfl⟩
+  | _ :: _, _, _, [], h => by simp at h
+  | _ :: L₁, L₂, _, q :: ss, h => by
+    obtain ⟨ss₁, ss₂, h₁, h₂, hlast, hsplit⟩ :=
+      chainForm_append_split L₁ L₂ q ss (by simpa using h)
+    exact ⟨q :: ss₁, ss₂, by simp [h₁], h₂, hlast, congrArg (_ :: ·) hsplit⟩
 
 variable [Fintype σ] [Fintype Γ]
 
@@ -143,19 +102,8 @@ noncomputable def stateLists : ℕ → Finset (List σ)
 theorem mem_stateLists {n : ℕ} {ss : List σ} :
     ss ∈ stateLists n ↔ ss.length = n := by
   induction n generalizing ss with
-  | zero =>
-    simp [stateLists]
-  | succ n ih =>
-    simp only [stateLists, Finset.mem_image, Finset.mem_product,
-      Finset.mem_univ, true_and, ih]
-    constructor
-    · rintro ⟨⟨p, ss'⟩, hlen, rfl⟩
-      simp [hlen]
-    · intro h
-      cases ss with
-      | nil => simp at h
-      | cons p ss' =>
-        exact ⟨(p, ss'), by simpa using h, rfl⟩
+  | zero => simp [stateLists]
+  | succ n ih => cases ss <;> simp [stateLists, ih]
 
 /-- **Terminal word of an optional input letter.** As a word of grammar symbols (terminals and
 triple nonterminals), an input that is a letter $a$ contributes the one-symbol word consisting of
@@ -257,17 +205,10 @@ theorem mem_rules_step {p : σ} {γ : Γ} {opt : Option T} {r : σ}
     (hstep : (r, εs) ∈ M.step p opt γ) (hss : ss.length = εs.length) :
     stepRule p γ opt r εs ss ∈ (pdaGrammar M T₀).rules := by
   have hopt' : opt ∈ insert none (T₀.image some) := by
-    cases hopt with
-    | inl h => simp [h]
-    | inr h =>
-      obtain ⟨a, ha, rfl⟩ := h
-      simp [ha]
+    obtain rfl | ⟨a, ha, rfl⟩ := hopt <;> simp [*]
   refine Finset.mem_union_right _ ?_
-  refine Finset.mem_biUnion.mpr ⟨p, Finset.mem_univ p, ?_⟩
-  refine Finset.mem_biUnion.mpr ⟨γ, Finset.mem_univ γ, ?_⟩
-  refine Finset.mem_biUnion.mpr ⟨opt, hopt', ?_⟩
-  refine Finset.mem_biUnion.mpr ⟨(r, εs), hstep, ?_⟩
-  exact Finset.mem_image.mpr ⟨ss, mem_stateLists.mpr hss, rfl⟩
+  simp only [Finset.mem_biUnion, Finset.mem_univ, true_and, Finset.mem_image, mem_stateLists]
+  exact ⟨p, γ, opt, hopt', (r, εs), hstep, ss, hss, rfl⟩
 
 /-- **Productions of the triple grammar.** Let $M$ be a pushdown automaton with a finite set of
 states, a finite stack alphabet, start state $q_0$ and initial stack symbol $Z_0$, and let $T_0$
@@ -298,132 +239,42 @@ theorem cases_of_mem_rules {r : ContextFreeRule T (Option (σ × Γ × σ))}
     exact Or.inr ⟨p, γ, opt, y.1, y.2, ss, hstep, mem_stateLists.mp hss,
       hr'.symm⟩
 
-/-- Forward simulation, generalized over terminal prefixes and chain
-forms: a yield of `t ++ chainForm δs ss` splits off the forced terminal
-prefix `t`, and the rest is a computation emptying the stack `δs`. -/
-private theorem derives_of_yields_aux :
-    ∀ {α : List (Symbol T (pdaGrammar M T₀).NT)} {w : List T},
-      Yields (pdaGrammar M T₀) α w →
-      ∀ (t : List T) (δs : List Γ) (ss : List σ),
-        α = t.map Symbol.terminal ++ chainForm δs ss →
-        ss.length = δs.length + 1 →
-        ∀ {p q : σ}, ss.head? = some p → ss.getLast? = some q →
-          ∃ w', w = t ++ w' ∧ M.Derives ⟨p, w', δs⟩ ⟨q, [], []⟩ := by
-  intro α w h
+/-- Let `M` have finite state and stack alphabets and `T₀` be a finite set of letters.
+Suppose `α` yields `w` in the triple grammar for `M` and `T₀`, and consists of the terminals
+of `t` followed by the chain for `δs` along `p :: ss`, with `ss.length = δs.length`.
+Then `w` starts with `t`, and `M` consumes the remaining input while emptying `δs` from `p`
+to the last state of `p :: ss`. -/
+private theorem derives_of_yields_aux {α : List (Symbol T (pdaGrammar M T₀).NT)} {w : List T}
+    (h : Yields (pdaGrammar M T₀) α w) : ∀ (t : List T) (δs : List Γ) (p : σ) (ss : List σ),
+      α = t.map Symbol.terminal ++ chainForm δs (p :: ss) → ss.length = δs.length →
+      ∃ w', w = t ++ w' ∧
+        M.Derives ⟨p, w', δs⟩ ⟨(p :: ss).getLast (List.cons_ne_nil _ _), [], []⟩ := by
   induction h with
   | nil =>
-    intro t δs ss hα hlen p q hhead hlast
-    have ht : t = [] := by
-      cases t with
-      | nil => rfl
-      | cons b t' => cases hα
-    cases δs with
-    | nil =>
-      cases ss with
-      | nil => simp only [List.length_nil] at hlen; omega
-      | cons p₀ ss₀ =>
-        cases ss₀ with
-        | nil =>
-          have hp₀ : p₀ = p := Option.some.inj hhead
-          have hq₀ : p₀ = q := Option.some.inj hlast
-          subst hp₀
-          subst hq₀
-          exact ⟨[], by simp [ht], Relation.ReflTransGen.refl⟩
-        | cons q₀ ss₀ => simp only [List.length_nil, List.length_cons] at hlen; omega
-    | cons δ δs₀ =>
-      cases ss with
-      | nil => simp only [List.length_nil, List.length_cons] at hlen; omega
-      | cons p₀ ss₀ =>
-        cases ss₀ with
-        | nil => simp only [List.length_nil, List.length_cons] at hlen; omega
-        | cons q₀ ss₀ =>
-          rw [chainForm_cons_cons, ht] at hα
-          cases hα
+    rintro (_ | _) (_ | _) p (_ | _) hα hlen <;> cases hα <;> cases hlen
+    exact ⟨[], rfl, .refl⟩
   | terminal a _ ih =>
-    intro t δs ss hα hlen p q hhead hlast
-    cases t with
-    | nil =>
-      exfalso
-      have hhead2 : (chainForm δs ss).head? =
-          some (Symbol.terminal (N := Option (σ × Γ × σ)) a) :=
-        (congrArg List.head? hα).symm
-      obtain ⟨tl, htl⟩ := List.head?_eq_some_iff.mp hhead2
-      have hmem : Symbol.terminal (N := Option (σ × Γ × σ)) a ∈
-          chainForm δs ss := by
-        rw [htl]
-        exact List.mem_cons.mpr (Or.inl rfl)
-      obtain ⟨A, hA⟩ := nonterminal_of_mem_chainForm hmem
-      cases hA
-    | cons b t' =>
-      obtain ⟨hab, hu⟩ := List.cons.inj hα
-      obtain rfl : a = b := Symbol.terminal.inj hab
-      obtain ⟨w', hw', hder⟩ := ih t' δs ss hu hlen hhead hlast
-      exact ⟨w', by simp [hw'], hder⟩
-  | nonterminal hr _ _ ihout ihrest =>
-    rename_i r u w₁ w₂ hout hrest
-    intro t δs ss hα hlen p q hhead hlast
-    cases t with
-    | cons b t' =>
-      exfalso
-      cases (List.cons.inj hα).1
-    | nil =>
-      cases δs with
-      | nil =>
-        rw [chainForm_nil] at hα
-        cases hα
-      | cons δ δs₀ =>
-        cases ss with
-        | nil => simp only [List.length_nil, List.length_cons] at hlen; omega
-        | cons p₀ ss₀ =>
-          cases ss₀ with
-          | nil => simp only [List.length_nil, List.length_cons] at hlen; omega
-          | cons m ss₀ =>
-            obtain ⟨hinput, hu⟩ := List.cons.inj hα
-            have hp₀ : p₀ = p := Option.some.inj hhead
-            subst hp₀
-            have hlast' : (m :: ss₀).getLast? = some q := by
-              rwa [List.getLast?_cons_cons] at hlast
-            have hrinput : r.input = some (p₀, δ, m) :=
-              Symbol.nonterminal.inj hinput
-            obtain (hstart | hstep) := cases_of_mem_rules hr
-            · obtain ⟨q', hr'⟩ := hstart
-              rw [hr'] at hrinput
-              cases hrinput
-            · obtain ⟨p₁, γ, opt, r₀, εs, ss', hmem, hss'len, hr'⟩ := hstep
-              have hinput2 : (p₀, δ, m) =
-                  (p₁, γ, (r₀ :: ss').getLast (List.cons_ne_nil r₀ ss')) := by
-                have h1 : r.input = (stepRule p₁ γ opt r₀ εs ss').input := by
-                  rw [hr']
-                rw [hrinput, stepRule_input] at h1
-                exact Option.some.inj h1
-              simp only [Prod.mk.injEq] at hinput2
-              obtain ⟨rfl, rfl, hm⟩ := hinput2
-              have hrout : r.output =
-                  optTerms opt ++ chainForm εs (r₀ :: ss') := by
-                rw [hr']
-                rfl
-              have hlastout : (r₀ :: ss').getLast? = some m := by
-                rw [List.getLast?_eq_some_getLast (fun h => by cases h)]
-                exact congrArg some hm.symm
-              obtain ⟨w₁', hw₁, hder₁⟩ := ihout opt.toList εs (r₀ :: ss')
-                (by rw [hrout, optTerms])
-                (by simp [hss'len]) (p := r₀) (q := m) rfl hlastout
-              obtain ⟨w₂', hw₂, hder₂⟩ := ihrest [] δs₀ (m :: ss₀)
-                hu
-                (by simp only [List.length_cons] at hlen ⊢; omega)
-                (p := m) (q := q) rfl hlast'
-              obtain rfl : w₂' = w₂ := by simpa using hw₂.symm
-              cases opt with
-              | none =>
-                refine ⟨w₁' ++ w₂', by simp [hw₁], ?_⟩
-                exact (Relation.ReflTransGen.single
-                    (PDA.Step.epsilon hmem)).trans
-                  ((hder₁.append_input_stack w₂' δs₀).trans hder₂)
-              | some a =>
-                refine ⟨a :: (w₁' ++ w₂'), by simp [hw₁], ?_⟩
-                exact (Relation.ReflTransGen.single
-                    (PDA.Step.consume hmem)).trans
-                  ((hder₁.append_input_stack w₂' δs₀).trans hder₂)
+    rintro (_ | ⟨b, t⟩) δs p ss hα hlen
+    · obtain ⟨_, h⟩ := nonterminal_of_mem_chainForm (hα ▸ List.mem_cons_self)
+      cases h
+    · obtain ⟨⟨⟩, hu⟩ := List.cons.inj hα
+      obtain ⟨w', rfl, hder⟩ := ih t δs p ss hu hlen
+      exact ⟨w', rfl, hder⟩
+  | @nonterminal r hr u w₁ w₂ _ _ ihout ihrest =>
+    rintro (_ | _) (_ | ⟨δ, δs⟩) p (_ | ⟨m, ss⟩) hα hlen
+    -- A leading nonterminal forces an empty terminal prefix and a nonempty chain.
+    case nil.cons.cons =>
+      obtain ⟨hinput, hu⟩ := List.cons.inj hα
+      obtain ⟨q, rfl⟩ | ⟨p', γ, opt, r₀, εs, ss', hmem, hlen', rfl⟩ :=
+        cases_of_mem_rules hr <;> cases hinput
+      obtain ⟨w₁', rfl, hder₁⟩ := ihout opt.toList εs r₀ ss' rfl hlen'
+      obtain ⟨_, rfl, hder₂⟩ := ihrest [] δs _ ss hu (by simpa using hlen)
+      have htail := (hder₁.append_input_stack w₂ δs).trans hder₂
+      refine ⟨opt.toList ++ (w₁' ++ w₂), List.append_assoc .., ?_⟩
+      cases opt with
+      | none => exact .head (.epsilon hmem) htail
+      | some a => exact .head (.consume hmem) htail
+    all_goals cases hα
 
 /-- A triple nonterminal yields exactly the words of the corresponding
 emptying computations (forward direction). -/
@@ -431,9 +282,7 @@ private theorem derives_of_yields_triple {p q : σ} {γ : Γ} {w : List T}
     (h : Yields (pdaGrammar M T₀)
       [Symbol.nonterminal (some (p, γ, q))] w) :
     M.Derives ⟨p, w, [γ]⟩ ⟨q, [], []⟩ := by
-  obtain ⟨w', hw', hder⟩ := derives_of_yields_aux h [] [γ] [p, q]
-    rfl rfl (p := p) (q := q) rfl rfl
-  obtain rfl : w' = w := by simpa using hw'.symm
+  obtain ⟨_, rfl, hder⟩ := derives_of_yields_aux h [] [γ] p [q] rfl rfl
   exact hder
 
 /-- One step of the backward simulation. Let `M` have finite state and stack alphabets.
@@ -446,72 +295,45 @@ private theorem yields_chain_cons_of_step {p r q : σ} {δ : Γ} {opt : Option T
     {εs δs₀ : List Γ} {w : List T}
     (hopt : opt = none ∨ ∃ a ∈ T₀, opt = some a)
     (hmem : (r, εs) ∈ M.step p opt δ)
-    (h : ∃ ss', ss'.length = (εs ++ δs₀).length + 1 ∧ ss'.head? = some r ∧
-      ss'.getLast? = some q ∧
-      Yields (pdaGrammar M T₀) (chainForm (εs ++ δs₀) ss') w) :
-    ∃ ss, ss.length = (δ :: δs₀).length + 1 ∧ ss.head? = some p ∧
-      ss.getLast? = some q ∧
-      Yields (pdaGrammar M T₀) (chainForm (δ :: δs₀) ss) (opt.toList ++ w) := by
-  obtain ⟨ss', hlen', hhead', hlast', hY⟩ := h
-  obtain ⟨ss₁, ss₂, m, h1len, h2len, h1head, h1last, h2head, h2last,
-    hsplit⟩ := chainForm_append_split εs δs₀ ss' hlen' hhead' hlast'
+    (h : ∃ ss, ss.length = (εs ++ δs₀).length ∧
+      (r :: ss).getLast (List.cons_ne_nil _ _) = q ∧
+      Yields (pdaGrammar M T₀) (chainForm (εs ++ δs₀) (r :: ss)) w) :
+    ∃ ss, ss.length = (δ :: δs₀).length ∧ (p :: ss).getLast (List.cons_ne_nil _ _) = q ∧
+      Yields (pdaGrammar M T₀) (chainForm (δ :: δs₀) (p :: ss)) (opt.toList ++ w) := by
+  obtain ⟨ss, hlen, rfl, hY⟩ := h
+  obtain ⟨ss₁, ss₂, h₁, h₂, hlast, hsplit⟩ := chainForm_append_split εs δs₀ r ss hlen
   rw [hsplit] at hY
-  obtain ⟨w₁, w₂, hw, hY₁, hY₂⟩ := Yields.append_inv hY
-  obtain ⟨ss₁t, rfl⟩ := List.head?_eq_some_iff.mp h1head
-  obtain ⟨ss₂t, rfl⟩ := List.head?_eq_some_iff.mp h2head
-  have hm : (r :: ss₁t).getLast (List.cons_ne_nil r ss₁t) = m :=
-    List.getLast_of_mem_getLast? h1last
-  have hr : stepRule p δ opt r εs ss₁t ∈ (pdaGrammar M T₀).rules :=
-    mem_rules_step hopt hmem (by
-      rw [List.length_cons] at h1len
-      omega)
-  have hout : Yields (pdaGrammar M T₀) (stepRule p δ opt r εs ss₁t).output
-      (opt.toList ++ w₁) := by
-    cases opt with
-    | none => exact hY₁
-    | some a => exact Yields.terminal a hY₁
-  have htriple := yields_of_rule hr hout
-  rw [stepRule_input, hm] at htriple
-  refine ⟨p :: m :: ss₂t, by
-    simp only [List.length_cons] at h2len ⊢; omega, rfl, by
-    rwa [List.getLast?_cons_cons], ?_⟩
-  rw [chainForm_cons_cons, hw, ← List.append_assoc]
-  exact htriple.append hY₂
+  obtain ⟨w₁, w₂, rfl, hY₁, hY₂⟩ := Yields.append_inv hY
+  refine ⟨_ :: ss₂, by simp [h₂], hlast.symm, ?_⟩
+  rw [← List.append_assoc]
+  refine Yields.nonterminal (mem_rules_step hopt hmem h₁) ?_ hY₂
+  cases opt with
+  | none => exact hY₁
+  | some a => exact .terminal a hY₁
 
-/-- Backward simulation: every emptying computation is a yield of some
-chain form. The hypothesis `hT` says transitions consume only letters
-from `T₀`, so the needed transition productions exist. -/
+/-- Suppose `M` has finite state and stack alphabets and its transitions consume no letter
+outside the finite set `T₀`. If `M` consumes `w` while emptying `δs` from `p` to `q`, then
+in the triple grammar for `M` and `T₀` a chain for `δs` yields `w` along a list of states
+from `p` to `q` with one state after `p` per stack symbol. -/
 private theorem yields_chain_of_derives
-    (hT : ∀ (p : σ) (a : T) (γ : Γ), a ∉ T₀ → M.step p (some a) γ = ∅) :
-    ∀ {p q : σ} {w : List T} {δs : List Γ},
-      M.Derives ⟨p, w, δs⟩ ⟨q, [], []⟩ →
-      ∃ ss : List σ, ss.length = δs.length + 1 ∧ ss.head? = some p ∧
-        ss.getLast? = some q ∧
-        Yields (pdaGrammar M T₀) (chainForm δs ss) w := by
-  intro p q w δs h
-  refine Relation.ReflTransGen.head_induction_on
-    (motive := fun c _ => ∀ p w δs, c = ⟨p, w, δs⟩ →
-      ∃ ss, ss.length = δs.length + 1 ∧ ss.head? = some p ∧
-        ss.getLast? = some q ∧
-        Yields (pdaGrammar M T₀) (chainForm δs ss) w) h ?_ ?_ p w δs rfl
-  · intro p w δs hcfg
-    injection hcfg with h1 h2 h3
-    subst h1
-    subst h2
-    subst h3
-    exact ⟨[q], rfl, rfl, rfl, Yields.nil⟩
-  · intro a c hstep htail ih p w δs ha
-    subst ha
+    (hT : ∀ (p : σ) (a : T) (γ : Γ), a ∉ T₀ → M.step p (some a) γ = ∅)
+    {p q : σ} {w : List T} {δs : List Γ} (h : M.Derives ⟨p, w, δs⟩ ⟨q, [], []⟩) :
+    ∃ ss, ss.length = δs.length ∧ (p :: ss).getLast (List.cons_ne_nil _ _) = q ∧
+      Yields (pdaGrammar M T₀) (chainForm δs (p :: ss)) w := by
+  generalize hc : (⟨p, w, δs⟩ : PDA.Config T σ Γ) = c at h
+  induction h using Relation.ReflTransGen.head_induction_on generalizing p w δs with
+  | refl =>
+    cases hc
+    exact ⟨[], rfl, rfl, .nil⟩
+  | head hstep _ ih =>
+    subst hc
     cases hstep with
-    | @epsilon p r w δ δs₀ εs hmem =>
-      exact yields_chain_cons_of_step (Or.inl rfl) hmem (ih r w (εs ++ δs₀) rfl)
-    | @consume p r a w₀ δ δs₀ εs hmem =>
+    | epsilon hmem => exact yields_chain_cons_of_step (.inl rfl) hmem (ih rfl)
+    | @consume _ _ a _ γ _ _ hmem =>
       have ha : a ∈ T₀ := by
         by_contra ha
-        rw [hT p a δ ha] at hmem
-        simp at hmem
-      exact yields_chain_cons_of_step (Or.inr ⟨a, ha, rfl⟩) hmem
-        (ih r w₀ (εs ++ δs₀) rfl)
+        simp [hT p a γ ha] at hmem
+      exact yields_chain_cons_of_step (.inr ⟨a, ha, rfl⟩) hmem (ih rfl)
 
 /-- A triple nonterminal yields exactly the words of the corresponding
 emptying computations (backward direction). -/
@@ -520,21 +342,9 @@ private theorem yields_triple_of_derives
     {p q : σ} {γ : Γ} {w : List T}
     (h : M.Derives ⟨p, w, [γ]⟩ ⟨q, [], []⟩) :
     Yields (pdaGrammar M T₀) [Symbol.nonterminal (some (p, γ, q))] w := by
-  obtain ⟨ss, hlen, hhead, hlast, hY⟩ := yields_chain_of_derives hT h
-  cases ss with
-  | nil => simp at hlen
-  | cons b ss₀ =>
-    cases ss₀ with
-    | nil => simp at hlen
-    | cons c ss₀ =>
-      cases ss₀ with
-      | nil =>
-        have hb : b = p := Option.some.inj hhead
-        have hc : c = q := Option.some.inj hlast
-        subst hb
-        subst hc
-        rwa [chainForm_cons_cons, chainForm_nil] at hY
-      | cons d ss₀ => simp at hlen
+  obtain ⟨ss, hlen, rfl, hY⟩ := yields_chain_of_derives hT h
+  obtain ⟨q, rfl⟩ := List.length_eq_one_iff.mp hlen
+  exact hY
 
 /-- Inversion for yields from a single nonterminal. -/
 private theorem exists_of_yields_single {A : (pdaGrammar M T₀).NT}

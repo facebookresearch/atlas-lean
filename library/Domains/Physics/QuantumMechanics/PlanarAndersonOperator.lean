@@ -114,7 +114,9 @@ for every $u$ and every site $(i,j)$. This assertion specifies the operator, not
 
 Source: OpenAI, [square-lattice Anderson model, bounded realization](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/MathematicalPhysics/PlanarAnderson/Spectrum.lean#L179-L208),
 the existence and self-adjointness part of the
-[Comparator statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/PlanarAndersonSpectrum.lean#L11-L28). -/
+[Comparator statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/PlanarAndersonSpectrum.lean#L11-L28).
+
+Sources: The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source. -/
 public theorem anderson_operator_exists_ae {h : ℝ} (hh : 0 < h) :
     ∀ᵐ v ∂Measure.infinitePi (fun _ : ℤ × ℤ =>
       ProbabilityTheory.cond (volume : Measure ℝ) (Set.Icc (-h) h)),

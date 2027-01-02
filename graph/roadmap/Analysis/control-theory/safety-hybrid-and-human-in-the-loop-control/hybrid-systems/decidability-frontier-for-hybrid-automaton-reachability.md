@@ -7,8 +7,7 @@ This node collects the decidability boundary for rectangular hybrid automata as 
 A sound expansion has separate pages for:
 
 1. **Initialized rectangular automata** (Henzinger, Kopke, Puri and Varaiya): reachability, and emptiness of
-   ω-languages under bounded nondeterminism, are PSPACE-complete (Theorem 3.18 and Corollary 3.28), by translation to timed
-   automata.
+   ω-languages under bounded nondeterminism, are PSPACE-complete (Theorem 3.18 and Corollary 3.28).
 2. **Uninitialized extensions:** reachability is undecidable already for timed automata with one stopwatch that is not
    reset when its rate changes (Theorem 4.1, slopes $1$ and $0$), and for the other generalizations of Section 4 of the source.
 3. **Time-bounded reachability** (Brihaye et al.; [Time-bounded reachability of rectangular hybrid automata is undecidable](time-bounded-reachability-of-rectangular-hybrid.md)): reaching a target location within a fixed time bound is decidable for
@@ -19,14 +18,21 @@ A sound expansion has separate pages for:
 Each class is stated with its exact guard, rate and nondeterminism restrictions; together the results are a comparison
 of cited theorems, not a complete present-day classification.
 
-A good expansion adds a page for each pending prerequisite below and links it under the dependency sections.
-
-- Statement prerequisite: Turing machine.
-- Proof prerequisite: Timed automata region abstraction.
+Further prerequisites are the complexity bounds for location reachability and ω-language emptiness in timed automata.
 
 ## Depends on
 
-- [Rectangular and initialized rectangular automata](rectangular-and-initialized-rectangular-automata.md)
+- [Rectangular automata](rectangular-automata.md)
+- [Initialized rectangular automata](initialized-rectangular-automata.md)
+- [Timed automata as rectangular automata](timed-automata-as-rectangular-automata.md)
+- [Stopwatches in rectangular automata](stopwatches-in-rectangular-automata.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Polynomial space for decision problems](../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/pspace.md)
+
+## Proof depends on
+
+- [Bound on the number of clock regions](../../../../Logic/temporal-logic/model-checking-and-infinite-state-verification/clock-regions/regions-finite-index.md)
+- [Region equivalence is a time-abstract bisimulation](../../../../Logic/temporal-logic/model-checking-and-infinite-state-verification/timed-and-infinite-state-verification/region-bisim.md)
 
 ## Sources
 

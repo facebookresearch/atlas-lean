@@ -1,26 +1,37 @@
 # Marchenko–Pastur distribution and its Stieltjes transform
 
-For aspect ratio $c > 0$, the Marchenko–Pastur law $\mu_c$ is the probability measure on $[0, \infty)$ with density $(2\pi c x)^{-1}\sqrt{(\lambda_+ - x)(x - \lambda_-)}$ on $[\lambda_-, \lambda_+]$ and an atom $(1 - c^{-1})_+ \delta_0$ when $c > 1$.
-
-Fix an aspect-ratio parameter $c \in (0, \infty)$ and set the spectral edges $\lambda_- = (1 - \sqrt{c})^2$ and $\lambda_+ = (1 + \sqrt{c})^2$. The **Marchenko–Pastur distribution** $\mu_c$ is the compactly supported probability measure on $[0, \infty)$ defined by
+For a real aspect ratio $c > 0$, set $\lambda_- = (1 - \sqrt{c})^2$ and $\lambda_+ = (1 + \sqrt{c})^2$. The **Marchenko–Pastur distribution** $\mu_c$ is a probability measure on $\mathbb R$ supported on $[0,\infty)$. It has an atom at zero precisely when $c > 1$:
 
 $$
-\mu_c(dx) := \max\left(1 - \frac{1}{c}, 0\right) \delta_0(dx) + \frac{\sqrt{(\lambda_+ - x)(x - \lambda_-)}}{2\pi c x}\, \mathbf{1}_{[\lambda_-, \lambda_+]}(x)\, dx.
+\mu_c(dx) = \max\left(1 - \frac{1}{c}, 0\right) \delta_0(dx) + f_c(x)\,dx.
 $$
 
-Note that when $c = 1$, $\lambda_- = 0$ and the singularity $x^{-1/2}$ at $0$ is integrable; when $c > 1$, the point mass at $0$ accounts for the $p - n$ zero eigenvalues of a $p \times n$ sample covariance matrix. For $z \in \mathbb{C}_+$, the Stieltjes transform $m_c(z) = \int (x - z)^{-1}\, d\mu_c(x)$ is the unique Herglotz solution ($\operatorname{Im} m_c(z) > 0$) of
+Here $\delta_0$ is the unit point mass at zero and the density is
 
 $$
-c z\, m_c(z)^2 + (z + c - 1)\, m_c(z) + 1 = 0.
+f_c(x) = \begin{cases}
+\dfrac{\sqrt{(\lambda_+ - x)(x - \lambda_-)}}{2\pi c x} & \lambda_- \le x \le \lambda_+,\ x > 0, \\
+0 & \text{otherwise}.
+\end{cases}
 $$
 
-## Depends on
+The density $f_c$ is Lebesgue integrable even when $c = 1$, where $\lambda_- = 0$ and $f_c$ has an inverse-square-root singularity as $x$ tends to zero from the right.
 
-- [Stieltjes transform of a probability measure](stieltjes-transform-and-inversion.md)
+The mass at zero is $\mu_c(\{0\}) = \max(1 - 1/c, 0)$. The support is compact and equals $[\lambda_-, \lambda_+]$ for $0 < c \le 1$ and $\{0\} \cup [\lambda_-, \lambda_+]$ for $c > 1$.
 
-## Proof depends on
+For every $z \in \mathbb C$ with $\operatorname{Im} z > 0$, the [Stieltjes transform](stieltjes-transform-and-inversion.md) is
 
-- [Stieltjes transform of a probability measure](stieltjes-transform-and-inversion.md)
+$$
+m_c(z) = \int_{\mathbb R} \frac{1}{x-z}\,d\mu_c(x)
+= \frac{1-c-z+\sqrt{z-\lambda_-}\,\sqrt{z-\lambda_+}}{2cz},
+$$
+
+where each square root is taken separately on the principal branch. For every $w \in \mathbb C$,
+
+$$
+w = m_c(z) \quad\Longleftrightarrow\quad
+\operatorname{Im} w > 0 \quad\text{and}\quad cz w^2 + (z+c-1)w + 1 = 0.
+$$
 
 ## Sources
 

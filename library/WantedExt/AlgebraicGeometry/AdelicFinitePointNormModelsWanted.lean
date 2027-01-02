@@ -10,6 +10,7 @@ module
 public import Batteries.Util.ProofWanted
 public import MathlibExt.AlgebraicGeometry.FiniteExtensionClosedImage
 public import MathlibExt.AlgebraicGeometry.AdelicFinitePointPlaceFactors
+public import MathlibExt.AlgebraicGeometry.AdelicFinitePointNormModelsFrameIndependent
 
 /-!
 # Finite-point norm construction requests
@@ -39,14 +40,5 @@ public def_wanted normModels (K E : Type) [Field K] [Field E]
     (M : LineObject (A := A) (X := X) G) (x : ClosedPoint (K := K) (E := E) X)
     (D : PlaceFactors (E := E) A) (b : Basis Unit E (pointFibre M.line x.map)) :
     NormResult D x G M b
-
-/-- Changing the algebraic fibre frame preserves the actual norm-line isometry class. -/
-public theorem_wanted frameIndependent (K E : Type) [Field K] [Field E]
-    [Algebra K E] [FiniteDimensional K E] (A : AdelicField K)
-    (X : Over (Spec (.of K))) (G : GroundBase (K := K))
-    (M : LineObject (A := A) (X := X) G) (x : ClosedPoint (K := K) (E := E) X)
-    (D : PlaceFactors (E := E) A) (b c : Basis Unit E (pointFibre M.line x.map))
-    (N : NormResult D x G M b) (P : NormResult D x G M c) :
-    vectorHeight D x G M b N = vectorHeight D x G M c P
 
 end WantedExt.AlgebraicGeometry.AdelicFinitePointNormModels

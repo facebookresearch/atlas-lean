@@ -33,10 +33,9 @@ example (x' : Fin 3 → ℚ) (hx'0 : ∀ j, 0 ≤ x' j)
     3 * x' 0 + x' 1 + 2 * x' 2 ≤ 10 := by
   have h := lp_optimal_of_certificate ![![(1 : ℚ), 1, 1], ![1, -1, 2]] ![4, 2] ![3, 1, 2]
     ![3, 1, 0] ![2, 1]
-    (fun j => by fin_cases j <;> norm_num)
     (fun i => by fin_cases i <;> norm_num [Fin.sum_univ_three])
     (fun j => by fin_cases j <;> norm_num [Fin.sum_univ_two])
-    (fun j => by fin_cases j <;> norm_num [Fin.sum_univ_two])
+    (by norm_num [Fin.sum_univ_two, Fin.sum_univ_three])
     x' hx'0 hx'b
   norm_num [Fin.sum_univ_three] at h
   exact h

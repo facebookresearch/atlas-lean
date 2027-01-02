@@ -21,6 +21,7 @@ Banach space, and $L^2(\mu)$, with real or complex values, is a Hilbert space.
 ## Statements
 
 - [$L^p$ is complete for $1 \le p \le \infty$](inst-complete-space.md)
+- [$L^p$ convergence through representatives](lp-convergence-through-representatives.md): the criterion in terms of functions before passage to classes.
 
 ## Background
 

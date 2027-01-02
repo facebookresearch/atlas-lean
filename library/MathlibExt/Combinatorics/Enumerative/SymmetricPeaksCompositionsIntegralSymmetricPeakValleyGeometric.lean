@@ -309,6 +309,98 @@ private lemma lintegral_stat_base (p : unitInterval) (S : List ℕ → ℕ)
   simp_rw [h0]
   simp [lintegral_const]
 
+/-- For independent geometric variables on the naturals with success probability $0 < p \le 1$,
+the expected weight $f(a,b)$ on triples $(a,b,a)$ satisfying a decidable condition $P(a,b)$,
+zero elsewhere, is a double sum over the endpoint and center. Here $f$ is natural-valued and
+the last endpoint is the first coordinate of a word of length $m+1$ for natural $m$. -/
+private lemma lintegral_geometric_equal_endpoints (p : unitInterval) (hp0 : p ≠ 0) (m : ℕ)
+    (P : ℕ → ℕ → Prop) [inst : DecidableRel P] (f : ℕ → ℕ → ℕ) :
+    let w (t : ℕ) := ENNReal.ofReal (1 - (p : ℝ)) ^ t * ENNReal.ofReal (p : ℝ)
+    ∫⁻ y : Fin (m + 1) → ℕ, ∫⁻ b, ∫⁻ a,
+      ((if a = y 0 ∧ P a b then f a b else 0 : ℕ) : ℝ≥0∞)
+      ∂(geometricMeasure p) ∂(geometricMeasure p)
+      ∂(Measure.pi fun _ : Fin (m + 1) => geometricMeasure p)
+    = ∑' t, w t * ∑' b, if P t b then (f t b : ℝ≥0∞) * w b * w t else 0 := by
+  intro w
+  have hq : 0 ≤ 1 - (p : ℝ) := sub_nonneg.mpr p.2.2
+  have hw (t : ℕ) : ENNReal.ofReal ((1 - (p : ℝ)) ^ t * (p : ℝ)) = w t := by
+    rw [ENNReal.ofReal_mul (pow_nonneg hq t), ENNReal.ofReal_pow hq]
+  simp only [Nat.cast_ite, Nat.cast_zero]
+  rw [lintegral_marginal_zero p m (fun t => ∫⁻ b, ∫⁻ a,
+    (if a = t ∧ P a b then (f a b : ℝ≥0∞) else 0) ∂(geometricMeasure p) ∂(geometricMeasure p)),
+    lintegral_geometricMeasure p hp0]
+  refine tsum_congr fun t => ?_
+  rw [hw, lintegral_geometricMeasure p hp0]
+  congr 1
+  refine tsum_congr fun b => ?_
+  rw [lintegral_geometric_and_eq p hp0 t (fun a => P a b) (fun a => f a b), hw, hw]
+  by_cases h : P t b
+  · simp only [ite_eq_left h]
+    ring
+  · simp only [ite_eq_right h, mul_zero]
+
+/-- For $p,q \in [0,\infty]$ and $f : \mathbb{N} \to [0,\infty]$, sum over centers above a
+fixed natural endpoint $t$ by indexing the height as $k+1$. -/
+private lemma tsum_peak_tail (p q : ℝ≥0∞) (f : ℕ → ℝ≥0∞) (t : ℕ) :
+    (∑' b, if t < b then f (b - t) * (q ^ b * p) * (q ^ t * p) else 0) =
+      (q ^ t * p) * (q ^ (t + 1) * (p * ∑' k : ℕ, f (k + 1) * q ^ k)) := by
+  rw [tsum_Ioi_eq', ← ENNReal.tsum_mul_left, ← ENNReal.tsum_mul_left,
+    ← ENNReal.tsum_mul_left]
+  refine tsum_congr fun k => ?_
+  rw [show t + 1 + k - t = k + 1 by omega, pow_add q (t + 1)]
+  ring
+
+/-- Sum over the common endpoint of a peak with middle-coordinate tail `q ^ (t + 1) * c`. -/
+private lemma tsum_peak_weights (p q c : ℝ≥0∞) :
+    (∑' t : ℕ, (q ^ t * p) * ((q ^ t * p) * (q ^ (t + 1) * c))) =
+      p ^ 2 * q * c * (1 - q ^ 3)⁻¹ := by
+  rw [← ENNReal.tsum_geometric, ← ENNReal.tsum_mul_left]
+  refine tsum_congr fun t => ?_
+  rw [pow_succ q t, pow_right_comm q 3 t]
+  ring
+
+/-- Sum valleys by their center `b`, pairing the equal endpoint weights at `t > b`. -/
+private lemma tsum_valley_by_center (w f : ℕ → ℝ≥0∞) :
+    (∑' t, w t * ∑' b, if b < t then f (t - b) * w b * w t else 0) =
+      ∑' b, w b * ∑' t, if b < t then f (t - b) * w t ^ 2 else 0 := by
+  simp_rw [← ENNReal.tsum_mul_left]
+  rw [tsum_comm]
+  refine tsum_congr fun b => tsum_congr fun t => ?_
+  by_cases h : b < t
+  · simp only [ite_eq_left h]
+    ring
+  · simp only [ite_eq_right h, mul_zero]
+
+/-- For a fixed valley center, factor out the squared mass at the first possible endpoint. -/
+private lemma tsum_valley_tail (p q : ℝ≥0∞) (f : ℕ → ℝ≥0∞) (b : ℕ) :
+    (∑' t, if b < t then f (t - b) * (q ^ t * p) ^ 2 else 0) =
+      (q ^ (b + 1) * p) ^ 2 * ∑' k : ℕ, f (k + 1) * (q ^ 2) ^ k := by
+  rw [tsum_Ioi_eq', ← ENNReal.tsum_mul_left]
+  refine tsum_congr fun k => ?_
+  rw [show b + 1 + k - b = k + 1 by omega, pow_add q (b + 1), pow_right_comm q 2 k]
+  ring
+
+/-- Sum over valley centers after factoring out the depth series `c`. -/
+private lemma tsum_valley_weights (p q c : ℝ≥0∞) :
+    (∑' b : ℕ, (q ^ b * p) * ((q ^ (b + 1) * p) ^ 2 * c)) =
+      p ^ 3 * q ^ 2 * c * (1 - q ^ 3)⁻¹ := by
+  rw [← ENNReal.tsum_geometric, ← ENNReal.tsum_mul_left]
+  refine tsum_congr fun b => ?_
+  rw [pow_succ q b, pow_right_comm q 3 b]
+  ring
+
+/-- For a nonnegative real $q$ and natural $n$, converting $1-q^n$ to a nonnegative extended
+real commutes with taking the power and truncated subtraction from one. -/
+private lemma one_sub_ofReal_pow {q : ℝ} (hq : 0 ≤ q) (n : ℕ) :
+    1 - ENNReal.ofReal q ^ n = ENNReal.ofReal (1 - q ^ n) := by
+  rw [ENNReal.ofReal_sub _ (pow_nonneg hq n), ENNReal.ofReal_one, ENNReal.ofReal_pow hq]
+
+/-- For $p$ in the unit interval, the complement of $1-p$ in the nonnegative extended reals
+is the image of $p$. -/
+private lemma one_sub_ofReal_compl (p : unitInterval) :
+    1 - ENNReal.ofReal (1 - (p : ℝ)) = ENNReal.ofReal (p : ℝ) := by
+  rw [← ENNReal.ofReal_one, ← ENNReal.ofReal_sub _ (sub_nonneg.mpr p.2.2), sub_sub_cancel]
+
 /-- Head evaluation for the symmetric peak count. -/
 private lemma Hval_peakCount (p : unitInterval) (hp0 : p ≠ 0) (hp1 : p ≠ 1) (m : ℕ) :
     ∫⁻ y : Fin (m + 1) → ℕ, ∫⁻ b, ∫⁻ a,
@@ -324,97 +416,19 @@ private lemma Hval_peakCount (p : unitInterval) (hp0 : p ≠ 0) (hp1 : p ≠ 1) 
   have hP0 : ENNReal.ofReal (p : ℝ) ≠ 0 := by
     rw [ne_eq, ENNReal.ofReal_eq_zero]
     exact not_le.mpr hp_pos
-  have hw : ∀ t : ℕ, ENNReal.ofReal ((1 - (p : ℝ)) ^ t * (p : ℝ))
-      = ENNReal.ofReal (1 - (p : ℝ)) ^ t * ENNReal.ofReal (p : ℝ) := by
-    intro t
-    rw [ENNReal.ofReal_mul (pow_nonneg hq_nn t), ENNReal.ofReal_pow hq_nn]
-  have h1R : (1 : ℝ≥0∞) - ENNReal.ofReal (1 - (p : ℝ))
-      = ENNReal.ofReal (p : ℝ) := by
-    rw [← ENNReal.ofReal_one, ← ENNReal.ofReal_sub _ hq_nn]
-    congr 1
-    ring
-  have step1 : ∀ (b c : ℕ),
-      (∫⁻ a, (if a = c ∧ a < b then (1 : ℝ≥0∞) else 0) ∂(geometricMeasure p))
-      = ENNReal.ofReal ((1 - (p : ℝ)) ^ c * (p : ℝ))
-        * (if c < b then (1 : ℝ≥0∞) else 0) :=
-    fun b c => lintegral_geometric_and_eq p hp0 c (fun a => a < b) (fun _ => 1)
-  simp only [Nat.cast_ite, Nat.cast_one, Nat.cast_zero]
-  simp_rw [step1]
-  have step2 : ∀ c : ℕ,
-      (∫⁻ b, ENNReal.ofReal ((1 - (p : ℝ)) ^ c * (p : ℝ))
-        * (if c < b then (1 : ℝ≥0∞) else 0) ∂(geometricMeasure p))
-      = ENNReal.ofReal ((1 - (p : ℝ)) ^ c * (p : ℝ))
-        * ENNReal.ofReal (1 - (p : ℝ)) ^ (c + 1) := by
-    intro c
-    rw [lintegral_geometricMeasure p hp0]
-    have hpt : ∀ b : ℕ, ENNReal.ofReal ((1 - (p : ℝ)) ^ b * (p : ℝ))
-        * (ENNReal.ofReal ((1 - (p : ℝ)) ^ c * (p : ℝ))
-          * (if c < b then (1 : ℝ≥0∞) else 0))
-        = ENNReal.ofReal ((1 - (p : ℝ)) ^ c * (p : ℝ))
-          * (if c < b then ENNReal.ofReal ((1 - (p : ℝ)) ^ b * (p : ℝ))
-            else 0) := by
-      intro b
-      by_cases hb : c < b
-      · simp only [ite_eq_left hb, mul_one]
-        exact mul_comm _ _
-      · simp only [ite_eq_right hb, mul_zero]
-    simp_rw [hpt]
-    rw [ENNReal.tsum_mul_left]
-    congr 1
-    simp_rw [tsum_Ioi_eq']
-    simp_rw [hw]
-    have hfactor : ∀ k : ℕ, ENNReal.ofReal (1 - (p : ℝ)) ^ (c + 1 + k)
-          * ENNReal.ofReal (p : ℝ)
-        = (ENNReal.ofReal (1 - (p : ℝ)) ^ (c + 1) * ENNReal.ofReal (p : ℝ))
-          * ENNReal.ofReal (1 - (p : ℝ)) ^ k := by
-      intro k
-      rw [pow_add]
-      ring
-    simp_rw [hfactor]
-    rw [ENNReal.tsum_mul_left, ENNReal.tsum_geometric]
-    rw [h1R, mul_assoc, ENNReal.mul_inv_cancel hP0 ENNReal.ofReal_ne_top, mul_one]
-  simp_rw [step2]
-  have step3 : (∫⁻ y : Fin (m + 1) → ℕ,
-        ENNReal.ofReal ((1 - (p : ℝ)) ^ (y 0) * (p : ℝ))
-          * ENNReal.ofReal (1 - (p : ℝ)) ^ (y 0 + 1)
-        ∂(Measure.pi fun _ : Fin (m + 1) => geometricMeasure p))
-      = ∑' t, ENNReal.ofReal ((1 - (p : ℝ)) ^ t * (p : ℝ))
-        * (ENNReal.ofReal ((1 - (p : ℝ)) ^ t * (p : ℝ))
-          * ENNReal.ofReal (1 - (p : ℝ)) ^ (t + 1)) := by
-    rw [lintegral_marginal_zero p m (fun t =>
-      ENNReal.ofReal ((1 - (p : ℝ)) ^ t * (p : ℝ))
-        * ENNReal.ofReal (1 - (p : ℝ)) ^ (t + 1)),
-      lintegral_geometricMeasure p hp0]
-  rw [step3]
-  simp_rw [hw]
-  have hfin : ∀ t : ℕ, (ENNReal.ofReal (1 - (p : ℝ)) ^ t * ENNReal.ofReal (p : ℝ))
-        * ((ENNReal.ofReal (1 - (p : ℝ)) ^ t * ENNReal.ofReal (p : ℝ))
-          * ENNReal.ofReal (1 - (p : ℝ)) ^ (t + 1))
-      = (ENNReal.ofReal (p : ℝ) ^ 2 * ENNReal.ofReal (1 - (p : ℝ)))
-        * (ENNReal.ofReal (1 - (p : ℝ)) ^ 3) ^ t := by
-    intro t
-    have e1 : ENNReal.ofReal (1 - (p : ℝ)) ^ (t + 1)
-        = ENNReal.ofReal (1 - (p : ℝ)) ^ t * ENNReal.ofReal (1 - (p : ℝ)) ^ 1 :=
-      pow_add _ _ _
-    have e2 : (ENNReal.ofReal (1 - (p : ℝ)) ^ 3) ^ t
-        = (ENNReal.ofReal (1 - (p : ℝ)) ^ t) ^ 3 := by
-      rw [← pow_mul, mul_comm 3 t, pow_mul]
-    rw [e1, e2]
-    ring
-  simp_rw [hfin]
-  rw [ENNReal.tsum_mul_left, ENNReal.tsum_geometric]
+  rw [lintegral_geometric_equal_endpoints p hp0 m (fun a b => a < b) (fun _ _ => 1)]
+  simp only [Nat.cast_one]
+  simp_rw [tsum_peak_tail _ _ (fun _ => 1), one_mul, ENNReal.tsum_geometric]
+  rw [tsum_peak_weights, one_sub_ofReal_compl p, ENNReal.mul_inv_cancel hP0 ENNReal.ofReal_ne_top,
+    mul_one]
   have hq3_lt1 : (1 - (p : ℝ)) ^ 3 < 1 := pow_lt_one₀ hq_nn hq_lt1 three_ne_zero
-  have h1R3 : (1 : ℝ≥0∞) - ENNReal.ofReal (1 - (p : ℝ)) ^ 3
-      = ENNReal.ofReal (1 - (1 - (p : ℝ)) ^ 3) := by
-    rw [← ENNReal.ofReal_one, ← ENNReal.ofReal_pow hq_nn,
-      ← ENNReal.ofReal_sub _ (pow_nonneg hq_nn 3)]
   have hY : ENNReal.ofReal ((p : ℝ) ^ 2 * (1 - (p : ℝ)) / (1 - (1 - (p : ℝ)) ^ 3))
       = (ENNReal.ofReal (p : ℝ) ^ 2 * ENNReal.ofReal (1 - (p : ℝ)))
         / ENNReal.ofReal (1 - (1 - (p : ℝ)) ^ 3) := by
     rw [ENNReal.ofReal_div_of_pos (by linarith [hq3_lt1])]
     congr 1
     rw [ENNReal.ofReal_mul (sq_nonneg _), ENNReal.ofReal_pow hp_nn]
-  rw [hY, h1R3, div_eq_mul_inv]
+  rw [hY, one_sub_ofReal_pow hq_nn, div_eq_mul_inv]
 
 /-- Head evaluation for the symmetric valley count. -/
 private lemma Hval_valleyCount (p : unitInterval) (hp0 : p ≠ 0) (hp1 : p ≠ 1) (m : ℕ) :
@@ -429,135 +443,13 @@ private lemma Hval_valleyCount (p : unitInterval) (hp0 : p ≠ 0) (hp1 : p ≠ 1
   have hp_nn : 0 ≤ (p : ℝ) := hp_pos.le
   have hq_nn : 0 ≤ 1 - (p : ℝ) := by linarith
   have hq_lt1 : 1 - (p : ℝ) < 1 := by linarith
-  have hw : ∀ t : ℕ, ENNReal.ofReal ((1 - (p : ℝ)) ^ t * (p : ℝ))
-      = ENNReal.ofReal (1 - (p : ℝ)) ^ t * ENNReal.ofReal (p : ℝ) := by
-    intro t
-    rw [ENNReal.ofReal_mul (pow_nonneg hq_nn t), ENNReal.ofReal_pow hq_nn]
-  have step1 : ∀ (b c : ℕ),
-      (∫⁻ a, (if a = c ∧ b < a then (1 : ℝ≥0∞) else 0) ∂(geometricMeasure p))
-      = ENNReal.ofReal ((1 - (p : ℝ)) ^ c * (p : ℝ))
-        * (if b < c then (1 : ℝ≥0∞) else 0) :=
-    fun b c => lintegral_geometric_and_eq p hp0 c (fun a => b < a) (fun _ => 1)
-  simp only [Nat.cast_ite, Nat.cast_one, Nat.cast_zero]
-  simp_rw [step1]
-  have step2 : ∀ c : ℕ,
-      (∫⁻ b, ENNReal.ofReal ((1 - (p : ℝ)) ^ c * (p : ℝ))
-        * (if b < c then (1 : ℝ≥0∞) else 0) ∂(geometricMeasure p))
-      = ∑' b, (if b < c then ENNReal.ofReal ((1 - (p : ℝ)) ^ b * (p : ℝ))
-        * ENNReal.ofReal ((1 - (p : ℝ)) ^ c * (p : ℝ)) else 0) := by
-    intro c
-    rw [lintegral_geometricMeasure p hp0]
-    have hpt : ∀ b : ℕ, ENNReal.ofReal ((1 - (p : ℝ)) ^ b * (p : ℝ))
-        * (ENNReal.ofReal ((1 - (p : ℝ)) ^ c * (p : ℝ))
-          * (if b < c then (1 : ℝ≥0∞) else 0))
-        = (if b < c then ENNReal.ofReal ((1 - (p : ℝ)) ^ b * (p : ℝ))
-          * ENNReal.ofReal ((1 - (p : ℝ)) ^ c * (p : ℝ)) else 0) := by
-      intro b
-      by_cases hb : b < c
-      · simp only [ite_eq_left hb]
-        ring
-      · simp only [ite_eq_right hb, mul_zero]
-    simp_rw [hpt]
-  simp_rw [step2]
-  have step3 : (∫⁻ y : Fin (m + 1) → ℕ,
-        (∑' b, (if b < y 0 then ENNReal.ofReal ((1 - (p : ℝ)) ^ b * (p : ℝ))
-          * ENNReal.ofReal ((1 - (p : ℝ)) ^ (y 0) * (p : ℝ)) else 0))
-        ∂(Measure.pi fun _ : Fin (m + 1) => geometricMeasure p))
-      = ∑' t, ENNReal.ofReal ((1 - (p : ℝ)) ^ t * (p : ℝ))
-        * (∑' b, (if b < t then ENNReal.ofReal ((1 - (p : ℝ)) ^ b * (p : ℝ))
-          * ENNReal.ofReal ((1 - (p : ℝ)) ^ t * (p : ℝ)) else 0)) := by
-    rw [lintegral_marginal_zero p m (fun t => (∑' b, (if b < t
-        then ENNReal.ofReal ((1 - (p : ℝ)) ^ b * (p : ℝ))
-          * ENNReal.ofReal ((1 - (p : ℝ)) ^ t * (p : ℝ)) else 0))),
-      lintegral_geometricMeasure p hp0]
-  rw [step3]
-  have hpush : ∀ t : ℕ, ENNReal.ofReal ((1 - (p : ℝ)) ^ t * (p : ℝ))
-        * (∑' b, (if b < t then ENNReal.ofReal ((1 - (p : ℝ)) ^ b * (p : ℝ))
-          * ENNReal.ofReal ((1 - (p : ℝ)) ^ t * (p : ℝ)) else 0))
-      = ∑' b, (if b < t then ENNReal.ofReal ((1 - (p : ℝ)) ^ t * (p : ℝ))
-        * (ENNReal.ofReal ((1 - (p : ℝ)) ^ b * (p : ℝ))
-          * ENNReal.ofReal ((1 - (p : ℝ)) ^ t * (p : ℝ))) else 0) := by
-    intro t
-    rw [← ENNReal.tsum_mul_left]
-    apply tsum_congr
-    intro b
-    by_cases hb : b < t <;> simp [hb]
-  simp_rw [hpush]
-  rw [tsum_comm]
-  have hfac : ∀ (b t : ℕ),
-      (if b < t then ENNReal.ofReal ((1 - (p : ℝ)) ^ t * (p : ℝ))
-        * (ENNReal.ofReal ((1 - (p : ℝ)) ^ b * (p : ℝ))
-          * ENNReal.ofReal ((1 - (p : ℝ)) ^ t * (p : ℝ))) else 0)
-      = ENNReal.ofReal ((1 - (p : ℝ)) ^ b * (p : ℝ))
-        * (if b < t then (ENNReal.ofReal ((1 - (p : ℝ)) ^ t * (p : ℝ))) ^ 2
-          else 0) := by
-    intro b t
-    by_cases hb : b < t
-    · simp only [ite_eq_left hb]
-      ring
-    · simp only [ite_eq_right hb, mul_zero]
-  simp_rw [hfac]
-  simp_rw [ENNReal.tsum_mul_left]
-  have htail : ∀ b : ℕ, (∑' t, (if b < t
-        then (ENNReal.ofReal ((1 - (p : ℝ)) ^ t * (p : ℝ))) ^ 2 else 0))
-      = (ENNReal.ofReal (p : ℝ) ^ 2 * ENNReal.ofReal (1 - (p : ℝ)) ^ (2 * b + 2))
-        * (1 - ENNReal.ofReal (1 - (p : ℝ)) ^ 2)⁻¹ := by
-    intro b
-    simp_rw [tsum_Ioi_eq']
-    simp_rw [hw]
-    have hfactor : ∀ k : ℕ, (ENNReal.ofReal (1 - (p : ℝ)) ^ (b + 1 + k)
-          * ENNReal.ofReal (p : ℝ)) ^ 2
-        = (ENNReal.ofReal (p : ℝ) ^ 2 * ENNReal.ofReal (1 - (p : ℝ)) ^ (2 * b + 2))
-          * (ENNReal.ofReal (1 - (p : ℝ)) ^ 2) ^ k := by
-      intro k
-      have e1 : ENNReal.ofReal (1 - (p : ℝ)) ^ (b + 1 + k)
-          = ENNReal.ofReal (1 - (p : ℝ)) ^ (b + 1) * ENNReal.ofReal (1 - (p : ℝ)) ^ k :=
-        pow_add _ _ _
-      have e2 : (ENNReal.ofReal (1 - (p : ℝ)) ^ 2) ^ k
-          = (ENNReal.ofReal (1 - (p : ℝ)) ^ k) ^ 2 := by
-        rw [← pow_mul, mul_comm 2 k, pow_mul]
-      have e3 : ENNReal.ofReal (1 - (p : ℝ)) ^ (2 * b + 2)
-          = (ENNReal.ofReal (1 - (p : ℝ)) ^ (b + 1)) ^ 2 := by
-        rw [← pow_mul]
-        congr 1
-        ring
-      rw [e1, e2, e3]
-      ring
-    simp_rw [hfactor]
-    rw [ENNReal.tsum_mul_left, ENNReal.tsum_geometric]
-  simp_rw [htail]
-  have hfin : ∀ b : ℕ, ENNReal.ofReal ((1 - (p : ℝ)) ^ b * (p : ℝ))
-        * ((ENNReal.ofReal (p : ℝ) ^ 2 * ENNReal.ofReal (1 - (p : ℝ)) ^ (2 * b + 2))
-          * (1 - ENNReal.ofReal (1 - (p : ℝ)) ^ 2)⁻¹)
-      = ((ENNReal.ofReal (p : ℝ) ^ 3 * ENNReal.ofReal (1 - (p : ℝ)) ^ 2)
-          * (1 - ENNReal.ofReal (1 - (p : ℝ)) ^ 2)⁻¹)
-        * (ENNReal.ofReal (1 - (p : ℝ)) ^ 3) ^ b := by
-    intro b
-    have e1 : ENNReal.ofReal (1 - (p : ℝ)) ^ (2 * b + 2)
-        = ENNReal.ofReal (1 - (p : ℝ)) ^ (2 * b) * ENNReal.ofReal (1 - (p : ℝ)) ^ 2 :=
-      pow_add _ _ _
-    have e2 : (ENNReal.ofReal (1 - (p : ℝ)) ^ 3) ^ b
-        = ENNReal.ofReal (1 - (p : ℝ)) ^ (3 * b) := by
-      rw [← pow_mul]
-    have e3 : ENNReal.ofReal (1 - (p : ℝ)) ^ (3 * b)
-        = ENNReal.ofReal (1 - (p : ℝ)) ^ b * ENNReal.ofReal (1 - (p : ℝ)) ^ (2 * b) := by
-      rw [← pow_add]
-      congr 1
-      ring
-    rw [hw b, e1, e2, e3]
-    ring
-  simp_rw [hfin]
-  rw [ENNReal.tsum_mul_left, ENNReal.tsum_geometric]
+  rw [lintegral_geometric_equal_endpoints p hp0 m (fun a b => b < a) (fun _ _ => 1)]
+  simp only [Nat.cast_one]
+  rw [tsum_valley_by_center _ (fun _ => 1)]
+  simp_rw [tsum_valley_tail _ _ (fun _ => 1), one_mul, ENNReal.tsum_geometric]
+  rw [tsum_valley_weights]
   have hq2_lt1 : (1 - (p : ℝ)) ^ 2 < 1 := pow_lt_one₀ hq_nn hq_lt1 two_ne_zero
   have hq3_lt1 : (1 - (p : ℝ)) ^ 3 < 1 := pow_lt_one₀ hq_nn hq_lt1 three_ne_zero
-  have h1R2 : (1 : ℝ≥0∞) - ENNReal.ofReal (1 - (p : ℝ)) ^ 2
-      = ENNReal.ofReal (1 - (1 - (p : ℝ)) ^ 2) := by
-    rw [← ENNReal.ofReal_one, ← ENNReal.ofReal_pow hq_nn,
-      ← ENNReal.ofReal_sub _ (pow_nonneg hq_nn 2)]
-  have h1R3 : (1 : ℝ≥0∞) - ENNReal.ofReal (1 - (p : ℝ)) ^ 3
-      = ENNReal.ofReal (1 - (1 - (p : ℝ)) ^ 3) := by
-    rw [← ENNReal.ofReal_one, ← ENNReal.ofReal_pow hq_nn,
-      ← ENNReal.ofReal_sub _ (pow_nonneg hq_nn 3)]
   have hY : ENNReal.ofReal (((p : ℝ) ^ 3 * (1 - (p : ℝ)) ^ 2 / (1 - (1 - (p : ℝ)) ^ 2))
         / (1 - (1 - (p : ℝ)) ^ 3))
       = ((ENNReal.ofReal (p : ℝ) ^ 3 * ENNReal.ofReal (1 - (p : ℝ)) ^ 2)
@@ -568,7 +460,7 @@ private lemma Hval_valleyCount (p : unitInterval) (hp0 : p ≠ 0) (hp1 : p ≠ 1
       div_eq_mul_inv, div_eq_mul_inv,
       ENNReal.ofReal_mul (pow_nonneg hp_nn 3),
       ENNReal.ofReal_pow hp_nn, ENNReal.ofReal_pow hq_nn]
-  rw [hY, h1R2, h1R3]
+  rw [hY, one_sub_ofReal_pow hq_nn 2, one_sub_ofReal_pow hq_nn 3]
 
 /-- Head evaluation for the symmetric peak height sum. -/
 private lemma Hval_peakHeight (p : unitInterval) (hp0 : p ≠ 0) (hp1 : p ≠ 1) (m : ℕ) :
@@ -585,107 +477,13 @@ private lemma Hval_peakHeight (p : unitInterval) (hp0 : p ≠ 0) (hp1 : p ≠ 1)
   have hq_lt1 : 1 - (p : ℝ) < 1 := by linarith
   have hq3_lt1 : (1 - (p : ℝ)) ^ 3 < 1 := pow_lt_one₀ hq_nn hq_lt1 three_ne_zero
   have hD3_ne : (1 - (1 - (p : ℝ)) ^ 3) ≠ 0 := by linarith [hq3_lt1]
-  have hw : ∀ t : ℕ, ENNReal.ofReal ((1 - (p : ℝ)) ^ t * (p : ℝ))
-      = ENNReal.ofReal (1 - (p : ℝ)) ^ t * ENNReal.ofReal (p : ℝ) := by
-    intro t
-    rw [ENNReal.ofReal_mul (pow_nonneg hq_nn t), ENNReal.ofReal_pow hq_nn]
-  have h1R : (1 : ℝ≥0∞) - ENNReal.ofReal (1 - (p : ℝ))
-      = ENNReal.ofReal (p : ℝ) := by
-    rw [← ENNReal.ofReal_one, ← ENNReal.ofReal_sub _ hq_nn]
-    congr 1
-    ring
-  have h1R3 : (1 : ℝ≥0∞) - ENNReal.ofReal (1 - (p : ℝ)) ^ 3
-      = ENNReal.ofReal (1 - (1 - (p : ℝ)) ^ 3) := by
-    rw [← ENNReal.ofReal_one, ← ENNReal.ofReal_pow hq_nn,
-      ← ENNReal.ofReal_sub _ (pow_nonneg hq_nn 3)]
-  have step1 : ∀ (b c : ℕ),
-      (∫⁻ a, (if a = c ∧ a < b then (((b - a : ℕ)) : ℝ≥0∞) else 0)
-        ∂(geometricMeasure p))
-      = ENNReal.ofReal ((1 - (p : ℝ)) ^ c * (p : ℝ))
-        * (if c < b then (((b - c : ℕ)) : ℝ≥0∞) else 0) :=
-    fun b c => lintegral_geometric_and_eq p hp0 c (fun a => a < b)
-      (fun a => (((b - a : ℕ)) : ℝ≥0∞))
-  simp only [Nat.cast_ite, Nat.cast_zero]
-  simp_rw [step1]
-  have step2 : ∀ c : ℕ,
-      (∫⁻ b, ENNReal.ofReal ((1 - (p : ℝ)) ^ c * (p : ℝ))
-        * (if c < b then (((b - c : ℕ)) : ℝ≥0∞) else 0) ∂(geometricMeasure p))
-      = ENNReal.ofReal ((1 - (p : ℝ)) ^ c * (p : ℝ))
-        * ((ENNReal.ofReal (1 - (p : ℝ)) ^ (c + 1) * ENNReal.ofReal (p : ℝ))
-          * (1 - ENNReal.ofReal (1 - (p : ℝ)))⁻¹ ^ 2) := by
-    intro c
-    rw [lintegral_geometricMeasure p hp0]
-    have hpt : ∀ b : ℕ, ENNReal.ofReal ((1 - (p : ℝ)) ^ b * (p : ℝ))
-        * (ENNReal.ofReal ((1 - (p : ℝ)) ^ c * (p : ℝ))
-          * (if c < b then (((b - c : ℕ)) : ℝ≥0∞) else 0))
-        = ENNReal.ofReal ((1 - (p : ℝ)) ^ c * (p : ℝ))
-          * (if c < b then (((b - c : ℕ)) : ℝ≥0∞)
-            * ENNReal.ofReal ((1 - (p : ℝ)) ^ b * (p : ℝ)) else 0) := by
-      intro b
-      by_cases hb : c < b
-      · simp only [ite_eq_left hb]
-        ring
-      · simp only [ite_eq_right hb, mul_zero]
-    simp_rw [hpt]
-    rw [ENNReal.tsum_mul_left]
-    congr 1
-    simp_rw [tsum_Ioi_eq']
-    have hsub : ∀ k : ℕ, (((c + 1 + k - c : ℕ)) : ℝ≥0∞)
-        = (((k + 1 : ℕ)) : ℝ≥0∞) := by
-      intro k
-      congr 1
-      omega
-    simp_rw [hsub]
-    simp_rw [hw]
-    have hfactor : ∀ k : ℕ, (((k + 1 : ℕ)) : ℝ≥0∞)
-          * (ENNReal.ofReal (1 - (p : ℝ)) ^ (c + 1 + k) * ENNReal.ofReal (p : ℝ))
-        = (ENNReal.ofReal (1 - (p : ℝ)) ^ (c + 1) * ENNReal.ofReal (p : ℝ))
-          * ((((k + 1 : ℕ)) : ℝ≥0∞) * ENNReal.ofReal (1 - (p : ℝ)) ^ k) := by
-      intro k
-      rw [pow_add]
-      ring
-    simp_rw [hfactor]
-    rw [ENNReal.tsum_mul_left, tsum_natCast_succ_mul_pow]
-  simp_rw [step2]
-  have step3 : (∫⁻ y : Fin (m + 1) → ℕ,
-        ENNReal.ofReal ((1 - (p : ℝ)) ^ (y 0) * (p : ℝ))
-          * ((ENNReal.ofReal (1 - (p : ℝ)) ^ (y 0 + 1) * ENNReal.ofReal (p : ℝ))
-            * (1 - ENNReal.ofReal (1 - (p : ℝ)))⁻¹ ^ 2)
-        ∂(Measure.pi fun _ : Fin (m + 1) => geometricMeasure p))
-      = ∑' t, ENNReal.ofReal ((1 - (p : ℝ)) ^ t * (p : ℝ))
-        * (ENNReal.ofReal ((1 - (p : ℝ)) ^ t * (p : ℝ))
-          * ((ENNReal.ofReal (1 - (p : ℝ)) ^ (t + 1) * ENNReal.ofReal (p : ℝ))
-            * (1 - ENNReal.ofReal (1 - (p : ℝ)))⁻¹ ^ 2)) := by
-    rw [lintegral_marginal_zero p m (fun t =>
-      ENNReal.ofReal ((1 - (p : ℝ)) ^ t * (p : ℝ))
-        * ((ENNReal.ofReal (1 - (p : ℝ)) ^ (t + 1) * ENNReal.ofReal (p : ℝ))
-          * (1 - ENNReal.ofReal (1 - (p : ℝ)))⁻¹ ^ 2)),
-      lintegral_geometricMeasure p hp0]
-  rw [step3]
-  simp_rw [hw]
-  have hfin : ∀ t : ℕ, (ENNReal.ofReal (1 - (p : ℝ)) ^ t * ENNReal.ofReal (p : ℝ))
-        * ((ENNReal.ofReal (1 - (p : ℝ)) ^ t * ENNReal.ofReal (p : ℝ))
-          * ((ENNReal.ofReal (1 - (p : ℝ)) ^ (t + 1) * ENNReal.ofReal (p : ℝ))
-            * (1 - ENNReal.ofReal (1 - (p : ℝ)))⁻¹ ^ 2))
-      = (ENNReal.ofReal (p : ℝ) ^ 3 * ENNReal.ofReal (1 - (p : ℝ))
-          * (1 - ENNReal.ofReal (1 - (p : ℝ)))⁻¹ ^ 2)
-        * (ENNReal.ofReal (1 - (p : ℝ)) ^ 3) ^ t := by
-    intro t
-    have e1 : ENNReal.ofReal (1 - (p : ℝ)) ^ (t + 1)
-        = ENNReal.ofReal (1 - (p : ℝ)) ^ t * ENNReal.ofReal (1 - (p : ℝ)) ^ 1 :=
-      pow_add _ _ _
-    have e2 : (ENNReal.ofReal (1 - (p : ℝ)) ^ 3) ^ t
-        = (ENNReal.ofReal (1 - (p : ℝ)) ^ t) ^ 3 := by
-      rw [← pow_mul, mul_comm 3 t, pow_mul]
-    rw [e1, e2]
-    ring
-  simp_rw [hfin]
-  rw [ENNReal.tsum_mul_left, ENNReal.tsum_geometric]
-  rw [h1R, h1R3]
+  rw [lintegral_geometric_equal_endpoints p hp0 m (fun a b => a < b) (fun a b => b - a)]
+  simp_rw [tsum_peak_tail _ _ (fun k => k), tsum_natCast_succ_mul_pow]
+  rw [tsum_peak_weights, one_sub_ofReal_compl p, one_sub_ofReal_pow hq_nn 3]
   rw [← ENNReal.ofReal_inv_of_pos hp_pos, ← ENNReal.ofReal_inv_of_pos (by linarith),
     ← ENNReal.ofReal_pow hp_nn, ← ENNReal.ofReal_pow (by positivity : (0 : ℝ) ≤ (p : ℝ)⁻¹),
     ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity),
-    ← ENNReal.ofReal_mul (by positivity)]
+    ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity)]
   congr 1
   field_simp
 
@@ -708,153 +506,11 @@ private lemma Hval_valleyDepth (p : unitInterval) (hp0 : p ≠ 0) (hp1 : p ≠ 1
   have hD2_ne : (1 - (1 - (p : ℝ)) ^ 2) ≠ 0 := by linarith [hq2_lt1]
   have hD3_ne : (1 - (1 - (p : ℝ)) ^ 3) ≠ 0 := by linarith [hq3_lt1]
   have h1q_ne : (1 : ℝ) + (1 - (p : ℝ)) ≠ 0 := ne_of_gt (by linarith)
-  have hw : ∀ t : ℕ, ENNReal.ofReal ((1 - (p : ℝ)) ^ t * (p : ℝ))
-      = ENNReal.ofReal (1 - (p : ℝ)) ^ t * ENNReal.ofReal (p : ℝ) := by
-    intro t
-    rw [ENNReal.ofReal_mul (pow_nonneg hq_nn t), ENNReal.ofReal_pow hq_nn]
-  have h1R2 : (1 : ℝ≥0∞) - ENNReal.ofReal (1 - (p : ℝ)) ^ 2
-      = ENNReal.ofReal (1 - (1 - (p : ℝ)) ^ 2) := by
-    rw [← ENNReal.ofReal_one, ← ENNReal.ofReal_pow hq_nn,
-      ← ENNReal.ofReal_sub _ (pow_nonneg hq_nn 2)]
-  have h1R3 : (1 : ℝ≥0∞) - ENNReal.ofReal (1 - (p : ℝ)) ^ 3
-      = ENNReal.ofReal (1 - (1 - (p : ℝ)) ^ 3) := by
-    rw [← ENNReal.ofReal_one, ← ENNReal.ofReal_pow hq_nn,
-      ← ENNReal.ofReal_sub _ (pow_nonneg hq_nn 3)]
-  have step1 : ∀ (b c : ℕ),
-      (∫⁻ a, (if a = c ∧ b < a then (((a - b : ℕ)) : ℝ≥0∞) else 0)
-        ∂(geometricMeasure p))
-      = ENNReal.ofReal ((1 - (p : ℝ)) ^ c * (p : ℝ))
-        * (if b < c then (((c - b : ℕ)) : ℝ≥0∞) else 0) :=
-    fun b c => lintegral_geometric_and_eq p hp0 c (fun a => b < a)
-      (fun a => (((a - b : ℕ)) : ℝ≥0∞))
-  simp only [Nat.cast_ite, Nat.cast_zero]
-  simp_rw [step1]
-  have step2 : ∀ c : ℕ,
-      (∫⁻ b, ENNReal.ofReal ((1 - (p : ℝ)) ^ c * (p : ℝ))
-        * (if b < c then (((c - b : ℕ)) : ℝ≥0∞) else 0) ∂(geometricMeasure p))
-      = ∑' b, (if b < c then (((c - b : ℕ)) : ℝ≥0∞)
-        * ENNReal.ofReal ((1 - (p : ℝ)) ^ b * (p : ℝ))
-        * ENNReal.ofReal ((1 - (p : ℝ)) ^ c * (p : ℝ)) else 0) := by
-    intro c
-    rw [lintegral_geometricMeasure p hp0]
-    have hpt : ∀ b : ℕ, ENNReal.ofReal ((1 - (p : ℝ)) ^ b * (p : ℝ))
-        * (ENNReal.ofReal ((1 - (p : ℝ)) ^ c * (p : ℝ))
-          * (if b < c then (((c - b : ℕ)) : ℝ≥0∞) else 0))
-        = (if b < c then (((c - b : ℕ)) : ℝ≥0∞)
-          * ENNReal.ofReal ((1 - (p : ℝ)) ^ b * (p : ℝ))
-          * ENNReal.ofReal ((1 - (p : ℝ)) ^ c * (p : ℝ)) else 0) := by
-      intro b
-      by_cases hb : b < c
-      · simp only [ite_eq_left hb]
-        ring
-      · simp only [ite_eq_right hb, mul_zero]
-    simp_rw [hpt]
-  simp_rw [step2]
-  have step3 : (∫⁻ y : Fin (m + 1) → ℕ,
-        (∑' b, (if b < y 0 then (((y 0 - b : ℕ)) : ℝ≥0∞)
-          * ENNReal.ofReal ((1 - (p : ℝ)) ^ b * (p : ℝ))
-          * ENNReal.ofReal ((1 - (p : ℝ)) ^ (y 0) * (p : ℝ)) else 0))
-        ∂(Measure.pi fun _ : Fin (m + 1) => geometricMeasure p))
-      = ∑' t, ENNReal.ofReal ((1 - (p : ℝ)) ^ t * (p : ℝ))
-        * (∑' b, (if b < t then (((t - b : ℕ)) : ℝ≥0∞)
-          * ENNReal.ofReal ((1 - (p : ℝ)) ^ b * (p : ℝ))
-          * ENNReal.ofReal ((1 - (p : ℝ)) ^ t * (p : ℝ)) else 0)) := by
-    rw [lintegral_marginal_zero p m (fun t => (∑' b, (if b < t
-        then (((t - b : ℕ)) : ℝ≥0∞)
-          * ENNReal.ofReal ((1 - (p : ℝ)) ^ b * (p : ℝ))
-          * ENNReal.ofReal ((1 - (p : ℝ)) ^ t * (p : ℝ)) else 0))),
-      lintegral_geometricMeasure p hp0]
-  rw [step3]
-  have hpush : ∀ t : ℕ, ENNReal.ofReal ((1 - (p : ℝ)) ^ t * (p : ℝ))
-        * (∑' b, (if b < t then (((t - b : ℕ)) : ℝ≥0∞)
-          * ENNReal.ofReal ((1 - (p : ℝ)) ^ b * (p : ℝ))
-          * ENNReal.ofReal ((1 - (p : ℝ)) ^ t * (p : ℝ)) else 0))
-      = ∑' b, (if b < t then ENNReal.ofReal ((1 - (p : ℝ)) ^ t * (p : ℝ))
-        * ((((t - b : ℕ)) : ℝ≥0∞)
-          * ENNReal.ofReal ((1 - (p : ℝ)) ^ b * (p : ℝ))
-          * ENNReal.ofReal ((1 - (p : ℝ)) ^ t * (p : ℝ))) else 0) := by
-    intro t
-    rw [← ENNReal.tsum_mul_left]
-    apply tsum_congr
-    intro b
-    by_cases hb : b < t <;> simp [hb]
-  simp_rw [hpush]
-  rw [tsum_comm]
-  have hfac : ∀ (b t : ℕ),
-      (if b < t then ENNReal.ofReal ((1 - (p : ℝ)) ^ t * (p : ℝ))
-        * ((((t - b : ℕ)) : ℝ≥0∞)
-          * ENNReal.ofReal ((1 - (p : ℝ)) ^ b * (p : ℝ))
-          * ENNReal.ofReal ((1 - (p : ℝ)) ^ t * (p : ℝ))) else 0)
-      = ENNReal.ofReal ((1 - (p : ℝ)) ^ b * (p : ℝ))
-        * (if b < t then (((t - b : ℕ)) : ℝ≥0∞)
-          * (ENNReal.ofReal ((1 - (p : ℝ)) ^ t * (p : ℝ))
-            * ENNReal.ofReal ((1 - (p : ℝ)) ^ t * (p : ℝ))) else 0) := by
-    intro b t
-    by_cases hb : b < t
-    · simp only [ite_eq_left hb]
-      ring
-    · simp only [ite_eq_right hb, mul_zero]
-  simp_rw [hfac]
-  simp_rw [ENNReal.tsum_mul_left]
-  have htail : ∀ b : ℕ, (∑' t, (if b < t then (((t - b : ℕ)) : ℝ≥0∞)
-        * (ENNReal.ofReal ((1 - (p : ℝ)) ^ t * (p : ℝ))
-          * ENNReal.ofReal ((1 - (p : ℝ)) ^ t * (p : ℝ))) else 0))
-      = (ENNReal.ofReal (p : ℝ) ^ 2 * ENNReal.ofReal (1 - (p : ℝ)) ^ (2 * b + 2))
-        * (1 - ENNReal.ofReal (1 - (p : ℝ)) ^ 2)⁻¹ ^ 2 := by
-    intro b
-    simp_rw [tsum_Ioi_eq']
-    have hsub : ∀ k : ℕ, (((b + 1 + k - b : ℕ)) : ℝ≥0∞)
-        = (((k + 1 : ℕ)) : ℝ≥0∞) := by
-      intro k
-      congr 1
-      omega
-    simp_rw [hsub]
-    simp_rw [hw]
-    have hfactor : ∀ k : ℕ, (((k + 1 : ℕ)) : ℝ≥0∞)
-          * ((ENNReal.ofReal (1 - (p : ℝ)) ^ (b + 1 + k) * ENNReal.ofReal (p : ℝ))
-            * (ENNReal.ofReal (1 - (p : ℝ)) ^ (b + 1 + k) * ENNReal.ofReal (p : ℝ)))
-        = (ENNReal.ofReal (p : ℝ) ^ 2 * ENNReal.ofReal (1 - (p : ℝ)) ^ (2 * b + 2))
-          * ((((k + 1 : ℕ)) : ℝ≥0∞) * (ENNReal.ofReal (1 - (p : ℝ)) ^ 2) ^ k) := by
-      intro k
-      have e1 : ENNReal.ofReal (1 - (p : ℝ)) ^ (b + 1 + k)
-          = ENNReal.ofReal (1 - (p : ℝ)) ^ (b + 1) * ENNReal.ofReal (1 - (p : ℝ)) ^ k :=
-        pow_add _ _ _
-      have e2 : (ENNReal.ofReal (1 - (p : ℝ)) ^ 2) ^ k
-          = (ENNReal.ofReal (1 - (p : ℝ)) ^ k) ^ 2 := by
-        rw [← pow_mul, mul_comm 2 k, pow_mul]
-      have e3 : ENNReal.ofReal (1 - (p : ℝ)) ^ (2 * b + 2)
-          = (ENNReal.ofReal (1 - (p : ℝ)) ^ (b + 1)) ^ 2 := by
-        rw [← pow_mul]
-        congr 1
-        ring
-      rw [e1, e2, e3]
-      ring
-    simp_rw [hfactor]
-    rw [ENNReal.tsum_mul_left, tsum_natCast_succ_mul_pow]
-  simp_rw [htail]
-  have hfin : ∀ b : ℕ, ENNReal.ofReal ((1 - (p : ℝ)) ^ b * (p : ℝ))
-        * ((ENNReal.ofReal (p : ℝ) ^ 2 * ENNReal.ofReal (1 - (p : ℝ)) ^ (2 * b + 2))
-          * (1 - ENNReal.ofReal (1 - (p : ℝ)) ^ 2)⁻¹ ^ 2)
-      = ((ENNReal.ofReal (p : ℝ) ^ 3 * ENNReal.ofReal (1 - (p : ℝ)) ^ 2)
-          * (1 - ENNReal.ofReal (1 - (p : ℝ)) ^ 2)⁻¹ ^ 2)
-        * (ENNReal.ofReal (1 - (p : ℝ)) ^ 3) ^ b := by
-    intro b
-    have e1 : ENNReal.ofReal (1 - (p : ℝ)) ^ (2 * b + 2)
-        = ENNReal.ofReal (1 - (p : ℝ)) ^ (2 * b) * ENNReal.ofReal (1 - (p : ℝ)) ^ 2 :=
-      pow_add _ _ _
-    have e2 : (ENNReal.ofReal (1 - (p : ℝ)) ^ 3) ^ b
-        = ENNReal.ofReal (1 - (p : ℝ)) ^ (3 * b) := by
-      rw [← pow_mul]
-    have e3 : ENNReal.ofReal (1 - (p : ℝ)) ^ (3 * b)
-        = ENNReal.ofReal (1 - (p : ℝ)) ^ b * ENNReal.ofReal (1 - (p : ℝ)) ^ (2 * b) := by
-      rw [← pow_add]
-      congr 1
-      ring
-    rw [hw b, e1, e2, e3]
-    ring
-  simp_rw [hfin]
-  rw [ENNReal.tsum_mul_left, ENNReal.tsum_geometric]
-  rw [h1R2, h1R3]
+  rw [lintegral_geometric_equal_endpoints p hp0 m (fun a b => b < a) (fun a b => a - b)]
+  rw [tsum_valley_by_center _ (fun k => k)]
+  simp_rw [tsum_valley_tail _ _ (fun k => k), tsum_natCast_succ_mul_pow]
+  rw [tsum_valley_weights]
+  rw [one_sub_ofReal_pow hq_nn 2, one_sub_ofReal_pow hq_nn 3]
   rw [← ENNReal.ofReal_inv_of_pos (by linarith [hq2_lt1]),
     ← ENNReal.ofReal_inv_of_pos (by linarith [hq3_lt1]),
     ← ENNReal.ofReal_pow hp_nn, ← ENNReal.ofReal_pow hq_nn,

@@ -20,6 +20,7 @@ Let $T$ preserve a probability $\mu$. Work in the measure algebra: two measurabl
 - [Entropy of a finite label given a σ-algebra](../../../../InformationTheory/entropy-and-mutual-information/conditional-entropy-and-mutual-information/quantized-conditional-entropy.md), multiplied by $\ln 2$ to use nats
 - [Tail zero-one law](../../../../Probability/foundations/independence-and-zero-one-laws/kolmogorov-s-zero-one-law/measure-zero-or-one-of-measurable-set-li.md)
 - [Conditional expectations along a decreasing filtration](../../../../Probability/martingales/backwards-martingales-and-l-vy-s-downward-theore/levy-downward-ae.md)
+- [Preimages under nonsingular maps preserve equality almost everywhere](../../nonsingular-transformations/nonsingular-preimages-preserve-ae-equality.md), for item 1.
 
 ## Expansion
 

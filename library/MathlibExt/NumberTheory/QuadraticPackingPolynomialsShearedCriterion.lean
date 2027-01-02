@@ -644,15 +644,6 @@ private theorem shearedOffset_succ (m n k r q : ℕ) :
     shearedOffset m n k r (q + 1) = shearedOffset m n k r q + shearedCount m n (r + q * k) :=
   rfl
 
-private theorem shearedOffset_strictMono {m n k r : ℕ} (hn : 0 < n)
-    (hl : n / Nat.gcd (m - 1) n ∣ Nat.gcd (m - 1) n) :
-    StrictMono (shearedOffset m n k r) := by
-  apply strictMono_nat_of_lt_succ
-  intro q
-  rw [shearedOffset_succ]
-  have := shearedCount_pos hn hl (r + q * k)
-  omega
-
 private theorem shearedOffset_ge {m n k r : ℕ} (hn : 0 < n)
     (hl : n / Nat.gcd (m - 1) n ∣ Nat.gcd (m - 1) n) (q : ℕ) :
     q ≤ shearedOffset m n k r q := by

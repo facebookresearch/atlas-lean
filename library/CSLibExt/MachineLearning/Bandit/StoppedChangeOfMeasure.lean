@@ -68,7 +68,14 @@ private lemma map_init_extend {n : ℕ} (μ : Measure (History k n)) [SFinite μ
   change ((μ ⊗ₘ π.kernel n ⊗ₘ R).fst).fst = μ
   rw [Measure.fst_compProd, Measure.fst_compProd]
 
-private lemma restrict_fst_joint {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
+/-- **Restricting a composition product to a set of first coordinates.** Let $\mu$ be an s-finite
+measure on a measurable space $\alpha$, $\kappa$ an s-finite kernel from $\alpha$ to a measurable
+space $\beta$, and $s$ a measurable subset of $\alpha$. The restriction of the composition product
+$\mu \otimes \kappa$ to the pairs whose first coordinate lies in $s$ is the composition product of
+the restriction of $\mu$ to $s$ with $\kappa$.
+
+Source: derived here. -/
+lemma restrict_fst_joint {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
     (μ : Measure α) [SFinite μ] (κ : Kernel α β) [IsSFiniteKernel κ]
     {s : Set α} (hs : MeasurableSet s) :
     (μ ⊗ₘ κ).restrict (Prod.fst ⁻¹' s) = (μ.restrict s) ⊗ₘ κ := by

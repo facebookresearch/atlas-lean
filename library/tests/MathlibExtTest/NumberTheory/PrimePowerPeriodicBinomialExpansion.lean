@@ -14,4 +14,4 @@ open MetaMathlibExt
 
 example (f : ℕ → ZMod 3) (hf : Function.Periodic f 9) :
     ∃! c : Fin 9 → ZMod 3, ∀ x : ℕ, f x = ∑ i, (x.choose i.val : ZMod 3) • c i :=
-  (prime_power_periodic_binomial_expansion (p := 3) (t := 2) (by decide) (ZMod 3)).2 f hf
+  (prime_power_periodic_binomial_expansion (p := 3) (t := 2) (ZMod 3)).2 f hf

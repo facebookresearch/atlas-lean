@@ -26,6 +26,17 @@ private def linearModel : Model (Fin 2) where
 example : IsAdmissibleUtility (fun (x : ℝ) ↦ x) :=
   ⟨concaveOn_id (convex_Ici 0), strictMono_id.strictMonoOn _, differentiableOn_id⟩
 
+-- Only the right derivative is needed at zero: the extension to negative rates can have a kink.
+example : IsAdmissibleUtility (fun x : ℝ ↦ |x|) := by
+  have heq : Set.EqOn (fun x : ℝ ↦ |x|) id (Set.Ici 0) := fun _ hx ↦ abs_of_nonneg hx
+  refine isAdmissibleUtility_iff.mpr ⟨(concaveOn_id (convex_Ici 0)).congr heq.symm,
+    ?_, continuous_abs.continuousOn, ?_, 1, ?_⟩
+  · intro x hx y hy hxy
+    simpa only [abs_of_nonneg hx, abs_of_nonneg hy] using hxy
+  · exact contDiffOn_id.congr (heq.mono Set.Ioi_subset_Ici_self)
+  · exact (hasDerivAt_id (0 : ℝ)).hasDerivWithinAt.congr_of_mem (fun _ hx ↦ heq hx)
+      Set.self_mem_Ici
+
 private def unequalBids (i : Fin 2) : ℝ≥0 := if i = 0 then 2 else 6
 
 private theorem unequalTotal : totalBid unequalBids = 8 := by
@@ -110,6 +121,12 @@ private theorem reducedTotal : totalBid (Function.update clearingBids 0 1) = 11 
 private theorem profitable : linearModel.payoff clearingBids 0 <
     linearModel.payoff (Function.update clearingBids 0 1) 0 := by
   norm_num [payoff, allocation, linearModel, clearingTotal, reducedTotal, clearingBids]
+
+-- The same bid of 1 is worth more at the induced price than at the original price.
+example : linearModel.payoffAtPrice (linearModel.price clearingBids) 0 1 <
+    linearModel.payoffAtPrice (linearModel.price (Function.update clearingBids 0 1)) 0 1 := by
+  rw [← payoff_update_eq_payoffAtPrice]
+  exact (competitive.2 0 1).trans_lt profitable
 
 example : ¬ linearModel.IsPriceAnticipatingEquilibrium clearingBids := by
   intro h

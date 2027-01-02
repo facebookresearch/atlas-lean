@@ -205,87 +205,36 @@ lemma abgi_probV_closedPivotal_conn_le_oriented
         (abgi_closedPivotal_conn_subset_oriented H D u B x y hu hx hy)
     _ ≤ _ := abgi_probV_union_le p hp _ _
 
+omit [Fintype W] in
+private lemma abgi_closedPivotal_conn_eq_of_open
+    {H : SimpleGraph W} {u x y : W} {T : Set W} (hy : y ∈ T)
+    (hopen : ∀ ω : ConfigSpace (Sym2 W), ω ∈ connEvent H Set.univ u {x} →
+      ω s(x, y) = true → ω ∈ connEvent H Set.univ u T) :
+    abgiClosedPivotal s(x, y) (connEvent H Set.univ u T) =
+      connEvent H Set.univ u {x} ∩ (connEvent H Set.univ u T)ᶜ := by
+  ext ω
+  constructor
+  · intro h
+    rcases abgi_closedPivotal_conn_subset_oriented H Set.univ u T x y
+        (Set.mem_univ _) (Set.mem_univ _) (Set.mem_univ _) h with hxy | hyx
+    · exact hxy.1
+    · obtain ⟨hu, z, hzU, hz, hconn⟩ := hyx.1.1
+      exact (hyx.1.2 ⟨hu, z, hzU, Set.singleton_subset_iff.mpr hy hz, hconn⟩).elim
+  · rintro ⟨hx, hnot⟩
+    let e := s(x, y)
+    have hclosed : ω e = false := Bool.eq_false_iff.mpr fun he => hnot (hopen ω hx he)
+    have hclosedCfg : setClosed e ω = ω := Function.update_eq_self_iff.mpr hclosed.symm
+    have hmono := setClosed_le_setOpen e ω
+    rw [hclosedCfg] at hmono
+    have hxOpen := isIncreasing_connEvent H Set.univ u {x} hmono hx
+    refine ⟨?_, hclosed⟩
+    exact (isPivotal_iff_of_isIncreasing (isIncreasing_connEvent H Set.univ u T) ω).mpr
+      ⟨by rwa [hclosedCfg], hopen _ hxOpen (setOpen_self e ω)⟩
+
 variable {V : Type*} [Fintype V] [DecidableEq V]
 variable (G : SimpleGraph V) [DecidableRel G.Adj]
 
 /-! ## C. Ghost edges and the field derivative -/
-
-omit [Fintype V] [DecidableEq V] [DecidableRel G.Adj] in
-private lemma abgi_conn_ghost_of_conn_x_open (o x : V)
-    (omega : ConfigSpace (Sym2 (Option V)))
-    (hox : omega ∈ connEvent (withGhost G) Set.univ (some o) {some x})
-    (hxg : omega s(some x, none) = true) :
-    omega ∈ connEvent (withGhost G) Set.univ (some o) {none} := by
-  obtain ⟨ho, z, hzU, hz, hconn⟩ := hox
-  simp only [Set.mem_singleton_iff] at hz
-  subst z
-  have hadj : ((openSub (withGhost G) omega).induce Set.univ).Adj
-      ⟨some x, Set.mem_univ _⟩ ⟨none, Set.mem_univ _⟩ :=
-    ⟨withGhost_adj_some_ghost G x, hxg⟩
-  exact ⟨ho, none, Set.mem_univ _, Set.mem_singleton _, hconn.trans hadj.reachable⟩
-
-omit [Fintype V] [DecidableRel G.Adj] in
-lemma abgi_closedPivotal_ghost_eq (o x : V) :
-    abgiClosedPivotal s(some x, none)
-        (connEvent (withGhost G) Set.univ (some o) {none}) =
-      connEvent (withGhost G) Set.univ (some o) {some x} ∩
-        (connEvent (withGhost G) Set.univ (some o) {none})ᶜ := by
-  ext omega
-  let e : Sym2 (Option V) := s(some x, none)
-  let A : Set (ConfigSpace (Sym2 (Option V))) :=
-    connEvent (withGhost G) Set.univ (some o) {none}
-  constructor
-  · intro h
-    have hpiv : IsPivotal e A omega := h.1
-    have hclosed : omega e = false := h.2
-    have hclosedCfg : setClosed e omega = omega := by
-      funext j
-      by_cases hje : j = e
-      · subst j
-        simp [hclosed]
-      · exact setClosed_of_ne hje omega
-    have hnotA : omega ∉ A := by
-      have hpair := (isPivotal_iff_of_isIncreasing
-        (isIncreasing_connEvent (withGhost G) Set.univ (some o) {none}) omega).mp hpiv
-      have hnot := hpair.1
-      rw [hclosedCfg] at hnot
-      exact hnot
-    have hfirst := sab_pivotal_subset_firstExit (withGhost G) Set.univ
-      (some o) {none} (some x) none (Set.mem_univ _) (Set.mem_univ _) (Set.mem_univ _)
-      hpiv
-    rcases hfirst with hxy | hyx
-    · have hinter := disjointOccurrence_subset_inter _ _ hxy
-      exact ⟨hinter.1, hnotA⟩
-    · have hinter := disjointOccurrence_subset_inter _ _ hyx
-      exact False.elim (hnotA hinter.1)
-  · rintro ⟨hox, hnotA⟩
-    have hclosed : omega e = false := by
-      cases heq : omega e with
-      | false => rfl
-      | true =>
-          exact False.elim (hnotA (abgi_conn_ghost_of_conn_x_open G o x omega hox heq))
-    have hclosedCfg : setClosed e omega = omega := by
-      funext j
-      by_cases hje : j = e
-      · subst j
-        simp [hclosed]
-      · exact setClosed_of_ne hje omega
-    have hmono : omega ≤ setOpen e omega := fun j => by
-      by_cases hje : j = e
-      · subst j
-        rw [setOpen_self]
-        exact Bool.le_true _
-      · rw [setOpen_of_ne hje]
-    have hoxOpen : setOpen e omega ∈
-        connEvent (withGhost G) Set.univ (some o) {some x} :=
-      isIncreasing_connEvent (withGhost G) Set.univ (some o) {some x} hmono hox
-    have hopen : setOpen e omega e = true := setOpen_self e omega
-    have hopenA : setOpen e omega ∈ A :=
-      abgi_conn_ghost_of_conn_x_open G o x (setOpen e omega) hoxOpen hopen
-    refine ⟨?_, hclosed⟩
-    exact (isPivotal_iff_of_isIncreasing
-      (isIncreasing_connEvent (withGhost G) Set.univ (some o) {none}) omega).mpr
-        ⟨by rwa [hclosedCfg], hopenA⟩
 
 omit [Fintype V] [DecidableEq V] [DecidableRel G.Adj] in
 private lemma abgi_conn_target_of_conn_x_open (o x : V)
@@ -303,69 +252,22 @@ private lemma abgi_conn_target_of_conn_x_open (o x : V)
   exact ⟨ho, none, Set.mem_univ _, hghost, hconn.trans hadj.reachable⟩
 
 omit [Fintype V] [DecidableRel G.Adj] in
+lemma abgi_closedPivotal_ghost_eq (o x : V) :
+    abgiClosedPivotal s(some x, none)
+        (connEvent (withGhost G) Set.univ (some o) {none}) =
+      connEvent (withGhost G) Set.univ (some o) {some x} ∩
+        (connEvent (withGhost G) Set.univ (some o) {none})ᶜ := by
+  exact abgi_closedPivotal_conn_eq_of_open (Set.mem_singleton _)
+    (abgi_conn_target_of_conn_x_open G o x _ (Set.mem_singleton _))
+
+omit [Fintype V] [DecidableRel G.Adj] in
 lemma abgi_closedPivotal_ghost_eq_target (o x : V)
     (T : Set (Option V)) (hghost : none ∈ T) :
     abgiClosedPivotal s(some x, none)
         (connEvent (withGhost G) Set.univ (some o) T) =
       connEvent (withGhost G) Set.univ (some o) {some x} ∩
         (connEvent (withGhost G) Set.univ (some o) T)ᶜ := by
-  ext omega
-  let e : Sym2 (Option V) := s(some x, none)
-  let A : Set (ConfigSpace (Sym2 (Option V))) :=
-    connEvent (withGhost G) Set.univ (some o) T
-  constructor
-  · intro h
-    have hpiv : IsPivotal e A omega := h.1
-    have hclosed : omega e = false := h.2
-    have hclosedCfg : setClosed e omega = omega := by
-      funext j
-      by_cases hje : j = e
-      · subst j
-        simp [hclosed]
-      · exact setClosed_of_ne hje omega
-    have hnotA : omega ∉ A := by
-      have hpair := (isPivotal_iff_of_isIncreasing
-        (isIncreasing_connEvent (withGhost G) Set.univ (some o) T) omega).mp hpiv
-      have hnot := hpair.1
-      rwa [hclosedCfg] at hnot
-    have horient := abgi_closedPivotal_conn_subset_oriented
-      (withGhost G) Set.univ (some o) T (some x) none
-      (Set.mem_univ _) (Set.mem_univ _) (Set.mem_univ _) h
-    rcases horient with horient | horient
-    · exact ⟨horient.1.1, hnotA⟩
-    · obtain ⟨hu, z, hzU, hznone, hconn⟩ := horient.1.1
-      simp only [Set.mem_singleton_iff] at hznone
-      subst z
-      exact False.elim (hnotA ⟨hu, none, hzU, hghost, hconn⟩)
-  · rintro ⟨hox, hnotA⟩
-    have hclosed : omega e = false := by
-      cases heq : omega e with
-      | false => rfl
-      | true =>
-          exact False.elim (hnotA
-            (abgi_conn_target_of_conn_x_open G o x T hghost omega hox heq))
-    have hclosedCfg : setClosed e omega = omega := by
-      funext j
-      by_cases hje : j = e
-      · subst j
-        simp [hclosed]
-      · exact setClosed_of_ne hje omega
-    have hmono : omega ≤ setOpen e omega := fun j => by
-      by_cases hje : j = e
-      · subst j
-        rw [setOpen_self]
-        exact Bool.le_true _
-      · rw [setOpen_of_ne hje]
-    have hoxOpen : setOpen e omega ∈
-        connEvent (withGhost G) Set.univ (some o) {some x} :=
-      isIncreasing_connEvent (withGhost G) Set.univ (some o) {some x} hmono hox
-    have hopenA : setOpen e omega ∈ A :=
-      abgi_conn_target_of_conn_x_open G o x T hghost (setOpen e omega)
-        hoxOpen (setOpen_self e omega)
-    refine ⟨?_, hclosed⟩
-    exact (isPivotal_iff_of_isIncreasing
-      (isIncreasing_connEvent (withGhost G) Set.univ (some o) T) omega).mpr
-        ⟨by rwa [hclosedCfg], hopenA⟩
+  exact abgi_closedPivotal_conn_eq_of_open hghost (abgi_conn_target_of_conn_x_open G o x T hghost)
 
 omit [DecidableRel G.Adj] in
 lemma abgi_ghostInfluence_eq_restricted (p : Sym2 (Option V) → ℝ) (q : ℝ)
@@ -408,10 +310,7 @@ omit [Fintype V] [DecidableEq V] in
 private lemma abgi_ghostEdge_injective :
     Function.Injective (fun x : V => s(some x, none)) := by
   intro x y hxy
-  rw [Sym2.eq_iff] at hxy
-  rcases hxy with hxy | hxy
-  · exact Option.some.inj hxy.1
-  · simp at hxy
+  simpa using hxy
 
 omit [DecidableRel G.Adj] in
 lemma abgi_deriv_field_eq_sum_restricted (p : Sym2 (Option V) → ℝ)

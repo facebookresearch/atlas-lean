@@ -1,9 +1,10 @@
 # Finite-variable logic, pebble games and refinement
 
-On two finite structures of the same relational signature with nonempty domains, compare
-agreement in counting logic with at most $k$ variable names to a win for player II in the
-bijective game with $k$ pebble pairs, for an integer $k\ge 1$. The comparison includes
-positions given by two tuples of the same length at most $k$.
+Let $k\ge 1$ be an integer. On two finite structures of the same relational signature with
+nonempty domains, player II wins the bijective game with $k$ pebble pairs from the empty
+board exactly when the structures agree on every counting sentence with at most $k$ variable
+names. From two tuples of the same length $s\le k$ with matching labels, the corresponding
+condition is agreement on counting formulas with free variables among the $s$ assigned names.
 
 ## Idea
 
@@ -15,6 +16,8 @@ bijective game, after seeing it in the plain game.
 ## Statements
 
 - [Counting logic and bijective play](bijective-play.md)
+- [Matching one-variable extensions of counting types](matching-one-variable-extensions.md)
+- [Counting formulas at winning positions](counting-formulas-at-winning-positions.md)
 - [First-order logic and plain play](plain-play.md)
 - [Two-variable counting logic and vertex refinement](vertex-refinement.md)
 - [Counting logic and coordinatewise tuple refinement](tuple-refinement.md)

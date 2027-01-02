@@ -23,3 +23,4 @@ Separate indexed rational packings from finite individual-copy and type configur
 ## Sources
 
 - OpenAI, [BinPackingGap.lean, indexed packings and LP definitions](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/BinPackingGap.lean#L72-L206) and [first conjunct of `main_results`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/BinPackingGap.lean#L356-L360).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

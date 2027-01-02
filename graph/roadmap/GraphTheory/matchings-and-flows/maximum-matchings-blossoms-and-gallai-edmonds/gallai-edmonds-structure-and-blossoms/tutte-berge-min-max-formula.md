@@ -14,11 +14,15 @@ The inequality $\le$ is the odd-component bound. For $\ge$ (Anderson's method as
 
 ## Depends on
 
-- [Odd components and the Tutte deficiency of a vertex set](odd-components-and-tutte-deficiency.md)
+- [Matching number](../endpoint-deletion-in-matchings/matching-num.md)
+- [Vertices missed by a matching](../alternating-path-levels/is-free-alternating-path.md)
+- [Odd components after vertex deletion and vertex-set deficiency](vertex-set-deficiency.md)
+- [Tutte deficiency of a graph](tutte-deficiency.md)
 - [Factor-critical graphs and near-perfect matchings](factor-critical-graphs.md)
 
 ## Proof depends on
 
+- [Lower bound for graph deficiency and parity of vertex-set deficiency](tutte-deficiency-properties.md)
 - [Every vertex set bounds the matching number through its odd components](odd-components-bound-matching-number.md)
 - [Kőnig's theorem for finite bipartite graphs](../../k-nig-s-theorem/konig-matching-cover.md)
 

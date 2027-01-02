@@ -119,8 +119,7 @@ example : (List.range 8).map (weightStatistic [2, 2, 3]) = [0, 1, 2, 2, 1, 2, 2,
 example (b : ℕ) (hb : b ≤ 28) :
     weightStatistic [3, 10, 15] b = weightStatistic [1, 3, 10, 15] b := by
   have h := stabilization_weightStatistic_eq [3, 10, 15]
-    reflexiveStabilizationNumber_three_ten_fifteen_test
-    (by rw [reflexiveStabilization_three_ten_fifteen_test]; decide) b hb
+    reflexiveStabilizationNumber_three_ten_fifteen_test b hb
   rwa [reflexiveStabilization_three_ten_fifteen_test] at h
 
 -- The bound `b ≤ ∑ q` is needed: at `b = 29` the two weight statistics are `1` and `4`.

@@ -21,10 +21,12 @@ Fix an integer $N \ge 2$, symmetry parameter $\beta \in \{1, 2\}$, and a real sy
     for $\beta = 1$ with $(-1)!! := 1$ (for $\beta = 2$, $z_k^{2\eta_k}$ is replaced by $|z_k|^{2\eta_k}$ and Bourgade–Yau equation (3.4) normalizes by $\mathcal{M}(\boldsymbol{\eta}) := \prod_{k=1}^N 2^{\eta_k} \eta_k!$ corresponding to $\sqrt{2N}\langle \mathbf{q}, \mathbf{u}_k \rangle \sim \mathscr{N}_1 + i\mathscr{N}_2$). The **eigenvector moment flow generator** $\mathcal{B}(t)$ acting on functions $g : \Omega_n \to \mathbb{R}$ on configurations $\Omega_n = \{\boldsymbol{\eta} \in \mathbb{Z}_{\ge 0}^N : \sum_k \eta_k = n\}$ is
 
     $$
-    (\mathcal{B}(t) g)(\boldsymbol{\eta}) := \sum_{1 \le i \ne j \le N} c_{ij}(t)\, 2\eta_i (1 + 2\eta_j)\, \bigl(g(\boldsymbol{\eta}^{ij}) - g(\boldsymbol{\eta})\bigr), \qquad c_{ij}(t) := \frac{1}{N(\lambda_i(t) - \lambda_j(t))^2},
+    (\mathcal{B}(t) g)(\boldsymbol{\eta}) := \sum_{1 \le i \ne j \le N} c_{ij}(t)\, \eta_i (1 + 2\eta_j)\, \bigl(g(\boldsymbol{\eta}^{ij}) - g(\boldsymbol{\eta})\bigr), \qquad c_{ij}(t) := \frac{1}{N(\lambda_i(t) - \lambda_j(t))^2},
     $$
 
-    where $\boldsymbol{\eta}^{ij}$ moves one particle from site $i$ to site $j$ whenever $\eta_i \ge 1$, and terms with $\eta_i = 0$ vanish by the prefactor $\eta_i$ (for $\beta = 2$, the combinatorial factor $2\eta_i(1 + 2\eta_j)$ is replaced by $\eta_i(1 + \eta_j)$).
+    where $\boldsymbol{\eta}^{ij}$ moves one particle from site $i$ to site $j$ whenever $\eta_i \ge 1$, and terms with $\eta_i = 0$ vanish by the prefactor $\eta_i$ (for $\beta = 2$, the combinatorial factor $\eta_i(1 + 2\eta_j)$ is replaced by $\eta_i(1 + \eta_j)$).
+
+    For $\beta = 1$ the source prints the factor $2\eta_i(1 + 2\eta_j)$ with the same $c_{ij}$ (equation (3.7)), which is twice the rate that follows from the equation for $d\mathbf{u}_k$ above. For one particle at site $i$, Itô's formula gives $\partial_t \mathbb{E}[z_i^2 \mid \boldsymbol{\lambda}] = \sum_{j \ne i} c_{ij}(t)\, \mathbb{E}[z_j^2 - z_i^2 \mid \boldsymbol{\lambda}]$, which is the generator above with $\eta_i = 1$ and $\eta_j = 0$.
 
 ## Depends on
 

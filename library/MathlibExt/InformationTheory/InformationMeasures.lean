@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 public import MathlibExt.InformationTheory.ConditionalMutualInformation
+public import MathlibExt.Probability.IIDRepeatProbability
 public import MathlibExt.Probability.ProbabilityMassFunction.Uniform
 import MathlibExt.InformationTheory.HammingBallVolume
 
@@ -117,6 +118,23 @@ private theorem qaryEntropy_eq_mul_log_add_binEntropy (q : ℕ) (p : ℝ) :
 private theorem sum_toReal_pmf {α : Type*} [Fintype α] (p : PMF α) : ∑ a, (p a).toReal = 1 := by
   rw [← ENNReal.toReal_sum (fun a _ => p.apply_ne_top a),
     ← tsum_fintype (L := .unconditional α), p.tsum_coe, ENNReal.toReal_one]
+
+theorem shannonEntropy_iidTuple {α : Type*} [Fintype α] (p : PMF α) (n : ℕ) :
+    shannonEntropy (p.iidTuple n) = n * shannonEntropy p := by
+  induction n with
+  | zero => simp [shannonEntropy]
+  | succ n ih =>
+    have split (x : α) (y : Fin n → α) : p.iidTuple (n + 1) (Fin.cons x y) =
+        p x * p.iidTuple n y := by
+      simp [Fin.prod_univ_succ]
+    have step : shannonEntropy (p.iidTuple (n + 1)) =
+        shannonEntropy p + shannonEntropy (p.iidTuple n) := by
+      simp only [shannonEntropy, ← add_div]
+      congr 1
+      rw [← (Fin.consEquiv (fun _ : Fin (n + 1) ↦ α)).sum_comp, Fintype.sum_prod_type]
+      simp only [Fin.consEquiv_apply, split, ENNReal.toReal_mul, Real.negMulLog_mul,
+        Finset.sum_add_distrib, ← Finset.sum_mul, ← Finset.mul_sum, sum_toReal_pmf, one_mul]
+    rw [step, ih, Nat.cast_succ, add_mul, one_mul, add_comm]
 
 /-- **Entropy of a law on two outcomes.** For a probability mass function $r$ on `Bool`, the
 Shannon entropy of $r$ in bits is $h(r(\mathrm{true})) / \ln 2$, where

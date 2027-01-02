@@ -47,95 +47,26 @@ theorem sum_mul_le_of_doubling_kernel
     (x z : X) :
     s.sum (fun y => F (dist x y) * F (dist y z))
       ≤ 2 * C * S * F (dist x z) := by
-  classical
-  have hpoint :
-      ∀ y : X,
-        F (dist x y) * F (dist y z)
-          ≤ (C * F (dist x z)) *
-              (F (dist x y) + F (dist y z)) := by
-    intro y
-    have hxy0 : 0 ≤ F (dist x y) :=
-      hF_nonneg (dist x y) dist_nonneg
-    have hyz0 : 0 ≤ F (dist y z) :=
-      hF_nonneg (dist y z) dist_nonneg
-    have hhalf0 : 0 ≤ F (dist x z / 2) :=
-      hF_nonneg (dist x z / 2)
-        (div_nonneg dist_nonneg (by norm_num))
-    have hsplit :
-        dist x z / 2 ≤ dist x y ∨
-          dist x z / 2 ≤ dist y z := by
-      by_cases h : dist x z / 2 ≤ dist x y
-      · exact Or.inl h
-      · right
-        have htri := dist_triangle x y z
-        linarith
-    have hfirst :
-        F (dist x y) * F (dist y z)
-          ≤ F (dist x z / 2) *
-              (F (dist x y) + F (dist y z)) := by
-      rcases hsplit with h | h
-      · have hxy_half :
-            F (dist x y) ≤ F (dist x z / 2) :=
-          hF_antitone
-            (div_nonneg dist_nonneg (by norm_num)) h
-        calc
-          F (dist x y) * F (dist y z)
-              ≤ F (dist x z / 2) * F (dist y z) :=
-            mul_le_mul_of_nonneg_right hxy_half hyz0
-          _ ≤ F (dist x z / 2) *
-                (F (dist x y) + F (dist y z)) :=
-            mul_le_mul_of_nonneg_left
-              (le_add_of_nonneg_left hxy0) hhalf0
-      · have hyz_half :
-            F (dist y z) ≤ F (dist x z / 2) :=
-          hF_antitone
-            (div_nonneg dist_nonneg (by norm_num)) h
-        calc
-          F (dist x y) * F (dist y z)
-              ≤ F (dist x y) * F (dist x z / 2) :=
-            mul_le_mul_of_nonneg_left hyz_half hxy0
-          _ = F (dist x z / 2) * F (dist x y) := by
-            ring
-          _ ≤ F (dist x z / 2) *
-                (F (dist x y) + F (dist y z)) :=
-            mul_le_mul_of_nonneg_left
-              (le_add_of_nonneg_right hyz0) hhalf0
-    calc
-      F (dist x y) * F (dist y z)
-          ≤ F (dist x z / 2) *
-              (F (dist x y) + F (dist y z)) := hfirst
-      _ ≤ (C * F (dist x z)) *
-              (F (dist x y) + F (dist y z)) :=
-        mul_le_mul_of_nonneg_right
-          (hF_half (dist x z) dist_nonneg)
-          (add_nonneg hxy0 hyz0)
-  have hz : s.sum (fun y => F (dist y z)) ≤ S := by
-    calc
-      s.sum (fun y => F (dist y z))
-          = s.sum (fun y => F (dist z y)) := by
-            refine Finset.sum_congr rfl ?_
-            intro y hy
-            exact congrArg F (dist_comm y z)
-      _ ≤ S := h_mass z
+  have hhalf : 0 ≤ dist x z / 2 := div_nonneg dist_nonneg zero_le_two
+  have hdbl := hF_half (dist x z) dist_nonneg
+  have hcoeff : 0 ≤ C * F (dist x z) := (hF_nonneg _ hhalf).trans hdbl
   calc
     s.sum (fun y => F (dist x y) * F (dist y z))
-        ≤ s.sum (fun y =>
-            (C * F (dist x z)) *
-              (F (dist x y) + F (dist y z))) :=
-      Finset.sum_le_sum (fun y hy => hpoint y)
-    _ = (C * F (dist x z)) *
-          s.sum (fun y => F (dist x y) + F (dist y z)) := by
+        ≤ C * F (dist x z) * s.sum (fun y => F (dist x y) + F (dist z y)) := by
       rw [Finset.mul_sum]
-    _ = (C * F (dist x z)) *
-          (s.sum (fun y => F (dist x y)) +
-            s.sum (fun y => F (dist y z))) := by
+      refine Finset.sum_le_sum fun y _ => ?_
+      have hfar := le_or_le_of_add_le_add
+        ((add_halves (dist x z)).le.trans (dist_triangle_right x z y))
+      have hmin : min (F (dist x y)) (F (dist z y)) ≤ F (dist x z / 2) :=
+        min_le_iff.mpr (hfar.imp (hF_antitone hhalf) (hF_antitone hhalf))
+      have hxy := hF_nonneg (dist x y) dist_nonneg
+      have hzy := hF_nonneg (dist z y) dist_nonneg
+      rw [dist_comm y z, ← min_mul_max]
+      exact mul_le_mul (hmin.trans hdbl) (max_le_add_of_nonneg hxy hzy)
+        (le_max_of_le_left hxy) hcoeff
+    _ ≤ C * F (dist x z) * (S + S) := by
       rw [Finset.sum_add_distrib]
-    _ ≤ (C * F (dist x z)) * (S + S) :=
-      mul_le_mul_of_nonneg_left
-        (add_le_add (h_mass x) hz)
-        ((hF_nonneg (dist x z / 2) (div_nonneg dist_nonneg (by norm_num))).trans
-          (hF_half (dist x z) dist_nonneg))
-    _ = 2 * C * S * F (dist x z) := by
-      ring
+      exact mul_le_mul_of_nonneg_left (add_le_add (h_mass x) (h_mass z)) hcoeff
+    _ = 2 * C * S * F (dist x z) := by ring
 
 end Finset

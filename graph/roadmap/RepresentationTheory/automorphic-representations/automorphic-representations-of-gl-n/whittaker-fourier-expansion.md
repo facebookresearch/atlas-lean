@@ -58,7 +58,7 @@ $\Lambda_v(\pi_v(u)\xi) = \psi_v(u)\Lambda_v(\xi)$ for $u \in N_n(k_v)$.
 
 - J. W. Cogdell, "Lectures on L-functions, converse theorems, and functoriality for GL_n", in
   *Lectures on Automorphic L-functions*, Fields Institute Monographs 20, American Mathematical Society,
-  2004; author's version <https://people.math.osu.edu/cogdell.1/fields-www.pdf>: Lecture 3, §2, Definition 3.3
+  2004; author's version: Lecture 3, §2, Definition 3.3
   and Theorem 3.4 (the smooth representation, a topological tensor product of smooth Fréchet representations
   at the infinite places); Lecture 4, §1 (the
   Whittaker function $W_\varphi$ and the Fourier expansion for $\mathrm{GL}_n$, "recognized independently by

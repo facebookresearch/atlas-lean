@@ -74,7 +74,6 @@ local instance : (NativeRestrictionCohomologyMaps.restrictX
   infer_instance
 
 -- Retain the named geometric hypothesis of the original interface.
-set_option linter.unusedVariables false in
 /-- Let `p` be prime and `f : X ⟶ Y` proper and smooth between locally Noetherian analytic spaces
 smooth over the base realization `B` of `K` (`RelativeScope`). Fix the point realizations, étale
 and pro-étale base-change functors, their ring square, and point projection `PS`. Assume
@@ -86,7 +85,7 @@ and enough injectives for modules over its integral coefficient sheaf.
 Restriction along the resulting scalar map $f^{-1}\hat{\mathbb{Z}}_p \to \hat{\mathbb{Z}}_p$
 is computed termwise: for every bounded-below complex of integral coefficient modules on `X`,
 the canonical map from termwise restriction to right-derived restriction is an isomorphism. -/
-public theorem integralRestrictionExact (h : RelativeScope p B X Y f) :
+public theorem integralRestrictionExact :
     ExactCochainUnit (NativeRestrictionCohomologyMaps.restrictX
       (baseZ (p := p) (K := K) (B := B) (X := X) (Y := Y) (f := f)
         (PX := PX) (PY := PY) (E := E) (Q := Q))

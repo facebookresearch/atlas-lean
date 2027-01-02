@@ -80,10 +80,7 @@ https://doi.org/10.1038/nmeth.3337. -/
 theorem deconvolution_monteCarlo_null {G K T I : ℕ}
     (B : Matrix (Fin G) (Fin K) ℝ) (C : ℝ) (hG : 0 < G) (hC : 0 < C) (hI : 0 < I)
     (M : Fin T → ℝ) (markers : Fin G ↪ Fin T)
-    (sampling : PMF (Fin I → Fin G → Fin T))
-    (_hSampling : ∀ (i : Fin I) (g : Fin G) (a : Fin T),
-      (sampling.map (fun indices => indices i g)) a = (T : ℝ≥0∞)⁻¹)
-    (draw : Fin I → Fin G → Fin T) (_hDraw : draw ∈ sampling.support)
+    (draw : Fin I → Fin G → Fin T)
     (hNull : ∀ i, (refittedScore? (reconstruction? B C hG hC) (M ∘ draw i)).isSome = true) :
     let score := refittedScore? (reconstruction? B C hG hC)
     let m := M ∘ markers

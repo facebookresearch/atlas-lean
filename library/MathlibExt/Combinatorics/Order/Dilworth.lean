@@ -295,167 +295,19 @@ private theorem union_up_down_of_maximal {α : Type*} [Fintype α] [PartialOrder
         omega
 
 -- If `A` differs from the minima, its up-set is a proper subset (and dually).
-private theorem upSetOf_ssubset_of_ne_min {α : Type*} [Fintype α] [PartialOrder α]
-    {s A : Finset α} (hmem : A ∈ s.powerset) (hA : IsAntichain (· ≤ ·) (A : Set α))
-    (hcard : A.card = widthFin s) (hne : minSetOf s ≠ A) :
-    upSetOf s A ⊂ s := by
+private theorem upSetOf_ssubset_of_ne_min {α : Type*} [PartialOrder α]
+    {s A : Finset α} (hsub : A ⊆ s) (hA : IsAntichain (· ≤ ·) (A : Set α))
+    (hne : minSetOf s ≠ A) : upSetOf s A ⊂ s := by
   classical
-  have hAsub : A ⊆ s := Finset.mem_powerset.mp hmem
-  have hsub : upSetOf s A ⊆ s := upSetOf_subset s A
-  have hwit : ∃ b ∈ s, b ∉ upSetOf s A := by
-    have hdisj : (∃ a ∈ A, a ∉ minSetOf s) ∨ (∃ m ∈ minSetOf s, m ∉ A) := by
-      by_contra hc
-      obtain ⟨hcA, hcm⟩ := not_or.mp hc
-      have hAsubmin : A ⊆ minSetOf s := by
-        intro a ha
-        by_contra hcon
-        exact (not_exists.mp hcA) a ⟨ha, hcon⟩
-      have hminsubA : minSetOf s ⊆ A := by
-        intro m hm
-        by_contra hcon
-        exact (not_exists.mp hcm) m ⟨hm, hcon⟩
-      exact hne (le_antisymm hminsubA hAsubmin)
-    rcases hdisj with ⟨a, haA, hanmin⟩ | ⟨m, hmmin, hmA⟩
-    · have has : a ∈ s := hAsub haA
-      have hnpred : ¬ ∀ b ∈ s, b ≤ a → a ≤ b := by
-        intro hpred
-        exact hanmin (mem_minSetOf_iff.mpr ⟨has, hpred⟩)
-      obtain ⟨b, hb⟩ := not_forall.mp hnpred
-      obtain ⟨hbs, hb2⟩ := not_imp.mp hb
-      obtain ⟨hba, hnle⟩ := not_imp.mp hb2
-      refine ⟨b, hbs, ?_⟩
-      intro hbup
-      obtain ⟨a', ha'A, hale⟩ := (mem_upSetOf_iff.mp hbup).2
-      have hle : a' ≤ a := le_trans hale hba
-      by_cases heq : a' = a
-      · subst heq
-        exact hnle hale
-      · exact hA (Finset.mem_coe.mpr ha'A) (Finset.mem_coe.mpr haA) heq hle
-    · obtain ⟨hms, hminprop⟩ := mem_minSetOf_iff.mp hmmin
-      have hmdown : m ∈ downSetOf s A := by
-        by_contra hcon
-        have hBanti : IsAntichain (· ≤ ·) ((insert m A : Finset α) : Set α) := by
-          unfold IsAntichain Set.Pairwise
-          intro u hu v hv hne2
-          rw [Finset.coe_insert, Set.mem_insert_iff, Finset.mem_coe] at hu hv
-          rcases hu with hu_eq | huA <;> rcases hv with hv_eq | hvA
-          · intro hle
-            rw [hu_eq, hv_eq] at hle hne2
-            exact hne2 rfl
-          · intro hle
-            rw [hu_eq] at hle
-            exact hcon (mem_downSetOf_of_mem hms ⟨v, hvA, hle⟩)
-          · intro hle
-            rw [hv_eq] at hle
-            have hmu : m ≤ u := hminprop u (hAsub huA) hle
-            have heq : u = m := le_antisymm hle hmu
-            rw [heq] at huA
-            exact hmA huA
-          · intro hle
-            exact hA (Finset.mem_coe.mpr huA) (Finset.mem_coe.mpr hvA) hne2 hle
-        have hBmem : insert m A ∈ s.powerset := by
-          rw [Finset.mem_powerset]
-          intro y hy
-          rcases Finset.mem_insert.mp hy with rfl | hyA
-          · exact hms
-          · exact hAsub hyA
-        have hBle := card_le_widthFin hBmem hBanti
-        rw [Finset.card_insert_of_notMem hmA] at hBle
-        omega
-      have hmup : m ∉ upSetOf s A := by
-        intro hup
-        obtain ⟨a, haA, hale⟩ := (mem_upSetOf_iff.mp hup).2
-        have hma : m ≤ a := hminprop a (hAsub haA) hale
-        have heq : a = m := le_antisymm hale hma
-        subst heq
-        exact hmA haA
-      exact ⟨m, hms, hmup⟩
-  rw [Finset.ssubset_iff_subset_ne]
-  refine ⟨hsub, fun heq => ?_⟩
-  obtain ⟨b, hbs, hbup⟩ := hwit
-  have hbs' : b ∈ upSetOf s A := by rw [heq]; exact hbs
-  exact hbup hbs'
-
-private theorem downSetOf_ssubset_of_ne_max {α : Type*} [Fintype α] [PartialOrder α]
-    {s A : Finset α} (hmem : A ∈ s.powerset) (hA : IsAntichain (· ≤ ·) (A : Set α))
-    (hcard : A.card = widthFin s) (hne : maxSetOf s ≠ A) :
-    downSetOf s A ⊂ s := by
-  classical
-  have hAsub : A ⊆ s := Finset.mem_powerset.mp hmem
-  have hsub : downSetOf s A ⊆ s := downSetOf_subset s A
-  have hwit : ∃ b ∈ s, b ∉ downSetOf s A := by
-    have hdisj : (∃ a ∈ A, a ∉ maxSetOf s) ∨ (∃ m ∈ maxSetOf s, m ∉ A) := by
-      by_contra hc
-      obtain ⟨hcA, hcm⟩ := not_or.mp hc
-      have hAsubmax : A ⊆ maxSetOf s := by
-        intro a ha
-        by_contra hcon
-        exact (not_exists.mp hcA) a ⟨ha, hcon⟩
-      have hmaxsubA : maxSetOf s ⊆ A := by
-        intro m hm
-        by_contra hcon
-        exact (not_exists.mp hcm) m ⟨hm, hcon⟩
-      exact hne (le_antisymm hmaxsubA hAsubmax)
-    rcases hdisj with ⟨a, haA, hanmax⟩ | ⟨m, hmmax, hmA⟩
-    · have has : a ∈ s := hAsub haA
-      have hnpred : ¬ ∀ b ∈ s, a ≤ b → b ≤ a := by
-        intro hpred
-        exact hanmax (mem_maxSetOf_iff.mpr ⟨has, hpred⟩)
-      obtain ⟨b, hb⟩ := not_forall.mp hnpred
-      obtain ⟨hbs, hb2⟩ := not_imp.mp hb
-      obtain ⟨hab, hnle⟩ := not_imp.mp hb2
-      refine ⟨b, hbs, ?_⟩
-      intro hbdown
-      obtain ⟨a', ha'A, hale⟩ := (mem_downSetOf_iff.mp hbdown).2
-      have hle : a ≤ a' := le_trans hab hale
-      by_cases heq : a = a'
-      · subst heq
-        exact hnle hale
-      · exact hA (Finset.mem_coe.mpr haA) (Finset.mem_coe.mpr ha'A) heq hle
-    · obtain ⟨hms, hmaxprop⟩ := mem_maxSetOf_iff.mp hmmax
-      have hmup : m ∈ upSetOf s A := by
-        by_contra hcon
-        have hBanti : IsAntichain (· ≤ ·) ((insert m A : Finset α) : Set α) := by
-          unfold IsAntichain Set.Pairwise
-          intro u hu v hv hne2
-          rw [Finset.coe_insert, Set.mem_insert_iff, Finset.mem_coe] at hu hv
-          rcases hu with hu_eq | huA <;> rcases hv with hv_eq | hvA
-          · intro hle
-            rw [hu_eq, hv_eq] at hle hne2
-            exact hne2 rfl
-          · intro hle
-            rw [hu_eq] at hle
-            have hmv : v ≤ m := hmaxprop v (hAsub hvA) hle
-            have heq : v = m := le_antisymm hmv hle
-            rw [heq] at hvA
-            exact hmA hvA
-          · intro hle
-            rw [hv_eq] at hle
-            exact hcon (mem_upSetOf_of_mem hms ⟨u, huA, hle⟩)
-          · intro hle
-            exact hA (Finset.mem_coe.mpr huA) (Finset.mem_coe.mpr hvA) hne2 hle
-        have hBmem : insert m A ∈ s.powerset := by
-          rw [Finset.mem_powerset]
-          intro y hy
-          rcases Finset.mem_insert.mp hy with rfl | hyA
-          · exact hms
-          · exact hAsub hyA
-        have hBle := card_le_widthFin hBmem hBanti
-        rw [Finset.card_insert_of_notMem hmA] at hBle
-        omega
-      have hmdown : m ∉ downSetOf s A := by
-        intro hdown
-        obtain ⟨a, haA, hale⟩ := (mem_downSetOf_iff.mp hdown).2
-        have hma : a ≤ m := hmaxprop a (hAsub haA) hale
-        have heq : a = m := le_antisymm hma hale
-        subst heq
-        exact hmA haA
-      exact ⟨m, hms, hmdown⟩
-  rw [Finset.ssubset_iff_subset_ne]
-  refine ⟨hsub, fun heq => ?_⟩
-  obtain ⟨b, hbs, hbdown⟩ := hwit
-  have hbs' : b ∈ downSetOf s A := by rw [heq]; exact hbs
-  exact hbdown hbs'
+  refine Finset.ssubset_iff_subset_ne.mpr ⟨upSetOf_subset s A, fun heq => hne ?_⟩
+  ext x
+  rw [mem_minSetOf_iff]
+  change Minimal (· ∈ s) x ↔ x ∈ (A : Set α)
+  rw [← hA.minimal_mem_iff]
+  apply minimal_iff_minimal_of_imp_of_forall hsub
+  intro y hy
+  obtain ⟨a, ha, hay⟩ := Finset.filter_eq_self.mp heq y hy
+  exact ⟨a, hay, ha⟩
 
 -- The up/down sets have the same width as `s`.
 private theorem widthFin_upSetOf {α : Type*} [Fintype α] [PartialOrder α]
@@ -664,9 +516,10 @@ private theorem exists_cover_card_le_width {α : Type*} [Fintype α] [PartialOrd
   by_cases hcase : ∃ A ∈ s.powerset, IsAntichain (· ≤ ·) (A : Set α) ∧ A.card = widthFin s ∧
       minSetOf s ≠ A ∧ maxSetOf s ≠ A
   · obtain ⟨A, hAmem, hAanti, hAcard, hmin, hmax⟩ := hcase
-    have hupsub : upSetOf s A ⊂ s := upSetOf_ssubset_of_ne_min hAmem hAanti hAcard hmin
+    have hAsub := Finset.mem_powerset.mp hAmem
+    have hupsub : upSetOf s A ⊂ s := upSetOf_ssubset_of_ne_min hAsub hAanti hmin
     have hdownsub : downSetOf s A ⊂ s :=
-      downSetOf_ssubset_of_ne_max hAmem hAanti hAcard hmax
+      upSetOf_ssubset_of_ne_min (α := αᵒᵈ) hAsub hAanti.to_dual hmax
     have hWup : widthFin (upSetOf s A) = widthFin s :=
       widthFin_upSetOf hAmem hAanti hAcard
     have hWdown : widthFin (downSetOf s A) = widthFin s :=

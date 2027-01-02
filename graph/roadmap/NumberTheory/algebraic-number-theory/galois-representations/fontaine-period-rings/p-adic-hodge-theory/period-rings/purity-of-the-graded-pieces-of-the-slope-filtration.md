@@ -15,10 +15,13 @@ is pure of slope $\mu$.
 - [Left continuity of the slope filtration](left-continuity-of-the-slope-filtration.md), for the exactness of $D \mapsto D^\mu$ on sequences $0 \to D^{\mu_0} \to D \to D/D^{\mu_0} \to 0$ (Lemma 8.28 (2)), through which $D$ is replaced by $D^\mu/D^{>\mu}$, so that $D^\mu = D$ and $D^{>\mu} = 0$
 - [The subspaces D^μ of a φ-module over K_0](slope-filtration-of-phi-modules.md), for a $W$-lattice $M$ of $D = D^\mu$ stable under $\varphi_{h,d} = p^{-d}\varphi^h$ and for Lemma 8.28 (1)
 - the stabilization of the decreasing chain of $k$-subspaces $\varphi_{h,d}^n(M)/(\varphi_{h,d}^n(M) \cap pM)$ of the finite-dimensional $M/pM$, which, as $D^{>\mu} = 0$, makes $\varphi_{h,d}^n$ bijective on a nonzero stable term after replacing $(h, d)$ by a multiple; and the $p$-adic completeness of $M$, for the limit $x = \lim x_n$ of a successive approximation that would give a nonzero $x \in D^{(d+1)/h}$ if $\varphi_{h,d}$ were not bijective on $M$
+- [Stable image of normalized Frobenius modulo p](stable-image-of-normalized-frobenius-modulo-p.md), for choosing a power whose image modulo $p$ is stable and on which that power acts bijectively
+- [Higher slope from a vanishing Frobenius iterate modulo p](higher-slope-from-a-vanishing-frobenius-iterate-modulo-p.md), for excluding a zero stable image on a nonzero quotient
+- [Higher-slope vector by successive approximation](higher-slope-vector-by-successive-approximation.md), for ruling out failure of surjectivity on the lattice
 
 ## Expansion
 
-The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by Katz's 1979 paper on slope filtrations of F-crystals in Astérisque 63 or Fontaine's Exposé III in Astérisque 223 (1994) (locators to be checked).
+The lattice argument in Fontaine–Ouyang, §8.2.2, Proposition 8.31 (pp. 203–204), separates into stabilization modulo $p$, exclusion of a zero stable image, and successive approximation when the normalized Frobenius is not surjective on the lattice. The remaining step is the quotient reduction via Lemma 8.28 (pp. 201–202): for $E=D^\mu/D^{>\mu}$, show that $E^\mu=E$ and $E^\nu=0$ for every rational $\nu>\mu$.
 
 ## Sources
 

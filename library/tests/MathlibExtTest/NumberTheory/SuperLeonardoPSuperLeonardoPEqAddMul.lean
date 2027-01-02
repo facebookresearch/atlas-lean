@@ -39,7 +39,7 @@ example : superLeonardoP 2 3 (fun _ => 1) 6 = 21 := by
     norm_num [Finset.sum_range_succ, show fibonacciP 2 3 = 1 by decide +kernel,
       show fibonacciP 2 4 = 2 by decide +kernel, show fibonacciP 2 5 = 3 by decide +kernel]
   have h1 : superLeonardoP 2 1 (fun i => (i:ℝ) + 1) 3 = 5 := by
-    rw [superLeonardoP_one_succ_eq_sum_choose 2 (by decide)]
+    rw [superLeonardoP_one_succ_eq_sum_choose 2]
     norm_num [Finset.sum_range_succ, Nat.choose]
   rw [h0, h1]
   norm_num

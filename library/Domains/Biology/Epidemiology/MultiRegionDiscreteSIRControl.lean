@@ -61,12 +61,15 @@ it minimizes `H_i` over `[uMin, uMax]`.
   (`eq_min_max_of_isMinOn_cost`).
 * `fullCost_eq_cost`, `exists_isMinOn_fullCost`, `eq_min_max_of_isMinOn_fullCost`: the same in the
   multi-region model when region `j` does not infect the other regions.
+* `pontryagin_costFromOne`: with ordered bounds and `A > 0`, an optimum for `costFromOne` exists
+  and every optimum satisfies the costate and projection conditions at `1 ≤ i < T`.
 
 ## Conventions
 
-The running costs are summed over the control times `i = 0, …, T - 1`. The populations `N j` are
-parameters, so the costate equations do not differentiate `N j`; the weights and the bounds need
-no sign conditions except `A > 0` for the projection formula and `uMin ≤ uMax` for existence.
+`cost` and `fullCost` sum running costs over `i = 0, …, T - 1`; `costFromOne` omits `i = 0`.
+The populations `N j` are parameters, so the costate equations do not differentiate `N j`.
+The weights and bounds need no sign conditions except `A > 0` for the projection formula
+and `uMin ≤ uMax` for existence.
 
 ## References
 
@@ -728,6 +731,126 @@ theorem exists_costate_of_isMinOn_cost (P : Params ι) (j : ι) (W : Weights) (e
     simp only [Set.mem_ofPred_eq, hamiltonian, runningCost, regionalStep]
     nlinarith [sq_nonneg (w - u i)]
   · exact eq_min_max_of_isMinOn_cost P j W e x₀ hA hu hmin hi
+
+/-! ## Regional vaccination with no running cost at time zero -/
+
+/-- **Regional cost starting at time one.** With the infectives of the other regions fixed at
+`e`, charge `αI I_T - αR R_T` at the terminal state and `αI I_i - αR R_i + A u_i² / 2` at
+`1 ≤ i < T`. The initial control affects the trajectory but incurs no direct charge.
+
+Source: O. Zakary, M. Rachik and I. Elmouki, *On the analysis of a multi-regions discrete SIR
+epidemic model: an optimal control approach*, International Journal of Dynamics and Control 5
+(2017), 917–930, Section 3.2, Equation (7) (not read; unverified). -/
+def costFromOne (P : Params ι) (j : ι) (W : Weights) (e : ℕ → ι → ℝ) (x₀ : SIR) (T : ℕ)
+    (u : ℕ → ℝ) : ℝ :=
+  terminalCost W (regionalTrajectory P j e u x₀ T) +
+    ∑ i ∈ Finset.Ico 1 T, runningCost W (regionalTrajectory P j e u x₀ i) (u i)
+
+private theorem regionalTrajectory_tail (P : Params ι) (j : ι) (e : ℕ → ι → ℝ) (u : ℕ → ℝ)
+    (x₀ : SIR) (i : ℕ) :
+    regionalTrajectory P j (fun k => e (k + 1)) (fun k => u (k + 1))
+      (regionalStep P j (e 0) (u 0) x₀) i = regionalTrajectory P j e u x₀ (i + 1) := by
+  induction i with
+  | zero => rfl
+  | succ i ih => rw [regionalTrajectory, ih]; rfl
+
+private theorem costFromOne_eq_cost_tail (P : Params ι) (j : ι) (W : Weights) (e : ℕ → ι → ℝ)
+    (x₀ : SIR) (T : ℕ) (u : ℕ → ℝ) :
+    costFromOne P j W e x₀ (T + 1) u =
+      cost P j W (fun k => e (k + 1)) (regionalStep P j (e 0) (u 0) x₀) T (fun k => u (k + 1)) := by
+  simp only [costFromOne, cost, sum_Ico_eq_sum_range, Nat.add_sub_cancel, Nat.add_comm 1,
+    regionalTrajectory_tail]
+
+private theorem isMinOn_cost_tail (P : Params ι) (j : ι) (W : Weights) (e : ℕ → ι → ℝ)
+    (x₀ : SIR) {T : ℕ} {uMin uMax : ℝ} {u : ℕ → ℝ} (hu : u ∈ admissible uMin uMax (T + 1))
+    (hmin : IsMinOn (costFromOne P j W e x₀ (T + 1)) (admissible uMin uMax (T + 1)) u) :
+    IsMinOn (cost P j W (fun k => e (k + 1)) (regionalStep P j (e 0) (u 0) x₀) T)
+      (admissible uMin uMax T) (fun k => u (k + 1)) := by
+  intro v hv
+  let w : ℕ → ℝ := fun i => Nat.casesOn i (u 0) v
+  have hw : w ∈ admissible uMin uMax (T + 1) := by
+    rintro (_ | i) hi
+    · exact hu 0 hi
+    · exact hv i (Nat.lt_of_succ_lt_succ hi)
+  have h := hmin hw
+  simp only [Set.mem_ofPred_eq, costFromOne_eq_cost_tail] at h
+  exact h
+
+private theorem exists_isMinOn_costFromOne (P : Params ι) (j : ι) (W : Weights)
+    (e : ℕ → ι → ℝ) (x₀ : SIR) (T : ℕ) {uMin uMax : ℝ} (h : uMin ≤ uMax) :
+    ∃ u ∈ admissible uMin uMax T,
+      IsMinOn (costFromOne P j W e x₀ T) (admissible uMin uMax T) u := by
+  have hcont : Continuous (costFromOne P j W e x₀ T) := by
+    have htraj := continuous_regionalTrajectory P j e x₀ (f := id) (fun i => continuous_apply i)
+    simp only [id_eq] at htraj
+    unfold costFromOne terminalCost runningCost
+    obtain ⟨-, hI, hR⟩ := htraj T
+    refine Continuous.add (by fun_prop) (continuous_finsetSum _ fun i _ => ?_)
+    obtain ⟨-, hiI, hiR⟩ := htraj i
+    fun_prop
+  have hK : IsCompact (Set.univ.pi fun _ : ℕ => Icc uMin uMax) :=
+    isCompact_univ_pi fun _ => isCompact_Icc
+  obtain ⟨u, hu, hmin⟩ := hK.exists_isMinOn ⟨fun _ => uMin, fun _ _ => ⟨le_rfl, h⟩⟩
+    hcont.continuousOn
+  refine ⟨u, fun i _ => hu i (Set.mem_univ _), fun v hv => ?_⟩
+  -- Values past the horizon are unrestricted and do not enter the objective.
+  let w := fun i => if i < T then v i else uMin
+  have hw : w ∈ Set.univ.pi fun _ : ℕ => Icc uMin uMax := by
+    intro i _
+    unfold w
+    split
+    · exact hv i ‹i < T›
+    · exact ⟨le_rfl, h⟩
+  have heq (i : ℕ) (hi : i ≤ T) :
+      regionalTrajectory P j e w x₀ i = regionalTrajectory P j e v x₀ i :=
+    regionalTrajectory_congr P j e x₀ fun k hk => ite_eq_left (hk.trans_le hi)
+  have heq' : costFromOne P j W e x₀ T w = costFromOne P j W e x₀ T v := by
+    unfold costFromOne
+    rw [heq T le_rfl]
+    congr 1
+    refine sum_congr rfl fun i hi => ?_
+    have hiT := (Finset.mem_Ico.mp hi).2
+    rw [heq i hiT.le, show w i = v i from ite_eq_left hiT]
+  simpa only [Set.mem_ofPred_eq, heq'] using hmin hw
+
+/-- **Discrete Pontryagin conditions with an uncharged initial control.** For fixed infectives
+`e` in the other regions, ordered control bounds and `A > 0`, a minimizer of `costFromOne`
+exists. Every minimizer has terminal costate `(0, αI, -αR)` and, at `1 ≤ i < T`, costates equal
+to the three state partials of the Hamiltonian and control equal to the projection of
+`(ζ₁(i+1) - ζ₃(i+1)) S_i / A` onto the control interval. No projection is asserted at time zero.
+The other signs of the model parameters and weights and the restriction of the bounds to `(0,1)`
+are not needed for these conclusions.
+
+Source: O. Zakary, M. Rachik and I. Elmouki, *On the analysis of a multi-regions discrete SIR
+epidemic model: an optimal control approach*, International Journal of Dynamics and Control 5
+(2017), 917–930, §3.2, Eqs. (7)–(12), Theorems 3.2.1 and 3.2.2 (not read; unverified).
+The restriction of the projection to `1 ≤ i < T` is derived here. -/
+theorem pontryagin_costFromOne (P : Params ι) (j : ι) (W : Weights) (e : ℕ → ι → ℝ) (x₀ : SIR)
+    (T : ℕ) {uMin uMax : ℝ} (h : uMin ≤ uMax) (hA : 0 < W.A) :
+    let U := admissible uMin uMax T
+    let J := costFromOne P j W e x₀ T
+    (∃ u ∈ U, IsMinOn J U u) ∧
+    ∀ u ∈ U, IsMinOn J U u → ∃ ζ : ℕ → SIR, ζ T = ⟨0, W.αI, -W.αR⟩ ∧ ∀ i, 1 ≤ i → i < T →
+      let x := regionalTrajectory P j e u x₀ i
+      let H := fun y => hamiltonian P j W (e i) y (u i) (ζ (i + 1))
+      HasDerivAt (fun s => H ⟨s, x.I, x.R⟩) (ζ i).S x.S ∧
+      HasDerivAt (fun z => H ⟨x.S, z, x.R⟩) (ζ i).I x.I ∧
+      HasDerivAt (fun r => H ⟨x.S, x.I, r⟩) (ζ i).R x.R ∧
+      u i = min (max uMin (((ζ (i + 1)).S - (ζ (i + 1)).R) * x.S / W.A)) uMax := by
+  refine ⟨exists_isMinOn_costFromOne P j W e x₀ T h, ?_⟩
+  intro u hu hmin
+  cases T with
+  | zero => exact ⟨fun _ => terminalCostate W, rfl, fun i _ hi => (Nat.not_lt_zero i hi).elim⟩
+  | succ n =>
+    have ht := isMinOn_cost_tail P j W e x₀ hu hmin
+    obtain ⟨z, hz, hstep⟩ := exists_costate_of_isMinOn_cost P j W _ _ hA
+      (fun i hi => hu (i + 1) (Nat.succ_lt_succ hi)) ht
+    refine ⟨fun i => z (i - 1), hz, ?_⟩
+    rintro (_ | i) hi hiT
+    · omega
+    have hs := hstep i (Nat.lt_of_succ_lt_succ hiT)
+    rw [regionalTrajectory_tail] at hs
+    exact ⟨hs.1.1, hs.1.2.1, hs.1.2.2, hs.2.2⟩
 
 /-! ## The multi-region model when region `j` does not infect the other regions -/
 

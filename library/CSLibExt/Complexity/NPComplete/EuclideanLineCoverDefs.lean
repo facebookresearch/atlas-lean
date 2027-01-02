@@ -21,7 +21,7 @@ positive integer `K`. QUESTION: are there `K` points such that each line contain
 points?
 
 Johnson (1982), after problem [2] (covering points by lines,
-`CoveringPointsByLinesWanted`): "The dual EUCLIDEAN LINE COVER problem, in which we are given a
+`CoveringPointsByLinesDefs`): "The dual EUCLIDEAN LINE COVER problem, in which we are given a
 set of (infinite) straight lines and are asked if there exist `K` points such that each line
 contains one of the points, is also NP-complete, but solvable in polynomial time if there are no
 intersections involving three or more lines", citing Megiddo and Tamir. Megiddo and Tamir

@@ -34,28 +34,6 @@ namespace Cslib.ImmuneSetExistenceWanted
 
 open Cslib.Decidability
 
-/-- Every recursively enumerable set of naturals is one of the sets `W_e`. -/
-private theorem exists_enumRE_of_rePred {A : ℕ → Prop} (hA : REPred A) :
-    ∃ e, ∀ n, enumRE e n ↔ A n := by
-  have hRE' : Partrec (fun a : ℕ ↦ Part.assert (A a) (fun _ ↦ Part.some ())) := hA
-  have hf' : Partrec (fun a : ℕ ↦
-      (Part.assert (A a) (fun _ ↦ Part.some ())).map (fun _ ↦ (0 : ℕ))) :=
-    hRE'.map (Computable.const (0 : ℕ)).to₂
-  obtain ⟨c, hc⟩ := Nat.Partrec.Code.exists_code.1 (Partrec.nat_iff.1 hf')
-  refine ⟨Encodable.encode c, fun n ↦ ?_⟩
-  change (Nat.Partrec.Code.eval
-    (Denumerable.ofNat Nat.Partrec.Code (Encodable.encode c)) n).Dom ↔ A n
-  rw [Denumerable.ofNat_encode, hc]
-  change ((Part.assert (A n) (fun _ ↦ Part.some ())).map (fun _ ↦ (0 : ℕ))).Dom ↔ A n
-  rw [Part.map_Dom]
-  constructor
-  · intro hDom
-    obtain ⟨z, hz⟩ := Part.dom_iff_mem.1 hDom
-    obtain ⟨h, -⟩ := Part.mem_assert_iff.1 hz
-    exact h
-  · intro h
-    exact Part.dom_iff_mem.2 ⟨(), Part.mem_assert h (Part.mem_some_iff.2 rfl)⟩
-
 /-- **An immune set exists**: there is an infinite set with no infinite RE
 subset, by a finite-injury priority construction (in fact every simple
 set's complement is immune). Source: Soare, *Recursively Enumerable Sets

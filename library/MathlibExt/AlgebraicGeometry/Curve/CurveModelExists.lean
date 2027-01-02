@@ -69,22 +69,6 @@ section Generator
 
 variable (K : Type u) [Field K] {L : Type u} [Field L] [Algebra K L]
 
-theorem adjoin_inv_eq_adjoin (t : L) : K⟮t⁻¹⟯ = K⟮t⟯ := by
-  refine le_antisymm ?_ ?_
-  · exact adjoin_simple_le_iff.mpr (inv_mem (mem_adjoin_simple_self K t))
-  · refine adjoin_simple_le_iff.mpr ?_
-    have h : t = (t⁻¹)⁻¹ := (inv_inv t).symm
-    rw [h]
-    exact inv_mem (by rw [← h]; exact mem_adjoin_simple_self K t⁻¹)
-
-theorem finiteDimensional_adjoin_inv (t : L) [FiniteDimensional K⟮t⟯ L] :
-    FiniteDimensional K⟮t⁻¹⟯ L := by
-  rw [adjoin_inv_eq_adjoin K t]; infer_instance
-
-theorem isSeparable_adjoin_inv (t : L) [Algebra.IsSeparable K⟮t⟯ L] :
-    Algebra.IsSeparable K⟮t⁻¹⟯ L := by
-  rw [adjoin_inv_eq_adjoin K t]; infer_instance
-
 /-- The curve model `glued K t` of `L / K`, for an infinite perfect field `K` and an element `t`
 transcendental over `K` such that `L` is finite and separable over `K(t)`. -/
 def ofGenerator [PerfectField K] [Infinite K] (t : L) [Fact (t ≠ 0)] [FiniteDimensional K⟮t⟯ L]

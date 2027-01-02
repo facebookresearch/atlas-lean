@@ -1,7 +1,7 @@
 # Absolute values on fields
 
 - [Absolute values in positive characteristic are nonarchimedean](is-nonarchimedean-of-char-p.md)
-- [Absolute values on finite fields are trivial](eq-one-of-ne-zero-of-finite.md)
+- [Absolute values on finite semirings are trivial](eq-one-of-ne-zero-of-finite.md)
 - [Topology induced by an absolute value](induced-topology.md)
 - [Absolute values inducing the same topology are equivalent](induced-topology-eq-iff-is-equiv.md)
 - [Nonarchimedean criterion for absolute values](is-nonarchimedean-iff-nat-cast-le-one.md)
@@ -9,6 +9,8 @@
 - [Nonarchimedean criterion using positive integers](is-nonarchimedean-iff-nat-cast-le-one-of.md)
 - [Powers of an absolute value](rpow.md)
 - [Values of a power of an absolute value](rpow-apply.md)
+- [Ultrametric bound for finite sums](ultrametric-bound-for-finite-sums.md)
+- [Ultrametric bound for the norm of an infinite sum](ultrametric-bound-for-the-norm-of-an-infinite-sum.md)
 - [Rearrangement invariance of convergent non-archimedean series](nonarchimedean-series-rearrangement.md)
 - [Interchange of summation in non-archimedean double series](nonarchimedean-double-series-interchange.md)
 - [Diagonal summation of non-archimedean double series](nonarchimedean-double-series-diagonal.md)

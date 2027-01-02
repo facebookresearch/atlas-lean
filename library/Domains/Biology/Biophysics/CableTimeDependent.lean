@@ -262,19 +262,18 @@ theorem one_div_le_decayRate {τ : ℝ} (hτ : 0 < τ) (ℓ L : ℝ) (n : ℕ) :
 theorem decayRate_pos {τ : ℝ} (hτ : 0 < τ) (ℓ L : ℝ) (n : ℕ) : 0 < decayRate τ ℓ L n :=
   (one_div_pos.mpr hτ).trans_le (one_div_le_decayRate hτ ℓ L n)
 
+/-- The mode rate is affine in `n²`, including when `τ` or `L` is zero. -/
+private theorem decayRate_eq_quadratic (τ ℓ L : ℝ) (n : ℕ) :
+    decayRate τ ℓ L n = 1 / τ + ℓ ^ 2 * π ^ 2 / L ^ 2 / τ * (n : ℝ) ^ 2 := by
+  unfold decayRate
+  ring
+
 /-- For `τ > 0`, `ℓ ≠ 0` and `L ≠ 0`, higher modes decay strictly faster: `k_m < k_n` for
 `m < n`. -/
 theorem decayRate_strictMono {τ ℓ L : ℝ} (hτ : 0 < τ) (hℓ : ℓ ≠ 0) (hL : L ≠ 0) :
     StrictMono (decayRate τ ℓ L) := by
   intro m n hmn
-  unfold decayRate
-  have hmn' : (m : ℝ) ^ 2 < (n : ℝ) ^ 2 := by
-    have : (m : ℝ) < n := by exact_mod_cast hmn
-    gcongr
-  have hc : 0 < ℓ ^ 2 * π ^ 2 / L ^ 2 := by positivity
-  have key : ∀ k : ℕ, 1 + ℓ ^ 2 * (k * π / L) ^ 2 = 1 + ℓ ^ 2 * π ^ 2 / L ^ 2 * (k : ℝ) ^ 2 :=
-    fun k => by ring
-  rw [key, key]
+  rw [decayRate_eq_quadratic, decayRate_eq_quadratic]
   gcongr
 
 /-- Rall's ratio, for `τ ≠ 0`: `k_n / k_0 = τ₀ / τ_n = 1 + (n π ℓ / L)²` (the right side is `1`
@@ -326,16 +325,20 @@ conventions of `decayRate` and `cosMode` (every `k_n = 0` when `τ = 0`, every m
 noncomputable def cableSum (τ ℓ L : ℝ) (s : Finset ℕ) (a : ℕ → ℝ) (t x : ℝ) : ℝ :=
   ∑ n ∈ s, a n * (exp (-decayRate τ ℓ L n * t) * cosMode L n x)
 
+/-- Time derivative of one cosine mode with amplitude `a` and rate `k`. -/
+private theorem hasDerivAt_mode_time (a k L : ℝ) (n : ℕ) (t x : ℝ) :
+    HasDerivAt (fun r => a * (exp (-k * r) * cosMode L n x))
+      (a * (-k * exp (-k * t) * cosMode L n x)) t := by
+  rw [mul_comm (-k) (exp _)]
+  simpa only [mul_one] using
+    ((((hasDerivAt_id' t).const_mul (-k)).exp).mul_const (cosMode L n x)).const_mul a
+
 /-- Time derivative of the finite expansion, term by term. -/
 theorem hasDerivAt_cableSum_time (τ ℓ L : ℝ) (s : Finset ℕ) (a : ℕ → ℝ) (t x : ℝ) :
     HasDerivAt (fun r => cableSum τ ℓ L s a r x)
       (∑ n ∈ s, a n * (-decayRate τ ℓ L n * exp (-decayRate τ ℓ L n * t) * cosMode L n x)) t := by
   unfold cableSum
-  refine HasDerivAt.fun_sum fun n _ => ?_
-  have h := (((hasDerivAt_id t).const_mul (-decayRate τ ℓ L n)).exp).mul_const (cosMode L n x)
-  simp only [mul_one, id] at h
-  convert h.const_mul (a n) using 1
-  ring
+  exact HasDerivAt.fun_sum fun n _ => hasDerivAt_mode_time (a n) (decayRate τ ℓ L n) L n t x
 
 /-- Spatial derivative of the finite expansion, term by term. -/
 theorem hasDerivAt_cableSum_space (τ ℓ L : ℝ) (s : Finset ℕ) (a : ℕ → ℝ) (t x : ℝ) :
@@ -393,13 +396,7 @@ theorem cableSum_time_zero (τ ℓ L : ℝ) (s : Finset ℕ) (a : ℕ → ℝ) (
 `ℓ = 0` or `L = 0` every rate is `1 / τ`). -/
 theorem decayRate_mono {τ : ℝ} (hτ : 0 < τ) (ℓ L : ℝ) : Monotone (decayRate τ ℓ L) := by
   intro m n hmn
-  unfold decayRate
-  have hmn' : (m : ℝ) ^ 2 ≤ (n : ℝ) ^ 2 := by
-    have : (m : ℝ) ≤ n := by exact_mod_cast hmn
-    gcongr
-  have key : ∀ k : ℕ, 1 + ℓ ^ 2 * (k * π / L) ^ 2 = 1 + ℓ ^ 2 * π ^ 2 / L ^ 2 * (k : ℝ) ^ 2 :=
-    fun k => by ring
-  rw [key, key]
+  rw [decayRate_eq_quadratic, decayRate_eq_quadratic]
   gcongr
 
 /-- A decaying mode is bounded by any slower exponential: for `c ≤ k` and `t ≥ 0`,
@@ -449,18 +446,20 @@ theorem cableSum_insert_zero (τ ℓ L : ℝ) {s : Finset ℕ} (hs : 0 ∉ s) (a
   have e : -(1 / τ) * t = -t / τ := by ring
   rw [e]
 
+/-- For `τ > 0`, a profile bounded in absolute value by `e^{-t/τ} C` for `t ≥ 0` tends to zero. -/
+private theorem tendsto_zero_of_membrane_bound {τ C : ℝ} (hτ : 0 < τ) {f : ℝ → ℝ}
+    (hf : ∀ t ≥ 0, |f t| ≤ exp (-t / τ) * C) : Tendsto f atTop (𝓝 0) := by
+  have h : Tendsto (fun t : ℝ => -t / τ) atTop atBot := by
+    simp_rw [neg_div]
+    exact tendsto_neg_atTop_atBot.comp (tendsto_id.atTop_div_const hτ)
+  refine squeeze_zero_norm' ((eventually_ge_atTop 0).mono hf) ?_
+  simpa using (tendsto_exp_atBot.comp h).mul_const C
+
 /-- For `τ > 0`, the finite expansion decays to rest at every position (the bound
 `abs_cableSum_le` is uniform in `x`). -/
 theorem tendsto_cableSum {τ : ℝ} (hτ : 0 < τ) (ℓ L : ℝ) (s : Finset ℕ) (a : ℕ → ℝ) (x : ℝ) :
     Tendsto (fun t => cableSum τ ℓ L s a t x) atTop (𝓝 0) := by
-  have hexp : Tendsto (fun t => exp (-t / τ) * ∑ n ∈ s, |a n|) atTop (𝓝 0) := by
-    have : Tendsto (fun t : ℝ => -t / τ) atTop atBot := by
-      simp_rw [neg_div]
-      exact tendsto_neg_atTop_atBot.comp (tendsto_id.atTop_div_const hτ)
-    simpa using (tendsto_exp_atBot.comp this).mul_const (∑ n ∈ s, |a n|)
-  refine squeeze_zero_norm' ?_ hexp
-  filter_upwards [eventually_ge_atTop 0] with t ht
-  exact abs_cableSum_le hτ ℓ L s a ht x
+  exact tendsto_zero_of_membrane_bound hτ fun _ ht => abs_cableSum_le hτ ℓ L s a ht x
 
 /-- Equalization (Rall): for `τ > 0`, `ℓ ≠ 0`, `L ≠ 0` and the expansion over `insert 0 s` with
 `0 ∉ s`, after rescaling by the membrane decay `e^{t/τ}` the potential tends to the uniform-mode
@@ -685,11 +684,8 @@ noncomputable def cableSeries (τ ℓ L : ℝ) (a : ℕ → ℝ) (t x : ℝ) : �
   ∑' n, a n * (exp (-decayRate τ ℓ L n * t) * cosMode L n x)
 
 private theorem mul_exp_neg_mul_le {k s : ℝ} (hs : 0 < s) : k * exp (-k * s) ≤ 1 / s := by
-  rw [le_div_iff₀ hs]
-  have h := add_one_le_exp (k * s)
-  calc k * exp (-k * s) * s = (k * s) * exp (-(k * s)) := by ring_nf
-    _ ≤ exp (k * s) * exp (-(k * s)) := by gcongr; linarith
-    _ = 1 := by rw [← exp_add, add_neg_cancel, exp_zero]
+  rw [le_div_iff₀ hs, mul_right_comm, neg_mul]
+  exact (mul_exp_neg_le_exp_neg_one _).trans (exp_le_one_iff.mpr (by norm_num))
 
 private theorem exp_neg_decayRate_le_one {τ : ℝ} (hτ : 0 < τ) (ℓ L : ℝ) (n : ℕ) {t : ℝ}
     (ht : 0 ≤ t) : exp (-decayRate τ ℓ L n * t) ≤ 1 := by
@@ -781,14 +777,7 @@ position (the bound `abs_cableSeries_le` is uniform in `x`). -/
 theorem tendsto_cableSeries {τ : ℝ} (hτ : 0 < τ) (ℓ L : ℝ) {a : ℕ → ℝ}
     (ha : Summable fun n => |a n|) (x : ℝ) :
     Tendsto (fun t => cableSeries τ ℓ L a t x) atTop (𝓝 0) := by
-  have hexp : Tendsto (fun t => exp (-t / τ) * ∑' n, |a n|) atTop (𝓝 0) := by
-    have : Tendsto (fun t : ℝ => -t / τ) atTop atBot := by
-      simp_rw [neg_div]
-      exact tendsto_neg_atTop_atBot.comp (tendsto_id.atTop_div_const hτ)
-    simpa using (tendsto_exp_atBot.comp this).mul_const (∑' n, |a n|)
-  refine squeeze_zero_norm' ?_ hexp
-  filter_upwards [eventually_ge_atTop 0] with t ht
-  exact abs_cableSeries_le hτ ℓ L ha ht x
+  exact tendsto_zero_of_membrane_bound hτ fun _ ht => abs_cableSeries_le hτ ℓ L ha ht x
 
 /-- Termwise spatial differentiation of the expansion at a positive time (`τ > 0`, `ℓ ≠ 0`,
 absolutely summable coefficients). -/
@@ -846,10 +835,7 @@ theorem hasDerivAt_cableSeries_time {τ : ℝ} (hτ : 0 < τ) (ℓ L : ℝ) {a :
     (fun n r _ => ?_) (fun n r hr => ?_) (half_lt_self ht)
     (summable_cableSeries hτ ℓ L ha ht.le x) (half_lt_self ht)
   · exact this
-  · have h := (((hasDerivAt_id r).const_mul (-decayRate τ ℓ L n)).exp).mul_const (cosMode L n x)
-    simp only [mul_one, id] at h
-    convert h.const_mul (a n) using 1
-    ring
+  · exact hasDerivAt_mode_time (a n) (decayRate τ ℓ L n) L n r x
   · have hr0 : 0 < r := ht2.trans hr
     have hk := (decayRate_pos hτ ℓ L n).le
     rw [Real.norm_eq_abs, abs_mul]
@@ -1026,42 +1012,34 @@ decays when `τ > 0` (`tendsto_chargingSum`). -/
 noncomputable def chargingSum (τ ℓ L c : ℝ) (s : Finset ℕ) (a : ℕ → ℝ) (t x : ℝ) : ℝ :=
   c * sealedSteady ℓ L x + cableSum τ ℓ L s a t x
 
+/-- The spatial slope of the charging transient splits into steady and transient slopes. -/
+private theorem hasDerivAt_chargingSum_space (τ ℓ L c : ℝ) (s : Finset ℕ) (a : ℕ → ℝ) (t x : ℝ) :
+    HasDerivAt (chargingSum τ ℓ L c s a t)
+      (c * deriv (sealedSteady ℓ L) x + deriv (cableSum τ ℓ L s a t) x) x :=
+  ((hasDerivAt_sealedSteady ℓ L x).differentiableAt.hasDerivAt.const_mul c).add
+    (hasDerivAt_cableSum_space τ ℓ L s a t x).differentiableAt.hasDerivAt
+
 /-- For `τ ≠ 0` and `ℓ ≠ 0`, the charging transient solves the cable equation at every time and
 position. -/
 theorem isCableSolution_chargingSum {τ ℓ : ℝ} (hτ : τ ≠ 0) (hℓ : ℓ ≠ 0) (L c : ℝ)
     (s : Finset ℕ) (a : ℕ → ℝ) :
     IsCableSolution τ ℓ L univ (chargingSum τ ℓ L c s a) := by
-  have htime : ∀ t x, HasDerivAt (fun r => chargingSum τ ℓ L c s a r x)
-      (∑ n ∈ s, a n * (-decayRate τ ℓ L n * exp (-decayRate τ ℓ L n * t) * cosMode L n x)) t :=
-    fun t x => by
-      unfold chargingSum
-      exact (hasDerivAt_cableSum_time τ ℓ L s a t x).const_add (c * sealedSteady ℓ L x)
-  have hspace : ∀ t x, HasDerivAt (chargingSum τ ℓ L c s a t)
-      (c * deriv (sealedSteady ℓ L) x +
-        ∑ n ∈ s, a n * (exp (-decayRate τ ℓ L n * t) * deriv (cosMode L n) x)) x := fun t x =>
-    (((hasDerivAt_sealedSteady ℓ L x).const_mul c).congr_deriv
-      (by rw [deriv_sealedSteady])).add (hasDerivAt_cableSum_space τ ℓ L s a t x)
-  have hderiv : ∀ t, deriv (chargingSum τ ℓ L c s a t) = fun x =>
-      c * deriv (sealedSteady ℓ L) x +
-        ∑ n ∈ s, a n * (exp (-decayRate τ ℓ L n * t) * deriv (cosMode L n) x) :=
-    fun t => funext fun x => (hspace t x).deriv
-  have hspace2 : ∀ t x, HasDerivAt (deriv (chargingSum τ ℓ L c s a t))
-      (c * deriv (deriv (sealedSteady ℓ L)) x + ∑ n ∈ s, a n *
-        (exp (-decayRate τ ℓ L n * t) * (-(n * π / L) ^ 2 * cosMode L n x))) x := fun t x => by
-    rw [hderiv]
-    refine (((hasDerivAt_deriv_sealedSteady ℓ L x).const_mul c).congr_deriv ?_).add ?_
-    · rw [(hasDerivAt_deriv_sealedSteady ℓ L x).deriv]
-    · rw [← deriv_cableSum_space]; exact hasDerivAt_deriv_cableSum_space τ ℓ L s a t x
-  refine ⟨fun t _ x _ => (htime t x).differentiableAt,
+  have hV := isCableSolution_cableSum hτ ℓ L s a
+  have htime (t x : ℝ) (hx : x ∈ Icc 0 L) :=
+    (hV.differentiableAt_time t (mem_univ _) x hx).hasDerivAt.const_add (c * sealedSteady ℓ L x)
+  have hspace := hasDerivAt_chargingSum_space τ ℓ L c s a
+  have hspace2 (t x : ℝ) (hx : x ∈ Icc 0 L) : HasDerivAt (deriv (chargingSum τ ℓ L c s a t))
+      (c * deriv (deriv (sealedSteady ℓ L)) x + deriv (deriv (cableSum τ ℓ L s a t)) x) x := by
+    rw [funext fun y => (hspace t y).deriv]
+    exact ((hasDerivAt_deriv_sealedSteady ℓ L x).differentiableAt.hasDerivAt.const_mul c).add
+      (hV.differentiableAt_deriv_space t (mem_univ _) x hx).hasDerivAt
+  refine ⟨fun t _ x hx => (htime t x hx).differentiableAt,
     fun t _ x _ => (hspace t x).differentiableAt,
-    fun t _ x _ => (hspace2 t x).differentiableAt, fun t _ x hx => ?_⟩
-  rw [(htime t x).deriv, (hspace2 t x).deriv]
-  have hcable := (isCableSolution_cableSum hτ ℓ L s a).cable t (mem_univ _) x hx
-  rw [(hasDerivAt_cableSum_time τ ℓ L s a t x).deriv,
-    (hasDerivAt_deriv_cableSum_space τ ℓ L s a t x).deriv] at hcable
-  have hW := sealedSteady_steady hℓ L x
+    fun t _ x hx => (hspace2 t x hx).differentiableAt, fun t ht x hx => ?_⟩
+  rw [(hspace2 t x hx).deriv]
   unfold chargingSum
-  linear_combination hcable - c * hW
+  rw [(htime t x hx).deriv, hV.cable t ht x hx]
+  linear_combination -c * sealedSteady_steady hℓ L x
 
 /-- For `L ≠ 0`, the charging transient keeps the far end sealed, `∂ₓV(t, L) = 0`, and carries a
 constant axial gradient `∂ₓV(t, 0) = -c sinh (L / ℓ) / ℓ` (constant injected current) at `x = 0`
@@ -1070,21 +1048,10 @@ theorem deriv_chargingSum_ends {L : ℝ} (hL : L ≠ 0) (τ ℓ c : ℝ) (s : Fi
     (t : ℝ) :
     deriv (chargingSum τ ℓ L c s a t) L = 0 ∧
       deriv (chargingSum τ ℓ L c s a t) 0 = -c * sinh (L / ℓ) / ℓ := by
-  have hd : deriv (chargingSum τ ℓ L c s a t) = fun x =>
-      c * deriv (sealedSteady ℓ L) x + deriv (cableSum τ ℓ L s a t) x := by
-    funext x
-    rw [show chargingSum τ ℓ L c s a t = fun y => c * sealedSteady ℓ L y + cableSum τ ℓ L s a t y
-      from rfl, deriv_fun_add ((hasDerivAt_sealedSteady ℓ L x).differentiableAt.const_mul c)
-      (hasDerivAt_cableSum_space τ ℓ L s a t x).differentiableAt,
-      deriv_const_mul _ (hasDerivAt_sealedSteady ℓ L x).differentiableAt]
+  have hd := hasDerivAt_chargingSum_space τ ℓ L c s a t
   have hs := sealedEnds_cableSum hL τ ℓ s a t (mem_univ _)
-  rw [hd]
-  refine ⟨?_, ?_⟩
-  · simp only
-    rw [deriv_sealedSteady_length, hs.2, mul_zero, add_zero]
-  · simp only
-    rw [deriv_sealedSteady_zero, hs.1, add_zero]
-    ring
+  rw [(hd L).deriv, (hd 0).deriv, deriv_sealedSteady_length, deriv_sealedSteady_zero, hs.1, hs.2]
+  constructor <;> ring
 
 /-- For `τ > 0`, the charging transient converges to the steady profile `c cosh ((L - x)/ℓ)`. -/
 theorem tendsto_chargingSum {τ : ℝ} (hτ : 0 < τ) (ℓ L c : ℝ) (s : Finset ℕ) (a : ℕ → ℝ)
@@ -1117,7 +1084,7 @@ theorem summable_exp_neg_decayRate {τ ℓ L : ℝ} (hτ : 0 < τ) (hℓ : ℓ �
       (exp_lt_one_iff.mpr (by linarith)))
   rw [← exp_nat_mul, exp_le_exp]
   have hk : decayRate τ ℓ L n * ε = ε / τ + ℓ ^ 2 * π ^ 2 / L ^ 2 / τ * ε * (n : ℝ) ^ 2 := by
-    unfold decayRate; field_simp
+    rw [decayRate_eq_quadratic]; ring
   have hn : (n : ℝ) ≤ (n : ℝ) ^ 2 := by
     exact_mod_cast (Nat.le_mul_self n).trans_eq (sq n).symm
   have h1 := mul_le_mul_of_nonneg_left hn hc.le
@@ -1368,19 +1335,11 @@ theorem integral_sealedGreen_mul_sealedGreen {τ ℓ L : ℝ} (hτ : 0 < τ) (h�
     {s t : ℝ} (hs : 0 < s) (ht : 0 < t) (x z : ℝ) :
     ∫ y in (0 : ℝ)..L, sealedGreen τ ℓ L y s x * sealedGreen τ ℓ L z t y =
       sealedGreen τ ℓ L z (t + s) x := by
-  have hb : Summable fun n => |greenCoeff L z n * exp (-decayRate τ ℓ L n * t)| :=
-    summable_abs_mul_exp hτ hℓ hL (abs_greenCoeff_le L z) ht
-  have hG : ∀ y, sealedGreen τ ℓ L z t y =
-      ∑' n, greenCoeff L z n * exp (-decayRate τ ℓ L n * t) * cosMode L n y := fun y => by
-    unfold sealedGreen cableSeries
-    exact tsum_congr fun n => by ring
-  simp_rw [hG]
-  rw [integral_sealedGreen_mul_cosSeries hτ hℓ hL hb hs x]
-  unfold sealedGreen cableSeries
-  refine tsum_congr fun n => ?_
-  rw [show -decayRate τ ℓ L n * (t + s) = -decayRate τ ℓ L n * t + -decayRate τ ℓ L n * s by ring,
-    exp_add]
-  ring
+  have hb := summable_abs_mul_exp hτ hℓ hL (abs_greenCoeff_le L z) ht
+  have shift := cableSeries_eq_shift τ ℓ L (greenCoeff L z) t
+  have hz : sealedGreen τ ℓ L z = cableSeries τ ℓ L (greenCoeff L z) := rfl
+  simp_rw [hz, shift t, sub_self, cableSeries_time_zero]
+  rw [integral_sealedGreen_mul_cosSeries hτ hℓ hL hb hs x, shift (t + s), add_sub_cancel_left]
 
 /-! ### Green's function of the infinite cable -/
 

@@ -18,8 +18,9 @@ import Mathlib.Tactic.FieldSimp
 /-!
 # The Edmonds-Giles theorem
 
-Every extreme point of a rational totally dual integral system with integral right-hand side
-has integral coordinates.
+Every extreme point of a totally dual integral system with integral right-hand side has
+integral coordinates. The constraint matrix may be any real matrix; the rational case is the
+classical statement.
 -/
 
 public section
@@ -55,21 +56,6 @@ private theorem eq_zero_of_tight_rows {m n : ℕ} {A : Matrix (Fin m) (Fin n) �
   have heq := hx.2 hplus hminus (mem_openSegment_add_sub (𝕜 := ℝ) x ((ε / 2) • v))
   exact (smul_eq_zero.mp (add_eq_left.mp heq)).resolve_left (half_pos hε).ne'
 
-/-- A rational row has an integral multiple whose multiplier meets any prescribed lower bound. -/
-private theorem exists_integral_multiple {n : ℕ} (q : Fin n → ℚ) (r : ℝ) :
-    ∃ d : ℕ, r ≤ d ∧ ∀ j, ∃ k : ℤ, (d : ℝ) * (q j : ℝ) = k := by
-  let D := ∏ j, (q j).den
-  have hD : 1 ≤ D := Finset.prod_pos fun j _ ↦ (q j).den_pos
-  obtain ⟨N, hN⟩ := exists_nat_gt r
-  refine ⟨N * D, hN.le.trans (by exact_mod_cast Nat.le_mul_of_pos_right N hD), ?_⟩
-  intro j
-  obtain ⟨k, hk⟩ : (q j).den ∣ D := Finset.dvd_prod_of_mem _ (Finset.mem_univ j)
-  refine ⟨(N : ℤ) * k * (q j).num, ?_⟩
-  rw [hk, Rat.cast_def]
-  push_cast
-  have hd : ((q j).den : ℝ) ≠ 0 := by exact_mod_cast (q j).den_ne_zero
-  field_simp
-
 /-- With integral right-hand side, an integral objective attaining its maximum at `x` has
 integral value there. -/
 private theorem integral_maximum {m n : ℕ} {A : Matrix (Fin m) (Fin n) ℝ}
@@ -88,12 +74,17 @@ private theorem integral_maximum {m n : ℕ} {A : Matrix (Fin m) (Fin n) ℝ}
   rw [← hdual, mulVec_transpose, ← dotProduct_mulVec, dotProduct_comm b]
   exact dotProduct_le_dotProduct_of_nonneg_left hx fun i ↦ Int.cast_nonneg (hy i)
 
-/-- **Edmonds-Giles theorem.** If `A x ≤ b` is a TDI system with rational `A` and integral `b`,
-then every extreme point of the polyhedron `{x : A x ≤ b}` is integral (Goemans, MIT 18.438,
-Lecture 6, 2009, Theorem 2, where "integral" means that all extreme points are integral). -/
+/-- **Edmonds-Giles theorem.** If `A x ≤ b` is a TDI system with integral `b`, then every extreme
+point of the polyhedron `{x : A x ≤ b}` is integral. The matrix `A` may be any real matrix. The
+classical statement for rational `A` (Goemans, MIT 18.438, Lecture 6, 2009, Theorem 2, where
+"integral" means that all extreme points are integral) is the special case.
+
+The proof needs no integral multiples of rational rows: the tight rows at a vertex `x` span the
+objective space, so `c = ⌈N g⌉`, for `g` the sum of the tight rows and `N` large, is a
+nonnegative combination of them, and so is `c + eⱼ`. Both integral objectives are maximised at
+`x`, so total dual integrality makes `xⱼ = (c + eⱼ) · x - c · x` an integer. -/
 theorem extremePoints_integral_of_isTDI {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
-    (b : Fin m → ℝ) (hA : ∀ i j, ∃ q : ℚ, A i j = q) (hb : ∀ i, ∃ z : ℤ, b i = z)
-    (hTDI : IsTDI A b) :
+    (b : Fin m → ℝ) (hb : ∀ i, ∃ z : ℤ, b i = z) (hTDI : IsTDI A b) :
     ∀ x ∈ Set.extremePoints ℝ {x : Fin n → ℝ | A *ᵥ x ≤ b}, ∀ j, ∃ z : ℤ, x j = z := by
   classical
   intro x hx j
@@ -105,23 +96,54 @@ theorem extremePoints_integral_of_isTDI {m n : ℕ} (A : Matrix (Fin m) (Fin n) 
     apply ker_mulVecLin_eq_bot_iff.mpr
     intro v hv
     exact eq_zero_of_tight_rows hx fun i hi ↦ congrFun hv (⟨i, hi⟩ : I)
-  obtain ⟨u, hu⟩ := (mulVec_injective_iff.mp hinj).vecMul_surjective (Pi.single j 1)
-  change u ᵥ* B = Pi.single j 1 at hu
-  -- Add integral multiples of the tight rows until every coefficient is nonnegative.
-  choose q hq using hA
-  choose d hd k hk using fun i : I ↦ exists_integral_multiple (q i.val) (-u i)
-  let a : I → ℝ := fun i ↦ d i
-  let c : Fin n → ℤ := fun l ↦ ∑ i, k i l
+  have hsurj := (mulVec_injective_iff.mp hinj).vecMul_surjective
+  choose U hU0 using fun l : Fin n ↦ hsurj (Pi.single l 1)
+  have hU : ∀ l, U l ᵥ* B = Pi.single l 1 := hU0
+  have hUl : ∀ l l', ∑ i, U l' i * B i l = (Pi.single l' (1 : ℝ) : Fin n → ℝ) l :=
+    fun l l' ↦ congrFun (hU l') l
+  -- Round a large multiple of the sum of the tight rows up to an integral objective `c`; it is a
+  -- nonnegative combination of the tight rows, and so is `c + eⱼ`.
+  let g : Fin n → ℝ := fun l ↦ ∑ i, B i l
+  obtain ⟨N, hN⟩ := exists_nat_gt (∑ i : I, (∑ l, |U l i| + |U j i|))
+  let c : Fin n → ℤ := fun l ↦ ⌈(N : ℝ) * g l⌉
+  let δ : Fin n → ℝ := fun l ↦ (c l : ℝ) - N * g l
+  have hδ0 : ∀ l, 0 ≤ δ l := fun l ↦ sub_nonneg.mpr (Int.le_ceil _)
+  have hδ1 : ∀ l, δ l ≤ 1 := fun l ↦ by
+    have := Int.ceil_lt_add_one ((N : ℝ) * g l)
+    simp only [δ, c]; linarith
+  let a : I → ℝ := fun i ↦ N + ∑ l, δ l * U l i
   have hc : a ᵥ* B = fun l ↦ (c l : ℝ) := by
     funext l
-    change ∑ i : I, (d i : ℝ) * A i.val l = ((∑ i : I, k i l : ℤ) : ℝ)
-    simp only [hq, hk, Int.cast_sum]
+    change ∑ i, a i * B i l = _
+    calc ∑ i, a i * B i l = N * g l + ∑ l', δ l' * ∑ i, U l' i * B i l := by
+          simp only [a, g, add_mul, Finset.sum_add_distrib, Finset.mul_sum, Finset.sum_mul]
+          rw [Finset.sum_comm (f := fun i l' ↦ δ l' * U l' i * B i l)]
+          simp only [mul_assoc]
+      _ = c l := by
+          simp only [hUl, Pi.single_apply, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq,
+            Finset.mem_univ, ite_true, δ]
+          ring
+  have hbound : ∀ i, ∑ l, |U l i| + |U j i| < N := fun i ↦
+    lt_of_le_of_lt (Finset.single_le_sum (f := fun i : I ↦ ∑ l, |U l i| + |U j i|)
+      (fun i _ ↦ add_nonneg (Finset.sum_nonneg fun l _ ↦ abs_nonneg _) (abs_nonneg _))
+      (Finset.mem_univ i)) hN
+  have hlow : ∀ i, -∑ l, |U l i| ≤ ∑ l, δ l * U l i := fun i ↦ by
+    rw [← Finset.sum_neg_distrib]
+    refine Finset.sum_le_sum fun l _ ↦ ?_
+    nlinarith [mul_le_mul_of_nonneg_left (neg_abs_le (U l i)) (hδ0 l),
+      mul_le_mul_of_nonneg_right (hδ1 l) (abs_nonneg (U l i))]
+  have ha : 0 ≤ a := fun i ↦ by
+    have := hbound i; have := hlow i; have := abs_nonneg (U j i)
+    change 0 ≤ (N : ℝ) + _; linarith
+  have hau : 0 ≤ a + U j := fun i ↦ by
+    have := hbound i; have := hlow i; have := neg_abs_le (U j i)
+    change 0 ≤ ((N : ℝ) + _) + U j i; linarith
   let e : Fin n → ℤ := Pi.single j 1
   have he : (fun l ↦ (e l : ℝ)) = Pi.single j 1 := by
     ext l
     by_cases hl : l = j <;> simp [e, hl]
-  have hce : (a + u) ᵥ* B = fun l ↦ ((c + e) l : ℝ) := by
-    rw [add_vecMul, hc, hu, ← he]
+  have hce : (a + U j) ᵥ* B = fun l ↦ ((c + e) l : ℝ) := by
+    rw [add_vecMul, hc, hU j, ← he]
     ext l
     simp
   -- Both objectives attain their maxima at x, where every row of B is tight.
@@ -131,10 +153,8 @@ theorem extremePoints_integral_of_isTDI {m n : ℕ} (A : Matrix (Fin m) (Fin n) 
     intro w hw
     rw [← hf, ← dotProduct_mulVec, ← dotProduct_mulVec]
     exact dotProduct_le_dotProduct_of_nonneg_left (fun i ↦ (hw i.val).trans_eq i.prop.symm) hv
-  obtain ⟨z, hz⟩ := integral a (fun i ↦ Nat.cast_nonneg (d i)) c hc
-  obtain ⟨z', hz'⟩ := integral (a + u) (fun i ↦ by
-    change 0 ≤ (d i : ℝ) + u i
-    linarith [hd i]) (c + e) hce
+  obtain ⟨z, hz⟩ := integral a ha c hc
+  obtain ⟨z', hz'⟩ := integral (a + U j) hau (c + e) hce
   have hadd : (fun l ↦ ((c + e) l : ℝ)) = (fun l ↦ (c l : ℝ)) + (fun l ↦ (e l : ℝ)) := by
     ext l
     simp

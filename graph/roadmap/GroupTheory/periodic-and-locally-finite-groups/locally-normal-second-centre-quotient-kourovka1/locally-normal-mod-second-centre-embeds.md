@@ -1,5 +1,6 @@
 # Locally Normal Mod Second Centre Embeds In Direct Product
 
-Kourovka 1.9 (Yu. M. Gorchakov): for every locally normal group `G`, the quotient of `G` by the
-second term `ζ₂(G)` of its upper central series embeds in a direct product of finite groups: an
-injective homomorphism into `∏ᵢ Hᵢ` (finite `Hᵢ`) all of whose values have finite support.
+The assertion that for each locally normal group $G$ there are finite groups $H_i$ and
+an injective homomorphism $f : G/\zeta_2(G) \to \prod_{i \in I} H_i$ such that
+$\{i \in I : f(x)_i \ne 1\}$ is finite for every coset $x$. Here $\zeta_2(G)$ is the second
+term of the upper central series, and $G$, $I$ and the $H_i$ belong to `Type`.

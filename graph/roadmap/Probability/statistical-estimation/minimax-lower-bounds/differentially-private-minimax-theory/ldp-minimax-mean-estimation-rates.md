@@ -20,10 +20,13 @@ The lower bound follows from the non-interactive private Fano method (Propositio
 ## Depends on
 
 - [Locally differentially private Fano minimax lower bound](private-fano-minimax-lower-bound.md)
-- [Sequentially interactive local differential privacy channels and minimax risk](local-differential-privacy-and-interactive-channels.md)
+- [Sequentially interactive locally differentially private channels](sequential-ldp-channel.md)
+- [Non-interactive channels](non-interactive-channel.md)
+- [Non-interactive locally private minimax risk](non-interactive-locally-private-minimax-risk.md)
 
 ## Proof depends on
 
+- [Law of the private transcript](private-transcript-law.md)
 - [Locally differentially private Fano minimax lower bound](private-fano-minimax-lower-bound.md)
 
 ## Sources

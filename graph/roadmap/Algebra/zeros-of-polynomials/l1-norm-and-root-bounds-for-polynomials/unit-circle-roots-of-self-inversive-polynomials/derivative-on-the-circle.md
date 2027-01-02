@@ -9,19 +9,18 @@ then $P'$ has $n-\ell-1$ zeros in $|z|<1$ and $\ell$ in $|z|>1$, counted with mu
 ## Depends on
 
 - [Self-inversive polynomials](self-inversive.md)
+- [Modulus of a complex number](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/modulus-in-cartesian-coordinates.md)
+- [The multiset of polynomial roots in the coefficient domain](../../polynomial-root-multiset.md)
 
 ## Proof depends on
 
+- [Coefficients of the formal derivative](../../../polynomials/univariate-polynomial-arithmetic/hasse-derivatives-and-taylor-expansion/coefficients-of-the-formal-derivative/statement.md)
 - [A dominant term in the reflected derivative](dominant-coefficient.md)
-- [The symmetry across the unit circle](reciprocal-pairs.md)
-- [Rouché's theorem on a disc](../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/rouch-s-theorem/rouche-closed-ball.md)
-- [Sum root Multiplicity eq nat Degree](../../../../Analysis/complex-analysis/cauchy-theory/meromorphic-functions-on-the-riemann-sphere/sum-root-multiplicity-eq-nat-degree.md)
+- [Evaluating a reflected polynomial at an inverse](../sparse-coefficient-bounds-from-mahler-measure/reflection-at-an-inverse.md)
+- [A dominating monomial determines the root count in the unit disk](../pellet-tests-and-graeffe-root-squaring/dominating-monomial-unit-disk-count.md)
+- [Reversal preserves polynomial products](../../../polynomials/irreducibility-criteria-for-integer-polynomials/factorization-of-integer-trinomials-with-prime-p/reversal-preserves-polynomial-products.md)
+- [The factor theorem for a linear polynomial](../../../polynomials/univariate-polynomial-arithmetic/factor-theorem.md)
 - [A nonvanishing derivative excludes a double root](../../taylor-expansion-and-double-roots/not-sq-dvd-of-derivative-eval-ne-zero.md)
-- [Double root criterion](../../taylor-expansion-and-double-roots/eval-and-derivative-eval-eq-zero-iff.md)
-
-## Expansion
-
-The inputs for the simplicity step in Vieira, (1.17)–(1.18), p. 3, are the strict Rouché count for the derivative, its reflected outside count and the double-root test.
 
 ## Sources
 

@@ -31,6 +31,13 @@ Equations (6)–(7) are the normal–normal conjugate update: the posterior prec
 - [The mash mixture prior and its marginal likelihood](mash-mixture-prior-and-marginal-likelihood.md)
 - [Multivariate Gaussian density function](../../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/multivariate-normal-distribution/gaussian-density/multivariate-gaussian-pdfreal.md)
 
+## Proof depends on
+
+- Multivariate normal–normal conjugate update: [covariance form](../../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/gaussian-conditioning/cond-distrib-linear-add-of-indep-fun.md) and precision form for positive definite prior and error covariances
+- [Bayes' rule for densities](../../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/bayes-rule/posterior-ae-eq-of-mul-eq.md) for the mixture posterior
+- [Law of total variance](../../../../Probability/statistical-estimation/item-response-and-measurement-models/item-response-models/reliability-and-generalizability/variance-eq-variance-cond-exp-add-varian.md)
+- [The local false sign rate bounds the mass at zero](../mass-zero-le-local-false-sign-rate.md)
+
 ## Sources
 
 - S. M. Urbut, G. Wang, P. Carbonetto and M. Stephens, "Flexible statistical methods for estimating and testing effects in genomic studies with multiple conditions", Nature Genetics 51 (2019), 187–195 (online 2018), Online Methods ("Posterior calculations", Equations (6)–(8); "Bayes Factors testing global null"; "The EZ model, and applying mash to Z scores"), <https://doi.org/10.1038/s41588-018-0268-8>, PMCID PMC6309609.

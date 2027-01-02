@@ -10,8 +10,6 @@ module
 
 public import QuantumInfo.ForMathlib.MatrixNorm.TraceNorm
 import Mathlib.Analysis.Complex.Basic
-import Mathlib.Analysis.Matrix.Order
-import Mathlib.Analysis.RCLike.Basic
 import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.LinearAlgebra.UnitaryGroup
 import Mathlib.Order.Bounds.Basic
@@ -42,11 +40,10 @@ The proofs build on the provider real-part form
 
 ## iii. Table of contents
 
-* §A: instance transport across decidable-equality instances.
-* §B: trace-norm duality with attainment.
-* §C: attainment for trace-norm duality.
-* §D: the upper bound for trace-norm duality.
-* §E: the trace norm of a diagonal matrix.
+* §A: trace-norm duality with attainment.
+* §B: attainment for trace-norm duality.
+* §C: the upper bound for trace-norm duality.
+* §D: the trace norm of a diagonal matrix.
 
 ## iv. References
 
@@ -57,58 +54,7 @@ The proofs build on the provider real-part form
 
 namespace PhyslibExt.QuantumInfo.TraceNormDuality
 
-/-! ## A Instance transport across decidable-equality instances -/
-
-open Classical in
-/-- Classical-instance form of `traceNorm_diagonal`, proved from the supplied
-provider definition of `Matrix.traceNorm`. The public `traceNorm_diagonal`
-transports this across the subsingleton `DecidableEq n`. -/
-private theorem traceNorm_diagonal_classical {n : Type*} [Fintype n] (d : n → ℂ) :
-    (Matrix.diagonal d).traceNorm = ∑ i, ‖d i‖ := by
-  have hmul : (Matrix.diagonal d).conjTranspose * Matrix.diagonal d
-      = Matrix.diagonal (fun i => ((‖d i‖ : ℝ) : ℂ))
-        * Matrix.diagonal (fun i => ((‖d i‖ : ℝ) : ℂ)) := by
-    rw [Matrix.diagonal_conjTranspose, Matrix.diagonal_mul_diagonal,
-      Matrix.diagonal_mul_diagonal]
-    congr 1
-    funext i
-    simp only [Pi.star_apply, RCLike.star_def, RCLike.conj_mul, pow_two]
-    rfl
-  have hpos := open MatrixOrder ComplexOrder in
-    Matrix.PosSemidef.nonneg
-      (Matrix.PosSemidef.diagonal (d := fun i => ((‖d i‖ : ℝ) : ℂ))
-        (fun i => RCLike.ofReal_nonneg (K := ℂ) (x := ‖d i‖).mpr
-          (norm_nonneg (d i))))
-  have hsqrt := open MatrixOrder in CFC.sqrt_mul_self _ hpos
-  unfold Matrix.traceNorm
-  rw [hmul, hsqrt, Matrix.trace_diagonal, ← Complex.ofReal_sum]
-  exact RCLike.ofReal_re _
-
-/-- Membership in the unitary group with the classical decidable-equality
-instance, from membership with the caller's instance. -/
-private theorem mem_unitaryGroup_classical_of_ambient {n : Type*} [Fintype n]
-    [DecidableEq n] (M : Matrix n n ℂ) (hM : M ∈ Matrix.unitaryGroup n ℂ) :
-    M ∈ @Matrix.unitaryGroup n (fun a b => Classical.propDecidable (a = b)) _ ℂ _ _ := by
-  convert hM
-
-/-- Membership in the unitary group with the caller's decidable-equality
-instance, from membership with the classical instance. -/
-private theorem mem_unitaryGroup_ambient_of_classical {n : Type*} [Fintype n]
-    [DecidableEq n] (M : Matrix n n ℂ)
-    (hM : M ∈ @Matrix.unitaryGroup n (fun a b => Classical.propDecidable (a = b)) _ ℂ _ _) :
-    M ∈ Matrix.unitaryGroup n ℂ := by
-  convert hM
-
-open Classical in
-/-- Isometry facts with the classical decidable-equality instance, from
-membership with the classical instance, for the provider lemmas. -/
-private theorem isometry_of_mem_unitaryGroup_classical {n : Type*} [Fintype n]
-    (M : Matrix n n ℂ)
-    (hM : M ∈ @Matrix.unitaryGroup n (fun a b => Classical.propDecidable (a = b)) _ ℂ _ _) :
-    M.Isometry ∧ M.conjTranspose.Isometry :=
-  (Matrix.mem_unitaryGroup_iff_isometry M).mp hM
-
-/-! ## B Trace-norm duality with attainment -/
+/-! ## A Trace-norm duality with attainment -/
 
 /-- Trace-norm duality with attainment (Watrous, Eq. (1.182)).
 Derived from the provider real-part form `Matrix.traceNorm_eq_max_re_tr_U`,
@@ -117,35 +63,21 @@ theorem traceNorm_eq_max_norm_tr_U {n : Type*} [Fintype n] [DecidableEq n]
     (A : Matrix n n ℂ) :
     IsGreatest {x : ℝ | ∃ U : Matrix.unitaryGroup n ℂ,
       ‖((U : Matrix n n ℂ).conjTranspose * A).trace‖ = x} A.traceNorm := by
-  have bound : ∀ U : Matrix.unitaryGroup n ℂ,
-      ‖((U : Matrix n n ℂ).conjTranspose * A).trace‖ ≤ A.traceNorm := by
-    intro U
-    have hU :=
-      (isometry_of_mem_unitaryGroup_classical _
-        (mem_unitaryGroup_classical_of_ambient _ U.2)).2
-    calc ‖((U : Matrix n n ℂ).conjTranspose * A).trace‖
-        ≤ ((U : Matrix n n ℂ).conjTranspose * A).traceNorm :=
-          Matrix.abs_trace_le_traceNorm _
-      _ = A.traceNorm := Matrix.traceNorm_isometry_left hU
-  have attain : ∃ U : Matrix.unitaryGroup n ℂ,
-      ‖((U : Matrix n n ℂ).conjTranspose * A).trace‖ = A.traceNorm := by
-    obtain ⟨U₀, hU₀⟩ := (Matrix.traceNorm_eq_max_re_tr_U A).1
-    have hmem : U₀.val.conjTranspose ∈ Matrix.unitaryGroup n ℂ := by
-      have hstar := mem_unitaryGroup_ambient_of_classical _ (star U₀).2
-      have hval : (star U₀).val = star (U₀.val) := rfl
-      rw [hval, Matrix.star_eq_conjTranspose] at hstar
-      exact hstar
-    refine ⟨⟨U₀.val.conjTranspose, hmem⟩, ?_⟩
-    change ‖((U₀.val.conjTranspose).conjTranspose * A).trace‖ = A.traceNorm
-    apply le_antisymm (bound ⟨U₀.val.conjTranspose, hmem⟩)
-    rw [Matrix.conjTranspose_conjTranspose, ← hU₀]
-    exact Complex.re_le_norm _
-  refine ⟨attain, ?_⟩
-  intro x hx
-  obtain ⟨U, rfl⟩ := hx
-  exact bound U
+  -- Physlib's isometry and duality results use the classical decidable equality.
+  classical
+  obtain rfl : ‹DecidableEq n› = fun a b => Classical.propDecidable (a = b) :=
+    Subsingleton.elim _ _
+  have bound (U : Matrix.unitaryGroup n ℂ) :
+      ‖((U : Matrix n n ℂ).conjTranspose * A).trace‖ ≤ A.traceNorm :=
+    (Matrix.abs_trace_le_traceNorm _).trans_eq
+      (Matrix.traceNorm_isometry_left ((Matrix.mem_unitaryGroup_iff_isometry _).mp U.2).2)
+  refine ⟨?_, by rintro _ ⟨U, rfl⟩; exact bound U⟩
+  obtain ⟨U, hU⟩ := (Matrix.traceNorm_eq_max_re_tr_U A).1
+  refine ⟨star U, (bound _).antisymm ?_⟩
+  rw [← hU, Unitary.coe_star, Matrix.star_eq_conjTranspose, Matrix.conjTranspose_conjTranspose]
+  exact Complex.re_le_norm _
 
-/-! ## C Attainment for trace-norm duality -/
+/-! ## B Attainment for trace-norm duality -/
 
 /-- Attainment for trace-norm duality (Watrous, Eq. (1.182)).
 Derived from the provider real-part form `Matrix.traceNorm_eq_max_re_tr_U`,
@@ -157,7 +89,7 @@ theorem exists_unitary_norm_tr_eq_traceNorm {n : Type*} [Fintype n] [DecidableEq
   obtain ⟨U, hU⟩ := (traceNorm_eq_max_norm_tr_U A).1
   exact ⟨U, hU⟩
 
-/-! ## D The upper bound for trace-norm duality -/
+/-! ## C The upper bound for trace-norm duality -/
 
 /-- Upper bound for trace-norm duality (Watrous, Eq. (1.182)).
 Derived from the provider real-part form `Matrix.traceNorm_eq_max_re_tr_U`,
@@ -167,16 +99,17 @@ theorem norm_tr_unitary_conjTranspose_mul_le_traceNorm {n : Type*} [Fintype n] [
     ‖((U : Matrix n n ℂ).conjTranspose * A).trace‖ ≤ A.traceNorm := by
   exact (traceNorm_eq_max_norm_tr_U A).2 ⟨U, rfl⟩
 
-/-! ## E The trace norm of a diagonal matrix -/
+/-! ## D The trace norm of a diagonal matrix -/
 
 /-- Diagonal trace norm is the sum of entry norms (Watrous, Eq. (1.181)).
 Computed from the supplied provider definition of `Matrix.traceNorm`;
 the provider duality statement is not reproved here. -/
 theorem traceNorm_diagonal {n : Type*} [Fintype n] [DecidableEq n] (d : n → ℂ) :
     (Matrix.diagonal d).traceNorm = ∑ i, ‖d i‖ := by
-  have hcla := traceNorm_diagonal_classical d
-  convert hcla using 2
-  congr 1
-  exact Subsingleton.elim _ _
+  open ComplexOrder in
+  have h := (Matrix.PosSemidef.diagonal (d := fun i => (‖d i‖ : ℂ))
+    fun i => by simp).traceNorm_eq_trace
+  apply Complex.ofReal_injective
+  simpa [Matrix.traceNorm, Complex.conj_mul', ← pow_two] using h
 
 end PhyslibExt.QuantumInfo.TraceNormDuality

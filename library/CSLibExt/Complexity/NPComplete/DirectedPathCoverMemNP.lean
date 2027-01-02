@@ -10,18 +10,17 @@ module
 
 public import CSLibExt.Complexity.NPComplete.DirectedPathCoverDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
-import CSLibExt.Computability.Complexity.Karp.SubsetSumComplete
-import CSLibExt.Computability.Complexity.SSVerifierSum
+import CSLibExt.Complexity.NPComplete.BanksWinnerMemNP
+import CSLibExt.Complexity.NPComplete.BusRoutingMemNP
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
+import CSLibExt.Complexity.NPComplete.MaximumFixedLengthDisjointPathsFixedKMemNP
+import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
+import CSLibExt.Computability.Complexity.PairEncodingConverter
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
+import CSLibExt.Computability.Complexity.PolynomialEncoding.DecodedTests
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
+import CSLibExt.Computability.Complexity.PolyTimeKit.NatArith
 
 /-!
 # DIRECTED PATH COVER belongs to NP
@@ -39,28 +38,12 @@ below `n`; that consecutive vertices of a listed path are joined by arcs; and th
 * `check_complete`: the paths with at least two vertices of a cover by at most `K` paths, each
   once, pass the check; their vertices are ends of arcs, so there are at most `2 |E|` of them, and
   the certificate has at most `64 (|x| + 1)²` bits on an encoding `x` (`length_cert_le`).
-* `verify`: the check on bit strings, read on the raw input with the polynomial-time loops over
-  frames of `Cslib.Complexity.PolynomialEncoding.FrameLoop`. The arcs, and the vertices of the
-  listed paths, are distinct when their codes, normalized by a finite-state scan mapped over the
-  frames (`Cslib.Complexity.PolynomialEncoding.FrameMap.frameMap`), pass the multiplicity check
-  `Cslib.Complexity.PolynomialEncoding.FrameCount.countCheck`; the SUBSET-SUM verifier
-  `Cslib.Complexity.Karp.SSVerify.ssCheck` checks the sums (`polyVerify`); `checkRaw_eq` relates
-  it to `check`.
-* `directedPathCover_mem_NP`: DIRECTED PATH COVER belongs to NP.
-
-`decodeNat_eq_of_decode` and `size_decodeNat_le` are copied from the private declarations of the
-same names in `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`, and `verify`, its
-three decoding lemmas, `polyVerify` and the proof of `directedPathCover_mem_NP` are adapted from
-the declarations of that module. `unframeBits_frames` is copied from the private lemma of the same
-name in `CSLibExt.Complexity.NPComplete.KAnonymityMemNP`; `frames_of_decode` is the forward
-direction of its `bitDecode_list_iff`, whose backward direction `decode_append` follows;
-`scan_tail` and `scan_nat` follow its `scan_nat_aux` and `scan_nat`; `countCheck_frames` follows
-its lemma of that name; and `addOk`, `add3Ok`, `addOk_eq`, `add3Ok_eq`, `polyAddOk` and
-`polyAdd3Ok` follow its SUBSET-SUM guard `guardSS`, `guard`, `guard_iff` and `polyGuard`. The
-scan `nStep` and `nFinish` of an arc, `edgeR` and `isArcR` follow the private `arcStep`,
-`arcFinish`, `arcOkRaw` and `pairEqRaw` of
-`CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP`, and `size_add_le` follows the
-private lemma of that name in `CSLibExt.Complexity.NPComplete.EnvyFreeAllocation.Membership`.
+* `checkPoly`: the decoded checks compare consecutive vertices by shifting each path and
+  appending `n`. Distinctness is tested on decoded vertices and arcs, even for noncanonical
+  binary representations.
+* `directedPathCover_mem_NP`: DIRECTED PATH COVER belongs to NP. As in
+  `CSLibExt.Complexity.NPComplete.TreewidthLocallyConnectedMemNP`, the outer verifier comes
+  from `DecodedInputTests.mem_NP_of_checks`.
 -/
 
 @[expose] public section
@@ -317,515 +300,71 @@ private theorem check_complete {i : DirectedPathCoverInstance} (hw : WellFormed 
     · exact (hpaths p ((hmemP p).1 hp).1).2.1 v hv
     · exact arcsOk_of_arcs (hpaths p ((hmemP p).1 hp).1).2.2
 
-/-! ### A scan that normalizes binary numbers -/
+/-! ### Polynomial-time checks on decoded inputs -/
 
-open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.PolynomialEncoding.StreamScan
-  (scan polyScan polyPair polyAppend polyDelimit blocks blocks_frame polyBlocks unframeBits)
-open Cslib.Complexity.PolynomialEncoding.FrameMap (frameMap frameMap_frames polyFrameMap)
-open Cslib.Complexity.PolynomialEncoding.FrameCount (countCheck isPolyTime_countCheck)
-open Cslib.Complexity.FramedCNF (normalizeNat normalizeNat_eq_encode_decode)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
+open DecodedInputTests
+open Cslib.Complexity.PolynomialEncoding FrameLoop
+open Cslib.Complexity.PolyTimeKit (length_bitEncode_prod size_add_le size_le_self)
 
-/-- The state of the normalizing scan: whether it is past the frame of the first number, whether a
-data bit of that frame comes next, and the last data bit read. -/
-private abbrev NState := Bool × Bool × Option Bool
+-- Pair the path with its shift, keeping the instance in scope for every comparison.
+private theorem checkArcs {α : Type} [enc : BitstringEncoding α]
+    {i : α → DirectedPathCoverInstance} {p : α → List ℕ} (hi : Reads i) (hp : Reads p) :
+    Checks (fun x => arcsOk (i x) (p x) = true) := by
+  have shift : Reads (fun x => (p x).tail ++ [(i x).1]) := by
+    obtain ⟨_, hP, eP⟩ := hp
+    obtain ⟨_, hN, eN⟩ := hi.fst
+    exact ⟨_, StreamScan.polyAppend (hP.comp polyAfterFrame) (hN.comp StreamScan.polyDelimit),
+      fun h => MaximumLeafSpanningTree.decode_shift (eP h) (eN h)⟩
+  have h : Reads (fun z : α × ℕ × ℕ => z) := Reads.self
+  have pairs := BusRouting.Reads.zip hp shift
+    (p := fun x u v => v = (i x).1 ∨ (u, v) ∈ (i x).2.1)
+    ((Checks.eq h.snd.snd hi.fst.lift).or (Checks.edge hi.snd.fst.lift h.snd.fst h.snd.snd))
+  simp only [arcsOk, Bool.or_eq_true, List.isEmpty_iff, ← List.length_eq_zero_iff,
+    Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, DAdj, List.contains_iff_mem]
+  apply Checks.or (Checks.lengthEq hp (Reads.const 0))
+  simpa only [List.forall₂_iff_zip, Prod.forall] using! pairs
 
-/-- One step of the normalizing scan. On `delimit A ++ B` it copies the frame of `A`, adding the
-bit `true` to `A` when its last bit is `false`, and then copies `B`; started past the frame, it
-copies its input. -/
-private def nStep : NState → Bool → NState × List Bool
-  | (true, _, _), b => ((true, false, some b), [b])
-  | (false, true, _), b => ((false, false, some b), [true, b])
-  | (false, false, l), true => ((false, true, l), [])
-  | (false, false, l), false =>
-    ((true, false, none), (if l = some false then [true, true] else []) ++ [false])
-
-/-- The end of the normalizing scan: the bit `true` after a last bit `false` past the frame. -/
-private def nFinish : NState → List Bool
-  | (true, _, l) => if l = some false then [true] else []
-  | _ => []
-
-private theorem scan_tail (l : Option Bool) (B : List Bool) :
-    scan nStep nFinish (true, false, l) B =
-      B ++ if B.getLast?.or l = some false then [true] else [] := by
-  induction B generalizing l with
-  | nil =>
-    rcases l with _ | _ | _ <;> rfl
-  | cons b B ih =>
-    simp only [scan, nStep, ih, List.cons_append]
-    cases B <;> simp [List.getLast?_cons]
-
-private theorem scan_nat (B : List Bool) :
-    scan nStep nFinish (true, false, none) B = normalizeNat B := by
-  rw [scan_tail, normalizeNat]
-  cases h : B.getLast? with
-  | none => simp
-  | some b => cases b <;> simp
-
-private theorem scan_head (l : Option Bool) (A B : List Bool) :
-    scan nStep nFinish (false, false, l) (delimit A ++ B) =
-      A.flatMap (fun a => [true, a]) ++
-        ((if A.getLast?.or l = some false then [true, true] else []) ++ [false]) ++
-        normalizeNat B := by
-  induction A generalizing l with
-  | nil =>
-    change scan nStep nFinish (false, false, l) (false :: B) = _
-    simp only [scan, nStep, scan_nat, List.flatMap_nil, List.getLast?_nil, Option.none_or,
-      List.nil_append]
-    rcases l with _ | _ | _ <;> rfl
-  | cons a A ih =>
-    simp only [delimit, List.cons_append, scan, nStep, List.nil_append, ih, List.flatMap_cons,
-      List.append_assoc]
-    cases A <;> simp [List.getLast?_cons]
-
-private theorem scan_pair (A B : List Bool) :
-    scan nStep nFinish (false, false, none) (delimit A ++ B) =
-      delimit (normalizeNat A) ++ normalizeNat B := by
-  rw [scan_head, Option.or_none]
-  congr 1
-  unfold normalizeNat
-  split_ifs with h
-  · rw [Cslib.Complexity.DenseSAT.Converter.delimit_eq]
-    simp
-  · rw [Cslib.Complexity.DenseSAT.Converter.delimit_eq]
-    simp
-
-/-! ### Reading decoded lists -/
-
-private theorem decodeNat_eq_of_decode {p : List Bool} {n : ℕ}
-    (h : bitDecode (α := ℕ) p = some n) : decodeNat p = n :=
-  Option.some.inj h
-
-private theorem frames_of_decode {α : Type} [BitstringEncoding α] {x : List Bool} {as : List α}
-    (h : bitDecode (α := List α) x = some as) :
-    ∃ bs : List (List Bool), x = (bs.map delimit).flatten ∧
-      List.Forall₂ (fun b a => bitDecode (α := α) b = some a) bs as := by
-  have h' : (undelimitBlocks x).bind (List.mapM (bitDecode (α := α))) = some as := h
-  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp h'
-  exact ⟨bs, Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hb,
-    List.mapM_eq_some_iff_forall₂.mp hm⟩
-
-private theorem decode_append {α : Type} [BitstringEncoding α] {x y : List Bool}
-    {as bs : List α} (hx : bitDecode (α := List α) x = some as)
-    (hy : bitDecode (α := List α) y = some bs) :
-    bitDecode (α := List α) (x ++ y) = some (as ++ bs) := by
-  obtain ⟨cs, rfl, hc⟩ := frames_of_decode hx
-  obtain ⟨ds, rfl, hd⟩ := frames_of_decode hy
-  rw [← List.flatten_append, ← List.map_append]
-  change (undelimitBlocks _).bind (List.mapM (bitDecode (α := α))) = _
-  rw [undelimitBlocks_flatten_delimit, Option.bind_some, List.mapM_append,
-    List.mapM_eq_some_iff_forall₂.2 hc, List.mapM_eq_some_iff_forall₂.2 hd]
-  rfl
-
-private theorem decode_afterFrame_append {α : Type} [BitstringEncoding α] {xs : List Bool}
-    {as : List α} (h : bitDecode (α := List α) xs = some as) {p : List Bool} {a : α}
-    (hp : bitDecode (α := α) p = some a) :
-    bitDecode (α := List α) (afterFrame xs ++ delimit p) = some (as.tail ++ [a]) := by
-  obtain ⟨bs, rfl, hf⟩ := frames_of_decode h
-  have hs : bitDecode (α := List α) (delimit p) = some [a] := by
-    change (undelimitBlocks _).bind (List.mapM (bitDecode (α := α))) = _
-    have he : delimit p = ([p].map delimit).flatten := by simp
-    rw [he, undelimitBlocks_flatten_delimit]
-    simp [hp]
-  cases hf with
-  | nil => simpa using hs
-  | @cons b a' bs as' hb hrest =>
-    simp only [List.map_cons, List.flatten_cons, afterFrame_delimit, List.tail_cons]
-    exact decode_append (by
-      change (undelimitBlocks _).bind (List.mapM (bitDecode (α := α))) = _
-      rw [undelimitBlocks_flatten_delimit, Option.bind_some, List.mapM_eq_some_iff_forall₂.2 hrest])
-      hs
-
-private theorem isEmpty_of_decode {α : Type} [BitstringEncoding α] {x : List Bool} {as : List α}
-    (h : bitDecode (α := List α) x = some as) : x.isEmpty = as.isEmpty := by
-  obtain ⟨bs, rfl, hf⟩ := frames_of_decode h
-  cases hf with
-  | nil => rfl
-  | cons => simp [Cslib.Complexity.DenseSAT.Converter.delimit_eq]
-
--- Copied from the private `unframeBits_frames` of `CSLibExt.Complexity.NPComplete.KAnonymityMemNP`.
-private theorem unframeBits_frames (zs : List (List Bool)) :
-    unframeBits (zs.map delimit).flatten = zs.flatten := by
-  induction zs with
-  | nil => simp [unframeBits]
-  | cons z zs ih =>
-    simp only [List.map_cons, List.flatten_cons]
-    unfold unframeBits at ih ⊢
-    rw [blocks_frame, ih]
-    simp
-
-private theorem unframe_decode {w : List Bool} {P : List (List ℕ)}
-    (h : bitDecode (α := List (List ℕ)) w = some P) :
-    bitDecode (α := List ℕ) (unframeBits w) = some P.flatten := by
-  obtain ⟨bs, rfl, hf⟩ := frames_of_decode h
-  clear h
-  rw [unframeBits_frames]
-  induction hf with
-  | nil => rfl
-  | @cons b p bs P hb _ ih =>
-    rw [List.flatten_cons, List.flatten_cons]
-    exact decode_append hb ih
-
-private theorem countCheck_frames (L : List (List Bool)) :
-    countCheck false (L.map delimit).flatten [true, true] = decide L.Nodup := by
-  rw [Bool.eq_iff_iff, decide_eq_true_eq, List.nodup_iff_count_le_one]
-  simp only [countCheck, undelimitBlocks_flatten_delimit, List.all_eq_true, List.length_cons,
-    List.length_nil, beq_iff_eq, decide_eq_false_iff_not, not_le]
-  constructor
-  · intro h a
-    by_cases ha : a ∈ L
-    · have := h a ha
-      omega
-    · rw [List.count_eq_zero_of_not_mem ha]
-      omega
-  · intro h a _
-    have := h a
-    omega
-
--- The normalized edges of an encoded edge list.
-private theorem normEdges {e : List Bool} {E : List (ℕ × ℕ)}
-    (h : bitDecode (α := List (ℕ × ℕ)) e = some E) :
-    frameMap nStep nFinish (false, false, none) e = ((E.map bitEncode).map delimit).flatten := by
-  obtain ⟨bs, rfl, hf⟩ := frames_of_decode h
-  clear h
-  rw [frameMap_frames]
-  induction hf with
-  | nil => rfl
-  | @cons b ed bs E hb _ ih =>
-    simp only [List.map_cons, List.flatten_cons, ih]
-    obtain ⟨A, B, rfl, hA, hB⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hb
-    rw [scan_pair, normalizeNat_eq_encode_decode, normalizeNat_eq_encode_decode,
-      decodeNat_eq_of_decode hA, decodeNat_eq_of_decode hB]
-    rfl
-
--- The normalized vertices of an encoded list of numbers.
-private theorem normNats {x : List Bool} {S : List ℕ} (h : bitDecode (α := List ℕ) x = some S) :
-    frameMap nStep nFinish (true, false, none) x = ((S.map bitEncode).map delimit).flatten := by
-  obtain ⟨bs, rfl, hf⟩ := frames_of_decode h
-  clear h
-  rw [frameMap_frames]
-  induction hf with
-  | nil => rfl
-  | @cons b v bs S hb _ ih =>
-    simp only [List.map_cons, List.flatten_cons, ih]
-    rw [scan_nat, normalizeNat_eq_encode_decode, decodeNat_eq_of_decode hb]
-    rfl
-
-private theorem nodupR_eq {α : Type} [BitstringEncoding α] [DecidableEq α] (L : List α) :
-    countCheck false ((L.map bitEncode).map delimit).flatten [true, true] = decide L.Nodup := by
-  rw [countCheck_frames]
-  exact decide_eq_decide.2
-    (List.nodup_map_iff (BitstringEncoding.toEncoding (α := α)).encode_injective)
-
-/-! ### Sums of naturals, decided by the SUBSET-SUM verifier -/
-
-/-- `a + b = c` on the binary payloads `a`, `b`, `c`, decided by the SUBSET-SUM verifier on the
-instance with the numbers `a`, `b` and the target `c`, both numbers chosen. -/
-private def addOk (a b c : List Bool) : Bool :=
-  Cslib.Complexity.Karp.SSVerify.ssCheck
-    (delimit (normalizeNat c) ++ (delimit (normalizeNat a) ++ delimit (normalizeNat b)))
-    [true, true]
-
-/-- `a + b + c = t` on binary payloads, decided by the SUBSET-SUM verifier on the instance with
-the numbers `a`, `b`, `c` and the target `t`, all three numbers chosen. -/
-private def add3Ok (a b c t : List Bool) : Bool :=
-  Cslib.Complexity.Karp.SSVerify.ssCheck
-    (delimit (normalizeNat t) ++
-      (delimit (normalizeNat a) ++ (delimit (normalizeNat b) ++ delimit (normalizeNat c))))
-    [true, true, true]
-
-private theorem addOk_eq (a b c : List Bool) :
-    addOk a b c = decide (decodeNat a + decodeNat b = decodeNat c) := by
-  have he : delimit (normalizeNat c) ++ (delimit (normalizeNat a) ++ delimit (normalizeNat b)) =
-      Cslib.Complexity.Karp.encodeSS [decodeNat a, decodeNat b] (decodeNat c) := by
-    simp [Cslib.Complexity.Karp.encodeSS, normalizeNat_eq_encode_decode]
-  have hp := Cslib.Complexity.SSVerifierSum.pick_all [decodeNat a, decodeNat b] 2 (by simp)
-  rw [Bool.eq_iff_iff, addOk, he, show [true, true] = List.replicate 2 true from rfl,
-    Cslib.Complexity.Karp.SSVerify.ssCheck_encode, hp, decide_eq_true_eq]
-  simp
-
-private theorem add3Ok_eq (a b c t : List Bool) :
-    add3Ok a b c t = decide (decodeNat a + decodeNat b + decodeNat c = decodeNat t) := by
-  have he : delimit (normalizeNat t) ++
-      (delimit (normalizeNat a) ++ (delimit (normalizeNat b) ++ delimit (normalizeNat c))) =
-      Cslib.Complexity.Karp.encodeSS [decodeNat a, decodeNat b, decodeNat c] (decodeNat t) := by
-    simp [Cslib.Complexity.Karp.encodeSS, normalizeNat_eq_encode_decode]
-  have hp := Cslib.Complexity.SSVerifierSum.pick_all [decodeNat a, decodeNat b, decodeNat c] 3
-    (by simp)
-  rw [Bool.eq_iff_iff, add3Ok, he, show [true, true, true] = List.replicate 3 true from rfl,
-    Cslib.Complexity.Karp.SSVerify.ssCheck_encode, hp, decide_eq_true_eq]
-  simp [Nat.add_assoc]
-
-private theorem polyAddOk {a b c : List Bool → List Bool} (ha : IsPolyTime a)
-    (hb : IsPolyTime b) (hc : IsPolyTime c) : IsPolyTime fun s => addOk (a s) (b s) (c s) := by
-  have hn := Cslib.Complexity.FramedCNF.NormalizeMachine.isPolyTime_normalizeNat
-  have hx : IsPolyTime fun s => delimit (normalizeNat (c s)) ++
-      (delimit (normalizeNat (a s)) ++ delimit (normalizeNat (b s))) :=
-    polyAppend ((hc.comp hn).comp polyDelimit)
-      (polyAppend ((ha.comp hn).comp polyDelimit) ((hb.comp hn).comp polyDelimit))
-  exact (polyPair hx (polyConst [true, true])).comp Cslib.Complexity.Karp.isPolyTime_ssCheck
-
-private theorem polyAdd3Ok {a b c t : List Bool → List Bool} (ha : IsPolyTime a)
-    (hb : IsPolyTime b) (hc : IsPolyTime c) (ht : IsPolyTime t) :
-    IsPolyTime fun s => add3Ok (a s) (b s) (c s) (t s) := by
-  have hn := Cslib.Complexity.FramedCNF.NormalizeMachine.isPolyTime_normalizeNat
-  have hx : IsPolyTime fun s => delimit (normalizeNat (t s)) ++
-      (delimit (normalizeNat (a s)) ++ (delimit (normalizeNat (b s)) ++
-        delimit (normalizeNat (c s)))) :=
-    polyAppend ((ht.comp hn).comp polyDelimit)
-      (polyAppend ((ha.comp hn).comp polyDelimit)
-        (polyAppend ((hb.comp hn).comp polyDelimit) ((hc.comp hn).comp polyDelimit)))
-  exact (polyPair hx (polyConst [true, true, true])).comp Cslib.Complexity.Karp.isPolyTime_ssCheck
-
-/-! ### The check on raw bit strings -/
-
--- An arc `e` against the context `nb` holding `n`: both ends below `n`, and no loop.
-private def edgeR (nb e : List Bool) : Bool :=
-  decide (decodeNat (firstFrame e) < decodeNat nb) &&
-    decide (decodeNat (afterFrame e) < decodeNat nb) &&
-    !decide (decodeNat (firstFrame e) = decodeNat (afterFrame e))
-
--- An arc `e` against the context `delimit u ++ v`: it is the arc `(u, v)`.
-private def isArcR (uv e : List Bool) : Bool :=
-  decide (decodeNat (firstFrame e) = decodeNat (firstFrame uv)) &&
-    decide (decodeNat (afterFrame e) = decodeNat (afterFrame uv))
-
--- Consecutive entries `u`, `v` of a path against the context `delimit nb ++ E`: `v` is the end
--- marker `n`, or `(u, v)` is an arc of `E`.
-private def stepR (ctx u v : List Bool) : Bool :=
-  decide (decodeNat v = decodeNat (firstFrame ctx)) || anyF isArcR (delimit u ++ v) (afterFrame ctx)
-
--- A path against the context `delimit nb ++ E`.
-private def pathR (ctx p : List Bool) : Bool :=
-  p.isEmpty || all2 stepR ctx p (afterFrame p ++ delimit (firstFrame ctx))
-
--- A vertex, and all vertices of a path, against the context `nb` holding `n`.
-private def vertR (nb v : List Bool) : Bool := decide (decodeNat v < decodeNat nb)
-
-private def pathLtR (nb p : List Bool) : Bool := allF vertR nb p
-
-/-- The well-formedness of a raw instance `x = delimit n ++ (delimit E ++ K)`: its normalized arcs
-are distinct, and every arc has distinct ends below `n`. -/
-private def wfR (x : List Bool) : Bool :=
-  countCheck false (frameMap nStep nFinish (false, false, none) (firstFrame (afterFrame x)))
-      [true, true] &&
-    allF edgeR (firstFrame x) (firstFrame (afterFrame x))
-
-/-- The check on a raw instance `x = delimit n ++ (delimit E ++ K)` and a raw certificate
-`w = delimit P ++ (delimit a ++ (delimit b ++ (delimit s ++ T)))`. -/
-private def checkRaw (x w : List Bool) : Bool :=
-  let n := firstFrame x
-  let E := firstFrame (afterFrame x)
-  let K := afterFrame (afterFrame x)
-  let P := firstFrame w
-  let a := firstFrame (afterFrame w)
-  let b := firstFrame (afterFrame (afterFrame w))
-  let s := firstFrame (afterFrame (afterFrame (afterFrame w)))
-  let T := afterFrame (afterFrame (afterFrame (afterFrame w)))
-  wfR x && frameCountEq a P && frameCountEq b (unframeBits P) && add3Ok a n s T && addOk K b T &&
-    countCheck false (frameMap nStep nFinish (true, false, none) (unframeBits P)) [true, true] &&
-    allF pathLtR n P && allF pathR (delimit n ++ E) P
-
-/-- **The verifier.** The instance and the certificate decode, and the check passes. -/
-private def verify (q : List Bool × List Bool) : Bool :=
-  (bitDecode (α := DirectedPathCoverInstance) q.1).isSome &&
-    (bitDecode (α := Certificate) q.2).isSome && checkRaw q.1 q.2
-
-/-! ### The raw check reads the decoded instance -/
-
-private theorem inst_fields {x : List Bool} {i : DirectedPathCoverInstance}
-    (h : bitDecode x = some i) :
-    decodeNat (firstFrame x) = i.1 ∧
-      bitDecode (α := List (ℕ × ℕ)) (firstFrame (afterFrame x)) = some i.2.1 ∧
-      decodeNat (afterFrame (afterFrame x)) = i.2.2 := by
-  obtain ⟨n, E, K⟩ := i
-  obtain ⟨hn, h₁⟩ := decode_pair_fields h
-  obtain ⟨hE, hK⟩ := decode_pair_fields h₁
-  exact ⟨decodeNat_eq_of_decode hn, hE, decodeNat_eq_of_decode hK⟩
-
-private theorem cert_fields {w : List Bool} {c : Certificate} (h : bitDecode w = some c) :
-    bitDecode (α := List (List ℕ)) (firstFrame w) = some c.1 ∧
-      decodeNat (firstFrame (afterFrame w)) = c.2.1 ∧
-      decodeNat (firstFrame (afterFrame (afterFrame w))) = c.2.2.1 ∧
-      decodeNat (firstFrame (afterFrame (afterFrame (afterFrame w)))) = c.2.2.2.1 ∧
-      decodeNat (afterFrame (afterFrame (afterFrame (afterFrame w)))) = c.2.2.2.2 := by
-  obtain ⟨P, a, b, s, T⟩ := c
-  obtain ⟨hP, h₁⟩ := decode_pair_fields h
-  obtain ⟨ha, h₂⟩ := decode_pair_fields h₁
-  obtain ⟨hb, h₃⟩ := decode_pair_fields h₂
-  obtain ⟨hs, hT⟩ := decode_pair_fields h₃
-  exact ⟨hP, decodeNat_eq_of_decode ha, decodeNat_eq_of_decode hb, decodeNat_eq_of_decode hs,
-    decodeNat_eq_of_decode hT⟩
-
-private theorem edge_fields {e : List Bool} {ed : ℕ × ℕ} (h : bitDecode e = some ed) :
-    decodeNat (firstFrame e) = ed.1 ∧ decodeNat (afterFrame e) = ed.2 := by
-  obtain ⟨h₁, h₂⟩ := decode_pair_fields (a := ed.1) (b := ed.2) h
-  exact ⟨decodeNat_eq_of_decode h₁, decodeNat_eq_of_decode h₂⟩
-
-private theorem wfR_eq {x : List Bool} {i : DirectedPathCoverInstance}
-    (h : bitDecode x = some i) : wfR x = wfB i := by
-  obtain ⟨en, eE, -⟩ := inst_fields h
-  rw [wfR, wfB, normEdges eE, nodupR_eq,
-    allF_decode eE fun b ed hb => by rw [edgeR, (edge_fields hb).1, (edge_fields hb).2, en]]
-
-private theorem dadj_eq (E : List (ℕ × ℕ)) (u v : ℕ) :
-    E.any (fun e => decide (e.1 = u) && decide (e.2 = v)) = DAdj E u v := by
-  rw [DAdj, List.contains_eq_any_beq]
-  congr 1
-  funext e
-  obtain ⟨a, b⟩ := e
-  rw [Bool.eq_iff_iff]
-  simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, Prod.mk.injEq]
-  constructor <;> rintro ⟨rfl, rfl⟩ <;> exact ⟨rfl, rfl⟩
-
-private theorem pathR_eq {x p : List Bool} {i : DirectedPathCoverInstance} {q : List ℕ}
-    (hx : bitDecode x = some i) (hp : bitDecode p = some q) :
-    pathR (delimit (firstFrame x) ++ firstFrame (afterFrame x)) p = arcsOk i q := by
-  obtain ⟨en, eE, -⟩ := inst_fields hx
-  have hy := decode_afterFrame_append hp (p := firstFrame x) (a := i.1) (by
-    change some (decodeNat (firstFrame x)) = _
-    rw [en])
-  rw [pathR, arcsOk, isEmpty_of_decode hp, firstFrame_delimit,
-    all2_decode hp hy (Q := fun u v => decide (v = i.1) || DAdj i.2.1 u v)
-      fun u v a b hu hv => ?_]
-  rw [stepR, firstFrame_delimit, afterFrame_delimit, decodeNat_eq_of_decode hv, en,
-    anyF_decode eE (Q := fun e => decide (e.1 = a) && decide (e.2 = b)) fun e ed he => by
-      rw [isArcR, firstFrame_delimit, afterFrame_delimit, (edge_fields he).1, (edge_fields he).2,
-        decodeNat_eq_of_decode hu, decodeNat_eq_of_decode hv], dadj_eq]
-
-/-- On a decoded instance and certificate, the raw check is the check. -/
-private theorem checkRaw_eq {x w : List Bool} {i : DirectedPathCoverInstance} {c : Certificate}
-    (hx : bitDecode x = some i) (hw : bitDecode w = some c) : checkRaw x w = check i c := by
-  obtain ⟨en, -, ek⟩ := inst_fields hx
-  obtain ⟨eP, ea, eb, es, eT⟩ := cert_fields hw
-  have eS := unframe_decode eP
-  rw [checkRaw, check, wfR_eq hx, frameCountEq_decode eP, frameCountEq_decode eS, add3Ok_eq,
-    addOk_eq, normNats eS, nodupR_eq, ea, eb, es, eT, en, ek,
-    allF_decode eP (Q := fun q => q.all fun v => decide (v < i.1)) fun b q hb => by
-      rw [pathLtR, allF_decode hb fun v k hv => by rw [vertR, decodeNat_eq_of_decode hv, en]],
-    allF_decode eP fun b q hb => pathR_eq hx hb]
-
-private theorem verify_of_decode {x w : List Bool} {i : DirectedPathCoverInstance}
-    {c : Certificate} (hx : bitDecode x = some i) (hw : bitDecode w = some c) :
-    verify (x, w) = check i c := by
-  simp [verify, hx, hw, checkRaw_eq hx hw]
-
-private theorem verify_of_decode_none_left {x : List Bool}
-    (hx : bitDecode (α := DirectedPathCoverInstance) x = none) (w : List Bool) :
-    verify (x, w) = false := by
-  simp [verify, hx]
-
-private theorem verify_of_decode_none_right {w : List Bool}
-    (hw : bitDecode (α := Certificate) w = none) (x : List Bool) : verify (x, w) = false := by
-  simp [verify, hw]
-
-/-! ### The verifier is polynomial-time -/
-
-private theorem polyStepR :
-    IsPolyTime fun s => stepR (firstFrame s) (firstFrame (afterFrame s))
-      (afterFrame (afterFrame s)) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hIs : IsPolyTime fun s => isArcR (firstFrame s) (afterFrame s) :=
-    combine Bool.and (polyNatEq (hA.comp hF) (hF.comp hF)) (polyNatEq (hA.comp hA) (hF.comp hA))
-  exact combine Bool.or (polyNatEq (hA.comp hA) (hF.comp hF))
-    (polyAnyF hIs (polyPack (hA.comp hF) (hA.comp hA)) (hF.comp hA))
-
-private theorem polyPathR : IsPolyTime fun s => pathR (firstFrame s) (afterFrame s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  exact combine Bool.or (hA.comp polyIsEmpty)
-    (polyAll2 polyStepR hF hA (polyAppend (hA.comp hA) ((hF.comp hF).comp polyDelimit)))
-
-private theorem polyPathLtR : IsPolyTime fun s => pathLtR (firstFrame s) (afterFrame s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  exact polyAllF (polyNatLt hA hF) hF hA
-
-private theorem polyEdgeR : IsPolyTime fun s => edgeR (firstFrame s) (afterFrame s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  exact combine Bool.and
-    (combine Bool.and (polyNatLt (hA.comp hF) hF) (polyNatLt (hA.comp hA) hF))
-    (polyNotB (polyNatEq (hA.comp hF) (hA.comp hA)))
-
-private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
-    (hW : IsPolyTime W) : IsPolyTime fun s => checkRaw (X s) (W s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hn : IsPolyTime fun s => firstFrame (X s) := hX.comp hF
-  have he : IsPolyTime fun s => firstFrame (afterFrame (X s)) := (hX.comp hA).comp hF
-  have hk : IsPolyTime fun s => afterFrame (afterFrame (X s)) := (hX.comp hA).comp hA
-  have hp : IsPolyTime fun s => firstFrame (W s) := hW.comp hF
-  have ha : IsPolyTime fun s => firstFrame (afterFrame (W s)) := (hW.comp hA).comp hF
-  have hb : IsPolyTime fun s => firstFrame (afterFrame (afterFrame (W s))) :=
-    ((hW.comp hA).comp hA).comp hF
-  have hs : IsPolyTime fun s => firstFrame (afterFrame (afterFrame (afterFrame (W s)))) :=
-    (((hW.comp hA).comp hA).comp hA).comp hF
-  have ht : IsPolyTime fun s => afterFrame (afterFrame (afterFrame (afterFrame (W s)))) :=
-    (((hW.comp hA).comp hA).comp hA).comp hA
-  have hU : IsPolyTime fun s => unframeBits (firstFrame (W s)) := hp.comp (polyBlocks _ _ _)
-  have hwf : IsPolyTime fun s => wfR (X s) :=
-    combine Bool.and
-      ((polyPair (he.comp (polyFrameMap nStep nFinish _)) (polyConst [true, true])).comp
-        (isPolyTime_countCheck false))
-      (polyAllF polyEdgeR hn he)
-  have hnd : IsPolyTime fun s => countCheck false
-      (frameMap nStep nFinish (true, false, none) (unframeBits (firstFrame (W s)))) [true, true] :=
-    (polyPair (hU.comp (polyFrameMap nStep nFinish _)) (polyConst [true, true])).comp
-      (isPolyTime_countCheck false)
-  exact combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-    (combine Bool.and (combine Bool.and hwf (polyFrameCountEq ha hp)) (polyFrameCountEq hb hU))
-    (polyAdd3Ok ha hn hs ht)) (polyAddOk hk hb ht)) hnd) (polyAllF polyPathLtR hn hp))
-    (polyAllF polyPathR (polyPack hn he) hp)
-
-private theorem polyVerify : IsPolyTime verify := by
-  have hu : IsPolyTime Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits :=
-    Cslib.Complexity.PolynomialEncoding.StreamScan.polyBlocks _ _ _
-  have hX := polyFirstFrame.comp hu
-  have hW := polyAfterFrame.comp hu
-  have hNN : PolyDecodable (ℕ × ℕ) := polyDecodable_prod polyDecodable_nat polyDecodable_nat
-  have hinst : PolyDecodable DirectedPathCoverInstance :=
-    polyDecodable_prod polyDecodable_nat
-      (polyDecodable_prod (polyDecodable_list hNN) polyDecodable_nat)
-  have hcert : PolyDecodable Certificate :=
-    polyDecodable_prod (polyDecodable_list (polyDecodable_list polyDecodable_nat))
-      (polyDecodable_prod polyDecodable_nat (polyDecodable_prod polyDecodable_nat hNN))
-  have h := combine Bool.and (combine Bool.and (hinst _ hX) (hcert _ hW)) (polyCheckRaw hX hW)
-  refine MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw h fun q => ?_
-  obtain ⟨x, w⟩ := q
-  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits_encode, verify]
+private theorem checkPoly :
+    Checks (fun z : DirectedPathCoverInstance × Certificate => check z.1 z.2 = true) := by
+  have h : Reads (fun z : DirectedPathCoverInstance × Certificate => z) := Reads.self
+  have hn := h.fst.fst
+  have he := h.fst.snd.fst
+  have hp := h.snd.fst
+  have ha := h.snd.snd.fst
+  have hb := h.snd.snd.snd.fst
+  have hs := h.snd.snd.snd.snd.fst
+  have ht := h.snd.snd.snd.snd.snd
+  have hv : Reads (fun z : DirectedPathCoverInstance × Certificate => z.2.1.flatten) := by
+    obtain ⟨_, hP, eP⟩ := hp
+    exact ⟨_, hP.comp (show IsPolyTime StreamScan.unframeBits from StreamScan.polyBlocks _ _ _),
+      fun hx => MaximumFixedLengthDisjointPathsFixedK.flatten_decode (eP hx)⟩
+  simp only [check, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, wfB_iff, WellFormed,
+    and_assoc]
+  apply Checks.and
+  · obtain ⟨_, hE, eE⟩ := he
+    exact ⟨_, BanksWinner.polyNodupRaw false hE, fun hx => by
+      rw [BanksWinner.nodupRaw_pair (eE hx), decide_eq_true_eq]⟩
+  apply Checks.and
+  · apply Checks.all he
+    apply Checks.and (Checks.lt Reads.self.snd.fst hn.lift)
+    apply Checks.and (Checks.lt Reads.self.snd.snd hn.lift)
+    exact (Checks.eq Reads.self.snd.fst Reads.self.snd.snd).not
+  apply Checks.and (Checks.lengthEq hp ha)
+  apply Checks.and (Checks.lengthEq hv hb)
+  apply Checks.and (Checks.eq (Decoded.Reads.add (Decoded.Reads.add ha hn) hs) ht)
+  apply Checks.and (Checks.eq (Decoded.Reads.add h.fst.snd.snd hb) ht)
+  apply Checks.and
+  · obtain ⟨_, hV, eV⟩ := hv
+    exact ⟨_, BanksWinner.polyNodupRaw true hV, fun hx => by
+      rw [BanksWinner.nodupRaw_nat (eV hx), decide_eq_true_eq]⟩
+  apply Checks.and
+  · apply Checks.all hp
+    apply Checks.all Reads.self.snd
+    exact Checks.lt Reads.self.snd hn.lift.lift
+  · apply Checks.all hp
+    exact checkArcs h.fst.lift Reads.self.snd
 
 /-! ### The certificate is short -/
-
-private theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
-  rw [← BinaryNatEncoding.length_encodeNat,
-    ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-  exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p
-
-private theorem size_add_le (k b : ℕ) : (k + b).size ≤ k.size + b + 1 := by
-  rw [Nat.size_le]
-  have h₁ : k < 2 ^ k.size := Nat.lt_size_self k
-  have h₂ : b < 2 ^ b := Nat.lt_two_pow_self
-  have h₃ : 2 ^ k.size ≤ 2 ^ (k.size + b) := Nat.pow_le_pow_right (by norm_num) (by omega)
-  have h₄ : 2 ^ b ≤ 2 ^ (k.size + b) := Nat.pow_le_pow_right (by norm_num) (by omega)
-  rw [pow_succ]
-  omega
-
-private theorem length_bitEncode_prod {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    (a : α) (b : β) :
-    (bitEncode (a, b)).length = 2 * (bitEncode a).length + 1 + (bitEncode b).length := by
-  change (delimit (bitEncode a) ++ bitEncode b).length = _
-  rw [List.length_append, length_delimit]
-
-private theorem length_bitEncode_list {α : Type} [BitstringEncoding α] (l : List α) :
-    (bitEncode l).length = (l.map fun a => 2 * (bitEncode a).length + 1).sum := by
-  rw [Cslib.Complexity.DenseSAT.Converter.bitEncode_eq_flatMap, List.length_flatMap]
-  simp only [length_delimit]
 
 /-- **The certificate is short.** On an encoding `x` of an instance, a certificate whose paths
 have at least two vertices, all distinct ends of arcs below `n`, has at most `64 (|x| + 1)²`
@@ -845,10 +384,10 @@ private theorem length_cert_le {x : List Bool} {i : DirectedPathCoverInstance}
     rw [← hX]
     simp only [List.length_append, length_delimit]
     omega
-  have hn := size_decodeNat_le Np
-  have hK := size_decodeNat_le Kp
-  rw [decodeNat_eq_of_decode hNp] at hn
-  rw [decodeNat_eq_of_decode hKp] at hK
+  have hn := MinimumEquivalentDigraph.size_decodeNat_le Np
+  have hK := MinimumEquivalentDigraph.size_decodeNat_le Kp
+  rw [Option.some.inj hNp] at hn
+  rw [Option.some.inj hKp] at hK
   have hE : E.length ≤ Ep.length :=
     Cslib.Complexity.PolynomialEncoding.decoded_list_length_le hEp
   have hS : P.flatten.length ≤ 2 * E.length := by
@@ -864,7 +403,9 @@ private theorem length_cert_le {x : List Bool} {i : DirectedPathCoverInstance}
       have := Nat.size_le_size (hlt v (List.mem_flatten.2 ⟨p, hp, hv⟩)).le
       omega
   have hP : (bitEncode P).length ≤ 2 * (2 * X + 3) * P.flatten.length + P.length := by
-    rw [length_bitEncode_list, List.length_flatten]
+    rw [Cslib.Complexity.DenseSAT.Converter.bitEncode_eq_flatMap, List.length_flatMap,
+      List.length_flatten]
+    simp only [length_delimit]
     calc (P.map fun p => 2 * (bitEncode p).length + 1).sum
         ≤ (P.map fun p => 1 + 2 * (2 * X + 3) * p.length).sum := by
           apply List.sum_le_sum
@@ -875,10 +416,11 @@ private theorem length_cert_le {x : List Bool} {i : DirectedPathCoverInstance}
           rw [List.sum_map_add, List.sum_map_mul_left, List.map_const', List.sum_replicate,
             smul_eq_mul]
           ring
-  have hsa := Cslib.Complexity.Karp.EmitSS.encodeNat_length_le P.length
-  have hsb := Cslib.Complexity.Karp.EmitSS.encodeNat_length_le P.flatten.length
-  rw [BinaryNatEncoding.length_encodeNat] at hsa hsb
-  have hsT := size_add_le K P.flatten.length
+  have hsa := size_le_self P.length
+  have hsb := size_le_self P.flatten.length
+  have hsT : (K + P.flatten.length).size ≤ K.size + P.flatten.length + 1 := by
+    have := size_add_le K P.flatten.length
+    omega
   have hss := Nat.size_le_size (Nat.sub_le (K + P.flatten.length - P.length) n)
   have hss' := Nat.size_le_size (Nat.sub_le (K + P.flatten.length) P.length)
   simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
@@ -889,32 +431,18 @@ checkable in polynomial time. -/
 public theorem directedPathCover_mem_NP :
     directedPathCoverDec ∈ Cslib.Complexity.NP := by
   classical
-  refine ⟨Polynomial.C 64 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := DirectedPathCoverInstance) x with
-  | none =>
-    have h0 : directedPathCoverDec x = false := by
-      unfold directedPathCoverDec
-      rw [hx]
-    rw [h0]
-    refine ⟨fun h => absurd h Bool.false_ne_true, fun ⟨w, _, hv⟩ => ?_⟩
-    rw [verify_of_decode_none_left hx] at hv
-    exact absurd hv Bool.false_ne_true
-  | some i =>
-    simp only [directedPathCoverDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨P, hends, h2, hnd, hlt, hc⟩ := check_complete hw hf
-      refine ⟨bitEncode ((P, P.length, P.flatten.length,
-        i.2.2 + P.flatten.length - P.length - i.1, i.2.2 + P.flatten.length) : Certificate), ?_,
-        ?_⟩
-      · simpa using length_cert_le hx hends h2 hnd hlt
-      · rw [verify_of_decode hx (bitDecode_bitEncode _)]
-        exact hc
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := Certificate) w with
-      | none => simp [verify_of_decode_none_right hw] at hv
-      | some c =>
-        rw [verify_of_decode hx hw] at hv
-        exact check_sound hv
+  have hn := polyDecodable_nat
+  have hpair := polyDecodable_prod hn hn
+  have hi : PolyDecodable DirectedPathCoverInstance :=
+    polyDecodable_prod hn (polyDecodable_prod (polyDecodable_list hpair) hn)
+  have hc : PolyDecodable Certificate :=
+    polyDecodable_prod (polyDecodable_list (polyDecodable_list hn))
+      (polyDecodable_prod hn (polyDecodable_prod hn hpair))
+  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ DirectedPathCoverFeasible i)
+    (check := fun i c => check i c = true) hi hc (Polynomial.C 64 * (Polynomial.X + 1) ^ 2)
+    (fun x => ?_) checkPoly (fun _ _ => check_sound) (fun x i hx hg => ?_)
+  · cases hx : bitDecode (α := DirectedPathCoverInstance) x <;> simp [directedPathCoverDec, hx]
+  · obtain ⟨P, hends, h2, hnd, hlt, hcheck⟩ := check_complete hg.1 hg.2
+    exact ⟨_, hcheck, by simpa using length_cert_le hx hends h2 hnd hlt⟩
 
 end MetaMathlibExt.Complexity.NPComplete.DirectedPathCover

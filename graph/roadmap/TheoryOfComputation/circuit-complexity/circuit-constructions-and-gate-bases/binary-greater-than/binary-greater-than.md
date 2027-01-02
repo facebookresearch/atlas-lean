@@ -7,4 +7,4 @@ supplies its output from a single false gate.
 
 ## Sources
 
-- B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023, <https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The circuit for strict comparison, including its zero-width case, is defined here.
+- B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023. The circuit for strict comparison, including its zero-width case, is defined here.

@@ -14,9 +14,9 @@ public import MathlibExt.Computability.Complexity
 /-!
 # UNBOUNDED KNAPSACK: definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.UnboundedKnapsackWanted` use, moved here from that module so that
-their proofs can import them from `CSLibExt`. `IntegerKnapsackEqualSizeValueDefs` builds on them.
+These definitions are shared by `CSLibExt.Complexity.NPComplete.UnboundedKnapsackMemNP`
+and `CSLibExt.Complexity.NPComplete.UnboundedKnapsackHardness`.
+`IntegerKnapsackEqualSizeValueDefs` builds on them.
 
 Items with weights and values, a capacity, and a target value, with each item reusable any
 number of times. The question is whether multiplicities (a list of natural numbers, binary-

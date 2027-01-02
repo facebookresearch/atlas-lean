@@ -22,3 +22,4 @@ No supercriticality assumption is needed for this limit to exist.
 
 - [OpenAI, the observation-growth kernel, `observedAdvantage_antitone` and `observedAdvantage_tendsto`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/ThreeState/Observation.lean#L218-L267), specialized to [Claimed statement: conventions (fixed offspring)](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ThreeStateSupercritical.lean#L68-L73).
 - [Contraction of the advantage under a common observation kernel](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/ThreeState/Basic.lean#L272-L281).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

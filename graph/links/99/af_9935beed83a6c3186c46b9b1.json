@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/numerical-linear-algebra/stationary-iterative-methods/gauss-seidel-iteration.md"}], "id": "af_9935beed83a6c3186c46b9b1", "object": [{"location": {"declaration": "Matrix.gaussSeidelStep"}}]}

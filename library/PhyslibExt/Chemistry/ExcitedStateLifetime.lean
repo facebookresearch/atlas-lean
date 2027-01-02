@@ -146,7 +146,7 @@ public theorem excitedStateLifetime_firstOrder
       simp only [one_div, neg_mul, mul_inv_cancel₀ hKne]
     rw [Chemistry.Kinetics.firstOrderSol, harg, Real.exp_neg, div_eq_mul_inv]
   · rw [← htime, hsol _ (by positivity)]
-    exact Chemistry.Kinetics.firstOrderSol_halfLife c0 K hK hc0
+    exact Chemistry.Kinetics.firstOrderSol_halfLife c0 K hK
   · intro t ht hhalf
     rw [← htime]
     exact Chemistry.Kinetics.firstOrderSol_halfLife_unique c0 K t hK hc0

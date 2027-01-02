@@ -23,6 +23,9 @@ The fiber cone collects the spaces $I^d/\mathfrak m I^d$ of an ideal in a Noethe
 - [Generators of a minimal reduction extend to intermediate ideals](generators-of-a-minimal-reduction.md)
 - [Every reduction contains a minimal reduction in a Noetherian local ring](existence.md)
 - [What happens when a reduction attains the generator bound](attaining-the-bound.md)
+- [Polynomiality when the number of algebra generators equals the Krull dimension](polynomial-on-generators.md)
+- [The image of multivariate polynomial evaluation](../../../../cluster-algebras/upper-and-lower-bounds-for-acyclic-cluster-algeb/image-of-polynomial-evaluation.md)
+- [The kernel of a map between quotient modules](quotient-map-kernel.md)
 
 ## The role of the residue field
 

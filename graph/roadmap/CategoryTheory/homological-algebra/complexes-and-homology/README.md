@@ -6,6 +6,7 @@ Chain and cochain complexes indexed by complex shapes, short complexes, homology
 - [Bicomplexes, total complexes and tensor products](bicomplexes-total-complexes-and-tensor-products/README.md)
 - [Cofree complexes, limits and colimits of complexes](cofree-complexes-and-limits-of-complexes/README.md)
 - [Short complexes and their homology](short-complexes-and-their-homology/README.md)
+- [Chain maps and morphisms of homological complexes](chain-maps-of-homological-complexes.md)
 - [Finite homology and Euler characteristics](finite-homology-and-euler-characteristics/README.md)
 - [Embeddings of shapes, extensions and truncations of complexes](embeddings-truncations-and-shapes/README.md)
 - [Chevalley–Eilenberg complexes](chevalley-eilenberg-complexes/README.md)
@@ -22,7 +23,9 @@ Chain and cochain complexes indexed by complex shapes, short complexes, homology
 
 
 - [Chain complexes](chain-complex.md)
+- [Subcomplex of a chain complex of modules](chain-subcomplex.md)
 - [Cochain complexes](cochain-complex.md)
+- [Homomorphisms induced on homology by chain maps are functorial](chain-map-induced-homology-functorial.md)
 - [Bar complexes and the homology of categories](bar-complexes-and-homology-of-categories/README.md)
 - [Complexes concentrated at one differential](complexes-concentrated-at-one-differential/README.md)
 - [Complexes supported in one degree](complexes-supported-in-one-degree/README.md)

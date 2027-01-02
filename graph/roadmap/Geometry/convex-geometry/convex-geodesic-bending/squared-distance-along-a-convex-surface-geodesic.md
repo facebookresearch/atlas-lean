@@ -18,11 +18,10 @@ Use one-sided derivatives at the ends. Neither strict convexity nor minimization
 ## Proof depends on
 
 - [Comparing the bending of sheets in one-sided contact](../../differential-geometry/curves-and-surfaces/surfaces-and-hypersurfaces/curvature-of-hypersurfaces/support-comparison.md)
+- [Hahn–Banach separation of an open convex set from a disjoint convex set](../../../Analysis/banach-spaces/duality-and-weak-topologies/hahn-banach-theorem/hahn-banach-separation.md): a supporting plane at a boundary point.
+- [Fermat's theorem at a local maximum](../../../Analysis/real-functions/differential-calculus/local-extrema-and-the-second-derivative-test/fermat-rule.md): this plane is the tangent plane.
+- [Strict second-derivative test, minimum version](../../../Analysis/real-functions/differential-calculus/local-extrema-and-the-second-derivative-test/is-strict-local-min-of-deriv-deriv-pos.md): the sign of the normal acceleration.
 - [Strict derivative of the squared norm](../../../Analysis/hilbert-spaces/derivatives-of-the-norm/has-strict-fderiv-at-norm-sq.md)
-
-## Expansion
-
-Identify the supporting plane at each smooth boundary point with its tangent plane. Track the sign change from the inward to the outward normal in $c''=-kN$, including zero acceleration. Separate the normal acceleration argument from the differentiation of $q$.
 
 ## Sources
 

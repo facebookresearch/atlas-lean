@@ -46,14 +46,16 @@ using the marking to identify the reduction with $q_0$.
   for the quotient on the $p$-divisible tower in the constant positive height case
 - [Eventual vanishing of the individual divided powers](../../../RingTheory/ideals-and-constructions/nilpotent/exists-dpow-eq-zero.md),
   for the bound on individual operations in the Hodge sequence
+- [Torsion exhaustion on nilpotent test algebras](torsion-exhaustion-on-nilpotent-test-algebras.md)
+- [Transporting marked lifts across a reduction square](transporting-marked-lifts-across-a-reduction-square.md)
+- [Kernels of quotient lifts with fixed source](kernels-of-quotient-lifts-with-fixed-source.md)
+- Zink's correspondence between nilpotent displays and formal $p$-divisible groups, compatible with reduction, including the realization of the torsion kernels by the associated tower.
+- Crystal comparison (Zink, Theorem 2.50): for the fixed display corresponding to $X_0$, use a comparison on the thickening compatible with reduction and identifying the display quotient of each lift with the group's Hodge quotient via the tangent identification.
+- Display deformation theorem (Zink, Theorem 2.53): marked display lifts are classified by lifts of the display quotient on the fixed display crystal value, with the product nilpotence hypothesis.
 
 ## Expansion
 
-Relate the formal group on nilpotent algebras to its tower of torsion groups, including the
-identification of tangent modules. Separate the comparison of the group's crystal with that of
-its nilpotent display (Zink, Theorem 2.50) from the classification of display deformations by
-lifted quotients (Theorem 2.53). The comparison must keep track of the Hodge quotient, not just
-the module.
+Check the scope of the display correspondence and both comparisons against the source, including the quotient convention. Use the product bound, not just the bound on individual divided powers. On square-zero tests the finite tangent inclusions stabilize, giving the Lie target. Choose the display of the special fibre once. Transport the markings through reduction and the lifted quotients through the fixed crystal comparison. Check that the resulting square commutes on every marked lift. No automorphism of the source depending on the lift is allowed.
 
 ## Sources
 

@@ -90,8 +90,9 @@ private def descendingScanResult (slice : SortSlice κ ν) (length equalTail : N
 set_option backward.privateInPublic true in
 set_option backward.privateInPublic.warn false in
 /-- Traced descending scan.  It probes `next < previous` first, then
-`previous < next`, and delegates every completed equality block to
-`reverseLastEqualTraced?`. -/
+`previous < next`, and delegates each equality block that is followed by a
+strictly smaller key to `reverseLastEqualTraced?`; a trailing block is left
+unreversed and reported in `equalTail`. -/
 def descendingScanTraced? :
     Nat → Bool → BoolComparator κ → SortSlice κ ν → Int → Nat → Nat → Nat →
       TraceResult (DescendingScanResult κ ν)

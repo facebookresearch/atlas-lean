@@ -1,6 +1,6 @@
 # Coefficient expansion of an algebraic branch with one dominant singularity
 
-Let $f$ be holomorphic near $0$ and satisfy $P(z,f(z))=0$ there for a nonzero polynomial $P\in\mathbb C[z,y]$, so that $f$ is an [algebraic holomorphic germ](algebraic-holomorphic-germ.md). Write $f_n=[z^n]f(z)$ for its [Taylor coefficients](../../../../../Analysis/complex-analysis/entire-functions/wiman-valiron-theory/wiman-taylor-coefficient.md) at $0$, and suppose that the Taylor series has radius of convergence $\rho$ with $0<\rho<\infty$ and exactly one [dominant singularity](../../rational-and-meromorphic-asymptotics/poles-and-periodicity/dominant-singularity.md) $\xi$ on $|z|=\rho$. Let $m$ be the branching type of $f$ at $\xi$, the denominator of the exponents in its [convergent Puiseux expansion](convergent-local-puiseux-expansion.md) there: $m=1$ if $\xi$ is a pole and $m\ge2$ otherwise.
+Let $f$ be holomorphic near $0$ and satisfy $P(z,f(z))=0$ there for a nonzero polynomial $P\in\mathbb C[z,y]$, so that $f$ is an [algebraic holomorphic germ](algebraic-holomorphic-germ.md). Write $f_n=[z^n]f(z)$ for its [Taylor coefficients](../../../../../Analysis/complex-analysis/entire-functions/wiman-valiron-theory/wiman-taylor-coefficient.md) at $0$, and suppose that the Taylor series has radius of convergence $\rho$ with $0<\rho<\infty$ and exactly one [dominant singularity](../../rational-and-meromorphic-asymptotics/poles-and-periodicity/dominant-singularity.md) $\xi$ on $|z|=\rho$. Let $m$ be the branching type of $f$ at $\xi$, the denominator of the exponents in its [convergent Puiseux expansion](newton-puiseux-expansion-at-an-algebraic-singularity.md) there: $m=1$ if $\xi$ is a pole and $m\ge2$ otherwise.
 
 **Theorem.** If $\xi$ is not a pole, there are an integer $k_0$ and complex numbers $d_k$ for $k\ge k_0$ such that the rescaled coefficients have the complete asymptotic expansion
 
@@ -21,7 +21,7 @@ If $\xi$ is a pole, the same holds with $m=1$ and $k_0<0$, and the expansion ter
 - [Algebraic holomorphic germs](algebraic-holomorphic-germ.md)
 - [Wiman Taylor coefficient](../../../../../Analysis/complex-analysis/entire-functions/wiman-valiron-theory/wiman-taylor-coefficient.md)
 - [Dominant singularities of a Taylor series](../../rational-and-meromorphic-asymptotics/poles-and-periodicity/dominant-singularity.md)
-- [Convergent Puiseux expansion of an algebraic branch](convergent-local-puiseux-expansion.md)
+- [Newton–Puiseux expansion at an algebraic singularity](newton-puiseux-expansion-at-an-algebraic-singularity.md)
 
 ## Proof depends on
 

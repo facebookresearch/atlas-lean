@@ -120,14 +120,8 @@ theorem HasType.instantiate {exn : Ty} {Γ : List Ty} {b s : Term} {A B : Ty}
 private theorem Step.not_value {e e' : Term} (h : Step e e') : ¬ e.Value := by
   intro hv
   cases h with
-  | beta => cases hv
-  | mul => cases hv
-  | ifzZero => cases hv
-  | ifzSucc => cases hv
-  | @propagate F _ _ _ _ => cases F <;> cases hv
-  | tryValue => cases hv
-  | tryRaise => cases hv
-  | @frame F _ _ _ _ => cases F <;> cases hv
+  | @propagate F | @frame F => cases F <;> cases hv
+  | _ => cases hv
 
 /-- A value of a function type is an abstraction. -/
 private theorem canonical_arr {exn : Ty} {Γ : List Ty} {v : Term} {A B : Ty} (hv : v.Value)
@@ -151,18 +145,13 @@ theorem Final.normal {e : Term} (h : Final e) : Relation.Normal Step e := by
   · exact Step.not_value hs hv
   · generalize ht : Term.raise v = t at hs
     cases hs with
-    | beta => cases ht
-    | mul => cases ht
-    | ifzZero => cases ht
-    | ifzSucc => cases ht
-    | @propagate F w _ _ _ =>
+    | @propagate F =>
       cases F <;> cases ht
       cases hv
-    | tryValue => cases ht
-    | tryRaise => cases ht
-    | @frame F e₁ e₂ _ hs' =>
+    | @frame F _ _ _ hs' =>
       cases F <;> cases ht
-      exact Step.not_value hs' hv
+      exact hs'.not_value hv
+    | _ => cases ht
 
 /-- **Progress.** Let `exn` be the exception type. A closed term of type `A` is final, that is a
 value or an uncaught exception `raise v` with `v` a value, or it takes a step. -/
@@ -226,76 +215,21 @@ theorem preservation {exn : Ty} {Γ : List Ty} {e e' : Term} {A : Ty} (h : HasTy
   | mul =>
     cases h
     exact .num
-  | ifzZero =>
-    cases h with
-    | ifz _ ht _ => exact ht
-  | ifzSucc =>
-    cases h with
-    | ifz _ _ he => exact he
+  | ifzZero | ifzSucc | tryValue => cases h; assumption
   | @propagate F v _ _ hh =>
     cases F with
-    | appL a =>
-      cases h with
-      | app hf _ =>
-        cases hf with
-        | raise hr => exact .raise hr
-    | appR f =>
-      cases h with
-      | app _ ha =>
-        cases ha with
-        | raise hr => exact .raise hr
-    | mulL b =>
-      cases h with
-      | mul ha _ =>
-        cases ha with
-        | raise hr => exact .raise hr
-    | mulR a =>
-      cases h with
-      | mul _ hb =>
-        cases hb with
-        | raise hr => exact .raise hr
-    | ifz t e =>
-      cases h with
-      | ifz hc _ _ =>
-        cases hc with
-        | raise hr => exact .raise hr
-    | raise =>
-      cases h with
-      | raise hr =>
-        cases hr with
-        | raise hr' => exact .raise hr'
     | tryWith h' => exact absurd rfl (hh h')
-  | tryValue _ =>
-    cases h with
-    | tryWith h₁ _ => exact h₁
+    | _ =>
+      cases h
+      cases ‹HasType exn Γ (.raise v) _› with
+      | raise hv => exact .raise hv
   | tryRaise _ =>
     cases h with
     | tryWith h₁ h₂ =>
       cases h₁ with
       | raise hr => exact h₂.instantiate hr
-  | @frame F e₁ e₂ _ _ ih =>
-    cases F with
-    | appL a =>
-      cases h with
-      | app hf ha => exact .app (ih hf) ha
-    | appR f =>
-      cases h with
-      | app hf ha => exact .app hf (ih ha)
-    | mulL b =>
-      cases h with
-      | mul ha hb => exact .mul (ih ha) hb
-    | mulR a =>
-      cases h with
-      | mul ha hb => exact .mul ha (ih hb)
-    | ifz t e =>
-      cases h with
-      | ifz hc ht he => exact .ifz (ih hc) ht he
-    | raise =>
-      cases h with
-      | raise hr => exact .raise (ih hr)
-    | tryWith h' =>
-      cases h with
-      | tryWith h₁ h₂ => exact .tryWith (ih h₁) h₂
+  | @frame F _ _ _ _ ih =>
+    cases F <;> cases h <;> constructor <;> first | assumption | exact ih ‹_›
 
 /-! ### Safety through the schema -/
 

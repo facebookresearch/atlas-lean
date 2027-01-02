@@ -22,7 +22,7 @@ import Mathlib.Logic.Equiv.Fin.Basic
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Push
 import Mathlib.Tactic.Ring
-import MathlibExt.Combinatorics.Enumerative.StirlingMatrices
+import MathlibExt.Combinatorics.Enumerative.StirlingDescPochhammer
 
 /-! # r-horse numbers via Stirling-weighted Fubini values
 
@@ -231,91 +231,20 @@ private theorem rHorse_sum_choose_stirlingSecond_rat (k m : ℕ) :
       (k : ℚ) ^ m := by
   exact_mod_cast rHorse_sum_choose_stirlingSecond k m
 
-private theorem rHorse_pow_eq_sum_stirlingSecond_descFactorial
-    (k m N : ℕ) (hmN : m ≤ N) :
-    k ^ m = ∑ i ∈ Finset.range (N + 1),
-      Nat.stirlingSecond m i * k.descFactorial i := by
-  rw [Nat.pow_eq_sum_stirlingSecond_mul_descFactorial]
-  exact (rHorse_sum_range_stirlingSecond_extend m N hmN k.descFactorial).symm
-
-private theorem rHorse_pow_eq_sum_stirlingSecond_descFactorial_rat
-    (k m N : ℕ) (hmN : m ≤ N) :
-    (k : ℚ) ^ m = ∑ i ∈ Finset.range (N + 1),
-      (Nat.stirlingSecond m i : ℚ) * (k.descFactorial i : ℚ) := by
-  exact_mod_cast rHorse_pow_eq_sum_stirlingSecond_descFactorial k m N hmN
-
-private theorem rHorse_signedStirling_orthogonal_rat (r i : ℕ) :
-    (∑ m ∈ Finset.range (r + 1),
-      (signedStirlingFirst r m : ℚ) * (Nat.stirlingSecond m i : ℚ)) =
-      if r = i then 1 else 0 := by
-  exact_mod_cast sum_signedStirlingFirst_mul_stirlingSecond r i
-
-private theorem rHorse_signedStirling_power (r k : ℕ) :
-    (∑ m ∈ Finset.range (r + 1),
-      (signedStirlingFirst r m : ℚ) * (k : ℚ) ^ m) =
-      (k.descFactorial r : ℚ) := by
-  calc
-    (∑ m ∈ Finset.range (r + 1),
-        (signedStirlingFirst r m : ℚ) * (k : ℚ) ^ m) =
-        ∑ m ∈ Finset.range (r + 1), (signedStirlingFirst r m : ℚ) *
-          ∑ i ∈ Finset.range (r + 1),
-            (Nat.stirlingSecond m i : ℚ) * (k.descFactorial i : ℚ) := by
-      apply Finset.sum_congr rfl
-      intro m hm
-      rw [Finset.mem_range] at hm
-      rw [rHorse_pow_eq_sum_stirlingSecond_descFactorial_rat k m r (by omega)]
-    _ = ∑ i ∈ Finset.range (r + 1),
-          (∑ m ∈ Finset.range (r + 1),
-            (signedStirlingFirst r m : ℚ) * (Nat.stirlingSecond m i : ℚ)) *
-              (k.descFactorial i : ℚ) := by
-      simp_rw [Finset.mul_sum]
-      simp_rw [Finset.sum_mul]
-      rw [Finset.sum_comm]
-      apply Finset.sum_congr rfl
-      intro i _
-      apply Finset.sum_congr rfl
-      intro m _
-      ring
-    _ = ∑ i ∈ Finset.range (r + 1),
-          (if r = i then 1 else 0) * (k.descFactorial i : ℚ) := by
-      apply Finset.sum_congr rfl
-      intro i _
-      rw [rHorse_signedStirling_orthogonal_rat]
-    _ = (k.descFactorial r : ℚ) := by simp
-
-private theorem rHorse_signedStirlingFirst_cast (r m : ℕ) :
-    (signedStirlingFirst r m : ℚ) =
-      (-1 : ℚ) ^ (r - m) * (Nat.stirlingFirst r m : ℚ) := by
-  rw [signedStirlingFirst_apply]
-  push_cast
-  rfl
-
 private theorem rHorse_falling_stirling (r k : ℕ) :
     (∑ j ∈ Finset.range (r + 1),
       (-1 : ℚ) ^ j * (Nat.stirlingFirst r (r - j) : ℚ) *
         (k : ℚ) ^ (r - j)) = (k.descFactorial r : ℚ) := by
-  calc
-    (∑ j ∈ Finset.range (r + 1),
-        (-1 : ℚ) ^ j * (Nat.stirlingFirst r (r - j) : ℚ) *
-          (k : ℚ) ^ (r - j)) =
-        ∑ j ∈ Finset.range (r + 1),
-          (-1 : ℚ) ^ (r - (r - j)) * (Nat.stirlingFirst r (r - j) : ℚ) *
-            (k : ℚ) ^ (r - j) := by
-      apply Finset.sum_congr rfl
-      intro j hj
-      rw [Finset.mem_range] at hj
-      have hsub : r - (r - j) = j := by omega
-      rw [hsub]
-    _ = ∑ m ∈ Finset.range (r + 1),
-          (-1 : ℚ) ^ (r - m) * (Nat.stirlingFirst r m : ℚ) * (k : ℚ) ^ m :=
-      Finset.sum_flip
-        (fun m => (-1 : ℚ) ^ (r - m) * (Nat.stirlingFirst r m : ℚ) * (k : ℚ) ^ m)
-    _ = ∑ m ∈ Finset.range (r + 1),
-          (signedStirlingFirst r m : ℚ) * (k : ℚ) ^ m := by
-      apply Finset.sum_congr rfl
-      intro m _
-      rw [rHorse_signedStirlingFirst_cast]
-    _ = (k.descFactorial r : ℚ) := rHorse_signedStirling_power r k
+  have h := congrArg (Polynomial.eval (k : ℤ)) (descPochhammer_eq_sum_signedStirlingFirst r)
+  simp only [descPochhammer_eval_eq_descFactorial, Polynomial.eval_finsetSum,
+    Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X] at h
+  rw [← Finset.sum_flip] at h
+  rw [← Int.cast_natCast (k.descFactorial r), h, Int.cast_sum]
+  apply Finset.sum_congr rfl
+  intro j hj
+  rw [signedStirlingFirst_apply, Nat.sub_sub_self (Finset.mem_range_succ_iff.mp hj)]
+  push_cast
+  rfl
 
 private theorem rHorse_shifted_falling_stirling {n r : ℕ} (hrn : r ≤ n) (k : ℕ) :
     (∑ j ∈ Finset.range (r + 1),

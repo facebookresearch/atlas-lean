@@ -19,12 +19,12 @@ open MetaMathlibExt
 -- `d = 2`, with the solution `1² - 2 · 1² = -1`: every `f_n` is odd and coprime to `g_n`.
 example (n : ℕ) (hn : 0 < n) :
     Int.gcd 2 (negPellF 2 n) = 1 ∧ Int.gcd (negPellF 2 n) (negPellG 2 n) = 1 :=
-  negPell_gcd_eq_one 2 (by norm_num) ⟨1, 1, by norm_num⟩ n hn
+  negPell_gcd_eq_one 2 ⟨1, 1, by norm_num⟩ n
 
 -- `d = 5`, with the solution `2² - 5 · 1² = -1`: no `f_n` is divisible by `5`.
 example (n : ℕ) (hn : 0 < n) : ¬(5 : ℤ) ∣ negPellF 5 n := by
   intro h
-  have h1 := (negPell_gcd_eq_one 5 (by norm_num) ⟨2, 1, by norm_num⟩ n hn).1
+  have h1 := (negPell_gcd_eq_one 5 ⟨2, 1, by norm_num⟩ n).1
   have h5 : ((5 : ℕ) : ℤ) ∣ ((Int.gcd ((5 : ℕ) : ℤ) (negPellF 5 n) : ℕ) : ℤ) :=
     Int.dvd_coe_gcd (by exact_mod_cast dvd_rfl) (by exact_mod_cast h)
   rw [h1] at h5
@@ -32,7 +32,7 @@ example (n : ℕ) (hn : 0 < n) : ¬(5 : ℤ) ∣ negPellF 5 n := by
 
 -- `d = 10`, with the solution `3² - 10 · 1² = -1`, read off from an arbitrary integral solution.
 example : Int.gcd (negPellF 10 3) (negPellG 10 3) = 1 :=
-  (negPell_gcd_eq_one 10 (by norm_num) ⟨-3, -1, by norm_num⟩ 3 (by norm_num)).2
+  (negPell_gcd_eq_one 10 ⟨-3, -1, by norm_num⟩ 3).2
 
 #print axioms negPell_gcd_eq_one
 

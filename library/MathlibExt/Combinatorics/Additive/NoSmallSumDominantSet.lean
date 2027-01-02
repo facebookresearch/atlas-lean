@@ -259,28 +259,6 @@ private theorem nssd_five_ae_eq_two_b_bd_ne_two_c (a b c d e : ℤ) (hab : a < b
           * e] [b - a, c - a, d - a, e - a, c - b, d - b, d - c]
   solve_sumset_certificate
 
-private theorem nssd_five_ae_eq_two_d_ac_eq_two_b (a b c d e : ℤ) (_hab : a < b) (hbc : b < c)
-    (hcd : c < d) (hde : d < e)
-    (h8 : a + e = 2 * d)
-    (ha : a + c = 2 * b)
-    : (({a, b, c, d, e} : Finset ℤ) + {a, b, c, d, e}).card ≤
-        (({a, b, c, d, e} : Finset ℤ) - {a, b, c, d, e}).card := by
-  apply card_add_le_card_sub_of_certificate _
-      [2 * a, a + b, a + d, 2 * b, b + c, b + d, b + e, 2 * c, c + d, c + e, 2 * d, d + e, 2 * e]
-          [b - a, c - a, d - a, e - a, e - b, e - c]
-  solve_sumset_certificate
-
-private theorem nssd_five_ae_eq_two_d_ac_ne_two_b (a b c d e : ℤ) (hab : a < b) (hbc : b < c)
-    (hcd : c < d) (hde : d < e)
-    (h8 : a + e = 2 * d)
-    (ha : a + c ≠ 2 * b)
-    : (({a, b, c, d, e} : Finset ℤ) + {a, b, c, d, e}).card ≤
-        (({a, b, c, d, e} : Finset ℤ) - {a, b, c, d, e}).card := by
-  apply card_add_le_card_sub_of_certificate _
-      [2 * a, a + b, a + c, a + d, 2 * b, b + c, b + d, b + e, 2 * c, c + d, c + e, 2 * d, d + e, 2
-          * e] [b - a, c - a, d - a, e - a, c - b, e - b, e - c]
-  solve_sumset_certificate
-
 private theorem nssd_five_ae_eq_two_c_ad_eq_bc (a b c d e : ℤ) (hab : a < b) (hbc : b < c)
     (hcd : c < d) (_hde : d < e)
     (h9 : a + e = 2 * c)
@@ -366,68 +344,6 @@ private theorem nssd_five_ae_eq_bc_rest (a b c d e : ℤ) (hab : a < b) (hbc : b
   apply card_add_le_card_sub_of_certificate _
       [2 * a, a + b, a + c, a + d, 2 * b, b + c, b + d, b + e, 2 * c, c + d, c + e, 2 * d, d + e, 2
           * e] [b - a, c - a, d - a, e - a, c - b, d - b, d - c]
-  solve_sumset_certificate
-
-private theorem nssd_five_ae_eq_cd_ac_two_b_ad_bc (a b c d e : ℤ) (_hab : a < b) (hbc : b < c)
-    (_hcd : c < d) (hde : d < e)
-    (h11 : a + e = c + d)
-    (h1 : a + c = 2 * b)
-    (h2 : a + d = b + c)
-    : (({a, b, c, d, e} : Finset ℤ) + {a, b, c, d, e}).card ≤
-        (({a, b, c, d, e} : Finset ℤ) - {a, b, c, d, e}).card := by
-  apply card_add_le_card_sub_of_certificate _
-      [2 * a, a + b, 2 * b, b + c, 2 * c, c + d, c + e, 2 * d, d + e, 2 * e]
-          [b - a, c - a, d - a, e - a, e - b]
-  solve_sumset_certificate
-
-private theorem nssd_five_ae_eq_cd_ac_two_b_ad_ne (a b c d e : ℤ) (_hab : a < b) (hbc : b < c)
-    (hcd : c < d) (hde : d < e)
-    (h11 : a + e = c + d)
-    (h1 : a + c = 2 * b)
-    (hn2 : a + d ≠ b + c)
-    : (({a, b, c, d, e} : Finset ℤ) + {a, b, c, d, e}).card ≤
-        (({a, b, c, d, e} : Finset ℤ) - {a, b, c, d, e}).card := by
-  apply card_add_le_card_sub_of_certificate _
-      [2 * a, a + b, a + d, 2 * b, b + c, b + d, b + e, 2 * c, c + d, c + e, 2 * d, d + e, 2 * e]
-          [b - a, c - a, d - a, e - a, d - b, e - b]
-  solve_sumset_certificate
-
-private theorem nssd_five_ae_eq_cd_ac_ne_ad_two_b (a b c d e : ℤ) (hab : a < b) (hbc : b < c)
-    (hcd : c < d) (hde : d < e)
-    (h11 : a + e = c + d)
-    (_hn1 : a + c ≠ 2 * b)
-    (h3 : a + d = 2 * b)
-    : (({a, b, c, d, e} : Finset ℤ) + {a, b, c, d, e}).card ≤
-        (({a, b, c, d, e} : Finset ℤ) - {a, b, c, d, e}).card := by
-  apply card_add_le_card_sub_of_certificate _
-      [2 * a, a + b, a + c, 2 * b, b + c, b + d, b + e, 2 * c, c + d, c + e, 2 * d, d + e, 2 * e]
-          [b - a, c - a, d - a, e - a, c - b, e - b]
-  solve_sumset_certificate
-
-private theorem nssd_five_ae_eq_cd_ac_ne_ad_ne_ad_bc (a b c d e : ℤ) (hab : a < b) (hbc : b < c)
-    (hcd : c < d) (hde : d < e)
-    (h11 : a + e = c + d)
-    (hn1 : a + c ≠ 2 * b)
-    (hn3 : a + d ≠ 2 * b)
-    (h4 : a + d = b + c)
-    : (({a, b, c, d, e} : Finset ℤ) + {a, b, c, d, e}).card ≤
-        (({a, b, c, d, e} : Finset ℤ) - {a, b, c, d, e}).card := by
-  apply card_add_le_card_sub_of_certificate _
-      [2 * a, a + b, a + c, 2 * b, b + c, b + d, 2 * c, c + d, c + e, 2 * d, d + e, 2 * e]
-          [b - a, c - a, d - a, e - a, c - b, e - b]
-  solve_sumset_certificate
-
-private theorem nssd_five_ae_eq_cd_rest (a b c d e : ℤ) (hab : a < b) (hbc : b < c) (hcd : c < d)
-    (hde : d < e)
-    (h11 : a + e = c + d)
-    (hn1 : a + c ≠ 2 * b)
-    (hn3 : a + d ≠ 2 * b)
-    (hn4 : a + d ≠ b + c)
-    : (({a, b, c, d, e} : Finset ℤ) + {a, b, c, d, e}).card ≤
-        (({a, b, c, d, e} : Finset ℤ) - {a, b, c, d, e}).card := by
-  apply card_add_le_card_sub_of_certificate _
-      [2 * a, a + b, a + c, a + d, 2 * b, b + c, b + d, b + e, 2 * c, c + d, c + e, 2 * d, d + e, 2
-          * e] [b - a, c - a, d - a, e - a, c - b, d - b, e - b]
   solve_sumset_certificate
 
 private theorem nssd_five_ae_eq_bd_ac_two_b_ad_two_c (a b c d e : ℤ) (_hab : a < b) (_hbc : b < c)
@@ -537,13 +453,25 @@ private theorem nssd_five_ae_eq_two_b (a b c d e : ℤ) (hab : a < b) (hbc : b <
   · exact nssd_five_ae_eq_two_b_bd_eq_two_c a b c d e hab hbc hcd hde h7 hb
   · exact nssd_five_ae_eq_two_b_bd_ne_two_c a b c d e hab hbc hcd hde h7 hb
 
+/-- Reflection `x ↦ -x` preserves the cardinalities of the sumset and the difference set, so the
+bound for the increasing list `-e, -d, -c, -b, -a` gives it for `a, b, c, d, e`. -/
+private theorem nssd_five_of_reflection (a b c d e : ℤ)
+    (h : (({-e, -d, -c, -b, -a} : Finset ℤ) + {-e, -d, -c, -b, -a}).card ≤
+        (({-e, -d, -c, -b, -a} : Finset ℤ) - {-e, -d, -c, -b, -a}).card) :
+    (({a, b, c, d, e} : Finset ℤ) + {a, b, c, d, e}).card ≤
+        (({a, b, c, d, e} : Finset ℤ) - {a, b, c, d, e}).card := by
+  have hneg : ({-e, -d, -c, -b, -a} : Finset ℤ) = -{a, b, c, d, e} := by
+    ext x
+    simp only [Finset.mem_neg', Finset.mem_insert, Finset.mem_singleton]
+    omega
+  rwa [hneg, ← neg_add, neg_sub_neg, Finset.card_neg] at h
+
 private theorem nssd_five_ae_eq_two_d (a b c d e : ℤ) (hab : a < b) (hbc : b < c) (hcd : c < d)
     (hde : d < e)
     (h8 : a + e = 2 * d) : (({a, b, c, d, e} : Finset ℤ) + {a, b, c, d, e}).card ≤
         (({a, b, c, d, e} : Finset ℤ) - {a, b, c, d, e}).card := by
-  by_cases ha : a + c = 2 * b
-  · exact nssd_five_ae_eq_two_d_ac_eq_two_b a b c d e hab hbc hcd hde h8 ha
-  · exact nssd_five_ae_eq_two_d_ac_ne_two_b a b c d e hab hbc hcd hde h8 ha
+  apply nssd_five_of_reflection
+  apply nssd_five_ae_eq_two_b <;> omega
 
 private theorem nssd_five_ae_eq_two_c (a b c d e : ℤ) (hab : a < b) (hbc : b < c) (hcd : c < d)
     (hde : d < e)
@@ -572,15 +500,8 @@ private theorem nssd_five_ae_eq_cd (a b c d e : ℤ) (hab : a < b) (hbc : b < c)
     (hde : d < e)
     (h11 : a + e = c + d) : (({a, b, c, d, e} : Finset ℤ) + {a, b, c, d, e}).card ≤
         (({a, b, c, d, e} : Finset ℤ) - {a, b, c, d, e}).card := by
-  by_cases h1 : a + c = 2 * b
-  · by_cases h2 : a + d = b + c
-    · exact nssd_five_ae_eq_cd_ac_two_b_ad_bc a b c d e hab hbc hcd hde h11 h1 h2
-    · exact nssd_five_ae_eq_cd_ac_two_b_ad_ne a b c d e hab hbc hcd hde h11 h1 h2
-  · by_cases h3 : a + d = 2 * b
-    · exact nssd_five_ae_eq_cd_ac_ne_ad_two_b a b c d e hab hbc hcd hde h11 h1 h3
-    · by_cases h4 : a + d = b + c
-      · exact nssd_five_ae_eq_cd_ac_ne_ad_ne_ad_bc a b c d e hab hbc hcd hde h11 h1 h3 h4
-      · exact nssd_five_ae_eq_cd_rest a b c d e hab hbc hcd hde h11 h1 h3 h4
+  apply nssd_five_of_reflection
+  apply nssd_five_ae_eq_bc <;> omega
 
 private theorem nssd_five_ae_eq_bd_of_two_b (a b c d e : ℤ) (hab : a < b) (hbc : b < c)
     (hcd : c < d) (hde : d < e)

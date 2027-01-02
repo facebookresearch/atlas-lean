@@ -78,24 +78,69 @@ namespace Cslib.Bioinformatics.RNA.GammaCentroid
 
 variable {B : Type*} (pair : B → B → Prop) (m : ℕ) (s : List B)
 
--- The binary vector of a set `P` of pairs over the ordered pairs `(i, j)` of positions of `s`:
--- coordinate `(i, j)` is `1` exactly when `(i, j) ∈ P`.
+/-- **Binary vector of a set of pairs.** For a sequence $s$ and a set $P$ of pairs of natural
+numbers, the binary vector of $P$ is indexed by the ordered pairs $(i, j)$ of positions of $s$ and
+is $1$ exactly at the pairs $(i, j)$ that lie in $P$.
+
+Source: as stated on the repository page `threshold-structure-is-gamma-centroid-es.md` in the
+folder `mccaskill-partition-function-for-rna-folding/` of
+`graph/roadmap/Biology/bioinformatics/rna-secondary-structure/`, which credits M. Hamada,
+H. Kiryu, W. Iwasaki and K. Asai, *Generalized centroid estimators in bioinformatics*, PLoS ONE 6
+(2011), e16450 (Appendix, "Secondary structure prediction of an RNA sequence (Problem 2)",
+Property 6, from Corollary 1; the uniqueness clause is derived on the page), and gives no full
+reference for it (not read; unverified). -/
 def toVector (P : Finset (ℕ × ℕ)) : Fin s.length × Fin s.length → Bool :=
   fun q => decide ((q.1.val, q.2.val) ∈ P)
 
--- The binary vectors of the secondary structures of `s`.
+/-- **Vectors of the secondary structures.** For a relation saying which bases can pair, a minimum
+hairpin size $m$ and a sequence $s$, this is the set of the binary vectors, over the ordered pairs
+of positions of $s$, of the secondary structures of $s$.
+
+Source: as stated on the repository page `threshold-structure-is-gamma-centroid-es.md` in the
+folder `mccaskill-partition-function-for-rna-folding/` of
+`graph/roadmap/Biology/bioinformatics/rna-secondary-structure/`, which credits M. Hamada,
+H. Kiryu, W. Iwasaki and K. Asai, *Generalized centroid estimators in bioinformatics*, PLoS ONE 6
+(2011), e16450 (Appendix, "Secondary structure prediction of an RNA sequence (Problem 2)",
+Property 6, from Corollary 1; the uniqueness clause is derived on the page), and gives no full
+reference for it (not read; unverified). -/
 def structureVectors : Set (Fin s.length × Fin s.length → Bool) :=
   {y | ∃ P ∈ structures pair m s, toVector s P = y}
 
 variable {pair m s}
 
--- The posterior on binary vectors of a structure ensemble `E`: a binary vector gets the
--- probability of the structures of `E` it represents.
+/-- **Posterior on binary vectors of a structure ensemble.** For a structure ensemble $E$ of a
+sequence $s$, with weights $w(P)$ on the secondary structures $P$ of its support and total weight
+$Z = \sum_P w(P)$, a binary vector $y$ over the ordered pairs of positions of $s$ gets the weight
+$\pi(y) = (\sum_{P : \text{the vector of } P \text{ is } y} w(P)) / Z$, the probability of the
+structures of $E$ that $y$ represents, with $x / 0$ read as $0$.
+
+Source: as stated on the repository page `marginal-structure-posterior.md` in the folder
+`mccaskill-partition-function-for-rna-folding/` of
+`graph/roadmap/Biology/bioinformatics/rna-secondary-structure/`, which credits M. Hamada,
+H. Kiryu, W. Iwasaki and K. Asai, *Generalized centroid estimators in bioinformatics*, PLoS ONE 6
+(2011), e16450 (Eq. (7) and Appendix, "Secondary structure prediction of an RNA sequence
+(Problem 2)" (the marginalized probability is the base-pairing probability)), and gives no full
+reference for it (not read; unverified). -/
 noncomputable def structurePosterior (E : Ensemble pair m s ℝ)
     (y : Fin s.length × Fin s.length → Bool) : ℝ :=
   E.prob fun P => toVector s P = y
 
--- The ordered pairs of positions of `s` whose base-pair probability in `E` exceeds `t`.
+/-- **Threshold structure.** For a structure ensemble $E$ of a sequence $s$, with weights $w(P)$
+on the secondary structures $P$ of its support and total weight $Z = \sum_P w(P)$, and a real
+number $t$, the threshold structure is the set of the ordered pairs $(i, j)$ of positions of $s$
+whose base-pair probability $(\sum_{P \ni (i, j)} w(P)) / Z$ is greater than $t$, with $x / 0$
+read as $0$.
+
+Allowing any real $t$ is introduced here; the page takes $t = 1 / (\gamma + 1)$ with
+$0 \le \gamma \le 1$.
+
+Source: as stated on the repository page `threshold-structure-is-gamma-centroid-es.md` in the
+folder `mccaskill-partition-function-for-rna-folding/` of
+`graph/roadmap/Biology/bioinformatics/rna-secondary-structure/`, which credits M. Hamada,
+H. Kiryu, W. Iwasaki and K. Asai, *Generalized centroid estimators in bioinformatics*, PLoS ONE 6
+(2011), e16450 (Appendix, "Secondary structure prediction of an RNA sequence (Problem 2)",
+Property 6, from Corollary 1; the uniqueness clause is derived on the page), and gives no full
+reference for it (not read; unverified). -/
 noncomputable def thresholdStructure (E : Ensemble pair m s ℝ) (t : ℝ) : Finset (ℕ × ℕ) :=
   {q ∈ range s.length ×ˢ range s.length | t < E.pairProb q}
 

@@ -124,7 +124,7 @@ example : HasDerivAt (moistureTrajectory 1 3 3 2 3) (-6) 0 := by
 example : ContinuousAt (deriv (moistureTrajectory 1 3 7 (3 * 4 / 6) 1)) 2 := by
   have h := two_regime_drying_with_equilibrium_floor
     (Xeq := 1) (Xc := 3) (X0 := 7) (ms := 6) (A := 3) (Nc := 4) (kd := 1)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   have hmatch := (h.2.2.2.1 (by norm_num)).2.2.2.2.2.2
   have hc : (3 : ℝ) * 4 / 6 = 2 := by norm_num
   have htc : ((7 : ℝ) - 3) / (3 * 4 / 6) = 2 := by norm_num
@@ -136,8 +136,7 @@ example : ¬ DifferentiableAt ℝ (moistureTrajectory 1 3 7 (3 * 4 / 6) 2) 2 ∧
     ¬ ContinuousAt (deriv (moistureTrajectory 1 3 7 (3 * 4 / 6) 2)) 2 := by
   have h := two_regime_drying_with_equilibrium_floor
     (Xeq := 1) (Xc := 3) (X0 := 7) (ms := 6) (A := 3) (Nc := 4) (kd := 2)
-    (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   have hswitch := h.2.2.2.1 (by norm_num)
   have hdiff := hswitch.2.2.2.2.2.1
   have hcont := hswitch.2.2.2.2.2.2
@@ -150,8 +149,7 @@ example : ¬ DifferentiableAt ℝ (moistureTrajectory 1 3 7 (3 * 4 / 6) 2) 2 ∧
 example : HasDerivAt (moistureTrajectory 1 3 3 (3 * 4 / 6) 3) (-6) 0 := by
   have h := two_regime_drying_with_equilibrium_floor
     (Xeq := 1) (Xc := 3) (X0 := 3) (ms := 6) (A := 3) (Nc := 4) (kd := 3)
-    (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   have hderiv := (h.2.2.2.2 (by norm_num)).1 0
   have hzero : moistureTrajectory 1 3 3 (3 * 4 / 6) 3 0 = 3 := h.1
   have hslope : (-3 : ℝ) * (3 - 1) = -6 := by norm_num

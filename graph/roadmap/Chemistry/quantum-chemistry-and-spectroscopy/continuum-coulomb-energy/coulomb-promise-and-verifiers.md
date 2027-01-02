@@ -23,3 +23,4 @@ Identify the continuum Sobolev form and prove integrability at the Coulomb diago
 
 - OpenAI, [Encoded computation and verifier definitions](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ContinuumCoulombHardness.lean#L12-L337) and [formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/275.md).
 - OpenAI, [Encoded outputs and energy promise definitions](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ContinuumCoulombHardness.lean#L339-L544).
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

@@ -34,6 +34,21 @@ universe u v
 
 variable {kappa : Type u} {nu : Type v}
 
+private theorem add_ofNat_succ (start : Int) (i : Nat) :
+    start + Int.ofNat i.succ = start + 1 + Int.ofNat i := by
+  simp only [Int.ofNat_eq_natCast]
+  omega
+
+private theorem read_eq_outside_adjacent {ι : Type} [inst : Preorder ι] {α : Type*}
+    {lo mid hi : ι} {before step after : ι → α}
+    (hleft : ∀ i, i < lo ∨ mid ≤ i → step i = before i)
+    (hright : ∀ i, i < mid ∨ hi ≤ i → after i = step i)
+    (hlo : lo ≤ mid) (hhi : mid ≤ hi) :
+    ∀ i, i < lo ∨ hi ≤ i → after i = before i := by
+  intro i hiOutside
+  exact (hright i (hiOutside.imp_left fun h => h.trans_le hlo)).trans
+    (hleft i (hiOutside.imp_right fun h => hhi.trans h))
+
 namespace SortSlice
 
 /-- Exact snapshot semantics for copying a half-open signed range. -/
@@ -48,6 +63,22 @@ def ReadFrame (before after : SortSlice kappa nu)
   before.entries.size = after.entries.size ∧
     ∀ index, index < dst ∨ dst + Int.ofNat count ≤ index →
       after.read? index = before.read? index
+
+private theorem ReadFrame.refl (slice : SortSlice kappa nu) (dst : Int) (count : Nat) :
+    ReadFrame slice slice dst count :=
+  ⟨rfl, fun _ _ => rfl⟩
+
+private theorem ReadFrame.symm {before after : SortSlice kappa nu} {dst : Int} {count : Nat}
+    (h : ReadFrame before after dst count) : ReadFrame after before dst count :=
+  ⟨h.1.symm, fun i hi => (h.2 i hi).symm⟩
+
+private theorem ReadFrame.append {before step after : SortSlice kappa nu}
+    {dst : Int} {m n : Nat} (hleft : ReadFrame before step dst m)
+    (hright : ReadFrame step after (dst + Int.ofNat m) n) :
+    ReadFrame before after dst (m + n) := by
+  refine ⟨hleft.1.trans hright.1, ?_⟩
+  rw [Int.ofNat_eq_natCast, Nat.cast_add, ← add_assoc]
+  exact read_eq_outside_adjacent hleft.2 hright.2 (by simp) (by simp)
 
 /-- A successful write exposes its complete array update and its implied
 bounds facts. -/
@@ -108,6 +139,19 @@ theorem write_readFrame_of_eq_some (slice updated : SortSlice kappa nu)
   intro heq
   subst other
   rcases houtside with hbefore | hafter <;> simp at *
+
+private theorem read_write_spec {α : Type (max u v)} {slice : SortSlice kappa nu} {dst : Int}
+    {source : Option (SortSliceEntry kappa nu)} {next : SortSlice kappa nu → Option α}
+    {result : α} (hcopy : (do
+      let entry ← source
+      let updated ← slice.write? dst entry
+      next updated) = some result) :
+    ∃ updated : SortSlice kappa nu, updated.read? dst = source ∧
+      ReadFrame slice updated dst 1 ∧ next updated = some result := by
+  rcases Option.bind_eq_some_iff.mp hcopy with ⟨entry, hread, hcopy⟩
+  rcases Option.bind_eq_some_iff.mp hcopy with ⟨updated, hwrite, hnext⟩
+  exact ⟨updated, (write_read_self_of_eq_some slice updated dst entry hwrite).trans hread.symm,
+    write_readFrame_of_eq_some slice updated dst entry hwrite, hnext⟩
 
 /-- A successful single-cell shared-store copy reads from the input snapshot. -/
 theorem copy_read_destination_of_eq_some (slice updated : SortSlice kappa nu)
@@ -171,26 +215,27 @@ theorem ReadFrame.equalOutsideRange_ofNat
     simpa only [read?_ofNat] using hread.symm
   · rw [if_neg hoffset, if_neg hoffset]
 
+-- Clipping a negative start to zero still covers every affected nonnegative index.
+private theorem ReadFrame.equalOutsideRange_toNat
+    {before after : SortSlice kappa nu} {dst : Int} {count : Nat}
+    (hframe : ReadFrame before after dst count) :
+    EqualOutsideRange before after dst.toNat count := by
+  apply ReadFrame.equalOutsideRange_ofNat
+  refine ⟨hframe.1, ?_⟩
+  intro index houtside
+  by_cases hindex : 0 ≤ index
+  · apply hframe.2
+    simp only [Int.ofNat_eq_natCast] at houtside ⊢
+    omega
+  · simp [read?, hindex]
+
 /-- Natural-indexed external frame for a successful whole-entry write. -/
 theorem write_equalOutsideRange_of_eq_some
     (slice updated : SortSlice kappa nu) (index : Int)
     (entry : SortSliceEntry kappa nu)
     (hwrite : slice.write? index entry = some updated) :
     EqualOutsideRange slice updated index.toNat 1 := by
-  have hindex := (write_eq_some_spec slice updated index entry hwrite).1
-  have hcast : Int.ofNat index.toNat = index := Int.toNat_of_nonneg hindex
-  have hframe := write_readFrame_of_eq_some slice updated index entry hwrite
-  rw [← hcast] at hframe
-  exact hframe.equalOutsideRange_ofNat
-
-private theorem copy_dst_nonnegative_of_eq_some
-    (slice updated : SortSlice kappa nu) (dst src : Int)
-    (hcopy : slice.copy? dst src = some updated) : 0 ≤ dst := by
-  simp only [copy?, copyFrom?, bind, Option.bind] at hcopy
-  split at hcopy
-  · simp at hcopy
-  · rename_i entry hread
-    exact (write_eq_some_spec slice updated dst entry hcopy).1
+  exact (write_readFrame_of_eq_some slice updated index entry hwrite).equalOutsideRange_toNat
 
 /-- Natural-indexed external frame for a successful one-cell shared-store
 copy. -/
@@ -198,11 +243,7 @@ theorem copy_equalOutsideRange_of_eq_some
     (slice updated : SortSlice kappa nu) (dst src : Int)
     (hcopy : slice.copy? dst src = some updated) :
     EqualOutsideRange slice updated dst.toNat 1 := by
-  have hdst := copy_dst_nonnegative_of_eq_some slice updated dst src hcopy
-  have hcast : Int.ofNat dst.toNat = dst := Int.toNat_of_nonneg hdst
-  have hframe := copy_readFrame_of_eq_some slice updated dst src hcopy
-  rw [← hcast] at hframe
-  exact hframe.equalOutsideRange_ofNat
+  exact (copy_readFrame_of_eq_some slice updated dst src hcopy).equalOutsideRange_toNat
 
 private theorem memmoveForward_correct
     (count : Nat) (slice updated : SortSlice kappa nu) (dst src : Int)
@@ -215,11 +256,7 @@ private theorem memmoveForward_correct
       simp only [memmoveForward?] at hresult
       injection hresult with hresult
       subst updated
-      refine ⟨?_, ⟨rfl, ?_⟩⟩
-      · intro i hi
-        omega
-      · intro index _houtside
-        rfl
+      exact ⟨by simp [CopiesRange], ReadFrame.refl slice dst 0⟩
   | succ count ih =>
       rw [memmoveForward?] at hresult
       rcases Option.bind_eq_some_iff.mp hresult with
@@ -242,36 +279,9 @@ private theorem memmoveForward_correct
               (src + 1 + Int.ofNat i) hhead (by
                 simp only [Int.ofNat_eq_natCast]
                 omega)
-            calc
-              updated.read? (dst + Int.ofNat (Nat.succ i)) =
-                  updated.read? (dst + 1 + Int.ofNat i) := by
-                    congr 1
-                    simp only [Int.ofNat_eq_natCast]
-                    omega
-              _ = afterHead.read? (src + 1 + Int.ofNat i) := hcopied
-              _ = slice.read? (src + 1 + Int.ofNat i) := hpreserved
-              _ = slice.read? (src + Int.ofNat (Nat.succ i)) := by
-                    congr 1
-                    simp only [Int.ofNat_eq_natCast]
-                    omega
-      · refine ⟨hheadFrame.1.trans htailFrame.1, ?_⟩
-        intro index houtside
-        have htailOutside :
-            index < dst + 1 ∨
-              (dst + 1) + Int.ofNat count ≤ index := by
-          rcases houtside with hbefore | hafter
-          · exact Or.inl (by omega)
-          · exact Or.inr (by
-              simp only [Int.ofNat_eq_natCast, Nat.cast_add, Nat.cast_one] at hafter ⊢
-              omega)
-        have hheadOutside : index < dst ∨ dst + 1 ≤ index := by
-          rcases houtside with hbefore | hafter
-          · exact Or.inl hbefore
-          · exact Or.inr (by
-              simp only [Int.ofNat_eq_natCast, Nat.cast_add, Nat.cast_one] at hafter ⊢
-              omega)
-        exact (htailFrame.2 index htailOutside).trans
-          (hheadFrame.2 index hheadOutside)
+            rw [add_ofNat_succ, add_ofNat_succ]
+            exact hcopied.trans hpreserved
+      · simpa only [Nat.add_comm 1] using hheadFrame.append htailFrame
 
 private theorem memmoveBackward_correct
     (count : Nat) (slice updated : SortSlice kappa nu) (dst src : Int)
@@ -284,11 +294,7 @@ private theorem memmoveBackward_correct
       simp only [memmoveBackward?] at hresult
       injection hresult with hresult
       subst updated
-      refine ⟨?_, ⟨rfl, ?_⟩⟩
-      · intro i hi
-        omega
-      · intro index _houtside
-        rfl
+      exact ⟨by simp [CopiesRange], ReadFrame.refl slice dst 0⟩
   | succ count ih =>
       rw [memmoveBackward?] at hresult
       rcases Option.bind_eq_some_iff.mp hresult with
@@ -313,27 +319,7 @@ private theorem memmoveBackward_correct
               simp only [Int.ofNat_eq_natCast]
               omega)
           exact hcopied.trans hpreserved
-      · refine ⟨hheadFrame.1.trans htailFrame.1, ?_⟩
-        intro index houtside
-        have htailOutside :
-            index < dst ∨ dst + Int.ofNat count ≤ index := by
-          rcases houtside with hbefore | hafter
-          · exact Or.inl hbefore
-          · exact Or.inr (by
-              simp only [Int.ofNat_eq_natCast, Nat.cast_add, Nat.cast_one] at hafter ⊢
-              omega)
-        have hheadOutside :
-            index < dst + Int.ofNat count ∨
-              dst + Int.ofNat count + 1 ≤ index := by
-          rcases houtside with hbefore | hafter
-          · exact Or.inl (by
-              simp only [Int.ofNat_eq_natCast]
-              omega)
-          · exact Or.inr (by
-              simp only [Int.ofNat_eq_natCast, Nat.cast_add, Nat.cast_one] at hafter ⊢
-              omega)
-        exact (htailFrame.2 index htailOutside).trans
-          (hheadFrame.2 index hheadOutside)
+      · exact (htailFrame.symm.append hheadFrame.symm).symm
 
 /-- Successful `memmove?` has exact snapshot semantics, including when source
 and destination overlap. -/
@@ -361,72 +347,13 @@ theorem memmove_readFrame_of_eq_some
     exact (memmoveBackward_correct count slice updated dst src
       (lt_of_not_ge hdirection) hresult).2
 
-private theorem memmoveForward_dst_nonnegative_of_success
-    (count : Nat) (slice updated : SortSlice kappa nu) (dst src : Int)
-    (hcount : 0 < count)
-    (hresult : memmoveForward? count slice dst src = some updated) :
-    0 ≤ dst := by
-  cases count with
-  | zero => omega
-  | succ count =>
-      rw [memmoveForward?] at hresult
-      rcases Option.bind_eq_some_iff.mp hresult with ⟨afterHead, hhead, _htail⟩
-      exact copy_dst_nonnegative_of_eq_some slice afterHead dst src hhead
-
-private theorem memmoveBackward_dst_nonnegative_of_success
-    (count : Nat) (slice updated : SortSlice kappa nu) (dst src : Int)
-    (hcount : 0 < count)
-    (hresult : memmoveBackward? count slice dst src = some updated) :
-    0 ≤ dst := by
-  induction count generalizing slice updated with
-  | zero => omega
-  | succ count ih =>
-      rw [memmoveBackward?] at hresult
-      rcases Option.bind_eq_some_iff.mp hresult with
-        ⟨afterHead, hhead, htail⟩
-      cases count with
-      | zero =>
-          have hhead' : slice.copy? dst src = some afterHead := by
-            simpa using hhead
-          exact copy_dst_nonnegative_of_eq_some slice afterHead dst src hhead'
-      | succ count =>
-          exact ih afterHead updated (by omega) htail
-
-private theorem memmove_dst_nonnegative_of_success
-    (count : Nat) (slice updated : SortSlice kappa nu) (dst src : Int)
-    (hcount : 0 < count)
-    (hresult : slice.memmove? dst src count = some updated) :
-    0 ≤ dst := by
-  by_cases hdirection : dst ≤ src
-  · rw [memmove?, memmoveDirection, if_pos hdirection] at hresult
-    exact memmoveForward_dst_nonnegative_of_success count slice updated dst src
-      hcount hresult
-  · rw [memmove?, memmoveDirection, if_neg hdirection] at hresult
-    exact memmoveBackward_dst_nonnegative_of_success count slice updated dst src
-      hcount hresult
-
 /-- Natural-indexed external frame for a successful same-store move.  No
 disjointness premise is needed: overlap is handled by `memmove?` itself. -/
 theorem memmove_equalOutsideRange_of_eq_some
     (slice updated : SortSlice kappa nu) (dst src : Int) (count : Nat)
     (hresult : slice.memmove? dst src count = some updated) :
     EqualOutsideRange slice updated dst.toNat count := by
-  by_cases hcount : count = 0
-  · subst count
-    have hsame : updated = slice := by
-      by_cases hdirection : dst ≤ src
-      · rw [memmove?, memmoveDirection, if_pos hdirection] at hresult
-        simpa [memmoveForward?] using hresult.symm
-      · rw [memmove?, memmoveDirection, if_neg hdirection] at hresult
-        simpa [memmoveBackward?] using hresult.symm
-    subst updated
-    exact EqualOutsideRange.refl slice dst.toNat 0
-  · have hdst := memmove_dst_nonnegative_of_success count slice updated dst src
-      (Nat.pos_of_ne_zero hcount) hresult
-    have hcast : Int.ofNat dst.toNat = dst := Int.toNat_of_nonneg hdst
-    have hframe := memmove_readFrame_of_eq_some slice updated dst src count hresult
-    rw [← hcast] at hframe
-    exact hframe.equalOutsideRange_ofNat
+  exact (memmove_readFrame_of_eq_some slice updated dst src count hresult).equalOutsideRange_toNat
 
 end SortSlice
 
@@ -449,6 +376,21 @@ structure ReadFrameInt (before after : TempStorage kappa nu)
   hasValues : before.hasValues = after.hasValues
   read_eq : ∀ index, index < dst ∨ dst + Int.ofNat count ≤ index →
     mergeHiTempRead? after index = mergeHiTempRead? before index
+
+private theorem ReadFrameNat.refl (storage : TempStorage kappa nu) (dst count : Nat) :
+    ReadFrameNat storage storage dst count :=
+  ⟨rfl, rfl, rfl, fun _ _ => rfl⟩
+
+private theorem ReadFrameNat.toInt {before after : TempStorage kappa nu} {dst : Int} {count : Nat}
+    (h : ReadFrameNat before after dst.toNat count) (hdst : 0 < count → 0 ≤ dst) :
+    ReadFrameInt before after dst count := by
+  refine ⟨h.cellsSize, h.backing, h.hasValues, ?_⟩
+  rintro (index | index) houtside
+  · rw [mergeHiTempRead_ofNat, mergeHiTempRead_ofNat]
+    apply h.read_eq
+    simp only [Int.ofNat_eq_natCast] at houtside
+    omega
+  · simp [mergeHiTempRead?]
 
 end TempStorage
 
@@ -497,14 +439,7 @@ private theorem mergeLoMemcpyDataToTemp_spec
       simp only [mergeLoMemcpyDataToTemp?] at hcopy
       injection hcopy with hcopy
       subst state'
-      refine ⟨rfl, ?_, ?_⟩
-      · intro i hi
-        omega
-      · exact
-          { cellsSize := rfl
-            backing := rfl
-            hasValues := rfl
-            read_eq := fun _ _ => rfl }
+      exact ⟨rfl, by simp, TempStorage.ReadFrameNat.refl state.a dst 0⟩
   | succ count ih =>
       rw [mergeLoMemcpyDataToTemp?] at hcopy
       rcases Option.bind_eq_some_iff.mp hcopy with ⟨entry, hread, hcopy⟩
@@ -522,34 +457,16 @@ private theorem mergeLoMemcpyDataToTemp_spec
               state.a storage dst entry hwrite
             simpa using hpreserved.trans (hwritten.trans hread.symm)
         | succ i =>
-            have hiTail : i < count := by omega
-            have hcopied := htailCopy i hiTail
-            calc
-              mergeLoTempRead? state'.a (dst + Nat.succ i) =
-                  state.data.read? (src + 1 + Int.ofNat i) := by
-                    simpa only [Nat.add_assoc, Nat.add_comm,
-                      Nat.add_left_comm] using hcopied
-              _ = state.data.read? (src + Int.ofNat (Nat.succ i)) := by
-                    congr 1
-                    simp only [Int.ofNat_eq_natCast]
-                    omega
+            rw [Nat.add_succ, ← Nat.succ_add, add_ofNat_succ]
+            exact htailCopy i (Nat.lt_of_succ_lt_succ hi)
       · refine
           { cellsSize := hheadFrame.cellsSize.trans htailFrame.cellsSize
             backing := hheadFrame.backing.trans htailFrame.backing
             hasValues := hheadFrame.hasValues.trans htailFrame.hasValues
             read_eq := ?_ }
-        intro index houtside
-        have htailOutside :
-            index < dst + 1 ∨ dst + 1 + count ≤ index := by
-          rcases houtside with hbefore | hafter
-          · exact Or.inl (by omega)
-          · exact Or.inr (by omega)
-        have hheadOutside : index < dst ∨ dst + 1 ≤ index := by
-          rcases houtside with hbefore | hafter
-          · exact Or.inl hbefore
-          · exact Or.inr (by omega)
-        exact (htailFrame.read_eq index htailOutside).trans
-          (hheadFrame.read_eq index hheadOutside)
+        rw [← Nat.add_assoc, Nat.add_right_comm]
+        exact read_eq_outside_adjacent hheadFrame.read_eq htailFrame.read_eq
+          (by omega) (by omega)
 
 /-- A successful `merge_lo` main-to-temporary block copy leaves main data
 unchanged. -/
@@ -613,56 +530,22 @@ private theorem mergeLoMemcpyTempToData_spec
       simp only [mergeLoMemcpyTempToData?] at hcopy
       injection hcopy with hcopy
       subst state'
-      refine ⟨rfl, ?_, ⟨rfl, ?_⟩⟩
-      · intro i hi
-        omega
-      · intro index _houtside
-        rfl
+      exact ⟨rfl, by simp, SortSlice.ReadFrame.refl state.data dst 0⟩
   | succ count ih =>
       rw [mergeLoMemcpyTempToData?] at hcopy
-      rcases Option.bind_eq_some_iff.mp hcopy with ⟨entry, hread, hcopy⟩
-      rcases Option.bind_eq_some_iff.mp hcopy with ⟨data, hwrite, htail⟩
+      rcases SortSlice.read_write_spec hcopy with ⟨data, hwritten, hheadFrame, htail⟩
       rcases ih { state with data := data } state' (dst + 1) (src + 1) htail with
         ⟨htemp, htailCopy, htailFrame⟩
-      have hheadFrame := SortSlice.write_readFrame_of_eq_some
-        state.data data dst entry hwrite
       refine ⟨htemp, ?_, ?_⟩
       · intro i hi
         cases i with
         | zero =>
             have hpreserved := htailFrame.2 dst (Or.inl (by omega))
-            have hwritten := SortSlice.write_read_self_of_eq_some
-              state.data data dst entry hwrite
-            simpa using hpreserved.trans (hwritten.trans hread.symm)
+            simpa using hpreserved.trans hwritten
         | succ i =>
-            have hiTail : i < count := by omega
-            have hcopied := htailCopy i hiTail
-            calc
-              state'.data.read? (dst + Int.ofNat (Nat.succ i)) =
-                  state'.data.read? (dst + 1 + Int.ofNat i) := by
-                    congr 1
-                    simp only [Int.ofNat_eq_natCast]
-                    omega
-              _ = mergeLoTempRead? state.a (src + Nat.succ i) := by
-                    simpa only [Nat.add_assoc, Nat.add_comm,
-                      Nat.add_left_comm] using hcopied
-      · refine ⟨hheadFrame.1.trans htailFrame.1, ?_⟩
-        intro index houtside
-        have htailOutside :
-            index < dst + 1 ∨ (dst + 1) + Int.ofNat count ≤ index := by
-          rcases houtside with hbefore | hafter
-          · exact Or.inl (by omega)
-          · exact Or.inr (by
-              simp only [Int.ofNat_eq_natCast, Nat.cast_add, Nat.cast_one] at hafter ⊢
-              omega)
-        have hheadOutside : index < dst ∨ dst + 1 ≤ index := by
-          rcases houtside with hbefore | hafter
-          · exact Or.inl hbefore
-          · exact Or.inr (by
-              simp only [Int.ofNat_eq_natCast, Nat.cast_add, Nat.cast_one] at hafter ⊢
-              omega)
-        exact (htailFrame.2 index htailOutside).trans
-          (hheadFrame.2 index hheadOutside)
+            rw [add_ofNat_succ, Nat.add_succ, ← Nat.succ_add]
+            exact htailCopy i (Nat.lt_of_succ_lt_succ hi)
+      · simpa only [Nat.add_comm 1] using hheadFrame.append htailFrame
 
 /-- A successful `merge_lo` temporary-to-main block copy leaves temporary
 storage unchanged. -/
@@ -719,23 +602,8 @@ theorem mergeLoMemcpyTempToData_equalOutsideRange_of_eq_some
     (hcopy : mergeLoMemcpyTempToData? site hDirection count state dst src =
       some state') :
     SortSlice.EqualOutsideRange state.data state'.data dst.toNat count := by
-  cases count with
-  | zero =>
-      simp only [mergeLoMemcpyTempToData?] at hcopy
-      injection hcopy with hcopy
-      subst state'
-      exact SortSlice.EqualOutsideRange.refl state.data dst.toNat 0
-  | succ count =>
-      have hcopyHead := hcopy
-      rw [mergeLoMemcpyTempToData?] at hcopyHead
-      rcases Option.bind_eq_some_iff.mp hcopyHead with ⟨entry, _hread, hcopyHead⟩
-      rcases Option.bind_eq_some_iff.mp hcopyHead with ⟨data, hwrite, _htail⟩
-      have hdst := (SortSlice.write_eq_some_spec state.data data dst entry hwrite).1
-      have hcast : Int.ofNat dst.toNat = dst := Int.toNat_of_nonneg hdst
-      have hframe := mergeLoMemcpyTempToData_readFrame_of_eq_some site hDirection
-        (count + 1) state state' dst src hcopy
-      rw [← hcast] at hframe
-      exact hframe.equalOutsideRange_ofNat
+  exact (mergeLoMemcpyTempToData_readFrame_of_eq_some site hDirection count state state'
+    dst src hcopy).equalOutsideRange_toNat
 
 /-! ## `merge_hi` single-cell temporary movement -/
 
@@ -746,28 +614,11 @@ theorem mergeHiTempWrite_readFrameInt_of_eq_some
     (entry : SortSliceEntry kappa nu)
     (hwrite : mergeHiTempWrite? storage dst entry = some updated) :
     TempStorage.ReadFrameInt storage updated dst 1 := by
-  unfold mergeHiTempWrite? at hwrite
-  split at hwrite
-  · rename_i hdst
-    dsimp only at hwrite
-    split at hwrite
-    · rename_i hbound
-      injection hwrite with hwrite
-      subst updated
-      refine
-        { cellsSize := by simp
-          backing := rfl
-          hasValues := rfl
-          read_eq := ?_ }
-      intro index houtside
-      apply mergeHiTempWrite_read_of_ne storage
-        { storage with cells := storage.cells.set dst.toNat (some entry) }
-        dst index entry (by simp [mergeHiTempWrite?, hdst, hbound])
-      intro heq
-      subst index
-      rcases houtside with hbefore | hafter <;> simp at *
-    · simp at hwrite
-  · simp at hwrite
+  by_cases hdst : 0 ≤ dst
+  · refine TempStorage.ReadFrameNat.toInt ?_ (fun _ => hdst)
+    apply mergeLoTempWrite_readFrameNat_of_eq_some storage updated dst.toNat entry
+    simpa [mergeHiTempWrite?, mergeLoTempWrite?, hdst] using hwrite
+  · simp [mergeHiTempWrite?, hdst] at hwrite
 
 /-- A successful one-cell main-to-temporary copy leaves main data unchanged. -/
 theorem mergeHiCopyDataToTemp_data_eq_of_eq_some
@@ -851,14 +702,7 @@ private theorem mergeHiMemcpyDataToTemp_spec
       simp only [mergeHiMemcpyDataToTemp?] at hcopy
       injection hcopy with hcopy
       subst state'
-      refine ⟨rfl, ?_, ?_⟩
-      · intro i hi
-        omega
-      · exact
-          { cellsSize := rfl
-            backing := rfl
-            hasValues := rfl
-            read_eq := fun _ _ => rfl }
+      exact ⟨rfl, by simp, (TempStorage.ReadFrameNat.refl state.a dst.toNat 0).toInt (by simp)⟩
   | succ count ih =>
       rw [mergeHiMemcpyDataToTemp?] at hcopy
       rcases Option.bind_eq_some_iff.mp hcopy with ⟨afterHead, hhead, htail⟩
@@ -877,41 +721,16 @@ private theorem mergeHiMemcpyDataToTemp_spec
                 hhead with ⟨entry, hsource, hwritten⟩
             simpa using hpreserved.trans (hwritten.trans hsource.symm)
         | succ i =>
-            have hiTail : i < count := by omega
-            have hcopied := htailCopy i hiTail
-            calc
-              mergeHiTempRead? state'.a (dst + Int.ofNat (Nat.succ i)) =
-                  mergeHiTempRead? state'.a (dst + 1 + Int.ofNat i) := by
-                    congr 1
-                    simp only [Int.ofNat_eq_natCast]
-                    omega
-              _ = afterHead.data.read? (src + 1 + Int.ofNat i) := hcopied
-              _ = state.data.read? (src + Int.ofNat (Nat.succ i)) := by
-                    rw [hdataHead]
-                    congr 1
-                    simp only [Int.ofNat_eq_natCast]
-                    omega
+            rw [add_ofNat_succ, add_ofNat_succ, ← hdataHead]
+            exact htailCopy i (Nat.lt_of_succ_lt_succ hi)
       · refine
           { cellsSize := hheadFrame.cellsSize.trans htailFrame.cellsSize
             backing := hheadFrame.backing.trans htailFrame.backing
             hasValues := hheadFrame.hasValues.trans htailFrame.hasValues
             read_eq := ?_ }
-        intro index houtside
-        have htailOutside :
-            index < dst + 1 ∨ (dst + 1) + Int.ofNat count ≤ index := by
-          rcases houtside with hbefore | hafter
-          · exact Or.inl (by omega)
-          · exact Or.inr (by
-              simp only [Int.ofNat_eq_natCast, Nat.cast_add, Nat.cast_one] at hafter ⊢
-              omega)
-        have hheadOutside : index < dst ∨ dst + 1 ≤ index := by
-          rcases houtside with hbefore | hafter
-          · exact Or.inl hbefore
-          · exact Or.inr (by
-              simp only [Int.ofNat_eq_natCast, Nat.cast_add, Nat.cast_one] at hafter ⊢
-              omega)
-        exact (htailFrame.read_eq index htailOutside).trans
-          (hheadFrame.read_eq index hheadOutside)
+        rw [add_ofNat_succ]
+        exact read_eq_outside_adjacent hheadFrame.read_eq htailFrame.read_eq
+          (by simp) (by simp)
 
 /-- A successful `merge_hi` main-to-temporary block copy leaves main data
 unchanged. -/
@@ -975,11 +794,7 @@ private theorem mergeHiMemcpyTempToData_spec
       simp only [mergeHiMemcpyTempToData?] at hcopy
       injection hcopy with hcopy
       subst state'
-      refine ⟨rfl, ?_, ⟨rfl, ?_⟩⟩
-      · intro i hi
-        omega
-      · intro index _houtside
-        rfl
+      exact ⟨rfl, by simp, SortSlice.ReadFrame.refl state.data dst 0⟩
   | succ count ih =>
       rw [mergeHiMemcpyTempToData?] at hcopy
       rcases Option.bind_eq_some_iff.mp hcopy with ⟨afterHead, hhead, htail⟩
@@ -996,38 +811,9 @@ private theorem mergeHiMemcpyTempToData_spec
               state afterHead dst src hhead
             simpa using hpreserved.trans hwritten
         | succ i =>
-            have hiTail : i < count := by omega
-            have hcopied := htailCopy i hiTail
-            calc
-              state'.data.read? (dst + Int.ofNat (Nat.succ i)) =
-                  state'.data.read? (dst + 1 + Int.ofNat i) := by
-                    congr 1
-                    simp only [Int.ofNat_eq_natCast]
-                    omega
-              _ = mergeHiTempRead? afterHead.a (src + 1 + Int.ofNat i) :=
-                    hcopied
-              _ = mergeHiTempRead? state.a (src + Int.ofNat (Nat.succ i)) := by
-                    rw [htempHead]
-                    congr 1
-                    simp only [Int.ofNat_eq_natCast]
-                    omega
-      · refine ⟨hheadFrame.1.trans htailFrame.1, ?_⟩
-        intro index houtside
-        have htailOutside :
-            index < dst + 1 ∨ (dst + 1) + Int.ofNat count ≤ index := by
-          rcases houtside with hbefore | hafter
-          · exact Or.inl (by omega)
-          · exact Or.inr (by
-              simp only [Int.ofNat_eq_natCast, Nat.cast_add, Nat.cast_one] at hafter ⊢
-              omega)
-        have hheadOutside : index < dst ∨ dst + 1 ≤ index := by
-          rcases houtside with hbefore | hafter
-          · exact Or.inl hbefore
-          · exact Or.inr (by
-              simp only [Int.ofNat_eq_natCast, Nat.cast_add, Nat.cast_one] at hafter ⊢
-              omega)
-        exact (htailFrame.2 index htailOutside).trans
-          (hheadFrame.2 index hheadOutside)
+            rw [add_ofNat_succ, add_ofNat_succ, ← htempHead]
+            exact htailCopy i (Nat.lt_of_succ_lt_succ hi)
+      · simpa only [Nat.add_comm 1] using hheadFrame.append htailFrame
 
 /-- A successful `merge_hi` temporary-to-main block copy leaves temporary
 storage unchanged. -/
@@ -1073,14 +859,6 @@ theorem mergeHiMemcpyTempToData_readFrame_of_eq_some
   (mergeHiMemcpyTempToData_spec site hDirection count state state' dst src
     hcopy).2.2
 
-private theorem mergeHiCopyTempToData_dst_nonnegative_of_eq_some
-    (state state' : MergeState kappa nu) (dst src : Int)
-    (hcopy : mergeHiCopyTempToData? state dst src = some state') :
-    0 ≤ dst := by
-  rcases Option.bind_eq_some_iff.mp hcopy with ⟨entry, _hread, hcopy⟩
-  rcases Option.bind_eq_some_iff.mp hcopy with ⟨data, hwrite, _hfinal⟩
-  exact (SortSlice.write_eq_some_spec state.data data dst entry hwrite).1
-
 /-- Natural-indexed external frame for a successful `merge_hi`
 temporary-to-main block copy. -/
 theorem mergeHiMemcpyTempToData_equalOutsideRange_of_eq_some
@@ -1092,24 +870,8 @@ theorem mergeHiMemcpyTempToData_equalOutsideRange_of_eq_some
     (hcopy : mergeHiMemcpyTempToData? site hDirection count state dst src =
       some state') :
     SortSlice.EqualOutsideRange state.data state'.data dst.toNat count := by
-  cases count with
-  | zero =>
-      simp only [mergeHiMemcpyTempToData?] at hcopy
-      injection hcopy with hcopy
-      subst state'
-      exact SortSlice.EqualOutsideRange.refl state.data dst.toNat 0
-  | succ count =>
-      have hcopyHead := hcopy
-      rw [mergeHiMemcpyTempToData?] at hcopyHead
-      rcases Option.bind_eq_some_iff.mp hcopyHead with
-        ⟨afterHead, hhead, _htail⟩
-      have hdst := mergeHiCopyTempToData_dst_nonnegative_of_eq_some
-        state afterHead dst src hhead
-      have hcast : Int.ofNat dst.toNat = dst := Int.toNat_of_nonneg hdst
-      have hframe := mergeHiMemcpyTempToData_readFrame_of_eq_some site hDirection
-        (count + 1) state state' dst src hcopy
-      rw [← hcast] at hframe
-      exact hframe.equalOutsideRange_ofNat
+  exact (mergeHiMemcpyTempToData_readFrame_of_eq_some site hDirection count state state'
+    dst src hcopy).equalOutsideRange_toNat
 
 /-! ## Tagged same-store and decrementing wrappers -/
 
@@ -1205,15 +967,10 @@ theorem mergeLoCopyAIncr_spec_of_eq_some
         mergeLoTempRead? machine.state.a machine.aPos ∧
       SortSlice.ReadFrame machine.state.data next.state.data machine.dest 1 := by
   rw [mergeLoCopyAIncr?] at hcopy
-  rcases Option.bind_eq_some_iff.mp hcopy with ⟨entry, hread, hcopy⟩
-  rcases Option.bind_eq_some_iff.mp hcopy with ⟨data, hwrite, hfinal⟩
+  rcases SortSlice.read_write_spec hcopy with ⟨data, hread, hframe, hfinal⟩
   injection hfinal with hfinal
   subst next
-  refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, ?_, ?_⟩
-  · exact (SortSlice.write_read_self_of_eq_some machine.state.data data
-      machine.dest entry hwrite).trans hread.symm
-  · exact SortSlice.write_readFrame_of_eq_some machine.state.data data
-      machine.dest entry hwrite
+  exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, hread, hframe⟩
 
 /-- Exact snapshot and cursor effect of the incrementing same-store B copy.
 The destination reads the pre-write source even when the two cells alias. -/
@@ -1231,15 +988,10 @@ theorem mergeLoCopyBIncr_spec_of_eq_some
         machine.state.data.read? machine.bPos ∧
       SortSlice.ReadFrame machine.state.data next.state.data machine.dest 1 := by
   rw [mergeLoCopyBIncr?] at hcopy
-  rcases Option.bind_eq_some_iff.mp hcopy with ⟨entry, hread, hcopy⟩
-  rcases Option.bind_eq_some_iff.mp hcopy with ⟨data, hwrite, hfinal⟩
+  rcases SortSlice.read_write_spec hcopy with ⟨data, hread, hframe, hfinal⟩
   injection hfinal with hfinal
   subst next
-  refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, ?_, ?_⟩
-  · exact (SortSlice.write_read_self_of_eq_some machine.state.data data
-      machine.dest entry hwrite).trans hread.symm
-  · exact SortSlice.write_readFrame_of_eq_some machine.state.data data
-      machine.dest entry hwrite
+  exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, hread, hframe⟩
 
 /-- Materializing the destination of a successful `merge_lo` initial-style
 copy yields exactly the original main source snapshot. -/

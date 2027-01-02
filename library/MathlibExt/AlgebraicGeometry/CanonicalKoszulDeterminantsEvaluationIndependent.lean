@@ -7,18 +7,24 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import MathlibExt.AlgebraicGeometry.CanonicalKoszulDeterminants
+public import MathlibExt.AlgebraicGeometry.CanonicalKoszulDeterminantsBasisCoordinates
+import MathlibExt.AlgebraicGeometry.DeterminantScalarTensorSources
 import Mathlib.RingTheory.Localization.BaseChange
 
 /-!
 # Independence of canonical Koszul determinant evaluation
 
-The value of a canonical evaluation is independent of its normalized comparison
-and torsion, with the source assembly and all scalar/cochain inputs fixed.
+For fixed determinant sources, a bounded finite-projective complex, its subset complexes and a
+fixed term assembly, any two canonical evaluations give the same element of the signed pairing
+line. Both evaluations are assumed to have a principal evaluation cover and the required scalar
+and basis normalizations; existence of an evaluation is not asserted here.
 
-Sources: Knudsen--Mumford, *The projectivity of the moduli space of stable
-curves I*, Sections 1--2; Yuan--Zhang, arXiv:2105.13587v9, Section 4.2.1,
-pp108--110.
+## References
+
+* [F. Knudsen and D. Mumford, *The projectivity of the moduli space of stable curves. I:
+  Preliminaries on “det” and “Div”* (§§1–2)][knudsenMumford1976det] (not read; unverified).
+* [X. Yuan and S.-W. Zhang, *Adelic line bundles on quasi-projective varieties*
+  (arXiv:2105.13587v9, §4.2.1, pp. 108–110)][yuanZhang2025adelicV9] (not read; unverified).
 -/
 
 set_option autoImplicit false
@@ -65,70 +71,6 @@ private theorem sum_exact_eq (R : Type) [CommRing R] (m : ℕ)
   cases h
   rfl
 
-private theorem basis_coordinate_wedge (R : Type) [CommRing R]
-    (M : Type) [AddCommGroup M] [Module R M] (r : ℕ)
-    (b : Module.Basis (Fin r) R M)
-    (h : ExteriorAlgebra.ιMulti R r b ∈ determinantSubmodule R M) :
-    basisCoordinate R b (basisWedge R b h) = 1 := by
-  change b.ExteriorAlgebra.coord Finset.univ (ExteriorAlgebra.ιMulti R r b) = 1
-  have hb : b.ExteriorAlgebra Finset.univ = ExteriorAlgebra.ιMulti R r b := by
-    rw [ExteriorAlgebra.basis_apply_ofCard b (Finset.card_fin r)]
-    change ExteriorAlgebra.ιMulti R r
-      (b ∘ (Finset.univ.orderEmbOfFin (Finset.card_fin r))) = _
-    rw [(Finset.univ.orderEmbOfFin (Finset.card_fin r)).strictMono.eq_id]
-    rfl
-  rw [← hb]
-  simp
-
-private def native_dual (R S : Type) [CommRing R] [CommRing S] [Algebra R S]
-    (M : Type) [AddCommGroup M] [Module R M] [Module.Finite R M] [Module.Projective R M] :
-    S ⊗[R] Module.Dual R M ≃ₗ[S] Module.Dual S (S ⊗[R] M) := by
-  let e := TensorProduct.comm R S (Module.Dual R M) ≪≫ₗ dualTensorHomEquiv R M S
-  let e' : S ⊗[R] Module.Dual R M ≃ₗ[S] (M →ₗ[R] S) :=
-    { e.toAddEquiv with
-      map_smul' := fun s x ↦ by
-        change e (s • x) = s • e x
-        induction x using TensorProduct.inductionOn with
-        | add x y hx hy => simp [smul_add, hx, hy]
-        | tmul t f =>
-          ext m
-          simp [e, TensorProduct.smul_tmul', Algebra.smul_def, mul_left_comm] }
-  exact e' ≪≫ₗ LinearMap.liftBaseChangeEquiv S
-
-private theorem native_dual_apply (R S : Type) [CommRing R] [CommRing S] [Algebra R S]
-    (M : Type) [AddCommGroup M] [Module R M] [Module.Finite R M] [Module.Projective R M]
-    (s t : S) (f : Module.Dual R M) (v : M) :
-    native_dual R S M (s ⊗ₜ[R] f) (t ⊗ₜ[R] v) = s * t * algebraMap R S (f v) := by
-  change (LinearMap.liftBaseChangeEquiv S)
-    ((dualTensorHomEquiv R M S) (f ⊗ₜ[R] s)) (t ⊗ₜ[R] v) = _
-  change t • ((dualTensorHomEquiv R M S) (f ⊗ₜ[R] s)) v = _
-  simp [Algebra.smul_def, mul_comm, mul_left_comm, mul_assoc]
-
-private def native_sources (R S : CommRingCat.{0}) (g : R ⟶ S) :
-    DeterminantScalarTensorModels.ScalarTensorSources g := by
-  letI := g.hom.toAlgebra
-  refine
-    { unit := (TensorProduct.AlgebraTensorModule.rid R S S).toModuleIso
-      unit_normalized := ?_
-      tensor := fun M N ↦ (TensorProduct.AlgebraTensorModule.distribBaseChange R S M N).toModuleIso
-      tensor_normalized := ?_
-      dual := fun M hF hP ↦ (native_dual R S M).toModuleIso
-      dual_normalized := ?_ }
-  · intro s r
-    change (TensorProduct.AlgebraTensorModule.rid R S S) (s • ((1 : S) ⊗ₜ[R] r)) = _
-    simp [Algebra.smul_def]
-    rfl
-  · intro M N s m n
-    change (TensorProduct.AlgebraTensorModule.distribBaseChange R S M N)
-      (s • ((1 : S) ⊗ₜ[R] (m ⊗ₜ[R] n))) = (s • ((1 : S) ⊗ₜ[R] m)) ⊗ₜ[S] ((1 : S) ⊗ₜ[R] n)
-    simp only [TensorProduct.AlgebraTensorModule.distribBaseChange_tmul,
-      TensorProduct.smul_tmul', smul_eq_mul, mul_one]
-  · intro M hF hP s t f v
-    change native_dual R S M (s • ((1 : S) ⊗ₜ[R] f)) (t • ((1 : S) ⊗ₜ[R] v)) =
-      s * t * algebraMap R S (f v)
-    convert native_dual_apply R S M s t f v using 1;
-      simp [TensorProduct.smul_tmul', smul_eq_mul]
-
 private theorem sum_coordinate_vector (R : Type) [CommRing R] (m : ℕ)
     (Q : Finset (Fin m) → BoundedProjectiveDeterminants.Complex R)
     (B : FreeSubsetBases R Q) (i : ℤ) (ss : List (Finset (Fin m))) :
@@ -139,7 +81,7 @@ private theorem sum_coordinate_vector (R : Type) [CommRing R] (m : ℕ)
     change basisCoordinate R ((B t).basis (i-subsetDegree t))
       (basisWedge R ((B t).basis (i-subsetDegree t)) ((B t).wedge_mem (i-subsetDegree t))) *
         sumCoordinate R Q B i ss (sumVector R Q B i ss) = 1
-    rw [basis_coordinate_wedge, ih, one_mul]
+    rw [basisCoordinate_basisWedge, ih, one_mul]
 
 private theorem module_eqToHom_cast (R : Type) [CommRing R]
     (M N : ModuleCat.{0} R) (h : M = N) (k : (N : Type) = (M : Type)) (x : N) :
@@ -279,7 +221,7 @@ public theorem evaluation_independent
       (A : AdaptedBases S (I.scalar g C).target) :
       DeterminantScalarTensorModels.vector g (pairingObject R Q) E.value =
         DeterminantScalarTensorModels.vector g (pairingObject R Q) F.value := by
-    let V := native_sources R S g
+    let V := WantedExt.AlgebraicGeometry.GlobalBoundedDeterminants.scalarTensorSources g
     have ht := (E.torsion_normalized g A).trans (F.torsion_normalized g A).symm
     have hc := localized_comparison_eq R S I g C m Q T E F V B
     apply (scalarPairingComparison I g Q V).toLinearEquiv.injective

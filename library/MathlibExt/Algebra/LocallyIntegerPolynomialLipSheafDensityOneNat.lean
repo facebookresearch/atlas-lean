@@ -12,11 +12,12 @@ public import MathlibExt.Algebra.Polynomial.LocallyIntegerPolynomial
 import MathlibExt.Algebra.LocallyIntegerPolynomialCircuitCoeffDen
 
 /-!
-# Locally integer polynomial functions on density-one sets of positive integers
+# Locally integer polynomial functions on density-one sets of integers
 
-Two density-one subsets of the positive integers meet each nonconstant integer arithmetic
-progression starting at a positive integer infinitely often. The two-set gluing theorem then
+Two sets of integers of natural density one (density measured on `[1, x]`) meet each
+nonconstant integer arithmetic progression infinitely often. The two-set gluing theorem then
 glues finitely many density-one neighborhoods to prove the local-to-global characterization.
+Borisov's Corollary 4 is the special case of sets of positive integers.
 
 ## References
 
@@ -30,8 +31,11 @@ namespace MetaMathlibExt
 
 private theorem densityOne_nat_few_missing {W : Set ℤ}
     (hW : Tendsto (fun x : ℕ => ((W ∩ Set.Icc 1 (x : ℤ)).ncard : ℝ) / x)
-      atTop (𝓝 1)) {K : ℕ} (hK : 0 < K) :
+      atTop (𝓝 1)) {K : ℕ} :
     ∀ᶠ n : ℕ in atTop, 4 * (Set.Icc 1 ((K * n : ℕ) : ℤ) \ W).ncard ≤ n := by
+  rcases Nat.eq_zero_or_pos K with rfl | hK
+  · refine Eventually.of_forall fun n => ?_
+    simp
   have hk : (0 : ℝ) < 4 * K := by positivity
   obtain ⟨N, hN⟩ :=
     (hW.eventually_const_lt (sub_lt_self 1 (one_div_pos.mpr hk))).exists_forall_of_atTop
@@ -64,14 +68,27 @@ private theorem infinite_densityOne_nat_inter_progression {A B : Set ℤ}
     (hA : Tendsto (fun x : ℕ => ((A ∩ Set.Icc 1 (x : ℤ)).ncard : ℝ) / x)
       atTop (𝓝 1))
     (hB : Tendsto (fun x : ℕ => ((B ∩ Set.Icc 1 (x : ℤ)).ncard : ℝ) / x)
-      atTop (𝓝 1)) (a d : ℤ) (ha : 0 < a) (hd : d ≠ 0) :
+      atTop (𝓝 1)) (a d : ℤ) (hd : d ≠ 0) :
     (A ∩ B ∩ {z | ∃ m : ℤ, z = a + d * m}).Infinite := by
-  intro hfin
+  suffices key : ∀ a : ℤ, 0 < a → (A ∩ B ∩ {z | ∃ m : ℤ, z = a + d * m}).Infinite by
+    let a' := a + d * (d * (|a| + 1))
+    have hdd : 0 < d * d := mul_self_pos.mpr hd
+    have ha' : 0 < a' := by
+      have : d * (d * (|a| + 1)) = d * d * (|a| + 1) := by ring
+      simp only [a', this]
+      nlinarith [neg_abs_le a, abs_nonneg a]
+    have hset : {z : ℤ | ∃ m : ℤ, z = a' + d * m} = {z | ∃ m : ℤ, z = a + d * m} := by
+      ext z
+      constructor
+      · rintro ⟨m, rfl⟩; exact ⟨d * (|a| + 1) + m, by simp only [a']; ring⟩
+      · rintro ⟨m, rfl⟩; exact ⟨m - d * (|a| + 1), by simp only [a']; ring⟩
+    simpa only [hset] using key a' ha'
+  intro a ha hfin
   let F := A ∩ B ∩ {z | ∃ m : ℤ, z = a + d * m}
   let K := a.natAbs + d.natAbs + 1
-  have hK : 0 < K := Nat.zero_lt_succ _
-  obtain ⟨n, hA', hB', hn⟩ := ((densityOne_nat_few_missing hA hK).and
-    ((densityOne_nat_few_missing hB hK).and (eventually_gt_atTop (2 * F.ncard + 1)))).exists
+  obtain ⟨n, hA', hB', hn⟩ := ((densityOne_nat_few_missing hA (K := K)).and
+    ((densityOne_nat_few_missing hB (K := K)).and
+      (eventually_gt_atTop (2 * F.ncard + 1)))).exists
   let I := Set.Icc 1 ((K * n : ℕ) : ℤ)
   have hI : I.Finite := Set.finite_Icc ..
   have inside (i : ℕ) (hi : i < n) : a + |d| * i ∈ I := by
@@ -106,60 +123,34 @@ private theorem infinite_densityOne_nat_inter_progression {A B : Set ℤ}
 
 @[expose] public section
 
-/-- **Locally integer polynomial functions on density one sets of positive integers.** Say that
-a set $S$ of positive integers has natural density one if $\#(S \cap [1, x]) / x \to 1$ as the
+/-- **Locally integer polynomial functions on density one sets of integers.** Say that a set
+$S \subseteq \mathbb{Z}$ has natural density one if $\#(S \cap [1, x]) / x \to 1$ as the
 natural number $x$ tends to infinity, and write $\mathrm{LIP}(S)$ for the ring of locally
-integer polynomial (LIP) functions $S \to \mathbb{Z}$. Let $U$ be a set of positive integers of
-natural density one and let $f : \mathbb{Z} \to \mathbb{Z}$. Then the restriction of $f$ to $U$
-lies in $\mathrm{LIP}(U)$ if and only if every $a \in U$ lies in some $W \subseteq U$ of natural
-density one such that the restriction of $f$ to $W$ lies in $\mathrm{LIP}(W)$.
+integer polynomial (LIP) functions $S \to \mathbb{Z}$. Let $U \subseteq \mathbb{Z}$ have natural
+density one and let $f : \mathbb{Z} \to \mathbb{Z}$. Then the restriction of $f$ to $U$ lies in
+$\mathrm{LIP}(U)$ if and only if every $a \in U$ lies in some $W \subseteq U$ of natural density
+one such that the restriction of $f$ to $W$ lies in $\mathrm{LIP}(W)$. The set $U$ need not
+consist of positive integers: only its points in $[1, x]$ enter the density condition.
 
-In the density one topology on the positive integers the nonempty open sets are the sets of
-natural density one, so this says that a function which is LIP on an open neighbourhood of each
+The special case where $U$ is a set of positive integers is Borisov's Corollary 4. In the
+density one topology on the positive integers the nonempty open sets are the sets of natural
+density one, so there this says that a function which is LIP on an open neighbourhood of each
 point of a nonempty open set $U$ is LIP on $U$.
 
 Source: Alexander Borisov, *Locally Integer Polynomial Functions*, INTEGERS 25 (2025),
-Article A41, Corollary 4 (`integers-2025-A41-cor-4`). -/
-public theorem lip_sheaf_densityOne_nat (U : Set ℤ) (hUS : U ⊆ {n | 0 < n})
+Article A41, Corollary 4 (`integers-2025-A41-cor-4`), stated there for sets of positive
+integers. -/
+public theorem lip_sheaf_densityOne_nat (U : Set ℤ)
     (hU : Tendsto (fun x : ℕ => ((U ∩ Set.Icc 1 (x : ℤ)).ncard : ℝ) / x) atTop (𝓝 1))
     (f : ℤ → ℤ) :
     (∀ a ∈ U, ∃ W ⊆ U, a ∈ W ∧
       Tendsto (fun x : ℕ => ((W ∩ Set.Icc 1 (x : ℤ)).ncard : ℝ) / x) atTop (𝓝 1) ∧
       W.domRestrict f ∈ lipSubring W) ↔ U.domRestrict f ∈ lipSubring U
     := by
-  constructor
-  · intro hlocal
-    classical
-    apply mem_lipSubring_iff.mpr
-    intro S
-    obtain hS | ⟨s, _⟩ := S.eq_empty_or_nonempty
-    · subst S
-      exact ⟨0, by simp⟩
-    obtain ⟨A, hAU, _, hA, hfA⟩ := hlocal s s.property
-    have cover (T : Finset U) : ∃ V : Set ℤ, A ⊆ V ∧ V ⊆ U ∧
-        (∀ t ∈ T, (t : ℤ) ∈ V) ∧ V.domRestrict f ∈ lipSubring V := by
-      induction T using Finset.induction_on with
-      | empty => exact ⟨A, Set.Subset.rfl, hAU, by simp, hfA⟩
-      | @insert b T _ ih =>
-        obtain ⟨V, hAV, hVU, hT, hfV⟩ := ih
-        obtain ⟨B, hBU, hb, hB, hfB⟩ := hlocal b b.property
-        refine ⟨V ∪ B, hAV.trans Set.subset_union_left, Set.union_subset hVU hBU, ?_,
-          lip_union_of_infinite_progression_intersections f hfV hfB ?_⟩
-        · intro t ht
-          rcases Finset.mem_insert.mp ht with rfl | ht
-          · exact Or.inr hb
-          · exact Or.inl (hT t ht)
-        · intro a ha b _ hab
-          have hd : b - a ≠ 0 := sub_ne_zero.mpr hab.symm
-          have hinf := infinite_densityOne_nat_inter_progression hA hB a (b - a)
-            (hUS (hVU ha)) hd
-          exact hinf.mono (Set.inter_subset_inter_left _ (Set.inter_subset_inter_left _ hAV))
-    obtain ⟨V, _, _, hSV, hfV⟩ := cover S
-    let lift (t : S) : V := ⟨(t.val : ℤ), hSV t.val t.property⟩
-    obtain ⟨p, hp⟩ := mem_lipSubring_iff.mp hfV (S.attach.image lift)
-    exact ⟨p, fun t ht ↦ hp (lift ⟨t, ht⟩) (Finset.mem_image_of_mem _ (S.mem_attach _))⟩
-  · intro hf a ha
-    exact ⟨U, Set.Subset.rfl, ha, hU, hf⟩
+  refine lip_sheaf_of_infinite_progression_intersections
+    (fun W ↦ Tendsto (fun x : ℕ => ((W ∩ Set.Icc 1 (x : ℤ)).ncard : ℝ) / x) atTop (𝓝 1)) hU f ?_
+  intro A B hA hB a _ b _ hab
+  exact infinite_densityOne_nat_inter_progression hA hB a (b - a) (sub_ne_zero.mpr hab.symm)
 
 end
 

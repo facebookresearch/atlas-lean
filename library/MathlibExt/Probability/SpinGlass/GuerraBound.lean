@@ -215,9 +215,6 @@ private theorem continuous_g (hF : Regular F Ft g H K B) (t : ℝ) (σ : S) :
     Continuous fun h => g t h σ :=
   continuous_iff_continuousAt.2 fun h => (hF.hess t h σ).continuousAt
 
-private theorem K_nonneg (hF : Regular F Ft g H K B) : 0 ≤ K :=
-  (abs_nonneg _).trans (hF.ft_le 0 (fun _ => 0))
-
 private theorem B_nonneg [Nonempty S] (hF : Regular F Ft g H K B) : 0 ≤ B :=
   (abs_nonneg _).trans (hF.H_le 0 (fun _ => 0) (Classical.arbitrary S) (Classical.arbitrary S))
 
@@ -2362,7 +2359,7 @@ set_option linter.unusedVariables false in
 formula*, Ann. of Math. 163 (2006), discussion after Theorem 1.1: Guerra proves that the left-hand
 side of (1.14) is bounded by its right-hand side). For `β > 0`, every field `h` and all admissible
 Parisi parameters `k, m, q`, `limsup_N F_N ≤ P_k(m, q)`. -/
-theorem freeEnergy_le_parisiFunctional_eventually (β h : ℝ) (hβ : 0 < β) {k : ℕ}
+theorem freeEnergy_le_parisiFunctional_eventually (β h : ℝ) {k : ℕ}
     {m q : ℕ → ℝ} (hp : IsParisiParameter k m q) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ N : ℕ in atTop, freeEnergy β h N ≤ parisiFunctional (skCovariance β) h k m q + ε := by
   filter_upwards [eventually_ge_atTop 1] with N hN

@@ -100,9 +100,6 @@ private lemma good_iff {S : Finset V} {k : ℕ} :
 private lemma alpha_mono {A B : Finset V} (sub : A ⊆ B) : alpha G A ≤ alpha G B := by
   obtain ⟨I, hi, st, sz⟩ := alpha_spec G A; exact sz ▸ le_alpha (hi.trans sub) st
 
-private lemma good_sub {A B : Finset V} {k : ℕ} (g : Good G B k) (sub : A ⊆ B) : Good G A k :=
-  fun S hs => g S (hs.trans sub)
-
 private lemma stable_iff {A : Finset V} : Stable G A ↔ G.IsIndepSet (A : Set V) := by
   constructor
   · intro h x hx y hy _; exact h hx hy

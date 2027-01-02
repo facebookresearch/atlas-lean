@@ -13,15 +13,10 @@ module
 
 public import CSLibExt.Complexity.NPComplete.BoundedStripsPlanningDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.PairEncodingConverter
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
-import MathlibExt.Computability.TuringMachine.Composition
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 
 /-!
 # BOUNDED STRIPS PLANNING (plan length in unary) belongs to NP
@@ -32,18 +27,17 @@ the operator at position `j` of `O` and a step `(false, j)` does nothing, so tha
 most `k` operators fills `k` steps; the step stored with `S_k` is not read. States are lists of
 conditions, compared as sets. The check `check i T` asks that the instance is well formed, that
 there are `k + 1` states, that `S₀` has the conditions of `I`, that each step takes `Sₜ` to
-`Sₜ₊₁`, and that `S_k` is a goal state. Conditions are only compared, never enumerated, so the
-certificate stays short when `N` is large.
+`Sₜ₊₁`, and that `S_k` is a goal state.
 
 * `check_sound`, `check_complete`: a passing certificate gives a well-formed instance with a
-  solution of at most `k` operators (its real steps), and a well-formed instance with a solution
-  of at most `k` operators passes the certificate of the states that the solution, padded with
-  steps that do nothing, passes through, which has at most `9 (|x| + 1)³` bits on an encoding `x`
-  (`length_certificateOf_le_of_decode`).
-* `verify`: the check on bit strings, read on the raw input with the polynomial-time loops over
-  frames of `Cslib.Complexity.PolynomialEncoding.FrameLoop` (`polyVerify`); `checkRaw_eq` relates
-  it to `check`. Consecutive states are read in lockstep from the certificate and from its tail,
-  the tail closed by an empty frame that marks the last state.
+  solution of at most `k` operators (its real steps). Conversely, for a well-formed instance,
+  padding such a solution with steps that do nothing gives a passing certificate.
+* `polyCheck`: the check runs in polynomial time on encoded values. Zipping the certificate with
+  its tail pairs each state with its successor; the goal test reads the last state separately.
+* `length_certificateOf_le`: for a plan of at most `k` operators, the certificate built by padding
+  the plan has at most `9 (n + 1)²` bits for an instance with `n` bits in its canonical encoding.
+  Each state in this run lists only conditions from the initial state and the operators' add lists,
+  without repetitions.
 * `boundedStripsPlanning_mem_NP`: BOUNDED STRIPS PLANNING (plan length in unary) belongs to NP.
 -/
 
@@ -51,10 +45,9 @@ certificate stays short when `N` is large.
 
 namespace MetaMathlibExt.Complexity.NPComplete.BoundedStripsPlanning
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
+open MetaMathlibExt BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding FrameLoop
+open Cslib.Complexity.PolyTimeKit
 
 /-! ### The check on decoded instances -/
 
@@ -290,413 +283,31 @@ private theorem check_complete {i : BoundedStripsPlanningInstance} (hw : WellFor
     · exact a.isLt
     · simp at hb
 
-/-! ### The check on raw bit strings -/
+/-! ### The check runs in polynomial time -/
 
-/-- The condition `p` belongs to the list `S`, read on `delimit S ++ p`. -/
-private def memRaw (S p : List Bool) : Bool :=
-  anyF (fun p q => decide (decodeNat q = decodeNat p)) p S
+private theorem chainOk_eq (ops : List Operator) (G : List ℕ × List ℕ) (T : Certificate) :
+    chainOk ops G T = (!T.isEmpty && (T.zip T.tail).all (fun p => stepOk ops p.1 p.2.1) &&
+      goalOk G (T.getD T.tail.length default).1) := by
+  cases T with
+  | nil => rfl
+  | cons c T =>
+    simp only [chainOk, List.isEmpty_cons, Bool.not_false, Bool.true_and, List.tail_cons]
+    induction T generalizing c with
+    | nil => rfl
+    | cons d T ih =>
+      simp only [chainFrom, ih d, List.zip_cons_cons, List.all_cons, List.length_cons,
+        List.getD_cons_succ, Bool.and_assoc]
 
-/-- The condition `p` lies outside the list `S`, read on `delimit S ++ p`. -/
-private def notMemRaw (S p : List Bool) : Bool := !memRaw S p
+attribute [local fun_prop] PolyRaw.zip PolyRaw.tail
 
-/-- The condition `p` lies below `N`, read on `delimit N ++ p`. -/
-private def ltRaw (N p : List Bool) : Bool := decide (decodeNat p < decodeNat N)
+private theorem polyCheck :
+    PolyRaw (fun z : BoundedStripsPlanningInstance × Certificate => check z.1 z.2) := by
+  unfold check wfOk
+  delta opOk
+  simp only [satOk, chainOk_eq, stepOk, resultOk, applicable, sameSet, goalOk]
+  fun_prop
 
-/-- `pos` and `neg` form a satisfiable conjunction over `{0, …, N - 1}`. -/
-private def satRaw (N pos neg : List Bool) : Bool :=
-  allF ltRaw N pos && allF ltRaw N neg && allF notMemRaw neg pos
-
-/-- An operator `o`, read on `delimit N ++ o`. -/
-private def opOkRaw (N o : List Bool) : Bool :=
-  satRaw N (firstFrame o) (firstFrame (afterFrame o)) &&
-    satRaw N (firstFrame (afterFrame (afterFrame o))) (afterFrame (afterFrame (afterFrame o)))
-
-/-- A bit `b` of the bound that is `true`. -/
-private def trueRaw (_ b : List Bool) : Bool := b.headD false
-
-/-- The well-formedness check on a raw instance `x`. -/
-private def wfRaw (x : List Bool) : Bool :=
-  allF opOkRaw (firstFrame x) (firstFrame (afterFrame x)) &&
-    allF ltRaw (firstFrame x) (firstFrame (afterFrame (afterFrame x))) &&
-    satRaw (firstFrame x) (firstFrame (firstFrame (afterFrame (afterFrame (afterFrame x)))))
-      (afterFrame (firstFrame (afterFrame (afterFrame (afterFrame x))))) &&
-    allF trueRaw [] (afterFrame (afterFrame (afterFrame (afterFrame x))))
-
-/-- The lists `S` and `S'` have the same conditions. -/
-private def sameSetRaw (S S' : List Bool) : Bool := allF memRaw S S' && allF memRaw S' S
-
-/-- The preconditions of the operator `o` hold in `S`. -/
-private def applicableRaw (o S : List Bool) : Bool :=
-  allF memRaw S (firstFrame o) && allF notMemRaw S (firstFrame (afterFrame o))
-
-/-- A condition `f` of `Result(S, (o))` for an applicable `o`, read on
-`delimit (delimit S ++ delimit o⁺ ++ o⁻) ++ f`. -/
-private def inResultRaw (c f : List Bool) : Bool :=
-  (memRaw (firstFrame c) f || memRaw (firstFrame (afterFrame c)) f) &&
-    notMemRaw (afterFrame (afterFrame c)) f
-
-/-- A condition `f` in `o⁻` or in `S'`, read on `delimit (delimit o⁻ ++ S') ++ f`. -/
-private def keptRaw (c f : List Bool) : Bool := memRaw (firstFrame c) f || memRaw (afterFrame c) f
-
-/-- `S'` has the conditions of `Result(S, (o))` for the operator `o`. -/
-private def resultRaw (o S S' : List Bool) : Bool :=
-  if applicableRaw o S then
-    allF inResultRaw (delimit S ++ afterFrame (afterFrame o)) S' &&
-      allF keptRaw (delimit (afterFrame (afterFrame (afterFrame o))) ++ S') S &&
-      allF keptRaw (delimit (afterFrame (afterFrame (afterFrame o))) ++ S')
-        (firstFrame (afterFrame (afterFrame o)))
-  else sameSetRaw S S'
-
-/-- The step of the frame `x` takes its state to `S'`, for the operators `ops`. -/
-private def stepRaw (ops x S' : List Bool) : Bool :=
-  if (firstFrame (afterFrame x)).headD false then
-    frameLt (afterFrame (afterFrame x)) ops &&
-      resultRaw (frameAt (afterFrame (afterFrame x)) ops) (firstFrame x) S'
-  else sameSetRaw (firstFrame x) S'
-
-/-- The state `S` is a goal state for the goals `G`. -/
-private def goalRaw (G S : List Bool) : Bool :=
-  allF memRaw S (firstFrame G) && allF notMemRaw S (afterFrame G)
-
-/-- A frame `x` and the next frame `y` of the chain, read on
-`delimit (delimit ops ++ G) ++ delimit x ++ y`; an empty `y` marks the last state. -/
-private def linkRaw (c x y : List Bool) : Bool :=
-  if y.isEmpty then goalRaw (afterFrame c) (firstFrame x)
-  else stepRaw (firstFrame c) x (firstFrame y)
-
-/-- Any two frames: `all2` with it compares the numbers of frames. -/
-private def countRaw (_ _ _ : List Bool) : Bool := true
-
-/-- The check on a raw instance `x` and a raw certificate `w`. -/
-private def checkRaw (x w : List Bool) : Bool :=
-  wfRaw x &&
-    all2 countRaw [] (afterFrame w) (afterFrame (afterFrame (afterFrame (afterFrame x)))) &&
-    sameSetRaw (firstFrame (firstFrame w)) (firstFrame (afterFrame (afterFrame x))) &&
-    all2 linkRaw
-      (delimit (firstFrame (afterFrame x)) ++ firstFrame (afterFrame (afterFrame (afterFrame x))))
-      w (afterFrame w ++ delimit [])
-
-/-- **The verifier.** The instance and the certificate decode, and the check passes. -/
-private def verify (q : List Bool × List Bool) : Bool :=
-  (bitDecode (α := BoundedStripsPlanningInstance) q.1).isSome &&
-    (bitDecode (α := Certificate) q.2).isSome && checkRaw q.1 q.2
-
-/-! ### The raw check reads the decoded instance -/
-
--- Other NP-membership proofs carry the same private decoding glue (`decodeNat_eq_of_decode`,
--- `blocks_of_decode`, `decode_frames` and `size_decodeNat_le` below); each piece can become one
--- shared lemma.
-private theorem decodeNat_eq_of_decode {p : List Bool} {n : ℕ}
-    (h : bitDecode (α := ℕ) p = some n) : decodeNat p = n :=
-  Option.some.inj h
-
-private theorem blocks_of_decode {α : Type} [BitstringEncoding α] {x : List Bool}
-    {as : List α} (h : bitDecode (α := List α) x = some as) :
-    ∃ bs, undelimitBlocks x = some bs ∧
-      List.Forall₂ (fun b a => bitDecode (α := α) b = some a) bs as := by
-  change (undelimitBlocks x).bind (List.mapM bitDecode) = some as at h
-  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp h
-  exact ⟨bs, hb, List.mapM_eq_some_iff_forall₂.mp hm⟩
-
-private theorem decode_frames {α : Type} [BitstringEncoding α] {bs : List (List Bool)}
-    {as : List α} (h : List.Forall₂ (fun b a => bitDecode (α := α) b = some a) bs as) :
-    bitDecode (α := List α) (bs.map delimit).flatten = some as := by
-  change (undelimitBlocks _).bind (List.mapM bitDecode) = some as
-  rw [undelimitBlocks_flatten_delimit]
-  exact List.mapM_eq_some_iff_forall₂.mpr h
-
-private theorem memRaw_eq {S : List Bool} {L : List ℕ} (hS : bitDecode S = some L)
-    (p : List Bool) : memRaw S p = decide (decodeNat p ∈ L) := by
-  rw [memRaw, anyF_decode hS (Q := fun q => decide (q = decodeNat p)) fun b a hb => by
-    rw [decodeNat_eq_of_decode hb], Bool.eq_iff_iff]
-  simp
-
-private theorem allF_mem_eq {S xs : List Bool} {L M : List ℕ} (hS : bitDecode S = some L)
-    (hx : bitDecode xs = some M) : allF memRaw S xs = M.all fun p => decide (p ∈ L) :=
-  allF_decode hx fun b a hb => by rw [memRaw_eq hS, decodeNat_eq_of_decode hb]
-
-private theorem allF_notMem_eq {S xs : List Bool} {L M : List ℕ} (hS : bitDecode S = some L)
-    (hx : bitDecode xs = some M) : allF notMemRaw S xs = M.all fun p => !decide (p ∈ L) :=
-  allF_decode hx fun b a hb => by rw [notMemRaw, memRaw_eq hS, decodeNat_eq_of_decode hb]
-
-private theorem allF_lt_eq (N : List Bool) {xs : List Bool} {M : List ℕ}
-    (hx : bitDecode xs = some M) : allF ltRaw N xs = M.all fun p => decide (p < decodeNat N) :=
-  allF_decode hx fun b a hb => by rw [ltRaw, decodeNat_eq_of_decode hb]
-
-private theorem satRaw_eq (N : List Bool) {pos neg : List Bool} {P Q : List ℕ}
-    (hp : bitDecode pos = some P) (hn : bitDecode neg = some Q) :
-    satRaw N pos neg = satOk (decodeNat N) P Q := by
-  rw [satRaw, satOk, allF_lt_eq N hp, allF_lt_eq N hn, allF_notMem_eq hn hp]
-
-private theorem opOkRaw_eq (N : List Bool) {o : List Bool} {op : Operator}
-    (ho : bitDecode o = some op) : opOkRaw N o = opOk (decodeNat N) op := by
-  obtain ⟨a, b, c, d⟩ := op
-  obtain ⟨ha, ho₁⟩ := decode_pair_fields ho
-  obtain ⟨hb, ho₂⟩ := decode_pair_fields ho₁
-  obtain ⟨hc, hd⟩ := decode_pair_fields ho₂
-  rw [opOkRaw, opOk, satRaw_eq N ha hb, satRaw_eq N hc hd]
-
-private theorem wfRaw_eq {x : List Bool} {i : BoundedStripsPlanningInstance}
-    (hx : bitDecode x = some i) : wfRaw x = wfOk i := by
-  obtain ⟨N, ops, I, ⟨Gp, Gn⟩, k⟩ := i
-  obtain ⟨hN, hx₁⟩ := decode_pair_fields hx
-  obtain ⟨hops, hx₂⟩ := decode_pair_fields hx₁
-  obtain ⟨hI, hx₃⟩ := decode_pair_fields hx₂
-  obtain ⟨hG, hk⟩ := decode_pair_fields hx₃
-  obtain ⟨hGp, hGn⟩ := decode_pair_fields hG
-  rw [wfRaw, wfOk, allF_decode hops (fun o op ho => opOkRaw_eq _ ho), allF_lt_eq _ hI,
-    satRaw_eq _ hGp hGn, allF_decode hk (Q := id) (fun b a hb => by
-      rw [trueRaw, bool_eq_of_decode hb]; rfl), decodeNat_eq_of_decode hN]
-
-private theorem sameSetRaw_eq {S S' : List Bool} {L L' : List ℕ} (hS : bitDecode S = some L)
-    (hS' : bitDecode S' = some L') : sameSetRaw S S' = sameSet L L' := by
-  rw [sameSetRaw, sameSet, allF_mem_eq hS hS', allF_mem_eq hS' hS]
-
-private theorem resultRaw_eq {o S S' : List Bool} {op : Operator} {L L' : List ℕ}
-    (ho : bitDecode o = some op) (hS : bitDecode S = some L) (hS' : bitDecode S' = some L') :
-    resultRaw o S S' = resultOk op L L' := by
-  obtain ⟨a, b, c, d⟩ := op
-  obtain ⟨ha, ho₁⟩ := decode_pair_fields ho
-  obtain ⟨hb, ho₂⟩ := decode_pair_fields ho₁
-  obtain ⟨hc, hd⟩ := decode_pair_fields ho₂
-  have happ : applicableRaw o S = applicable (a, b, c, d) L := by
-    rw [applicableRaw, applicable, allF_mem_eq hS ha, allF_notMem_eq hS hb]
-  rw [resultRaw, resultOk, happ, sameSetRaw_eq hS hS',
-    allF_decode hS' (Q := fun f => (decide (f ∈ L) || decide (f ∈ c)) && !decide (f ∈ d))
-      (fun f v hf => by
-      rw [inResultRaw, notMemRaw, firstFrame_delimit, afterFrame_delimit, memRaw_eq hS,
-        memRaw_eq hc, memRaw_eq hd, decodeNat_eq_of_decode hf]),
-    allF_decode hS (Q := fun f => decide (f ∈ d) || decide (f ∈ L')) (fun f v hf => by
-      rw [keptRaw, firstFrame_delimit, afterFrame_delimit, memRaw_eq hd, memRaw_eq hS',
-        decodeNat_eq_of_decode hf]),
-    allF_decode hc (Q := fun f => decide (f ∈ d) || decide (f ∈ L')) (fun f v hf => by
-      rw [keptRaw, firstFrame_delimit, afterFrame_delimit, memRaw_eq hd, memRaw_eq hS',
-        decodeNat_eq_of_decode hf])]
-
-private theorem stepRaw_eq {ops x S' : List Bool} {os : List Operator} {c : Frame}
-    {L' : List ℕ} (hops : bitDecode ops = some os) (hx : bitDecode x = some c)
-    (hS' : bitDecode S' = some L') : stepRaw ops x S' = stepOk os c L' := by
-  obtain ⟨L, b, j⟩ := c
-  obtain ⟨hL, hx₁⟩ := decode_pair_fields hx
-  obtain ⟨hb, hj⟩ := decode_pair_fields hx₁
-  have ej := decodeNat_eq_of_decode hj
-  subst ej
-  rw [stepRaw, stepOk, bool_eq_of_decode hb, List.headD_cons]
-  cases b with
-  | false => exact sameSetRaw_eq hL hS'
-  | true =>
-    simp only [↓reduceIte]
-    rw [frameLt_decode hops]
-    by_cases hlt : decodeNat (afterFrame (afterFrame x)) < os.length
-    · rw [List.getD_eq_getElem _ _ hlt, resultRaw_eq (frameAt_decode hops hlt) hL hS']
-    · simp [hlt]
-
-private theorem goalRaw_eq {G S : List Bool} {g : List ℕ × List ℕ} {L : List ℕ}
-    (hG : bitDecode G = some g) (hS : bitDecode S = some L) : goalRaw G S = goalOk g L := by
-  obtain ⟨gp, gn⟩ := g
-  obtain ⟨hp, hn⟩ := decode_pair_fields hG
-  rw [goalRaw, goalOk, allF_mem_eq hS hp, allF_notMem_eq hS hn]
-
-private theorem ne_nil_of_decode_pair {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    {y : List Bool} {a : α} {b : β} (h : bitDecode y = some (a, b)) : y ≠ [] := by
-  obtain ⟨p, r, rfl, -, -⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts h
-  cases p <;> simp [delimit]
-
-/-- The lockstep loop over the chain and its tail reads the chain check. -/
-private theorem zip_link_eq {c : List Bool} {os : List Operator} {g : List ℕ × List ℕ}
-    (hops : bitDecode (firstFrame c) = some os) (hG : bitDecode (afterFrame c) = some g) :
-    ∀ (bs : List (List Bool)) (T : Certificate) (b : List Bool) (f : Frame),
-      bitDecode b = some f → List.Forall₂ (fun b a => bitDecode (α := Frame) b = some a) bs T →
-        ((b :: bs).zip (bs ++ [[]])).all (fun p => linkRaw c p.1 p.2) = chainFrom os g f T
-  | [], [], b, f, hb, .nil => by
-    obtain ⟨hL, -⟩ := decode_pair_fields hb
-    simp [linkRaw, chainFrom, goalRaw_eq hG hL]
-  | b' :: bs, d :: T, b, f, hb, .cons hb' hf => by
-    obtain ⟨hL', -⟩ := decode_pair_fields hb'
-    have ih := zip_link_eq hops hG bs T b' d hb' hf
-    simp only [List.cons_append, List.zip_cons_cons, List.all_cons, chainFrom] at ih ⊢
-    have hne : b'.isEmpty = false := by simpa using ne_nil_of_decode_pair hb'
-    rw [ih, linkRaw, hne]
-    simp only [Bool.false_eq_true, ↓reduceIte]
-    rw [stepRaw_eq hops hb hL']
-
-private theorem checkRaw_eq {x w : List Bool} {i : BoundedStripsPlanningInstance}
-    {T : Certificate} (hx : bitDecode x = some i) (hw : bitDecode w = some T) :
-    checkRaw x w = check i T := by
-  obtain ⟨N, ops, I, G, k⟩ := i
-  obtain ⟨-, hx₁⟩ := decode_pair_fields hx
-  obtain ⟨hops, hx₂⟩ := decode_pair_fields hx₁
-  obtain ⟨hI, hx₃⟩ := decode_pair_fields hx₂
-  obtain ⟨hG, hk⟩ := decode_pair_fields hx₃
-  obtain ⟨bs, hbs, hf⟩ := blocks_of_decode hw
-  have ew := Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hbs
-  rw [checkRaw, check, wfRaw_eq hx]
-  cases hf with
-  | nil =>
-    subst ew
-    have hl : all2 linkRaw (delimit (firstFrame (afterFrame x)) ++
-        firstFrame (afterFrame (afterFrame (afterFrame x)))) [] (delimit []) = false := rfl
-    simp [hl, chainOk]
-  | @cons b f bs' T' hb hf' =>
-    have hw' : afterFrame w = (bs'.map delimit).flatten := by
-      rw [ew, List.map_cons, List.flatten_cons, afterFrame_delimit]
-    have hw₁ : firstFrame w = b := by rw [ew, List.map_cons, List.flatten_cons, firstFrame_delimit]
-    have hT' := decode_frames hf'
-    rw [← hw'] at hT'
-    obtain ⟨hL, -⟩ := decode_pair_fields hb
-    have hy : afterFrame w ++ delimit [] = ((bs' ++ [[]]).map delimit).flatten := by
-      rw [hw', List.map_append, List.flatten_append]
-      rfl
-    rw [all2_decode hT' hk (Q := fun _ _ => true) (fun _ _ _ _ _ _ => rfl), hw₁,
-      sameSetRaw_eq hL hI, hy, ew, all2_frames]
-    have hc : bitDecode (firstFrame (delimit (firstFrame (afterFrame x)) ++
-        firstFrame (afterFrame (afterFrame (afterFrame x))))) = some ops := by
-      rw [firstFrame_delimit]; exact hops
-    have hc' : bitDecode (afterFrame (delimit (firstFrame (afterFrame x)) ++
-        firstFrame (afterFrame (afterFrame (afterFrame x))))) = some G := by
-      rw [afterFrame_delimit]; exact hG
-    rw [zip_link_eq hc hc' bs' T' b f hb hf']
-    have hall : ((T'.zip k).all fun _ => true) = true := List.all_eq_true.mpr fun _ _ => rfl
-    have hcount : decide ((b :: bs').length = (bs' ++ [[]]).length) = true := by simp
-    rw [hcount, hall, Bool.true_and, Bool.and_true]
-    rfl
-
-private theorem verify_of_decode {x w : List Bool} {i : BoundedStripsPlanningInstance}
-    {T : Certificate} (hx : bitDecode x = some i) (hw : bitDecode w = some T) :
-    verify (x, w) = check i T := by
-  simp [verify, hx, hw, checkRaw_eq hx hw]
-
-private theorem verify_of_decode_none_left {x : List Bool}
-    (hx : bitDecode (α := BoundedStripsPlanningInstance) x = none) (w : List Bool) :
-    verify (x, w) = false := by
-  simp [verify, hx]
-
-private theorem verify_of_decode_none_right {w : List Bool}
-    (hw : bitDecode (α := Certificate) w = none) (x : List Bool) : verify (x, w) = false := by
-  simp [verify, hw]
-
-/-! ### The verifier is polynomial-time -/
-
-private theorem polyMem {S p : List Bool → List Bool} (hS : IsPolyTime S) (hp : IsPolyTime p) :
-    IsPolyTime fun s => memRaw (S s) (p s) :=
-  polyAnyF (P := fun p q => decide (decodeNat q = decodeNat p))
-    (polyNatEq polyAfterFrame polyFirstFrame) hp hS
-
-private theorem polyMemFA : IsPolyTime fun s => memRaw (firstFrame s) (afterFrame s) :=
-  polyMem polyFirstFrame polyAfterFrame
-
-private theorem polyNotMemFA : IsPolyTime fun s => notMemRaw (firstFrame s) (afterFrame s) :=
-  polyNotB polyMemFA
-
-private theorem polyLtFA : IsPolyTime fun s => ltRaw (firstFrame s) (afterFrame s) :=
-  polyNatLt polyAfterFrame polyFirstFrame
-
-private theorem polySat {N pos neg : List Bool → List Bool} (hN : IsPolyTime N)
-    (hpos : IsPolyTime pos) (hneg : IsPolyTime neg) :
-    IsPolyTime fun s => satRaw (N s) (pos s) (neg s) :=
-  combine Bool.and (combine Bool.and (polyAllF polyLtFA hN hpos) (polyAllF polyLtFA hN hneg))
-    (polyAllF polyNotMemFA hneg hpos)
-
-private theorem polyWf {X : List Bool → List Bool} (hX : IsPolyTime X) :
-    IsPolyTime fun s => wfRaw (X s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hOp : IsPolyTime fun s => opOkRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.and (polySat hF (hA.comp hF) ((hA.comp hA).comp hF))
-      (polySat hF (((hA.comp hA).comp hA).comp hF) (((hA.comp hA).comp hA).comp hA))
-  have hTrue : IsPolyTime fun s => trueRaw (firstFrame s) (afterFrame s) := polyHead hA
-  have hN := hX.comp hF
-  have hG := (((hX.comp hA).comp hA).comp hA).comp hF
-  exact combine Bool.and (combine Bool.and (combine Bool.and
-    (polyAllF hOp hN ((hX.comp hA).comp hF))
-    (polyAllF polyLtFA hN (((hX.comp hA).comp hA).comp hF)))
-    (polySat hN (hG.comp hF) (hG.comp hA)))
-    (polyAllF hTrue (polyConst []) ((((hX.comp hA).comp hA).comp hA).comp hA))
-
-private theorem polySameSet {S S' : List Bool → List Bool} (hS : IsPolyTime S)
-    (hS' : IsPolyTime S') : IsPolyTime fun s => sameSetRaw (S s) (S' s) :=
-  combine Bool.and (polyAllF polyMemFA hS hS') (polyAllF polyMemFA hS' hS)
-
-private theorem polyResult {o S S' : List Bool → List Bool} (ho : IsPolyTime o)
-    (hS : IsPolyTime S) (hS' : IsPolyTime S') :
-    IsPolyTime fun s => resultRaw (o s) (S s) (S' s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hIn : IsPolyTime fun s => inResultRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.and (combine Bool.or (polyMem (hF.comp hF) hA) (polyMem ((hF.comp hA).comp hF) hA))
-      (polyNotB (polyMem ((hF.comp hA).comp hA) hA))
-  have hKept : IsPolyTime fun s => keptRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.or (polyMem (hF.comp hF) hA) (polyMem (hF.comp hA) hA)
-  have hD := ((ho.comp hA).comp hA).comp hA
-  have hApp : IsPolyTime fun s => applicableRaw (o s) (S s) :=
-    combine Bool.and (polyAllF polyMemFA hS (ho.comp hF))
-      (polyAllF polyNotMemFA hS ((ho.comp hA).comp hF))
-  exact polyIteB hApp (combine Bool.and (combine Bool.and
-    (polyAllF hIn (polyPack hS ((ho.comp hA).comp hA)) hS')
-    (polyAllF hKept (polyPack hD hS') hS))
-    (polyAllF hKept (polyPack hD hS') (((ho.comp hA).comp hA).comp hF)))
-    (polySameSet hS hS')
-
-private theorem polyStep {ops x S' : List Bool → List Bool} (hops : IsPolyTime ops)
-    (hx : IsPolyTime x) (hS' : IsPolyTime S') :
-    IsPolyTime fun s => stepRaw (ops s) (x s) (S' s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hj := (hx.comp hA).comp hA
-  exact polyIteB (polyHead ((hx.comp hA).comp hF))
-    (combine Bool.and (polyFrameLt hj hops)
-      (polyResult (polyFrameAt hj hops) (hx.comp hF) hS'))
-    (polySameSet (hx.comp hF) hS')
-
-private theorem polyGoal {G S : List Bool → List Bool} (hG : IsPolyTime G)
-    (hS : IsPolyTime S) : IsPolyTime fun s => goalRaw (G s) (S s) :=
-  combine Bool.and (polyAllF polyMemFA hS (hG.comp polyFirstFrame))
-    (polyAllF polyNotMemFA hS (hG.comp polyAfterFrame))
-
-private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
-    (hW : IsPolyTime W) : IsPolyTime fun s => checkRaw (X s) (W s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hLink : IsPolyTime fun s => linkRaw (firstFrame s) (firstFrame (afterFrame s))
-      (afterFrame (afterFrame s)) :=
-    polyIteB ((hA.comp hA).comp polyIsEmpty) (polyGoal (hF.comp hA) ((hA.comp hF).comp hF))
-      (polyStep (hF.comp hF) (hA.comp hF) ((hA.comp hA).comp hF))
-  have hCount : IsPolyTime fun s => countRaw (firstFrame s) (firstFrame (afterFrame s))
-      (afterFrame (afterFrame s)) := polyHead (polyConst [true])
-  have hops := (hX.comp hA).comp hF
-  have hI := ((hX.comp hA).comp hA).comp hF
-  have hG := (((hX.comp hA).comp hA).comp hA).comp hF
-  have hk := (((hX.comp hA).comp hA).comp hA).comp hA
-  exact combine Bool.and (combine Bool.and (combine Bool.and (polyWf hX)
-    (polyAll2 hCount (polyConst []) (hW.comp hA) hk))
-    (polySameSet ((hW.comp hF).comp hF) hI))
-    (polyAll2 hLink (polyPack hops hG) hW
-      (Cslib.Complexity.PolynomialEncoding.StreamScan.polyAppend (hW.comp hA)
-        (polyConst (delimit []))))
-
-private theorem polyVerify : IsPolyTime verify := by
-  have hu : IsPolyTime Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits :=
-    Cslib.Complexity.PolynomialEncoding.StreamScan.polyBlocks _ _ _
-  have hX := polyFirstFrame.comp hu
-  have hW := polyAfterFrame.comp hu
-  have hln : PolyDecodable (List ℕ) := polyDecodable_list polyDecodable_nat
-  have hinst : PolyDecodable BoundedStripsPlanningInstance :=
-    polyDecodable_prod polyDecodable_nat (polyDecodable_prod
-      (polyDecodable_list (polyDecodable_prod hln (polyDecodable_prod hln
-        (polyDecodable_prod hln hln))))
-      (polyDecodable_prod hln (polyDecodable_prod (polyDecodable_prod hln hln)
-        (polyDecodable_list polyDecodable_bool))))
-  have hcert : PolyDecodable Certificate :=
-    polyDecodable_list (polyDecodable_prod hln (polyDecodable_prod polyDecodable_bool
-      polyDecodable_nat))
-  have h := combine Bool.and (combine Bool.and (hinst _ hX) (hcert _ hW)) (polyCheckRaw hX hW)
-  refine MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw h fun q => ?_
-  obtain ⟨x, w⟩ := q
-  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits_encode, verify]
-
-/-! ### The certificate is short -/
+/-! ### Encoding length of the run constructed from a plan -/
 
 private theorem result_subset (S : Finset ℕ) (o : Operator) :
     result S o ⊆ S ∪ o.2.2.1.toFinset := by
@@ -719,150 +330,101 @@ private theorem next_subset {ops : List Operator} {U : Finset ℕ}
       simp
   · exact hS
 
-private theorem length_encode_frame (L : List ℕ) (s : Step) :
-    (bitEncode ((L, s) : Frame)).length = 2 * (bitEncode L).length + s.2.size + 4 := by
-  change (delimit (bitEncode L) ++ (delimit [s.1] ++ bitEncode s.2)).length = _
-  simp only [List.length_append, length_delimit, List.length_cons, List.length_nil,
-    BinaryNatEncoding.length_bitEncode]
-  omega
-
-private theorem length_encode_cons (c : Frame) (T : Certificate) :
-    (bitEncode (c :: T)).length = 2 * (bitEncode c).length + 1 + (bitEncode T).length := by
-  rw [Cslib.Complexity.DenseSAT.Converter.bitEncode_cons, List.length_append, length_delimit]
-
-private theorem length_encode_chainOf_le {ops : List Operator} {U : Finset ℕ}
-    (hU : ∀ o ∈ ops, o.2.2.1.toFinset ⊆ U) (B J : ℕ)
-    (hB : ∀ S ⊆ U, (bitEncode S.toList).length ≤ B) :
-    ∀ (ss : List Step) (S : Finset ℕ), S ⊆ U → (∀ s ∈ ss, s.2 ≤ J) →
-      (bitEncode (chainOf ops S ss)).length ≤ (ss.length + 1) * (4 * B + 2 * J.size + 9)
-  | [], S, hS, _ => by
-    have h := hB S hS
-    rw [chainOf, length_encode_cons, length_encode_frame]
-    change 2 * (2 * (bitEncode S.toList).length + (0 : ℕ).size + 4) + 1 + 0 ≤ _
-    simp only [Nat.size_zero, List.length_nil]
+private theorem length_encode_chainOf_le {ops : List Operator} {U : List ℕ}
+    (hU : ∀ o ∈ ops, o.2.2.1.toFinset ⊆ U.toFinset) (ss : List Step) (S : Finset ℕ)
+    (hS : S ⊆ U.toFinset) (hs : ∀ s ∈ ss, s.2 ≤ ops.length) :
+    (bitEncode (chainOf ops S ss)).length ≤
+      (ss.length + 1) * (4 * (bitEncode U).length + 2 * ops.length + 9) := by
+  -- Each condition occurs only once in the constructed state, so its encoding can be
+  -- charged to one occurrence in `U`.
+  have frame (A : Finset ℕ) (ha : A ⊆ U.toFinset) (s : Step) (hj : s.2 ≤ ops.length) :
+      2 * (bitEncode (A.toList, s)).length + 1 ≤ 4 * (bitEncode U).length + 2 * ops.length + 9 := by
+    obtain ⟨l, hp, hl⟩ := List.subperm_of_subset A.nodup_toList
+      (show A.toList ⊆ U from fun _ hx => List.mem_toFinset.mp (ha (Finset.mem_toList.mp hx)))
+    have he : (bitEncode l).length = (bitEncode A.toList).length :=
+      ((hp.map bitEncode).map delimit).flatten.length_eq
+    have hb := length_bitEncode_sublist hl
+    have hs' := (size_le_self s.2).trans hj
+    simp only [length_bitEncode_prod, length_bitEncode_bool, BinaryNatEncoding.length_bitEncode]
     omega
-  | s :: ss, S, hS, hs => by
-    have h := hB S hS
-    have hj := Nat.size_le_size (hs s List.mem_cons_self)
-    have ih := length_encode_chainOf_le hU B J hB ss (next ops S s) (next_subset hU hS s)
-      fun t ht => hs t (List.mem_cons_of_mem _ ht)
-    rw [chainOf, length_encode_cons, length_encode_frame]
-    simp only [List.length_cons]
-    nlinarith
+  induction ss generalizing S with
+  | nil =>
+    simpa only [chainOf, length_bitEncode_cons, PolyRaw.encode_nil, List.length_nil, zero_add,
+      add_zero, one_mul] using frame S hS (false, 0) (Nat.zero_le _)
+  | cons s ss ih =>
+    rw [chainOf, length_bitEncode_cons, List.length_cons]
+    conv_rhs => rw [Nat.succ_mul, add_comm]
+    exact Nat.add_le_add (frame S hS s (hs _ List.mem_cons_self))
+      (ih _ (next_subset hU hS s) (fun t ht => hs t (List.mem_cons_of_mem _ ht)))
 
--- Other NP-membership proofs carry the same private size bound for decoded naturals.
-private theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
-  rw [← BinaryNatEncoding.length_encodeNat,
-    ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-  exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p
-
-/-- **The certificate is short.** The certificate of a solution of at most `k` operators of a
-well-formed instance is at most `9 (|x| + 1)³` bits long on an encoding `x`. -/
-private theorem length_certificateOf_le_of_decode {x : List Bool}
-    {i : BoundedStripsPlanningInstance} (hx : bitDecode x = some i) (hw : WellFormed i)
+private theorem length_certificateOf_le {i : BoundedStripsPlanningInstance}
     {plan : List (Fin i.2.1.length)} (hlen : plan.length ≤ i.2.2.2.2.length) :
     (bitEncode (chainOf i.2.1 i.2.2.1.toFinset (stepsOf plan i.2.2.2.2.length))).length ≤
-      9 * (x.length + 1) ^ 3 := by
+      9 * ((bitEncode i).length + 1) ^ 2 := by
   obtain ⟨N, ops, I, G, k⟩ := i
-  obtain ⟨Np, r₁, rfl, hNp, hr₁⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hx
-  obtain ⟨Op, r₂, rfl, hOp, hr₂⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hr₁
-  obtain ⟨Ip, r₃, rfl, hIp, hr₃⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hr₂
-  obtain ⟨Gp, kp, rfl, -, hkp⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hr₃
   dsimp only at hlen ⊢
-  obtain ⟨hops, hI, -, -⟩ := hw
-  set U := I.toFinset ∪ (ops.flatMap fun o => o.2.2.1).toFinset with hUdef
-  have hU : ∀ o ∈ ops, o.2.2.1.toFinset ⊆ U := fun o ho p hp => by
-    simp only [hUdef, Finset.mem_union, List.mem_toFinset, List.mem_flatMap] at hp ⊢
-    exact Or.inr ⟨o, ho, hp⟩
-  have hUN : ∀ p ∈ U, p < N := by
-    intro p hp
-    simp only [hUdef, Finset.mem_union, List.mem_toFinset, List.mem_flatMap] at hp
-    rcases hp with hp | ⟨o, ho, hp⟩
-    · exact hI p hp
-    · exact (hops o ho).2.1 p hp
-  have hcard : U.card ≤ I.length + (ops.map fun o => o.2.2.1.length).sum := by
-    refine (Finset.card_union_le _ _).trans (Nat.add_le_add (List.toFinset_card_le _) ?_)
-    rw [← List.length_flatMap]
-    exact List.toFinset_card_le _
-  have hB : ∀ S ⊆ U, (bitEncode S.toList).length ≤ U.card * (2 * N.size + 1) := by
-    intro S hS
-    refine (Cslib.Complexity.PolynomialEncoding.list_nat_encode_length_le _ N.size fun a ha =>
-      Nat.size_le_size (hUN a (hS (Finset.mem_toList.mp ha))).le).trans ?_
-    rw [Finset.length_toList]
-    exact Nat.mul_le_mul_right _ (Finset.card_le_card hS)
+  let U := I ++ ops.flatMap fun o => o.2.2.1
+  have hU : ∀ o ∈ ops, o.2.2.1.toFinset ⊆ U.toFinset := fun o ho _ hp =>
+    List.mem_toFinset.mpr (List.mem_append_right I (List.mem_flatMap_of_mem ho
+      (List.mem_toFinset.mp hp)))
+  have hI : I.toFinset ⊆ U.toFinset := fun _ hp =>
+    List.mem_toFinset.mpr (List.mem_append_left _ (List.mem_toFinset.mp hp))
   have hss : ∀ s ∈ stepsOf plan k.length, s.2 ≤ ops.length := by
     intro s hs
     simp only [stepsOf, List.mem_append, List.mem_map, List.mem_replicate] at hs
     rcases hs with ⟨a, -, rfl⟩ | ⟨-, rfl⟩
     · exact a.isLt.le
     · exact Nat.zero_le _
-  have hmain := length_encode_chainOf_le hU _ _ hB (stepsOf plan k.length) I.toFinset
-    Finset.subset_union_left hss
+  have hadd (os : List Operator) :
+      (bitEncode (os.flatMap fun o => o.2.2.1)).length ≤ (bitEncode os).length := by
+    induction os with
+    | nil => exact le_rfl
+    | cons o ops ih =>
+      rw [List.flatMap_cons, PolyRaw.encode_append, List.length_append, length_bitEncode_cons]
+      have ho := (PolyRaw.length_encode_fst_le o.2.2).trans
+        ((PolyRaw.length_encode_snd_le o.2).trans (PolyRaw.length_encode_snd_le o))
+      omega
+  refine (length_encode_chainOf_le hU _ _ hI hss).trans ?_
   have hsteps : (stepsOf plan k.length).length = k.length := by
     simp only [stepsOf, List.length_append, List.length_map, List.length_replicate]
     omega
-  rw [hsteps] at hmain
-  have hk : k.length ≤ kp.length :=
-    Cslib.Complexity.PolynomialEncoding.decoded_list_length_le hkp
-  have hIl : I.length ≤ Ip.length :=
-    Cslib.Complexity.PolynomialEncoding.decoded_list_length_le hIp
-  have hol : ops.length ≤ Op.length :=
-    Cslib.Complexity.PolynomialEncoding.decoded_list_length_le hOp
-  have hadd : (ops.map fun o => o.2.2.1.length).sum ≤ Op.length := by
-    refine sum_le_of_decode (fun o : Operator => o.2.2.1.length) (fun b o hb => ?_) hOp
-    obtain ⟨o₁, o₂, o₃, o₄⟩ := o
-    dsimp only
-    obtain ⟨-, hb₁⟩ := decode_pair_fields hb
-    obtain ⟨-, hb₂⟩ := decode_pair_fields hb₁
-    have h := Cslib.Complexity.PolynomialEncoding.decoded_fst_list_length_le hb₂
-    have h₁ := length_afterFrame_le b
-    have h₂ := length_afterFrame_le (afterFrame b)
-    omega
-  have hN : N.size ≤ Np.length + 1 := by
-    rw [← decodeNat_eq_of_decode hNp]
-    exact size_decodeNat_le Np
-  have hJ : ops.length.size ≤ ops.length := Nat.size_le.mpr Nat.lt_two_pow_self
-  have hxlen : (delimit Np ++ (delimit Op ++ (delimit Ip ++ (delimit Gp ++ kp)))).length =
-      2 * Np.length + 2 * Op.length + 2 * Ip.length + 2 * Gp.length + kp.length + 4 := by
-    simp only [List.length_append, length_delimit]
-    omega
-  rw [hxlen]
-  generalize hn : 2 * Np.length + 2 * Op.length + 2 * Ip.length + 2 * Gp.length + kp.length + 4 =
-    n
-  have hm : U.card ≤ n := by omega
-  have hc : 4 * (U.card * (2 * N.size + 1)) + 2 * ops.length.size + 9 ≤
-      4 * (n * (2 * (n + 1) + 1)) + 2 * n + 9 := by
-    have := Nat.mul_le_mul hm (show 2 * N.size + 1 ≤ 2 * (n + 1) + 1 by omega)
-    omega
-  calc _ ≤ _ := hmain
-    _ ≤ (n + 1) * (4 * (n * (2 * (n + 1) + 1)) + 2 * n + 9) := Nat.mul_le_mul (by omega) hc
-    _ ≤ (n + 1) * (9 * (n + 1) ^ 2) := by
-      refine Nat.mul_le_mul_left _ ?_
-      nlinarith [Nat.zero_le (n * n)]
-    _ = 9 * (n + 1) ^ 3 := by ring
+  rw [hsteps, sq, mul_left_comm]
+  have ha := hadd ops
+  have hk := PolyRaw.length_le_encode_list k
+  have hops := PolyRaw.length_le_encode_list ops
+  simp only [U, PolyRaw.encode_append, List.length_append, length_bitEncode_prod]
+  exact Nat.mul_le_mul (by omega) (by omega)
 
 /-- **BOUNDED STRIPS PLANNING with the plan length in unary belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem boundedStripsPlanning_mem_NP :
     boundedStripsPlanningDec ∈ Cslib.Complexity.NP := by
-  classical
-  refine ⟨Polynomial.C 9 * (Polynomial.X + 1) ^ 3, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := BoundedStripsPlanningInstance) x with
-  | none =>
-    simp [boundedStripsPlanningDec, hx, verify_of_decode_none_left hx]
-  | some i =>
-    simp only [boundedStripsPlanningDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, plan, hlen, hg⟩
-      refine ⟨bitEncode (chainOf i.2.1 i.2.2.1.toFinset (stepsOf plan i.2.2.2.2.length)), ?_, ?_⟩
-      · simpa using length_certificateOf_le_of_decode hx hw hlen
-      · rw [verify_of_decode hx (bitDecode_bitEncode _)]
-        exact check_complete hw hlen hg
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := Certificate) w with
-      | none => simp [verify_of_decode_none_right hw] at hv
-      | some T =>
-        rw [verify_of_decode hx hw] at hv
-        exact check_sound hv
+  have cn := polyCanonical_list polyCanonical_nat
+  have dn := polyDecodable_list polyDecodable_nat
+  have cGoal := polyCanonical_prod cn cn
+  have dGoal := polyDecodable_prod dn dn
+  have cOps := polyCanonical_list (polyCanonical_prod cn (polyCanonical_prod cn cGoal))
+  have dOps := polyDecodable_list (polyDecodable_prod dn (polyDecodable_prod dn dGoal))
+  have cInst : PolyCanonical BoundedStripsPlanningInstance :=
+    polyCanonical_prod polyCanonical_nat (polyCanonical_prod cOps
+      (polyCanonical_prod cn (polyCanonical_prod cGoal (polyCanonical_list polyCanonical_bool))))
+  have dInst : PolyDecodable BoundedStripsPlanningInstance :=
+    polyDecodable_prod polyDecodable_nat (polyDecodable_prod dOps
+      (polyDecodable_prod dn (polyDecodable_prod dGoal (polyDecodable_list polyDecodable_bool))))
+  have cCert : PolyCanonical Certificate :=
+    polyCanonical_list (polyCanonical_prod cn
+      (polyCanonical_prod polyCanonical_bool polyCanonical_nat))
+  have dCert : PolyDecodable Certificate :=
+    polyDecodable_list (polyDecodable_prod dn
+      (polyDecodable_prod polyDecodable_bool polyDecodable_nat))
+  refine mem_NP_of_polyRaw cInst dInst cCert dCert
+    (P := fun i => WellFormed i ∧ BoundedStripsPlanningFeasible i) ?_ polyCheck
+    (fun _ _ => check_sound) (Polynomial.C 9 * (Polynomial.X + 1) ^ 2) ?_
+  · intro x
+    cases hx : bitDecode (α := BoundedStripsPlanningInstance) x <;>
+      simp [boundedStripsPlanningDec, hx]
+  · rintro i ⟨hw, plan, hlen, hg⟩
+    refine ⟨_, check_complete hw hlen hg, ?_⟩
+    simpa using length_certificateOf_le (i := i) (plan := plan) hlen
 
 end MetaMathlibExt.Complexity.NPComplete.BoundedStripsPlanning

@@ -16,10 +16,14 @@ on the domain of the exploration, including its last step if it terminates. The 
 
 
 - [Each generation is a finite block of the joint breadth-first order](joint-breadth-first-generation-blocks.md)
+- [Queue conservation along successful removals](queue-conservation-along-successful-removals.md)
+- [First empty time of a queue with finite batches](first-empty-time-of-a-queue-with-finite-batches.md)
 
 ## Expansion
 
-The joint breadth-first order exhausts each finite generation and reaches every vertex even in an infinite forest. Establish that the queue length equals $S_j$ at step zero and after each removal, including steps within a generation and the final removal in a finite forest. Use this identity and exhaustion to justify that the first zero occurs after the last vertex in a finite forest and that no finite step has queue length zero in an infinite forest. Keep any probabilistic continuation separate from the stopped queue.
+- The queue length on the stopped domain of the joint exploration.
+- The first zero at the total size of a finite forest.
+- Absence of a finite zero for an infinite forest.
 
 ## Sources
 

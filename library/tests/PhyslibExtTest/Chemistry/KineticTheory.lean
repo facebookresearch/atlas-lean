@@ -169,7 +169,7 @@ example : wallPressure (Finset.univ : Finset (Fin 3))
     (fun i => 2 * 2 * |(![3, 0, 0] : Fin 3 → ℝ) i|)
     (fun i => 2 * 1 / |(![3, 0, 0] : Fin 3 → ℝ) i|) (1 ^ 2) * 1 = 1 / 3 * 3 * 2 * 9 :=
   wallPressure_mul_volume (vy := ![0, 3, 0]) (vz := ![0, 0, 3]) one_pos (by norm_num)
-    (by simp) (by norm_num) (by norm_num) (fun _ _ => rfl) (fun _ _ _ => rfl) <| by
+    (by simp) (by norm_num) (fun _ _ => rfl) (fun _ _ _ => rfl) <| by
       simp only [Finset.expect_eq_sum_div_card, Fin.sum_univ_three, Finset.card_univ,
         Fintype.card_fin]
       norm_num
@@ -180,7 +180,7 @@ example : wallPressure (Finset.univ : Finset (Fin 3))
     (fun i => 2 * 2 * |(![3, 0, 0] : Fin 3 → ℝ) i|)
     (fun i => 2 * 1 / |(![3, 0, 0] : Fin 3 → ℝ) i|) (1 ^ 2) * 1 ≠ 3 * 1 * 1 := by
   rw [wallPressure_mul_volume (vy := ![0, 3, 0]) (vz := ![0, 0, 3]) (m := 2) (N := 3) (v2 := 9)
-    one_pos (by norm_num) (by simp) (by norm_num) (by norm_num) (fun _ _ => rfl) (fun _ _ _ => rfl)
+    one_pos (by norm_num) (by simp) (by norm_num) (fun _ _ => rfl) (fun _ _ _ => rfl)
     (by
       simp only [Finset.expect_eq_sum_div_card, Fin.sum_univ_three, Finset.card_univ,
         Fintype.card_fin]
@@ -193,13 +193,13 @@ example : wallPressure (Finset.univ : Finset (Fin 3))
     (fun i => 2 * 2 * |(![3, 0, 0] : Fin 3 → ℝ) i|)
     (fun i => 2 * 1 / |(![3, 0, 0] : Fin 3 → ℝ) i|) (1 ^ 2) * 1 = 3 * 2 * 3 :=
   wallPressure_mul_volume_of_kineticEnergy (vy := ![0, 3, 0]) (vz := ![0, 0, 3]) (v2 := 9)
-    (Ek := 9) one_pos (by norm_num) (by simp) (by norm_num) (by norm_num) (fun _ _ => rfl)
+    (Ek := 9) one_pos (by norm_num) (by simp) (by norm_num) (fun _ _ => rfl)
     (fun _ _ _ => rfl)
     (by
       simp only [Finset.expect_eq_sum_div_card, Fin.sum_univ_three, Finset.card_univ,
         Fintype.card_fin]
       norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num)
 
 /-- Molar form with the bridges `N = n * NA` (`3 = (1 / 2) * 6`) and `R = NA * kB`
 (`12 = 6 * 2`): `p * V = n * R * T = 18`. -/
@@ -207,13 +207,13 @@ example : wallPressure (Finset.univ : Finset (Fin 3))
     (fun i => 2 * 2 * |(![3, 0, 0] : Fin 3 → ℝ) i|)
     (fun i => 2 * 1 / |(![3, 0, 0] : Fin 3 → ℝ) i|) (1 ^ 2) * 1 = 1 / 2 * 12 * 3 :=
   wallPressure_mul_volume_molar (vy := ![0, 3, 0]) (vz := ![0, 0, 3]) (v2 := 9) (Ek := 9)
-    (kB := 2) (N := 3) (NA := 6) one_pos (by norm_num) (by simp) (by norm_num) (by norm_num)
+    (kB := 2) (N := 3) (NA := 6) one_pos (by norm_num) (by simp) (by norm_num)
     (fun _ _ => rfl) (fun _ _ _ => rfl)
     (by
       simp only [Finset.expect_eq_sum_div_card, Fin.sum_univ_three, Finset.card_univ,
         Fintype.card_fin]
       norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
 
 /-! ## D. Effusion -/
 

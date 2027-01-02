@@ -16,10 +16,9 @@ public import CSLibExt.Complexity.NPComplete.MultipurposeParallelTwoMachinesMake
 /-!
 # TWO-MACHINE MULTIPURPOSE-MACHINE SCHEDULING (PMPM2||Σw_iC_i): definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.MultipurposeParallelTwoMachinesWeightedCompletionWanted` use, moved
-here from that module so that their proofs can import them from `CSLibExt`.
-`MultipurposeParallelMachinesWeightedCompletionDefs` builds on them.
+Definitions for two-machine multipurpose-machine scheduling to minimize weighted completion time.
+The proofs that the problem is in NP and that SAT reduces to it import this module, and
+`MultipurposeParallelMachinesWeightedCompletionDefs` builds on it.
 
 INSTANCE: `m = 2` identical parallel machines `M₁, M₂`; jobs `1, …, n`, each with a processing
 time `pᵢ ∈ ℤ₀⁺`, a nonempty set `μᵢ ⊆ {M₁, M₂}` of eligible machines and a weight `wᵢ ∈ ℤ₀⁺`;

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/fourier-transform/angular-dtft.md"}], "id": "af_2e4a63a63cb5dd6d80e6fe51", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.DiscreteTimeFourierTransformWanted.angularDtft"}}]}

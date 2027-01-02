@@ -18,7 +18,6 @@ import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.MeasureTheory.Function.Jacobian
 import Mathlib.MeasureTheory.Measure.Haar.OfBasis
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
-import Mathlib.Topology.MetricSpace.Contracting
 import Mathlib.LinearAlgebra.Matrix.Polynomial
 import Mathlib.LinearAlgebra.Lagrange
 import Mathlib.Algebra.Polynomial.Roots
@@ -571,64 +570,19 @@ private theorem VHair_Ft_bijective
     (V : E → E) (L : NNReal) (hlip : LipschitzWith L V)
     (t : ℝ) (ht : |t| * (L : ℝ) < 1) :
     Function.Bijective (fun x => x + t • V x) := by
-  set K : NNReal := ‖t‖₊ * L with hK
-  have hKcoe : ((K : NNReal) : ℝ) = |t| * (L : ℝ) := by
-    rw [hK, NNReal.coe_mul, coe_nnNorm, Real.norm_eq_abs]
-  have hKlt : K < 1 := NNReal.coe_lt_coe.mp (by rwa [hKcoe, NNReal.coe_one])
-  have hV : ∀ a b : E, ‖V a - V b‖ ≤ (L : ℝ) * ‖a - b‖ := by
-    intro a b
-    have h := hlip.dist_le_mul a b
-    simpa only [dist_eq_norm] using h
-  constructor
-  · -- Injectivity from the estimate `‖a - b‖ ≤ (|t| * L) * ‖a - b‖`
-    intro a b hab
-    simp only at hab
-    have heq : a - b = -(t • (V a - V b)) := by
-      have h2 : t • V a - t • V b = t • (V a - V b) := (smul_sub _ _ _).symm
-      calc a - b
-          = (a + t • V a) - (b + t • V b) - (t • V a - t • V b) := by abel
-        _ = 0 - (t • V a - t • V b) := by rw [hab, sub_self]
-        _ = -(t • (V a - V b)) := by rw [zero_sub, h2]
-    have hnorm : ‖a - b‖ ≤ (|t| * (L : ℝ)) * ‖a - b‖ := by
-      calc ‖a - b‖ = ‖t • (V a - V b)‖ := by rw [heq, norm_neg]
-        _ = |t| * ‖V a - V b‖ := by rw [norm_smul, Real.norm_eq_abs]
-        _ ≤ |t| * ((L : ℝ) * ‖a - b‖) :=
-          mul_le_mul_of_nonneg_left (hV a b) (abs_nonneg t)
-        _ = (|t| * (L : ℝ)) * ‖a - b‖ := by ring
-    have h0 : ‖a - b‖ = 0 := by
-      by_contra hne
-      have hpos : 0 < ‖a - b‖ := lt_of_le_of_ne (norm_nonneg _) (Ne.symm hne)
-      have hlt : (|t| * (L : ℝ)) * ‖a - b‖ < 1 * ‖a - b‖ :=
-        mul_lt_mul_of_pos_right ht hpos
-      rw [one_mul] at hlt
-      linarith
-    have hab0 : a - b = 0 := norm_eq_zero.mp h0
-    exact sub_eq_zero.mp hab0
-  · -- Surjectivity by Banach: `x ↦ y - t • V x` is a contraction
-    intro y
-    have hGlip : LipschitzWith K (fun x => y - t • V x) := by
-      refine LipschitzWith.of_dist_le_mul ?_
-      intro a b
-      have heq : (y - t • V a) - (y - t • V b) = t • (V b - V a) := by
-        rw [smul_sub]
-        abel
-      have hstep : ‖(y - t • V a) - (y - t • V b)‖ ≤ ((K : NNReal) : ℝ) * ‖a - b‖ := by
-        calc ‖(y - t • V a) - (y - t • V b)‖
-            = ‖t • (V b - V a)‖ := by rw [heq]
-          _ = |t| * ‖V b - V a‖ := by rw [norm_smul, Real.norm_eq_abs]
-          _ = |t| * ‖V a - V b‖ := by rw [norm_sub_rev]
-          _ ≤ |t| * ((L : ℝ) * ‖a - b‖) := by gcongr; exact hV a b
-          _ = ((K : NNReal) : ℝ) * ‖a - b‖ := by rw [hKcoe]; ring
-      simpa only [dist_eq_norm] using hstep
-    have hG : ContractingWith K (fun x => y - t • V x) := ⟨hKlt, hGlip⟩
-    set pt : E := hG.fixedPoint (fun x => y - t • V x) with hpt
-    have hfp_eq : y - t • V pt = pt := hG.fixedPoint_isFixedPt
-    have hgoal : pt + t • V pt = y := by
-      have hab2 : (pt + t • V pt) - y = -((y - t • V pt) - pt) := by abel
-      have hsub : (pt + t • V pt) - y = 0 := by
-        rw [hab2, hfp_eq, sub_self, neg_zero]
-      exact sub_eq_zero.mp hsub
-    exact ⟨pt, hgoal⟩
+  have hf : ApproximatesLinearOn (fun x => x + t • V x)
+      (ContinuousLinearEquiv.refl ℝ E : E →L[ℝ] E) Set.univ (‖t‖₊ * L) := by
+    refine LipschitzOnWith.approximatesLinearOn ?_
+    convert! ((lipschitzWith_smul t).comp hlip).lipschitzOnWith using 1
+    ext x
+    simp
+  have hc : Subsingleton E ∨
+      ‖t‖₊ * L < ‖((ContinuousLinearEquiv.refl ℝ E).symm : E →L[ℝ] E)‖₊⁻¹ := by
+    rcases subsingleton_or_nontrivial E with hE | hE
+    · exact .inl hE
+    · right
+      simpa [← NNReal.coe_lt_coe] using ht
+  exact ⟨Set.injOn_univ.mp (hf.injOn hc), hf.surjective hc⟩
 
 /-- Step 3c: `F_t` sends the closed annulus `A = {1 ≤ ‖x‖ ≤ 2}` onto
 `√(1 + t²) • A`. -/

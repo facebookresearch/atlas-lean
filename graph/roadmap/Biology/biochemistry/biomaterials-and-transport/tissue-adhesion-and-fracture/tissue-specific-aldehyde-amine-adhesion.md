@@ -13,7 +13,7 @@ Graduate biomaterials; the design principle stated by Oliva et al. ("matching ma
 These are conceptual prerequisites (network formation and imine chemistry), not a proof of the measurements:
 
 - [Gel point of a branching polymerization](../network-formation-and-swelling/gel-point-of-a-branching-polymerization.md)
-- [pH dependence of imine-crosslinked adhesives (empirical)](../degradable-and-responsive-release/ph-dependence-of-imine-crosslinked-adhesives.md)
+- [pH dependence of imine-crosslinked adhesives (empirical)](../degradable-and-responsive-release/adhesion-and-gel-stability-at-different-ph-values.md)
 - [Microsphere surface coverage as an aldehyde-affinity proxy](microsphere-surface-coverage-as-an-aldehyde-affinity-proxy.md)
 - [Adhesive-regime area per unit interfacial length](adhesive-regime-area-per-unit-interfacial-length.md)
 

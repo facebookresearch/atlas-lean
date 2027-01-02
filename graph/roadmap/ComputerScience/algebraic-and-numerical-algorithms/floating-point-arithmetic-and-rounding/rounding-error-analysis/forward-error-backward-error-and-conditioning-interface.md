@@ -8,14 +8,9 @@ at most $c\, u \lVert x \rVert$ for every input, with $u$ the unit roundoff. A c
 is a constant $\kappa$ with $\lVert f(x + \Delta) - f(x) \rVert \le \kappa \lVert \Delta \rVert$ for all admissible $\Delta$; this exact Lipschitz
 form is distinct from the differential condition number.
 
-## Expansion
+## Depends on
 
-A good expansion adds a page for the following definition, which this page does not state, and links it under the
-dependency sections.
-
-- Statement prerequisite: the mixed forward–backward error, which requires the computed value to satisfy
-  $\hat f(x) + \Delta y = f(x + \Delta x)$ with both $\lVert \Delta y \rVert$ and $\lVert \Delta x \rVert$ small, as a variant of the backward
-  error above.
+- [Unit Roundoff](rounded-summation-error-bound/unit-roundoff.md), for the constant $u$ in backward stability
 
 ## Sources
 

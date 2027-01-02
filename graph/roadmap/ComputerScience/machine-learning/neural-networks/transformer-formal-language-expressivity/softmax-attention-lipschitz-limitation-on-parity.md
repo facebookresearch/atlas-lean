@@ -22,13 +22,15 @@ Consider a fixed-depth ($L \ge 1$) softmax transformer encoder over $\{0, 1\}^n$
 
 - [Softmax](../../attention-and-low-rank-adaptation/softmax-attention-basics/softmax.md)
 - [Single-head scaled dot-product attention](../../attention-and-low-rank-adaptation/softmax-attention-basics/attn.md)
-- [Unique-hard and bounded-Lipschitz transformer language recognizers](hard-attention-transformer-language-recognizer.md)
+- [Hahn's transformer](../transformer-recognizers/hahn-transformers/hahn-transformer.md)
+- [Hahn's attention modes](../transformer-recognizers/hahn-transformers/hahn-attention.md)
+- [Activations of Hahn's transformer](../transformer-recognizers/hahn-transformers/activations.md)
 
 ## Proof depends on
 
 - [Softmax](../../attention-and-low-rank-adaptation/softmax-attention-basics/softmax.md)
 - [Single-head scaled dot-product attention](../../attention-and-low-rank-adaptation/softmax-attention-basics/attn.md)
-- [Unique-hard and bounded-Lipschitz transformer language recognizers](hard-attention-transformer-language-recognizer.md)
+- [Attention weights of Hahn's models](../transformer-recognizers/hahn-transformers/weights.md)
 
 ## Sources
 

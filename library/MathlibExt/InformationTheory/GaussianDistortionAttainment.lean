@@ -112,10 +112,6 @@ private theorem measurable_backwardMap :
     Measurable (fun p : ℝ × ℝ => (p.1 + p.2, p.1)) := by
   fun_prop
 
-private theorem measurable_sq_error_ennreal' :
-    Measurable (fun z : ℝ × ℝ => ENNReal.ofReal ((z.1 - z.2) ^ 2)) :=
-  ((continuous_fst.sub continuous_snd).pow 2).measurable.ennreal_ofReal
-
 private theorem integrable_sq_gaussianReal (v : ℝ≥0) :
     Integrable (fun x : ℝ => x ^ 2) (gaussianReal 0 v) :=
   (memLp_id_gaussianReal (μ := 0) (v := v) 2).integrable_sq

@@ -93,4 +93,24 @@ example (x : ℚ) (L : PowerSeries ℚ) (hL0 : PowerSeries.constantCoeff L = 0)
   rw [h2, PowerSeries.coeff_smul, hsq]
   norm_num
 
+-- A transposition on {0, 2} and a fixed point on the complement give two cycles but only
+-- one excedance. In particular, the fixed point counts even though it is not in the support.
+example :
+    let σ := spliceBlocks (N := 3) (a := 2) (b := 1) {0, 2} (by decide) (by decide)
+      (Equiv.swap 0 1) 1
+    orbitFinset σ 0 = {0, 2} ∧ cycleQuotientCount σ = 2 ∧ excedanceCount 3 σ = 1 := by
+  have hp : ∀ i j : Fin 2, (Equiv.swap 0 1).SameCycle i j := by decide
+  dsimp only
+  refine ⟨?_, ?_, ?_⟩
+  · rw [spliceBlocks_orbit_eq_iff _ _ _ _ _ (by simp)]
+    exact hp
+  · rw [cycleQuotientCount_splice, cycleQuotientCount_circular _ (by decide) hp,
+      cycleQuotientCount_circular _ (by decide) (by decide)]
+  · rw [spliceBlocks_excedances]
+    decide
+
+-- A cycle must be nonempty, and the one-point permutation is a cycle with no excedances.
+example (x : ℚ) : cycWeightSum x 0 = 0 ∧ cycWeightSum x 1 = 1 := by
+  simp [cycWeightSum, excedanceCount, Equiv.Perm.SameCycle.refl]
+
 end MathlibExtTest.Combinatorics.Enumerative.AssociatedStirlingEulerianPermEGFCycleCountEq

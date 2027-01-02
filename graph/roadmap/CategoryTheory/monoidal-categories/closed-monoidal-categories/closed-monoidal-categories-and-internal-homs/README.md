@@ -28,3 +28,6 @@
 - [Pointed Base uncurry](pointed-base-uncurry.md)
 - [Based Pointed Interchange Equiv](based-pointed-interchange-equiv.md)
 - [Closed monoidal categories and internal homs](pre-app-comp-preserves-limit-iso-hom.md)
+- [Naturality of currying in the first tensor factor](currying-in-the-first-tensor-factor.md)
+- [Naturality of currying in the second tensor factor](currying-in-the-second-tensor-factor.md)
+- [Naturality of currying in the target](currying-in-the-target.md)

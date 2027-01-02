@@ -38,7 +38,7 @@ theorem test_generalized_value (hH : (!![2, 0; 0, 1] : Matrix (Fin 2) (Fin 2) �
     ext i
     fin_cases i <;> norm_num [Matrix.mulVec, dotProduct, Fin.sum_univ_two,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, Function.comp_apply]
-  exact generalizedEigenvalue_eq_ratio hH hS hSpos hc hEc
+  exact generalizedEigenvalue_eq_ratio hSpos hc hEc
 
 theorem test_firstOrder_hd : ∀ j : Fin 2, j ≠ 0 → (![0, 1] : Fin 2 → ℝ) 0 - (![0, 1] : Fin 2 → ℝ) j ≠ 0 := by
   intro j hj

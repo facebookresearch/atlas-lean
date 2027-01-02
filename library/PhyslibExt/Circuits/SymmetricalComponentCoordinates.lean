@@ -104,19 +104,6 @@ lemma one_add_alpha_add_alpha_sq : 1 + alpha + alpha ^ 2 = 0 := by
     Finset.sum_range_zero, pow_zero, pow_one, zero_add] at h
   exact h
 
-private theorem conj_alpha_eq : conj alpha = alpha ^ 2 := by
-  have hnorm : ‖alpha‖ = 1 := isPrimitiveRoot_alpha.norm'_eq_one (by norm_num)
-  have h3 : alpha ^ 3 = 1 := isPrimitiveRoot_alpha.pow_eq_one
-  have h1 : alpha * conj alpha = 1 := by
-    rw [RCLike.mul_conj, hnorm]
-    norm_num
-  linear_combination (alpha ^ 2) * h1 - (conj alpha) * h3
-
-private theorem conj_alpha_sq_eq : conj (alpha ^ 2) = alpha := by
-  rw [map_pow, conj_alpha_eq]
-  have h3 : alpha ^ 3 = 1 := isPrimitiveRoot_alpha.pow_eq_one
-  linear_combination alpha * h3
-
 /-- The standard additive character of `ZMod 3` at `1` is `α`: `ZMod.stdAddChar 1 = α`. -/
 lemma stdAddChar_one_eq_alpha : ZMod.stdAddChar (1 : ZMod 3) = alpha := by
   have h := ZMod.stdAddChar_coe (N := 3) (1 : ℤ)
@@ -226,7 +213,10 @@ lemma sum_phase_mul_conj_eq_three_mul_sum_sequence (Va Vb Vc Ia Ib Ic : ℂ) :
         negativeSequence Va Vb Vc * conj (negativeSequence Ia Ib Ic)) := by
   simp only [zeroSequence, positiveSequence, negativeSequence, map_add, map_mul,
     map_div₀, map_ofNat]
-  rw [conj_alpha_eq, conj_alpha_sq_eq]
+  have hconj : conj alpha = alpha ^ 2 := by
+    simpa only [stdAddChar_one_eq_alpha, show (-1 : ZMod 3) = 2 by decide, stdAddChar_two]
+      using (AddChar.map_neg_eq_conj (ZMod.stdAddChar (N := 3)) 1).symm
+  rw [hconj, show conj (alpha ^ 2) = alpha by rw [← hconj, Complex.conj_conj]]
   linear_combination
     (-(1 / 3)) * Va * conj Ib * one_add_alpha_add_alpha_sq +
     (-(1 / 3)) * Va * conj Ic * one_add_alpha_add_alpha_sq +

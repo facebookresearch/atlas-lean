@@ -28,7 +28,7 @@ lying over `v`, with matching degrees.
 * ATLAS source: `v1/Atlas/NumberTheoryI/code/LocalGlobal.lean` lines 600--689
   (atlas-lean commit `e8b31c5cb0bec89b487ce33fe525a2c0b0f8b9c6`):
   <https://github.com/facebookresearch/atlas-lean/blob/e8b31c5cb0bec89b487ce33fe525a2c0b0f8b9c6/v1/Atlas/NumberTheoryI/code/LocalGlobal.lean#L600-L689>
-* Campaign target: ATLAS node N234; internal campaign stage N234-B7:
+* Campaign target: ATLAS node N234:
   <https://github.com/facebookresearch/atlas-lean/blob/e8b31c5cb0bec89b487ce33fe525a2c0b0f8b9c6/v1/Atlas/NumberTheoryI/targets.yaml#L1647-L1655>,
   the finite-place number-field clause of ATLAS Theorem 11.20.
 * Mathematical source: MIT 18.785 *Number Theory I*, Lecture 11, Theorem 11.20:
@@ -47,11 +47,11 @@ Line-by-line correspondence:
   is specifically lines 677--679.
 * Lines 633--635 (Krasner stability radius): `Theorem_11_19` applied to `f`.
   Formalized as
-  `Polynomial.exists_pos_adjoinRoot_algEquiv_of_l1Norm_sub_lt` (PR #1415).
+  `Polynomial.exists_pos_adjoinRoot_algEquiv_of_l1Norm_sub_lt`.
 * Lines 637--638 (dense approximation): global monic `g` close to `f`.
   Formalized as
   `Polynomial.exists_monic_and_natDegree_eq_and_l1Norm_sub_lt_and_map_irreducible_and_separable`
-  (PR #1412), applied to `v.denseRange_algebraMap K`.
+  applied to `v.denseRange_algebraMap K`.
 * Lines 640--654 (mapped data and irreducibility descent): these establish mapped
   monicity/degree/irreducibility and descend irreducibility to global `g`
   via `Polynomial.Monic.irreducible_of_irreducible_map`.
@@ -62,9 +62,8 @@ Line-by-line correspondence:
   lines 550--598 and invoked at lines 684--689; the degree equality
   `finrank K L = finrank K_v M` goes via
   `finrank_quotient_span_eq_natDegree`, and the completion identification
-  via `completion_algEquiv_of_adjoinRoot_globalEquiv`
-  (merged #1403--#1406).
-* The admitted inputs at lines 418--466 are replaced by formal-math's
+  via `completion_algEquiv_of_adjoinRoot_globalEquiv`.
+* The admitted inputs at lines 418--466 are replaced by the canonical
   completion APIs.
 
 ## Deliberate stronger packaging

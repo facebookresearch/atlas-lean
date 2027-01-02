@@ -24,3 +24,4 @@ Prove nonnegativity from the norm bound on prime inputs and the character norm b
 - [OrdinaryTwoPointCorrelations.lean — `affine_corrected_elliott`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/OrdinaryTwoPointCorrelations.lean#L59-L66)
 - [Source square-root distance and uniform infimum](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/OrdinaryElliott.lean#L11-L28)
 - [Source squared distance and uniform eventual quantifiers](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/OrdinaryTwoPointCorrelations.lean#L19-L36)
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

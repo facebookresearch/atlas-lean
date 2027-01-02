@@ -4,7 +4,8 @@ Hyperfunctions of one real variable are classes of holomorphic functions on a co
 
 - [Sato hyperfunctions on an open subset of the real line](sato-hyperfunction-on-interval.md)
 - [Neighborhood independence of hyperfunctions](hyperfunction-neighborhood-independence.md)
-- [Hyperfunctions form a flabby sheaf on the real line](hyperfunction-sheaf-and-flabbiness.md)
+- [Restriction and the derivative sequence for real-line hyperfunctions](restriction-and-the-derivative-sequence-for-real-line-hyperfunctions.md)
+- [Canonical slit representatives give a flabby hyperfunction sheaf](canonical-slit-representatives-give-a-flabby-hyperfunction-sheaf.md)
 - [Distributions embed in hyperfunctions](distributions-embed-in-hyperfunctions.md)
 - [Frequency splitting on the Riemann sphere](riemann-sphere-frequency-splitting.md)
 - [Paley–Wiener theorem for positive-frequency functions on the line](paley-wiener-half-plane-frequency-splitting.md)

@@ -52,20 +52,20 @@ namespace IdealSheafData
 namespace Glue
 open AlgebraicGeometry.Scheme.IdealSheafData AlgebraicGeometry.Scheme AlgebraicGeometry
 
-lemma appIso_of_comp_eq {V U X : Scheme.{u}} (a : V ⟶ U) (f : U ⟶ X) (c : V ⟶ X)
-    [IsOpenImmersion a] [IsOpenImmersion f] [IsOpenImmersion c] (hc : c = a ≫ f) (W : V.Opens)
-    (e : f ''ᵁ a ''ᵁ W = c ''ᵁ W) :
-    c.appIso W = X.presheaf.mapIso (eqToIso e).op ≪≫ f.appIso (a ''ᵁ W) ≪≫ a.appIso W := by
-  subst hc
-  exact Scheme.Hom.comp_appIso a f W
-
 lemma image_eq_of_comp_eq {V U X : Scheme.{u}} (a : V ⟶ U) (f : U ⟶ X) (c : V ⟶ X)
     [IsOpenImmersion a] [IsOpenImmersion f] [IsOpenImmersion c] (hc : c = a ≫ f) (W : V.Opens) :
     f ''ᵁ a ''ᵁ W = c ''ᵁ W := by
   subst hc
   exact (Scheme.Hom.comp_image a f W).symm
 
-lemma mem_map_iff_of_bijective {R S : Type*} [CommRing R] [CommRing S] (φ : R →+* S)
+lemma appIso_of_comp_eq {V U X : Scheme.{u}} (a : V ⟶ U) (f : U ⟶ X) (c : V ⟶ X)
+    [IsOpenImmersion a] [IsOpenImmersion f] [IsOpenImmersion c] (hc : c = a ≫ f) (W : V.Opens) :
+    c.appIso W = X.presheaf.mapIso (eqToIso (image_eq_of_comp_eq a f c hc W)).op ≪≫
+      f.appIso (a ''ᵁ W) ≪≫ a.appIso W := by
+  subst hc
+  exact Scheme.Hom.comp_appIso a f W
+
+lemma mem_map_iff_of_bijective {R S : Type*} [Semiring R] [Semiring S] (φ : R →+* S)
     (hφ : Function.Bijective φ) (K : Ideal R) (x : R) : φ x ∈ K.map φ ↔ x ∈ K := by
   rw [Ideal.mem_map_iff_of_surjective φ hφ.2]
   exact ⟨fun ⟨y, hy, hxy⟩ => hφ.1 hxy ▸ hy, fun hx => ⟨x, hx, rfl⟩⟩
@@ -168,8 +168,8 @@ lemma T_eq_of_image_eq
   simp only [ideal_comap_of_isOpenImmersion] at hev
   have ei : 𝒰.f i ''ᵁ a ''ᵁ ⊤ = c ''ᵁ ⊤ := image_eq_of_comp_eq a (𝒰.f i) c fac.symm ⊤
   have ej : 𝒰.f j ''ᵁ b ''ᵁ ⊤ = c ''ᵁ ⊤ := image_eq_of_comp_eq b (𝒰.f j) c rfl ⊤
-  have Ei := appIso_of_comp_eq a (𝒰.f i) c fac.symm ⊤ ei
-  have Ej := appIso_of_comp_eq b (𝒰.f j) c rfl ⊤ ej
+  have Ei := appIso_of_comp_eq a (𝒰.f i) c fac.symm ⊤
+  have Ej := appIso_of_comp_eq b (𝒰.f j) c rfl ⊤
   have hb : b.appIso ⊤ = Iso.refl _ := Scheme.Opens.ι_appIso _ _
   have RI : ∀ z : Γ(X, c ''ᵁ ⊤), (a.appIso ⊤).inv
       (((𝒰.f j).appIso (b ''ᵁ ⊤)).hom (X.presheaf.map (eqToHom ej).op z)) =

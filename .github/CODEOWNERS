@@ -14,8 +14,8 @@
 # Kept for the core maintainers: Vivien, Charles and Adam.
 #
 # The front page, the contributing guide and the code of conduct.
-/README.md                        @VivienCabannes
-/CONTRIBUTING.md                  @VivienCabannes
+/README.md                        @VivienCabannes @CharlesArnal @akiezun
+/CONTRIBUTING.md                  @VivienCabannes @CharlesArnal @akiezun
 /CODE_OF_CONDUCT.md               @VivienCabannes @CharlesArnal @akiezun
 /docs/contributing/               @VivienCabannes @CharlesArnal @akiezun
 /docs/infra/                      @VivienCabannes @CharlesArnal @akiezun
@@ -28,7 +28,7 @@
 /lakefile.lean                    @VivienCabannes @CharlesArnal @akiezun
 # CI and this file, and the agents' entry point.
 /.github/                         @VivienCabannes @CharlesArnal @akiezun
-/AGENTS.md                        @VivienCabannes
+/AGENTS.md                        @VivienCabannes @CharlesArnal @akiezun
 /CLAUDE.md                        @VivienCabannes
 /.agents/                         @VivienCabannes @CharlesArnal @akiezun
 /.claude/                         @VivienCabannes @CharlesArnal @akiezun

@@ -20,7 +20,7 @@ and symmetrically with $T_2$.
 
 ## Depends on
 
-- [Generalized Robinson-Foulds distance on trees with overlapping taxa](generalized-robinson-foulds-distance-on-trees-with-overlapping-taxa.md)
+- [Generalized Robinson-Foulds distance is a metric](generalized-robinson-foulds-distance-is-a-metric.md)
 
 ## Expansion
 

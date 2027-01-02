@@ -33,16 +33,20 @@ The [unadjusted Euler-chain result](langevin-euler-reflection-contraction.md) us
 
 - [Wasserstein distance of order $p$](../../../../../MeasureTheory/optimal-transport/wasserstein-distances/wasserstein-distance/wasserstein.md)
 - [Multidimensional Brownian motion](../../../../stochastic-calculus/construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
+- [Markov transition semigroup of an SDE with additive noise](../../../../stochastic-calculus/stochastic-differential-equations/additive-noise-transition-semigroup.md), with $b=-\nabla U$ and $\Sigma=\sqrt{2}I_d$.
 
 ## Proof depends on
 
+- [Global strong solution for the overdamped Langevin SDE](../../../../../StatisticalMechanics/nonequilibrium-fluctuation-relations/langevin-fokker-planck-and-linear-response/overdamped-langevin-global-strong-solution.md), for deterministic starts with $\beta=1$.
+- [Strong solutions of multidimensional Lipschitz SDEs for arbitrary initial laws](../../../../stochastic-calculus/stochastic-differential-equations/lipschitz-sde-arbitrary-initial-law.md), without assuming finite second moments.
+- [Multidimensional Yamada–Watanabe implication](../../../../stochastic-calculus/stochastic-differential-equations/feynman-kac-and-stroock-varadhan/yamada-watanabe-multidimensional-duality.md), for uniqueness in law.
+- [Strong reflection coupling for diffusions with additive noise](strong-reflection-coupling.md), for the joint diffusion and its marginals $\mu P_t$ and $\nu P_t$.
 - [Radial distance of reflection-coupled Langevin diffusions](langevin-reflection-radial-distance.md)
 - [Optional stopping for submartingales at a bounded stopping time](../../../../martingales/optional-stopping-theorem/bounded-optional-stopping.md)
-
-## Expansion
-
-- Add pages, each with its source, for the inputs of the statement and proof that no page states: strong existence and pathwise uniqueness of the Langevin SDE on $\mathbb R^d$ with Lipschitz drift and constant nondegenerate diffusion coefficient, with its Markov transition semigroup; and the existence of the reflection coupling as a diffusion on $\mathbb R^{2d}$ whose second marginal solves the same SDE, by Lévy's characterization, together with uniqueness in law of that SDE, so that the coupled pair couples $\mu P_t$ and $\nu P_t$.
+- [Optional stopping theorem in continuous time](../../../../martingales/optional-stopping-theorem/stopped-value-ae-eq-cond-exp-of-le-of-co.md), for the stopped martingale term.
+- [Every coupling bounds the Wasserstein distance](../../../../../MeasureTheory/optimal-transport/wasserstein-distances/wasserstein-distance/wasserstein-le-of-is-coupling.md)
 
 ## Sources
 
+- A. Eberle, *Reflection couplings and contraction rates for diffusions*, [arXiv:1305.1233v4](https://arxiv.org/abs/1305.1233v4), October 19, 2015, §1, (1)–(3) and the marginal drivers, pp. 1 and 3, and §4, proof of Corollary 2, p. 16, for the use of a coupling of the initial laws. The arXiv listing, read December 23, 2026, announces acceptance by Probability Theory and Related Fields and gives DOI 10.1007/s00440-015-0673-1 for the final article.
 - A. Eberle, *Reflection couplings and contraction rates for diffusions*, Probability Theory and Related Fields 166 (2016), 851–886, (6)–(13), Theorem 1, Corollary 2, and §4, [DOI:10.1007/s00440-015-0673-1](https://doi.org/10.1007/s00440-015-0673-1). This is the Euclidean, noise-$\sqrt{2}I_d$ case of the construction, using a lower curvature profile and radii satisfying the bounds in the proof.

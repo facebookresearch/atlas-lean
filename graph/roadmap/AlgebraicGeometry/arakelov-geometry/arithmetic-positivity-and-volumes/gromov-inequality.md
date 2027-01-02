@@ -1,7 +1,8 @@
 # Gromov's inequality
 
-Let $M$ be a nonempty compact complex manifold of dimension $n$, $\Omega$ a smooth positive
-volume form on $M$, and
+Let $M$ be a compact topological space covered by finitely many complex coordinate charts of
+dimension $n$ with holomorphic transition maps, $\Omega$ a measure on $M$ (for which open sets are
+measurable) given in these charts by smooth positive densities, and
 $\bar H_1, \dots, \bar H_l$ holomorphic line bundles on $M$ with smooth hermitian metrics. For integers
 $m_1, \dots, m_l \ge 0$ give $m_1 H_1 + \dots + m_l H_l = H_1^{\otimes m_1} \otimes \dots \otimes
 H_l^{\otimes m_l}$ the tensor product metric, with pointwise norm $|\cdot|$. There is a constant $C > 0$,
@@ -10,6 +11,10 @@ $p > 0$, all integers $m_1, \dots, m_l \ge 0$ and every $s \in H^0(M, m_1 H_1 + 
 
 $$\max_{x \in M} |s|^p(x) \le C \lceil p \rceil^{2n} (m_1 + \dots + m_l + 1)^{2n} \int_M |s|^p \,
 \Omega.$$
+
+$M$ need be neither Hausdorff nor nonempty: the finite cover of $M$ by coordinate polydiscs used
+below comes from compactness alone. Moriwaki's Corollary 1.1.2, for a nonempty compact complex
+manifold of dimension $n$ with a smooth positive volume form $\Omega$, is the special case.
 
 For $p = 2$ and one line bundle $\bar H$ this compares the sup norm and the $L^2$ norm on $H^0(M,
 mH)$: $\lVert s \rVert_{\sup} \le C' (m + 1)^n \lVert s \rVert_{L^2}$ with $C' = 2^n C^{1/2}$, while

@@ -29,3 +29,4 @@ Use the fixed numeric table and decoder, verify array offsets and earlier-child 
 - [Shape, exact numbered symmetries and digit decoder](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SnakyCertificate.lean#L13-L45)
 - [Fixed 610-row data array and index convention](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SnakyCertificate.lean#L48-L1337)
 - [Validity, recursive row evaluation and invariants](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SnakyCertificate.lean#L1339-L1385)
+- The only source given for this statement is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read; we have not checked the statement against a source.

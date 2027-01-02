@@ -9,15 +9,11 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.InducedCycleDefs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
+import CSLibExt.Complexity.NPComplete.DecodedInputTests
 import CSLibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraphMemNP
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
-import Mathlib.Algebra.Order.BigOperators.Group.List
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 
 /-!
 # INDUCED CYCLE belongs to NP
@@ -36,9 +32,9 @@ open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open InducedPath (InducedPathInstance)
 open GraphColoring.Verification
 open Cslib.Complexity.PolynomialEncoding FrameLoop
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
-open MaximumWeightConnectedSubgraph (polyNatAdd size_decodeNat_le)
+open Cslib.Complexity.PolyTimeKit
+open DecodedInputTests
+open MaximumWeightConnectedSubgraph (size_decodeNat_le)
 
 private abbrev Table := List (ℕ × ℕ)
 
@@ -134,97 +130,20 @@ private theorem certificate_length {x : List Bool} {i : InducedPathInstance}
     simp only [List.length_append, length_delimit]
     exact (size_decodeNat_le p).trans (by omega)
   let R := (List.finRange m).map fun j => (j.val, (f j).val)
-  have hR : (bitEncode R).length ≤ m * (6 * i.1.size + 3) := by
-    rw [encoded_pairs_length]
-    have h := List.sum_le_length_nsmul (R.map fun p => 4 * p.1.size + 2 * p.2.size + 3)
-      (6 * i.1.size + 3) (by
-        simp only [R, List.forall_mem_map]
-        intro j _
-        have := Nat.size_le_size (j.isLt.le.trans hmn)
-        have := Nat.size_le_size (f j).isLt.le
-        omega)
-    simpa [R] using h
-  change (delimit (bitEncode m) ++ bitEncode R).length ≤ _
-  rw [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
+  have hR := length_bitEncode_list_le (l := R) (m := 3 * i.1.size + 1) (by
+    simp only [R, List.forall_mem_map, BinaryNatEncoding.bitEncode_pair_nat_length]
+    intro j _
+    have := Nat.size_le_size (j.isLt.le.trans hmn)
+    have := Nat.size_le_size (f j).isLt.le
+    omega)
+  rw [show R.length = m by simp [R]] at hR
+  rw [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
   have hs := Nat.size_le_size hmn
-  have hb := Nat.mul_le_mul hmx (show 6 * i.1.size + 3 ≤ 6 * (x.length + 1) + 3 by omega)
+  have hb := hR.trans (Nat.mul_le_mul hmx
+    (show 2 * (3 * i.1.size + 1) + 1 ≤ 6 * (x.length + 1) + 3 by omega))
   nlinarith
 
-/-! ### Checks on raw frames and their specifications -/
-
-private theorem allRows_iff {P : List Bool → List Bool → Bool} {Q : ℕ × ℕ → Prop}
-    {c r : List Bool} {R : Table} (hr : bitDecode r = some R)
-    (h : ∀ p a, bitDecode p = some a → (P c p = true ↔ Q a)) :
-    allF P c r = true ↔ ∀ a ∈ R, Q a := by
-  classical
-  rw [allF_decode (Q := fun a => decide (Q a)) hr (fun p a hp =>
-    Bool.eq_iff_iff.mpr ((h p a hp).trans decide_eq_true_iff.symm))]
-  simp [List.all_eq_true]
-
-private theorem someRow_iff {P : List Bool → List Bool → Bool} {Q : ℕ × ℕ → Prop}
-    {c r : List Bool} {R : Table} (hr : bitDecode r = some R)
-    (h : ∀ p a, bitDecode p = some a → (P c p = true ↔ Q a)) :
-    anyF P c r = true ↔ ∃ a ∈ R, Q a := by
-  classical
-  rw [anyF_decode (Q := fun a => decide (Q a)) hr (fun p a hp =>
-    Bool.eq_iff_iff.mpr ((h p a hp).trans decide_eq_true_iff.symm))]
-  simp [List.any_eq_true]
-
-/-- An edge has the given endpoints in either orientation. -/
-private def matchesEnds (c e : List Bool) : Bool :=
-  (decide (decodeNat (firstFrame c) = decodeNat (firstFrame e)) &&
-    decide (decodeNat (afterFrame c) = decodeNat (afterFrame e))) ||
-  (decide (decodeNat (firstFrame c) = decodeNat (afterFrame e)) &&
-    decide (decodeNat (afterFrame c) = decodeNat (firstFrame e)))
-
-private theorem matchesEnds_iff {e : List Bool} {E : Table} (he : bitDecode e = some E)
-    (u v : List Bool) : anyF matchesEnds (delimit u ++ v) e = true ↔
-      (decodeNat u, decodeNat v) ∈ E ∨ (decodeNat v, decodeNat u) ∈ E := by
-  have h := someRow_iff (P := matchesEnds) (c := delimit u ++ v)
-    (Q := fun p => (decodeNat u, decodeNat v) = p ∨ (decodeNat v, decodeNat u) = p) he (by
-      intro p a hp
-      obtain ⟨ha, hb⟩ := decode_pair_fields hp
-      simp only [matchesEnds, firstFrame_delimit, afterFrame_delimit, Option.some.inj ha,
-        Option.some.inj hb, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq, Prod.ext_iff]
-      tauto)
-  rw [h]
-  simp [and_or_left, exists_or]
-
-/-- Equality and adjacency agree for the two rows `a`, `b`. -/
-private def pairCheck (e m a b : List Bool) : Bool :=
-  let i := decodeNat (firstFrame a)
-  let j := decodeNat (firstFrame b)
-  let u := afterFrame a
-  let v := afterFrame b
-  (decide (decodeNat u = decodeNat v) == decide (i = j)) &&
-    ((!decide (decodeNat u = decodeNat v) && anyF matchesEnds (delimit u ++ v) e) ==
-      (decide (i + 1 = j) || (decide (j + 1 = i) ||
-        ((decide (i + 1 = decodeNat m) && decide (j = 0)) ||
-         (decide (j + 1 = decodeNat m) && decide (i = 0))))))
-
-/-- Check one row, including coverage of its successor and comparison with every row. -/
-private def rowCheck (n e m r a : List Bool) : Bool :=
-  decide (decodeNat (firstFrame a) < decodeNat m) &&
-    (decide (decodeNat (afterFrame a) < decodeNat n) &&
-    ((decide (decodeNat (firstFrame a) + 1 = decodeNat m) ||
-      anyF (fun i b => decide (decodeNat i + 1 = decodeNat (firstFrame b))) (firstFrame a) r) &&
-    allF (fun c b => pairCheck (firstFrame c) (firstFrame (afterFrame c))
-      (afterFrame (afterFrame c)) b) (delimit e ++ (delimit m ++ a)) r))
-
-/-- Check the graph with the identity colouring and the cycle with the supplied table. -/
-private def fields (n e k m r : List Bool) : Bool :=
-  gcCheck (delimit n ++ (delimit e ++ n)) e &&
-    ((decide (0 < decodeNat k) && !decide (decodeNat n < decodeNat k)) &&
-    (!decide (decodeNat m < decodeNat k) && (decide (2 < decodeNat m) &&
-    (anyF (fun _ a => decide (decodeNat (firstFrame a) = 0)) [] r &&
-      allF (fun c a => rowCheck (firstFrame c) (firstFrame (afterFrame c))
-        (firstFrame (afterFrame (afterFrame c))) (afterFrame (afterFrame (afterFrame c))) a)
-        (delimit n ++ (delimit e ++ (delimit m ++ r))) r))))
-
-private def verify (q : List Bool × List Bool) : Bool :=
-  (bitDecode (α := InducedPathInstance) q.1).isSome && (bitDecode (α := ℕ × Table) q.2).isSome &&
-    fields (firstFrame q.1) (firstFrame (afterFrame q.1)) (afterFrame (afterFrame q.1))
-      (firstFrame q.2) (afterFrame q.2)
+/-! ### Polynomial-time checks on the graph and cycle table -/
 
 private theorem identity_colouring {n : ℕ} {E : Table} :
     ok n n E E = true ↔ GraphColoring.WellFormed (n, E, n) := by
@@ -242,142 +161,75 @@ private theorem identity_colouring {n : ℕ} {E : Table} :
     exact ⟨fun h => hab (Prod.ext h.1 h.2), fun h => (he b hb).2.2.2
       ((Prod.ext h.1 h.2 : a = (b.2, b.1)) ▸ ha), id, id, id, id⟩
 
+private def check (i : InducedPathInstance) (c : ℕ × Table) : Prop :=
+  InducedPath.WellFormed i ∧ i.2.2 ≤ c.1 ∧ 3 ≤ c.1 ∧ CycleTable i.1 i.2.1 c.1 c.2
+
+private theorem checkPoly : Checks (fun z : InducedPathInstance × ℕ × Table => check z.1 z.2) := by
+  have h : Reads (fun z : InducedPathInstance × ℕ × Table => z) := Reads.self
+  have hn := h.fst.fst
+  have he := h.fst.snd.fst
+  have hk := h.fst.snd.snd
+  have hm := h.snd.fst
+  have hr := h.snd.snd
+  have hg := Checks.colour hn he he
+  simp only [identity_colouring, GraphColoring.WellFormed] at hg
+  unfold check InducedPath.WellFormed CycleTable
+  apply Checks.and (hg.and ((Checks.lt (Reads.const 0) hk).and (Decoded.Test.le hk hn)))
+  apply Checks.and (Decoded.Test.le hk hm)
+  apply Checks.and (Decoded.Test.le (.const 3) hm)
+  apply Checks.and
+  · apply Checks.any hr
+    exact Checks.eq Reads.self.snd.fst (Reads.const 0)
+  apply Checks.all hr
+  apply Checks.and (Checks.lt Reads.self.snd.fst hm.lift)
+  apply Checks.and (Checks.lt Reads.self.snd.snd hn.lift)
+  have ha : Reads (fun z : (InducedPathInstance × ℕ × Table) × ℕ × ℕ => z.2) := Reads.self.snd
+  have hi := Decoded.Readable.add ha.fst (.const 1)
+  apply Checks.and
+  · apply Checks.or (Checks.eq hi hm.lift)
+    apply Checks.any hr.lift
+    exact Checks.eq hi.lift Reads.self.snd.fst
+  apply Checks.all hr.lift
+  have hb : Reads (fun z : ((InducedPathInstance × ℕ × Table) × ℕ × ℕ) × ℕ × ℕ => z.2) :=
+    Reads.self.snd
+  have hj := Decoded.Readable.add hb.fst (.const 1)
+  have hv := Checks.eq ha.snd.lift hb.snd
+  have hp := Checks.eq ha.fst.lift hb.fst
+  have hadj := Checks.joins he.lift.lift ha.snd.lift hb.snd
+  have hcyc := (Checks.eq hi.lift hb.fst).or ((Checks.eq hj ha.fst.lift).or
+    (((Checks.eq hi.lift hm.lift.lift).and (Checks.eq hb.fst (.const 0))).or
+      ((Checks.eq hj hm.lift.lift).and (Checks.eq ha.fst.lift (.const 0)))))
+  simp only [iff_iff_implies_and_implies]
+  exact ((hv.imp hp).and (hp.imp hv)).and ((hadj.imp hcyc).and (hcyc.imp hadj))
+
+-- The executable bit-string version of `check` used by the verifier examples.
+private def verify (q : List Bool × List Bool) : Bool :=
+  (bitDecode q.2).any fun c => (bitDecode q.1).any fun i =>
+    @decide (check i c) (by
+      unfold check InducedPath.WellFormed CycleTable Consecutive
+      infer_instance)
+
 private theorem verify_iff {x w : List Bool} {i : InducedPathInstance} {m : ℕ} {R : Table}
     (hx : bitDecode x = some i) (hw : bitDecode w = some (m, R)) :
     verify (x, w) = true ↔ InducedPath.WellFormed i ∧ i.2.2 ≤ m ∧ 3 ≤ m ∧
       CycleTable i.1 i.2.1 m R := by
-  obtain ⟨hn, hrest⟩ := decode_pair_fields hx
-  obtain ⟨he, hk⟩ := decode_pair_fields hrest
-  obtain ⟨hm, hr⟩ := decode_pair_fields hw
-  have hg : gcCheck (delimit (firstFrame x) ++
-      (delimit (firstFrame (afterFrame x)) ++ firstFrame x)) (firstFrame (afterFrame x)) =
-      ok i.1 i.1 i.2.1 i.2.1 := by
-    simp only [gcCheck, Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq,
-      undelimit_delimit, Option.bind_some, hn, he, Option.map_some]
-  simp only [verify, hx, hw, Option.isSome_some, Bool.true_and, fields, hg,
-    Bool.and_eq_true, identity_colouring, Option.some.inj hn, Option.some.inj hk,
-    Option.some.inj hm, decide_eq_true_eq, Bool.not_eq_true', decide_eq_false_iff_not,
-    not_lt, InducedPath.WellFormed, GraphColoring.WellFormed, CycleTable, and_assoc]
-  refine and_congr_right fun _ => and_congr_right fun _ => and_congr_right fun _ =>
-    and_congr_right fun _ => and_congr_right fun _ => and_congr_right fun _ => ?_
-  refine and_congr (someRow_iff hr ?_) (allRows_iff hr ?_)
-  · intro p a hp
-    simp only [Option.some.inj (decode_pair_fields hp).1, decide_eq_true_eq]
-  · intro p a hp
-    obtain ⟨hi, hu⟩ := decode_pair_fields hp
-    simp only [firstFrame_delimit, afterFrame_delimit, rowCheck, Bool.and_eq_true,
-      Bool.or_eq_true, decide_eq_true_eq, Option.some.inj hi, Option.some.inj hu,
-      Option.some.inj hm, Option.some.inj hn]
-    refine and_congr_right fun _ => and_congr_right fun _ =>
-      and_congr (or_congr_right (someRow_iff hr ?_)) (allRows_iff hr ?_)
-    · intro q b hq
-      simp only [Option.some.inj hi, Option.some.inj (decode_pair_fields hq).1, decide_eq_true_eq]
-    · intro q b hq
-      obtain ⟨hj, hv⟩ := decode_pair_fields hq
-      have beq (s t : Bool) : (s == t) = true ↔ (s = true ↔ t = true) :=
-        beq_iff_eq.trans Bool.eq_iff_iff
-      simp only [firstFrame_delimit, afterFrame_delimit, pairCheck, Bool.and_eq_true,
-        beq, Bool.or_eq_true, decide_eq_true_eq, Bool.not_eq_true',
-        decide_eq_false_iff_not, matchesEnds_iff he, Option.some.inj hi, Option.some.inj hu,
-        Option.some.inj hj, Option.some.inj hv, Option.some.inj hm, Consecutive, ne_eq]
-
-/-! ### Polynomial running time -/
-
-private theorem polyPairCheck {e m a b : List Bool → List Bool} (he : IsPolyTime e)
-    (hm : IsPolyTime m) (ha : IsPolyTime a) (hb : IsPolyTime b) :
-    IsPolyTime fun s => pairCheck (e s) (m s) (a s) (b s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hi := ha.comp hF
-  have hj := hb.comp hF
-  have hu := ha.comp hA
-  have hv := hb.comp hA
-  have h0 := polyConst []
-  have h1 := polyConst [true]
-  have hedge : IsPolyTime fun s => matchesEnds (firstFrame s) (afterFrame s) :=
-    combine Bool.or
-      (combine Bool.and (polyNatEq (hF.comp hF) (hA.comp hF)) (polyNatEq (hF.comp hA) (hA.comp hA)))
-      (combine Bool.and (polyNatEq (hF.comp hF) (hA.comp hA)) (polyNatEq (hF.comp hA) (hA.comp hF)))
-  have hsame := polyNatEq hu hv
-  have hadj := combine Bool.and (polyNotB hsame) (polyAnyF hedge (polyPack hu hv) he)
-  have hcyc := combine Bool.or (polyNatAdd hi h1 hj) (combine Bool.or (polyNatAdd hj h1 hi)
-    (combine Bool.or (combine Bool.and (polyNatAdd hi h1 hm) (polyNatEq hj h0))
-      (combine Bool.and (polyNatAdd hj h1 hm) (polyNatEq hi h0))))
-  exact combine Bool.and (combine (· == ·) hsame (polyNatEq hi hj)) (combine (· == ·) hadj hcyc)
-
-private theorem polyRowCheck {n e m r a : List Bool → List Bool} (hn : IsPolyTime n)
-    (he : IsPolyTime e) (hm : IsPolyTime m) (hr : IsPolyTime r) (ha : IsPolyTime a) :
-    IsPolyTime fun s => rowCheck (n s) (e s) (m s) (r s) (a s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hi := ha.comp hF
-  have h1 := polyConst [true]
-  have hnext := polyAnyF (P := fun i b => decide (decodeNat i + 1 = decodeNat (firstFrame b)))
-    (polyNatAdd hF h1 (hA.comp hF)) hi hr
-  have hpairs := polyAllF (P := fun c b => pairCheck (firstFrame c) (firstFrame (afterFrame c))
-      (afterFrame (afterFrame c)) b)
-    (polyPairCheck (hF.comp hF) ((hF.comp hA).comp hF) ((hF.comp hA).comp hA) hA)
-    (polyPack he (polyPack hm ha)) hr
-  exact combine Bool.and (polyNatLt hi hm) (combine Bool.and (polyNatLt (ha.comp hA) hn)
-    (combine Bool.and (combine Bool.or (polyNatAdd hi h1 hm) hnext) hpairs))
-
-private theorem polyFields {n e k m r : List Bool → List Bool} (hn : IsPolyTime n)
-    (he : IsPolyTime e) (hk : IsPolyTime k) (hm : IsPolyTime m) (hr : IsPolyTime r) :
-    IsPolyTime fun s => fields (n s) (e s) (k s) (m s) (r s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hg := (StreamScan.polyPair (polyPack hn (polyPack he hn)) he).comp isPolyTime_gcCheck
-  have h0 := polyConst []
-  have hstart := polyAnyF (P := fun _ a => decide (decodeNat (firstFrame a) = 0))
-    (polyNatEq (hA.comp hF) h0) h0 hr
-  have ht := (hF.comp hA).comp hA
-  have hrows := polyAllF (P := fun c a => rowCheck (firstFrame c) (firstFrame (afterFrame c))
-      (firstFrame (afterFrame (afterFrame c))) (afterFrame (afterFrame (afterFrame c))) a)
-    (polyRowCheck (hF.comp hF) ((hF.comp hA).comp hF) (ht.comp hF) (ht.comp hA) hA)
-    (polyPack hn (polyPack he (polyPack hm hr))) hr
-  exact combine Bool.and hg (combine Bool.and
-    (combine Bool.and (polyNatLt h0 hk) (polyNotB (polyNatLt hn hk)))
-    (combine Bool.and (polyNotB (polyNatLt hm hk))
-      (combine Bool.and (polyNatLt (polyConst [false, true]) hm) (combine Bool.and hstart hrows))))
-
-private theorem polyVerify : IsPolyTime verify := by
-  have hu : IsPolyTime StreamScan.unframeBits := StreamScan.polyBlocks _ _ _
-  have hx := polyFirstFrame.comp hu
-  have hw := polyAfterFrame.comp hu
-  have hrows : PolyDecodable Table := polyDecodable_list (polyDecodable_prod polyDecodable_nat
-    polyDecodable_nat)
-  have hin := polyDecodable_prod polyDecodable_nat (polyDecodable_prod hrows polyDecodable_nat)
-  have hcert := polyDecodable_prod polyDecodable_nat hrows
-  have hr := hx.comp polyAfterFrame
-  have hc := polyFields (hx.comp polyFirstFrame) (hr.comp polyFirstFrame) (hr.comp polyAfterFrame)
-    (hw.comp polyFirstFrame) (hw.comp polyAfterFrame)
-  refine polyFromRaw (combine Bool.and (combine Bool.and (hin _ hx) (hcert _ hw)) hc) ?_
-  rintro ⟨x, w⟩
-  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    StreamScan.unframeBits_encode, verify]
+  simp only [verify, hx, hw, Option.any_some, check, InducedPath.WellFormed, CycleTable,
+    Consecutive, decide_eq_true_eq]
 
 /-- **INDUCED CYCLE belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/
 public theorem inducedCycle_mem_NP :
     inducedCycleDec ∈ Cslib.Complexity.NP := by
   classical
-  refine ⟨Polynomial.C 20 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := InducedPathInstance) x with
-  | none => simp [inducedCycleDec, hx, verify]
-  | some i =>
-    simp only [inducedCycleDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hi, m, hk, hm, ⟨f⟩⟩
-      let R := (List.finRange m).map fun j => (j.val, (f j).val)
-      refine ⟨bitEncode (m, R), ?_, (verify_iff hx (bitDecode_bitEncode _)).mpr
-        ⟨hi, hk, hm, table_complete hm f⟩⟩
-      simpa [R] using certificate_length hx hm f
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := ℕ × Table) w with
-      | none => simp [verify, hw] at hv
-      | some c =>
-        obtain ⟨hi, hk, hm, h⟩ := (verify_iff hx hw).mp hv
-        exact ⟨hi, table_sound hk hm h⟩
+  have hn := polyDecodable_nat
+  have hr := polyDecodable_list (polyDecodable_prod hn hn)
+  refine mem_NP_of_checks (good := fun i => InducedPath.WellFormed i ∧ InducedCycleFeasible i)
+    (check := check) (polyDecodable_prod hn (polyDecodable_prod hr hn))
+    (polyDecodable_prod hn hr) (Polynomial.C 20 * (Polynomial.X + 1) ^ 2)
+    (fun x => ?_) checkPoly (fun i c h => ?_) ?_
+  · cases hx : bitDecode (α := InducedPathInstance) x <;> simp [inducedCycleDec, hx]
+  · exact ⟨h.1, table_sound h.2.1 h.2.2.1 h.2.2.2⟩
+  · rintro x i hx ⟨hi, m, hk, hm, ⟨f⟩⟩
+    exact ⟨(m, _), ⟨hi, hk, hm, table_complete hm f⟩, by simpa using certificate_length hx hm f⟩
 
 end MetaMathlibExt.Complexity.NPComplete.InducedCycle

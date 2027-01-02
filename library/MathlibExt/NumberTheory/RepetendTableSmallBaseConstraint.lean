@@ -27,15 +27,17 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **A constraint on the quotient of the square of a small base.** Let $n$ be a positive integer
-and let $b$ be a small base: a positive integer coprime to $n$ and less than $n$.
-If $b^2 = b_2 + un$ with $2 \le b_2 \le n - 2$, then $b \ne u + 1$.
+/-- **A constraint on the quotient of the square of a small base.** Let $n$ and $b$ be natural
+numbers with $0 < b < n$. If $b^2 = b_2 + un$ with $2 \le b_2$, then $b \ne u + 1$.
+
+The cited Lemma 31 of Booth and Horton assumes $\gcd(b, n) = 1$ and $b_2 \le n - 2$; the general
+case without those two assumptions is proved here.
 
 Source: R. J. Booth and D. J. Horton, *Matched Column Sets in Repetend Tables*, INTEGERS 25 (2025),
 Article A26, Lemma 31 (`integers-2025-A26-lem-31`). -/
 public theorem ne_add_one_of_sq_add_mul_mem (n b : ℕ) (hbpos : 0 < b)
-    (_hcoprime : Nat.Coprime b n) (hsmall : b < n) (u b₂ : ℤ)
-    (hb : (b : ℤ) ^ 2 = b₂ + u * n) (h2 : 2 ≤ b₂) (_hn : b₂ ≤ n - 2) :
+    (hsmall : b < n) (u b₂ : ℤ)
+    (hb : (b : ℤ) ^ 2 = b₂ + u * n) (h2 : 2 ≤ b₂) :
     (b : ℤ) ≠ u + 1 := by
   intro h
   have hfactor : b₂ - 1 = ((b : ℤ) - 1) * ((b : ℤ) + 1 - n) := by

@@ -47,7 +47,15 @@
 - [Robinson–Foulds distance vanishes exactly on isomorphic trees](rf-dist-eq-zero-iff.md)
 - [Isomorphism invariance of the Robinson–Foulds distance](rf-dist-congr.md)
 - [Maximum of the Robinson–Foulds distance](rf-dist-le.md)
-- [Linear-time Robinson–Foulds comparison of two trees (Day)](linear-time-comparison-of-two-trees-via-cluster-tables-robinson-foulds.md)
+- [Rooted trees on labelled leaves, their clades and the Robinson–Foulds distance](rooted-trees-on-labelled-leaves-and-their-clades.md)
+- [Counting internal vertices of a leaf-labelled tree](counting-internal-vertices-of-a-leaf-labelled-tree.md)
+- [Clades distinguish vertices in a rooted tree without unary vertices](clades-distinguish-vertices-in-a-rooted-tree-without-unary-vertices.md)
+- [Postorder numbering turns clades into intervals](postorder-leaf-numbering-turns-clades-into-intervals.md)
+- [Rooting two unrooted trees at a common leaf](rooting-two-unrooted-trees-at-a-common-leaf.md)
+- [Cost model for comparing trees by traversals](cost-model-for-comparing-trees-by-traversals.md)
+- [Cluster table of a rooted tree](cluster-table-of-a-rooted-tree.md)
+- [Shared clades found by a traversal of the second tree](shared-clades-found-by-a-traversal-of-the-second-tree.md)
+- [Day's linear-time Robinson–Foulds algorithm](day-s-linear-time-robinson-foulds-algorithm.md)
 
 ## Majority-rule consensus and bootstrap support
 
@@ -83,4 +91,4 @@
 - [An unrooted binary tree is determined by its quartets](iso-of-displays-quartet-iff.md)
 - [Linear independence and characterization of the canonical split summands](split-decomposition-of-a-metric-bandelt-dress-canonical-decomposition.md)
 - [Consistency of Neighbor-Net on circular distances](consistency-of-neighbor-net-on-circular-distances.md)
-- [Perfect phylogeny is polynomial for a bounded number of states](perfect-phylogeny-is-polynomial-for-a-fixed-number-of-states.md)
+- [Bounded-state perfect phylogeny](bounded-state-perfect-phylogeny/README.md)

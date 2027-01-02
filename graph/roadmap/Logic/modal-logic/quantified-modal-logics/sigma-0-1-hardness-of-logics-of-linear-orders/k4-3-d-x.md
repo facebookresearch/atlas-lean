@@ -8,12 +8,9 @@ $$
 
 Here $\Box p \to \Box\Box p$ is an instance of [axiom 4](../../kripke-semantics/axiom-four.md).
 
-## Depends on
+## Remarks
 
-- [Modal formulas](../../kripke-semantics/formula.md)
-- [Theorems of K with extra axioms](../../normal-modal-logics/derivable.md)
-- [Extra axioms of the modal logic K](../../normal-modal-logics/k.md)
-- [Axiom 4](../../kripke-semantics/axiom-four.md)
+The source's claims beyond the statement above. Rybakov and Shkatov work in a language with countably many proposition letters (Rybakov and Shkatov, arXiv:2105.11811v1, §2, p. 4).
 
 ## Sources
 

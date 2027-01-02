@@ -1,6 +1,6 @@
 # Large payments are never optimal
 
-In [screening with moral hazard under limited liability](screening-with-moral-hazard-under-limited-liability.md), assume, as in the source's Assumption 1, that $\Theta$ is a topological space carrying a probability measure $\mu$ on its Borel sets, that the maps $(e, \theta) \mapsto c^\theta_e$ and $(e, \theta) \mapsto p^\theta_{e,i}$ are continuous for each $i$, and that output probabilities are bounded away from zero: there is $\underline p > 0$ with $p^\theta_{e,i} \ge \underline p$ for all $\theta \in \Theta$, $e \in E$ and $i$. Let $\Delta x = x_N - x_1$.
+In the [screening model](screening-moral-hazard/screening-model.md), take $\Theta$ nonempty and $E$ a nonempty compact metric space. Assume, as in the source's Assumption 1, that $\Theta$ is a topological space carrying a probability measure $\mu$ on its Borel sets, that the maps $(e, \theta) \mapsto c^\theta_e$ and $(e, \theta) \mapsto p^\theta_{e,i}$ are continuous for each $i$, and that output probabilities are bounded away from zero: there is $\underline p > 0$ with $p^\theta_{e,i} \ge \underline p$ for all $\theta \in \Theta$, $e \in E$ and $i$. Let $\Delta x = x_N - x_1$.
 
 **Lemma.** Let $(w, e)$ be a mechanism (incentive compatible, with limited liability) such that $w^{\theta_0}_{i_0} > \Delta x / \underline p^{\,2}$ for some type $\theta_0$ and output $i_0$. Then for every type $\theta$,
 
@@ -26,7 +26,10 @@ Under the zero contract the principal gets $\sum_i p^\theta_{e',i} x_i \ge x_1$ 
 
 ## Depends on
 
-- [Screening with moral hazard under limited liability](screening-with-moral-hazard-under-limited-liability.md), for the model, mechanisms and multiplicative separability.
+- [The screening model](screening-moral-hazard/screening-model.md)
+- [Mechanisms with limited liability](screening-moral-hazard/mechanisms-with-limited-liability.md)
+- [The principal's payoff](screening-moral-hazard/principal-payoff.md)
+- [Bounded mechanisms](screening-moral-hazard/bounded-mechanisms.md)
 
 ## Proof depends on
 

@@ -68,25 +68,6 @@ private theorem sideVectors_independent (s : Triangle ℝ P) :
   funext i
   fin_cases i <;> rfl
 
-private theorem reflection_unit_sum (x y : V) (h : ‖x‖ = ‖y‖) :
-    (ℝ ∙ (x + y)).reflection x = y := by
-  let R := (ℝ ∙ (x + y)).reflection
-  have h₁ : R (x + y) = x + y :=
-    Submodule.reflection_mem_subspace_eq_self (Submodule.mem_span_singleton_self _)
-  have h₂ : R (x - y) = -(x - y) := by
-    apply Submodule.reflection_mem_subspace_orthogonalComplement_eq_neg
-    rw [Submodule.mem_orthogonal_singleton_iff_inner_right, real_inner_add_sub_eq_zero_iff]
-    exact h
-  rw [map_add] at h₁
-  rw [map_sub] at h₂
-  change R x = y
-  apply smul_right_injective V (by norm_num : (2 : ℝ) ≠ 0)
-  change (2 : ℝ) • R x = (2 : ℝ) • y
-  simp only [two_smul]
-  calc
-    R x + R x = (R x + R y) + (R x - R y) := by abel
-    _ = y + y := by rw [h₁, h₂]; abel
-
 private theorem scaled_reflected_median (a b c : P) (hb : b ≠ a) (hc : c ≠ a) :
     let u : V := b -ᵥ a
     let v : V := c -ᵥ a
@@ -103,7 +84,9 @@ private theorem scaled_reflected_median (a b c : P) (hb : b ≠ a) (hc : c ≠ a
   have hv : v ≠ 0 := vsub_ne_zero.mpr hc
   have hx : ‖x‖ = 1 := NormedSpace.norm_normalize hu
   have hy : ‖y‖ = 1 := NormedSpace.norm_normalize hv
-  have h₁ : R x = y := reflection_unit_sum x y (hx.trans hy.symm)
+  have h₁ : R x = y := by
+    simpa [R, unitBisector, x, y, Submodule.reflection_orthogonal_apply] using
+      Submodule.reflection_sub (v := x) (w := -y) (by rw [norm_neg, hx, hy])
   have h₂ : R y = x := by rw [← h₁]; exact Submodule.reflection_reflection _ _
   have hRu : R u = ‖u‖ • y := by
     calc

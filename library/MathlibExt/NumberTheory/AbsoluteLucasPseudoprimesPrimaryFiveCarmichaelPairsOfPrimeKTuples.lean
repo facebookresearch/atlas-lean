@@ -121,6 +121,14 @@ private lemma five_carmichael (n : ℕ) (ho : Odd n) (h1 : 1 < n) (hnp : ¬ n.Pr
     exact congrArg (fun k : ℕ => (k : ℤ)) (Nat.prod_primeFactors_of_squarefree hs)
   rwa [he] at hprod
 
+private lemma lucasDigitSum_of_four_digits {D : ℤ} {p n a b c : ℕ}
+    (hof : Nat.ofDigits p [0, a, b, c] = n) (hd : a < p ∧ b < p ∧ 0 < c ∧ c < p) :
+    lucasDigitSum D p n = a * jacobiSym D p + b * jacobiSym D p ^ 2 + c * jacobiSym D p ^ 3 := by
+  have digits : Nat.digits p n = [0, a, b, c] := by
+    rw [← hof]
+    refine Nat.digits_ofDigits _ (by omega) _ ?_ ?_ <;> simp <;> omega
+  simp [lucasDigitSum, digits, List.mapIdx_cons, add_assoc]
+
 private lemma digit_estimates (x : ℕ) (h2 : x ≠ 2) (h5 : x ≠ 5) :
     |lucasDigitSum 5 (30 * x + 17) ((30 * x + 17) * (30 * x + 19) * (180 * x + 107)) - 1| ≤ (30 * x
       + 17) + 1 ∧
@@ -145,7 +153,31 @@ private lemma digit_estimates (x : ℕ) (h2 : x ≠ 2) (h5 : x ≠ 5) :
     (30 * x + 19) - 1 < |lucasDigitSum 5 (30 * x + 19) ((30 * x + 17) * (30 * x + 19) * (180 * x +
       107) * (180 * x + 109)) - 1| := by
   obtain ⟨jp, jq, jr, js⟩ := signs x
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  have q_deviation :
+      |lucasDigitSum 5 (30 * x + 19)
+        ((30 * x + 17) * (30 * x + 19) * (180 * x + 107) * (180 * x + 109)) - 1| =
+        2 * ((30 * x + 19) - 1) := by
+    by_cases hx : x < 6
+    · interval_cases x <;> first | contradiction | norm_num [lucasDigitSum, Nat.digits,
+      Nat.digitsAux, List.mapIdx, List.mapIdx.go]
+    · obtain ⟨y, rfl⟩ : ∃ y : ℕ, x = y + 6 := ⟨x - 6, by omega⟩
+      have hof : Nat.ofDigits (30 * (y + 6) + 19) [0, 30 * y + 129, 178, 30 * y + 55, 35] = ((30 *
+        (y + 6) + 17) * (30 * (y + 6) + 19) * (180 * (y + 6) + 107) * (180 * (y + 6) + 109)) := by
+        simp only [Nat.ofDigits, Nat.cast_id]
+        ring
+      have hd : Nat.digits (30 * (y + 6) + 19) ((30 * (y + 6) + 17) * (30 * (y + 6) + 19) * (180 *
+        (y + 6) + 107) * (180 * (y + 6) + 109)) = [0, 30 * y + 129, 178, 30 * y + 55, 35] := by
+        rw [← hof]
+        refine Nat.digits_ofDigits _ (by omega) _ ?_ ?_
+        · intro c hc
+          simp only [List.mem_cons, List.not_mem_nil, or_false] at hc
+          rcases hc with rfl | rfl | rfl | rfl | rfl <;> omega
+        · simp
+      rw [lucasDigitSum, hd, jq]
+      norm_num [List.mapIdx, List.mapIdx.go]
+      rw [abs_of_nonneg (by omega)]
+      omega
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, q_deviation.le, ?_, ?_, ?_⟩
   · cases x with
     | zero => norm_num [lucasDigitSum, Nat.digits, Nat.digitsAux, List.mapIdx, List.mapIdx.go]
     | succ x =>
@@ -153,31 +185,15 @@ private lemma digit_estimates (x : ℕ) (h2 : x ≠ 2) (h5 : x ≠ 5) :
         1) + 19) * (180 * (x + 1) + 107)) := by
         simp only [Nat.ofDigits, Nat.cast_id]
         ring
-      have hd : Nat.digits (30 * (x + 1) + 17) ((30 * (x + 1) + 17) * (30 * (x + 1) + 19) * (180 *
-        (x + 1) + 107)) = [0, 10, 17, 6] := by
-        rw [← hof]
-        refine Nat.digits_ofDigits _ (by omega) _ ?_ ?_
-        · intro c hc
-          simp only [List.mem_cons, List.not_mem_nil, or_false] at hc
-          rcases hc with rfl | rfl | rfl | rfl <;> omega
-        · simp
-      rw [lucasDigitSum, hd, jp]
-      norm_num [List.mapIdx, List.mapIdx.go]
+      rw [lucasDigitSum_of_four_digits hof (by omega), jp]
+      norm_num
       omega
   · have hof : Nat.ofDigits (30 * x + 19) [0, 14, 30 * x, 5] = ((30 * x + 17) * (30 * x + 19) * (180
       * x + 107)) := by
       simp only [Nat.ofDigits, Nat.cast_id]
       ring
-    have hd : Nat.digits (30 * x + 19) ((30 * x + 17) * (30 * x + 19) * (180 * x + 107)) = [0, 14,
-      30 * x, 5] := by
-      rw [← hof]
-      refine Nat.digits_ofDigits _ (by omega) _ ?_ ?_
-      · intro c hc
-        simp only [List.mem_cons, List.not_mem_nil, or_false] at hc
-        rcases hc with rfl | rfl | rfl | rfl <;> omega
-      · simp
-    rw [lucasDigitSum, hd, jq]
-    norm_num [List.mapIdx, List.mapIdx.go]
+    rw [lucasDigitSum_of_four_digits hof (by omega), jq]
+    norm_num
     rw [abs_of_nonneg (by omega)]
     omega
   · have hof : Nat.ofDigits (180 * x + 107) [0, 5 * x + 2, 5 * x + 3] = ((30 * x + 17) * (30 * x +
@@ -202,31 +218,15 @@ private lemma digit_estimates (x : ℕ) (h2 : x ≠ 2) (h5 : x ≠ 5) :
         1) + 19) * (180 * (x + 1) + 109)) := by
         simp only [Nat.ofDigits, Nat.cast_id]
         ring
-      have hd : Nat.digits (30 * (x + 1) + 17) ((30 * (x + 1) + 17) * (30 * (x + 1) + 19) * (180 *
-        (x + 1) + 109)) = [0, 14, 19, 6] := by
-        rw [← hof]
-        refine Nat.digits_ofDigits _ (by omega) _ ?_ ?_
-        · intro c hc
-          simp only [List.mem_cons, List.not_mem_nil, or_false] at hc
-          rcases hc with rfl | rfl | rfl | rfl <;> omega
-        · simp
-      rw [lucasDigitSum, hd, jp]
-      norm_num [List.mapIdx, List.mapIdx.go]
+      rw [lucasDigitSum_of_four_digits hof (by omega), jp]
+      norm_num
       omega
   · have hof : Nat.ofDigits (30 * x + 19) [0, 10, 30 * x + 2, 5] = ((30 * x + 17) * (30 * x + 19) *
       (180 * x + 109)) := by
       simp only [Nat.ofDigits, Nat.cast_id]
       ring
-    have hd : Nat.digits (30 * x + 19) ((30 * x + 17) * (30 * x + 19) * (180 * x + 109)) = [0, 10,
-      30 * x + 2, 5] := by
-      rw [← hof]
-      refine Nat.digits_ofDigits _ (by omega) _ ?_ ?_
-      · intro c hc
-        simp only [List.mem_cons, List.not_mem_nil, or_false] at hc
-        rcases hc with rfl | rfl | rfl | rfl <;> omega
-      · simp
-    rw [lucasDigitSum, hd, jq]
-    norm_num [List.mapIdx, List.mapIdx.go]
+    rw [lucasDigitSum_of_four_digits hof (by omega), jq]
+    norm_num
     rw [abs_of_nonneg (by omega)]
     omega
   · have hof : Nat.ofDigits (180 * x + 109) [0, 175 * x + 105, 5 * x + 2] = ((30 * x + 17) * (30 * x
@@ -264,78 +264,38 @@ private lemma digit_estimates (x : ℕ) (h2 : x ≠ 2) (h5 : x ≠ 5) :
       rw [lucasDigitSum, hd, jp]
       norm_num [List.mapIdx, List.mapIdx.go]
       omega
-  · by_cases hx : x < 6
-    · interval_cases x <;> first | contradiction | norm_num [lucasDigitSum, Nat.digits,
-      Nat.digitsAux, List.mapIdx, List.mapIdx.go]
-    · obtain ⟨y, rfl⟩ : ∃ y : ℕ, x = y + 6 := ⟨x - 6, by omega⟩
-      have hof : Nat.ofDigits (30 * (y + 6) + 19) [0, 30 * y + 129, 178, 30 * y + 55, 35] = ((30 *
-        (y + 6) + 17) * (30 * (y + 6) + 19) * (180 * (y + 6) + 107) * (180 * (y + 6) + 109)) := by
-        simp only [Nat.ofDigits, Nat.cast_id]
-        ring
-      have hd : Nat.digits (30 * (y + 6) + 19) ((30 * (y + 6) + 17) * (30 * (y + 6) + 19) * (180 *
-        (y + 6) + 107) * (180 * (y + 6) + 109)) = [0, 30 * y + 129, 178, 30 * y + 55, 35] := by
-        rw [← hof]
-        refine Nat.digits_ofDigits _ (by omega) _ ?_ ?_
-        · intro c hc
-          simp only [List.mem_cons, List.not_mem_nil, or_false] at hc
-          rcases hc with rfl | rfl | rfl | rfl | rfl <;> omega
-        · simp
-      rw [lucasDigitSum, hd, jq]
-      norm_num [List.mapIdx, List.mapIdx.go]
-      rw [abs_of_nonneg (by omega)]
-      omega
   · have hof : Nat.ofDigits (180 * x + 107) [0, 10 * x + 4, 15 * x + 8, 5 * x + 3] = ((30 * x + 17)
       * (30 * x + 19) * (180 * x + 107) * (180 * x + 109)) := by
       simp only [Nat.ofDigits, Nat.cast_id]
       ring
-    have hd : Nat.digits (180 * x + 107) ((30 * x + 17) * (30 * x + 19) * (180 * x + 107) * (180 * x
-      + 109)) = [0, 10 * x + 4, 15 * x + 8, 5 * x + 3] := by
-      rw [← hof]
-      refine Nat.digits_ofDigits _ (by omega) _ ?_ ?_
-      · intro c hc
-        simp only [List.mem_cons, List.not_mem_nil, or_false] at hc
-        rcases hc with rfl | rfl | rfl | rfl <;> omega
-      · simp
-    rw [lucasDigitSum, hd, jr]
-    norm_num [List.mapIdx, List.mapIdx.go]
+    rw [lucasDigitSum_of_four_digits hof (by omega), jr]
+    norm_num
     rw [abs_of_nonneg (by omega)]
     omega
   · have hof : Nat.ofDigits (180 * x + 109) [0, 10 * x + 8, 165 * x + 99, 5 * x + 2] = ((30 * x +
       17) * (30 * x + 19) * (180 * x + 107) * (180 * x + 109)) := by
       simp only [Nat.ofDigits, Nat.cast_id]
       ring
-    have hd : Nat.digits (180 * x + 109) ((30 * x + 17) * (30 * x + 19) * (180 * x + 107) * (180 * x
-      + 109)) = [0, 10 * x + 8, 165 * x + 99, 5 * x + 2] := by
-      rw [← hof]
-      refine Nat.digits_ofDigits _ (by omega) _ ?_ ?_
-      · intro c hc
-        simp only [List.mem_cons, List.not_mem_nil, or_false] at hc
-        rcases hc with rfl | rfl | rfl | rfl <;> omega
-      · simp
-    rw [lucasDigitSum, hd, js]
-    norm_num [List.mapIdx, List.mapIdx.go]
+    rw [lucasDigitSum_of_four_digits hof (by omega), js]
+    norm_num
     rw [abs_of_nonneg (by omega)]
     omega
-  · by_cases hx : x < 6
-    · interval_cases x <;> first | contradiction | norm_num [lucasDigitSum, Nat.digits,
-      Nat.digitsAux, List.mapIdx, List.mapIdx.go]
-    · obtain ⟨y, rfl⟩ : ∃ y : ℕ, x = y + 6 := ⟨x - 6, by omega⟩
-      have hof : Nat.ofDigits (30 * (y + 6) + 19) [0, 30 * y + 129, 178, 30 * y + 55, 35] = ((30 *
-        (y + 6) + 17) * (30 * (y + 6) + 19) * (180 * (y + 6) + 107) * (180 * (y + 6) + 109)) := by
-        simp only [Nat.ofDigits, Nat.cast_id]
-        ring
-      have hd : Nat.digits (30 * (y + 6) + 19) ((30 * (y + 6) + 17) * (30 * (y + 6) + 19) * (180 *
-        (y + 6) + 107) * (180 * (y + 6) + 109)) = [0, 30 * y + 129, 178, 30 * y + 55, 35] := by
-        rw [← hof]
-        refine Nat.digits_ofDigits _ (by omega) _ ?_ ?_
-        · intro c hc
-          simp only [List.mem_cons, List.not_mem_nil, or_false] at hc
-          rcases hc with rfl | rfl | rfl | rfl | rfl <;> omega
-        · simp
-      rw [lucasDigitSum, hd, jq]
-      norm_num [List.mapIdx, List.mapIdx.go]
-      rw [abs_of_nonneg (by omega)]
-      omega
+  · rw [q_deviation]
+    omega
+
+private lemma product_signs (x : ℕ) :
+    jacobiSym 5 ((30 * x + 17) * (30 * x + 19) * (180 * x + 107)) = 1 ∧
+    jacobiSym 5 ((30 * x + 17) * (30 * x + 19) * (180 * x + 109)) = -1 ∧
+    jacobiSym 5 ((30 * x + 17) * (30 * x + 19) * (180 * x + 107) * (180 * x + 109)) = 1 := by
+  obtain ⟨jp, jq, jr, js⟩ := signs x
+  simp (disch := positivity) [jacobiSym.mul_right', jp, jq, jr, js]
+
+private lemma primeFactors_products {p q r s : ℕ}
+    (hp : p.Prime) (hq : q.Prime) (hr : r.Prime) (hs : s.Prime) :
+    (p * q * r).primeFactors = {p, q, r} ∧ (p * q * s).primeFactors = {p, q, s} ∧
+    (p * q * r * s).primeFactors = {p, q, r, s} := by
+  simp [Nat.primeFactors_mul, hp.ne_zero, hq.ne_zero, hr.ne_zero, hs.ne_zero,
+    hp.primeFactors, hq.primeFactors, hr.primeFactors, hs.primeFactors]
 
 private lemma carmichael_products (x : ℕ) (hp : (30 * x + 17).Prime)
     (hq : (30 * x + 19).Prime) (hr : (180 * x + 107).Prime)
@@ -379,38 +339,8 @@ private lemma carmichael_products (x : ℕ) (hp : (30 * x + 17).Prime)
       rw [Nat.coprime_iff_gcd_eq_one, Nat.gcd_rec]
       norm_num [s, Nat.add_mod, Nat.mul_mod]
     simpa using h.isCoprime
-  have j1 : jacobiSym 5 (p * q * r) = 1 := by
-    rw [jacobiSym.mul_right' 5 (mul_ne_zero hp.ne_zero hq.ne_zero) hr.ne_zero,
-      jacobiSym.mul_right' 5 hp.ne_zero hq.ne_zero]
-    simp [jp, jq, jr]
-  have j2 : jacobiSym 5 (p * q * s) = -1 := by
-    rw [jacobiSym.mul_right' 5 (mul_ne_zero hp.ne_zero hq.ne_zero) hs.ne_zero,
-      jacobiSym.mul_right' 5 hp.ne_zero hq.ne_zero]
-    simp [jp, jq, js]
-  have j4 : jacobiSym 5 (p * q * r * s) = 1 := by
-    rw [jacobiSym.mul_right' 5 (mul_ne_zero (mul_ne_zero hp.ne_zero hq.ne_zero)
-      hr.ne_zero) hs.ne_zero, j1]
-    simp [js]
-  have pf1 : (p * q * r).primeFactors = {p, q, r} := by
-    dsimp [p, q, r]
-    rw [Nat.primeFactors_mul (by positivity) hr.ne_zero,
-      Nat.primeFactors_mul hp.ne_zero hq.ne_zero,
-      hp.primeFactors, hq.primeFactors, hr.primeFactors]
-    ext z
-    simp
-  have pf2 : (p * q * s).primeFactors = {p, q, s} := by
-    dsimp [p, q, s]
-    rw [Nat.primeFactors_mul (by positivity) hs.ne_zero,
-      Nat.primeFactors_mul hp.ne_zero hq.ne_zero,
-      hp.primeFactors, hq.primeFactors, hs.primeFactors]
-    ext z
-    simp
-  have pf4 : (p * q * r * s).primeFactors = {p, q, r, s} := by
-    rw [Nat.primeFactors_mul (by dsimp [p, q, r]; positivity) hs.ne_zero, pf1]
-    dsimp [s]
-    rw [hs.primeFactors]
-    ext z
-    simp
+  obtain ⟨j1, j2, j4⟩ := product_signs x
+  obtain ⟨pf1, pf2, pf4⟩ := primeFactors_products hp hq hr hs
   have sq1 : Squarefree (p * q * r) := by
     rw [Nat.squarefree_mul (cpr.mul_left cqr), Nat.squarefree_mul cpq]
     exact ⟨⟨hp.prime.squarefree, hq.prime.squarefree⟩, hr.prime.squarefree⟩
@@ -504,38 +434,8 @@ private lemma prime_products (x : ℕ) (hp : (30 * x + 17).Prime)
   let r := 180 * x + 107
   let s := 180 * x + 109
   obtain ⟨jp, jq, jr, js⟩ := signs x
-  have j1 : jacobiSym 5 (p * q * r) = 1 := by
-    rw [jacobiSym.mul_right' 5 (mul_ne_zero hp.ne_zero hq.ne_zero) hr.ne_zero,
-      jacobiSym.mul_right' 5 hp.ne_zero hq.ne_zero]
-    simp [jp, jq, jr]
-  have j2 : jacobiSym 5 (p * q * s) = -1 := by
-    rw [jacobiSym.mul_right' 5 (mul_ne_zero hp.ne_zero hq.ne_zero) hs.ne_zero,
-      jacobiSym.mul_right' 5 hp.ne_zero hq.ne_zero]
-    simp [jp, jq, js]
-  have j4 : jacobiSym 5 (p * q * r * s) = 1 := by
-    rw [jacobiSym.mul_right' 5 (mul_ne_zero (mul_ne_zero hp.ne_zero hq.ne_zero)
-      hr.ne_zero) hs.ne_zero, j1]
-    simp [js]
-  have pf1 : (p * q * r).primeFactors = {p, q, r} := by
-    dsimp [p, q, r]
-    rw [Nat.primeFactors_mul (by positivity) hr.ne_zero,
-      Nat.primeFactors_mul hp.ne_zero hq.ne_zero,
-      hp.primeFactors, hq.primeFactors, hr.primeFactors]
-    ext z
-    simp
-  have pf2 : (p * q * s).primeFactors = {p, q, s} := by
-    dsimp [p, q, s]
-    rw [Nat.primeFactors_mul (by positivity) hs.ne_zero,
-      Nat.primeFactors_mul hp.ne_zero hq.ne_zero,
-      hp.primeFactors, hq.primeFactors, hs.primeFactors]
-    ext z
-    simp
-  have pf4 : (p * q * r * s).primeFactors = {p, q, r, s} := by
-    rw [Nat.primeFactors_mul (by dsimp [p, q, r]; positivity) hs.ne_zero, pf1]
-    dsimp [s]
-    rw [hs.primeFactors]
-    ext z
-    simp
+  obtain ⟨j1, j2, j4⟩ := product_signs x
+  obtain ⟨pf1, pf2, pf4⟩ := primeFactors_products hp hq hr hs
   have hcarm := carmichael_products x hp hq hr hs
   have h2 : x ≠ 2 := by
     intro h
@@ -591,7 +491,7 @@ private lemma prime_products (x : ℕ) (hp : (30 * x + 17).Prime)
         sub_neg_eq_add] using e10
   · refine ⟨q, ?_, ?_⟩
     · rw [pf4]
-      simp
+      simp [q]
     · rw [jq, j4]
       simpa only [p, q, r, s, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat,
         sub_neg_eq_add] using e11

@@ -97,8 +97,9 @@ for every orientation of the free face.
 The conditions on the fourteen boxes and the cover of the solid box are checked by `decide` on
 the integer data: a closed box misses the interior and the free face of another box as soon as
 one coordinate separates them, and a face lies in a union of boxes with integer corners as soon
-as each of its closed unit cells lies in one of the boxes. By hand, the house is identified
-with a union of twenty-three rectangles.
+as each of its closed unit cells lies in one of the boxes. The house is identified with a union
+of twenty-three rectangles by unfolding membership in both sets to equations and inequalities on
+the coordinates, which `grind` compares piece by piece.
 
 The two declarations keep the full names they had in the former wanted module, so their
 namespace repeats `Topology`; the `dupNamespace` linter is turned off for these two declarations
@@ -359,19 +360,7 @@ private lemma mem_boxesUnion {q : ℝ × ℝ × ℝ} :
 private lemma boxesUnion_append (bs cs : List IBox) :
     boxesUnion (bs ++ cs) = boxesUnion bs ∪ boxesUnion cs := by
   ext q
-  simp only [mem_union, mem_boxesUnion, List.mem_append]
-  constructor
-  · rintro ⟨b, hb | hb, hq⟩
-    · exact Or.inl ⟨b, hb, hq⟩
-    · exact Or.inr ⟨b, hb, hq⟩
-  · rintro (⟨b, hb, hq⟩ | ⟨b, hb, hq⟩)
-    · exact ⟨b, Or.inl hb, hq⟩
-    · exact ⟨b, Or.inr hb, hq⟩
-
-private lemma mem_boxesUnion_of {b : IBox} {bs : List IBox} (hb : b ∈ bs) {x y z : ℝ}
-    (h1 : (b.x0 : ℝ) ≤ x) (h2 : x ≤ b.x1) (h3 : (b.y0 : ℝ) ≤ y) (h4 : y ≤ b.y1)
-    (h5 : (b.z0 : ℝ) ≤ z) (h6 : z ≤ b.z1) : (x, y, z) ∈ boxesUnion bs :=
-  mem_boxesUnion.mpr ⟨b, hb, ⟨h1, h2⟩, ⟨h3, h4⟩, ⟨h5, h6⟩⟩
+  simp only [mem_union, mem_boxesUnion, List.mem_append, or_and_right, exists_or]
 
 /-! ### Collapsing one box through its free faces -/
 
@@ -519,21 +508,10 @@ private def Kind.sep : Kind → ℕ → ℕ → ℕ → ℕ → Bool
 private lemma Kind.sep_sound {k : Kind} {a b c d : ℕ} (h : k.sep a b c d = true) {t : ℝ}
     (ht : t ∈ Icc (c : ℝ) d) (hk : t ∈ k.toSet a b) : False := by
   obtain ⟨h1, h2⟩ := ht
-  cases k <;> simp only [Kind.sep, Bool.or_eq_true, decide_eq_true_eq] at h <;>
-    simp only [Kind.toSet, mem_Ioo, mem_Ico, mem_Ioc] at hk <;>
-    rcases h with h | h
-  · have : (d : ℝ) ≤ a := by exact_mod_cast h
-    linarith [hk.1]
-  · have : (b : ℝ) ≤ c := by exact_mod_cast h
-    linarith [hk.2]
-  · have : (d : ℝ) < a := by exact_mod_cast h
-    linarith [hk.1]
-  · have : (b : ℝ) ≤ c := by exact_mod_cast h
-    linarith [hk.2]
-  · have : (d : ℝ) ≤ a := by exact_mod_cast h
-    linarith [hk.1]
-  · have : (b : ℝ) < c := by exact_mod_cast h
-    linarith [hk.2]
+  cases k <;> obtain ⟨h3, h4⟩ := hk <;>
+    simp only [Kind.sep, Bool.or_eq_true, decide_eq_true_eq, ← Nat.cast_le (α := ℝ),
+      ← Nat.cast_lt (α := ℝ)] at h <;>
+    rcases h with h | h <;> linarith
 
 /-- A sufficient condition for a box to miss the core of a step: one coordinate separates
 them. -/
@@ -560,24 +538,16 @@ private lemma ivCells_sound {a b : ℕ} {t : ℝ} (ht : t ∈ Icc (a : ℝ) b) :
   unfold ivCells
   split_ifs with hab
   · subst hab; exact ⟨(a, a), List.mem_singleton_self _, h1, h2⟩
-  · have hab' : a < b := by
-      have : a ≤ b := by exact_mod_cast h1.trans h2
-      omega
-    have ht0 : 0 ≤ t := le_trans (Nat.cast_nonneg a) h1
-    have han : a ≤ ⌊t⌋₊ := Nat.le_floor h1
-    by_cases hnb : ⌊t⌋₊ < b
-    · refine ⟨(a + (⌊t⌋₊ - a), a + (⌊t⌋₊ - a) + 1),
-        List.mem_map.mpr ⟨⌊t⌋₊ - a, List.mem_range.mpr (by omega), rfl⟩, ?_, ?_⟩
-      · rw [show a + (⌊t⌋₊ - a) = ⌊t⌋₊ by omega]; exact Nat.floor_le ht0
-      · rw [show a + (⌊t⌋₊ - a) + 1 = ⌊t⌋₊ + 1 by omega]; push_cast
-        exact (Nat.lt_floor_add_one t).le
-    · have htb : (b : ℝ) ≤ t :=
-        le_trans (by exact_mod_cast (not_lt.mp hnb)) (Nat.floor_le ht0)
-      refine ⟨(a + (b - 1 - a), a + (b - 1 - a) + 1),
-        List.mem_map.mpr ⟨b - 1 - a, List.mem_range.mpr (by omega), rfl⟩, ?_, ?_⟩
-      · rw [show a + (b - 1 - a) = b - 1 by omega, Nat.cast_sub (by omega)]; push_cast
-        linarith
-      · rw [show a + (b - 1 - a) + 1 = b by omega]; exact h2
+  · obtain ⟨i, hai, hib, hi⟩ : ∃ i, a ≤ i ∧ i < b ∧ t ∈ Icc (i : ℝ) (i + 1) := by
+      have hab' : a ≤ b := by exact_mod_cast h1.trans h2
+      rcases h2.eq_or_lt with rfl | h2
+      · exact ⟨b - 1, by omega, by omega, by rw [Nat.cast_pred (by omega)]; simp⟩
+      · have ht0 : 0 ≤ t := a.cast_nonneg.trans h1
+        exact ⟨⌊t⌋₊, Nat.le_floor h1, (Nat.floor_lt ht0).mpr h2, Nat.floor_le ht0,
+          (Nat.lt_floor_add_one t).le⟩
+    refine ⟨(i, i + 1), List.mem_map.mpr ⟨i - a, List.mem_range.mpr (by omega), ?_⟩, ?_⟩
+    · rw [Nat.add_sub_cancel' hai]
+    · exact_mod_cast hi
 
 /-- The closed unit cells making up a box. -/
 private def IBox.cells (B : IBox) : List IBox :=
@@ -765,170 +735,15 @@ private lemma covered_houseBox :
 private lemma houseRects_sub_houseBox : houseRects.all (fun b => b.sub houseBox) = true := by
   decide +kernel
 
-private lemma mem_house_iff {x y z : ℝ} : (x, y, z) ∈ HouseWithTwoRooms ↔
-    (((0 ≤ x ∧ x ≤ 4) ∧ (0 ≤ y ∧ y ≤ 3) ∧ (z = 0 ∨ z = 1 ∨ z = 2)) ∧
-        ¬(((2 < x ∧ x < 3) ∧ (1 < y ∧ y < 2) ∧ z = 0 ∨
-            (1 < x ∧ x < 3) ∧ (1 < y ∧ y < 2) ∧ z = 1) ∨
-          (1 < x ∧ x < 2) ∧ (1 < y ∧ y < 2) ∧ z = 2) ∨
-      (((x = 1 ∧ (1 ≤ y ∧ y ≤ 2) ∧ 1 ≤ z ∧ z ≤ 2 ∨ x = 2 ∧ (1 ≤ y ∧ y ≤ 3) ∧ 0 ≤ z ∧ z ≤ 2) ∨
-            x = 3 ∧ (1 ≤ y ∧ y ≤ 2) ∧ 0 ≤ z ∧ z ≤ 1) ∨
-          (1 ≤ x ∧ x ≤ 2) ∧ (y = 1 ∨ y = 2) ∧ 1 ≤ z ∧ z ≤ 2) ∨
-        (2 ≤ x ∧ x ≤ 3) ∧ (y = 1 ∨ y = 2) ∧ 0 ≤ z ∧ z ≤ 1) ∨
-      (0 ≤ x ∧ x ≤ 4) ∧ (y = 0 ∨ y = 3) ∧ 0 ≤ z ∧ z ≤ 2 ∨
-        (x = 0 ∨ x = 4) ∧ (0 ≤ y ∧ y ≤ 3) ∧ 0 ≤ z ∧ z ≤ 2 := by
-  simp only [HouseWithTwoRooms, mem_union, mem_sdiff, mem_prod, mem_Icc, mem_Ioo, mem_insert_iff,
-    mem_singleton_iff]
-
-/-- A point `(x, y, z)` of the floor `[0,4] × [0,3] × {c}` outside the hole
-`(a,b) × (1,2) × {c}` lies in the union of a list of boxes containing the four rectangles
-`[0,a] × [0,3]`, `[b,4] × [0,3]`, `[a,b] × [0,1]` and `[a,b] × [2,3]` at height `c`. -/
-private lemma mem_boxesUnion_floor {bs : List IBox} (a b c : ℕ) {x y z : ℝ} (hx0 : 0 ≤ x)
-    (hx4 : x ≤ 4) (hy0 : 0 ≤ y) (hy3 : y ≤ 3) (hz : z = c)
-    (hbs : ⟨0, a, 0, 3, c, c⟩ ∈ bs ∧ ⟨b, 4, 0, 3, c, c⟩ ∈ bs ∧ ⟨a, b, 0, 1, c, c⟩ ∈ bs ∧
-      ⟨a, b, 2, 3, c, c⟩ ∈ bs)
-    (hhole : ¬(a < x ∧ x < b ∧ 1 < y ∧ y < 2)) :
-    (x, y, z) ∈ boxesUnion bs := by
-  obtain ⟨h0a, hb4, hab1, hab2⟩ := hbs
-  subst hz
-  rcases le_or_gt x (a : ℝ) with h1 | h1
-  · refine mem_boxesUnion_of h0a ?_ ?_ ?_ ?_ ?_ ?_ <;> norm_num <;> linarith
-  rcases le_or_gt (b : ℝ) x with h2 | h2
-  · refine mem_boxesUnion_of hb4 ?_ ?_ ?_ ?_ ?_ ?_ <;> norm_num <;> linarith
-  rcases le_or_gt y 1 with h3 | h3
-  · refine mem_boxesUnion_of hab1 ?_ ?_ ?_ ?_ ?_ ?_ <;> norm_num <;> linarith
-  have h4 : 2 ≤ y := not_lt.mp fun h4 => hhole ⟨h1, h2, h3, h4⟩
-  refine mem_boxesUnion_of hab2 ?_ ?_ ?_ ?_ ?_ ?_ <;> norm_num <;> linarith
-
-private lemma house_subset : HouseWithTwoRooms ⊆ boxesUnion houseRects := by
-  rintro ⟨x, y, z⟩ hq
-  rw [mem_house_iff] at hq
-  rcases hq with (⟨⟨⟨hx0, hx4⟩, ⟨hy0, hy3⟩, hz⟩, hnh⟩ |
-      ((((⟨rfl, ⟨hy1, hy2⟩, hz1, hz2⟩ | ⟨rfl, ⟨hy1, hy2⟩, hz1, hz2⟩) |
-        ⟨rfl, ⟨hy1, hy2⟩, hz1, hz2⟩) | ⟨⟨hx1, hx2⟩, hy, hz1, hz2⟩) | ⟨⟨hx1, hx2⟩, hy, hz1, hz2⟩)) |
-    ⟨⟨hx1, hx2⟩, hy, hz1, hz2⟩ | ⟨hx, ⟨hy1, hy2⟩, hz1, hz2⟩
-  · rcases hz with hz | hz | hz
-    · exact mem_boxesUnion_floor 2 3 0 hx0 hx4 hy0 hy3 (by norm_num [hz]) (by simp [houseRects])
-        (by push_cast; exact fun ⟨a, b, c, d⟩ => hnh (Or.inl (Or.inl ⟨⟨a, b⟩, ⟨c, d⟩, hz⟩)))
-    · exact mem_boxesUnion_floor 1 3 1 hx0 hx4 hy0 hy3 (by norm_num [hz]) (by simp [houseRects])
-        (by push_cast; exact fun ⟨a, b, c, d⟩ => hnh (Or.inl (Or.inr ⟨⟨a, b⟩, ⟨c, d⟩, hz⟩)))
-    · exact mem_boxesUnion_floor 1 2 2 hx0 hx4 hy0 hy3 (by norm_num [hz]) (by simp [houseRects])
-        (by push_cast; exact fun ⟨a, b, c, d⟩ => hnh (Or.inr ⟨⟨a, b⟩, ⟨c, d⟩, hz⟩))
-  · refine mem_boxesUnion_of (b := ⟨1, 1, 1, 2, 1, 2⟩) (by simp [houseRects])
-      ?_ ?_ ?_ ?_ ?_ ?_ <;> norm_num <;> linarith
-  · refine mem_boxesUnion_of (b := ⟨2, 2, 1, 3, 0, 2⟩) (by simp [houseRects])
-      ?_ ?_ ?_ ?_ ?_ ?_ <;> norm_num <;> linarith
-  · refine mem_boxesUnion_of (b := ⟨3, 3, 1, 2, 0, 1⟩) (by simp [houseRects])
-      ?_ ?_ ?_ ?_ ?_ ?_ <;> norm_num <;> linarith
-  · rcases hy with rfl | rfl
-    · refine mem_boxesUnion_of (b := ⟨1, 2, 1, 1, 1, 2⟩) (by simp [houseRects])
-        ?_ ?_ ?_ ?_ ?_ ?_ <;> norm_num <;> linarith
-    · refine mem_boxesUnion_of (b := ⟨1, 2, 2, 2, 1, 2⟩) (by simp [houseRects])
-        ?_ ?_ ?_ ?_ ?_ ?_ <;> norm_num <;> linarith
-  · rcases hy with rfl | rfl
-    · refine mem_boxesUnion_of (b := ⟨2, 3, 1, 1, 0, 1⟩) (by simp [houseRects])
-        ?_ ?_ ?_ ?_ ?_ ?_ <;> norm_num <;> linarith
-    · refine mem_boxesUnion_of (b := ⟨2, 3, 2, 2, 0, 1⟩) (by simp [houseRects])
-        ?_ ?_ ?_ ?_ ?_ ?_ <;> norm_num <;> linarith
-  · rcases hy with rfl | rfl
-    · refine mem_boxesUnion_of (b := ⟨0, 4, 0, 0, 0, 2⟩) (by simp [houseRects])
-        ?_ ?_ ?_ ?_ ?_ ?_ <;> norm_num <;> linarith
-    · refine mem_boxesUnion_of (b := ⟨0, 4, 3, 3, 0, 2⟩) (by simp [houseRects])
-        ?_ ?_ ?_ ?_ ?_ ?_ <;> norm_num <;> linarith
-  · rcases hx with rfl | rfl
-    · refine mem_boxesUnion_of (b := ⟨0, 0, 0, 3, 0, 2⟩) (by simp [houseRects])
-        ?_ ?_ ?_ ?_ ?_ ?_ <;> norm_num <;> linarith
-    · refine mem_boxesUnion_of (b := ⟨4, 4, 0, 3, 0, 2⟩) (by simp [houseRects])
-        ?_ ?_ ?_ ?_ ?_ ?_ <;> norm_num <;> linarith
-
-private lemma mem_house_floor0 {x y : ℝ} (hx0 : 0 ≤ x) (hx4 : x ≤ 4) (hy0 : 0 ≤ y) (hy3 : y ≤ 3)
-    (h : ¬(2 < x ∧ x < 3 ∧ 1 < y ∧ y < 2)) : (x, y, (0 : ℝ)) ∈ HouseWithTwoRooms := by
-  refine mem_house_iff.2 (Or.inl (Or.inl ⟨⟨⟨hx0, hx4⟩, ⟨hy0, hy3⟩, Or.inl rfl⟩, ?_⟩))
-  rintro ((⟨⟨a, b⟩, ⟨c, d⟩, -⟩ | ⟨-, -, e⟩) | ⟨-, -, e⟩)
-  · exact h ⟨a, b, c, d⟩
-  · norm_num at e
-  · norm_num at e
-
-private lemma mem_house_floor1 {x y : ℝ} (hx0 : 0 ≤ x) (hx4 : x ≤ 4) (hy0 : 0 ≤ y) (hy3 : y ≤ 3)
-    (h : ¬(1 < x ∧ x < 3 ∧ 1 < y ∧ y < 2)) : (x, y, (1 : ℝ)) ∈ HouseWithTwoRooms := by
-  refine mem_house_iff.2 (Or.inl (Or.inl ⟨⟨⟨hx0, hx4⟩, ⟨hy0, hy3⟩, Or.inr (Or.inl rfl)⟩, ?_⟩))
-  rintro ((⟨-, -, e⟩ | ⟨⟨a, b⟩, ⟨c, d⟩, -⟩) | ⟨-, -, e⟩)
-  · norm_num at e
-  · exact h ⟨a, b, c, d⟩
-  · norm_num at e
-
-private lemma mem_house_floor2 {x y : ℝ} (hx0 : 0 ≤ x) (hx4 : x ≤ 4) (hy0 : 0 ≤ y) (hy3 : y ≤ 3)
-    (h : ¬(1 < x ∧ x < 2 ∧ 1 < y ∧ y < 2)) : (x, y, (2 : ℝ)) ∈ HouseWithTwoRooms := by
-  refine mem_house_iff.2 (Or.inl (Or.inl ⟨⟨⟨hx0, hx4⟩, ⟨hy0, hy3⟩, Or.inr (Or.inr rfl)⟩, ?_⟩))
-  rintro ((⟨-, -, e⟩ | ⟨-, -, e⟩) | ⟨⟨a, b⟩, ⟨c, d⟩, -⟩)
-  · norm_num at e
-  · norm_num at e
-  · exact h ⟨a, b, c, d⟩
-
-private lemma subset_house : boxesUnion houseRects ⊆ HouseWithTwoRooms := by
-  rintro ⟨x, y, z⟩ hq
-  obtain ⟨b, hb, hqb⟩ := mem_boxesUnion.mp hq
-  simp only [houseRects, List.mem_cons, List.not_mem_nil, or_false] at hb
-  rcases hb with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-  obtain ⟨⟨h1, h2⟩, ⟨h3, h4⟩, ⟨h5, h6⟩⟩ := hqb <;>
-  norm_num at h1 h2 h3 h4 h5 h6
-  · obtain rfl : z = 0 := le_antisymm h6 h5
-    exact mem_house_floor0 h1 (by linarith) h3 h4 fun ⟨a, _⟩ => by linarith
-  · obtain rfl : z = 0 := le_antisymm h6 h5
-    exact mem_house_floor0 (by linarith) h2 h3 h4 fun ⟨_, a, _⟩ => by linarith
-  · obtain rfl : z = 0 := le_antisymm h6 h5
-    exact mem_house_floor0 (by linarith) (by linarith) h3 (by linarith)
-      fun ⟨_, _, a, _⟩ => by linarith
-  · obtain rfl : z = 0 := le_antisymm h6 h5
-    exact mem_house_floor0 (by linarith) (by linarith) (by linarith) h4
-      fun ⟨_, _, _, a⟩ => by linarith
-  · obtain rfl : z = 1 := le_antisymm h6 h5
-    exact mem_house_floor1 h1 (by linarith) h3 h4 fun ⟨a, _⟩ => by linarith
-  · obtain rfl : z = 1 := le_antisymm h6 h5
-    exact mem_house_floor1 (by linarith) h2 h3 h4 fun ⟨_, a, _⟩ => by linarith
-  · obtain rfl : z = 1 := le_antisymm h6 h5
-    exact mem_house_floor1 (by linarith) (by linarith) h3 (by linarith)
-      fun ⟨_, _, a, _⟩ => by linarith
-  · obtain rfl : z = 1 := le_antisymm h6 h5
-    exact mem_house_floor1 (by linarith) (by linarith) (by linarith) h4
-      fun ⟨_, _, _, a⟩ => by linarith
-  · obtain rfl : z = 2 := le_antisymm h6 h5
-    exact mem_house_floor2 h1 (by linarith) h3 h4 fun ⟨a, _⟩ => by linarith
-  · obtain rfl : z = 2 := le_antisymm h6 h5
-    exact mem_house_floor2 (by linarith) h2 h3 h4 fun ⟨_, a, _⟩ => by linarith
-  · obtain rfl : z = 2 := le_antisymm h6 h5
-    exact mem_house_floor2 (by linarith) (by linarith) h3 (by linarith)
-      fun ⟨_, _, a, _⟩ => by linarith
-  · obtain rfl : z = 2 := le_antisymm h6 h5
-    exact mem_house_floor2 (by linarith) (by linarith) (by linarith) h4
-      fun ⟨_, _, _, a⟩ => by linarith
-  · obtain rfl : x = 1 := le_antisymm h2 h1
-    exact mem_house_iff.2
-      (Or.inl (Or.inr (Or.inl (Or.inl (Or.inl (Or.inl ⟨rfl, ⟨h3, h4⟩, h5, h6⟩))))))
-  · obtain rfl : x = 2 := le_antisymm h2 h1
-    exact mem_house_iff.2
-      (Or.inl (Or.inr (Or.inl (Or.inl (Or.inl (Or.inr ⟨rfl, ⟨h3, h4⟩, h5, h6⟩))))))
-  · obtain rfl : x = 3 := le_antisymm h2 h1
-    exact mem_house_iff.2 (Or.inl (Or.inr (Or.inl (Or.inl (Or.inr ⟨rfl, ⟨h3, h4⟩, h5, h6⟩)))))
-  · obtain rfl : y = 1 := le_antisymm h4 h3
-    exact mem_house_iff.2 (Or.inl (Or.inr (Or.inl (Or.inr ⟨⟨h1, h2⟩, Or.inl rfl, h5, h6⟩))))
-  · obtain rfl : y = 2 := le_antisymm h4 h3
-    exact mem_house_iff.2 (Or.inl (Or.inr (Or.inl (Or.inr ⟨⟨h1, h2⟩, Or.inr rfl, h5, h6⟩))))
-  · obtain rfl : y = 1 := le_antisymm h4 h3
-    exact mem_house_iff.2 (Or.inl (Or.inr (Or.inr ⟨⟨h1, h2⟩, Or.inl rfl, h5, h6⟩)))
-  · obtain rfl : y = 2 := le_antisymm h4 h3
-    exact mem_house_iff.2 (Or.inl (Or.inr (Or.inr ⟨⟨h1, h2⟩, Or.inr rfl, h5, h6⟩)))
-  · obtain rfl : y = 0 := le_antisymm h4 h3
-    exact mem_house_iff.2 (Or.inr (Or.inl ⟨⟨h1, h2⟩, Or.inl rfl, h5, h6⟩))
-  · obtain rfl : y = 3 := le_antisymm h4 h3
-    exact mem_house_iff.2 (Or.inr (Or.inl ⟨⟨h1, h2⟩, Or.inr rfl, h5, h6⟩))
-  · obtain rfl : x = 0 := le_antisymm h2 h1
-    exact mem_house_iff.2 (Or.inr (Or.inr ⟨Or.inl rfl, ⟨h3, h4⟩, h5, h6⟩))
-  · obtain rfl : x = 4 := le_antisymm h2 h1
-    exact mem_house_iff.2 (Or.inr (Or.inr ⟨Or.inr rfl, ⟨h3, h4⟩, h5, h6⟩))
-
-private lemma house_eq : HouseWithTwoRooms = boxesUnion houseRects :=
-  Subset.antisymm house_subset subset_house
+private lemma house_eq : HouseWithTwoRooms = boxesUnion houseRects := by
+  ext ⟨x, y, z⟩
+  simp only [HouseWithTwoRooms, houseRects, boxesUnion, IBox.toSet, mem_union, mem_sdiff, mem_prod,
+    mem_Icc, mem_Ioo, mem_insert_iff, mem_singleton_iff, notMem_empty, or_false, Icc_self,
+    Nat.cast_zero, Nat.cast_one, Nat.cast_ofNat]
+  constructor
+  · rintro ((⟨⟨hx, hy, rfl | rfl | rfl⟩, h⟩ | (((h | h) | h) | h) | h) | h | h) <;> grind only
+  · intro h
+    casesm* _ ∨ _ <;> grind only
 
 set_option linter.dupNamespace false in
 /-- **Bing's house with two rooms is contractible.** Bing's house with two rooms, regarded as a
@@ -940,13 +755,10 @@ theorem contractibleSpace_houseWithTwoRooms : ContractibleSpace HouseWithTwoRoom
   obtain ⟨r, hrc, hrm, hrf⟩ := exists_retraction houseSteps houseRects valid_houseSteps
   have hbox := covered_sound covered_houseBox
   rw [← house_eq] at hrm hrf
-  refine contractibleSpace_of_retraction (S := houseBox.toSet)
+  exact contractibleSpace_of_retraction (S := houseBox.toSet)
     ((convex_Icc _ _).prod ((convex_Icc _ _).prod (convex_Icc _ _)))
-    (house_eq ▸ boxesUnion_subset houseRects_sub_houseBox) ⟨(0, 0, 0), ?_⟩ (hrc.mono hbox)
-    (hrm.mono_left hbox) hrf
-  rw [house_eq]
-  exact mem_boxesUnion_of (b := ⟨0, 2, 0, 3, 0, 0⟩) (by simp [houseRects]) (by norm_num)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (house_eq ▸ boxesUnion_subset houseRects_sub_houseBox)
+    ⟨(0, 0, 0), by norm_num [HouseWithTwoRooms]⟩ (hrc.mono hbox) (hrm.mono_left hbox) hrf
 
 end Topology
 

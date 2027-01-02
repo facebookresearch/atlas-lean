@@ -104,15 +104,11 @@ theorem IsConvergent.tendsto_pow {κ : Type*} [Fintype κ] [DecidableEq κ] {X :
 variable {A : Matrix σ σ ℝ} {B : Matrix σ ι ℝ} {Q : Matrix σ σ ℝ} {R : Matrix ι ι ℝ}
   {M M₁ M₂ : Matrix σ σ ℝ}
 
--- The gain solves `(R + Bᵀ M B) K = Bᵀ M A`.
-theorem gain_spec (hS : IsUnit (R + Bᵀ * M * B).det) :
-    (R + Bᵀ * M * B) * riccatiGain A B R M = Bᵀ * M * A :=
-  Matrix.mul_nonsing_inv_cancel_left _ _ hS
-
 -- `Bᵀ M (A - B K) = R K`.
 theorem transpose_mul_mul_sub_gain (hS : IsUnit (R + Bᵀ * M * B).det) :
     Bᵀ * M * (A - B * riccatiGain A B R M) = R * riccatiGain A B R M := by
-  have h := gain_spec (A := A) hS
+  have h : (R + Bᵀ * M * B) * riccatiGain A B R M = Bᵀ * M * A :=
+    Matrix.mul_nonsing_inv_cancel_left _ _ hS
   rw [Matrix.add_mul] at h
   rw [Matrix.mul_sub, ← h, ← Matrix.mul_assoc (Bᵀ * M) B]
   abel
@@ -464,12 +460,12 @@ theorem eq_lyapunov_of_fixed (hR : R.PosDef) {P : Matrix σ σ ℝ} (hP : P.PosS
 
 omit [Fintype ι] [DecidableEq ι] in
 -- Real and imaginary parts of a real matrix applied to a complex vector.
-private theorem re_map_mulVec (X : Matrix σ σ ℝ) (v : σ → ℂ) (i : σ) :
+theorem re_map_mulVec (X : Matrix σ σ ℝ) (v : σ → ℂ) (i : σ) :
     ((X.map (RCLike.map ℝ ℂ) *ᵥ v) i).re = (X *ᵥ fun j => (v j).re) i := by
   simp [Matrix.mulVec, dotProduct, Complex.re_sum]
 
 omit [Fintype ι] [DecidableEq ι] in
-private theorem im_map_mulVec (X : Matrix σ σ ℝ) (v : σ → ℂ) (i : σ) :
+theorem im_map_mulVec (X : Matrix σ σ ℝ) (v : σ → ℂ) (i : σ) :
     ((X.map (RCLike.map ℝ ℂ) *ᵥ v) i).im = (X *ᵥ fun j => (v j).im) i := by
   simp [Matrix.mulVec, dotProduct, Complex.im_sum]
 

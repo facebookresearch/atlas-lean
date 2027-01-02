@@ -20,7 +20,8 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 Let $U$ be a nonempty bounded open subset of $\mathbb{R}^n$, with $n>0$, and let
 $Lu=-\sum_{i,j}a^{ij}\partial_i\partial_j u+\sum_i b^i\partial_i u+cu$ be uniformly elliptic on
-$U$, with continuous, bounded coefficients $a^{ij}$, $b^i$ and $c$ on $U$. If
+$U$, with bounded first-order coefficients $b^i$ on $U$ (no continuity or other
+coefficient bounds are needed). If
 $u\in C^2(U)\cap C(\overline U)$ and $Lu\le 0$ on $U$, then for $c\equiv 0$ on $U$ the maximum
 of $u$ over $\overline U$ is attained on $\partial U$. For $c\ge 0$ on $U$, every value of $u$
 on $\overline U$ is at most the boundary maximum of $u^+=\max(u,0)$.
@@ -216,12 +217,11 @@ private theorem le_of_frontier_le {n : ℕ} (hn : 0 < n) {V : Set (E n)} (hV : I
   have hMy := hM y hyF
   nlinarith [mul_le_mul_of_nonneg_left hvyR hε.le, mul_pos hε hvx]
 
--- Check tactic references as well as the resulting term, so the explicit `clear` is recognized.
-set_option linter.unusedVariables.analyzeTactics true in
 /-- **Weak maximum principle for nondivergence-form uniformly elliptic operators.**
 Let `U ⊆ ℝⁿ` be a nonempty bounded open set, with `n > 0`, and let
-`L u = -∑ᵢⱼ aⁱʲ ∂ᵢ∂ⱼu + ∑ᵢ bⁱ ∂ᵢu + c u` be uniformly elliptic on `U`, with continuous
-bounded coefficients. If `u ∈ C²(U) ∩ C(closure U)` and `L u ≤ 0` on `U`, then:
+`L u = -∑ᵢⱼ aⁱʲ ∂ᵢ∂ⱼu + ∑ᵢ bⁱ ∂ᵢu + c u` be uniformly elliptic on `U`, with bounded
+first-order coefficients `bⁱ` (no continuity or other bounds on the coefficients are
+assumed). If `u ∈ C²(U) ∩ C(closure U)` and `L u ≤ 0` on `U`, then:
 (1) when `c = 0` on `U`, `u` attains its maximum over `closure U` on `frontier U`;
 (2) when `c ≥ 0` on `U`, every value of `u` on `closure U` is at most the attained boundary
 maximum of `u⁺(x) = max (u x) 0`.

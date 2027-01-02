@@ -544,13 +544,6 @@ private theorem localDensity_iotaP {m t : ℕ} (W : ℕ) (L : Fin m → Fin t �
     have : (p : ℝ) ^ t ≠ 0 := pow_ne_zero _ (by exact_mod_cast hp.ne_zero)
     simp [this]
 
-private theorem cast_thetaForm {m t : ℕ} (W : ℕ) (L : Fin m → Fin t → ℤ) (b : Fin m → ℤ) (p : ℕ)
-    (j : Fin m)
-    (x : Fin t → ℤ) :
-    ((thetaForm W L b j x : ℤ) : ZMod p) =
-      (W : ZMod p) * ∑ r, (L j r : ZMod p) * (x r : ZMod p) + (b j : ZMod p) := by
-  unfold thetaForm; push_cast; rfl
-
 private theorem card_le_of_agree {t p : ℕ} (R : Finset (Fin t)) (A : Finset (Fin t → Fin p))
     (h : ∀ x ∈ A, ∀ y ∈ A, (∀ r ∉ R, x r = y r) → x = y) : A.card ≤ p ^ (t - R.card) := by
   classical
