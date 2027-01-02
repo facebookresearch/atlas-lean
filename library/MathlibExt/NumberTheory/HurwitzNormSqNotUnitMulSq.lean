@@ -183,9 +183,8 @@ quaternion $Q$ of norm $r^2$ cannot be written as $Q = UR^2$ with $U$ a Hurwitz 
 Hurwitz quaternion of norm $r$. If $r$ is not a sum of three squares of integers, then $Q = r$,
 viewed as a quaternion with zero imaginary part, is such a quaternion.
 
-Source: Asada, Fang, Fourakis, Manski, McNew, Miller, Moreland, Yamin, and Zhang, *Avoiding
-3-Term Geometric Progressions in Hurwitz Quaternions*, J. Integer Seq. 27 (2024), Article
-24.7.7, Proposition 20. -/
+Source: [Asada, Fang, Fourakis, Manski, McNew, Miller, Moreland, Yamin, and Zhang, *Avoiding
+3-Term Geometric Progressions in Hurwitz Quaternions* (Proposition 20, p. 14)][asada2024hurwitz]. -/
 public theorem exists_hurwitz_norm_sq_not_unit_mul_sq (r : ℕ) (hr : 0 < r)
     (h : (¬ ∃ a b c : ℕ, r = a ^ 2 + b ^ 2 + c ^ 2) ∨ ∃ m : ℕ, Odd m ∧ 24 < m ∧ m ∣ r) :
     (∃ Q ∈ 𝐇, Quaternion.normSq Q = ((r ^ 2 : ℕ) : ℚ) ∧ ¬ IsUnitMulSq Q r) ∧
