@@ -20,7 +20,8 @@ The [feasibility criterion](temperature-span-and-heating-areas.md) covers the ca
 ## Depends on
 
 - [Parallel-feed multiple-effect evaporator](parallel-feed-multiple-effect-evaporator.md)
-- [Scale for temperature drops subject to minima](scale-for-minimum-temperature-drops.md)
+- [Existence of a scale for temperature drops subject to minima](exists-scale-for-minimum-temperature-drops.md)
+- [Uniqueness of the scale for temperature drops subject to minima](unique-scale-for-minimum-temperature-drops.md)
 
 ## Proof depends on
 

@@ -13,7 +13,8 @@ Equality holds if and only if $d_i=d_i^*$ for every $i$.
 
 ## Depends on
 
-- [Scale for temperature drops subject to minima](scale-for-minimum-temperature-drops.md)
+- [Existence of a scale for temperature drops subject to minima](exists-scale-for-minimum-temperature-drops.md)
+- [Uniqueness of the scale for temperature drops subject to minima](unique-scale-for-minimum-temperature-drops.md)
 
 ## Proof depends on
 
