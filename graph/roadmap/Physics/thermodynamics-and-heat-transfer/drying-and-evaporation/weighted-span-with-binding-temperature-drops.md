@@ -18,7 +18,8 @@ Here $B$ includes ties $m_i=c b_i$. Sums without an explicit index set run from 
 
 ## Depends on
 
-- [Scale for temperature drops subject to minima](scale-for-minimum-temperature-drops.md)
+- [Existence of a scale for temperature drops subject to minima](exists-scale-for-minimum-temperature-drops.md)
+- [Uniqueness of the scale for temperature drops subject to minima](unique-scale-for-minimum-temperature-drops.md)
 
 ## Proof depends on
 
