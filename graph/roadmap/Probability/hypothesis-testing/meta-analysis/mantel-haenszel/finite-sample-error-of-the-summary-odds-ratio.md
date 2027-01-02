@@ -26,7 +26,7 @@ $$
 
 ## Proof depends on
 
-- [Interior margins and the cross-product contrast](interior-margins-and-the-cross-product-contrast.md)
+- [Lower bound on the cross-product contrast under interior margins](cross-product-contrast-lower-bound-from-sum.md)
 - [Moments of the stratified cross-product contrast](contrast-moments.md)
 - [Chebyshev's inequality](../../../moments/variances-and-covariances/chebyshev-s-inequality/meas-ge-le-variance-div-sq.md)
 
