@@ -36,7 +36,9 @@ on strips bounded away from zero.
 - [Sine expansion for a layer with one drained face](consolidation-sine-series.md)
 - [Spectral solution and initial trace for consolidation](spectral-consolidation-solution.md)
 - [Classical consolidation with one or two drained faces](classical-consolidation-boundaries.md)
-- [When the mid-plane is impermeable in a doubly drained layer](consolidation-mid-plane-reflection.md)
+- [Symmetry of initial pore pressure and vanishing even sine coefficients](consolidation-even-sine-coefficients-symmetry.md)
+- [Zero mid-plane flux forces vanishing even sine coefficients](consolidation-mid-plane-derivative-series-zero.md)
+- [Impermeable mid-plane and half-layer reflection in a doubly drained layer](consolidation-mid-plane-flux-and-reflection.md)
 
 ## Sources
 
