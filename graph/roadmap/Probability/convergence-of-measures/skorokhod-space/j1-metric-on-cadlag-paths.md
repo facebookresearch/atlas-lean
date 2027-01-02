@@ -14,7 +14,8 @@ on $(0,T]$, the J1 distance $d$ is a finite real-valued metric.
 - [J1 time changes have finite cost](finite-cost-of-j1-time-changes.md)
 - [Symmetry of the J1 distance for metric-valued paths](j1-symmetry-for-metric-valued-paths.md)
 - [Triangle inequality for the J1 distance on metric-valued paths](j1-triangle-inequality-for-metric-valued-paths.md)
-- [Zero J1 distance and equality of paths](zero-j1-distance-and-path-equality.md)
+- [Equal càdlàg paths have zero J1 distance](j1-distance-eq-zero-of-eq.md)
+- [Càdlàg paths at zero J1 distance are equal](eq-of-j1-distance-eq-zero.md)
 
 ## Expansion
 
